@@ -15,6 +15,8 @@ const HIT_COLORS: Dictionary = {
 	&"structure": Color(0.7, 0.66, 0.6),
 }
 const HIT_TIME: float = 0.25
+const FEED_TIME: float = 3.5
+const BOSS_COLOR := Color(0.95, 0.3, 0.2, 0.9)
 
 var mech: Mech = null
 var _font: Font = null
@@ -24,12 +26,25 @@ var _hit_heavy: bool = false
 var _target_prev: Vector3 = Vector3.INF
 var _target_vel: Vector3 = Vector3.ZERO
 var _blink: float = 0.0
+var _feed: Dictionary = {}  ## key -> [text, seconds left, color]
 
 
 func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Events.hit_confirmed.connect(_on_hit_confirmed)
+	Events.monster_part_broken.connect(func(id: StringName) -> void: _push(id, "%s BROKEN" % _pretty(id), WARN_COLOR))
+	Events.monster_part_severed.connect(func(id: StringName, _p: Vector3) -> void: _push(id, "%s SEVERED" % _pretty(id), CRIT_COLOR))
+	Events.monster_staggered.connect(func(collapsed: bool) -> void: _push(&"stagger", "TARGET DOWN" if collapsed else "TARGET STAGGERED", HUD_COLOR))
+
+
+func _push(key: StringName, text: String, col: Color) -> void:
+	_feed.erase(key)
+	_feed[key] = [text, FEED_TIME, col]
+
+
+static func _pretty(id: StringName) -> String:
+	return String(id).to_upper().replace("_", " ")
 
 
 func _on_hit_confirmed(kind: StringName, _pos: Vector3, damage: float) -> void:
@@ -41,6 +56,11 @@ func _on_hit_confirmed(kind: StringName, _pos: Vector3, damage: float) -> void:
 func _process(delta: float) -> void:
 	_hit_left = maxf(_hit_left - delta, 0.0)
 	_blink = fmod(_blink + delta, 1.0)
+	for k: StringName in _feed.keys():
+		var e: Array = _feed[k]
+		e[1] = float(e[1]) - delta
+		if float(e[1]) <= 0.0:
+			_feed.erase(k)
 	if mech and is_instance_valid(mech.target_node):
 		var p: Vector3 = mech.target_node.global_position
 		if _target_prev.is_finite() and delta > 0.0:
@@ -81,6 +101,8 @@ func _draw() -> void:
 	_draw_target(cam)
 	_draw_gauges()
 	_draw_warnings()
+	_draw_boss()
+	_draw_feed()
 
 
 func _draw_target(cam: Camera3D) -> void:
@@ -100,10 +122,15 @@ func _draw_target(cam: Camera3D) -> void:
 		draw_line(c, c - Vector2(0.0, sy * half * 0.4), col, 2.0)
 	if lock.progress > 0.0:
 		draw_arc(p, half * 0.7, -PI * 0.5, -PI * 0.5 + TAU * lock.progress, 40, col, 2.5, true)
-	var label: String = String(mech.target_id).to_upper().replace("_", " ")
+	var label: String = _pretty(mech.target_id)
 	if lock.is_locked():
 		label += "  LOCK x%d" % mech.weapons.salvo
 	_text(p + Vector2(-half, half + 16.0), label, col, 14)
+	var mon: Monster = GameState.monster as Monster
+	if mon:
+		var frac: float = mon.part_health(mech.target_id)
+		draw_rect(Rect2(p + Vector2(-half, half + 22.0), Vector2(half * 2.0, 4.0)), Color(0.0, 0.0, 0.0, 0.4))
+		draw_rect(Rect2(p + Vector2(-half, half + 22.0), Vector2(half * 2.0 * frac, 4.0)), col)
 	_text(p + Vector2(-half, -half - 6.0), "%dm" % int(dist), col, 12)
 	var speed: float = mech.weapons.rotary.projectile_speed
 	if _target_vel.length() > 0.5 and speed > 0.0:
@@ -157,6 +184,38 @@ func _draw_warnings() -> void:
 		var fs: int = 22
 		var width: float = _font.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		_text(Vector2((size.x - width) * 0.5, size.y * 0.3), msg, col, fs)
+
+
+func _draw_boss() -> void:
+	var mon: Monster = GameState.monster as Monster
+	if mon == null:
+		return
+	var w: float = minf(680.0, size.x * 0.5)
+	var r := Rect2((size.x - w) * 0.5, 40.0, w, 12.0)
+	_text(r.position + Vector2(0.0, -8.0), GameInfo.MONSTER_NAME, BOSS_COLOR, 16)
+	var phase_text: String = "PHASE %d" % GameState.phase
+	_text(r.position + Vector2(w - _font.get_string_size(phase_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x, -8.0), phase_text, BOSS_COLOR, 14)
+	draw_rect(r, Color(0.0, 0.0, 0.0, 0.45))
+	draw_rect(Rect2(r.position, Vector2(w * mon.overall_health(), r.size.y)), BOSS_COLOR)
+	for t: float in mon.stats.phase_thresholds:
+		var x: float = r.position.x + w * t
+		draw_line(Vector2(x, r.position.y - 3.0), Vector2(x, r.end.y + 3.0), Color(1.0, 1.0, 1.0, 0.8), 2.0)
+	draw_rect(r, BOSS_COLOR, false, 1.0)
+	if mon.model.is_down():
+		var state: String = "COLLAPSED" if mon.model.is_collapsed() else "STAGGERED"
+		_text(Vector2(size.x * 0.5 - 40.0, r.end.y + 20.0), state, WARN_COLOR, 15)
+
+
+func _draw_feed() -> void:
+	var y: float = size.y * 0.36
+	for k: StringName in _feed:
+		var e: Array = _feed[k]
+		var text: String = e[0]
+		var a: float = clampf(float(e[1]) / 0.5, 0.0, 1.0)
+		var fs: int = 20
+		var width: float = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		_text(Vector2((size.x - width) * 0.5, y), text, Color(e[2] as Color, a), fs)
+		y += 28.0
 
 
 func _bar(pos: Vector2, label: String, frac: float, col: Color, suffix: String, width: float = 220.0, height: float = 14.0) -> void:

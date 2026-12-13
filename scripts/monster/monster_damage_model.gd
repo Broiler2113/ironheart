@@ -1,0 +1,210 @@
+class_name MonsterDamageModel
+extends RefCounted
+## Monster part HP, armor and per-type damage math, poise and stagger,
+## collapse on leg loss, leg regrowth, core protection and the derived
+## overall health. Pure logic: the Monster node turns the returned results
+## into visuals and Events.
+
+const PLATES: Array[StringName] = [&"plate_1", &"plate_2", &"plate_3", &"plate_4"]
+const LEGS: Array[StringName] = [&"left_leg", &"right_leg"]
+
+var stats: MonsterStats = null
+var ids: Array[StringName] = []
+var parts: Dictionary = {}  ## id -> MonsterPartStats
+var hp: Dictionary = {}  ## id -> float
+var max_hp: Dictionary = {}  ## id -> float
+var broken: Dictionary = {}  ## id -> bool (severed parts stay broken)
+var severed: Dictionary = {}  ## id -> bool
+var poise: float = 0.0
+var stagger_left: float = 0.0
+var collapse_left: float = 0.0
+## Fight phase (1..4), set by the phase system; the core can only die in 4.
+var phase: int = 1
+## Set during phase transitions: hits land but deal no damage.
+var invulnerable: bool = false
+## Phase 4 forces the core open regardless of the plates.
+var core_forced_open: bool = false
+
+var _since_hit: Dictionary = {}  ## id -> seconds since the part last took damage
+var _since_poise: float = 0.0
+
+
+func configure(s: MonsterStats, hp_mult: float = 1.0) -> void:
+	stats = s
+	for ps: MonsterPartStats in s.parts:
+		ids.append(ps.id)
+		parts[ps.id] = ps
+		max_hp[ps.id] = ps.max_hp * hp_mult
+		hp[ps.id] = ps.max_hp * hp_mult
+		broken[ps.id] = false
+		severed[ps.id] = false
+		_since_hit[ps.id] = 0.0
+
+
+func alive(id: StringName) -> bool:
+	return float(hp.get(id, 0.0)) > 0.0
+
+
+func fraction(id: StringName) -> float:
+	return float(hp[id]) / float(max_hp[id])
+
+
+func is_staggered() -> bool:
+	return stagger_left > 0.0
+
+
+func is_collapsed() -> bool:
+	return collapse_left > 0.0
+
+
+func is_down() -> bool:
+	return is_staggered() or is_collapsed()
+
+
+func broken_plates() -> int:
+	var n: int = 0
+	for id: StringName in PLATES:
+		if bool(broken[id]):
+			n += 1
+	return n
+
+
+func core_exposed() -> bool:
+	return core_forced_open or broken_plates() == PLATES.size()
+
+
+func core_mult() -> float:
+	if core_exposed():
+		return stats.core_exposed_mult
+	return lerpf(stats.core_protected_mult, 1.0, float(broken_plates()) / float(PLATES.size()))
+
+
+func poise_threshold() -> float:
+	return stats.poise_threshold * (stats.tailless_poise_mult if bool(severed[&"tail"]) else 1.0)
+
+
+## Weighted share of remaining part HP (0..1); drives phases and the boss bar.
+func overall_health() -> float:
+	var total: float = 0.0
+	var left: float = 0.0
+	for id: StringName in ids:
+		var w: float = (parts[id] as MonsterPartStats).weight
+		total += w
+		left += w * fraction(id)
+	return left / total if total > 0.0 else 0.0
+
+
+## 0 when both legs are above the limp threshold, 1 when one is at 0 HP.
+func limp() -> float:
+	var l: float = 0.0
+	for id: StringName in LEGS:
+		l = maxf(l, clampf((stats.limp_threshold - fraction(id)) / stats.limp_threshold, 0.0, 1.0))
+	return l
+
+
+func has_part(id: StringName) -> bool:
+	return not bool(severed.get(id, true))
+
+
+func jaw_broken() -> bool:
+	return bool(broken[&"jaw"])
+
+
+## Damage `info` would deal to part `id` (before the HP floor).
+func damage_for(id: StringName, info: DamageInfo, zone_mult: float) -> float:
+	var ps: MonsterPartStats = parts[id]
+	var raw: float = info.amount * ps.type_mult(info.type) * zone_mult
+	if ps.severable:
+		raw *= info.sever_mult
+	if id == &"core":
+		raw *= core_mult()
+	if info.is_melee and is_down():
+		raw *= info.vs_staggered_mult
+	return maxf(raw * (1.0 - ps.armor_pct) - ps.armor_flat, raw * stats.min_damage_share)
+
+
+## Applies a hit to part `id`. Returns what happened:
+## {damage, broke, severed, staggered, collapsed, died}.
+func apply_hit(id: StringName, info: DamageInfo, zone_mult: float = 1.0) -> Dictionary:
+	var r: Dictionary = {"damage": 0.0, "broke": false, "severed": false, "staggered": false, "collapsed": false, "died": false}
+	if not alive(id) or invulnerable:
+		return r
+	var floor_hp: float = 1.0 if id == &"core" and phase < 4 else 0.0
+	var before: float = hp[id]
+	var after: float = maxf(before - damage_for(id, info, zone_mult), floor_hp)
+	hp[id] = after
+	r["damage"] = before - after
+	_since_hit[id] = 0.0
+	if after <= 0.0:
+		broken[id] = true
+		r["broke"] = true
+		var ps: MonsterPartStats = parts[id]
+		if ps.severable:
+			severed[id] = true
+			r["severed"] = true
+			r["staggered"] = stagger(stats.sever_stagger_time)
+		elif ps.regenerates:
+			collapse_left = stats.collapse_time
+			stagger_left = 0.0
+			poise = 0.0
+			r["collapsed"] = true
+		elif id == &"core":
+			r["died"] = true
+		elif id == &"head":
+			r["staggered"] = stagger(stats.sever_stagger_time)
+	if info.poise > 0.0 and not is_down():
+		poise += info.poise
+		_since_poise = 0.0
+		if poise >= poise_threshold():
+			r["staggered"] = stagger(stats.stagger_time)
+	return r
+
+
+## Starts a stagger unless already down. Returns true if it started.
+func stagger(duration: float) -> bool:
+	if is_collapsed():
+		return false
+	stagger_left = maxf(stagger_left, duration)
+	poise = 0.0
+	return true
+
+
+## Ticks timers. Returns {stagger_ended, stood_up}.
+func update(delta: float) -> Dictionary:
+	var r: Dictionary = {"stagger_ended": false, "stood_up": false}
+	if stagger_left > 0.0:
+		stagger_left -= delta
+		if stagger_left <= 0.0:
+			stagger_left = 0.0
+			r["stagger_ended"] = true
+	if collapse_left > 0.0:
+		collapse_left -= delta
+		if collapse_left <= 0.0:
+			collapse_left = 0.0
+			r["stood_up"] = true
+			for id: StringName in LEGS:
+				if not alive(id):
+					hp[id] = float(max_hp[id]) * stats.leg_restore_after_collapse
+					broken[id] = false
+	_since_poise += delta
+	if _since_poise >= stats.poise_recovery_delay:
+		poise = maxf(poise - stats.poise_recovery * delta, 0.0)
+	for id: StringName in ids:
+		_since_hit[id] = float(_since_hit[id]) + delta
+		var ps: MonsterPartStats = parts[id]
+		if ps.regenerates and alive(id) and float(_since_hit[id]) >= stats.leg_regen_delay:
+			var cap: float = float(max_hp[id]) * stats.leg_regen_cap
+			if float(hp[id]) < cap:
+				hp[id] = minf(float(hp[id]) + float(max_hp[id]) * stats.leg_regen_rate * delta, cap)
+	return r
+
+
+## Debug and scenario helper: destroys a part outright (the core only dies
+## in phase 4).
+func kill(id: StringName) -> Dictionary:
+	var info := DamageInfo.make(1.0e9, DamageInfo.Type.KINETIC, Vector3.ZERO, Vector3.FORWARD, null)
+	var was: bool = invulnerable
+	invulnerable = false
+	var r: Dictionary = apply_hit(id, info)
+	invulnerable = was
+	return r

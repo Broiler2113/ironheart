@@ -16,6 +16,8 @@ var plasma: WeaponStats
 var melee: WeaponStats
 var lock := LockOn.new()
 var aim_point: Vector3 = Vector3.ZERO
+## Monster part under the crosshair (from the aim ray), or &"".
+var aim_part: StringName = &""
 
 var spin: float = 0.0
 var spread_deg: float = 0.0
@@ -81,6 +83,8 @@ func _update_aim_point() -> void:
 	_ray.to = origin + dir * 1500.0
 	var hit: Dictionary = mech.get_world_3d().direct_space_state.intersect_ray(_ray)
 	aim_point = hit["position"] as Vector3 if not hit.is_empty() else _ray.to
+	var col: Object = hit.get("collider", null) as Object
+	aim_part = col.get_meta(&"part_id", &"") as StringName if col else &""
 
 
 # --- rotary ------------------------------------------------------------------
@@ -296,6 +300,7 @@ func strike(damage_mult: float) -> int:
 	var info := DamageInfo.make(melee.damage * damage_mult, melee.damage_type, center, dir, mech)
 	info.poise = melee.poise * damage_mult
 	info.is_melee = true
+	info.vs_staggered_mult = melee.staggered_mult
 	info.sever_mult = melee.sever_mult
 	info.building_mult = melee.building_mult
 	info.weapon = &"melee"

@@ -13,10 +13,16 @@ var _done: bool = false
 
 func _ready() -> void:
 	arena = (load("res://scenes/arena/arena.tscn") as PackedScene).instantiate() as Arena
+	configure_arena(arena)
 	add_child(arena)
 	await get_tree().physics_frame
 	await run()
 	_finish()
+
+
+## Override to set arena options before it builds.
+func configure_arena(_a: Arena) -> void:
+	pass
 
 
 ## Override with the scripted steps.

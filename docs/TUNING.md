@@ -68,3 +68,31 @@ heat per shot by its square root.
 | charge_time, min_charge, cooldown | plasma | Full charge seconds; minimum charge to fire; cooldown |
 | windup, cooldown, reach | melee | Strike delay, recovery, reach (m) |
 | staggered_mult, grabbed_mult | melee | Damage multipliers vs. staggered / grabbed parts |
+
+## Monster — `data/monster/monster_stats.tres` (`MonsterStats`)
+
+Each part is a `MonsterPartStats` sub-resource. Damage to a part:
+`raw = amount * type_mult * zone_mult * (sever_mult if severable) * (core_mult if core) * (vs_staggered_mult if melee on a downed monster)`,
+then `max(raw * (1 - armor_pct) - armor_flat, raw * min_damage_share)`.
+Difficulty `monster_hp_mult` scales every part's `max_hp`.
+
+| Part field | Purpose |
+|---|---|
+| max_hp | Part HP before the difficulty multiplier |
+| armor_pct, armor_flat | Percentage then flat reduction per hit |
+| mult_kinetic / _acid / _explosive / _shock | Per-damage-type multipliers |
+| weight | Share of the overall health bar (all parts sum to 100) |
+| severable | Detaches as a rigid body at 0 HP (arms, tail) |
+| armored | Hits read as armor (plates) |
+| regenerates | Legs: regrow after a quiet spell and after a collapse |
+
+| Monster field | Purpose |
+|---|---|
+| min_damage_share | Chip damage that always passes armor |
+| core_protected_mult, core_exposed_mult | Core multiplier with all plates intact (ramps to 1 as plates break) and once exposed |
+| eye_mult, torso_mult | Weak-point eyes; hide hits that go to the core |
+| poise_threshold, poise_recovery, poise_recovery_delay | Stagger build-up and decay |
+| stagger_time, sever_stagger_time, tailless_poise_mult | Stagger lengths; balance after losing the tail |
+| collapse_time, leg_restore_after_collapse | Collapse on leg loss and the HP the leg regrows to |
+| leg_regen_rate, leg_regen_delay, leg_regen_cap, limp_threshold | Slow leg regrowth and limping |
+| phase_thresholds | Overall health where phases 2, 3 and 4 begin |

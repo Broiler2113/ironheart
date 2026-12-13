@@ -17,6 +17,8 @@ var sever_mult: float = 1.0
 var radius: float = 0.0  ## area of effect for buildings; 0 = point
 var building_mult: float = 1.0
 var is_melee: bool = false
+## Multiplier when the target is staggered or collapsed (pile bunker).
+var vs_staggered_mult: float = 1.0
 var weapon: StringName = &""
 
 
@@ -37,6 +39,7 @@ func copy() -> DamageInfo:
 	d.radius = radius
 	d.building_mult = building_mult
 	d.is_melee = is_melee
+	d.vs_staggered_mult = vs_staggered_mult
 	d.weapon = weapon
 	return d
 

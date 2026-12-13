@@ -269,9 +269,10 @@ func lock_enabled() -> bool:
 	return true
 
 
-## Picks the targeted part: Tab cycles; pressing the missile trigger snaps to
-## the part nearest the crosshair inside the lock cone; a dead or missing
-## target falls back to the nearest part in front.
+## Picks the targeted part: Tab cycles; pressing the missile trigger
+## targets the part under the crosshair (or nearest it inside the lock
+## cone); a dead or missing target falls back the same way, then to the
+## first living part.
 func _update_targeting() -> void:
 	var monster: Node3D = GameState.monster
 	if monster == null or not monster.has_method(&"target_candidates"):
@@ -281,17 +282,24 @@ func _update_targeting() -> void:
 	var cands: Array[Dictionary] = monster.call(&"target_candidates")
 	if input.cycle_target != 0:
 		target_id = TargetSelector.cycle(cands, target_id, input.cycle_target)
-	if input.fire_missiles and not _missiles_held:
-		var i: int = TargetSelector.best_in_cone(cands, aim_origin(), aim_direction(), deg_to_rad(weapons.missiles.lock_cone_deg))
-		if i >= 0:
-			target_id = cands[i]["id"] as StringName
+	var current: Dictionary = TargetSelector.find(cands, target_id)
+	if (input.fire_missiles and not _missiles_held) or current.is_empty() or not bool(current["alive"]):
+		var pick: StringName = _part_near_crosshair(cands)
+		if pick != &"":
+			target_id = pick
+		elif current.is_empty() or not bool(current["alive"]):
+			target_id = TargetSelector.cycle(cands, &"", 1)
 	_missiles_held = input.fire_missiles
 	var entry: Dictionary = TargetSelector.find(cands, target_id)
-	if entry.is_empty() or not bool(entry["alive"]):
-		var j: int = TargetSelector.best_in_cone(cands, aim_origin(), aim_direction(), PI)
-		entry = cands[j] if j >= 0 else {}
-	target_id = entry.get("id", &"") as StringName
 	target_node = entry.get("node", null) as Node3D
+
+
+func _part_near_crosshair(cands: Array[Dictionary]) -> StringName:
+	var under: Dictionary = TargetSelector.find(cands, weapons.aim_part)
+	if not under.is_empty() and bool(under["alive"]):
+		return weapons.aim_part
+	var i: int = TargetSelector.best_in_cone(cands, aim_origin(), aim_direction(), deg_to_rad(weapons.missiles.lock_cone_deg))
+	return cands[i]["id"] as StringName if i >= 0 else &""
 
 
 # --- shield ------------------------------------------------------------------
@@ -361,18 +369,28 @@ func _update_shield_visual(delta: float) -> void:
 
 # --- debug -------------------------------------------------------------------
 
-## DebugOverlay --capture-setup hook. "weapons": drops the controller and
-## holds shield + rotary fire at the monster for screenshots.
+## DebugOverlay --capture-setup hook (comma-separated names). "weapons":
+## hold shield + rotary fire; "close": stand 110 m from the monster. Both
+## drop the controller and aim at the monster's chest.
 func debug_capture_setup(setup: String) -> void:
-	if setup != "weapons":
+	var names: PackedStringArray = setup.split(",")
+	if not (names.has("weapons") or names.has("close")):
 		return
 	if controller:
 		controller.queue_free()
 		controller = null
-	input.shield = true
-	input.fire_primary = true
-	if GameState.monster:
-		input.aim_target = GameState.monster.global_position + Vector3(0.0, 24.0, 0.0)
+	var mon: Node3D = GameState.monster
+	if mon == null:
+		return
+	if names.has("close"):
+		var fwd: Vector3 = -mon.global_basis.z
+		global_position = mon.global_position + fwd * 110.0 + mon.global_basis.x * 25.0
+		legs_heading = atan2(fwd.x, fwd.z)
+	var chest: Vector3 = mon.global_position + Vector3(0.0, 40.0, 0.0)
+	input.aim_target = chest
+	if names.has("weapons"):
+		input.shield = true
+		input.fire_primary = true
 
 
 func debug_lines() -> PackedStringArray:

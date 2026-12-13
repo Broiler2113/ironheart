@@ -10,6 +10,7 @@ const GORE_SUBSTITUTE: Dictionary = {
 	&"blood_mist": &"",
 	&"gore_chunks": &"sparks",
 	&"wound_ooze": &"",
+	&"blood_fountain": &"ichor_fountain",
 }
 const REDUCED_RATIO: float = 0.35
 
@@ -78,6 +79,31 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 		_rings.append({"ring": fx.get_meta(&"ring"), "t": 0.0, "radius": float(fx.get_meta(&"ring_radius")) * scale})
 	_budget.append(Vector2(_time + float(fx.get_meta(&"life")), float(count) * ratio))
 	spawned[name_resolved] = int(spawned.get(name_resolved, 0)) + 1
+
+
+## Continuous effect (stump fountains, fires, steam) parented to `parent` at
+## `local_pos`, emitting along `dir` (parent space). Stops emitting after
+## `duration` seconds (0 = keeps going). Null when the gore setting hides it.
+func attach(effect: StringName, parent: Node3D, local_pos: Vector3 = Vector3.ZERO, dir: Vector3 = Vector3.UP, duration: float = 0.0) -> GPUParticles3D:
+	var e: StringName = resolve(effect)
+	if e == &"" or not EffectLibrary.CONTINUOUS.has(e):
+		return null
+	var p: GPUParticles3D = EffectLibrary.continuous(e, _particle_mult)
+	if Settings.gore == Settings.Gore.REDUCED and EffectLibrary.is_organic(e):
+		p.amount_ratio = REDUCED_RATIO
+	p.position = local_pos
+	p.basis = _basis_from_dir(dir)
+	parent.add_child(p)
+	p.emitting = true
+	spawned[e] = int(spawned.get(e, 0)) + 1
+	if duration > 0.0:
+		get_tree().create_timer(duration, false).timeout.connect(_stop_emitting.bind(p))
+	return p
+
+
+func _stop_emitting(p: GPUParticles3D) -> void:
+	if is_instance_valid(p):
+		p.emitting = false
 
 
 func active_particles() -> int:

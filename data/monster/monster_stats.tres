@@ -1,0 +1,206 @@
+[gd_resource type="Resource" script_class="MonsterStats" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/monster_stats.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/monster/monster_part_stats.gd" id="2"]
+
+[sub_resource type="Resource" id="head"]
+script = ExtResource("2")
+id = &"head"
+max_hp = 3000.0
+armor_pct = 0.1
+armor_flat = 0.0
+mult_kinetic = 1.0
+mult_acid = 0.3
+mult_explosive = 1.0
+mult_shock = 1.0
+weight = 6.0
+severable = false
+armored = false
+regenerates = false
+
+[sub_resource type="Resource" id="jaw"]
+script = ExtResource("2")
+id = &"jaw"
+max_hp = 2000.0
+armor_pct = 0.1
+armor_flat = 0.0
+mult_kinetic = 1.0
+mult_acid = 0.3
+mult_explosive = 1.0
+mult_shock = 1.0
+weight = 3.0
+severable = false
+armored = false
+regenerates = false
+
+[sub_resource type="Resource" id="left_arm"]
+script = ExtResource("2")
+id = &"left_arm"
+max_hp = 3500.0
+armor_pct = 0.15
+armor_flat = 1.0
+mult_kinetic = 1.0
+mult_acid = 0.3
+mult_explosive = 1.0
+mult_shock = 0.8
+weight = 5.0
+severable = true
+armored = false
+regenerates = false
+
+[sub_resource type="Resource" id="right_arm"]
+script = ExtResource("2")
+id = &"right_arm"
+max_hp = 3500.0
+armor_pct = 0.15
+armor_flat = 1.0
+mult_kinetic = 1.0
+mult_acid = 0.3
+mult_explosive = 1.0
+mult_shock = 0.8
+weight = 5.0
+severable = true
+armored = false
+regenerates = false
+
+[sub_resource type="Resource" id="tail"]
+script = ExtResource("2")
+id = &"tail"
+max_hp = 3200.0
+armor_pct = 0.15
+armor_flat = 1.0
+mult_kinetic = 1.0
+mult_acid = 0.3
+mult_explosive = 1.0
+mult_shock = 0.8
+weight = 4.0
+severable = true
+armored = false
+regenerates = false
+
+[sub_resource type="Resource" id="plate_1"]
+script = ExtResource("2")
+id = &"plate_1"
+max_hp = 2400.0
+armor_pct = 0.4
+armor_flat = 1.5
+mult_kinetic = 0.75
+mult_acid = 0.2
+mult_explosive = 1.25
+mult_shock = 0.5
+weight = 5.0
+severable = false
+armored = true
+regenerates = false
+
+[sub_resource type="Resource" id="plate_2"]
+script = ExtResource("2")
+id = &"plate_2"
+max_hp = 2400.0
+armor_pct = 0.4
+armor_flat = 1.5
+mult_kinetic = 0.75
+mult_acid = 0.2
+mult_explosive = 1.25
+mult_shock = 0.5
+weight = 5.0
+severable = false
+armored = true
+regenerates = false
+
+[sub_resource type="Resource" id="plate_3"]
+script = ExtResource("2")
+id = &"plate_3"
+max_hp = 2400.0
+armor_pct = 0.4
+armor_flat = 1.5
+mult_kinetic = 0.75
+mult_acid = 0.2
+mult_explosive = 1.25
+mult_shock = 0.5
+weight = 5.0
+severable = false
+armored = true
+regenerates = false
+
+[sub_resource type="Resource" id="plate_4"]
+script = ExtResource("2")
+id = &"plate_4"
+max_hp = 2400.0
+armor_pct = 0.4
+armor_flat = 1.5
+mult_kinetic = 0.75
+mult_acid = 0.2
+mult_explosive = 1.25
+mult_shock = 0.5
+weight = 5.0
+severable = false
+armored = true
+regenerates = false
+
+[sub_resource type="Resource" id="left_leg"]
+script = ExtResource("2")
+id = &"left_leg"
+max_hp = 5000.0
+armor_pct = 0.25
+armor_flat = 2.0
+mult_kinetic = 0.9
+mult_acid = 0.3
+mult_explosive = 1.0
+mult_shock = 0.8
+weight = 8.0
+severable = false
+armored = false
+regenerates = true
+
+[sub_resource type="Resource" id="right_leg"]
+script = ExtResource("2")
+id = &"right_leg"
+max_hp = 5000.0
+armor_pct = 0.25
+armor_flat = 2.0
+mult_kinetic = 0.9
+mult_acid = 0.3
+mult_explosive = 1.0
+mult_shock = 0.8
+weight = 8.0
+severable = false
+armored = false
+regenerates = true
+
+[sub_resource type="Resource" id="core"]
+script = ExtResource("2")
+id = &"core"
+max_hp = 9000.0
+armor_pct = 0.0
+armor_flat = 0.0
+mult_kinetic = 1.0
+mult_acid = 0.5
+mult_explosive = 1.2
+mult_shock = 1.0
+weight = 41.0
+severable = false
+armored = false
+regenerates = false
+
+[resource]
+script = ExtResource("1")
+parts = Array[ExtResource("2")]([SubResource("head"), SubResource("jaw"), SubResource("left_arm"), SubResource("right_arm"), SubResource("tail"), SubResource("plate_1"), SubResource("plate_2"), SubResource("plate_3"), SubResource("plate_4"), SubResource("left_leg"), SubResource("right_leg"), SubResource("core")])
+min_damage_share = 0.1
+core_protected_mult = 0.2
+core_exposed_mult = 1.5
+eye_mult = 2.5
+torso_mult = 0.5
+poise_threshold = 350.0
+poise_recovery = 40.0
+poise_recovery_delay = 1.5
+stagger_time = 3.0
+sever_stagger_time = 3.5
+tailless_poise_mult = 0.7
+collapse_time = 7.0
+leg_restore_after_collapse = 0.3
+leg_regen_rate = 0.01
+leg_regen_delay = 10.0
+leg_regen_cap = 0.6
+limp_threshold = 0.5
+phase_thresholds = PackedFloat32Array(0.7, 0.35, 0.1)

@@ -5,6 +5,10 @@ extends Scenario
 var blocks: Array[bool] = []
 
 
+func configure_arena(a: Arena) -> void:
+	a.use_target_dummy = true
+
+
 func run() -> void:
 	var mech: Mech = arena.mech
 	var dummy: TargetDummy = GameState.monster as TargetDummy

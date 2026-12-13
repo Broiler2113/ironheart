@@ -1,0 +1,355 @@
+class_name MonsterBody
+extends Node3D
+## Procedural monster rig (about 60 m tall) built from primitives: pelvis,
+## two legs, a forward-leaning torso with four back plates over a glowing
+## chest core, neck, head with eyes and a hinged jaw, two clawed arms and a
+## six-segment tail. Part hitboxes (Area3D on MONSTER_HITBOX) ride on the
+## joints. Local -Z is forward. pose() drives breathing, gait, stagger,
+## collapse and head tracking; sever()/detach() turn parts into rigid bodies.
+
+const PELVIS_Y: float = 29.0
+const TAIL_SEGMENTS: int = 6
+const SEVER_TAIL_AT: int = 1
+const PLATE_IDS: Array[StringName] = [&"plate_1", &"plate_2", &"plate_3", &"plate_4"]
+const ARM_IDS: Array[StringName] = [&"left_arm", &"right_arm"]
+const LEG_IDS: Array[StringName] = [&"left_leg", &"right_leg"]
+
+var pelvis: Node3D
+var torso: Node3D
+var neck: Node3D
+var head: Node3D
+var jaw: Node3D
+var shoulders: Array[Node3D] = []
+var elbows: Array[Node3D] = []
+var hips: Array[Node3D] = []
+var knees: Array[Node3D] = []
+var ankles: Array[Node3D] = []
+var tail: Array[Node3D] = []
+var plates: Dictionary = {}  ## plate id -> pivot
+var ribs: Array[Node3D] = []  ## rib halves over the core; swing open in phase 4
+var hitboxes: Dictionary = {}  ## part id -> Array of Area3D
+var aim_nodes: Dictionary = {}  ## part id -> Node3D the HUD and missiles aim at
+var limb_roots: Dictionary = {}  ## severable part id -> joint that detaches
+var stumps: Dictionary = {}  ## severable part id -> wound mesh shown after severing
+## 0 = closed. The AI opens it for roars and bites.
+var jaw_open: float = 0.0
+
+var _owner_target: Node = null
+var _hide: StandardMaterial3D
+var _belly: StandardMaterial3D
+var _bone: StandardMaterial3D
+var _claw: StandardMaterial3D
+var _wound: StandardMaterial3D
+var _core_mat: StandardMaterial3D
+var _eye_mat: StandardMaterial3D
+var _t: float = 0.0
+var _jaw_broken: bool = false
+var _core_open: float = 0.0
+var _core_open_target: bool = false
+
+
+func build(damage_target: Node, stats: MonsterStats) -> void:
+	_owner_target = damage_target
+	_hide = MeshUtil.mat(Color(0.15, 0.16, 0.14), 0.85)
+	_belly = MeshUtil.mat(Color(0.32, 0.27, 0.22), 0.8)
+	_bone = MeshUtil.mat(Color(0.46, 0.42, 0.36), 0.55, 0.1)
+	_claw = MeshUtil.mat(Color(0.78, 0.74, 0.64), 0.4)
+	_wound = MeshUtil.mat(Color(0.4, 0.03, 0.03), 0.3, 0.0, Color(0.5, 0.02, 0.0), 0.4)
+	_core_mat = MeshUtil.mat(Color(1.0, 0.45, 0.15), 0.3, 0.0, Color(1.0, 0.35, 0.08), 1.0)
+	_eye_mat = MeshUtil.mat(Color(1.0, 0.85, 0.3), 0.3, 0.0, Color(1.0, 0.75, 0.2), 4.0)
+
+	pelvis = MeshUtil.pivot("Pelvis", self, Vector3(0.0, PELVIS_Y, 0.0))
+	MeshUtil.capsule(7.0, 19.0, _hide, pelvis, Vector3.ZERO, Vector3(0.0, 0.0, 90.0))
+	_hitbox(&"core", pelvis, _capsule(7.0, 19.0), Vector3.ZERO, Vector3(0.0, 0.0, 90.0), stats.torso_mult, DamageInfo.Hit.ARMOR)
+	_build_legs()
+	_build_torso(stats)
+	_build_head(stats)
+	_build_arms()
+	_build_tail()
+	pose(0.0, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
+
+
+func _build_legs() -> void:
+	for i: int in 2:
+		var side: float = -1.0 if i == 0 else 1.0
+		var id: StringName = LEG_IDS[i]
+		var hip := MeshUtil.pivot("Hip%d" % i, pelvis, Vector3(8.0 * side, -1.0, 0.0))
+		MeshUtil.capsule(4.4, 17.0, _hide, hip, Vector3(0.0, -7.5, 0.0))
+		var knee := MeshUtil.pivot("Knee%d" % i, hip, Vector3(0.0, -15.0, 0.0))
+		MeshUtil.capsule(3.3, 15.0, _hide, knee, Vector3(0.0, -6.5, 0.0))
+		var ankle := MeshUtil.pivot("Ankle%d" % i, knee, Vector3(0.0, -13.0, 0.0))
+		MeshUtil.box(Vector3(7.5, 3.0, 11.0), _hide, ankle, Vector3(0.0, -1.2, -2.0))
+		for c: int in 3:
+			MeshUtil.cylinder(0.1, 1.0, 4.0, _claw, ankle, Vector3((c - 1) * 2.6, -1.8, -8.6), Vector3(-80.0, 0.0, 0.0), 6)
+		aim_nodes[id] = _hitbox(id, hip, _capsule(4.6, 17.0), Vector3(0.0, -7.5, 0.0))
+		_hitbox(id, knee, _capsule(3.6, 15.0), Vector3(0.0, -6.5, 0.0))
+		_hitbox(id, ankle, _box(Vector3(8.0, 3.6, 11.5)), Vector3(0.0, -1.2, -2.0))
+		hips.append(hip)
+		knees.append(knee)
+		ankles.append(ankle)
+
+
+func _build_torso(stats: MonsterStats) -> void:
+	torso = MeshUtil.pivot("Torso", pelvis, Vector3(0.0, 2.0, -1.0))
+	MeshUtil.capsule(9.0, 27.0, _hide, torso, Vector3(0.0, 11.0, 0.0))
+	MeshUtil.capsule(6.5, 19.0, _belly, torso, Vector3(0.0, 9.0, -3.6))
+	_hitbox(&"core", torso, _capsule(9.0, 27.0), Vector3(0.0, 11.0, 0.0), Vector3.ZERO, stats.torso_mult, DamageInfo.Hit.ARMOR)
+	MeshUtil.sphere(4.2, _core_mat, torso, Vector3(0.0, 15.5, -7.6), 20)
+	var light := OmniLight3D.new()
+	light.name = "CoreLight"
+	light.light_color = Color(1.0, 0.45, 0.15)
+	light.omni_range = 26.0
+	light.light_energy = 1.0
+	light.position = Vector3(0.0, 15.5, -11.0)
+	torso.add_child(light)
+	aim_nodes[&"core"] = _hitbox(&"core", torso, _sphere(4.6), Vector3(0.0, 15.5, -8.0))
+	for r: int in 3:
+		for s: float in [-1.0, 1.0]:
+			var rib := MeshUtil.pivot("Rib%d" % r, torso, Vector3(s * (5.8 - r * 0.6), 12.0 + r * 3.4, -8.6))
+			rib.set_meta(&"side", s)
+			MeshUtil.box(Vector3(5.6 - r * 0.6, 1.1, 1.4), _bone, rib, Vector3(-s * (2.8 - r * 0.3), 0.0, 0.0))
+			ribs.append(rib)
+	for i: int in PLATE_IDS.size():
+		var id: StringName = PLATE_IDS[i]
+		var p := MeshUtil.pivot("Plate%d" % (i + 1), torso, Vector3(0.0, 3.5 + i * 5.6, 9.4))
+		p.rotation.x = 0.25
+		var w: float = 15.0 - i * 2.0
+		MeshUtil.box(Vector3(w, 5.4, 2.2), _bone, p)
+		MeshUtil.box(Vector3(1.8, 4.6, 3.0), _bone, p, Vector3(0.0, 0.6, 1.6), Vector3(-20.0, 0.0, 0.0))
+		aim_nodes[id] = _hitbox(id, p, _box(Vector3(w + 1.0, 6.0, 3.6)), Vector3(0.0, 0.0, 0.4))
+		plates[id] = p
+
+
+func _build_head(stats: MonsterStats) -> void:
+	neck = MeshUtil.pivot("Neck", torso, Vector3(0.0, 23.0, -2.5))
+	neck.rotation.x = -0.55
+	MeshUtil.capsule(4.8, 13.0, _hide, neck, Vector3(0.0, 4.0, 0.0))
+	_hitbox(&"head", neck, _capsule(5.0, 13.0), Vector3(0.0, 4.0, 0.0))
+	head = MeshUtil.pivot("Head", neck, Vector3(0.0, 9.5, 0.0))
+	MeshUtil.box(Vector3(8.0, 6.5, 13.0), _hide, head, Vector3(0.0, 0.6, -4.0))
+	MeshUtil.box(Vector3(8.8, 1.6, 5.0), _bone, head, Vector3(0.0, 3.6, -6.5))
+	for s: float in [-1.0, 1.0]:
+		MeshUtil.cylinder(0.2, 1.3, 7.0, _bone, head, Vector3(3.2 * s, 4.2, 1.5), Vector3(-60.0, 0.0, -18.0 * s), 6)
+		MeshUtil.sphere(1.1, _eye_mat, head, Vector3(2.7 * s, 1.8, -10.0), 10)
+		_hitbox(&"head", head, _sphere(1.8), Vector3(2.7 * s, 1.8, -10.0), Vector3.ZERO, stats.eye_mult, DamageInfo.Hit.WEAK)
+	aim_nodes[&"head"] = _hitbox(&"head", head, _box(Vector3(8.6, 7.0, 13.6)), Vector3(0.0, 0.6, -4.0))
+	jaw = MeshUtil.pivot("Jaw", head, Vector3(0.0, -2.4, -0.5))
+	MeshUtil.box(Vector3(7.0, 2.4, 11.5), _hide, jaw, Vector3(0.0, -1.0, -5.2))
+	for t: int in 5:
+		MeshUtil.cylinder(0.05, 0.5, 1.8, _claw, jaw, Vector3(-2.6 + t * 1.3, 0.8, -9.8), Vector3.ZERO, 5)
+	aim_nodes[&"jaw"] = _hitbox(&"jaw", jaw, _box(Vector3(7.6, 3.2, 12.0)), Vector3(0.0, -1.0, -5.2))
+
+
+func _build_arms() -> void:
+	for i: int in 2:
+		var side: float = -1.0 if i == 0 else 1.0
+		var id: StringName = ARM_IDS[i]
+		var sh := MeshUtil.pivot("Shoulder%d" % i, torso, Vector3(10.5 * side, 18.0, -3.0))
+		MeshUtil.sphere(4.6, _hide, sh)
+		MeshUtil.capsule(3.4, 15.0, _hide, sh, Vector3(0.0, -6.5, 0.0))
+		var el := MeshUtil.pivot("Elbow%d" % i, sh, Vector3(0.0, -13.0, 0.0))
+		MeshUtil.capsule(2.9, 14.0, _hide, el, Vector3(0.0, -6.0, 0.0))
+		var hand := MeshUtil.pivot("Hand%d" % i, el, Vector3(0.0, -12.5, 0.0))
+		MeshUtil.sphere(3.0, _hide, hand)
+		for c: int in 3:
+			MeshUtil.cylinder(0.08, 0.9, 6.0, _claw, hand, Vector3((c - 1) * 1.7, -3.6, -1.2), Vector3(-25.0, 0.0, (c - 1) * 8.0), 6)
+		_hitbox(id, sh, _capsule(3.8, 17.0), Vector3(0.0, -6.0, 0.0))
+		aim_nodes[id] = _hitbox(id, el, _capsule(3.2, 14.0), Vector3(0.0, -6.0, 0.0))
+		_hitbox(id, hand, _sphere(4.0), Vector3(0.0, -1.5, 0.0))
+		limb_roots[id] = sh
+		var stump := MeshUtil.sphere(4.0, _wound, torso, sh.position, 12)
+		stump.visible = false
+		stumps[id] = stump
+		shoulders.append(sh)
+		elbows.append(el)
+
+
+func _build_tail() -> void:
+	var parent: Node3D = pelvis
+	var pos := Vector3(0.0, 0.5, 6.0)
+	for i: int in TAIL_SEGMENTS:
+		var seg := MeshUtil.pivot("Tail%d" % i, parent, pos)
+		var f: float = float(i) / float(TAIL_SEGMENTS - 1)
+		var r: float = lerpf(5.6, 1.4, f)
+		var length: float = lerpf(8.5, 5.5, f)
+		MeshUtil.capsule(r, length + r * 2.0, _hide, seg, Vector3(0.0, 0.0, length * 0.5), Vector3(90.0, 0.0, 0.0))
+		MeshUtil.box(Vector3(0.8, r * 0.9, r * 1.2), _bone, seg, Vector3(0.0, r * 0.9, length * 0.5), Vector3(-30.0, 0.0, 0.0))
+		var hb: Area3D = _hitbox(&"tail", seg, _capsule(r * 1.1, length + r * 2.0), Vector3(0.0, 0.0, length * 0.5), Vector3(90.0, 0.0, 0.0))
+		if i == 2:
+			aim_nodes[&"tail"] = hb
+		if i == SEVER_TAIL_AT:
+			var stump := MeshUtil.sphere(r * 1.05, _wound, parent, pos, 12)
+			stump.visible = false
+			stumps[&"tail"] = stump
+			limb_roots[&"tail"] = seg
+		tail.append(seg)
+		parent = seg
+		pos = Vector3(0.0, 0.0, length)
+
+
+# --- animation -----------------------------------------------------------
+
+## gait: 0..1 walk amount; stride_phase: radians; look: world point to face
+## (INF = straight ahead); stagger and collapse: 0..1 blends; limp: 0..1.
+func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger: float, collapse: float, limp: float) -> void:
+	_t += delta
+	var breath: float = sin(_t * 1.3)
+	var bob: float = absf(sin(stride_phase)) * gait
+	pelvis.position.y = PELVIS_Y - collapse * 19.5 - bob * 1.2 + breath * 0.15
+	pelvis.rotation.x = -collapse * 0.25 + stagger * 0.12
+	pelvis.rotation.z = limp * 0.07 * sin(stride_phase) + stagger * 0.05 * sin(_t * 5.0)
+	torso.rotation.x = -0.45 + breath * 0.015 + stagger * 0.4 - collapse * 0.35
+	for i: int in 2:
+		var ph: float = stride_phase + PI * float(i)
+		var swing: float = sin(ph) * 0.45 * gait * (1.0 - limp * 0.4)
+		var lift: float = maxf(0.0, cos(ph)) * gait
+		var a: float = 0.35 + swing + collapse * 1.2
+		var b: float = -0.7 - lift * 0.55 - collapse * 1.9
+		hips[i].rotation.x = a
+		knees[i].rotation.x = b
+		ankles[i].rotation.x = -(a + b) - pelvis.rotation.x
+		var side: float = -1.0 if i == 0 else 1.0
+		var arm_swing: float = -swing * 0.5 + sin(_t * 0.7 + float(i)) * 0.04
+		shoulders[i].rotation = Vector3(0.95 + arm_swing - stagger * 1.1 + collapse * 0.6, 0.0, side * (0.22 + stagger * 0.35 + collapse * 0.3))
+		elbows[i].rotation.x = 0.9 - stagger * 0.5 - collapse * 0.4
+	for i: int in tail.size():
+		var sway: float = sin(_t * 0.9 - float(i) * 0.6) * (0.08 + 0.06 * gait)
+		tail[i].rotation = Vector3((-0.12 if i == 0 else 0.07) + collapse * 0.04, sway, 0.0)
+	neck.rotation.x = -0.55 + stagger * 0.3 + collapse * 0.45
+	jaw.rotation.x = -(0.9 if _jaw_broken else jaw_open * 0.65)
+	jaw.rotation.z = 0.25 if _jaw_broken else 0.0
+	_look(delta, look)
+	_core_open = move_toward(_core_open, 1.0 if _core_open_target else 0.0, delta * 0.8)
+	for rib: Node3D in ribs:
+		rib.rotation.y = -float(rib.get_meta(&"side")) * _core_open * 1.3
+
+
+func _look(delta: float, look: Vector3) -> void:
+	var fwd: Vector3 = -global_basis.z
+	var dir: Vector3 = fwd if not look.is_finite() else (look - head.global_position).normalized()
+	var yaw: float = clampf(fwd.signed_angle_to(Vector3(dir.x, 0.0, dir.z), Vector3.UP), -1.0, 1.0)
+	var pitch: float = clampf(asin(clampf(dir.y, -1.0, 1.0)), -0.7, 0.35)
+	var want := Basis.from_euler(Vector3(pitch, atan2(-fwd.x, -fwd.z) + yaw, 0.0))
+	var cur: Basis = head.global_basis.orthonormalized()
+	head.global_basis = cur.slerp(want, clampf(delta * 2.5, 0.0, 1.0)) if delta > 0.0 else want
+
+
+## Glow and rib opening follow how exposed the core is (0..1, 1 = open).
+func set_core_exposure(exposure: float, forced_open: bool) -> void:
+	_core_mat.emission_energy_multiplier = lerpf(0.8, 7.0, exposure)
+	(torso.get_node("CoreLight") as OmniLight3D).light_energy = lerpf(0.6, 5.0, exposure)
+	_core_open_target = forced_open
+
+
+func break_jaw() -> void:
+	_jaw_broken = true
+
+
+func blind() -> void:
+	_eye_mat.emission_energy_multiplier = 0.15
+	_eye_mat.albedo_color = Color(0.2, 0.15, 0.1)
+
+
+# --- parts ---------------------------------------------------------------
+
+func set_part_enabled(id: StringName, enabled: bool) -> void:
+	for a: Area3D in hitboxes.get(id, []):
+		a.collision_layer = Layers.MONSTER_HITBOX if enabled else 0
+
+
+## Detaches a severable part (arm or tail) into a falling rigid body under
+## `container`, hides the limb and shows the stump.
+func sever(id: StringName, container: Node, push: Vector3) -> RigidBody3D:
+	var root: Node3D = limb_roots[id]
+	var rb: RigidBody3D = detach(root, container, 45000.0, push)
+	rb.set_meta(&"severed_part", id)
+	MeshUtil.sphere(3.6 if id != &"tail" else 4.6, _wound, rb, Vector3.ZERO, 12)
+	(stumps[id] as Node3D).visible = true
+	set_part_enabled(id, false)
+	return rb
+
+
+## Copies every visible mesh under `root` into a new RigidBody3D (debris
+## layer; one convex hull per primitive mesh, so the compound collider
+## hugs the shape) at the same place, hides `root`, and pushes it.
+func detach(root: Node3D, container: Node, mass: float, push: Vector3) -> RigidBody3D:
+	var xf: Transform3D = root.global_transform.orthonormalized()
+	var rb := RigidBody3D.new()
+	rb.name = "Severed_" + String(root.name)
+	rb.collision_layer = Layers.DEBRIS
+	rb.collision_mask = Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.DEBRIS
+	rb.mass = mass
+	rb.linear_damp = 0.3
+	rb.angular_damp = 0.6
+	for mi: MeshInstance3D in _meshes(root):
+		var copy := MeshInstance3D.new()
+		copy.mesh = mi.mesh
+		copy.material_override = mi.material_override
+		copy.transform = xf.affine_inverse() * mi.global_transform
+		rb.add_child(copy)
+		var cs := CollisionShape3D.new()
+		cs.shape = mi.mesh.create_convex_shape(true, true)
+		cs.transform = copy.transform
+		rb.add_child(cs)
+	container.add_child(rb)
+	rb.global_transform = xf
+	rb.linear_velocity = push
+	var tip: Vector3 = -push.cross(Vector3.UP)
+	tip = tip.normalized() if tip.length_squared() > 0.01 else Vector3.RIGHT
+	rb.angular_velocity = tip * 0.6 + Vector3(0.0, randf_range(-0.3, 0.3), 0.0)
+	root.visible = false
+	return rb
+
+
+static func _meshes(root: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for c: Node in root.get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).visible:
+			out.append(c as MeshInstance3D)
+		if c is Node3D and (c as Node3D).visible and not c is Area3D:
+			out.append_array(_meshes(c))
+	return out
+
+
+func _hitbox(part: StringName, parent: Node3D, shape: Shape3D, pos: Vector3, rot_deg: Vector3 = Vector3.ZERO,
+		zone_mult: float = 1.0, zone_kind: int = -1) -> Area3D:
+	var a := Area3D.new()
+	a.name = "Hit_%s" % part
+	a.collision_layer = Layers.MONSTER_HITBOX
+	a.collision_mask = 0
+	a.monitoring = false
+	a.position = pos
+	a.rotation_degrees = rot_deg
+	a.set_meta(&"part_id", part)
+	a.set_meta(&"damage_target", _owner_target)
+	if zone_mult != 1.0:
+		a.set_meta(&"zone_mult", zone_mult)
+	if zone_kind >= 0:
+		a.set_meta(&"zone_kind", zone_kind)
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	a.add_child(cs)
+	parent.add_child(a)
+	if not hitboxes.has(part):
+		hitboxes[part] = []
+	(hitboxes[part] as Array).append(a)
+	return a
+
+
+static func _capsule(r: float, h: float) -> CapsuleShape3D:
+	var s := CapsuleShape3D.new()
+	s.radius = r
+	s.height = maxf(h, r * 2.0)
+	return s
+
+
+static func _sphere(r: float) -> SphereShape3D:
+	var s := SphereShape3D.new()
+	s.radius = r
+	return s
+
+
+static func _box(size: Vector3) -> BoxShape3D:
+	var s := BoxShape3D.new()
+	s.size = size
+	return s

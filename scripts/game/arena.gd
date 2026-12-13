@@ -6,11 +6,15 @@ extends Node3D
 const HALF_SIZE: float = 300.0
 const MECH_START := Vector3(0.0, 0.0, 170.0)
 const DUMMY_POS := Vector3(0.0, 0.0, 60.0)
+const MONSTER_START := Vector3(0.0, 0.0, -60.0)
 
 var env_nodes: Dictionary = {}
 var mech: Mech = null
 var projectiles: ProjectileManager = null
 var hud: Hud = null
+var monster: Monster = null
+## Weapons-range mode: a static target dummy instead of the monster.
+var use_target_dummy: bool = false
 
 
 func _ready() -> void:
@@ -31,11 +35,19 @@ func _ready() -> void:
 	add_child(mech)
 	GameState.mech = mech
 	projectiles.shield_provider = mech
-	var dummy := TargetDummy.new()
-	dummy.name = "TargetDummy"
-	dummy.position = DUMMY_POS
-	add_child(dummy)
-	GameState.monster = dummy
+	if use_target_dummy:
+		var dummy := TargetDummy.new()
+		dummy.name = "TargetDummy"
+		dummy.position = DUMMY_POS
+		add_child(dummy)
+		GameState.monster = dummy
+	else:
+		monster = Monster.new()
+		monster.name = "Monster"
+		monster.position = MONSTER_START
+		monster.rotation.y = PI
+		add_child(monster)
+		GameState.monster = monster
 	hud = Hud.new()
 	hud.name = "Hud"
 	add_child(hud)
