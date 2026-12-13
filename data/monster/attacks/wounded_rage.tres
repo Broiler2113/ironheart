@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AttackStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/attack_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"wounded_rage"
+shape = 0
+pose = &"swipe"
+min_phase = 1
+max_phase = 4
+weight = 1.1
+bands = 1
+requires = &"arm_lost"
+windup = 0.7
+active = 0.35
+recovery = 1.4
+cooldown = 9.0
+tracking_deg = 80.0
+combo_hits = 4
+combo_min_phase = 1
+damage = 120.0
+damage_type = 0
+reach = 42.0
+arc_deg = 130.0
+speed = 0.0
+knockback = 7.0
+mech_stagger = 0.2
+emp_time = 0.0
+building_damage = 900.0
+dodge_by_boost = false
+prefers_flank = false
+gap_closer = false
+struggle_time = 0.0
+struggle_step = 0.0
+struggle_drain = 0.0
+escape_damage = 0.0
+pool_radius = 0.0
+pool_time = 0.0
+pool_dps = 0.0
+telegraph_fx = &"blood_spray"
+telegraph_sfx = &"rage_howl"

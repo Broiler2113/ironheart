@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AttackStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/attack_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stomp"
+shape = 2
+pose = &"stomp"
+min_phase = 1
+max_phase = 4
+weight = 0.8
+bands = 3
+requires = &""
+windup = 1.2
+active = 0.6
+recovery = 1.1
+cooldown = 8.0
+tracking_deg = 20.0
+combo_hits = 0
+combo_min_phase = 0
+damage = 110.0
+damage_type = 0
+reach = 95.0
+arc_deg = 0.0
+speed = 60.0
+knockback = 6.0
+mech_stagger = 1.0
+emp_time = 0.0
+building_damage = 700.0
+dodge_by_boost = true
+prefers_flank = false
+gap_closer = false
+struggle_time = 0.0
+struggle_step = 0.0
+struggle_drain = 0.0
+escape_damage = 0.0
+pool_radius = 0.0
+pool_time = 0.0
+pool_dps = 0.0
+telegraph_fx = &"dust_cloud"
+telegraph_sfx = &"stomp_windup"

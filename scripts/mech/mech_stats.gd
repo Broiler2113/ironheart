@@ -73,6 +73,8 @@ extends Resource
 @export var shield_break_recharge: float
 @export var perfect_block_window: float
 @export var shield_radius: float
+## EMP duration multiplier when the raised shield faces the source.
+@export var shield_emp_mult: float
 
 @export_group("Repair")
 @export var repair_duration: float

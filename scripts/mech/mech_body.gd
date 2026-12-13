@@ -134,6 +134,18 @@ func set_plasma_charge(charge: float) -> void:
 	_plasma_mat.emission_energy_multiplier = 0.2 + charge * 6.0
 
 
+## Component hitbox nearest to a world point.
+func nearest_hitbox(point: Vector3) -> Area3D:
+	var best: Area3D = null
+	var best_d: float = INF
+	for area: Area3D in hitboxes.values():
+		var d: float = area.global_position.distance_squared_to(point)
+		if d < best_d:
+			best_d = d
+			best = area
+	return best
+
+
 ## Local-space center of a component hitbox relative to the mech root.
 func hitbox_position(comp: StringName) -> Vector3:
 	var area: Area3D = hitboxes.get(comp) as Area3D

@@ -1,7 +1,18 @@
-[gd_resource type="Resource" script_class="MonsterStats" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="MonsterStats" format=3]
 
 [ext_resource type="Script" path="res://scripts/monster/monster_stats.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/monster/monster_part_stats.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/monster/attack_stats.gd" id="3"]
+[ext_resource type="Resource" path="res://data/monster/attacks/claw_swipe.tres" id="a_claw_swipe"]
+[ext_resource type="Resource" path="res://data/monster/attacks/tail_sweep.tres" id="a_tail_sweep"]
+[ext_resource type="Resource" path="res://data/monster/attacks/stomp.tres" id="a_stomp"]
+[ext_resource type="Resource" path="res://data/monster/attacks/acid_spit.tres" id="a_acid_spit"]
+[ext_resource type="Resource" path="res://data/monster/attacks/charge.tres" id="a_charge"]
+[ext_resource type="Resource" path="res://data/monster/attacks/roar.tres" id="a_roar"]
+[ext_resource type="Resource" path="res://data/monster/attacks/grab.tres" id="a_grab"]
+[ext_resource type="Resource" path="res://data/monster/attacks/wounded_rage.tres" id="a_wounded_rage"]
+[ext_resource type="Resource" path="res://data/monster/attacks/thrash.tres" id="a_thrash"]
+[ext_resource type="Resource" path="res://data/monster/attacks/core_beam.tres" id="a_core_beam"]
 
 [sub_resource type="Resource" id="head"]
 script = ExtResource("2")
@@ -186,6 +197,7 @@ regenerates = false
 [resource]
 script = ExtResource("1")
 parts = Array[ExtResource("2")]([SubResource("head"), SubResource("jaw"), SubResource("left_arm"), SubResource("right_arm"), SubResource("tail"), SubResource("plate_1"), SubResource("plate_2"), SubResource("plate_3"), SubResource("plate_4"), SubResource("left_leg"), SubResource("right_leg"), SubResource("core")])
+attacks = Array[ExtResource("3")]([ExtResource("a_claw_swipe"), ExtResource("a_tail_sweep"), ExtResource("a_stomp"), ExtResource("a_acid_spit"), ExtResource("a_charge"), ExtResource("a_roar"), ExtResource("a_grab"), ExtResource("a_wounded_rage"), ExtResource("a_thrash"), ExtResource("a_core_beam")])
 min_damage_share = 0.1
 core_protected_mult = 0.2
 core_exposed_mult = 1.5
@@ -204,3 +216,30 @@ leg_regen_delay = 10.0
 leg_regen_cap = 0.6
 limp_threshold = 0.5
 phase_thresholds = PackedFloat32Array(0.7, 0.35, 0.1)
+walk_speed = 11.0
+turn_rate_deg = 45.0
+limp_speed_mult = 0.55
+avoid_distance = 70.0
+band_close = 48.0
+band_mid = 150.0
+intro_time = 3.5
+transition_time = 3.5
+attack_interval = PackedFloat32Array(2.2, 1.7, 1.2, 0.6)
+attack_speed = PackedFloat32Array(1.0, 1.1, 1.3, 1.5)
+combo_windup_mult = 0.45
+replan_time = 7.0
+in_band_weight = 1.5
+variety_memory = 4
+variety_penalty = 0.3
+stale_time = 45.0
+stale_weight = 3.0
+novelty_weight = 8.0
+flank_angle_deg = 60.0
+flank_weight = 3.0
+stunned_grab_weight = 3.0
+pressure_rise = 0.08
+pressure_decay = 0.2
+pressure_interval_mult = 0.35
+pressure_gap_weight = 3.0
+charge_stun_time = 4.0
+broken_head_tracking_mult = 0.5

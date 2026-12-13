@@ -4,6 +4,8 @@ extends Resource
 ## target-cycling order. See docs/TUNING.md.
 
 @export var parts: Array[MonsterPartStats] = []
+## The moveset (data/monster/attacks/*.tres).
+@export var attacks: Array[AttackStats] = []
 
 @export_group("Damage")
 ## Share of a hit that always gets through armor.
@@ -44,3 +46,55 @@ extends Resource
 @export_group("Phases")
 ## Overall health below which phases 2, 3 and 4 start.
 @export var phase_thresholds: PackedFloat32Array
+
+@export_group("Movement")
+@export var walk_speed: float
+@export var turn_rate_deg: float
+## Speed and turn multiplier while limping.
+@export var limp_speed_mult: float
+## Length of the obstacle-avoidance rays.
+@export var avoid_distance: float
+
+@export_group("AI")
+## Mech distance (m) below which it is in the close band, then mid, then far.
+@export var band_close: float
+@export var band_mid: float
+@export var intro_time: float
+@export var transition_time: float
+## Pause between attacks, per phase.
+@export var attack_interval: PackedFloat32Array
+## Windup and recovery speed-up, per phase.
+@export var attack_speed: PackedFloat32Array
+## Windup multiplier for the follow-up hits of a combo.
+@export var combo_windup_mult: float
+## Seconds before an attack the monster cannot get in range for is re-picked.
+@export var replan_time: float
+## Selection weight multiplier for attacks usable from the current band.
+@export var in_band_weight: float
+## How many recent attacks the variety memory holds.
+@export var variety_memory: int
+## Weight multiplier per repeat of an attack in the variety memory.
+@export var variety_penalty: float
+## An attack unused for this long gets the full staleness bonus...
+@export var stale_time: float
+## ...which multiplies its weight by 1 + this (the monster cycles its moveset).
+@export var stale_weight: float
+## Weight multiplier for an attack not used yet this fight, so new moves
+## (phase unlocks, part-loss variants) are shown soon after they unlock.
+@export var novelty_weight: float
+## The mech is flanking when more than this far off the monster's nose.
+@export var flank_angle_deg: float
+@export var flank_weight: float
+## Grab weight multiplier while the mech is stunned.
+@export var stunned_grab_weight: float
+## Pressure gained per second while the mech stays in the far band.
+@export var pressure_rise: float
+@export var pressure_decay: float
+## Attack interval multiplier at full pressure.
+@export var pressure_interval_mult: float
+## Gap-closer weight grows by this times the pressure.
+@export var pressure_gap_weight: float
+## Stagger when a charge slams into a tall building.
+@export var charge_stun_time: float
+## Telegraph tracking multiplier once the head is broken.
+@export var broken_head_tracking_mult: float

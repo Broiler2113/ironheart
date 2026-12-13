@@ -171,6 +171,11 @@ func _draw_gauges() -> void:
 
 
 func _draw_warnings() -> void:
+	if mech.held_by:
+		var grab_msg: String = "GRABBED - MASH BOOST TO BREAK FREE"
+		var gw: float = _font.get_string_size(grab_msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		_text(Vector2((size.x - gw) * 0.5, size.y * 0.62), grab_msg, CRIT_COLOR, 24)
+		_bar(Vector2(size.x * 0.5 - 170.0, size.y * 0.62 + 14.0), "BREAK", mech.struggle, CRIT_COLOR, "", 240.0, 18.0)
 	var msg: String = ""
 	var col: Color = WARN_COLOR
 	if mech.heat.is_overheated():

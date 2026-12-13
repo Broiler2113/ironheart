@@ -96,3 +96,50 @@ Difficulty `monster_hp_mult` scales every part's `max_hp`.
 | collapse_time, leg_restore_after_collapse | Collapse on leg loss and the HP the leg regrows to |
 | leg_regen_rate, leg_regen_delay, leg_regen_cap, limp_threshold | Slow leg regrowth and limping |
 | phase_thresholds | Overall health where phases 2, 3 and 4 begin |
+
+## Monster AI — `data/monster/monster_stats.tres` (`MonsterStats`, AI fields)
+
+`MonsterBrain` decides (states, attack choice, phases); `MonsterAI` acts it
+out. An available attack's selection weight is
+`weight * variety_penalty^(uses among the last variety_memory) * (1 + stale_weight * min(time since last use / stale_time, 1))`,
+then `* novelty_weight` until first used, `* in_band_weight` when the mech is
+in one of its bands, `* flank_weight` (`prefers_flank`, mech more than
+`flank_angle_deg` off the nose), `* (1 + pressure * pressure_gap_weight)`
+(gap closers) and `* stunned_grab_weight` (grab on a stunned mech).
+
+| Field | Purpose |
+|---|---|
+| walk_speed, turn_rate_deg, limp_speed_mult, avoid_distance | Movement; building-avoidance look-ahead |
+| band_close, band_mid | Close below band_close, mid below band_mid, far beyond |
+| intro_time, transition_time | Roar intro; phase transition (invulnerable) |
+| attack_interval, attack_speed | Per phase: pause after recovery; windup/recovery speed-up |
+| combo_windup_mult | Windup of each follow-up combo hit |
+| replan_time | Re-roll the planned attack if its band isn't reached in time |
+| variety_memory, variety_penalty, stale_time, stale_weight, novelty_weight | Repeat penalty, staleness bonus, first-use bonus |
+| in_band_weight, flank_angle_deg, flank_weight, stunned_grab_weight | Situational weights |
+| pressure_rise, pressure_decay, pressure_interval_mult, pressure_gap_weight | Pressure builds while the mech stays far: shorter pauses, more gap closers |
+| charge_stun_time | Stun when a charge hits a tall building |
+| broken_head_tracking_mult | Windup tracking once the head is broken |
+
+## Attacks — `data/monster/attacks/*.tres` (`AttackStats`)
+
+Listed in `MonsterStats.attacks`. Difficulty `telegraph_mult` scales every
+windup, `monster_damage_mult` every hit on the mech (acid pools included).
+Moveset: claw_swipe (3-hit combo from phase 3), tail_sweep, stomp (phase 1+);
+acid_spit, charge, roar (2+); grab (3+); core_beam (4); wounded_rage (an arm
+lost) and thrash (jaw broken).
+
+| Field | Purpose |
+|---|---|
+| id, shape, pose | Identity; hit shape (arc, sweep, ring, projectile, charge, grab, beam); body animation |
+| min_phase, max_phase, bands, requires, weight | When it can be picked: phases, range bands, part condition (arm, tail, jaw, arm_lost, jaw_broken, core_open), base weight |
+| windup, active, recovery, cooldown | Seconds |
+| tracking_deg | Turn rate toward the mech during the windup |
+| combo_hits, combo_min_phase | Hits per attack from that phase on |
+| damage, damage_type, knockback, mech_stagger, emp_time | Effect on the mech |
+| reach, arc_deg, speed | Shape size, sweep arc, ring/projectile/charge speed |
+| building_damage, dodge_by_boost | Damage to buildings in the path; boosting avoids the hit |
+| prefers_flank, gap_closer | Selection hints |
+| struggle_time, struggle_step, struggle_drain, escape_damage | Grab: hold time, progress per boost press, decay per second, arm damage on escape |
+| pool_radius, pool_time, pool_dps | Acid pools left by the spit |
+| telegraph_fx, telegraph_sfx | Windup effect and sound slots |

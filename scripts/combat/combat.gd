@@ -18,8 +18,9 @@ static func hit(collider: Object, info: DamageInfo) -> int:
 
 ## Area damage: every damage target within radius gets one hit through its
 ## nearest collider, with linear falloff (buildings get the full info with a
-## radius and apply their own per-cell falloff). Emits Events.explosion.
-static func explode(space: PhysicsDirectSpaceState3D, pos: Vector3, radius: float, info: DamageInfo, mask: int) -> void:
+## radius and apply their own per-cell falloff). Emits Events.explosion
+## unless `announce` is false (blows that are not explosions).
+static func explode(space: PhysicsDirectSpaceState3D, pos: Vector3, radius: float, info: DamageInfo, mask: int, announce: bool = true) -> void:
 	_sphere.radius = radius
 	_params.shape = _sphere
 	_params.transform = Transform3D(Basis.IDENTITY, pos)
@@ -46,4 +47,5 @@ static func explode(space: PhysicsDirectSpaceState3D, pos: Vector3, radius: floa
 			inf.amount *= clampf(1.0 - maxf(float(entry[1]) - 6.0, 0.0) / radius, 0.25, 1.0)
 			inf.poise *= clampf(1.0 - float(entry[1]) / (radius * 2.0), 0.3, 1.0)
 		target.call(&"take_hit", inf, entry[0])
-	Events.explosion.emit(pos, radius, info.amount)
+	if announce:
+		Events.explosion.emit(pos, radius, info.amount)

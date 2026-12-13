@@ -11,6 +11,7 @@ var died: bool = false
 
 func run() -> void:
 	var mon: Monster = arena.monster
+	mon.ai.frozen = true
 	Events.monster_part_severed.connect(func(id: StringName, _p: Vector3) -> void: severed.append(id))
 	Events.monster_died.connect(func() -> void: died = true)
 	await wait(1.0)

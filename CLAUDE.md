@@ -38,10 +38,14 @@ script, scene and resource so they all get parsed.
   `part_id` / `component`. Use `Combat.hit` / `Combat.explode`.
 - Projectiles are data in `ProjectileManager` (`GameState.projectiles`), swept
   with rays each physics frame. Collision layers live in `Layers`.
+- Monster AI: `MonsterBrain` (RefCounted: states, attack choice, phases)
+  decides, `MonsterAI` (node) acts it out. Attacks are `AttackStats` `.tres`
+  in `data/monster/attacks/`, listed in `MonsterStats.attacks`.
 - Scenarios extend `Scenario` (`tests/scenarios/scenario.gd`): it loads the
   arena, awaits `run()`, and `check()` results set the exit code. Drive the
   mech with `ScriptedPilot`. Lint before running one by hand: a scenario whose
   script fails to parse never quits (check.sh caps it with `--quit-after`).
+  A scenario that isn't about the AI sets `monster.ai.frozen = true`.
 
 ## Folder map
 

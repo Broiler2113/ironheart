@@ -27,3 +27,22 @@ Each entry: what the spec asked for, what was built instead, and why.
    10 s without damage a leg regrows 1% per second, up to 60%. A leg at 0
    collapses the monster for 7 s, after which it stands up on the leg
    regrown to 30%.
+7. **No burrow.** The spec marks the burrow attack optional; it was left out.
+8. **Desperation burst.** Phase 4 has no separate flurry attack: the flurry
+   comes from phase 4's attack speed (×1.5) and short pause (0.6 s) with the
+   claw's three-hit combo, next to the sweeping core beam.
+9. **Phase transition set pieces.** M4 makes transitions invulnerable, roars,
+   shakes the camera and (into phase 2) fires the EMP roar. The building
+   smash and burning arena (M7), comms (M8) and music escalation (M10) hang
+   off `Events.phase_changed` in their milestones.
+10. **Limb-loss variants from phase 1.** The phase table lists limb-loss
+    variants under phase 3, the part-loss rules add them when the limb goes.
+    Wounded rage and thrash become available as soon as an arm is lost or the
+    jaw broken, in any phase.
+11. **Mech facing.** Attack selection reads "mech facing" as where the mech
+    stands relative to the monster's nose: a mech on the flank favours the
+    tail sweep.
+12. **Variety memory extended.** Besides penalising recent repeats, an
+    attack's weight grows the longer it goes unused and gets a large bonus
+    until first used, so every available attack shows up in a fight. A
+    windup cut short by a stagger refunds the attack's cooldown and variety.

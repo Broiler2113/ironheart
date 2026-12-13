@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AttackStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/attack_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"thrash"
+shape = 0
+pose = &"thrash"
+min_phase = 1
+max_phase = 4
+weight = 1.0
+bands = 1
+requires = &"jaw_broken"
+windup = 0.8
+active = 0.6
+recovery = 1.0
+cooldown = 8.0
+tracking_deg = 60.0
+combo_hits = 2
+combo_min_phase = 1
+damage = 130.0
+damage_type = 0
+reach = 36.0
+arc_deg = 170.0
+speed = 0.0
+knockback = 10.0
+mech_stagger = 0.4
+emp_time = 0.0
+building_damage = 700.0
+dodge_by_boost = false
+prefers_flank = false
+gap_closer = false
+struggle_time = 0.0
+struggle_step = 0.0
+struggle_drain = 0.0
+escape_damage = 0.0
+pool_radius = 0.0
+pool_time = 0.0
+pool_dps = 0.0
+telegraph_fx = &"blood_spray"
+telegraph_sfx = &"thrash_snarl"

@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AttackStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/attack_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"acid_spit"
+shape = 3
+pose = &"spit"
+min_phase = 2
+max_phase = 4
+weight = 1.0
+bands = 6
+requires = &"jaw"
+windup = 1.0
+active = 0.35
+recovery = 1.0
+cooldown = 6.0
+tracking_deg = 90.0
+combo_hits = 0
+combo_min_phase = 0
+damage = 90.0
+damage_type = 1
+reach = 300.0
+arc_deg = 0.0
+speed = 110.0
+knockback = 0.0
+mech_stagger = 0.0
+emp_time = 0.0
+building_damage = 300.0
+dodge_by_boost = false
+prefers_flank = false
+gap_closer = false
+struggle_time = 0.0
+struggle_step = 0.0
+struggle_drain = 0.0
+escape_damage = 0.0
+pool_radius = 14.0
+pool_time = 14.0
+pool_dps = 22.0
+telegraph_fx = &"steam"
+telegraph_sfx = &"acid_gurgle"

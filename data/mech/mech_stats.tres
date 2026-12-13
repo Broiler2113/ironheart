@@ -62,6 +62,7 @@ shield_melee_absorb = 0.6
 shield_break_recharge = 6.0
 perfect_block_window = 0.2
 shield_radius = 15.0
+shield_emp_mult = 0.4
 repair_duration = 4.0
 repair_amount = 0.35
 low_building_height = 22.0

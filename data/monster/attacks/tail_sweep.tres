@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AttackStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/attack_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tail_sweep"
+shape = 1
+pose = &"tail"
+min_phase = 1
+max_phase = 4
+weight = 0.9
+bands = 1
+requires = &"tail"
+windup = 1.3
+active = 1.1
+recovery = 1.2
+cooldown = 7.0
+tracking_deg = 25.0
+combo_hits = 0
+combo_min_phase = 0
+damage = 160.0
+damage_type = 0
+reach = 58.0
+arc_deg = 270.0
+speed = 0.0
+knockback = 16.0
+mech_stagger = 0.6
+emp_time = 0.0
+building_damage = 1400.0
+dodge_by_boost = true
+prefers_flank = true
+gap_closer = false
+struggle_time = 0.0
+struggle_step = 0.0
+struggle_drain = 0.0
+escape_damage = 0.0
+pool_radius = 0.0
+pool_time = 0.0
+pool_dps = 0.0
+telegraph_fx = &"dust_cloud"
+telegraph_sfx = &"tail_windup"

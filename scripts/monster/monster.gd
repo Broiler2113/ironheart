@@ -2,13 +2,14 @@ class_name Monster
 extends CharacterBody3D
 ## The monster: procedural body, part damage model, stagger and collapse.
 ## Its hitboxes route hits here (take_hit); broken parts detach, bleed and
-## change behaviour. Movement and attacks come from the AI (M4).
+## change behaviour. MonsterAI (a child) moves it and runs the attacks.
 
 const STATS_PATH: String = "res://data/monster/monster_stats.tres"
 
 var stats: MonsterStats = null
 var model := MonsterDamageModel.new()
 var body: MonsterBody = null
+var ai: MonsterAI = null
 ## World point the head tracks (INF = straight ahead).
 var look_target: Vector3 = Vector3.INF
 var gait: float = 0.0
@@ -39,6 +40,10 @@ func _ready() -> void:
 	add_child(body)
 	body.build(self, stats)
 	_update_core_visual()
+	ai = MonsterAI.new()
+	ai.name = "AI"
+	add_child(ai)
+	ai.setup(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -52,6 +57,7 @@ func _physics_process(delta: float) -> void:
 	if bool(r["stood_up"]):
 		for id: StringName in MonsterDamageModel.LEGS:
 			body.set_part_enabled(id, true)
+	ai.tick(delta)
 	_stagger_blend = move_toward(_stagger_blend, 1.0 if model.is_staggered() else 0.0, delta * 2.5)
 	_collapse_blend = move_toward(_collapse_blend, 1.0 if model.is_collapsed() else 0.0, delta * (0.9 if model.is_collapsed() else 0.35))
 	_stride_phase += gait * delta * 1.6
@@ -149,6 +155,8 @@ func force_core_open() -> void:
 
 func _die() -> void:
 	dead = true
+	velocity = Vector3.ZERO
+	ai.stop()
 	for id: StringName in model.ids:
 		body.set_part_enabled(id, false)
 	VfxManager.spawn(&"explosion_large", (body.aim_nodes[&"core"] as Node3D).global_position, Vector3.UP, 1.5)
@@ -187,6 +195,11 @@ func kill_part(id: StringName) -> void:
 
 # --- debug -----------------------------------------------------------------
 
+## DebugOverlay F7: the next phase starts at the next opportunity.
+func debug_next_phase() -> void:
+	ai.brain.force_phase(ai.brain.phase + 1)
+
+
 func debug_kill_targeted_part() -> void:
 	var mech: Mech = GameState.mech as Mech
 	var id: StringName = mech.target_id if mech and mech.target_id != &"" else &"head"
@@ -212,4 +225,5 @@ func debug_lines() -> PackedStringArray:
 	return PackedStringArray([
 		"MONSTER health %.1f%%  poise %.0f/%.0f  core x%.2f %s" % [model.overall_health() * 100.0, model.poise, model.poise_threshold(), model.core_mult(), state],
 		"  " + ", ".join(parts),
+		"  " + ai.debug_line(),
 	])

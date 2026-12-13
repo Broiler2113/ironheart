@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AttackStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/attack_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"core_beam"
+shape = 6
+pose = &"beam"
+min_phase = 4
+max_phase = 4
+weight = 1.2
+bands = 7
+requires = &"core_open"
+windup = 1.8
+active = 3.2
+recovery = 1.8
+cooldown = 16.0
+tracking_deg = 45.0
+combo_hits = 0
+combo_min_phase = 0
+damage = 260.0
+damage_type = 2
+reach = 600.0
+arc_deg = 140.0
+speed = 0.0
+knockback = 0.0
+mech_stagger = 0.0
+emp_time = 0.0
+building_damage = 2500.0
+dodge_by_boost = false
+prefers_flank = false
+gap_closer = false
+struggle_time = 0.0
+struggle_step = 0.0
+struggle_drain = 0.0
+escape_damage = 0.0
+pool_radius = 0.0
+pool_time = 0.0
+pool_dps = 0.0
+telegraph_fx = &"electric_arcs"
+telegraph_sfx = &"beam_charge"

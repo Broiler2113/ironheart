@@ -28,6 +28,16 @@ var venting: bool = false
 ## Targeted monster part (id from the monster's target_candidates()).
 var target_id: StringName = &""
 var target_node: Node3D = null
+## Seconds of lost control after a heavy hit.
+var stun_left: float = 0.0
+## Seconds of EMP blackout (screens and weapons off).
+var emp_left: float = 0.0
+## Monster hand holding the mech during a grab (null otherwise).
+var held_by: Node3D = null
+## Boost presses while held (the monster's struggle reads them) and the
+## struggle meter the HUD shows (0..1, set by the monster).
+var struggle_presses: int = 0
+var struggle: float = 0.0
 
 var _stride: float = 0.0
 var _stride_phase: float = 0.0
@@ -39,6 +49,7 @@ var _missiles_held: bool = false
 var _shield_mesh: MeshInstance3D = null
 var _shield_mat: ShaderMaterial = null
 var _shield_flash: float = 0.0
+var _push: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
@@ -64,6 +75,8 @@ func _ready() -> void:
 	body.name = "Body"
 	add_child(body)
 	body.build()
+	for area: Area3D in body.hitboxes.values():
+		area.set_meta(&"damage_target", self)
 	cockpit = Cockpit.new()
 	cockpit.name = "Cockpit"
 	body.cockpit_anchor.add_child(cockpit)
@@ -99,10 +112,21 @@ func _physics_process(delta: float) -> void:
 		controller.call(&"poll", delta)
 	elif not controls_enabled:
 		input.clear_all()
+	if held_by:
+		if input.boost_pressed:
+			struggle_presses += 1
+		input.clear_all()
+	elif stun_left > 0.0:
+		input.clear_all()
+	stun_left = maxf(stun_left - delta, 0.0)
+	emp_left = maxf(emp_left - delta, 0.0)
 	_update_systems(delta)
 	_update_aim(delta)
 	_update_targeting()
-	_update_movement(delta)
+	if held_by:
+		_follow_holder()
+	else:
+		_update_movement(delta)
 	weapons.update(delta, not weapons_locked())
 	_pose(delta)
 	_update_shield_visual(delta)
@@ -177,6 +201,8 @@ func _update_movement(delta: float) -> void:
 		var t: float = boost.elapsed / boost.duration
 		hv = boost.direction * stats.boost_speed * boost_strength() * lerpf(1.0, 0.55, t)
 		speed = fwd.dot(hv) * 0.3
+	hv += _push
+	_push = _push.move_toward(Vector3.ZERO, 40.0 * delta)
 
 	velocity.x = hv.x
 	velocity.z = hv.z
@@ -248,9 +274,9 @@ func _update_systems(delta: float) -> void:
 		Events.mech_shield_broken.emit()
 
 
-## No firing while overheated or venting.
+## No firing while overheated, venting or blacked out by an EMP.
 func weapons_locked() -> bool:
-	return heat.is_overheated() or venting
+	return heat.is_overheated() or venting or emp_left > 0.0
 
 
 func arm_usable(_arm: StringName) -> bool:
@@ -300,6 +326,78 @@ func _part_near_crosshair(cands: Array[Dictionary]) -> StringName:
 		return weapons.aim_part
 	var i: int = TargetSelector.best_in_cone(cands, aim_origin(), aim_direction(), deg_to_rad(weapons.missiles.lock_cone_deg))
 	return cands[i]["id"] as StringName if i >= 0 else &""
+
+
+# --- taking hits (component damage arrives in M5) ---------------------------
+
+## Damage entry point for the mech hitboxes. The first hit of a boost can be
+## dodged (i-frames); covered hits drain the shield (melee only partly).
+func take_hit(info: DamageInfo, collider: Object) -> int:
+	if boost.is_invulnerable():
+		boost.consume_invulnerability()
+		return DamageInfo.Hit.NONE
+	var amount: float = info.amount
+	var src: Node3D = info.source as Node3D
+	if src and shield.raised and shield.covers(_flat(aim_direction()), _flat(src.global_position - global_position)):
+		amount = shield.absorb(amount, info.is_melee)
+		if shield.is_broken():
+			Events.mech_shield_broken.emit()
+		Events.mech_shield_blocked.emit(false)
+		_shield_flash = 1.0
+	if amount <= 0.0:
+		return DamageInfo.Hit.SHIELD
+	var comp: StringName = collider.get_meta(&"component", &"torso") as StringName if collider else &"torso"
+	Events.mech_damaged.emit(comp, amount, info.type, info.position)
+	rig.add_trauma(clampf(amount / 250.0, 0.15, 0.9))
+	return DamageInfo.Hit.STRUCTURE
+
+
+## Shove (m/s, decays quickly) and seconds without control.
+func knockback(push: Vector3, stun: float) -> void:
+	_push += Vector3(push.x, 0.0, push.z)
+	stun_left = maxf(stun_left, stun)
+
+
+## Screens and weapons black out; a raised shield facing the source
+## shortens it.
+func emp(duration: float, from: Vector3) -> void:
+	var d: float = duration
+	if shield.covers(_flat(aim_direction()), _flat(from - global_position)):
+		d *= stats.shield_emp_mult
+	emp_left = maxf(emp_left, d)
+	rig.add_trauma(0.6)
+	Events.emp_hit.emit(d)
+
+
+func stunned() -> bool:
+	return stun_left > 0.0 or held_by != null
+
+
+func grab(holder: Node3D) -> void:
+	held_by = holder
+	struggle = 0.0
+	speed = 0.0
+	velocity = Vector3.ZERO
+	rig.add_trauma(0.5)
+
+
+## Lets go of the mech at `pos` (it falls from there).
+func release(pos: Vector3, push: Vector3, stun: float) -> void:
+	held_by = null
+	struggle = 0.0
+	global_position = pos
+	velocity = Vector3.ZERO
+	knockback(push, stun)
+
+
+func _follow_holder() -> void:
+	global_position = held_by.global_position + Vector3(0.0, -16.0, 0.0)
+	velocity = Vector3.ZERO
+	speed = 0.0
+
+
+static func _flat(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z)
 
 
 # --- shield ------------------------------------------------------------------
@@ -401,4 +499,5 @@ func debug_lines() -> PackedStringArray:
 			"  OVERHEAT" if heat.is_overheated() else "", "  VENT" if venting else ""],
 		"shield %.0f/%.0f%s  ammo %d  charge %.2f  target %s %s" % [shield.capacity, shield.effective_max(), " UP" if shield.raised else "",
 			int(weapons.ammo), weapons.charge, target_id, LockOn.State.keys()[weapons.lock.state]],
+		"stun %.1f  emp %.1f%s" % [stun_left, emp_left, "  HELD (struggle %.0f%%)" % (struggle * 100.0) if held_by else ""],
 	])

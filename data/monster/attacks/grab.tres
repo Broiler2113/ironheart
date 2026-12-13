@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AttackStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/attack_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"grab"
+shape = 5
+pose = &"grab"
+min_phase = 3
+max_phase = 4
+weight = 0.9
+bands = 1
+requires = &"arm"
+windup = 0.9
+active = 0.45
+recovery = 1.2
+cooldown = 12.0
+tracking_deg = 90.0
+combo_hits = 0
+combo_min_phase = 0
+damage = 380.0
+damage_type = 0
+reach = 40.0
+arc_deg = 70.0
+speed = 0.0
+knockback = 10.0
+mech_stagger = 1.5
+emp_time = 0.0
+building_damage = 0.0
+dodge_by_boost = false
+prefers_flank = false
+gap_closer = false
+struggle_time = 4.0
+struggle_step = 0.13
+struggle_drain = 0.15
+escape_damage = 600.0
+pool_radius = 0.0
+pool_time = 0.0
+pool_dps = 0.0
+telegraph_fx = &""
+telegraph_sfx = &"grab_windup"

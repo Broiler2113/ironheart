@@ -14,6 +14,13 @@ const PLATE_IDS: Array[StringName] = [&"plate_1", &"plate_2", &"plate_3", &"plat
 const ARM_IDS: Array[StringName] = [&"left_arm", &"right_arm"]
 const LEG_IDS: Array[StringName] = [&"left_leg", &"right_leg"]
 
+## Attack pose channels (act_target, set by the AI each frame; eased in pose()).
+## RAISE lifts an arm out for a swing, SWEEP swings it across (-1..1), REACH
+## pushes it forward and up (grab, hold); TAIL swings the tail (-1..1);
+## STOMP lifts the right leg; REAR rears the torso up; LUNGE pushes it
+## forward; THRASH swings the neck (-1..1).
+enum Act { RAISE_L, RAISE_R, SWEEP_L, SWEEP_R, REACH_L, REACH_R, TAIL, STOMP, REAR, LUNGE, THRASH, COUNT }
+
 var pelvis: Node3D
 var torso: Node3D
 var neck: Node3D
@@ -21,6 +28,7 @@ var head: Node3D
 var jaw: Node3D
 var shoulders: Array[Node3D] = []
 var elbows: Array[Node3D] = []
+var hands: Array[Node3D] = []
 var hips: Array[Node3D] = []
 var knees: Array[Node3D] = []
 var ankles: Array[Node3D] = []
@@ -33,6 +41,9 @@ var limb_roots: Dictionary = {}  ## severable part id -> joint that detaches
 var stumps: Dictionary = {}  ## severable part id -> wound mesh shown after severing
 ## 0 = closed. The AI opens it for roars and bites.
 var jaw_open: float = 0.0
+var act_target := PackedFloat32Array()
+## 0..1 eye glow boost while an attack winds up.
+var eye_flare: float = 0.0
 
 var _owner_target: Node = null
 var _hide: StandardMaterial3D
@@ -46,10 +57,14 @@ var _t: float = 0.0
 var _jaw_broken: bool = false
 var _core_open: float = 0.0
 var _core_open_target: bool = false
+var _act := PackedFloat32Array()
+var _blind: bool = false
 
 
 func build(damage_target: Node, stats: MonsterStats) -> void:
 	_owner_target = damage_target
+	act_target.resize(Act.COUNT)
+	_act.resize(Act.COUNT)
 	_hide = MeshUtil.mat(Color(0.15, 0.16, 0.14), 0.85)
 	_belly = MeshUtil.mat(Color(0.32, 0.27, 0.22), 0.8)
 	_bone = MeshUtil.mat(Color(0.46, 0.42, 0.36), 0.55, 0.1)
@@ -162,6 +177,7 @@ func _build_arms() -> void:
 		stumps[id] = stump
 		shoulders.append(sh)
 		elbows.append(el)
+		hands.append(hand)
 
 
 func _build_tail() -> void:
@@ -193,32 +209,42 @@ func _build_tail() -> void:
 ## (INF = straight ahead); stagger and collapse: 0..1 blends; limp: 0..1.
 func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger: float, collapse: float, limp: float) -> void:
 	_t += delta
+	for i: int in Act.COUNT:
+		_act[i] = move_toward(_act[i], act_target[i], delta * 7.0) if delta > 0.0 else act_target[i]
 	var breath: float = sin(_t * 1.3)
 	var bob: float = absf(sin(stride_phase)) * gait
 	pelvis.position.y = PELVIS_Y - collapse * 19.5 - bob * 1.2 + breath * 0.15
 	pelvis.rotation.x = -collapse * 0.25 + stagger * 0.12
 	pelvis.rotation.z = limp * 0.07 * sin(stride_phase) + stagger * 0.05 * sin(_t * 5.0)
-	torso.rotation.x = -0.45 + breath * 0.015 + stagger * 0.4 - collapse * 0.35
+	torso.rotation.x = -0.45 + breath * 0.015 + stagger * 0.4 - collapse * 0.35 + _act[Act.REAR] * 0.5 - _act[Act.LUNGE] * 0.25
+	torso.rotation.y = -_act[Act.TAIL] * 0.3 + _act[Act.THRASH] * 0.15
 	for i: int in 2:
 		var ph: float = stride_phase + PI * float(i)
 		var swing: float = sin(ph) * 0.45 * gait * (1.0 - limp * 0.4)
 		var lift: float = maxf(0.0, cos(ph)) * gait
-		var a: float = 0.35 + swing + collapse * 1.2
-		var b: float = -0.7 - lift * 0.55 - collapse * 1.9
+		var stomp: float = _act[Act.STOMP] if i == 1 else 0.0
+		var a: float = 0.35 + swing + collapse * 1.2 + stomp * 0.75
+		var b: float = -0.7 - lift * 0.55 - collapse * 1.9 - stomp * 0.9
 		hips[i].rotation.x = a
 		knees[i].rotation.x = b
 		ankles[i].rotation.x = -(a + b) - pelvis.rotation.x
 		var side: float = -1.0 if i == 0 else 1.0
 		var arm_swing: float = -swing * 0.5 + sin(_t * 0.7 + float(i)) * 0.04
-		shoulders[i].rotation = Vector3(0.95 + arm_swing - stagger * 1.1 + collapse * 0.6, 0.0, side * (0.22 + stagger * 0.35 + collapse * 0.3))
-		elbows[i].rotation.x = 0.9 - stagger * 0.5 - collapse * 0.4
+		var raise: float = _act[Act.RAISE_L + i]
+		var reach: float = _act[Act.REACH_L + i]
+		shoulders[i].rotation = Vector3(0.95 + arm_swing - stagger * 1.1 + collapse * 0.6 + raise * 0.4 + reach * 1.1,
+			_act[Act.SWEEP_L + i] * 0.9, side * (0.22 + stagger * 0.35 + collapse * 0.3 + raise * 1.0))
+		elbows[i].rotation.x = 0.9 - stagger * 0.5 - collapse * 0.4 + raise * 0.3 - minf(reach, 1.0) * 0.7
 	for i: int in tail.size():
 		var sway: float = sin(_t * 0.9 - float(i) * 0.6) * (0.08 + 0.06 * gait)
-		tail[i].rotation = Vector3((-0.12 if i == 0 else 0.07) + collapse * 0.04, sway, 0.0)
-	neck.rotation.x = -0.55 + stagger * 0.3 + collapse * 0.45
+		tail[i].rotation = Vector3((-0.12 if i == 0 else 0.07) + collapse * 0.04, sway + _act[Act.TAIL] * (0.28 + 0.03 * float(i)), 0.0)
+	neck.rotation = Vector3(-0.55 + stagger * 0.3 + collapse * 0.45 - _act[Act.REAR] * 0.3 + _act[Act.LUNGE] * 0.35,
+		_act[Act.THRASH] * 0.6, _act[Act.THRASH] * 0.3)
 	jaw.rotation.x = -(0.9 if _jaw_broken else jaw_open * 0.65)
 	jaw.rotation.z = 0.25 if _jaw_broken else 0.0
 	_look(delta, look)
+	if not _blind:
+		_eye_mat.emission_energy_multiplier = 4.0 + eye_flare * 10.0
 	_core_open = move_toward(_core_open, 1.0 if _core_open_target else 0.0, delta * 0.8)
 	for rib: Node3D in ribs:
 		rib.rotation.y = -float(rib.get_meta(&"side")) * _core_open * 1.3
@@ -246,6 +272,7 @@ func break_jaw() -> void:
 
 
 func blind() -> void:
+	_blind = true
 	_eye_mat.emission_energy_multiplier = 0.15
 	_eye_mat.albedo_color = Color(0.2, 0.15, 0.1)
 

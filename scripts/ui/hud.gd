@@ -11,6 +11,7 @@ var emp: float = 0.0
 
 var _sub: SubViewport = null
 var _mat: ShaderMaterial = null
+var _emp_left: float = 0.0
 
 
 func setup(m: Mech) -> void:
@@ -37,6 +38,7 @@ func setup(m: Mech) -> void:
 	add_child(rect)
 	get_viewport().size_changed.connect(_resize)
 	_resize()
+	Events.emp_hit.connect(func(d: float) -> void: _emp_left = maxf(_emp_left, d))
 
 
 func _resize() -> void:
@@ -45,6 +47,10 @@ func _resize() -> void:
 	canvas.size = s
 
 
-func _process(_delta: float) -> void:
+## EMP: the HUD content blacks out to static, then fades back in.
+func _process(delta: float) -> void:
+	_emp_left = maxf(_emp_left - delta, 0.0)
+	emp = clampf(_emp_left / 0.3, 0.0, 1.0)
+	canvas.visible = _emp_left < 0.15
 	_mat.set_shader_parameter(&"degradation", degradation)
 	_mat.set_shader_parameter(&"emp", emp)
