@@ -40,6 +40,8 @@ func _ready() -> void:
 	Events.mech_damaged.connect(_on_mech_damaged)
 	Events.phase_changed.connect(_on_phase_changed)
 	Events.hit_confirmed.connect(_on_hit_confirmed)
+	Events.fight_lost.connect(_on_fight_lost)
+	Events.monster_died.connect(_on_monster_died)
 
 
 func set_difficulty(index: int) -> void:
@@ -124,6 +126,18 @@ func _on_building_destroyed(_b: Node) -> void:
 
 func _on_part_severed(_part: StringName, _pos: Vector3) -> void:
 	stats["parts_severed"] = int(stats["parts_severed"]) + 1
+
+
+func _on_fight_lost(_reason: StringName) -> void:
+	if in_fight():
+		set_flow(Flow.LOST)
+
+
+## Win stub until the finisher sequence (M11): the monster dying wins.
+func _on_monster_died() -> void:
+	if in_fight():
+		set_flow(Flow.WON)
+		Events.fight_won.emit()
 
 
 func _on_mech_damaged(_c: StringName, amount: float, _t: int, _p: Vector3) -> void:

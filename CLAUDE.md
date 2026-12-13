@@ -41,11 +41,16 @@ script, scene and resource so they all get parsed.
 - Monster AI: `MonsterBrain` (RefCounted: states, attack choice, phases)
   decides, `MonsterAI` (node) acts it out. Attacks are `AttackStats` `.tres`
   in `data/monster/attacks/`, listed in `MonsterStats.attacks`.
+- Mech damage: `MechIntegrity` (RefCounted: component HP/armor, structure,
+  effects, lose triggers, repair menu) decides; `Mech` feeds it hits and
+  reads effects through its hooks (`arm_usable`, `mobility_mult`,
+  `lock_enabled`...). Component tuning is in `mech_stats.tres`.
 - Scenarios extend `Scenario` (`tests/scenarios/scenario.gd`): it loads the
   arena, awaits `run()`, and `check()` results set the exit code. Drive the
   mech with `ScriptedPilot`. Lint before running one by hand: a scenario whose
   script fails to parse never quits (check.sh caps it with `--quit-after`).
-  A scenario that isn't about the AI sets `monster.ai.frozen = true`.
+  A scenario that isn't about the AI sets `monster.ai.frozen = true`; one
+  that runs the AI but isn't about the mech dying sets `GameState.god_mode`.
 
 ## Folder map
 

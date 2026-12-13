@@ -4,7 +4,8 @@ extends Scenario
 ## part-loss variants) so every attack becomes available. Checks that each
 ## attack was used and telegraphed first, that none was used while
 ## unavailable, that hits landed and that phase transitions were
-## invulnerable. Then a grab is escaped by mashing boost.
+## invulnerable. Then a grab is escaped by mashing boost. The mech is in
+## god mode so it outlasts the run (mech_death covers losing).
 
 var monster: Monster = null
 var pilot: ScriptedPilot = null
@@ -20,6 +21,7 @@ var transition_frames: int = 0
 
 func run() -> void:
 	timeout_sec = 900.0
+	GameState.god_mode = true
 	monster = arena.monster
 	monster.ai.brain.rng.seed = 4242
 	pilot = ScriptedPilot.new()

@@ -10,6 +10,8 @@ const MECH_RADIUS: float = 6.0
 const BODY_RADIUS: float = 9.0
 const ACID_GRAVITY: float = 30.0
 const MAX_POOLS: int = 10
+## Sideways spread (m) of blows on the mech, so they reach the arms.
+const HIT_SPREAD: float = 5.0
 
 var monster: Monster = null
 ## Scenarios that test parts in isolation stand the monster still.
@@ -75,6 +77,8 @@ func tick(delta: float) -> void:
 		return
 	if brain.state == MonsterBrain.State.IDLE and GameState.in_fight():
 		brain.start()
+	elif GameState.flow == GameState.Flow.LOST:
+		brain.stand_down()
 	_sense()
 	brain.update(delta, sense)
 	_sync()
@@ -355,12 +359,16 @@ func _deliver(a: AttackStats, point: Vector3, mult: float = 1.0) -> void:
 		GameState.hit_stop(0.06)
 
 
+## Where a blow lands on the mech: low for sweeps and ground rings, else
+## chest high on the side facing the monster, spread sideways and up so it
+## finds the arms and cockpit too (Mech maps it to the nearest component).
 func _hit_point(a: AttackStats) -> Vector3:
 	var m: Vector3 = _mech.global_position
 	var back: Vector3 = _flat(monster.global_position - m).normalized()
+	var side: Vector3 = back.cross(Vector3.UP) * brain.rng.randf_range(-HIT_SPREAD, HIT_SPREAD)
 	if a.shape == AttackStats.Shape.SWEEP or (a.shape == AttackStats.Shape.RING and a.emp_time <= 0.0):
-		return m + Vector3(0.0, 4.0, 0.0) + back * 3.0
-	return m + Vector3(0.0, 17.0, 0.0) + back * 5.0
+		return m + Vector3(0.0, 4.0, 0.0) + back * 3.0 + side * 0.3
+	return m + Vector3(0.0, brain.rng.randf_range(15.0, 23.0), 0.0) + back * 3.0 + side
 
 
 func _spawn_ring(a: AttackStats, at: Vector3) -> void:

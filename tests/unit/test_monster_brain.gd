@@ -206,6 +206,23 @@ func test_death_is_final() -> void:
 	assert_eq(b.state, S.DYING)
 
 
+func test_stand_down_idles_mid_attack() -> void:
+	var b := _brain([&"claw_swipe"])
+	var s := _sense(30.0)
+	b.start()
+	_until(b, s, S.TELEGRAPH)
+	b.stand_down()
+	assert_eq(b.state, S.IDLE)
+	assert_null(b.current)
+	_trace(b, s, 5.0)
+	assert_eq(b.state, S.IDLE, "stays idle (only start() wakes it)")
+	b.start()
+	s.dead = true
+	b.update(DT, s)
+	b.stand_down()
+	assert_eq(b.state, S.DYING, "dying is not undone")
+
+
 func test_phase_transitions_one_step_at_a_time_and_never_back() -> void:
 	var b := _brain([&"claw_swipe"])
 	var s := _sense(30.0)

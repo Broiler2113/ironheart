@@ -1,0 +1,255 @@
+class_name MechIntegrity
+extends RefCounted
+## Mech damage model (spec 7.3) without scene nodes: component HP and armor,
+## the total structure pool, damage passed on from destroyed parts, acid
+## corrosion and burns, what each component's damage does, the lose
+## conditions, and the repair bay (charges, menu, timed repair). Mech feeds
+## it hits and input and reads the effects back.
+
+const BURN_TICK: float = 0.25
+## Parts whose hits go to the torso once they are destroyed.
+const PASS_TO_TORSO: Array[StringName] = [&"left_arm", &"right_arm", &"legs", &"sensors"]
+
+var stats: MechStats = null
+var hp: Dictionary = {}  ## component -> HP
+## component -> armor left after acid corrosion (1 intact .. 0 eaten away)
+var armor: Dictionary = {}
+var burns: Dictionary = {}  ## component -> seconds of acid burn left
+## Every hit that gets through armor also drains this; 0 loses the fight.
+var structure: float = 0.0
+var charges: int = 0
+var repairing: StringName = &""
+var repair_left: float = 0.0
+var menu_open: bool = false
+## Menu row: a component index, or ids.size() for "cancel".
+var menu_index: int = 0
+## Component the last apply() actually damaged (after passing on).
+var last_hit: StringName = &""
+var last_crit: bool = false
+var ids: Array[StringName] = []
+var rng := RandomNumberGenerator.new()
+
+var _specs: Dictionary = {}  ## id -> MechComponentStats
+var _burn_clock: float = 0.0
+
+
+func _init(p_stats: MechStats, p_charges: int) -> void:
+	stats = p_stats
+	charges = p_charges
+	for c: MechComponentStats in stats.components:
+		ids.append(c.id)
+		_specs[c.id] = c
+		hp[c.id] = c.max_hp
+		armor[c.id] = 1.0
+	structure = stats.structure_max
+	rng.randomize()
+
+
+func max_hp(c: StringName) -> float:
+	return (_specs[c] as MechComponentStats).max_hp
+
+
+func fraction(c: StringName) -> float:
+	return float(hp[c]) / max_hp(c)
+
+
+func destroyed(c: StringName) -> bool:
+	return float(hp[c]) <= 0.0
+
+
+func damaged(c: StringName) -> bool:
+	return fraction(c) < stats.damaged_threshold
+
+
+## 0 above the damaged threshold, rising to 1 at 0 HP: effects scale with it.
+func severity(c: StringName) -> float:
+	return clampf((stats.damaged_threshold - fraction(c)) / stats.damaged_threshold, 0.0, 1.0)
+
+
+# --- damage --------------------------------------------------------------------
+
+## One hit on component `comp`; returns the damage that got through armor.
+## SHOCK always lands on the sensors. Hits on a destroyed arm, leg or sensor
+## go to the torso; hits on a destroyed torso go to the exposed reactor and
+## can crit. Acid eats the armor before it is applied and sets the part
+## burning.
+func apply(comp: StringName, amount: float, type: int) -> float:
+	var c: StringName = &"sensors" if type == DamageInfo.Type.SHOCK else comp
+	if not _specs.has(c) or (PASS_TO_TORSO.has(c) and destroyed(c)):
+		c = &"torso"
+	last_crit = false
+	if c == &"torso" and destroyed(c):
+		c = &"reactor"
+		last_crit = rng.randf() < stats.exposed_crit_chance
+	if type == DamageInfo.Type.ACID:
+		armor[c] = maxf(float(armor[c]) - amount * stats.acid_corrode, 0.0)
+		burns[c] = stats.acid_burn_time
+	var spec: MechComponentStats = _specs[c]
+	var a: float = armor[c]
+	var dmg: float = maxf(amount * (1.0 - spec.armor_pct * a) - spec.armor_flat * a, 0.0)
+	if last_crit:
+		dmg *= stats.exposed_crit_mult
+	_damage(c, dmg)
+	last_hit = c
+	return dmg
+
+
+func _damage(c: StringName, dmg: float) -> void:
+	hp[c] = maxf(float(hp[c]) - dmg, 0.0)
+	structure = maxf(structure - dmg, 0.0)
+
+
+## Why the fight is lost (&"reactor", &"cockpit", &"structure"), or &"".
+func loss_reason() -> StringName:
+	if destroyed(&"reactor"):
+		return &"reactor"
+	if destroyed(&"cockpit"):
+		return &"cockpit"
+	if structure <= 0.0:
+		return &"structure"
+	return &""
+
+
+## Advances acid burns (armor does not stop them) and the running repair.
+## Returns the burn damage dealt per component this call, usually none.
+func tick(delta: float) -> Dictionary:
+	if repairing != &"":
+		repair_left -= delta
+		if repair_left <= 0.0:
+			_finish_repair()
+	var dealt: Dictionary = {}
+	if burns.is_empty():
+		_burn_clock = 0.0
+		return dealt
+	_burn_clock += delta
+	while _burn_clock >= BURN_TICK:
+		_burn_clock -= BURN_TICK
+		for c: StringName in burns.keys():
+			burns[c] = float(burns[c]) - BURN_TICK
+			if float(burns[c]) <= 0.0 or destroyed(c):
+				burns.erase(c)
+				continue
+			var d: float = stats.acid_burn_dps * BURN_TICK
+			_damage(c, d)
+			dealt[c] = float(dealt.get(c, 0.0)) + d
+	return dealt
+
+
+# --- effects -------------------------------------------------------------------
+
+func arm_usable(arm: StringName) -> bool:
+	return not destroyed(arm)
+
+
+func spread_mult(arm: StringName) -> float:
+	return lerpf(1.0, stats.arm_spread_mult, severity(arm))
+
+
+## Walk and turn speed: slower as the legs fail, a crawl once they are gone.
+func move_mult() -> float:
+	if destroyed(&"legs"):
+		return stats.legs_crawl_mult
+	return lerpf(1.0, stats.legs_move_mult, severity(&"legs"))
+
+
+func boost_allowed() -> bool:
+	return not destroyed(&"legs")
+
+
+func boost_regen_mult() -> float:
+	return stats.boost_damaged_regen_mult if damaged(&"legs") else 1.0
+
+
+func shake_mult() -> float:
+	return lerpf(1.0, stats.legs_shake_mult, severity(&"legs"))
+
+
+func lock_time_mult() -> float:
+	return lerpf(1.0, stats.sensor_lock_mult, severity(&"sensors"))
+
+
+func lock_enabled() -> bool:
+	return not destroyed(&"sensors")
+
+
+## HUD distortion: grows with sensor damage, full once they are destroyed.
+func hud_degradation() -> float:
+	return 1.0 if destroyed(&"sensors") else severity(&"sensors") * 0.6
+
+
+func power_pool_mult() -> float:
+	return lerpf(1.0, stats.reactor_pool_mult, severity(&"reactor"))
+
+
+func heat_dissipation_mult() -> float:
+	return lerpf(1.0, stats.reactor_heat_mult, severity(&"reactor"))
+
+
+func reactor_exposed() -> bool:
+	return destroyed(&"torso")
+
+
+# --- repair --------------------------------------------------------------------
+
+## A repair can start and would gain something (repairs stop at repair_cap).
+func can_repair(c: StringName) -> bool:
+	return charges > 0 and repairing == &"" and fraction(c) < stats.repair_cap
+
+
+func start_repair(c: StringName) -> bool:
+	if not can_repair(c):
+		return false
+	charges -= 1
+	repairing = c
+	repair_left = stats.repair_duration
+	menu_open = false
+	return true
+
+
+## Restores repair_amount of the part's HP (never past repair_cap), its
+## armor and the structure by as much; puts out acid.
+func _finish_repair() -> void:
+	var c: StringName = repairing
+	repairing = &""
+	repair_left = 0.0
+	var before: float = hp[c]
+	hp[c] = maxf(before, minf(before + stats.repair_amount * max_hp(c), stats.repair_cap * max_hp(c)))
+	armor[c] = 1.0
+	burns.erase(c)
+	structure = maxf(structure, minf(structure + float(hp[c]) - before, stats.repair_cap * stats.structure_max))
+
+
+## The repair button and target cycling: the first press opens the menu on
+## the most damaged part, cycle moves the selection (the last row cancels),
+## the next press confirms. Returns the component a repair started on.
+func menu_input(pressed: bool, cycle: int) -> StringName:
+	if repairing != &"":
+		return &""
+	if not menu_open:
+		if pressed and charges > 0:
+			menu_open = true
+			menu_index = _most_damaged()
+		return &""
+	if cycle != 0:
+		menu_index = posmod(menu_index + cycle, ids.size() + 1)
+	if not pressed:
+		return &""
+	var c: StringName = menu_entry()
+	if c == &"":
+		menu_open = false
+	elif start_repair(c):
+		return c
+	return &""
+
+
+## Selected menu row: a component, or &"" for "cancel".
+func menu_entry() -> StringName:
+	return ids[menu_index] if menu_index < ids.size() else &""
+
+
+func _most_damaged() -> int:
+	var best: int = 0
+	for i: int in ids.size():
+		if fraction(ids[i]) < fraction(ids[best]):
+			best = i
+	return best

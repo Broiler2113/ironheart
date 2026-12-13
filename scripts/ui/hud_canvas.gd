@@ -1,8 +1,9 @@
 class_name HudCanvas
 extends Control
 ## Draws the combat HUD: head dot, weapon convergence reticle (sized by
-## spread), lead indicator, target brackets with lock progress, hit markers
-## and the power / heat / boost / shield / ammo gauges.
+## spread), lead indicator, target brackets with lock progress, hit markers,
+## the power / heat / boost / shield / ammo gauges, component damage, the
+## repair menu and damage warnings.
 
 const HUD_COLOR := Color(0.55, 1.0, 0.75, 0.9)
 const WARN_COLOR := Color(1.0, 0.7, 0.2, 0.95)
@@ -36,6 +37,8 @@ func _ready() -> void:
 	Events.monster_part_broken.connect(func(id: StringName) -> void: _push(id, "%s BROKEN" % _pretty(id), WARN_COLOR))
 	Events.monster_part_severed.connect(func(id: StringName, _p: Vector3) -> void: _push(id, "%s SEVERED" % _pretty(id), CRIT_COLOR))
 	Events.monster_staggered.connect(func(collapsed: bool) -> void: _push(&"stagger", "TARGET DOWN" if collapsed else "TARGET STAGGERED", HUD_COLOR))
+	Events.mech_component_destroyed.connect(func(c: StringName) -> void: _push(c, "%s DESTROYED" % _pretty(c), CRIT_COLOR))
+	Events.mech_repaired.connect(func(c: StringName) -> void: _push(c, "%s REPAIRED" % _pretty(c), HUD_COLOR))
 
 
 func _push(key: StringName, text: String, col: Color) -> void:
@@ -100,6 +103,7 @@ func _draw() -> void:
 			draw_line(reticle + d * 6.0, reticle + d * (6.0 + s), hc, 3.0 if _hit_heavy else 2.0)
 	_draw_target(cam)
 	_draw_gauges()
+	_draw_integrity()
 	_draw_warnings()
 	_draw_boss()
 	_draw_feed()
@@ -170,7 +174,81 @@ func _draw_gauges() -> void:
 	_text(rbase + Vector2(0.0, 72.0), "BUNKER  %s" % ("READY" if w.arms.bunker_ready() else "CYCLING"), HUD_COLOR, 15)
 
 
+## Component list with HP bars above the gauges, the structure bar, repair
+## charges, and the repair menu or progress.
+func _draw_integrity() -> void:
+	var it: MechIntegrity = mech.integrity
+	var n: int = it.ids.size()
+	var base := Vector2(40.0, size.y - 190.0 - 18.0 * float(n + 2))
+	var s_frac: float = it.structure / maxf(mech.stats.structure_max, 1.0)
+	_bar(base, "STRUCT", s_frac, _health_color(s_frac, false), "%d%%" % int(s_frac * 100.0), 160.0, 12.0)
+	_text(base + Vector2(270.0, 11.0), "REPAIR x%d" % it.charges, HUD_COLOR if it.charges > 0 else CRIT_COLOR, 13)
+	for i: int in n:
+		var c: StringName = it.ids[i]
+		var f: float = it.fraction(c)
+		var y: float = 22.0 + 18.0 * float(i)
+		var col: Color = _health_color(f, it.destroyed(c))
+		var sel: bool = it.menu_open and it.menu_index == i
+		if sel:
+			draw_rect(Rect2(base + Vector2(-6.0, y - 2.0), Vector2(330.0, 16.0)), Color(HUD_COLOR, 0.18))
+		_text(base + Vector2(0.0, y + 10.0), ("> " if sel else "") + _pretty(c), col, 12)
+		var r := Rect2(base + Vector2(96.0, y), Vector2(120.0, 10.0))
+		var cap_x: float = r.position.x + r.size.x * mech.stats.repair_cap
+		draw_rect(r, Color(0.0, 0.0, 0.0, 0.35))
+		draw_rect(Rect2(r.position, Vector2(r.size.x * f, r.size.y)), Color(col, 0.75))
+		draw_line(Vector2(cap_x, r.position.y - 1.0), Vector2(cap_x, r.end.y + 1.0), Color(1.0, 1.0, 1.0, 0.35), 1.0)
+		var note: String = "DESTROYED" if it.destroyed(c) else "%d%%" % int(f * 100.0)
+		if it.burns.has(c):
+			note += " ACID"
+		if it.repairing == c:
+			note = "REPAIR %.1fs" % it.repair_left
+		_text(r.position + Vector2(r.size.x + 8.0, 10.0), note, col, 12)
+	if it.menu_open:
+		var cancel_sel: bool = it.menu_index >= n
+		_text(base + Vector2(0.0, 32.0 + 18.0 * float(n)), ("> " if cancel_sel else "") + "CANCEL", HUD_COLOR, 12)
+		_text(base + Vector2(0.0, -10.0), "REPAIR: TAB SELECT, G CONFIRM", WARN_COLOR, 13)
+	elif it.repairing != &"":
+		var t: float = 1.0 - it.repair_left / maxf(mech.stats.repair_duration, 0.01)
+		_bar(base + Vector2(0.0, -24.0), "REPAIR", t, WARN_COLOR, _pretty(it.repairing), 160.0, 10.0)
+
+
+func _health_color(f: float, dead: bool) -> Color:
+	if dead or f <= 0.0:
+		return CRIT_COLOR
+	return WARN_COLOR if f < mech.stats.damaged_threshold else HUD_COLOR
+
+
+## Most urgent damage warning (reactor and cockpit first), or "".
+func _damage_warning() -> String:
+	var it: MechIntegrity = mech.integrity
+	if it.reactor_exposed():
+		return "REACTOR EXPOSED"
+	if it.damaged(&"reactor"):
+		return "REACTOR DAMAGED - POWER LOSS"
+	if it.damaged(&"cockpit"):
+		return "COCKPIT BREACH - PILOT AT RISK"
+	if it.structure < mech.stats.structure_max * 0.25:
+		return "STRUCTURE CRITICAL"
+	if it.destroyed(&"legs"):
+		return "LEGS DESTROYED - BOOST OFFLINE"
+	if it.destroyed(&"sensors"):
+		return "SENSORS DESTROYED - NO LOCK"
+	return ""
+
+
 func _draw_warnings() -> void:
+	if mech.destroyed:
+		var big: String = "MECH DESTROYED"
+		var sub: String = {&"reactor": "REACTOR BREACH", &"cockpit": "COCKPIT BREACH", &"structure": "STRUCTURAL FAILURE"}.get(mech.integrity.loss_reason(), "") as String
+		var bw: float = _font.get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+		var sw: float = _font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		_text(Vector2((size.x - bw) * 0.5, size.y * 0.42), big, CRIT_COLOR, 40)
+		_text(Vector2((size.x - sw) * 0.5, size.y * 0.42 + 36.0), sub, CRIT_COLOR, 22)
+		return
+	var dmg: String = _damage_warning()
+	if dmg != "" and _blink < 0.7:
+		var dw: float = _font.get_string_size(dmg, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		_text(Vector2((size.x - dw) * 0.5, size.y * 0.3 + 28.0), dmg, CRIT_COLOR, 18)
 	if mech.held_by:
 		var grab_msg: String = "GRABBED - MASH BOOST TO BREAK FREE"
 		var gw: float = _font.get_string_size(grab_msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
@@ -212,6 +290,8 @@ func _draw_boss() -> void:
 
 
 func _draw_feed() -> void:
+	if mech.destroyed:
+		return
 	var y: float = size.y * 0.36
 	for k: StringName in _feed:
 		var e: Array = _feed[k]

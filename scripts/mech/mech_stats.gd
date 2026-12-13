@@ -76,9 +76,43 @@ extends Resource
 ## EMP duration multiplier when the raised shield faces the source.
 @export var shield_emp_mult: float
 
+@export_group("Damage")
+## Components with HP and armor (spec 7.3); ids match the mech hitboxes.
+@export var components: Array[MechComponentStats]
+## Total structure: every hit that gets through armor drains it too; at 0
+## the fight is lost.
+@export var structure_max: float
+## Component effects start below this HP fraction and peak at 0 HP.
+@export var damaged_threshold: float
+## Arm weapon spread multiplier at 0 HP.
+@export var arm_spread_mult: float
+## Walk and turn speed multiplier with the legs about to fail.
+@export var legs_move_mult: float
+## Walk and turn speed multiplier with the legs destroyed (no boost either).
+@export var legs_crawl_mult: float
+## Footstep shake multiplier at 0 leg HP.
+@export var legs_shake_mult: float
+## Lock-on time multiplier at 0 sensor HP.
+@export var sensor_lock_mult: float
+## Power pool and heat dissipation multipliers at 0 reactor HP.
+@export var reactor_pool_mult: float
+@export var reactor_heat_mult: float
+## Torso destroyed: chance a torso hit crits the exposed reactor, and the
+## crit damage multiplier.
+@export var exposed_crit_chance: float
+@export var exposed_crit_mult: float
+## Armor lost per point of acid damage (1 = all of the component's armor).
+@export var acid_corrode: float
+## Acid hits keep burning the component (armor does not help).
+@export var acid_burn_dps: float
+@export var acid_burn_time: float
+
 @export_group("Repair")
 @export var repair_duration: float
+## Share of the component's max HP one repair restores.
 @export var repair_amount: float
+## A repair never takes a component (or the structure) past this fraction.
+@export var repair_cap: float
 
 @export_group("City collisions")
 @export var low_building_height: float

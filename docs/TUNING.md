@@ -29,7 +29,7 @@ immediately in tests rather than silently falling back to a hidden default.
 ## Mech — `data/mech/mech_stats.tres` (`MechStats`)
 
 Grouped in the inspector: Movement, Torso and head, Boost, Camera, Power,
-Heat, Shield, Repair, City collisions. Power multipliers follow
+Heat, Shield, Damage, Repair, City collisions. Power multipliers follow
 `0.5 + 0.5 * share * pool_mult / (1/3)`: a balanced split gives 1.0 on every
 system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 
@@ -47,6 +47,46 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 | shield_melee_absorb | Share of melee damage the shield absorbs |
 | shield_break_recharge | Seconds offline after an overload |
 | perfect_block_window | Seconds after raising during which a block is perfect |
+
+### Damage and repair (spec 7.3) — `MechIntegrity`
+
+Each component is a `MechComponentStats` sub-resource (`components`), with ids
+matching the mech hitboxes. A hit loses `armor_pct` of its damage, then
+`armor_flat`; acid scales both by the armor left after corrosion. What gets
+through drains the component and the total structure. Effects start below
+`damaged_threshold` and grow linearly to their full value at 0 HP.
+
+| Component | max_hp | armor_pct | armor_flat | Below threshold | Destroyed |
+|---|---|---|---|---|---|
+| cockpit | 700 | 0.25 | 6 | Glass cracks, warning | Fight lost |
+| sensors | 350 | 0 | 0 | HUD distortion, slower lock-on | Lock-on off, HUD fully distorted |
+| torso | 1200 | 0.3 | 10 | Glass cracks, sparks in the cockpit | Hits go to the exposed reactor |
+| reactor | 800 | 0.35 | 10 | Smaller power pool, slower cooling | Fight lost |
+| left_arm / right_arm | 650 | 0.2 | 6 | Weapon spread | Weapon unusable |
+| legs | 1000 | 0.25 | 8 | Slower walk and turn, slower boost regen, more shake | Crawl, no boost |
+
+Hits on a destroyed arm, leg or sensor go to the torso. SHOCK damage always
+lands on the sensors.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| structure_max | Total structure; every hit that gets through armor drains it, 0 loses the fight | 2000 – 5000 |
+| damaged_threshold | HP fraction where component effects start | 0.3 – 0.7 |
+| arm_spread_mult | Arm weapon spread multiplier at 0 HP | 1.5 – 5 |
+| legs_move_mult, legs_crawl_mult | Walk/turn multiplier at 0+ HP and with the legs destroyed | 0.4 – 0.8, 0.15 – 0.4 |
+| legs_shake_mult | Footstep shake multiplier at 0 HP | 1 – 4 |
+| boost_damaged_regen_mult | Boost regen multiplier with the legs below the threshold | 0.3 – 0.8 |
+| sensor_lock_mult | Lock-on time multiplier at 0 HP | 1.5 – 4 |
+| reactor_pool_mult, reactor_heat_mult | Power pool and heat dissipation multipliers at 0+ HP | 0.4 – 0.8 |
+| exposed_crit_chance, exposed_crit_mult | Torso destroyed: chance a hit crits the reactor, and its multiplier | 0.1 – 0.5, 1.5 – 3 |
+| acid_corrode | Armor lost per point of acid damage | 0.002 – 0.01 |
+| acid_burn_dps, acid_burn_time | Burn after an acid hit (armor does not help) | 5 – 20, 2 – 6 |
+| repair_duration | Seconds per repair; no firing meanwhile (spec: about 4) | 3 – 6 |
+| repair_amount | Max HP share one repair restores (the structure gets as much) | 0.25 – 0.5 |
+| repair_cap | HP fraction a repair never goes past (nothing is fully restored) | 0.7 – 0.95 |
+
+Repair charges per fight come from the difficulty preset. The lose triggers
+are reactor at 0, cockpit at 0, or structure at 0.
 
 ## Weapons — `data/mech/weapon_stats_*.tres` (`WeaponStats`)
 

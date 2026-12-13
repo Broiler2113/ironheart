@@ -16,6 +16,7 @@ var power := PowerSystem.new()
 var heat := HeatSystem.new()
 var shield := ShieldSystem.new()
 var weapons := MechWeapons.new()
+var integrity: MechIntegrity = null
 var body: MechBody = null
 var cockpit: Cockpit = null
 var rig: CameraRig = null
@@ -38,6 +39,8 @@ var held_by: Node3D = null
 ## struggle meter the HUD shows (0..1, set by the monster).
 var struggle_presses: int = 0
 var struggle: float = 0.0
+## Reactor or cockpit gone, or no structure left: the fight is lost.
+var destroyed: bool = false
 
 var _stride: float = 0.0
 var _stride_phase: float = 0.0
@@ -50,10 +53,13 @@ var _shield_mesh: MeshInstance3D = null
 var _shield_mat: ShaderMaterial = null
 var _shield_flash: float = 0.0
 var _push: Vector3 = Vector3.ZERO
+var _down: Dictionary = {}  ## component -> destroyed last check
+var _spark_wait: float = 1.0
 
 
 func _ready() -> void:
 	stats = load(STATS_PATH) as MechStats
+	integrity = MechIntegrity.new(stats, GameState.difficulty.repair_charges)
 	torso.configure(stats)
 	boost.configure(stats)
 	power.configure(stats)
@@ -120,6 +126,8 @@ func _physics_process(delta: float) -> void:
 		input.clear_all()
 	stun_left = maxf(stun_left - delta, 0.0)
 	emp_left = maxf(emp_left - delta, 0.0)
+	if not destroyed:
+		_update_integrity(delta)
 	_update_systems(delta)
 	_update_aim(delta)
 	_update_targeting()
@@ -163,15 +171,15 @@ func _update_aim(delta: float) -> void:
 
 ## Combined multiplier for walk speed and turn rate.
 func mobility_mult() -> float:
-	return terrain_mult * power.mult(PowerSystem.System.MOBILITY) * (stats.vent_move_mult if venting else 1.0)
+	return terrain_mult * power.mult(PowerSystem.System.MOBILITY) * (stats.vent_move_mult if venting else 1.0) * integrity.move_mult()
 
 
 func boost_enabled() -> bool:
-	return not venting
+	return not venting and integrity.boost_allowed()
 
 
 func boost_regen_mult() -> float:
-	return power.mult(PowerSystem.System.MOBILITY)
+	return power.mult(PowerSystem.System.MOBILITY) * integrity.boost_regen_mult()
 
 
 func boost_strength() -> float:
@@ -244,7 +252,7 @@ func _footstep() -> void:
 	var foot: Vector3 = global_position + right * 3.8 * float(_foot_side)
 	var strength: float = clampf(absf(speed) / stats.walk_speed, 0.3, 1.0)
 	rig.footstep(_foot_side, strength)
-	rig.add_trauma(stats.footstep_trauma * strength)
+	rig.add_trauma(stats.footstep_trauma * strength * integrity.shake_mult())
 	Events.mech_footstep.emit(foot, _foot_side)
 
 
@@ -260,8 +268,9 @@ func _update_systems(delta: float) -> void:
 		power.select(input.preset_pressed)
 	if input.fine_pressed >= 0:
 		power.nudge(input.fine_pressed)
+	power.pool_mult = integrity.power_pool_mult()
 	power.update(delta)
-	heat.dissipation_mult = GameState.difficulty.heat_dissipation_mult
+	heat.dissipation_mult = GameState.difficulty.heat_dissipation_mult * integrity.heat_dissipation_mult()
 	venting = input.vent and not heat.is_overheated()
 	heat.update(delta, venting)
 	if heat.is_overheated() and not _was_overheated:
@@ -274,25 +283,26 @@ func _update_systems(delta: float) -> void:
 		Events.mech_shield_broken.emit()
 
 
-## No firing while overheated, venting or blacked out by an EMP.
+## No firing while overheated, venting, blacked out by an EMP, repairing or
+## destroyed.
 func weapons_locked() -> bool:
-	return heat.is_overheated() or venting or emp_left > 0.0
+	return heat.is_overheated() or venting or emp_left > 0.0 or integrity.repairing != &"" or destroyed
 
 
-func arm_usable(_arm: StringName) -> bool:
-	return true
+func arm_usable(arm: StringName) -> bool:
+	return integrity.arm_usable(arm)
 
 
-func weapon_spread_mult(_arm: StringName) -> float:
-	return 1.0
+func weapon_spread_mult(arm: StringName) -> float:
+	return integrity.spread_mult(arm)
 
 
 func lock_time_mult() -> float:
-	return 1.0
+	return integrity.lock_time_mult()
 
 
 func lock_enabled() -> bool:
-	return true
+	return integrity.lock_enabled()
 
 
 ## Picks the targeted part: Tab cycles; pressing the missile trigger
@@ -328,11 +338,14 @@ func _part_near_crosshair(cands: Array[Dictionary]) -> StringName:
 	return cands[i]["id"] as StringName if i >= 0 else &""
 
 
-# --- taking hits (component damage arrives in M5) ---------------------------
+# --- taking hits, repair, death ----------------------------------------------
 
 ## Damage entry point for the mech hitboxes. The first hit of a boost can be
-## dodged (i-frames); covered hits drain the shield (melee only partly).
+## dodged (i-frames); covered hits drain the shield (melee only partly); the
+## rest damages the hit component (MechIntegrity) unless god mode is on.
 func take_hit(info: DamageInfo, collider: Object) -> int:
+	if destroyed:
+		return DamageInfo.Hit.NONE
 	if boost.is_invulnerable():
 		boost.consume_invulnerability()
 		return DamageInfo.Hit.NONE
@@ -347,9 +360,87 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	if amount <= 0.0:
 		return DamageInfo.Hit.SHIELD
 	var comp: StringName = collider.get_meta(&"component", &"torso") as StringName if collider else &"torso"
+	if not GameState.god_mode:
+		amount = integrity.apply(comp, amount, info.type)
+		comp = integrity.last_hit
 	Events.mech_damaged.emit(comp, amount, info.type, info.position)
 	rig.add_trauma(clampf(amount / 250.0, 0.15, 0.9))
+	if comp == &"cockpit" or (comp == &"torso" and integrity.damaged(&"torso")):
+		_crack_glass(info.position, amount)
+	if integrity.last_crit:
+		VfxManager.spawn(&"electric_arcs", (body.hitboxes[&"reactor"] as Node3D).global_position, Vector3.UP, 1.5)
+		rig.add_trauma(0.5)
+	_check_integrity()
 	return DamageInfo.Hit.STRUCTURE
+
+
+## Glass cracks spread from where the hit lands, as seen from the seat
+## (the windshield layer listens from M8).
+func _crack_glass(at: Vector3, amount: float) -> void:
+	var cam: Camera3D = rig.camera
+	var uv := Vector2(0.5, 0.5)
+	if not cam.is_position_behind(at):
+		uv = (cam.unproject_position(at) / get_viewport().get_visible_rect().size).clamp(Vector2.ZERO, Vector2.ONE)
+	Events.glass_impact.emit(uv, clampf(amount / 200.0, 0.1, 1.0))
+
+
+## Repair menu and the running repair, acid burns, sparks in a damaged
+## cockpit. While the menu is open, target cycling moves its selection.
+func _update_integrity(delta: float) -> void:
+	var menu_was_open: bool = integrity.menu_open
+	var started: StringName = integrity.menu_input(input.repair_pressed, input.cycle_target)
+	if menu_was_open:
+		input.cycle_target = 0
+	if started != &"":
+		Events.mech_repair_started.emit(started)
+	var was_repairing: StringName = integrity.repairing
+	var burned: Dictionary = integrity.tick(delta)
+	for c: StringName in burned:
+		Events.mech_damaged.emit(c, float(burned[c]), DamageInfo.Type.ACID, (body.hitboxes[c] as Node3D).global_position)
+	if was_repairing != &"" and integrity.repairing == &"":
+		Events.mech_repaired.emit(was_repairing)
+	var sev: float = integrity.severity(&"torso")
+	if sev > 0.0:
+		_spark_wait -= delta * sev
+		if _spark_wait <= 0.0:
+			_spark_wait = randf_range(0.5, 1.6)
+			var p: Vector3 = cockpit.global_transform * Vector3(randf_range(-1.6, 1.6), randf_range(0.3, 1.4), randf_range(-1.0, 0.3))
+			VfxManager.spawn(&"cockpit_sparks", p, Vector3.UP, 0.6 + sev)
+	if not burned.is_empty():
+		_check_integrity()
+
+
+## Announces newly destroyed components and ends the fight on a loss.
+func _check_integrity() -> void:
+	for c: StringName in integrity.ids:
+		var down: bool = integrity.destroyed(c)
+		if down and not bool(_down.get(c, false)):
+			Events.mech_component_destroyed.emit(c)
+			var at: Vector3 = (body.hitboxes[c] as Node3D).global_position
+			VfxManager.spawn(&"explosion", at, Vector3.UP, 0.8)
+			VfxManager.attach(&"smoke_column", body.hitboxes[c] as Node3D, Vector3.ZERO, Vector3.UP, 30.0)
+			rig.add_trauma(0.6)
+		_down[c] = down
+	var reason: StringName = integrity.loss_reason()
+	if reason != &"" and not destroyed:
+		_die(reason)
+
+
+## Reactor breach, cockpit breach or the frame giving out: explosion,
+## controls dead, the fight is lost (GameState and the HUD listen).
+func _die(reason: StringName) -> void:
+	destroyed = true
+	controls_enabled = false
+	input.clear_all()
+	integrity.repairing = &""
+	integrity.menu_open = false
+	var at: Vector3 = (body.hitboxes[&"cockpit" if reason == &"cockpit" else &"reactor"] as Node3D).global_position
+	VfxManager.spawn(&"explosion_large", at, Vector3.UP, 1.5)
+	VfxManager.attach(&"fire", body.upper_pivot, Vector3(0.0, 1.0, 3.0), Vector3.UP, 0.0)
+	rig.add_trauma(1.0)
+	rig.kick(deg_to_rad(6.0), deg_to_rad(4.0))
+	GameState.hit_stop(0.1)
+	Events.fight_lost.emit(reason)
 
 
 ## Shove (m/s, decays quickly) and seconds without control.
@@ -491,7 +582,16 @@ func debug_capture_setup(setup: String) -> void:
 		input.fire_primary = true
 
 
+## F5: back to full health and charges.
+func debug_heal() -> void:
+	integrity = MechIntegrity.new(stats, GameState.difficulty.repair_charges)
+	_down.clear()
+
+
 func debug_lines() -> PackedStringArray:
+	var parts: PackedStringArray = []
+	for c: StringName in integrity.ids:
+		parts.append("%s %d%%" % [c, int(integrity.fraction(c) * 100.0)])
 	return PackedStringArray([
 		"MECH speed %.1f m/s  heading %.0f°  torso yaw %.0f° pitch %.0f°" % [speed, rad_to_deg(legs_heading), rad_to_deg(torso.yaw), rad_to_deg(torso.pitch)],
 		"boost fuel %.0f/%.0f%s" % [boost.fuel, boost.fuel_max, "  BOOSTING" if boost.is_active() else ""],
@@ -500,4 +600,5 @@ func debug_lines() -> PackedStringArray:
 		"shield %.0f/%.0f%s  ammo %d  charge %.2f  target %s %s" % [shield.capacity, shield.effective_max(), " UP" if shield.raised else "",
 			int(weapons.ammo), weapons.charge, target_id, LockOn.State.keys()[weapons.lock.state]],
 		"stun %.1f  emp %.1f%s" % [stun_left, emp_left, "  HELD (struggle %.0f%%)" % (struggle * 100.0) if held_by else ""],
+		"structure %d/%d  repair x%d %s  %s" % [int(integrity.structure), int(stats.structure_max), integrity.charges, integrity.repairing, "  ".join(parts)],
 	])

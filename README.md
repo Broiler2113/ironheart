@@ -33,11 +33,21 @@ godot --path . -e         # open in the editor
 | Power preset Weapons / Shield / Mobility / Balanced | 1 / 2 / 3 / 4 | D-pad up / down / left / right |
 | Fine power adjustment | Ctrl + 1/2/3 | n/a |
 | Cycle target part | Tab, mouse wheel | Tap right stick click |
-| Repair (press to open, cycle with Tab, press again to confirm) | G | Back |
+| Repair (press to open, Tab to choose a part, press again to confirm; last row cancels) | G | Back |
 | Windshield wipers | C | B |
 | Skip intro | Enter | A |
 | Pause | Esc | Start |
 | Debug overlay | F3 | n/a |
+
+## Mech damage
+
+The mech has seven components: cockpit, sensors, torso, reactor, both arms and
+legs. Each takes the hits that land on it. Below half health a component
+degrades something: weapon spread, speed, lock-on time, power or the HUD. A
+destroyed component fails outright. The fight is lost when the reactor, the
+cockpit or the total structure reaches zero. Repair charges (3 on Normal)
+each restore 35% of a chosen part over 4 s with the weapons offline. A repair
+never takes a part past 85%. Numbers are in `docs/TUNING.md`.
 
 ## Settings
 

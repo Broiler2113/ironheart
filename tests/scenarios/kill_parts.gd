@@ -3,7 +3,7 @@ extends Scenario
 ## hitboxes and checks the consequences: jaw and head break, arms and tail
 ## sever into rigid bodies that land, plates come off and expose the core,
 ## leg loss collapses the monster (then it gets up), the core survives
-## until phase 4, and destroying it kills the monster.
+## until phase 4, and destroying it kills the monster and wins the fight.
 
 var severed: Array[StringName] = []
 var died: bool = false
@@ -56,6 +56,7 @@ func run() -> void:
 	mon.force_core_open()
 	await _destroy(mon, &"core")
 	check(mon.dead and died, "destroying the core in phase 4 kills the monster")
+	check(GameState.flow == GameState.Flow.WON, "the monster dying wins the fight (stub until the finisher)")
 	check(mon.overall_health() < 0.1, "overall health near zero (%.3f)" % mon.overall_health())
 	await wait(3.0)
 

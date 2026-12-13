@@ -53,3 +53,30 @@ Each entry: what the spec asked for, what was built instead, and why.
     punch hits twice as hard. The pile bunker, which strikes from the left
     fist, gets its own button: V / left stick click. An arm that is punching
     holds its weapon's fire.
+14. **Total structure.** The spec's third lose trigger, "total structure at
+    0 HP", is a separate pool (the STRUCT bar). Every hit that gets through
+    armor drains both it and the component. A sum of component HP would
+    always hit the reactor or cockpit trigger first. A repair restores the
+    structure by as much as it restores the part, up to the same cap.
+15. **Damage routing.** Hits on a destroyed arm, leg or sensor pass to the
+    torso. With the torso destroyed ("reactor exposed"), torso hits go to the
+    reactor with a 30% chance of a 2.5× crit. SHOCK damage always lands on
+    the sensors; its blackout comes from the attack's EMP time. Acid corrodes
+    armor in proportion to its damage and sets the part burning for 4 s.
+16. **Where blows land.** The spec maps hit positions to the nearest
+    component hitbox. Monster blows pick a point on the side of the mech
+    facing the monster: chest high (15–23 m) with up to 5 m of sideways
+    spread, or low for sweeps and ground rings. Frontal blows therefore reach
+    the arms and cockpit as well as the torso, and blows from behind find
+    the reactor.
+17. **Repair menu.** G opens the menu on the most damaged part, Tab moves
+    the selection (Tab returns to target cycling once it closes), and G again
+    confirms. The last row cancels, which costs no charge. Destroyed parts
+    can be repaired. Taking hits does not interrupt a repair.
+18. **Staged effects.** Torso and cockpit damage send
+    `Events.glass_impact` from M5. The windshield layer that draws the cracks
+    arrives in M8, as do the radar screen (noise and blank from sensor damage)
+    and cockpit lighting states. The lose sequence is an explosion, dead
+    controls and a "MECH DESTROYED" banner; the defeat screen with Retry is
+    M11. Until the finisher (M11), the monster dying wins the fight.
+

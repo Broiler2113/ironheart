@@ -82,6 +82,14 @@ func start() -> void:
 		_enter(State.ROAR_INTRO)
 
 
+## The fight ended with the monster alive (the mech is down): drop the
+## current attack and stand idle.
+func stand_down() -> void:
+	if state != State.IDLE and state != State.DYING:
+		_interrupt()
+		_enter(State.IDLE)
+
+
 ## Phase and part condition allow the attack (cooldown aside).
 func allowed(a: AttackStats, sense: Sense) -> bool:
 	return phase >= a.min_phase and phase <= a.max_phase \

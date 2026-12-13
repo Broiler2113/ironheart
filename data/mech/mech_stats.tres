@@ -1,6 +1,56 @@
 [gd_resource type="Resource" script_class="MechStats" format=3]
 
 [ext_resource type="Script" path="res://scripts/mech/mech_stats.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/mech/mech_component_stats.gd" id="2"]
+
+[sub_resource type="Resource" id="cockpit"]
+script = ExtResource("2")
+id = &"cockpit"
+max_hp = 700.0
+armor_pct = 0.25
+armor_flat = 6.0
+
+[sub_resource type="Resource" id="sensors"]
+script = ExtResource("2")
+id = &"sensors"
+max_hp = 350.0
+armor_pct = 0.0
+armor_flat = 0.0
+
+[sub_resource type="Resource" id="torso"]
+script = ExtResource("2")
+id = &"torso"
+max_hp = 1200.0
+armor_pct = 0.3
+armor_flat = 10.0
+
+[sub_resource type="Resource" id="reactor"]
+script = ExtResource("2")
+id = &"reactor"
+max_hp = 800.0
+armor_pct = 0.35
+armor_flat = 10.0
+
+[sub_resource type="Resource" id="left_arm"]
+script = ExtResource("2")
+id = &"left_arm"
+max_hp = 650.0
+armor_pct = 0.2
+armor_flat = 6.0
+
+[sub_resource type="Resource" id="right_arm"]
+script = ExtResource("2")
+id = &"right_arm"
+max_hp = 650.0
+armor_pct = 0.2
+armor_flat = 6.0
+
+[sub_resource type="Resource" id="legs"]
+script = ExtResource("2")
+id = &"legs"
+max_hp = 1000.0
+armor_pct = 0.25
+armor_flat = 8.0
 
 [resource]
 script = ExtResource("1")
@@ -63,8 +113,24 @@ shield_break_recharge = 6.0
 perfect_block_window = 0.2
 shield_radius = 15.0
 shield_emp_mult = 0.4
+components = Array[ExtResource("2")]([SubResource("cockpit"), SubResource("sensors"), SubResource("torso"), SubResource("reactor"), SubResource("left_arm"), SubResource("right_arm"), SubResource("legs")])
+structure_max = 3000.0
+damaged_threshold = 0.5
+arm_spread_mult = 3.0
+legs_move_mult = 0.6
+legs_crawl_mult = 0.25
+legs_shake_mult = 2.5
+sensor_lock_mult = 2.5
+reactor_pool_mult = 0.6
+reactor_heat_mult = 0.6
+exposed_crit_chance = 0.3
+exposed_crit_mult = 2.5
+acid_corrode = 0.004
+acid_burn_dps = 10.0
+acid_burn_time = 4.0
 repair_duration = 4.0
 repair_amount = 0.35
+repair_cap = 0.85
 low_building_height = 22.0
 building_bump_damage = 12.0
 building_bump_cell_damage = 220.0

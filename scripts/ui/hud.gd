@@ -2,7 +2,8 @@ class_name Hud
 extends CanvasLayer
 ## Main combat HUD overlay. HudCanvas draws into a transparent SubViewport
 ## that is shown through a TextureRect with the scanline/distortion shader,
-## so sensor damage (degradation) and EMP (emp) distort the HUD only.
+## so sensor damage (degradation, from the sensors' HP) and EMP (emp)
+## distort the HUD only.
 
 var mech: Mech = null
 var canvas: HudCanvas = null
@@ -50,6 +51,8 @@ func _resize() -> void:
 ## EMP: the HUD content blacks out to static, then fades back in.
 func _process(delta: float) -> void:
 	_emp_left = maxf(_emp_left - delta, 0.0)
+	if mech:
+		degradation = mech.integrity.hud_degradation()
 	emp = clampf(_emp_left / 0.3, 0.0, 1.0)
 	canvas.visible = _emp_left < 0.15
 	_mat.set_shader_parameter(&"degradation", degradation)
