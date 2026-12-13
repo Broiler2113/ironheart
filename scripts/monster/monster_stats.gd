@@ -54,6 +54,13 @@ extends Resource
 @export var limp_speed_mult: float
 ## Length of the obstacle-avoidance rays.
 @export var avoid_distance: float
+## Body crush while moving: sphere radius, heights up the body and distance
+## ahead, and damage per 0.1 s walking and charging.
+@export var crush_radius: float
+@export var crush_heights: PackedFloat32Array
+@export var crush_ahead: float
+@export var walk_crush_damage: float
+@export var charge_crush_damage: float
 
 @export_group("AI")
 ## Mech distance (m) below which it is in the close band, then mid, then far.
@@ -61,6 +68,10 @@ extends Resource
 @export var band_mid: float
 @export var intro_time: float
 @export var transition_time: float
+## Phase 2 set piece: the nearest standing building within this range (m)
+## takes this much damage at the start of the transition.
+@export var transition_smash_range: float
+@export var transition_smash_damage: float
 ## Pause between attacks, per phase.
 @export var attack_interval: PackedFloat32Array
 ## Windup and recovery speed-up, per phase.

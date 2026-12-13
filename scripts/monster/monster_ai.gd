@@ -12,6 +12,7 @@ const ACID_GRAVITY: float = 30.0
 const MAX_POOLS: int = 10
 ## Sideways spread (m) of blows on the mech, so they reach the arms.
 const HIT_SPREAD: float = 5.0
+const CRUSH_TICK: float = 0.1
 
 var monster: Monster = null
 ## Scenarios that test parts in isolation stand the monster still.
@@ -40,6 +41,7 @@ var _acid: AttackStats = null
 var _roar: AttackStats = null
 var _beam: MeshInstance3D = null
 var _spark_cd: float = 0.0
+var _crush_wait: float = 0.0
 var _ray := PhysicsRayQueryParameters3D.new()
 
 
@@ -92,6 +94,7 @@ func tick(delta: float) -> void:
 	monster.velocity.x = move.x
 	monster.velocity.z = move.z
 	monster.gait = clampf(Vector2(move.x, move.z).length() / monster.stats.walk_speed, 0.0, 1.6)
+	_crush(delta, move)
 	_update_rings(delta)
 	monster.model.invulnerable = brain.state == MonsterBrain.State.PHASE_TRANSITION
 
@@ -147,6 +150,8 @@ func _enter_state(s: int) -> void:
 			monster.model.phase = brain.phase
 			Events.phase_changed.emit(brain.phase - 1, brain.phase)
 			AudioManager.play_3d(&"monster_roar", monster.body.head.global_position)
+			if brain.phase == 2:
+				_transition_smash()
 			if brain.phase >= 4:
 				monster.force_core_open()
 		MonsterBrain.State.TELEGRAPH:
@@ -205,6 +210,29 @@ func _roar_moment() -> void:
 		Events.camera_trauma.emit(0.8, monster.global_position)
 		if brain.state == MonsterBrain.State.PHASE_TRANSITION and brain.phase == 2 and _roar:
 			_spawn_ring(_roar, monster.body.head.global_position)
+
+
+## Phase 2 set piece (spec 8.6): the monster smashes the nearest standing
+## building before it roars.
+func _transition_smash() -> void:
+	var city := GameState.city as City
+	if city == null:
+		return
+	var best: Building = null
+	var best_d: float = monster.stats.transition_smash_range
+	for b: Building in city.buildings:
+		var d: float = _flat(b.global_position - monster.global_position).length()
+		if d < best_d and not b.destroyed and b.grid.alive_count > 0:
+			best = b
+			best_d = d
+	if best == null:
+		return
+	var half: Vector2 = best.footprint_size() * 0.5
+	var local: Vector3 = best.to_local(monster.global_position)
+	var at: Vector3 = best.to_global(Vector3(clampf(local.x, -half.x, half.x), 8.0, clampf(local.z, -half.y, half.y)))
+	_smash(at, 20.0, DamageInfo.Type.KINETIC, monster.stats.transition_smash_damage)
+	VfxManager.spawn(&"debris_dust", at, _flat(monster.global_position - at).normalized(), 2.5)
+	Events.camera_trauma.emit(0.7, at)
 
 
 func _steer(delta: float) -> Vector3:
@@ -293,7 +321,7 @@ func _on_attack(a: AttackStats) -> void:
 			if stomp:
 				VfxManager.spawn(&"dust_cloud", Vector3(at.x, 1.0, at.z), Vector3.UP, 2.0)
 				Events.monster_footstep.emit(at, 1.0)
-				_smash(Vector3(at.x, 4.0, at.z), 24.0, a, a.building_damage)
+				_smash(Vector3(at.x, 4.0, at.z), 24.0, a.damage_type, a.building_damage)
 		AttackStats.Shape.PROJECTILE:
 			_spit(a)
 		AttackStats.Shape.CHARGE:
@@ -304,7 +332,7 @@ func _on_attack(a: AttackStats) -> void:
 		AttackStats.Shape.ARC, AttackStats.Shape.SWEEP:
 			var rear: bool = a.shape == AttackStats.Shape.SWEEP
 			var mid: Vector3 = monster.global_position + (-_ref_fwd if rear else _ref_fwd) * a.reach * 0.6
-			_smash(mid + Vector3(0.0, 10.0 if rear else 22.0, 0.0), a.reach * 0.5, a, a.building_damage)
+			_smash(mid + Vector3(0.0, 10.0 if rear else 22.0, 0.0), a.reach * 0.5, a.damage_type, a.building_damage)
 
 
 func _attack(a: AttackStats, t: float, delta: float) -> Vector3:
@@ -438,6 +466,7 @@ func _on_projectile_impact(kind: int, collider: Object, pos: Vector3, _hit: int)
 	pool.radius = _acid.pool_radius
 	pool.life = _acid.pool_time
 	pool.dps = _acid.pool_dps * GameState.difficulty.monster_damage_mult
+	pool.building_dps = _acid.pool_building_dps
 	pool.source = monster
 	monster.get_parent().add_child(pool)
 	pool.global_position = Vector3(pos.x, 0.0, pos.z)
@@ -448,16 +477,18 @@ func _on_projectile_impact(kind: int, collider: Object, pos: Vector3, _hit: int)
 			old.queue_free()
 
 
-## Line rush; a tall building in the way stops and stuns the monster.
+## Line rush that ploughs through what is in the way (see _crush); a tall
+## building met at full speed stops and stuns the monster.
 func _charge(a: AttackStats, delta: float) -> Vector3:
-	var spd: float = a.speed * clampf(0.35 + brain.state_time * 1.5, 0.35, 1.0)
+	var ramp: float = clampf(0.35 + brain.state_time * 1.5, 0.35, 1.0)
+	var spd: float = a.speed * ramp
 	_charged += spd * delta
 	_turn_toward(_charge_dir, 120.0, delta)
 	var origin: Vector3 = monster.global_position + Vector3(0.0, 22.0, 0.0)
-	var wall: Dictionary = _cast(origin, origin + _charge_dir * (BODY_RADIUS + 8.0), Layers.BUILDINGS)
+	var wall: Dictionary = _cast(origin, origin + _charge_dir * (BODY_RADIUS + 8.0), Layers.BUILDINGS) if ramp >= 1.0 else {}
 	if not wall.is_empty():
 		var at: Vector3 = wall["position"]
-		_smash(at, 20.0, a, a.building_damage)
+		_smash(at, 20.0, a.damage_type, a.building_damage)
 		VfxManager.spawn(&"debris_dust", at, -_charge_dir, 2.5)
 		Events.camera_trauma.emit(0.8, at)
 		if monster.model.stagger(monster.stats.charge_stun_time):
@@ -492,7 +523,7 @@ func _update_beam(a: AttackStats, ang: float, delta: float) -> void:
 		VfxManager.spawn(&"sparks", end, hit["normal"] as Vector3, 1.5)
 	var col: Object = hit["collider"] as Object
 	if col and not col.has_meta(&"component"):
-		_smash(end, 8.0, a, a.building_damage * delta)
+		_smash(end, 8.0, a.damage_type, a.building_damage * delta)
 
 
 ## Beam direction: swept horizontally, pitched to the mech's chest height.
@@ -662,11 +693,29 @@ func _to_mech() -> Vector3:
 	return _flat(_mech.global_position - monster.global_position).normalized()
 
 
-## Damage to buildings around `pos` (they apply their own falloff).
-func _smash(pos: Vector3, radius: float, a: AttackStats, amount: float) -> void:
+## The body ploughs through what it walks into (spec 8.4): spheres up the
+## body, a little ahead, smash cells, cars and posts every CRUSH_TICK. A
+## charge hits much harder.
+func _crush(delta: float, move: Vector3) -> void:
+	_crush_wait -= delta
+	var flat := Vector3(move.x, 0.0, move.z)
+	if _crush_wait > 0.0 or flat.length() < 1.0:
+		return
+	_crush_wait = CRUSH_TICK
+	var s: MonsterStats = monster.stats
+	var charging: bool = brain.state == MonsterBrain.State.ATTACK and brain.current != null and brain.current.shape == AttackStats.Shape.CHARGE
+	var amount: float = s.charge_crush_damage if charging else s.walk_crush_damage
+	var ahead: Vector3 = monster.global_position + flat.normalized() * s.crush_ahead
+	for h: float in s.crush_heights:
+		_smash(ahead + Vector3(0.0, h, 0.0), s.crush_radius, DamageInfo.Type.KINETIC, amount)
+
+
+## Damage to buildings and props around `pos` (buildings apply their own
+## falloff).
+func _smash(pos: Vector3, radius: float, type: int, amount: float) -> void:
 	if amount <= 0.0:
 		return
-	var info := DamageInfo.make(amount, a.damage_type, pos, _forward(), monster)
+	var info := DamageInfo.make(amount, type, pos, _forward(), monster)
 	info.radius = radius
 	Combat.explode(monster.get_world_3d().direct_space_state, pos, radius, info,
 		Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.PROPS, false)

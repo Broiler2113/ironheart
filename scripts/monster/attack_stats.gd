@@ -78,6 +78,8 @@ enum Band { CLOSE = 1, MID = 2, FAR = 4 }
 @export var pool_radius: float
 @export var pool_time: float
 @export var pool_dps: float
+## Acid pools melt building cells and props at this rate.
+@export var pool_building_dps: float
 
 @export_group("Telegraph")
 @export var telegraph_fx: StringName

@@ -179,6 +179,11 @@ func end_grab() -> void:
 	_grab_over = true
 
 
+## Starts `a` now, skipping the choice (scenarios and debug).
+func force_attack(a: AttackStats) -> void:
+	_begin(a)
+
+
 ## Ends the active window early (a charge that stopped).
 func end_attack() -> void:
 	if state == State.ATTACK:

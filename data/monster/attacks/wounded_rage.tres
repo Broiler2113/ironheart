@@ -37,6 +37,7 @@ struggle_drain = 0.0
 escape_damage = 0.0
 pool_radius = 0.0
 pool_time = 0.0
+pool_building_dps = 0.0
 pool_dps = 0.0
 telegraph_fx = &"blood_spray"
 telegraph_sfx = &"rage_howl"

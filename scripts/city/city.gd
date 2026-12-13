@@ -1,9 +1,10 @@
 class_name City
 extends Node3D
 ## The destructible district (spec 9): builds CityGenerator's plan (blocks,
-## parks, rubble walls at the edge, buildings), owns the debris pool, and
-## runs damaged buildings' structural-integrity passes in time slices
-## (integrity_budget_ms per physics frame). Registered as GameState.city.
+## parks, rubble walls at the edge, buildings, props), owns the debris pool
+## and the fires, runs damaged buildings' structural-integrity passes in
+## time slices (integrity_budget_ms per physics frame), and turns lights off
+## around a blown substation. Registered as GameState.city.
 
 const LAYOUT_PATH: String = "res://data/city/city_layout.tres"
 const FOG_CAP: int = 6
@@ -11,10 +12,18 @@ const FOG_TIME: float = 9.0
 const SIDEWALK := Color(0.33, 0.32, 0.31)
 const GRASS := Color(0.2, 0.27, 0.13)
 const EDGE_ROCK := Color(0.3, 0.27, 0.24)
+const CAR_PAINTS: Array[Color] = [Color(0.6, 0.08, 0.06), Color(0.1, 0.2, 0.45), Color(0.85, 0.85, 0.82),
+	Color(0.08, 0.08, 0.09), Color(0.55, 0.56, 0.58), Color(0.8, 0.6, 0.1), Color(0.15, 0.3, 0.18)]
+const PROP_COLORS: Dictionary = {
+	PropStats.Kind.LAMP: Color(0.22, 0.23, 0.25), PropStats.Kind.TREE: Color(0.2, 0.32, 0.12),
+	PropStats.Kind.FUEL_TANK: Color(0.85, 0.84, 0.8), PropStats.Kind.PUMP: Color(0.75, 0.1, 0.08),
+	PropStats.Kind.CANOPY: Color(0.82, 0.8, 0.76), PropStats.Kind.SHOP: Color(0.7, 0.62, 0.5),
+	PropStats.Kind.TRANSFORMER: Color(0.38, 0.42, 0.38)}
 
 var layout: CityLayout = null
 var debris: DebrisPool = null
 var buildings: Array[Building] = []
+var props: Array[Prop] = []
 var plan: Dictionary = {}
 var city_seed: int = 0
 ## Buildings shorter than this are LOW_BUILDINGS (the mech's wading height).
@@ -24,6 +33,8 @@ var integrity_ms: float = 0.0
 
 var _pending: Array[Building] = []
 var _fogs: Array[FogVolume] = []
+var _fires: Array[Fire] = []
+var _rng := RandomNumberGenerator.new()
 
 
 func build(p_layout: CityLayout = null) -> void:
@@ -34,6 +45,7 @@ func build(p_layout: CityLayout = null) -> void:
 	debris.name = "Debris"
 	add_child(debris)
 	debris.setup(Settings.quality_preset().debris_cap, layout)
+	_rng.seed = city_seed + 2
 	plan = CityGenerator.plan(layout, city_seed)
 	_build_ground_cover()
 	_build_edge()
@@ -43,7 +55,81 @@ func build(p_layout: CityLayout = null) -> void:
 		add_child(b)
 		b.setup(spec, layout, self)
 		buildings.append(b)
+	_build_props()
+	Events.power_failure.connect(_on_power_failure)
+	Events.building_destroyed.connect(_on_building_destroyed)
+	Events.phase_changed.connect(_on_phase_changed)
 	set_physics_process(false)
+
+
+func _build_props() -> void:
+	var by_kind: Dictionary = {}
+	for st: PropStats in layout.props:
+		by_kind[st.kind] = st
+	for spec: Dictionary in plan["props"]:
+		var st: PropStats = by_kind.get(spec["kind"]) as PropStats
+		if st == null:
+			continue
+		var p := Prop.new()
+		p.name = "%s%d" % [(PropStats.Kind.keys()[st.kind] as String).capitalize().replace(" ", ""), props.size()]
+		add_child(p)
+		var c: Color = PROP_COLORS.get(st.kind, Color.WHITE) as Color
+		if st.kind == PropStats.Kind.CAR:
+			c = CAR_PAINTS[int(spec["seed"]) % CAR_PAINTS.size()]
+		p.setup(st, self, c, int(spec["seed"]))
+		p.position = spec["pos"] as Vector3
+		p.rotation.y = float(spec["rot"])
+		props.append(p)
+
+
+## Starts a fire (the oldest goes out when max_fires burn already).
+func start_fire(pos: Vector3, radius: float, time: float) -> void:
+	_fires = _fires.filter(func(x: Fire) -> bool: return is_instance_valid(x) and not x.is_queued_for_deletion())
+	while _fires.size() >= layout.max_fires:
+		_fires.pop_front().queue_free()
+	var f := Fire.new()
+	f.radius = radius
+	f.life = time
+	f.dps = layout.fire_dps
+	add_child(f)
+	f.global_position = Vector3(pos.x, 0.0, pos.z)
+	_fires.append(f)
+
+
+func fire_count() -> int:
+	return _fires.filter(func(f: Fire) -> bool: return is_instance_valid(f) and not f.is_queued_for_deletion()).size()
+
+
+## A blown substation: windows and street lamps go dark around it.
+func _on_power_failure(pos: Vector3, radius: float) -> void:
+	for b: Building in buildings:
+		if Vector2(b.global_position.x - pos.x, b.global_position.z - pos.z).length() < radius:
+			b.set_lights(false)
+	for p: Prop in props:
+		if p.stats.kind == PropStats.Kind.LAMP and p.global_position.distance_to(pos) < radius:
+			p.set_lit(false)
+
+
+## Rubble fires (spec 9.4: fires on collapsed buildings).
+func _on_building_destroyed(node: Node) -> void:
+	var b := node as Building
+	if b and b.get_parent() == self and _rng.randf() < layout.collapse_fire_chance:
+		var f: Vector2 = b.footprint_size() * 0.3
+		start_fire(b.to_global(Vector3(_rng.randf_range(-f.x, f.x), 0.0, _rng.randf_range(-f.y, f.y))), layout.collapse_fire_radius, layout.collapse_fire_time)
+
+
+## Phase 2: fires break out at the foot of random standing buildings.
+func _on_phase_changed(_old: int, new_phase: int) -> void:
+	if new_phase != 2:
+		return
+	var up: Array[Building] = buildings.filter(func(b: Building) -> bool: return not b.destroyed)
+	for i: int in mini(layout.phase_fires, up.size()):
+		var b: Building = up.pop_at(_rng.randi() % up.size())
+		var half: Vector2 = b.footprint_size() * 0.5 + Vector2(3.0, 3.0)
+		var side: float = 1.0 if _rng.randf() < 0.5 else -1.0
+		var along: float = _rng.randf_range(-1.0, 1.0)
+		var local := Vector3(half.x * side, 0.0, half.y * along) if _rng.randf() < 0.5 else Vector3(half.x * along, 0.0, half.y * side)
+		start_fire(b.to_global(local), layout.phase_fire_radius, layout.phase_fire_time)
 
 
 func queue_integrity(b: Building) -> void:
@@ -178,8 +264,8 @@ func debug_debris_storm() -> void:
 
 func debug_lines() -> PackedStringArray:
 	var out := PackedStringArray([
-		"city seed %d  buildings %d/%d standing  debris %d/%d  integrity %.2f ms  queue %d" % [
-			city_seed, standing(), buildings.size(), debris.active_count(), debris.cap, integrity_ms, _pending.size()]])
+		"city seed %d  buildings %d/%d standing  debris %d/%d  fires %d  integrity %.2f ms  queue %d" % [
+			city_seed, standing(), buildings.size(), debris.active_count(), debris.cap, fire_count(), integrity_ms, _pending.size()]])
 	for b: Building in buildings:
 		if b.is_busy():
 			out.append("  " + b.debug_line())

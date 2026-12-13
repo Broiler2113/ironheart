@@ -1,13 +1,15 @@
 class_name AcidPool
 extends Node3D
 ## Acid left where the monster's spit lands: a glowing, steaming puddle that
-## burns the mech's legs while it stands in it, then dries to a stain.
+## burns the mech's legs while it stands in it and melts building cells and
+## props it touches, then dries to a stain.
 
 const TICK: float = 0.25
 
 var radius: float = 0.0
 var life: float = 0.0
 var dps: float = 0.0
+var building_dps: float = 0.0
 var source: Node = null
 
 var _age: float = 0.0
@@ -37,10 +39,17 @@ func _physics_process(delta: float) -> void:
 		return
 	_mat.albedo_color.a = 0.85 * (1.0 - smoothstep(life - 2.0, life, _age))
 	_tick -= delta
-	var mech: Mech = GameState.mech as Mech
-	if mech == null or _tick > 0.0:
+	if _tick > 0.0:
 		return
 	_tick = TICK
+	if building_dps > 0.0:
+		var melt := DamageInfo.make(building_dps * TICK, DamageInfo.Type.ACID, global_position, Vector3.DOWN, source)
+		melt.radius = radius
+		Combat.explode(get_world_3d().direct_space_state, global_position + Vector3(0.0, 1.0, 0.0), radius, melt,
+			Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.PROPS, false)
+	var mech: Mech = GameState.mech as Mech
+	if mech == null:
+		return
 	var d: Vector3 = mech.global_position - global_position
 	if Vector2(d.x, d.z).length() > radius + 3.0 or absf(d.y) > 4.0:
 		return

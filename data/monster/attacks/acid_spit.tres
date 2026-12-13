@@ -37,6 +37,7 @@ struggle_drain = 0.0
 escape_damage = 0.0
 pool_radius = 14.0
 pool_time = 14.0
+pool_building_dps = 120.0
 pool_dps = 22.0
 telegraph_fx = &"steam"
 telegraph_sfx = &"acid_gurgle"

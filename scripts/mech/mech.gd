@@ -55,6 +55,11 @@ var _shield_flash: float = 0.0
 var _push: Vector3 = Vector3.ZERO
 var _down: Dictionary = {}  ## component -> destroyed last check
 var _spark_wait: float = 1.0
+var _bump_wait: float = 0.0
+var _wade_wait: float = 0.0
+var _wading: bool = false
+var _query := PhysicsShapeQueryParameters3D.new()
+var _query_sphere := SphereShape3D.new()
 
 
 func _ready() -> void:
@@ -219,14 +224,24 @@ func _update_movement(delta: float) -> void:
 	else:
 		velocity.y -= stats.gravity * delta
 	_fall_speed = -velocity.y
+	var pushed: Vector3 = velocity
 	move_and_slide()
 
 	var on_floor: bool = is_on_floor()
 	terrain_mult = 1.0
+	_bump_wait -= delta
 	for k: int in get_slide_collision_count():
 		var hit: KinematicCollision3D = get_slide_collision(k)
-		if hit.get_normal().y > 0.5 and hit.get_collider() and hit.get_collider().has_meta(&"rubble"):
+		var col: Object = hit.get_collider()
+		if col == null:
+			continue
+		if hit.get_normal().y > 0.5 and col.has_meta(&"rubble"):
 			terrain_mult = stats.rubble_move_mult
+		elif absf(hit.get_normal().y) < 0.5 and col.has_meta(&"is_building") and -pushed.dot(hit.get_normal()) > stats.bump_speed:
+			_bump(hit)
+	_wade(delta)
+	if _wading:
+		terrain_mult = minf(terrain_mult, stats.low_building_move_mult)
 	if on_floor and not _was_on_floor and _fall_speed > 6.0:
 		rig.kick(deg_to_rad(clampf(_fall_speed * 0.15, 0.5, 3.0)), 0.0)
 		rig.add_trauma(clampf(_fall_speed * 0.02, 0.0, 0.4))
@@ -239,6 +254,44 @@ func _update_movement(delta: float) -> void:
 		if _stride >= stats.stride_length:
 			_stride -= stats.stride_length
 			_footstep()
+
+
+## Walking into a tall building at speed: the facade gives a little, the
+## mech takes a knock (spec 7.1).
+func _bump(hit: KinematicCollision3D) -> void:
+	if _bump_wait > 0.0:
+		return
+	_bump_wait = stats.bump_cooldown
+	var p: Vector3 = hit.get_position()
+	var info := DamageInfo.make(stats.building_bump_cell_damage, DamageInfo.Type.KINETIC, p, -hit.get_normal(), self)
+	info.radius = stats.crush_radius * 0.5
+	Combat.hit(hit.get_collider(), info)
+	take_hit(DamageInfo.make(stats.building_bump_damage, DamageInfo.Type.KINETIC, p, hit.get_normal(), null), body.nearest_hitbox(p))
+	VfxManager.spawn(&"rubble_puff", p, hit.get_normal(), 1.5)
+	rig.add_trauma(0.3)
+	rig.kick(deg_to_rad(1.2), 0.0)
+
+
+## Low buildings (under low_building_height) don't block the mech: it wades
+## through them, slowed, knocking down the cells around its legs and hips.
+func _wade(delta: float) -> void:
+	_wade_wait -= delta
+	if _wade_wait > 0.0:
+		return
+	_wade_wait = 0.1
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	_query_sphere.radius = stats.crush_radius
+	_query.shape = _query_sphere
+	_query.collision_mask = Layers.LOW_BUILDINGS
+	_query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0.0, stats.crush_radius, 0.0))
+	_wading = not space.intersect_shape(_query, 1).is_empty()
+	if not _wading or absf(speed) < 0.5:
+		return
+	for h: float in [stats.crush_radius, stats.crush_radius * 2.6]:
+		var at: Vector3 = global_position + Vector3(0.0, h, 0.0) + _flat(velocity).normalized() * 2.0
+		var info := DamageInfo.make(stats.building_bump_cell_damage, DamageInfo.Type.KINETIC, at, _flat(velocity).normalized(), self)
+		info.radius = stats.crush_radius
+		Combat.explode(space, at, stats.crush_radius, info, Layers.LOW_BUILDINGS | Layers.PROPS, false)
 
 
 func _boost_direction() -> Vector3:
@@ -259,6 +312,9 @@ func _footstep() -> void:
 	rig.footstep(_foot_side, strength)
 	rig.add_trauma(stats.footstep_trauma * strength * integrity.shake_mult())
 	Events.mech_footstep.emit(foot, _foot_side)
+	var info := DamageInfo.make(stats.building_bump_cell_damage, DamageInfo.Type.KINETIC, foot, Vector3.DOWN, self)
+	info.radius = stats.crush_radius * 0.6
+	Combat.explode(get_world_3d().direct_space_state, foot, info.radius, info, Layers.PROPS, false)
 
 
 func _pose(_delta: float) -> void:

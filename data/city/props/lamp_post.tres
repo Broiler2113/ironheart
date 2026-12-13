@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PropStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/prop_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 1
+hp = 60.0
+size = Vector3(0.6, 10, 0.6)
+break_mode = 1
+explode_chance = 0.0
+blast_damage = 0.0
+blast_radius = 0.0
+blast_poise = 0.0
+blast_type = 0
+blast_delay = 0.0
+fire_time = 0.0
+fire_radius = 0.0
+blackout_radius = 0.0
+throw_damage = 0.0

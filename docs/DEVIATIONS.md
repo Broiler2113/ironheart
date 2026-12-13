@@ -32,9 +32,11 @@ Each entry: what the spec asked for, what was built instead, and why.
    comes from phase 4's attack speed (×1.5) and short pause (0.6 s) with the
    claw's three-hit combo, next to the sweeping core beam.
 9. **Phase transition set pieces.** M4 makes transitions invulnerable, roars,
-   shakes the camera and (into phase 2) fires the EMP roar. The building
-   smash and burning arena (M7), comms (M8) and music escalation (M10) hang
-   off `Events.phase_changed` in their milestones.
+   shakes the camera and (into phase 2) fires the EMP roar. M7 adds the
+   phase 2 building smash (the nearest standing building, hit as the
+   transition starts) and the burning arena (`phase_fires` fires); comms
+   (M8) and music escalation (M10) hang off `Events.phase_changed` in their
+   milestones. Weather changes are not built.
 10. **Limb-loss variants from phase 1.** The phase table lists limb-loss
     variants under phase 3, the part-loss rules add them when the limb goes.
     Wounded rage and thrash become available as soon as an arm is lost or the
@@ -82,13 +84,11 @@ Each entry: what the spec asked for, what was built instead, and why.
 
 19. **Landmark, not stadium.** The spec allows "a small stadium or large
     landmark"; the city has a landmark tower (the tallest building, about
-    120 m) on the block nearest (135, −45).
+    88 m, inside the spec's 20 – 90 m) on the block nearest (135, −45).
 20. **City scope by milestone.** M6 builds the blocks, streets, parks (plain
     grass), the elevated highway, the landmark, rubble walls at the edge
-    (the barrier) and the destructible buildings. The substation, gas
-    station, cars, lamp posts, trees and fires are M7 work, as are low
-    buildings and the highway giving way under the mech. Until then the mech
-    walks through LOW_BUILDINGS (warehouses, the highway). The debris cap is
+    (the barrier) and the destructible buildings. M7 adds the substation,
+    gas station, cars, lamp posts, trees and fires. The debris cap is
     read from the quality tier when the fight starts. Throwing debris
     (optional stretch in 9.3) is not built.
 21. **Support model.** The ground floor rests on the ground. Above it, only
@@ -105,3 +105,14 @@ Each entry: what the spec asked for, what was built instead, and why.
     a falling building is not hundreds of rigid bodies. When the pool is at
     its cap the oldest chunk is recycled at once rather than fading.
     A building counts as destroyed once `destroyed_ratio` of it is left.
+23. **Breakables.** Billboards and fences (9.4) are not built: cars, lamp
+    posts and trees cover the simple breakables. Thrown cars become plain
+    debris chunks and don't explode when they land.
+24. **Low buildings are waded through.** Buildings under 22 m (warehouses,
+    the highway deck) don't block the mech: it wades through at reduced
+    speed, crushing cells at knee and hip height. The monster's charge
+    ploughs through them too; only taller buildings met at full speed stop
+    and stun it (5 in 8.3).
+25. **Fires.** Fires are fixed-radius areas (`Fire`) that burn for a while
+    and damage what stands in them; they don't spread. At most `max_fires`
+    burn at once.

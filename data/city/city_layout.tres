@@ -7,6 +7,15 @@
 [ext_resource type="Resource" path="res://data/city/building_archetype_warehouse.tres" id="warehouse"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_landmark.tres" id="landmark"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_highway.tres" id="highway"]
+[ext_resource type="Script" path="res://scripts/city/prop_stats.gd" id="3"]
+[ext_resource type="Resource" path="res://data/city/props/car.tres" id="p_car"]
+[ext_resource type="Resource" path="res://data/city/props/lamp_post.tres" id="p_lamp_post"]
+[ext_resource type="Resource" path="res://data/city/props/tree.tres" id="p_tree"]
+[ext_resource type="Resource" path="res://data/city/props/fuel_tank.tres" id="p_fuel_tank"]
+[ext_resource type="Resource" path="res://data/city/props/fuel_pump.tres" id="p_fuel_pump"]
+[ext_resource type="Resource" path="res://data/city/props/canopy.tres" id="p_canopy"]
+[ext_resource type="Resource" path="res://data/city/props/transformer.tres" id="p_transformer"]
+[ext_resource type="Resource" path="res://data/city/props/shop.tres" id="p_shop"]
 
 [resource]
 script = ExtResource("1")
@@ -35,8 +44,9 @@ section_stagger = 0.15
 collapse_gravity = 14.0
 rubble_fill = 0.08
 rubble_max_ratio = 0.3
-collapse_damage_per_cell = 1.5
+collapse_damage_per_cell = 4.0
 destroyed_ratio = 0.25
+collapse_poise_per_cell = 3.0
 debris_per_cell = 0.3
 debris_per_section = 6
 debris_life = 8.0
@@ -44,3 +54,19 @@ debris_life_per_m = 4.0
 debris_damage_size = 2.5
 debris_damage_speed = 12.0
 debris_damage = 30.0
+props = Array[ExtResource("3")]([ExtResource("p_car"), ExtResource("p_lamp_post"), ExtResource("p_tree"), ExtResource("p_fuel_tank"), ExtResource("p_fuel_pump"), ExtResource("p_canopy"), ExtResource("p_transformer"), ExtResource("p_shop")])
+cars = 40
+trees_min = 3
+trees_max = 6
+gas_station_pos = Vector2(-57, 45)
+substation_pos = Vector2(135, 135)
+max_fires = 10
+fire_dps = 12.0
+collapse_fire_chance = 0.6
+collapse_fire_time = 60.0
+collapse_fire_radius = 10.0
+gas_line_chance = 0.04
+gas_line_fire_time = 25.0
+phase_fires = 5
+phase_fire_time = 150.0
+phase_fire_radius = 8.0

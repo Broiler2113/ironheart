@@ -51,6 +51,8 @@ extends Resource
 @export var collapse_damage_per_cell: float
 ## A building counts as destroyed when this share of its cells is left.
 @export var destroyed_ratio: float
+## Poise (stagger) a landing section deals per cell.
+@export var collapse_poise_per_cell: float
 
 @export_group("Debris")
 ## Chance a cell destroyed by a hit throws a debris body.
@@ -65,3 +67,28 @@ extends Resource
 @export var debris_damage_speed: float
 ## Damage per metre of size per 10 m/s.
 @export var debris_damage: float
+
+@export_group("Props and hazards")
+## One PropStats per PropStats.Kind used (cars, lamps, trees, station parts).
+@export var props: Array[PropStats]
+@export var cars: int
+@export var trees_min: int
+@export var trees_max: int
+## The gas station and substation take the blocks nearest these (x, z).
+@export var gas_station_pos: Vector2
+@export var substation_pos: Vector2
+## Fires burning at once (the oldest goes out) and their damage per second.
+@export var max_fires: int
+@export var fire_dps: float
+## A destroyed building's rubble catches fire with this chance.
+@export var collapse_fire_chance: float
+@export var collapse_fire_time: float
+@export var collapse_fire_radius: float
+## Chance a ground-floor cell shot out breaks a gas line (a small fire).
+@export var gas_line_chance: float
+@export var gas_line_fire_time: float
+## Phase 2 (spec 8.6): the arena starts burning, this many fires at the
+## foot of random standing buildings.
+@export var phase_fires: int
+@export var phase_fire_time: float
+@export var phase_fire_radius: float

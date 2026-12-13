@@ -47,6 +47,11 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 | shield_melee_absorb | Share of melee damage the shield absorbs |
 | shield_break_recharge | Seconds offline after an overload |
 | perfect_block_window | Seconds after raising during which a block is perfect |
+| rubble_move_mult, low_building_move_mult | Speed multiplier on rubble and while wading through a low building |
+| low_building_height | Buildings lower than this (m) are LOW_BUILDINGS: the mech wades through them (15 – 25) |
+| building_bump_damage, building_bump_cell_damage | Walking into a tall building: damage to the mech's nearest part, and to the cells it hits |
+| crush_radius | Wading spheres (and footsteps at 60%) that crush cells and props |
+| bump_speed, bump_cooldown | Speed into a wall (m/s) that counts as a bump; seconds between bumps |
 
 ### Damage and repair (spec 7.3) — `MechIntegrity`
 
@@ -156,6 +161,7 @@ in one of its bands, `* flank_weight` (`prefers_flank`, mech more than
 | walk_speed, turn_rate_deg, limp_speed_mult, avoid_distance | Movement; building-avoidance look-ahead |
 | band_close, band_mid | Close below band_close, mid below band_mid, far beyond |
 | intro_time, transition_time | Roar intro; phase transition (invulnerable) |
+| transition_smash_range, transition_smash_damage | Phase 2 set piece: the nearest standing building within range takes this damage at its point nearest the monster |
 | attack_interval, attack_speed | Per phase: pause after recovery; windup/recovery speed-up |
 | combo_windup_mult | Windup of each follow-up combo hit |
 | replan_time | Re-roll the planned attack if its band isn't reached in time |
@@ -163,6 +169,8 @@ in one of its bands, `* flank_weight` (`prefers_flank`, mech more than
 | in_band_weight, flank_angle_deg, flank_weight, stunned_grab_weight | Situational weights |
 | pressure_rise, pressure_decay, pressure_interval_mult, pressure_gap_weight | Pressure builds while the mech stays far: shorter pauses, more gap closers |
 | charge_stun_time | Stun when a charge hits a tall building |
+| crush_radius, crush_heights, crush_ahead | Spheres up the body, a little ahead, that smash cells and props while it moves (every 0.1 s) |
+| walk_crush_damage, charge_crush_damage | Damage per crush tick walking and charging |
 | broken_head_tracking_mult | Windup tracking once the head is broken |
 
 ## Attacks — `data/monster/attacks/*.tres` (`AttackStats`)
@@ -185,7 +193,7 @@ lost) and thrash (jaw broken).
 | building_damage, dodge_by_boost | Damage to buildings in the path; boosting avoids the hit |
 | prefers_flank, gap_closer | Selection hints |
 | struggle_time, struggle_step, struggle_drain, escape_damage | Grab: hold time, progress per boost press, decay per second, arm damage on escape |
-| pool_radius, pool_time, pool_dps | Acid pools left by the spit |
+| pool_radius, pool_time, pool_dps, pool_building_dps | Acid pools left by the spit; damage per second to cells and props in them |
 | telegraph_fx, telegraph_sfx | Windup effect and sound slots |
 
 ## City — `data/city/city_layout.tres` (`CityLayout`)
@@ -209,7 +217,7 @@ seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
 | section_floors, section_stagger | Floors per falling section; seconds between sections starting | 2 – 4, 0.08 – 0.3 |
 | collapse_gravity | Fall acceleration of sections (slower than g reads bigger) | 8 – 20 |
 | rubble_fill, rubble_max_ratio | Share of collapsed volume left as rubble; height cap as a share of the short side | 0.04 – 0.12, 0.2 – 0.4 |
-| collapse_damage_per_cell | Explosive damage per cell of a landing section, around its footprint | 0.5 – 3 |
+| collapse_damage_per_cell, collapse_poise_per_cell | Explosive damage and monster poise per cell of a landing section, around its footprint (a 3-floor landmark band is about 190 cells) | 2 – 6, 1 – 5 |
 | destroyed_ratio | A building counts as destroyed with this share of cells left | 0.1 – 0.4 |
 | debris_per_cell, debris_per_section | Chance a shot-out cell throws a chunk; chunks per landing section | 0.1 – 0.5, 2 – 10 |
 | debris_life, debris_life_per_m | Chunk lifetime: base plus per metre of size | 5 – 15, 2 – 6 |
@@ -231,12 +239,47 @@ seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
 
 | Archetype | Footprint | Floors × height | Columns / span | Cell HP (column/wall/slab) | Weakness |
 |---|---|---|---|---|---|
-| office | 5–8 | 12–22 × 4 m | 3 / 3, setback 0.7 | 500 / 120 / 300 | 1.0 |
+| office | 5–8 | 12–20 × 4 m | 3 / 3, setback 0.7 | 500 / 120 / 300 | 1.0 |
 | residential | 4–6 | 6–12 × 3.5 m | 2 / 2 | 380 / 100 / 240 | 1.2 |
 | warehouse | 6–9 | 2–4 × 5 m | 3 / 3 | 300 / 80 / 200 | 1.3 |
-| landmark | 7 | 28–30 × 4.2 m | 3 / 3, setback 0.6 | 700 / 150 / 350 | 0.8 |
+| landmark | 7 | 20–21 × 4.2 m (spec: buildings 20 – 90 m) | 3 / 3, setback 0.6 | 700 / 150 / 350 | 0.8 |
 | highway | 96 × 2 | 4 × 4 m | 5 / 3 | 900 / – / 500 | 1.0 |
 
 Buildings under `MechStats.low_building_height` are on the LOW_BUILDINGS
-layer. Damage to a cell is `amount * building_mult * weakness`, with
+layer: the mech wades through them and the monster's charge ploughs through
+them; a charge that meets a taller one at full speed stops and stuns it. Damage to a cell is `amount * building_mult * weakness`, with
 falloff `1 - 0.75 * d / radius` for area hits.
+
+### Props and hazards — `CityLayout` "Props and hazards" group, `data/city/props/*.tres` (`PropStats`)
+
+The generator puts `cars` cars along random block sides, two lamp posts per
+block, `trees_min`–`trees_max` trees per park, the gas station on the block
+nearest `gas_station_pos` and the substation on the block nearest
+`substation_pos`. A prop at 0 HP flattens, topples or explodes; area hits of
+at least `throw_damage` throw it as a debris chunk. Blasts reach the mech,
+the monster, buildings and other props, so fuel tanks and pumps chain.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| max_fires, fire_dps | Fires burning at once (the oldest goes out); damage per second to mech, monster and props in a fire | 6 – 16, 5 – 25 |
+| collapse_fire_chance, collapse_fire_time, collapse_fire_radius | Fire on a destroyed building's rubble | 0.3 – 1 |
+| gas_line_chance, gas_line_fire_time | Chance a shot-out ground-floor cell breaks a gas line and starts a fire | 0.01 – 0.1 |
+| phase_fires, phase_fire_time, phase_fire_radius | Phase 2: the arena starts burning, fires at the foot of random standing buildings | 3 – 8 |
+| hp, size, break_mode | Prop HP, collision box, FLATTEN / TOPPLE / EXPLODE | — |
+| explode_chance, blast_delay | Chance a flattened prop (car) blows up; fuse before a blast | 0 – 0.5, 0.1 – 0.8 |
+| blast_damage, blast_radius, blast_poise, blast_type | The explosion | — |
+| fire_time, fire_radius, blackout_radius | Fire it leaves; radius of the power failure it causes | — |
+| throw_damage | Area hit that throws the prop (0 = never) | — |
+
+| Prop | HP | Break | Blast (damage / radius / poise) | Leaves |
+|---|---|---|---|---|
+| car | 150 | flatten, 35% explode | 260 / 10 / 30 explosive | fire 15 s |
+| lamp_post | 60 | topple (light out) | – | – |
+| tree | 80 | topple | – | – |
+| fuel_tank | 300 | explode | 900 / 28 / 250 explosive | fire 45 s |
+| fuel_pump | 100 | explode | 220 / 9 / 40 explosive | fire 20 s |
+| canopy, shop | 300, 500 | flatten | – | – |
+| transformer | 250 | explode | 350 / 20 / 120 shock | blackout 160 m, fire 20 s |
+
+A neighbour's blast must beat a part's HP for a chain: transformers stand
+9 m apart (350 × 0.85 > 250), fuel tanks 7 m.

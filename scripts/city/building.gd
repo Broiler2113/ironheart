@@ -31,6 +31,7 @@ var archetype: BuildingArchetype = null
 var layout: CityLayout = null
 var city: City = null
 var destroyed: bool = false
+var lights: bool = true
 var rubble_height: float = 0.0
 var base_color: Color = Color.WHITE
 
@@ -109,6 +110,7 @@ func take_hit(info: DamageInfo, _collider: Object) -> int:
 
 func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3) -> void:
 	var fx: int = 0
+	var gas: bool = false
 	for i: int in killed:
 		_hide_cell(i)
 		var at: Vector3 = to_global(grid.center(i))
@@ -122,6 +124,9 @@ func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3) -> void:
 			var vel: Vector3 = out * _rng.randf_range(4.0, 12.0) + Vector3.UP * _rng.randf_range(2.0, 7.0)
 			city.debris.spawn(at, Vector3.ONE * _rng.randf_range(1.2, 2.8), vel, _cell_color(i))
 		_drop_prop(i)
+		if not gas and grid.coords(i).y == 0 and _rng.randf() < layout.gas_line_chance:
+			gas = true
+			city.start_fire(at, grid.cell.x, layout.gas_line_fire_time)
 	Events.building_damaged.emit(self, killed.size())
 	_collision_dirty = true
 	city.queue_integrity(self)
@@ -277,7 +282,7 @@ func _land(s: Dictionary) -> void:
 	Events.camera_trauma.emit(clampf(float(cells) * 0.004, 0.15, 0.9), at)
 	AudioManager.play_3d(&"debris_impact", at)
 	var info := DamageInfo.make(float(cells) * layout.collapse_damage_per_cell, DamageInfo.Type.EXPLOSIVE, at, Vector3.DOWN, self)
-	info.poise = float(cells) * 2.0
+	info.poise = float(cells) * layout.collapse_poise_per_cell
 	Combat.explode(get_world_3d().direct_space_state, at + Vector3(0.0, 6.0, 0.0), size + 6.0, info, Layers.MECH_HITBOX | Layers.MONSTER_HITBOX, false)
 	_rubble_volume += float(cells) * grid.cell.x * grid.cell.y * grid.cell.z * layout.rubble_fill
 	var area: float = footprint_size().x * footprint_size().y
@@ -418,7 +423,14 @@ func _style(mmi: MultiMeshInstance3D, p: int) -> void:
 	mmi.set_instance_shader_parameter(&"glass_color", archetype.glass_color)
 	mmi.set_instance_shader_parameter(&"cell_size", Vector2(grid.cell.x, grid.cell.y))
 	mmi.set_instance_shader_parameter(&"windows", float(archetype.windows_per_cell))
-	mmi.set_instance_shader_parameter(&"lit_chance", archetype.lit_chance)
+	mmi.set_instance_shader_parameter(&"lit_chance", archetype.lit_chance if lights else 0.0)
+
+
+## Window lights on or off (blackouts).
+func set_lights(on: bool) -> void:
+	lights = on
+	if _mmi.size() > Part.PANEL and _mmi[Part.PANEL]:
+		_style(_mmi[Part.PANEL], Part.PANEL)
 
 
 func _part_for(i: int) -> int:
@@ -522,34 +534,22 @@ static func _mesh(p: int, c: Vector3) -> ArrayMesh:
 		return _meshes[key] as ArrayMesh
 	var w: float = c.x
 	var h: float = c.y
-	var plate := [Vector3(w, PLATE_T, w), Vector3(0.0, -h * 0.5 + PLATE_T * 0.5, 0.0)]
-	var am := ArrayMesh.new()
+	var plate := [MeshUtil.box_mesh(Vector3(w, PLATE_T, w)), Transform3D(Basis.IDENTITY, Vector3(0.0, -h * 0.5 + PLATE_T * 0.5, 0.0))]
+	var am: ArrayMesh
 	match p:
 		Part.BLOCK:
-			_add_boxes(am, [[Vector3(w, h, w), Vector3.ZERO]], _concrete())
+			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(w, h, w)), Transform3D.IDENTITY]], _concrete())
 		Part.PANEL:
-			_add_boxes(am, [[Vector3(w, h, PANEL_T), Vector3(0.0, 0.0, -w * 0.5 + PANEL_T * 0.5)]], _facade())
-			_add_boxes(am, [plate], _concrete())
+			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(w, h, PANEL_T)), Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -w * 0.5 + PANEL_T * 0.5))]], _facade())
+			MeshUtil.merged([plate], _concrete(), am)
 		Part.PILLAR:
-			_add_boxes(am, [[Vector3(w * 0.5, h, w * 0.5), Vector3.ZERO]], _concrete())
+			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(w * 0.5, h, w * 0.5)), Transform3D.IDENTITY]], _concrete())
 		Part.PILLAR_FLOOR:
-			_add_boxes(am, [[Vector3(w * 0.3, h, w * 0.3), Vector3.ZERO], plate], _concrete())
+			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(w * 0.3, h, w * 0.3)), Transform3D.IDENTITY], plate], _concrete())
 		_:
-			_add_boxes(am, [plate], _concrete())
+			am = MeshUtil.merged([plate], _concrete())
 	_meshes[key] = am
 	return am
-
-
-## One surface made of boxes ([size, offset] pairs) with `mat`.
-static func _add_boxes(am: ArrayMesh, boxes: Array, mat: Material) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for b: Array in boxes:
-		var bm := BoxMesh.new()
-		bm.size = b[0] as Vector3
-		st.append_from(bm, 0, Transform3D(Basis.IDENTITY, b[1] as Vector3))
-	st.commit(am)
-	am.surface_set_material(am.get_surface_count() - 1, mat)
 
 
 static func _concrete() -> StandardMaterial3D:

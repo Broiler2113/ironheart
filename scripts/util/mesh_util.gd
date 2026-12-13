@@ -43,19 +43,11 @@ static func add(mesh: Mesh, material: Material, parent: Node3D, pos: Vector3 = V
 
 
 static func box(size: Vector3, material: Material, parent: Node3D, pos: Vector3 = Vector3.ZERO, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
-	var m := BoxMesh.new()
-	m.size = size
-	return add(m, material, parent, pos, rot_deg)
+	return add(box_mesh(size), material, parent, pos, rot_deg)
 
 
 static func cylinder(top_r: float, bottom_r: float, height: float, material: Material, parent: Node3D, pos: Vector3 = Vector3.ZERO, rot_deg: Vector3 = Vector3.ZERO, segments: int = 12) -> MeshInstance3D:
-	var m := CylinderMesh.new()
-	m.top_radius = top_r
-	m.bottom_radius = bottom_r
-	m.height = height
-	m.radial_segments = segments
-	m.rings = 1
-	return add(m, material, parent, pos, rot_deg)
+	return add(cylinder_mesh(top_r, bottom_r, height, segments), material, parent, pos, rot_deg)
 
 
 static func sphere(radius: float, material: Material, parent: Node3D, pos: Vector3 = Vector3.ZERO, segments: int = 16) -> MeshInstance3D:
@@ -74,3 +66,34 @@ static func capsule(radius: float, height: float, material: Material, parent: No
 	m.radial_segments = 16
 	m.rings = 6
 	return add(m, material, parent, pos, rot_deg)
+
+
+## Appends one surface to `am` (new when null): the given primitive meshes,
+## each placed by its Transform3D ([mesh, xform] pairs), with `material`.
+## For shared multi-part meshes (one draw call per surface).
+static func merged(parts: Array, material: Material, am: ArrayMesh = null) -> ArrayMesh:
+	if am == null:
+		am = ArrayMesh.new()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for p: Array in parts:
+		st.append_from(p[0] as Mesh, 0, p[1] as Transform3D)
+	st.commit(am)
+	am.surface_set_material(am.get_surface_count() - 1, material)
+	return am
+
+
+static func box_mesh(size: Vector3) -> BoxMesh:
+	var m := BoxMesh.new()
+	m.size = size
+	return m
+
+
+static func cylinder_mesh(top_r: float, bottom_r: float, height: float, segments: int = 12) -> CylinderMesh:
+	var m := CylinderMesh.new()
+	m.top_radius = top_r
+	m.bottom_radius = bottom_r
+	m.height = height
+	m.radial_segments = segments
+	m.rings = 1
+	return m

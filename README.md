@@ -52,12 +52,18 @@ never takes a part past 85%. Numbers are in `docs/TUNING.md`.
 ## City
 
 A district of 14–24 procedural buildings around a central boulevard, with a
-120 m landmark tower, an elevated highway and parks, ringed by rubble walls.
+landmark tower, an elevated highway, parks, a gas station and a power
+substation, ringed by rubble walls.
 Buildings are grids of columns, window walls and floor slabs. Shots and
 blows knock out cells; floors that lose their columns break off and fall in
 sections, raising dust, throwing debris and leaving rubble the mech can
 climb (slowly). Falling sections and big fast debris hurt the mech and the
-monster. The layout is fixed by a seed in `data/city/city_layout.tres`
+monster. The city is a weapon: drop a building on the monster to stagger it,
+or shoot a fuel tank or transformer near it. Gas stations blow up in a chain
+and leave fires; a blown substation blacks out the lights around it. Cars
+flatten under foot and sometimes explode, the monster ploughs through low
+buildings and gets stunned charging into tall ones, and acid pools melt
+what they touch. The layout is fixed by a seed in `data/city/city_layout.tres`
 (`randomise` for a new one each fight).
 
 ## Settings

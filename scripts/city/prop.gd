@@ -1,0 +1,226 @@
+class_name Prop
+extends StaticBody3D
+## A small breakable on the PROPS layer (spec 9.4): car, lamp post, tree, or
+## a part of the gas station or substation (PropStats). At 0 HP it flattens,
+## topples or blows up. Blasts reach the mech, the monster, buildings and
+## other props (that is the chain); strong area hits throw cars as debris;
+## explosions can leave fires and black out lights.
+
+const FALL_TIME: float = 0.8
+
+static var _meshes: Dictionary = {}  ## Kind -> ArrayMesh
+static var _paints: Dictionary = {}  ## rgba32 -> material
+static var _bulb_on: StandardMaterial3D = null
+static var _bulb_off: StandardMaterial3D = null
+
+var stats: PropStats = null
+var city: City = null
+var hp: float = 0.0
+var broken: bool = false
+var lit: bool = true
+var color: Color = Color.WHITE
+
+var _visual: MeshInstance3D = null
+var _fuse: float = -1.0
+var _fall: float = -1.0
+var _fall_axis: Vector3 = Vector3.RIGHT
+var _rng := RandomNumberGenerator.new()
+
+
+func setup(p_stats: PropStats, p_city: City, p_color: Color, p_seed: int) -> void:
+	stats = p_stats
+	city = p_city
+	color = p_color
+	hp = stats.hp
+	_rng.seed = p_seed
+	collision_layer = Layers.PROPS
+	collision_mask = 0
+	set_meta(&"damage_target", self)
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = stats.size
+	cs.shape = shape
+	cs.position = Vector3(0.0, stats.size.y * 0.5, 0.0)
+	add_child(cs)
+	_visual = MeshInstance3D.new()
+	_visual.mesh = _mesh(stats.kind)
+	_visual.set_surface_override_material(0, _paint(color))
+	add_child(_visual)
+	set_lit(true)
+	set_physics_process(false)
+
+
+func take_hit(info: DamageInfo, _collider: Object) -> int:
+	if broken:
+		return DamageInfo.Hit.BUILDING
+	hp -= info.amount * info.building_mult
+	if stats.throw_damage > 0.0 and info.radius > 0.0 and info.amount >= stats.throw_damage:
+		_throw(info)
+	elif hp <= 0.0:
+		_break(info.position)
+	return DamageInfo.Hit.BUILDING
+
+
+## Lamp posts: bulb on or off (blackouts).
+func set_lit(on: bool) -> void:
+	lit = on
+	if stats.kind == PropStats.Kind.LAMP:
+		_visual.set_surface_override_material(1, _bulb(on))
+
+
+func _break(from: Vector3) -> void:
+	broken = true
+	collision_layer = 0
+	match stats.break_mode:
+		PropStats.Break.FLATTEN:
+			_visual.scale = Vector3(1.08, 0.3, 1.04)
+			VfxManager.spawn(&"sparks", global_position + Vector3.UP, Vector3.UP, 0.8)
+			if stats.kind == PropStats.Kind.CAR:
+				VfxManager.spawn(&"glass_shards", global_position + Vector3.UP, Vector3.UP, 0.6)
+			if _rng.randf() < stats.explode_chance:
+				_arm()
+		PropStats.Break.TOPPLE:
+			var away: Vector3 = global_position - from
+			away.y = 0.0
+			if away.length_squared() < 0.01:
+				away = Vector3(_rng.randf_range(-1.0, 1.0), 0.0, _rng.randf_range(-1.0, 1.0))
+			_fall_axis = Vector3.UP.cross(away.normalized()).normalized()
+			_fall = 0.0
+			set_lit(false)
+			set_physics_process(true)
+		PropStats.Break.EXPLODE:
+			_arm()
+
+
+## Thrown by a blast: the body becomes a debris chunk.
+func _throw(info: DamageInfo) -> void:
+	broken = true
+	collision_layer = 0
+	visible = false
+	var away: Vector3 = global_position - info.position
+	away.y = 0.0
+	var spd: float = clampf(info.amount / stats.throw_damage * 9.0, 8.0, 28.0)
+	city.debris.spawn(global_position + Vector3(0.0, stats.size.y * 0.5, 0.0), stats.size, away.normalized() * spd + Vector3.UP * spd * 0.7, color)
+
+
+func _arm() -> void:
+	_fuse = stats.blast_delay
+	set_physics_process(true)
+
+
+func _physics_process(delta: float) -> void:
+	if _fall >= 0.0:
+		_fall = minf(_fall + delta / FALL_TIME, 1.0)
+		_visual.basis = Basis(_fall_axis, deg_to_rad(86.0) * _fall * _fall)
+		if _fall >= 1.0:
+			_fall = -1.0
+			VfxManager.spawn(&"rubble_puff", global_position + _fall_axis.cross(Vector3.UP) * stats.size.y * 0.6, Vector3.UP, 0.7)
+	if _fuse >= 0.0:
+		_fuse -= delta
+		if _fuse < 0.0:
+			_explode()
+	if _fall < 0.0 and _fuse < 0.0:
+		set_physics_process(false)
+
+
+func _explode() -> void:
+	var at: Vector3 = global_position + Vector3(0.0, stats.size.y * 0.5, 0.0)
+	var big: bool = stats.blast_radius >= 15.0
+	if stats.blast_type == DamageInfo.Type.SHOCK:
+		VfxManager.spawn(&"electric_arcs", at, Vector3.UP, 3.0)
+		VfxManager.spawn(&"explosion", at, Vector3.UP, 1.2)
+	else:
+		VfxManager.spawn(&"explosion_large" if big else &"explosion", at, Vector3.UP, clampf(stats.blast_radius / 12.0, 0.6, 2.5))
+	VfxManager.decal(&"scorch", global_position, Vector3.UP, stats.blast_radius * 0.7)
+	Events.camera_trauma.emit(clampf(stats.blast_radius / 30.0, 0.2, 0.9), at)
+	Events.hazard_triggered.emit(StringName((PropStats.Kind.keys()[stats.kind] as String).to_lower()), at)
+	AudioManager.play_3d(&"hazard_explosion", at)
+	if stats.break_mode == PropStats.Break.EXPLODE:
+		visible = false
+		for i: int in 2:
+			var out := Vector3(_rng.randf_range(-1.0, 1.0), 0.0, _rng.randf_range(-1.0, 1.0)).normalized()
+			city.debris.spawn(at, stats.size * 0.4, out * 10.0 + Vector3.UP * 12.0, color.darkened(0.4))
+	else:
+		_visual.set_surface_override_material(0, _paint(color.darkened(0.75)))
+	var info := DamageInfo.make(stats.blast_damage, stats.blast_type, at, Vector3.UP, self)
+	info.poise = stats.blast_poise
+	Combat.explode(get_world_3d().direct_space_state, at, stats.blast_radius, info,
+		Layers.MECH_HITBOX | Layers.MONSTER_HITBOX | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.PROPS)
+	if stats.fire_time > 0.0:
+		city.start_fire(global_position, stats.fire_radius, stats.fire_time)
+	if stats.blackout_radius > 0.0:
+		Events.power_failure.emit(at, stats.blackout_radius)
+
+
+# --- shared meshes ------------------------------------------------------------------
+
+## Surface 0 takes the prop's paint; the rest have fixed materials.
+static func _mesh(kind: int) -> ArrayMesh:
+	if _meshes.has(kind):
+		return _meshes[kind] as ArrayMesh
+	var am: ArrayMesh
+	var dark := MeshUtil.mat(Color(0.12, 0.13, 0.15), 0.3, 0.4)
+	var concrete := MeshUtil.mat(Color(0.5, 0.49, 0.47), 0.9)
+	match kind:
+		PropStats.Kind.CAR:
+			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(2.0, 0.8, 4.6)), _at(0.0, 0.55, 0.0)]], null)
+			MeshUtil.merged([[MeshUtil.box_mesh(Vector3(1.8, 0.65, 2.4)), _at(0.0, 1.25, -0.2)]], dark, am)
+		PropStats.Kind.LAMP:
+			am = MeshUtil.merged([[MeshUtil.cylinder_mesh(0.14, 0.2, 10.0, 6), _at(0.0, 5.0, 0.0)],
+				[MeshUtil.box_mesh(Vector3(0.2, 0.2, 2.2)), _at(0.0, 9.85, -1.0)]], null)
+			MeshUtil.merged([[MeshUtil.box_mesh(Vector3(0.6, 0.25, 0.9)), _at(0.0, 9.65, -2.0)]], null, am)
+		PropStats.Kind.TREE:
+			am = MeshUtil.merged([[_sphere(3.0), _at(0.0, 6.5, 0.0)]], null)
+			MeshUtil.merged([[MeshUtil.cylinder_mesh(0.35, 0.5, 4.5, 6), _at(0.0, 2.25, 0.0)]], MeshUtil.mat(Color(0.3, 0.2, 0.13), 0.95), am)
+		PropStats.Kind.FUEL_TANK:
+			am = MeshUtil.merged([[MeshUtil.cylinder_mesh(1.8, 1.8, 10.0, 16), Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, 2.1, 0.0))]], null)
+			MeshUtil.merged([[MeshUtil.box_mesh(Vector3(2.8, 0.6, 0.8)), _at(0.0, 0.3, 3.5)], [MeshUtil.box_mesh(Vector3(2.8, 0.6, 0.8)), _at(0.0, 0.3, -3.5)]], concrete, am)
+		PropStats.Kind.PUMP:
+			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(1.2, 2.2, 0.8)), _at(0.0, 1.1, 0.0)]], null)
+			MeshUtil.merged([[MeshUtil.box_mesh(Vector3(0.9, 0.5, 0.85)), _at(0.0, 1.7, 0.0)]], dark, am)
+		PropStats.Kind.CANOPY:
+			var parts: Array = [[MeshUtil.box_mesh(Vector3(20.0, 1.0, 12.0)), _at(0.0, 0.5, 0.0)]]
+			am = MeshUtil.merged(parts, null)
+			parts = []
+			for p: Vector2 in [Vector2(-8.0, -4.5), Vector2(8.0, -4.5), Vector2(-8.0, 4.5), Vector2(8.0, 4.5)]:
+				parts.append([MeshUtil.cylinder_mesh(0.35, 0.35, 6.5, 8), _at(p.x, -3.25, p.y)])
+			MeshUtil.merged(parts, concrete, am)
+		PropStats.Kind.TRANSFORMER:
+			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(5.0, 4.0, 4.0)), _at(0.0, 2.0, 0.0)],
+				[MeshUtil.box_mesh(Vector3(5.6, 3.0, 0.4)), _at(0.0, 2.0, 2.2)], [MeshUtil.box_mesh(Vector3(5.6, 3.0, 0.4)), _at(0.0, 2.0, -2.2)]], null)
+			var ins: Array = []
+			for x: float in [-1.5, 0.0, 1.5]:
+				ins.append([MeshUtil.cylinder_mesh(0.22, 0.3, 2.0, 8), _at(x, 5.0, 0.0)])
+			MeshUtil.merged(ins, MeshUtil.mat(Color(0.75, 0.62, 0.5), 0.4), am)
+		_:
+			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(14.0, 5.0, 7.0)), _at(0.0, 2.5, 0.0)]], null)
+			MeshUtil.merged([[MeshUtil.box_mesh(Vector3(12.0, 2.2, 0.2)), _at(0.0, 2.0, -3.55)]], dark, am)
+	_meshes[kind] = am
+	return am
+
+
+static func _at(x: float, y: float, z: float) -> Transform3D:
+	return Transform3D(Basis.IDENTITY, Vector3(x, y, z))
+
+
+static func _sphere(r: float) -> SphereMesh:
+	var m := SphereMesh.new()
+	m.radius = r
+	m.height = r * 2.0
+	m.radial_segments = 10
+	m.rings = 6
+	return m
+
+
+static func _paint(c: Color) -> StandardMaterial3D:
+	var key: int = c.to_rgba32()
+	if not _paints.has(key):
+		_paints[key] = MeshUtil.mat(c, 0.5, 0.2)
+	return _paints[key] as StandardMaterial3D
+
+
+static func _bulb(on: bool) -> StandardMaterial3D:
+	if _bulb_on == null:
+		_bulb_on = MeshUtil.mat(Color(1.0, 0.85, 0.6), 0.4, 0.0, Color(1.0, 0.8, 0.5), 5.0)
+		_bulb_off = MeshUtil.mat(Color(0.2, 0.2, 0.2), 0.4)
+	return _bulb_on if on else _bulb_off

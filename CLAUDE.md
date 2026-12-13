@@ -51,6 +51,9 @@ script, scene and resource so they all get parsed.
   `CityGenerator` plan, owns the `DebrisPool` and time-slices integrity
   passes. Keep per-cell lists in plain Arrays: appending to a
   `PackedInt32Array` read out of a Dictionary or Array changes a copy.
+  Props (`Prop` + `PropStats` `.tres` in `data/city/props/`) are breakables
+  on the PROPS layer; hazard blasts go through `Combat.explode`, which is
+  what chains them. Fires are `Fire` nodes placed by `City.start_fire`.
 - Scenarios extend `Scenario` (`tests/scenarios/scenario.gd`): it loads the
   arena, awaits `run()`, and `check()` results set the exit code. Drive the
   mech with `ScriptedPilot`. Lint before running one by hand: a scenario whose

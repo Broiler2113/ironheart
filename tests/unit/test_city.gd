@@ -51,6 +51,28 @@ func test_default_plan_fits_the_spec() -> void:
 	assert_gt((plan["parks"] as Array).size(), 0, "some parks")
 
 
+func test_plan_places_the_hazard_sites_and_street_props() -> void:
+	var layout: CityLayout = load(LAYOUT) as CityLayout
+	for seed_i: int in [layout.layout_seed, 1, 2]:
+		var plan: Dictionary = CityGenerator.plan(layout, seed_i)
+		var count: Dictionary = {}
+		var rects: Array[Rect2] = []
+		for s: Dictionary in plan["buildings"]:
+			if s["archetype"] != layout.highway:
+				rects.append(_footprint(s, layout.cell_size))
+		for p: Dictionary in plan["props"]:
+			count[p["kind"]] = int(count.get(p["kind"], 0)) + 1
+			var at: Vector3 = p["pos"]
+			for r: Rect2 in rects:
+				assert_false(r.has_point(Vector2(at.x, at.z)), "%s inside a building at %s" % [PropStats.Kind.keys()[p["kind"]], at])
+		var expect: Dictionary = {PropStats.Kind.FUEL_TANK: 3, PropStats.Kind.PUMP: 4, PropStats.Kind.CANOPY: 1,
+			PropStats.Kind.SHOP: 1, PropStats.Kind.TRANSFORMER: 3, PropStats.Kind.CAR: layout.cars}
+		for k: int in expect:
+			assert_eq(int(count.get(k, 0)), int(expect[k]), "%s (seed %d)" % [PropStats.Kind.keys()[k], seed_i])
+		assert_gt(int(count.get(PropStats.Kind.LAMP, 0)), 0, "lamp posts")
+		assert_gt(int(count.get(PropStats.Kind.TREE, 0)), 0, "trees")
+
+
 func test_every_generated_building_starts_supported() -> void:
 	var layout: CityLayout = load(LAYOUT) as CityLayout
 	for seed_i: int in [layout.layout_seed, 1, 2, 3]:
