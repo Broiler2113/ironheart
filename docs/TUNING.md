@@ -317,6 +317,34 @@ the monster, buildings and other props, so fuel tanks and pumps chain.
 A neighbour's blast must beat a part's HP for a chain: transformers stand
 9 m apart (350 × 0.85 > 250), fuel tanks 7 m.
 
+## Audio — `data/audio/sound_bank.tres` (`SoundBank`, `SoundEvent`)
+
+Each event: `bus`, `volume_db`, `pitch_jitter`, `min_interval` (s before it
+may play again), `loop` / `loop_len`, 3D `unit_size` (m at full volume) and
+`max_distance`, and size scaling: `play(id, size)` scales the volume by
+size / `size_ref` and the pitch by (`size_ref` / size) ^ `size_pitch`;
+sizes under `min_size` stay silent. `layers` is the procedural recipe
+(keys documented in `SoundSynth`); `stream` replaces it with an asset.
+
+| Field | Value | Purpose |
+|---|---|---|
+| muffled_cutoff_hz | 1200 | External bus low-pass with the windshield intact |
+| open_cutoff_hz | 16000 | ... with it fully cracked (`GlassState.damage()` 1); exponential in between |
+| slowmo_pitch_drop | 0.2 | SFX pitch at full slow motion is 0.8 (Music, Voice and UI keep theirs) |
+| proximity_alarm_range | 90 m | A telegraph closer than this sounds `alarm_proximity` |
+| music_levels | calm (1, 0, 0); phase 1 (1, 0.7, 0); 2 (0.8, 1, 0.45); 3 (0.6, 1, 0.85); 4 (0.5, 1, 1) | Ambient, percussion and full layer levels |
+| music_fade_time | 4 s | Time for a layer to fade fully in or out |
+| siren_interval | 25-45 s | Between far sirens (one also sounds at each phase change) |
+| boom_interval | 12-30 s | Between distant explosions |
+| growl_interval | 7-14 s | Between monster growls while it lives |
+| ambient_distance | 180-400 m | How far from the mech sirens and booms sound |
+
+Sizes passed by the game: building collapse (mass, ref 3000 m³), section
+landing (cells, ref 40), building cracks (cells, ref 6), explosions (radius,
+ref 10 m), debris chunks on the mech or monster (size, ref 3 m), mech hits
+(damage, ref 200, silent under 10), monster pain (damage, ref 600, silent
+under 120), monster footsteps (gait), glass cracks (strength).
+
 ## Comms — `data/comms/comms_script.tres` (`CommsScript`)
 
 | Field | Purpose |

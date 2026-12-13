@@ -42,7 +42,11 @@ func say(key: StringName) -> bool:
 	if options.is_empty() or _cool.has(key):
 		return false
 	_cool[key] = lines.cooldown
-	Events.comms.emit(options[_rng.randi() % options.size()], lines.line_time)
+	var pick: int = _rng.randi() % options.size()
+	Events.comms.emit(options[pick], lines.line_time)
+	var vo := StringName("vo_%s_%d" % [key, pick])  # recorded line slot: a SoundEvent with this id
+	if AudioManager.has_event(vo):
+		AudioManager.play(vo)
 	return true
 
 

@@ -69,6 +69,26 @@ Reduced (thinner sprays, no blood decals) or Full. Quality tiers set the
 lighting features, shadows, particle counts and the debris and decal caps
 (table in `docs/TUNING.md`). The weather setting adds falling ash.
 
+## Audio
+
+All sound is generated at startup (no audio assets yet). Inside the cockpit
+you hear the mech: footfalls with a sub-bass thump, servos that whine with
+speed and turning, a reactor hum that rises with heat, the rotary's spin-up
+and fire, the plasma charge whine, vents, and alarms for heat, critical
+damage, lost components, lock-on and a monster attack starting close by.
+Hits sound different on armor, flesh and weak points. The outside world
+(the monster, buildings, explosions, debris, sirens, wind) is muffled by
+the cockpit and comes through clearer as the windshield cracks. The music
+builds in layers with the phases, from an ambient pad to percussion to the
+full arrangement, with stingers for the start, each phase change, the win
+and the loss. Comms lines play radio static. Slow motion lowers the pitch
+of the game sounds.
+
+Every sound is a named event in `data/audio/sound_bank.tres`. To use a real
+recording, set the event's `stream`; its procedural recipe is then ignored.
+Recorded comms lines go in events named `vo_<key>_<index>` (the line's key
+in the comms script and its position in that key's list).
+
 ## Mech damage
 
 The mech has seven components: cockpit, sensors, torso, reactor, both arms and

@@ -68,6 +68,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	AudioManager.stop_all()
 	GameState.mech = null
 	GameState.monster = null
 	GameState.city = null

@@ -176,6 +176,7 @@ func _process(delta: float) -> void:
 		return
 	_clock += delta
 	glass_state.tick(delta)
+	AudioManager.set_glass_damage(glass_state.damage())
 	alert = mech.integrity.alert(mech.heat.is_warning(), mech.heat.is_overheated())
 	_update_light(delta)
 	_update_lamps()

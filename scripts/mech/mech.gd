@@ -104,6 +104,10 @@ func _ready() -> void:
 	rig.setup(stats, cockpit.eye_position)
 	weapons.setup(self)
 	_build_shield()
+	var audio := MechAudio.new()
+	audio.name = "Audio"
+	audio.mech = self
+	add_child(audio)
 
 	if controller == null:
 		var p := PlayerInput.new()

@@ -69,7 +69,14 @@ func _physics_process(delta: float) -> void:
 	ai.tick(delta)
 	_stagger_blend = move_toward(_stagger_blend, 1.0 if model.is_staggered() else 0.0, delta * 2.5)
 	_collapse_blend = move_toward(_collapse_blend, 1.0 if model.is_collapsed() else 0.0, delta * (0.9 if model.is_collapsed() else 0.35))
+	var step: int = floori((_stride_phase - PI * 0.5) / PI)
 	_stride_phase += gait * delta * 1.6
+	# MonsterBody.pose lifts a foot while cos(phase) > 0, so one plants each
+	# time the stride passes PI/2 + k*PI (even k: leg 0, odd: leg 1).
+	var planted: int = floori((_stride_phase - PI * 0.5) / PI)
+	if planted != step and gait > 0.1:
+		var foot: Vector3 = body.ankles[posmod(planted, 2)].global_position
+		Events.monster_footstep.emit(Vector3(foot.x, 0.0, foot.z), gait)
 	body.pose(delta, gait, _stride_phase, look_target, _stagger_blend, _collapse_blend, model.limp())
 	if not is_on_floor():
 		velocity.y -= 30.0 * delta

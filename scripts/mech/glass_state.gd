@@ -45,6 +45,15 @@ func impact(uv: Vector2, strength: float) -> void:
 	cracks.append(Vector4(uv.x, uv.y, clampf(strength, 0.1, 1.0), _rng.randf()))
 
 
+## How much of the windshield is cracked open, 0..1 (half the crack slots
+## fully grown is all of it): the cockpit muffles less outside sound.
+func damage() -> float:
+	var total: float = 0.0
+	for c: Vector4 in cracks:
+		total += c.z
+	return clampf(total * 2.0 / float(MAX_CRACKS), 0.0, 1.0)
+
+
 ## kind: blood, acid, dirt or dust.
 func splatter(kind: StringName, amount: float) -> void:
 	match kind:

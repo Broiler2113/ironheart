@@ -66,12 +66,20 @@ script, scene and resource so they all get parsed.
   shows gore (glass blood, the wound shader, stumps) scales by
   `VfxManager.gore_scale()`. The monster's skin meshes wear
   `monster_skin.gdshader`; `MonsterBody.set_wound(part, amount)` opens them.
+- Audio: play named events through `AudioManager` (`play`, `play_3d`,
+  `loop` for sounds held at a level each frame); every event is a
+  `SoundEvent` in `data/audio/sound_bank.tres` with a `SoundSynth` recipe
+  or a real `stream`. An unknown name prints a warning (which fails
+  check.sh). Buses are in `default_bus_layout.tres`; mech sounds are driven
+  by `MechAudio`, most others by `Events` hookups in `AudioManager`.
 - Scenarios extend `Scenario` (`tests/scenarios/scenario.gd`): it loads the
   arena, awaits `run()`, and `check()` results set the exit code. Drive the
   mech with `ScriptedPilot`. Lint before running one by hand: a scenario whose
   script fails to parse never quits (check.sh caps it with `--quit-after`).
   A scenario that isn't about the AI sets `monster.ai.frozen = true`; one
   that runs the AI but isn't about the mech dying sets `GameState.god_mode`.
+- Unit tests that step a `CharacterBody3D` by hand await a physics frame
+  first: outside one, `move_and_slide()` uses the idle frame's delta.
 
 ## Folder map
 

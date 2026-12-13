@@ -4,7 +4,8 @@ extends Scenario
 ## to static under an EMP; the windshield takes cracks and fluids and the
 ## wiper clears the fluids; the interior lighting follows the alert state;
 ## the HUD shows the objective, comms and threat arrows, and degrades with
-## sensor damage while the radar gets noisy, then goes blank.
+## sensor damage while the radar gets noisy, then goes blank. M10: cracks
+## in the glass open the External bus low-pass.
 
 var mech: Mech = null
 
@@ -64,12 +65,15 @@ func run() -> void:
 	await wait(0.6)
 	check(not cp.screens.any(func(s: CockpitScreen) -> bool: return s.emp_active()), "and they come back")
 
+	var muffled: float = AudioManager.external_cutoff()
+	check(is_equal_approx(muffled, AudioManager.bank.muffled_cutoff_hz), "intact glass muffles the outside (%.0f Hz)" % muffled)
 	Events.glass_impact.emit(Vector2(0.4, 0.5), 0.6)
 	Events.glass_splatter.emit(&"blood", 0.6)
 	Events.glass_splatter.emit(&"acid", 0.4)
 	await wait(0.05)
 	var glass: GlassState = cp.glass_state
 	check(glass.cracks.size() == 1 and glass.blood > 0.5 and glass.acid > 0.3, "the glass cracks and takes blood and acid")
+	check(AudioManager.external_cutoff() > muffled * 1.2, "the crack lets outside sound in (low-pass %.0f Hz)" % AudioManager.external_cutoff())
 	pilot.press(&"wipe_pressed")
 	await wait(1.2)
 	check(glass.is_clean() and glass.streaks > 0.0 and glass.cracks.size() == 1, "the wiper clears the fluids, leaves blood streaks, not the crack")

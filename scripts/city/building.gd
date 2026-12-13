@@ -166,7 +166,7 @@ func collapse(cells: PackedInt32Array) -> void:
 		_queue.append(PackedInt32Array(bands[k] as Array))
 	var mass: float = float(cells.size()) * grid.cell.x * grid.cell.y * grid.cell.z
 	Events.building_collapse_started.emit(self, to_global(Vector3(0.0, float(lowest) * grid.cell.y, 0.0)), mass)
-	AudioManager.play_3d(&"building_collapse", to_global(Vector3(0.0, float(lowest) * grid.cell.y, 0.0)))
+	AudioManager.play_3d(&"building_collapse", to_global(Vector3(0.0, float(lowest) * grid.cell.y, 0.0)), mass)
 	_collision_dirty = true
 	set_physics_process(true)
 
@@ -280,7 +280,7 @@ func _land(s: Dictionary) -> void:
 		var out: Vector3 = (p - at).normalized() * _rng.randf_range(3.0, 10.0)
 		city.debris.spawn(p, Vector3(_rng.randf_range(1.8, 4.5), _rng.randf_range(1.2, 3.0), _rng.randf_range(1.8, 4.5)), out + Vector3.UP * _rng.randf_range(2.0, 6.0), base_color)
 	Events.camera_trauma.emit(clampf(float(cells) * 0.004, 0.15, 0.9), at)
-	AudioManager.play_3d(&"debris_impact", at)
+	AudioManager.play_3d(&"debris_impact", at, float(cells))
 	var info := DamageInfo.make(float(cells) * layout.collapse_damage_per_cell, DamageInfo.Type.EXPLOSIVE, at, Vector3.DOWN, self)
 	info.poise = float(cells) * layout.collapse_poise_per_cell
 	Combat.explode(get_world_3d().direct_space_state, at + Vector3(0.0, 6.0, 0.0), size + 6.0, info, Layers.MECH_HITBOX | Layers.MONSTER_HITBOX, false)

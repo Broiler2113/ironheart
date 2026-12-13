@@ -1,7 +1,7 @@
 extends Scenario
 ## M2: every weapon against the target dummy (rotary, missiles, plasma, the
 ## arms' punch combo and pile bunker), overheat lockout, shield block and
-## perfect-block reflection.
+## perfect-block reflection. M10: the rotary and lock-on loops play.
 
 var blocks: Array[bool] = []
 
@@ -23,6 +23,7 @@ func run() -> void:
 	var hits: int = dummy.hits
 	mech.input.fire_primary = true
 	await wait(2.5)
+	check(AudioManager.is_looping(&"rotary_fire") and AudioManager.is_looping(&"rotary_spin"), "the rotary's spin and fire loops play")
 	mech.input.fire_primary = false
 	check(mech.heat.heat > 10.0, "sustained rotary fire builds heat (%.0f)" % mech.heat.heat)
 	check(w.spread_deg > w.rotary.spread_min_deg, "spread grows under sustained fire")
@@ -36,6 +37,7 @@ func run() -> void:
 	await wait(2.2)
 	check(mech.target_id == &"head", "missile trigger targets the part under the crosshair")
 	check(w.lock.is_locked(), "lock-on completes")
+	check(AudioManager.is_looping(&"lock_solid"), "the locked tone plays")
 	var salvo: int = w.salvo
 	check(salvo > w.missiles.salvo_min, "salvo grows while held locked (%d)" % salvo)
 	hits = dummy.hits

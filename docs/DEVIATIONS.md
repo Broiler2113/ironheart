@@ -126,7 +126,7 @@ Each entry: what the spec asked for, what was built instead, and why.
     the HUD overlay also shows (gauges, component health): the screens are
     for glancing down, the HUD for readability.
 28. **Comms.** Subtitle placeholders from `data/comms/comms_script.tres`,
-    one line per event key with a cooldown; the radio static sound is M10.
+    one line per event key with a cooldown, with radio static (M10).
 29. **Blood decals.** GPU particles can't report where droplets land, so a
     heavy hit's spray drops one splat decal where a ray from just past the
     hit meets the ground or a roof, rather than one per droplet.
@@ -146,3 +146,19 @@ Each entry: what the spec asked for, what was built instead, and why.
 34. **Lens dirt** is a fixed procedural smudge pattern lit by a blurred
     bright pass of the frame, so it glows around any bright area (fires,
     explosions, the sun) rather than only at light sources.
+35. **Placeholder audio** is baked once at startup into 22 kHz mono
+    AudioStreamWAVs on worker threads (about 4.5 s of CPU spread over the
+    cores); a sound needed before its bake finishes is baked on the spot.
+    The bus layout is `default_bus_layout.tres`.
+36. **Music** is three synced 8-second loops (ambient, percussion, full)
+    whose levels follow the phase, plus four stingers, rather than composed
+    tracks.
+37. **Hit sounds** (armor, flesh, weak point, building) play in the
+    cockpit, not at the hit position: they are feedback, and the hit is often
+    too far away to hear.
+38. **Debris impacts** sound for falling sections when they land (by size)
+    and for chunks that hit the mech or the monster; loose chunks landing
+    elsewhere are silent (only those bodies report contacts).
+39. **Monster growls** play on a random timer while it lives (and on a
+    stagger) rather than following AI states. The monster's walking
+    footsteps are new in M10 (`Events.monster_footstep` at each footfall).

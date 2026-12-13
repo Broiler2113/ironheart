@@ -16,6 +16,10 @@ var mech: Mech
 
 
 func before_each() -> void:
+	# move_and_slide() takes its delta from the physics frame it runs in, or
+	# from the last idle frame outside one. Step inside a physics frame so
+	# the tests do not depend on how fast idle frames run.
+	await get_tree().physics_frame
 	var ground := StaticBody3D.new()
 	ground.collision_layer = Layers.WORLD
 	var cs := CollisionShape3D.new()
