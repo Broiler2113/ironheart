@@ -3,7 +3,8 @@ extends Control
 ## Draws the combat HUD: head dot, weapon convergence reticle (sized by
 ## spread), lead indicator, target brackets with lock progress, hit markers,
 ## the power / heat / boost / shield / ammo gauges, component damage, the
-## repair menu and damage warnings.
+## repair menu, damage warnings, the compass strip, incoming-attack arrows,
+## the objective and comms subtitles.
 
 const HUD_COLOR := Color(0.55, 1.0, 0.75, 0.9)
 const WARN_COLOR := Color(1.0, 0.7, 0.2, 0.95)
@@ -18,6 +19,8 @@ const HIT_COLORS: Dictionary = {
 const HIT_TIME: float = 0.25
 const FEED_TIME: float = 3.5
 const BOSS_COLOR := Color(0.95, 0.3, 0.2, 0.9)
+const THREAT_TIME: float = 1.5
+const COMPASS_SPAN: float = 120.0  ## degrees shown across the strip
 
 var mech: Mech = null
 var _font: Font = null
@@ -28,6 +31,9 @@ var _target_prev: Vector3 = Vector3.INF
 var _target_vel: Vector3 = Vector3.ZERO
 var _blink: float = 0.0
 var _feed: Dictionary = {}  ## key -> [text, seconds left, color]
+var threats: Array = []  ## [world pos, attack id, seconds left]
+var objective: String = ""
+var _comms: Array = []  ## queue of [text, seconds left], current first
 
 
 func _ready() -> void:
@@ -39,6 +45,20 @@ func _ready() -> void:
 	Events.monster_staggered.connect(func(collapsed: bool) -> void: _push(&"stagger", "TARGET DOWN" if collapsed else "TARGET STAGGERED", HUD_COLOR))
 	Events.mech_component_destroyed.connect(func(c: StringName) -> void: _push(c, "%s DESTROYED" % _pretty(c), CRIT_COLOR))
 	Events.mech_repaired.connect(func(c: StringName) -> void: _push(c, "%s REPAIRED" % _pretty(c), HUD_COLOR))
+	Events.monster_telegraph.connect(func(id: StringName, at: Vector3) -> void:
+		threats.append([at, id, THREAT_TIME])
+		if threats.size() > 4:
+			threats.pop_front())
+	Events.objective_changed.connect(func(text: String) -> void: objective = text)
+	Events.comms.connect(func(text: String, duration: float) -> void:
+		if _comms.size() >= 4:
+			_comms.remove_at(1)
+		_comms.append([text, duration]))
+
+
+## The comms line on screen, or "".
+func comms_text() -> String:
+	return str(_comms[0][0]) if not _comms.is_empty() else ""
 
 
 func _push(key: StringName, text: String, col: Color) -> void:
@@ -64,6 +84,13 @@ func _process(delta: float) -> void:
 		e[1] = float(e[1]) - delta
 		if float(e[1]) <= 0.0:
 			_feed.erase(k)
+	for t: Array in threats:
+		t[2] = float(t[2]) - delta
+	threats = threats.filter(func(t: Array) -> bool: return float(t[2]) > 0.0)
+	if not _comms.is_empty():
+		_comms[0][1] = float(_comms[0][1]) - delta
+		if float(_comms[0][1]) <= 0.0:
+			_comms.pop_front()
 	if mech and is_instance_valid(mech.target_node):
 		var p: Vector3 = mech.target_node.global_position
 		if _target_prev.is_finite() and delta > 0.0:
@@ -107,6 +134,9 @@ func _draw() -> void:
 	_draw_warnings()
 	_draw_boss()
 	_draw_feed()
+	_draw_compass()
+	_drawthreats(cam)
+	_draw_comms()
 
 
 func _draw_target(cam: Camera3D) -> void:
@@ -301,6 +331,72 @@ func _draw_feed() -> void:
 		var width: float = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		_text(Vector2((size.x - width) * 0.5, y), text, Color(e[2] as Color, a), fs)
 		y += 28.0
+
+
+## Heading strip under the boss bar (0 = north = -z), with the monster's
+## bearing.
+func _draw_compass() -> void:
+	var w: float = 420.0
+	var cx: float = size.x * 0.5
+	var y: float = 92.0
+	var heading: float = fposmod(-rad_to_deg(mech.torso_world_yaw()), 360.0)
+	var px: float = w / COMPASS_SPAN
+	draw_line(Vector2(cx - w * 0.5, y), Vector2(cx + w * 0.5, y), Color(HUD_COLOR, 0.4), 1.0)
+	var start: int = int(floor((heading - COMPASS_SPAN * 0.5) / 15.0)) * 15
+	for deg: int in range(start, int(heading + COMPASS_SPAN * 0.5) + 15, 15):
+		var x: float = cx + (float(deg) - heading) * px
+		if absf(x - cx) > w * 0.5:
+			continue
+		var d: int = posmod(deg, 360)
+		var major: bool = d % 45 == 0
+		draw_line(Vector2(x, y), Vector2(x, y + (10.0 if major else 5.0)), HUD_COLOR, 1.5)
+		if major:
+			var label: String = {0: "N", 45: "NE", 90: "E", 135: "SE", 180: "S", 225: "SW", 270: "W", 315: "NW"}[d]
+			_text(Vector2(x - 5.0 * label.length(), y + 26.0), label, HUD_COLOR, 13)
+	draw_line(Vector2(cx, y - 6.0), Vector2(cx, y + 12.0), HUD_COLOR, 2.0)
+	var mon: Node3D = GameState.monster
+	if mon and is_instance_valid(mon):
+		var rel: Vector3 = mon.global_position - mech.global_position
+		var off: float = wrapf(rad_to_deg(atan2(rel.x, -rel.z)) - heading, -180.0, 180.0)
+		var mx: float = cx + clampf(off, -COMPASS_SPAN * 0.5, COMPASS_SPAN * 0.5) * px
+		draw_colored_polygon(PackedVector2Array([Vector2(mx, y - 2.0), Vector2(mx - 6.0, y - 12.0), Vector2(mx + 6.0, y - 12.0)]), BOSS_COLOR)
+
+
+## Incoming attacks: arrows on a ring round the centre, pointing where the
+## telegraph came from.
+func _drawthreats(cam: Camera3D) -> void:
+	var c: Vector2 = size * 0.5
+	var fwd: Vector3 = -cam.global_basis.z
+	fwd.y = 0.0
+	for t: Array in threats:
+		var rel: Vector3 = (t[0] as Vector3) - cam.global_position
+		rel.y = 0.0
+		if rel.length_squared() < 1.0 or fwd.length_squared() < 0.0001:
+			continue
+		var ang: float = -fwd.signed_angle_to(rel, Vector3.UP)
+		var dir := Vector2(sin(ang), -cos(ang))
+		var a: float = clampf(float(t[2]) / 0.4, 0.0, 1.0)
+		var col := Color(CRIT_COLOR, a if _blink < 0.8 else a * 0.4)
+		var tip: Vector2 = c + dir * 170.0
+		var side := Vector2(-dir.y, dir.x)
+		draw_colored_polygon(PackedVector2Array([tip, tip - dir * 22.0 + side * 14.0, tip - dir * 22.0 - side * 14.0]), col)
+		var label: String = _pretty(t[1] as StringName)
+		var lw: float = _font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		_text(c + dir * 140.0 - Vector2(lw * 0.5, -4.0), label, col, 13)
+
+
+func _draw_comms() -> void:
+	if objective != "":
+		_text(Vector2(40.0, 40.0), "OBJECTIVE", Color(HUD_COLOR, 0.6), 12)
+		_text(Vector2(40.0, 58.0), objective, HUD_COLOR, 15)
+	var line: String = comms_text()
+	if line == "":
+		return
+	var fs: int = 18
+	var tw: float = _font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var pos := Vector2((size.x - tw) * 0.5, size.y * 0.74)
+	draw_rect(Rect2(pos + Vector2(-12.0, -22.0), Vector2(tw + 24.0, 32.0)), Color(0.0, 0.0, 0.0, 0.55))
+	_text(pos, line, Color(0.85, 0.95, 1.0), fs)
 
 
 func _bar(pos: Vector2, label: String, frac: float, col: Color, suffix: String, width: float = 220.0, height: float = 14.0) -> void:

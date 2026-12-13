@@ -116,3 +116,15 @@ Each entry: what the spec asked for, what was built instead, and why.
 25. **Fires.** Fires are fixed-radius areas (`Fire`) that burn for a while
     and damage what stands in them; they don't spread. At most `max_fires`
     burn at once.
+26. **Windshield layer.** The glass is a world-space quad in the cockpit
+    with its own shader rather than a full-screen pass. There is no rain or
+    weather, so the streak overlay is dust only. With no day/night cycle
+    (the fight is at dusk) the interior light always reflects faintly, and
+    more strongly when it flashes. Heat shimmer starts at 75% heat and is
+    full while overheated.
+27. **Screens and HUD both.** The four diegetic screens repeat information
+    the HUD overlay also shows (gauges, component health): the screens are
+    for glancing down, the HUD for readability.
+28. **Comms.** Subtitle placeholders from `data/comms/comms_script.tres`,
+    one line per event key with a cooldown; the radio static sound is M10.
+

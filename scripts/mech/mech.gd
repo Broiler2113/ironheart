@@ -90,6 +90,7 @@ func _ready() -> void:
 		area.set_meta(&"damage_target", self)
 	cockpit = Cockpit.new()
 	cockpit.name = "Cockpit"
+	cockpit.mech = self
 	body.cockpit_anchor.add_child(cockpit)
 	cockpit.build()
 	rig = CameraRig.new()
@@ -123,6 +124,8 @@ func _physics_process(delta: float) -> void:
 		controller.call(&"poll", delta)
 	elif not controls_enabled:
 		input.clear_all()
+	if input.wipe_pressed and not destroyed:
+		cockpit.wipe()
 	if held_by:
 		if input.boost_pressed:
 			struggle_presses += 1
@@ -621,9 +624,17 @@ func _update_shield_visual(delta: float) -> void:
 
 ## DebugOverlay --capture-setup hook (comma-separated names). "weapons":
 ## hold shield + rotary fire; "close": stand 110 m from the monster. Both
-## drop the controller and aim at the monster's chest.
+## drop the controller and aim at the monster's chest. "sensors": sensors
+## at 10%; "glass": cracks, blood and dust on the windshield.
 func debug_capture_setup(setup: String) -> void:
 	var names: PackedStringArray = setup.split(",")
+	if names.has("sensors"):
+		integrity.hp[&"sensors"] = integrity.max_hp(&"sensors") * 0.1
+	if names.has("glass"):
+		Events.glass_impact.emit(Vector2(0.66, 0.32), 0.7)
+		Events.glass_impact.emit(Vector2(0.18, 0.62), 0.35)
+		Events.glass_splatter.emit(&"blood", 0.45)
+		Events.glass_splatter.emit(&"dust", 0.35)
 	if not (names.has("weapons") or names.has("close")):
 		return
 	if controller:

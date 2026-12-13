@@ -208,3 +208,20 @@ func test_repair_never_restores_fully() -> void:
 	assert_false(m.can_repair(&"legs"), "out of charges")
 	assert_eq(m.menu_input(true, 0), &"")
 	assert_false(m.menu_open, "the menu stays shut with no charges")
+
+
+func test_cockpit_alert_follows_damage_and_heat() -> void:
+	var m := _integrity()
+	assert_eq(m.alert(false, false), MechIntegrity.Alert.NORMAL)
+	assert_eq(m.alert(true, false), MechIntegrity.Alert.WARNING, "heat warning")
+	_hp_to(m, &"left_arm", 0.3)
+	assert_eq(m.alert(false, false), MechIntegrity.Alert.WARNING, "a damaged part")
+	_hp_to(m, &"reactor", 0.3)
+	assert_eq(m.alert(false, false), MechIntegrity.Alert.LEAK, "reactor leak")
+	assert_eq(m.alert(false, true), MechIntegrity.Alert.CRITICAL, "overheated")
+	_hp_to(m, &"cockpit", 0.3)
+	assert_eq(m.alert(false, false), MechIntegrity.Alert.CRITICAL, "cockpit breach")
+	var n := _integrity()
+	n.structure = stats.structure_max * 0.2
+	assert_eq(n.alert(false, false), MechIntegrity.Alert.CRITICAL, "structure low")
+

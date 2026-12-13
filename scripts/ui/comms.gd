@@ -1,0 +1,51 @@
+class_name Comms
+extends Node
+## Sends comms lines (CommsScript) through Events.comms when things happen
+## in the fight, with a cooldown per key, and the objective for each phase
+## through Events.objective_changed.
+
+const SCRIPT_PATH: String = "res://data/comms/comms_script.tres"
+
+var lines: CommsScript = null
+var _cool: Dictionary = {}  ## key -> seconds before it may speak again
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	lines = load(SCRIPT_PATH) as CommsScript
+	_rng.randomize()
+	Events.fight_started.connect(func() -> void: say(&"fight_start"); _objective(1))
+	Events.phase_changed.connect(func(_o: int, n: int) -> void: say(StringName("phase_%d" % n)); _objective(n))
+	Events.mech_component_destroyed.connect(func(c: StringName) -> void: say(StringName("lost_%s" % c)))
+	Events.mech_overheated.connect(func() -> void: say(&"overheat"))
+	Events.emp_hit.connect(func(_d: float) -> void: say(&"emp"))
+	Events.monster_part_broken.connect(func(_id: StringName) -> void: say(&"part_broken"))
+	Events.monster_part_severed.connect(func(_id: StringName, _p: Vector3) -> void: say(&"part_severed"))
+	Events.monster_staggered.connect(func(collapsed: bool) -> void: say(&"monster_down" if collapsed else &"monster_staggered"))
+	Events.hazard_triggered.connect(func(_k: StringName, _p: Vector3) -> void: say(&"hazard"))
+	Events.power_failure.connect(func(_p: Vector3, _r: float) -> void: say(&"blackout"))
+	Events.building_collapse_started.connect(func(_b: Node, _p: Vector3, _m: float) -> void: say(&"collapse"))
+	Events.fight_won.connect(func() -> void: say(&"won"))
+	Events.fight_lost.connect(func(_r: StringName) -> void: say(&"lost"))
+
+
+func _process(delta: float) -> void:
+	for k: StringName in _cool.keys():
+		_cool[k] = float(_cool[k]) - delta
+		if float(_cool[k]) <= 0.0:
+			_cool.erase(k)
+
+
+## Speaks a line for `key` unless it spoke recently or has no lines.
+func say(key: StringName) -> bool:
+	var options: PackedStringArray = lines.lines.get(key, PackedStringArray())
+	if options.is_empty() or _cool.has(key):
+		return false
+	_cool[key] = lines.cooldown
+	Events.comms.emit(options[_rng.randi() % options.size()], lines.line_time)
+	return true
+
+
+func _objective(phase: int) -> void:
+	if phase >= 1 and phase <= lines.objectives.size():
+		Events.objective_changed.emit(lines.objectives[phase - 1])

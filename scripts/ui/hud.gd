@@ -27,6 +27,9 @@ func setup(m: Mech) -> void:
 	canvas = HudCanvas.new()
 	canvas.mech = m
 	_sub.add_child(canvas)
+	var comms := Comms.new()
+	comms.name = "Comms"
+	add_child(comms)
 	var rect := TextureRect.new()
 	rect.name = "HudView"
 	rect.texture = _sub.get_texture()

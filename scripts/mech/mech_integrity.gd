@@ -7,6 +7,8 @@ extends RefCounted
 ## it hits and input and reads the effects back.
 
 const BURN_TICK: float = 0.25
+## Cockpit lighting (spec 7.2): cool white, amber pulse, red flash, flicker.
+enum Alert { NORMAL, WARNING, CRITICAL, LEAK }
 ## Parts whose hits go to the torso once they are destroyed.
 const PASS_TO_TORSO: Array[StringName] = [&"left_arm", &"right_arm", &"legs", &"sensors"]
 
@@ -187,6 +189,19 @@ func heat_dissipation_mult() -> float:
 
 func reactor_exposed() -> bool:
 	return destroyed(&"torso")
+
+
+## Cockpit alert: critical when the fight is at stake (reactor exposed,
+## cockpit damaged, structure low, overheated), a leak with the reactor
+## damaged, a warning with any part damaged or the heat high.
+func alert(heat_warning: bool, overheated: bool) -> int:
+	if overheated or reactor_exposed() or damaged(&"cockpit") or structure < stats.structure_max * 0.25:
+		return Alert.CRITICAL
+	if damaged(&"reactor"):
+		return Alert.LEAK
+	if heat_warning or ids.any(func(c: StringName) -> bool: return damaged(c)):
+		return Alert.WARNING
+	return Alert.NORMAL
 
 
 # --- repair --------------------------------------------------------------------

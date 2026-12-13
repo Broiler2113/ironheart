@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CommsScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/comms_script.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+lines = {
+&"blackout": PackedStringArray("CONTROL: Substation's gone, the district is dark. Lean on your thermals.", "CONTROL: Grid failure in your sector."),
+&"collapse": PackedStringArray("CONTROL: Structure coming down, watch your head.", "CONTROL: Building collapse in your area.", "CONTROL: That tower's going!"),
+&"emp": PackedStringArray("IRONHEART: EMP! Screens are down!", "CONTROL: Electromagnetic pulse. Systems will come back."),
+&"fight_start": PackedStringArray("CONTROL: Ironheart, target is in the district. You are cleared to engage.", "CONTROL: Contact. It's Korvan. Weapons free, Ironheart."),
+&"hazard": PackedStringArray("CONTROL: Secondary explosions! Keep it near the fuel.", "CONTROL: Good, it felt that.", "CONTROL: Hazard detonation, check your distance."),
+&"lost": PackedStringArray("CONTROL: Ironheart, respond! Ironheart!"),
+&"lost_left_arm": PackedStringArray("IRONHEART: Left arm's gone!"),
+&"lost_legs": PackedStringArray("IRONHEART: Legs are shot, I'm crawling here!"),
+&"lost_right_arm": PackedStringArray("IRONHEART: Right arm is offline!"),
+&"lost_sensors": PackedStringArray("IRONHEART: Sensors are blind. No lock, no radar."),
+&"lost_torso": PackedStringArray("CONTROL: Your torso is open, the reactor is exposed!"),
+&"monster_down": PackedStringArray("CONTROL: It's down! Hit it with everything!", "CONTROL: It's on the ground, now's your chance!"),
+&"monster_staggered": PackedStringArray("CONTROL: It's staggering!", "CONTROL: You rocked it, keep pressing."),
+&"overheat": PackedStringArray("IRONHEART: Overheat, systems shutting down!", "CONTROL: Your reactor is cooking, vent!"),
+&"part_broken": PackedStringArray("CONTROL: Something broke, good hit.", "CONTROL: Armor's cracking."),
+&"part_severed": PackedStringArray("CONTROL: You took a piece off it!", "CONTROL: Limb severed! It's slowing down."),
+&"phase_2": PackedStringArray("CONTROL: It's enraged. It'll spit acid now, and it charges. Keep moving."),
+&"phase_3": PackedStringArray("CONTROL: It's wounded and desperate. Watch for grabs."),
+&"phase_4": PackedStringArray("CONTROL: The core is exposed! Bring it down and finish it with the bunker!"),
+&"won": PackedStringArray("CONTROL: Target is down. Good work, Ironheart.")
+}
+objectives = PackedStringArray("Engage the kaiju. Break its armor and limbs.", "Survive the rampage. Use the city: drop buildings, hit the gas station.", "Sever its limbs and keep it off balance.", "Core exposed: put it down and finish it with the pile bunker.")
+line_time = 4.0
+cooldown = 20.0

@@ -68,7 +68,10 @@ func reset_fight() -> void:
 
 
 func set_flow(new_flow: int) -> void:
+	var started: bool = new_flow == Flow.FIGHT and flow != Flow.FIGHT and flow != Flow.FINISHER
 	flow = new_flow
+	if started:
+		Events.fight_started.emit()
 
 
 func in_fight() -> bool:

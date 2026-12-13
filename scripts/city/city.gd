@@ -84,7 +84,7 @@ func _build_props() -> void:
 
 ## Starts a fire (the oldest goes out when max_fires burn already).
 func start_fire(pos: Vector3, radius: float, time: float) -> void:
-	_fires = _fires.filter(func(x: Fire) -> bool: return is_instance_valid(x) and not x.is_queued_for_deletion())
+	_fires = _fires.filter(_alive)
 	while _fires.size() >= layout.max_fires:
 		_fires.pop_front().queue_free()
 	var f := Fire.new()
@@ -96,8 +96,17 @@ func start_fire(pos: Vector3, radius: float, time: float) -> void:
 	_fires.append(f)
 
 
+func fires() -> Array[Fire]:
+	return _fires.filter(_alive)
+
+
+## Burnt-out fires are freed: a typed lambda parameter rejects them.
+static func _alive(f: Variant) -> bool:
+	return is_instance_valid(f) and not (f as Node).is_queued_for_deletion()
+
+
 func fire_count() -> int:
-	return _fires.filter(func(f: Fire) -> bool: return is_instance_valid(f) and not f.is_queued_for_deletion()).size()
+	return fires().size()
 
 
 ## A blown substation: windows and street lamps go dark around it.

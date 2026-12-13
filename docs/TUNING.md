@@ -283,3 +283,12 @@ the monster, buildings and other props, so fuel tanks and pumps chain.
 
 A neighbour's blast must beat a part's HP for a chain: transformers stand
 9 m apart (350 × 0.85 > 250), fuel tanks 7 m.
+
+## Comms — `data/comms/comms_script.tres` (`CommsScript`)
+
+| Field | Purpose |
+|---|---|
+| lines | Event key -> lines ("SPEAKER: text"), one picked at random: fight_start, phase_2..4, lost_<component>, overheat, emp, part_broken, part_severed, monster_staggered, monster_down, hazard, blackout, collapse, won, lost |
+| objectives | Objective text per phase |
+| line_time, cooldown | Seconds a line shows; seconds before the same key speaks again |
+

@@ -39,6 +39,19 @@ godot --path . -e         # open in the editor
 | Pause | Esc | Start |
 | Debug overlay | F3 | n/a |
 
+## Cockpit
+
+You fight from inside the cockpit. Four console screens under the window
+show the damage schematic, a radar (buildings, the monster, fuel and power
+hazards, fires), the monster's part status and power, heat and ammo. The
+HUD adds a compass with the monster's bearing, arrows for incoming
+attacks, the objective and comms subtitles. The windshield cracks where
+hits land and collects blood, acid, dirt and dust; the wipers (C) clear the
+fluids but leave blood streaks. The interior lights turn amber on a
+warning, flash red when the mech is in danger and flicker with a reactor
+leak. Damaged sensors make the HUD glitch and the radar noisy; destroyed
+ones blank the radar. An EMP drops the screens to static.
+
 ## Mech damage
 
 The mech has seven components: cockpit, sensors, torso, reactor, both arms and

@@ -10,7 +10,7 @@ float hash(vec2 p) {
 }
 
 void fragment() {
-	float g = clamp(degradation * degradation + emp, 0.0, 1.0);
+	float g = clamp(degradation + emp, 0.0, 1.0);
 	vec2 uv = UV;
 	float band = step(0.985 - g * 0.15, hash(vec2(floor(uv.y * 40.0), floor(TIME * 12.0))));
 	uv.x += band * (hash(vec2(floor(TIME * 30.0), floor(uv.y * 40.0))) - 0.5) * 0.06 * g;

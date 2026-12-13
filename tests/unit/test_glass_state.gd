@@ -1,0 +1,43 @@
+extends GutTest
+## Windshield layer state: cracks, films and the wiper.
+
+
+func test_impacts_add_cracks_and_grow_nearby_ones() -> void:
+	var g := GlassState.new()
+	g.impact(Vector2(0.3, 0.4), 0.4)
+	assert_eq(g.cracks.size(), 1)
+	assert_almost_eq(g.cracks[0].z, 0.4, 0.001)
+	g.impact(Vector2(0.32, 0.41), 0.4)
+	assert_eq(g.cracks.size(), 1, "a hit next to a crack grows it")
+	assert_almost_eq(g.cracks[0].z, 0.6, 0.001)
+	g.impact(Vector2(0.8, 0.2), 0.05)
+	assert_eq(g.cracks.size(), 2)
+	assert_almost_eq(g.cracks[1].z, 0.1, 0.001, "strength floor")
+
+
+func test_cracks_are_capped_and_the_smallest_grows() -> void:
+	var g := GlassState.new()
+	for i: int in GlassState.MAX_CRACKS:
+		g.impact(Vector2(0.05 + 0.11 * float(i), 0.5), 0.5 if i != 3 else 0.2)
+	g.impact(Vector2(0.5, 0.05), 0.4)
+	assert_eq(g.cracks.size(), GlassState.MAX_CRACKS)
+	assert_almost_eq(g.cracks[3].z, 0.4, 0.001)
+
+
+func test_wipe_clears_films_and_leaves_blood_streaks() -> void:
+	var g := GlassState.new()
+	g.splatter(&"blood", 0.6)
+	g.splatter(&"acid", 0.7)
+	g.splatter(&"acid", 0.7)
+	g.splatter(&"dirt", 0.3)
+	g.splatter(&"dust", 0.5)
+	assert_eq(g.acid, 1.0, "films clamp at 1")
+	assert_true(g.start_wipe())
+	assert_false(g.start_wipe(), "one sweep at a time")
+	g.tick(GlassState.WIPE_TIME * 0.5)
+	assert_false(g.is_clean(), "still sweeping")
+	g.tick(GlassState.WIPE_TIME * 0.6)
+	assert_true(g.is_clean())
+	assert_eq(g.wipe, -1.0)
+	assert_almost_eq(g.streaks, 0.6 * GlassState.BLOOD_RESIDUE, 0.001)
+	assert_true(g.start_wipe(), "can wipe again")

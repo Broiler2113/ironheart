@@ -54,6 +54,12 @@ script, scene and resource so they all get parsed.
   Props (`Prop` + `PropStats` `.tres` in `data/city/props/`) are breakables
   on the PROPS layer; hazard blasts go through `Combat.explode`, which is
   what chains them. Fires are `Fire` nodes placed by `City.start_fire`.
+- Cockpit: `Cockpit` builds the interior, the console screens
+  (`CockpitScreen` in SubViewports; each gathers `data` from the live game
+  and draws only that, so tests read what is on screen) and the windshield
+  (`GlassState` holds cracks, films and the wiper; `cockpit_glass` shader
+  draws it). Lighting follows `MechIntegrity.alert()`. Comms lines come from
+  `Comms` + `data/comms/comms_script.tres` through `Events.comms`.
 - Scenarios extend `Scenario` (`tests/scenarios/scenario.gd`): it loads the
   arena, awaits `run()`, and `check()` results set the exit code. Drive the
   mech with `ScriptedPilot`. Lint before running one by hand: a scenario whose
