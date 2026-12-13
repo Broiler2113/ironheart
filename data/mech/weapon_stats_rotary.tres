@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/weapon_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rotary"
+damage = 9.0
+damage_type = 0
+poise = 1.0
+building_mult = 1.0
+sever_mult = 1.0
+heat_per_shot = 1.2
+projectile_speed = 650.0
+max_range = 1200.0
+blast_radius = 0.0
+fire_rate = 18.0
+spin_up = 0.4
+spread_min_deg = 0.35
+spread_max_deg = 2.6
+spread_growth_deg = 1.1
+spread_recovery_deg = 3.0

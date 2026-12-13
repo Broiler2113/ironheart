@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/weapon_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"missiles"
+damage = 60.0
+damage_type = 2
+poise = 8.0
+building_mult = 1.4
+sever_mult = 1.0
+heat_per_shot = 1.5
+projectile_speed = 150.0
+max_range = 900.0
+blast_radius = 7.0
+ammo_max = 24
+ammo_regen_time = 3.5
+salvo_min = 6
+salvo_max = 12
+salvo_grow_time = 1.5
+lock_time = 1.0
+lock_cone_deg = 14.0
+homing_turn_rate = 2.6
+launch_interval = 0.06

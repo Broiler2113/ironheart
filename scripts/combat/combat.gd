@@ -1,0 +1,49 @@
+class_name Combat
+extends RefCounted
+## Shared combat helpers: area damage and hit dispatch.
+
+static var _sphere := SphereShape3D.new()
+static var _params := PhysicsShapeQueryParameters3D.new()
+
+
+## Sends `info` to the damage target behind `collider`, if any.
+static func hit(collider: Object, info: DamageInfo) -> int:
+	if collider == null or not collider.has_meta(&"damage_target"):
+		return DamageInfo.Hit.NONE
+	var target: Object = collider.get_meta(&"damage_target") as Object
+	if not is_instance_valid(target):
+		return DamageInfo.Hit.NONE
+	return int(target.call(&"take_hit", info, collider))
+
+
+## Area damage: every damage target within radius gets one hit through its
+## nearest collider, with linear falloff (buildings get the full info with a
+## radius and apply their own per-cell falloff). Emits Events.explosion.
+static func explode(space: PhysicsDirectSpaceState3D, pos: Vector3, radius: float, info: DamageInfo, mask: int) -> void:
+	_sphere.radius = radius
+	_params.shape = _sphere
+	_params.transform = Transform3D(Basis.IDENTITY, pos)
+	_params.collision_mask = mask
+	_params.collide_with_areas = true
+	_params.collide_with_bodies = true
+	var best: Dictionary = {}  # target -> [collider, distance]
+	for r: Dictionary in space.intersect_shape(_params, 64):
+		var col: Object = r["collider"] as Object
+		if col == null or not col.has_meta(&"damage_target"):
+			continue
+		var target: Object = col.get_meta(&"damage_target") as Object
+		var d: float = (col as Node3D).global_position.distance_to(pos) if col is Node3D else radius
+		if not best.has(target) or d < float(best[target][1]):
+			best[target] = [col, d]
+	for target: Object in best:
+		if not is_instance_valid(target):
+			continue
+		var entry: Array = best[target]
+		var inf: DamageInfo = info.copy()
+		inf.position = pos
+		inf.radius = radius
+		if not target.has_meta(&"is_building"):
+			inf.amount *= clampf(1.0 - maxf(float(entry[1]) - 6.0, 0.0) / radius, 0.25, 1.0)
+			inf.poise *= clampf(1.0 - float(entry[1]) / (radius * 2.0), 0.3, 1.0)
+		target.call(&"take_hit", inf, entry[0])
+	Events.explosion.emit(pos, radius, info.amount)

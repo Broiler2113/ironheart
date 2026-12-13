@@ -1,0 +1,174 @@
+class_name HudCanvas
+extends Control
+## Draws the combat HUD: head dot, weapon convergence reticle (sized by
+## spread), lead indicator, target brackets with lock progress, hit markers
+## and the power / heat / boost / shield / ammo gauges.
+
+const HUD_COLOR := Color(0.55, 1.0, 0.75, 0.9)
+const WARN_COLOR := Color(1.0, 0.7, 0.2, 0.95)
+const CRIT_COLOR := Color(1.0, 0.25, 0.2, 0.95)
+const HIT_COLORS: Dictionary = {
+	&"armor": Color(0.85, 0.88, 0.95),
+	&"flesh": Color(1.0, 0.3, 0.25),
+	&"weak": Color(1.0, 0.85, 0.15),
+	&"building": Color(0.7, 0.66, 0.6),
+	&"structure": Color(0.7, 0.66, 0.6),
+}
+const HIT_TIME: float = 0.25
+
+var mech: Mech = null
+var _font: Font = null
+var _hit_left: float = 0.0
+var _hit_color: Color = Color.WHITE
+var _hit_heavy: bool = false
+var _target_prev: Vector3 = Vector3.INF
+var _target_vel: Vector3 = Vector3.ZERO
+var _blink: float = 0.0
+
+
+func _ready() -> void:
+	_font = ThemeDB.fallback_font
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Events.hit_confirmed.connect(_on_hit_confirmed)
+
+
+func _on_hit_confirmed(kind: StringName, _pos: Vector3, damage: float) -> void:
+	_hit_left = HIT_TIME
+	_hit_color = HIT_COLORS.get(kind, Color.WHITE) as Color
+	_hit_heavy = damage >= 300.0
+
+
+func _process(delta: float) -> void:
+	_hit_left = maxf(_hit_left - delta, 0.0)
+	_blink = fmod(_blink + delta, 1.0)
+	if mech and is_instance_valid(mech.target_node):
+		var p: Vector3 = mech.target_node.global_position
+		if _target_prev.is_finite() and delta > 0.0:
+			_target_vel = _target_vel.lerp((p - _target_prev) / delta, 0.2)
+		_target_prev = p
+	else:
+		_target_prev = Vector3.INF
+		_target_vel = Vector3.ZERO
+	queue_redraw()
+
+
+func _draw() -> void:
+	if mech == null or not is_instance_valid(mech) or mech.rig == null:
+		return
+	var cam: Camera3D = mech.rig.camera
+	var center: Vector2 = size * 0.5
+	draw_circle(center, 2.0, HUD_COLOR)
+	var w: MechWeapons = mech.weapons
+	var reticle: Vector2 = center
+	if not cam.is_position_behind(w.aim_point):
+		reticle = cam.unproject_position(w.aim_point)
+	var px_per_rad: float = size.y * 0.5 / tan(deg_to_rad(cam.fov) * 0.5)
+	var r: float = 14.0 + w.spread_deg * deg_to_rad(1.0) * px_per_rad
+	var col: Color = CRIT_COLOR if mech.weapons_locked() else HUD_COLOR
+	draw_arc(reticle, r, 0.0, TAU, 40, col, 1.5, true)
+	for k: int in 4:
+		var d := Vector2.from_angle(k * PI * 0.5)
+		draw_line(reticle + d * (r + 3.0), reticle + d * (r + 11.0), col, 2.0)
+	if w.charge > 0.0:
+		draw_arc(reticle, r + 16.0, -PI * 0.5, -PI * 0.5 + TAU * w.charge, 48, Color(0.5, 0.85, 1.0), 3.0, true)
+	if _hit_left > 0.0:
+		var a: float = _hit_left / HIT_TIME
+		var s: float = 18.0 if _hit_heavy else 12.0
+		var hc := Color(_hit_color, a)
+		for k: int in 4:
+			var d := Vector2.from_angle(PI * 0.25 + k * PI * 0.5)
+			draw_line(reticle + d * 6.0, reticle + d * (6.0 + s), hc, 3.0 if _hit_heavy else 2.0)
+	_draw_target(cam)
+	_draw_gauges()
+	_draw_warnings()
+
+
+func _draw_target(cam: Camera3D) -> void:
+	var t: Node3D = mech.target_node
+	if t == null or not is_instance_valid(t) or cam.is_position_behind(t.global_position):
+		return
+	var p: Vector2 = cam.unproject_position(t.global_position)
+	var dist: float = cam.global_position.distance_to(t.global_position)
+	var half: float = clampf(2600.0 / maxf(dist, 1.0), 14.0, 80.0)
+	var lock: LockOn = mech.weapons.lock
+	var col: Color = CRIT_COLOR if lock.is_locked() else WARN_COLOR
+	for k: int in 4:
+		var sx: float = -1.0 if k % 2 == 0 else 1.0
+		var sy: float = -1.0 if k < 2 else 1.0
+		var c := p + Vector2(sx, sy) * half
+		draw_line(c, c - Vector2(sx * half * 0.4, 0.0), col, 2.0)
+		draw_line(c, c - Vector2(0.0, sy * half * 0.4), col, 2.0)
+	if lock.progress > 0.0:
+		draw_arc(p, half * 0.7, -PI * 0.5, -PI * 0.5 + TAU * lock.progress, 40, col, 2.5, true)
+	var label: String = String(mech.target_id).to_upper().replace("_", " ")
+	if lock.is_locked():
+		label += "  LOCK x%d" % mech.weapons.salvo
+	_text(p + Vector2(-half, half + 16.0), label, col, 14)
+	_text(p + Vector2(-half, -half - 6.0), "%dm" % int(dist), col, 12)
+	var speed: float = mech.weapons.rotary.projectile_speed
+	if _target_vel.length() > 0.5 and speed > 0.0:
+		var lead: Vector3 = t.global_position + _target_vel * (dist / speed)
+		if not cam.is_position_behind(lead):
+			var lp: Vector2 = cam.unproject_position(lead)
+			draw_polyline(PackedVector2Array([lp + Vector2(0, -7), lp + Vector2(7, 0), lp + Vector2(0, 7), lp + Vector2(-7, 0), lp + Vector2(0, -7)]), HUD_COLOR, 1.5, true)
+
+
+func _draw_gauges() -> void:
+	var base := Vector2(40.0, size.y - 170.0)
+	var heat: HeatSystem = mech.heat
+	var heat_col: Color = HUD_COLOR
+	if heat.is_overheated():
+		heat_col = CRIT_COLOR
+	elif heat.is_warning():
+		heat_col = WARN_COLOR
+	_bar(base, "HEAT", heat.fraction(), heat_col, "%d%%" % int(heat.fraction() * 100.0))
+	var sh: ShieldSystem = mech.shield
+	var sh_text: String = "BROKEN" if sh.is_broken() else ("UP" if sh.raised else "")
+	_bar(base + Vector2(0.0, 26.0), "SHIELD", sh.capacity / maxf(sh.capacity_max, 1.0), CRIT_COLOR if sh.is_broken() else HUD_COLOR, sh_text)
+	_bar(base + Vector2(0.0, 52.0), "BOOST", mech.boost.fuel / maxf(mech.boost.fuel_max, 1.0), HUD_COLOR, "")
+	var al: Vector3 = mech.power.allocation
+	var names: Array[String] = ["WPN", "SHD", "MOB"]
+	for i: int in 3:
+		_bar(base + Vector2(0.0, 84.0 + 20.0 * i), names[i], al[i], Color(0.6, 0.8, 1.0, 0.9), "x%.2f" % mech.power.mult(i), 160.0, 12.0)
+	var w: MechWeapons = mech.weapons
+	var rbase := Vector2(size.x - 280.0, size.y - 170.0)
+	_text(rbase, "ROTARY  %s" % ("FIRING" if w.firing_rotary else ("SPIN %d%%" % int(w.spin * 100.0) if w.spin > 0.0 else "READY")), HUD_COLOR, 15)
+	_text(rbase + Vector2(0.0, 24.0), "MISSILES  %d / %d" % [int(w.ammo), w.missiles.ammo_max], HUD_COLOR if w.ammo >= 1.0 else CRIT_COLOR, 15)
+	var plasma_text: String = "PLASMA  READY"
+	if w.plasma_cooldown > 0.0:
+		plasma_text = "PLASMA  %.1fs" % w.plasma_cooldown
+	elif w.charge > 0.0:
+		plasma_text = "PLASMA  %d%%" % int(w.charge * 100.0)
+	_text(rbase + Vector2(0.0, 48.0), plasma_text, Color(0.5, 0.85, 1.0), 15)
+	_text(rbase + Vector2(0.0, 72.0), "BUNKER  %s" % ("READY" if w.melee_cooldown <= 0.0 and w.melee_state == MechWeapons.MeleeState.IDLE else "CYCLING"), HUD_COLOR, 15)
+
+
+func _draw_warnings() -> void:
+	var msg: String = ""
+	var col: Color = WARN_COLOR
+	if mech.heat.is_overheated():
+		msg = "OVERHEAT - SYSTEMS OFFLINE %.1f" % mech.heat.overheat_left
+		col = CRIT_COLOR
+	elif mech.venting:
+		msg = "VENTING"
+	elif mech.heat.is_warning():
+		msg = "HEAT WARNING"
+	if msg != "" and (_blink < 0.6 or mech.venting):
+		var fs: int = 22
+		var width: float = _font.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		_text(Vector2((size.x - width) * 0.5, size.y * 0.3), msg, col, fs)
+
+
+func _bar(pos: Vector2, label: String, frac: float, col: Color, suffix: String, width: float = 220.0, height: float = 14.0) -> void:
+	_text(pos + Vector2(0.0, height - 2.0), label, col, 13)
+	var r := Rect2(pos + Vector2(60.0, 0.0), Vector2(width, height))
+	draw_rect(r, Color(0.0, 0.0, 0.0, 0.35))
+	draw_rect(Rect2(r.position, Vector2(width * clampf(frac, 0.0, 1.0), height)), Color(col, 0.75))
+	draw_rect(r, col, false, 1.0)
+	if suffix != "":
+		_text(r.position + Vector2(width + 8.0, height - 2.0), suffix, col, 13)
+
+
+func _text(pos: Vector2, s: String, col: Color, fs: int) -> void:
+	draw_string_outline(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0.0, 0.0, 0.0, 0.6))
+	draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)

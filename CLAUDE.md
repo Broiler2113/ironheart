@@ -12,6 +12,7 @@ tools/check.sh --fast   # same without the scenario scenes
 godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json   # unit tests only
 godot --headless --path . --fixed-fps 60 res://tests/scenarios/<name>.tscn             # one scenario
 godot --headless --path . --script res://tools/gen_input_map.gd                       # regenerate [input] in project.godot
+tools/capture.sh res://scenes/arena/arena.tscn res://tests/screens/x.png 120 [setup]   # real-renderer screenshot (Xvfb + lavapipe, ~1 min)
 ```
 
 `check.sh` fails on any non-zero exit or any `ERROR`/`WARNING`/`SCRIPT ERROR`
@@ -32,6 +33,15 @@ script, scene and resource so they all get parsed.
   Never hand-write `uid://` references.
 - Pure logic (damage, heat, power, integrity, AI selection...) lives in
   `RefCounted` classes so it can be unit tested without a scene.
+- Damage goes through colliders: a hitbox carries meta `damage_target` (the
+  node with `take_hit(info: DamageInfo, collider) -> DamageInfo.Hit`) and
+  `part_id` / `component`. Use `Combat.hit` / `Combat.explode`.
+- Projectiles are data in `ProjectileManager` (`GameState.projectiles`), swept
+  with rays each physics frame. Collision layers live in `Layers`.
+- Scenarios extend `Scenario` (`tests/scenarios/scenario.gd`): it loads the
+  arena, awaits `run()`, and `check()` results set the exit code. Drive the
+  mech with `ScriptedPilot`. Lint before running one by hand: a scenario whose
+  script fails to parse never quits (check.sh caps it with `--quit-after`).
 
 ## Folder map
 

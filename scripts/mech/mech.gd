@@ -12,6 +12,10 @@ var input := MechInput.new()
 var controller: Node = null
 var torso := TorsoAim.new()
 var boost := BoostSystem.new()
+var power := PowerSystem.new()
+var heat := HeatSystem.new()
+var shield := ShieldSystem.new()
+var weapons := MechWeapons.new()
 var body: MechBody = null
 var cockpit: Cockpit = null
 var rig: CameraRig = null
@@ -20,18 +24,30 @@ var legs_heading: float = 0.0
 var speed: float = 0.0
 var controls_enabled: bool = true
 var terrain_mult: float = 1.0
+var venting: bool = false
+## Targeted monster part (id from the monster's target_candidates()).
+var target_id: StringName = &""
+var target_node: Node3D = null
 
 var _stride: float = 0.0
 var _stride_phase: float = 0.0
 var _foot_side: int = 1
 var _was_on_floor: bool = true
 var _fall_speed: float = 0.0
+var _was_overheated: bool = false
+var _missiles_held: bool = false
+var _shield_mesh: MeshInstance3D = null
+var _shield_mat: ShaderMaterial = null
+var _shield_flash: float = 0.0
 
 
 func _ready() -> void:
 	stats = load(STATS_PATH) as MechStats
 	torso.configure(stats)
 	boost.configure(stats)
+	power.configure(stats)
+	heat.configure(stats)
+	shield.configure(stats)
 	collision_layer = Layers.MECH_BODY
 	collision_mask = Layers.WORLD | Layers.BUILDINGS | Layers.MONSTER_BODY
 	floor_snap_length = 2.5
@@ -56,6 +72,8 @@ func _ready() -> void:
 	rig.name = "Head"
 	cockpit.add_child(rig)
 	rig.setup(stats, cockpit.eye_position)
+	weapons.setup(self)
+	_build_shield()
 
 	if controller == null:
 		var p := PlayerInput.new()
@@ -81,9 +99,13 @@ func _physics_process(delta: float) -> void:
 		controller.call(&"poll", delta)
 	elif not controls_enabled:
 		input.clear_all()
+	_update_systems(delta)
 	_update_aim(delta)
+	_update_targeting()
 	_update_movement(delta)
+	weapons.update(delta, not weapons_locked())
 	_pose(delta)
+	_update_shield_visual(delta)
 	rig.update_rig(delta, input.look_delta, input.free_look, absf(speed) < 0.2)
 
 
@@ -117,19 +139,19 @@ func _update_aim(delta: float) -> void:
 
 ## Combined multiplier for walk speed and turn rate.
 func mobility_mult() -> float:
-	return terrain_mult
+	return terrain_mult * power.mult(PowerSystem.System.MOBILITY) * (stats.vent_move_mult if venting else 1.0)
 
 
 func boost_enabled() -> bool:
-	return true
+	return not venting
 
 
 func boost_regen_mult() -> float:
-	return 1.0
+	return power.mult(PowerSystem.System.MOBILITY)
 
 
 func boost_strength() -> float:
-	return 1.0
+	return sqrt(power.mult(PowerSystem.System.MOBILITY))
 
 
 func _update_movement(delta: float) -> void:
@@ -205,10 +227,160 @@ func _pose(_delta: float) -> void:
 	body.pose(legs_heading, torso_world_yaw(), torso.pitch, _stride_phase, moving)
 
 
+# --- power, heat, weapons, targeting --------------------------------------
+
+func _update_systems(delta: float) -> void:
+	if input.preset_pressed >= 0:
+		power.select(input.preset_pressed)
+	if input.fine_pressed >= 0:
+		power.nudge(input.fine_pressed)
+	power.update(delta)
+	heat.dissipation_mult = GameState.difficulty.heat_dissipation_mult
+	venting = input.vent and not heat.is_overheated()
+	heat.update(delta, venting)
+	if heat.is_overheated() and not _was_overheated:
+		Events.mech_overheated.emit()
+		rig.add_trauma(0.3)
+	_was_overheated = heat.is_overheated()
+	var was_broken: bool = shield.is_broken()
+	shield.update(delta, input.shield and not venting, not heat.is_overheated(), power.mult(PowerSystem.System.SHIELD))
+	if shield.is_broken() and not was_broken:
+		Events.mech_shield_broken.emit()
+
+
+## No firing while overheated or venting.
+func weapons_locked() -> bool:
+	return heat.is_overheated() or venting
+
+
+func arm_usable(_arm: StringName) -> bool:
+	return true
+
+
+func weapon_spread_mult(_arm: StringName) -> float:
+	return 1.0
+
+
+func lock_time_mult() -> float:
+	return 1.0
+
+
+func lock_enabled() -> bool:
+	return true
+
+
+## Picks the targeted part: Tab cycles; pressing the missile trigger snaps to
+## the part nearest the crosshair inside the lock cone; a dead or missing
+## target falls back to the nearest part in front.
+func _update_targeting() -> void:
+	var monster: Node3D = GameState.monster
+	if monster == null or not monster.has_method(&"target_candidates"):
+		target_id = &""
+		target_node = null
+		return
+	var cands: Array[Dictionary] = monster.call(&"target_candidates")
+	if input.cycle_target != 0:
+		target_id = TargetSelector.cycle(cands, target_id, input.cycle_target)
+	if input.fire_missiles and not _missiles_held:
+		var i: int = TargetSelector.best_in_cone(cands, aim_origin(), aim_direction(), deg_to_rad(weapons.missiles.lock_cone_deg))
+		if i >= 0:
+			target_id = cands[i]["id"] as StringName
+	_missiles_held = input.fire_missiles
+	var entry: Dictionary = TargetSelector.find(cands, target_id)
+	if entry.is_empty() or not bool(entry["alive"]):
+		var j: int = TargetSelector.best_in_cone(cands, aim_origin(), aim_direction(), PI)
+		entry = cands[j] if j >= 0 else {}
+	target_id = entry.get("id", &"") as StringName
+	target_node = entry.get("node", null) as Node3D
+
+
+# --- shield ------------------------------------------------------------------
+
+func shield_center() -> Vector3:
+	return body.upper_pivot.global_position
+
+
+## ProjectileManager hook: 0 pass, 1 blocked, 2 reflected (perfect block on
+## acid). Only hits from inside the front arc count.
+func intercept_projectile(from: Vector3, to: Vector3, info: DamageInfo) -> int:
+	if not shield.raised:
+		return 0
+	var c: Vector3 = shield_center()
+	if from.distance_to(c) <= stats.shield_radius:
+		return 0
+	var hit: PackedVector3Array = Geometry3D.segment_intersects_sphere(from, to, c, stats.shield_radius)
+	if hit.is_empty():
+		return 0
+	var to_threat: Vector3 = from - c
+	to_threat.y = 0.0
+	var facing: Vector3 = aim_direction()
+	facing.y = 0.0
+	if not shield.covers(facing, to_threat):
+		return 0
+	var perfect: bool = shield.is_perfect()
+	shield.absorb(info.amount, false)
+	if shield.is_broken():
+		Events.mech_shield_broken.emit()
+	Events.mech_shield_blocked.emit(perfect)
+	_shield_flash = 1.0
+	_shield_mat.set_shader_parameter(&"hit_local", body.upper_pivot.global_transform.affine_inverse() * hit[0] / stats.shield_radius)
+	VfxManager.spawn(&"shield_hit", hit[0], (hit[0] - c).normalized(), 1.0)
+	rig.add_trauma(0.08)
+	if perfect and info.type == DamageInfo.Type.ACID:
+		return 2
+	return 1
+
+
+## Where reflected projectiles home: the targeted part, if any.
+func reflect_target() -> Node3D:
+	return target_node
+
+
+func _build_shield() -> void:
+	var mesh := SphereMesh.new()
+	mesh.radius = stats.shield_radius
+	mesh.height = stats.shield_radius * 2.0
+	mesh.radial_segments = 48
+	mesh.rings = 24
+	_shield_mat = ShaderMaterial.new()
+	_shield_mat.shader = load("res://shaders/shield.gdshader") as Shader
+	_shield_mat.set_shader_parameter(&"arc_cos", cos(deg_to_rad(stats.shield_arc_deg * 0.5)))
+	_shield_mesh = MeshUtil.add(mesh, _shield_mat, body.upper_pivot)
+	_shield_mesh.name = "Shield"
+	_shield_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shield_mesh.visible = false
+
+
+func _update_shield_visual(delta: float) -> void:
+	_shield_flash = maxf(_shield_flash - delta * 4.0, 0.0)
+	_shield_mesh.visible = shield.raised or _shield_flash > 0.0
+	if _shield_mesh.visible:
+		_shield_mat.set_shader_parameter(&"strength", clampf(shield.capacity / maxf(shield.effective_max(), 1.0), 0.25, 1.0))
+		_shield_mat.set_shader_parameter(&"flash", _shield_flash)
+
+
 # --- debug -------------------------------------------------------------------
+
+## DebugOverlay --capture-setup hook. "weapons": drops the controller and
+## holds shield + rotary fire at the monster for screenshots.
+func debug_capture_setup(setup: String) -> void:
+	if setup != "weapons":
+		return
+	if controller:
+		controller.queue_free()
+		controller = null
+	input.shield = true
+	input.fire_primary = true
+	if GameState.monster:
+		input.aim_target = GameState.monster.global_position + Vector3(0.0, 24.0, 0.0)
+
 
 func debug_lines() -> PackedStringArray:
 	return PackedStringArray([
 		"MECH speed %.1f m/s  heading %.0f°  torso yaw %.0f° pitch %.0f°" % [speed, rad_to_deg(legs_heading), rad_to_deg(torso.yaw), rad_to_deg(torso.pitch)],
 		"boost fuel %.0f/%.0f%s" % [boost.fuel, boost.fuel_max, "  BOOSTING" if boost.is_active() else ""],
+		"power W %.2f S %.2f M %.2f  heat %.0f%%%s%s" % [power.allocation.x, power.allocation.y, power.allocation.z, heat.fraction() * 100.0,
+			"  OVERHEAT" if heat.is_overheated() else "", "  VENT" if venting else ""],
+		"shield %.0f/%.0f%s  ammo %d  charge %.2f  target %s %s" % [shield.capacity, shield.effective_max(), " UP" if shield.raised else "",
+			int(weapons.ammo), weapons.charge, target_id, LockOn.State.keys()[weapons.lock.state]],
 	])

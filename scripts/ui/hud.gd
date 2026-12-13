@@ -1,0 +1,50 @@
+class_name Hud
+extends CanvasLayer
+## Main combat HUD overlay. HudCanvas draws into a transparent SubViewport
+## that is shown through a TextureRect with the scanline/distortion shader,
+## so sensor damage (degradation) and EMP (emp) distort the HUD only.
+
+var mech: Mech = null
+var canvas: HudCanvas = null
+var degradation: float = 0.0
+var emp: float = 0.0
+
+var _sub: SubViewport = null
+var _mat: ShaderMaterial = null
+
+
+func setup(m: Mech) -> void:
+	mech = m
+	layer = 10
+	_sub = SubViewport.new()
+	_sub.name = "HudViewport"
+	_sub.transparent_bg = true
+	_sub.disable_3d = true
+	_sub.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_sub)
+	canvas = HudCanvas.new()
+	canvas.mech = m
+	_sub.add_child(canvas)
+	var rect := TextureRect.new()
+	rect.name = "HudView"
+	rect.texture = _sub.get_texture()
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mat = ShaderMaterial.new()
+	_mat.shader = load("res://shaders/hud_distortion.gdshader") as Shader
+	rect.material = _mat
+	add_child(rect)
+	get_viewport().size_changed.connect(_resize)
+	_resize()
+
+
+func _resize() -> void:
+	var s: Vector2 = get_viewport().get_visible_rect().size
+	_sub.size = Vector2i(s)
+	canvas.size = s
+
+
+func _process(_delta: float) -> void:
+	_mat.set_shader_parameter(&"degradation", degradation)
+	_mat.set_shader_parameter(&"emp", emp)

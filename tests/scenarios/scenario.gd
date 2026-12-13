@@ -1,0 +1,49 @@
+class_name Scenario
+extends Node
+## Base for headless scripted scenarios: loads the arena, runs the `run()`
+## coroutine, prints PASS/FAIL per check and quits with exit code 0 when
+## every check passed (1 otherwise, or on timeout).
+
+var timeout_sec: float = 180.0
+var arena: Arena = null
+var failures: PackedStringArray = []
+var _elapsed: float = 0.0
+var _done: bool = false
+
+
+func _ready() -> void:
+	arena = (load("res://scenes/arena/arena.tscn") as PackedScene).instantiate() as Arena
+	add_child(arena)
+	await get_tree().physics_frame
+	await run()
+	_finish()
+
+
+## Override with the scripted steps.
+func run() -> void:
+	await get_tree().physics_frame
+
+
+func check(ok: bool, what: String) -> void:
+	print(("PASS  " if ok else "FAIL  ") + what)
+	if not ok:
+		failures.append(what)
+
+
+func wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds, true, true).timeout
+
+
+func _process(delta: float) -> void:
+	_elapsed += delta / maxf(Engine.time_scale, 0.001)
+	if _elapsed > timeout_sec and not _done:
+		check(false, "timed out after %.0f s" % timeout_sec)
+		_finish()
+
+
+func _finish() -> void:
+	if _done:
+		return
+	_done = true
+	print("SCENARIO %s: %s" % [name, "OK" if failures.is_empty() else "FAILED (%d)" % failures.size()])
+	get_tree().quit(0 if failures.is_empty() else 1)

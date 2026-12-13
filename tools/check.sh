@@ -33,10 +33,10 @@ step import "$GODOT" --headless --path . --import
 step lint "$GODOT" --headless --path . --script res://tools/lint.gd
 step load "$GODOT" --headless --path . --quit
 step unit "$GODOT" --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json
-if [ "${1:-}" != "--fast" ]; then
+if [ "${1:-}" != "--fast" ] && [ $FAIL -eq 0 ]; then  # a parse error would hang a scenario
 	for scn in tests/scenarios/*.tscn; do
 		[ -e "$scn" ] || continue
-		step "scenario_$(basename "$scn" .tscn)" timeout 900 "$GODOT" --headless --path . --fixed-fps 60 "res://$scn"
+		step "scenario_$(basename "$scn" .tscn)" timeout 900 "$GODOT" --headless --path . --fixed-fps 60 --quit-after 36000 "res://$scn"
 	done
 fi
 exit $FAIL

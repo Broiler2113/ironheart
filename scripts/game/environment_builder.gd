@@ -28,9 +28,9 @@ static func build(parent: Node3D) -> Dictionary:
 	env.glow_bloom = 0.08
 	env.glow_hdr_threshold = 1.1
 	env.fog_light_color = Color(0.62, 0.38, 0.28)
-	env.fog_density = 0.0012
+	env.fog_density = 0.0008
 	env.fog_sky_affect = 0.25
-	env.volumetric_fog_density = 0.006
+	env.volumetric_fog_density = 0.0018
 	env.volumetric_fog_albedo = Color(0.85, 0.65, 0.55)
 	env.volumetric_fog_length = 280.0
 	env.ssao_radius = 3.0

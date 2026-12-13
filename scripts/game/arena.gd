@@ -5,9 +5,12 @@ extends Node3D
 
 const HALF_SIZE: float = 300.0
 const MECH_START := Vector3(0.0, 0.0, 170.0)
+const DUMMY_POS := Vector3(0.0, 0.0, 60.0)
 
 var env_nodes: Dictionary = {}
 var mech: Mech = null
+var projectiles: ProjectileManager = null
+var hud: Hud = null
 
 
 func _ready() -> void:
@@ -17,12 +20,26 @@ func _ready() -> void:
 	_build_ground()
 	_build_bounds()
 	_build_greybox_city()
+	GameState.reset_fight()
+	projectiles = ProjectileManager.new()
+	projectiles.name = "Projectiles"
+	add_child(projectiles)
+	GameState.projectiles = projectiles
 	mech = Mech.new()
 	mech.name = "Mech"
 	mech.position = MECH_START
 	add_child(mech)
-	GameState.reset_fight()
 	GameState.mech = mech
+	projectiles.shield_provider = mech
+	var dummy := TargetDummy.new()
+	dummy.name = "TargetDummy"
+	dummy.position = DUMMY_POS
+	add_child(dummy)
+	GameState.monster = dummy
+	hud = Hud.new()
+	hud.name = "Hud"
+	add_child(hud)
+	hud.setup(mech)
 	GameState.set_flow(GameState.Flow.FIGHT)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -32,6 +49,7 @@ func _exit_tree() -> void:
 	GameState.mech = null
 	GameState.monster = null
 	GameState.city = null
+	GameState.projectiles = null
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -78,6 +96,8 @@ func _build_greybox_city() -> void:
 	for i: int in 18:
 		var size := Vector3(rng.randf_range(25.0, 45.0), rng.randf_range(15.0, 90.0), rng.randf_range(25.0, 45.0))
 		var pos := Vector3(rng.randf_range(-250.0, 250.0), size.y * 0.5, rng.randf_range(-250.0, 100.0))
+		if absf(pos.x) < 50.0 and pos.z > -40.0:
+			continue  # keep the firing lane to the target dummy clear
 		var b := StaticBody3D.new()
 		b.collision_layer = Layers.BUILDINGS
 		b.collision_mask = 0

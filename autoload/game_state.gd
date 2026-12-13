@@ -22,6 +22,7 @@ var stats: Dictionary = {}
 var mech: Node3D = null
 var monster: Node3D = null
 var city: Node3D = null
+var projectiles: ProjectileManager = null
 
 var _slowmo_scale: float = 1.0
 var _slowmo_target: float = 1.0
@@ -38,6 +39,7 @@ func _ready() -> void:
 	Events.monster_part_severed.connect(_on_part_severed)
 	Events.mech_damaged.connect(_on_mech_damaged)
 	Events.phase_changed.connect(_on_phase_changed)
+	Events.hit_confirmed.connect(_on_hit_confirmed)
 
 
 func set_difficulty(index: int) -> void:
@@ -109,6 +111,11 @@ func _process(delta: float) -> void:
 	Engine.time_scale = scale
 	if flow == Flow.FIGHT and not get_tree().paused:
 		fight_time += delta
+
+
+func _on_hit_confirmed(kind: StringName, _pos: Vector3, _dmg: float) -> void:
+	if kind == &"armor" or kind == &"flesh" or kind == &"weak":
+		stats["shots_hit"] = int(stats["shots_hit"]) + 1
 
 
 func _on_building_destroyed(_b: Node) -> void:

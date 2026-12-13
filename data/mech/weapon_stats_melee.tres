@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/weapon_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"melee"
+damage = 450.0
+damage_type = 0
+poise = 90.0
+building_mult = 1.5
+sever_mult = 1.6
+heat_per_shot = 8.0
+max_range = 0.0
+blast_radius = 9.0
+cooldown = 1.2
+windup = 0.35
+reach = 26.0
+staggered_mult = 2.5
+grabbed_mult = 3.0
