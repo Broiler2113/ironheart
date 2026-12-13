@@ -2,7 +2,7 @@ extends GutTest
 
 const KBM_AND_PAD: Array[String] = [
 	"move_forward", "move_back", "turn_left", "turn_right", "free_look", "fire_primary",
-	"fire_missiles", "fire_heavy", "melee", "boost", "shield", "vent", "preset_weapons",
+	"fire_missiles", "fire_heavy", "melee", "bunker", "boost", "shield", "vent", "preset_weapons",
 	"preset_shield", "preset_mobility", "preset_balanced", "repair", "wipe", "pause", "skip_intro",
 ]
 const PAD_ONLY: Array[String] = ["aim_left", "aim_right", "aim_up", "aim_down"]
@@ -34,7 +34,7 @@ func test_every_action_exists_with_bindings() -> void:
 
 
 func test_spec_default_keys() -> void:
-	var expect: Dictionary = {"move_forward": KEY_W, "turn_left": KEY_A, "fire_heavy": KEY_E, "melee": KEY_F,
+	var expect: Dictionary = {"move_forward": KEY_W, "turn_left": KEY_A, "fire_heavy": KEY_E, "melee": KEY_F, "bunker": KEY_V,
 		"boost": KEY_SPACE, "shield": KEY_Q, "vent": KEY_R, "preset_weapons": KEY_1, "pause": KEY_ESCAPE, "debug_overlay": KEY_F3}
 	for a: String in expect:
 		var found: bool = false

@@ -25,7 +25,8 @@ godot --path . -e         # open in the editor
 | Rotary cannon | LMB | RT |
 | Missiles (hold to lock, release to fire) | RMB | LT |
 | Plasma cannon (hold to charge) | E | RB |
-| Melee: tap to punch (left-right-left combo), hold for the pile bunker; grapple / finisher | F | X |
+| Punch (left-right-left combo) / grapple / finisher | F | X |
+| Pile bunker | V | Left stick click |
 | Boost dodge | Space | A |
 | Shield (hold) | Q | LB |
 | Vent coolant (hold) | R | Y |

@@ -17,7 +17,6 @@ cooldown = 1.2
 windup = 0.3
 active = 0.15
 recovery = 0.3
-hold_time = 0.22
 reach = 26.0
 staggered_mult = 2.5
 grabbed_mult = 3.0

@@ -4,8 +4,8 @@ extends RefCounted
 ## heat. Missile pods (shoulders): hold to lock the targeted part, salvo
 ## grows from salvo_min to salvo_max while held locked, release to fire
 ## arcing homing missiles. Plasma cannon (left arm): hold to charge, release
-## to fire. Arms (MechMelee): tap melee to punch, alternating fists in a
-## combo; hold it to drive the left arm's pile bunker. A punching arm's
+## to fire. Arms (MechMelee): melee punches, alternating fists in a combo;
+## the bunker button drives the left arm's pile bunker. A punching arm's
 ## weapon holds fire. Weapons power scales fire rate, charge speed and heat.
 
 var mech: Mech = null
@@ -76,7 +76,7 @@ func update(delta: float, can_fire: bool) -> void:
 	var pressed: bool = inp.melee_pressed
 	if pressed and melee_override.is_valid() and bool(melee_override.call()):
 		pressed = false
-	match arms.update(delta, pressed, inp.melee_held, left_ok, right_ok):
+	match arms.update(delta, pressed, inp.bunker_pressed, left_ok, right_ok):
 		MechMelee.Move.PUNCH:
 			strike(punch, mech.body.fist(arms.side).global_position, arms.damage_mult())
 		MechMelee.Move.BUNKER:

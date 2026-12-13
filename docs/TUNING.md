@@ -51,8 +51,8 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 ## Weapons — `data/mech/weapon_stats_*.tres` (`WeaponStats`)
 
 Weapons power scales rotary fire rate and plasma charge speed linearly and
-heat per shot by its square root. `melee` is the pile bunker, `punch` the
-fists (`MechMelee`); a punch or bunker hits the monster part nearest the fist
+heat per shot by its square root. `melee` is the pile bunker (its own
+button), `punch` the fists (`MechMelee`); a punch or bunker hits the monster part nearest the fist
 inside a sphere `reach * 0.6` wide centred `reach * 0.45` along the aim.
 
 | Field | Used by | Purpose |
@@ -71,7 +71,6 @@ inside a sphere `reach * 0.6` wide centred `reach * 0.45` along the aim.
 | windup, active, recovery, reach | punch, melee | Windup to the hit (drawn back, then thrown), hit window, recovery, reach (m) from the fist |
 | cooldown | punch, melee | Punch: pause after a full chain. Bunker: cooldown after a strike |
 | combo_hits, combo_window, combo_finisher_mult | punch | Chain length, seconds after a punch to continue it, damage/poise multiplier of the last punch |
-| hold_time | melee | Seconds the melee button is held before it drives the bunker instead of punching |
 | staggered_mult, grabbed_mult | punch, melee | Damage multipliers vs. staggered / grabbed parts |
 
 ## Monster — `data/monster/monster_stats.tres` (`MonsterStats`)

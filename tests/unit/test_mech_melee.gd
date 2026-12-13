@@ -1,8 +1,8 @@
 extends GutTest
-## Arm melee: taps throw punches that alternate fists and chain into a
-## heavier closer, a held button drives the pile bunker, lost arms and
-## cooldowns gate the moves, and the arm and stake animation values follow
-## the phases. Last, the body rig really moves the fist and the stake.
+## Arm melee: melee presses throw punches that alternate fists and chain
+## into a heavier closer, the bunker button drives the pile bunker, lost arms
+## and cooldowns gate the moves, and the arm and stake animation values
+## follow the phases. Last, the body rig really moves the fist and the stake.
 
 const DT: float = 1.0 / 60.0
 
@@ -19,11 +19,11 @@ func _melee() -> MechMelee:
 	return MechMelee.new(punch, bunker)
 
 
-## Steps `seconds` with the button state given; returns the moves that hit.
-func _run(m: MechMelee, seconds: float, held: bool = false, left_ok: bool = true, right_ok: bool = true) -> Array[int]:
+## Steps `seconds` without presses; returns the moves that hit.
+func _run(m: MechMelee, seconds: float, left_ok: bool = true, right_ok: bool = true) -> Array[int]:
 	var hits: Array[int] = []
 	for i: int in int(ceilf(seconds / DT)):
-		var h: int = m.update(DT, false, held, left_ok, right_ok)
+		var h: int = m.update(DT, false, false, left_ok, right_ok)
 		if h != MechMelee.Move.NONE:
 			hits.append(h)
 	return hits
@@ -33,13 +33,31 @@ func _tap(m: MechMelee, left_ok: bool = true, right_ok: bool = true) -> int:
 	return m.update(DT, true, false, left_ok, right_ok)
 
 
+func _bunker(m: MechMelee, left_ok: bool = true, right_ok: bool = true) -> int:
+	return m.update(DT, false, true, left_ok, right_ok)
+
+
+## Taps again on the frame after every punch lands; returns the punching
+## arm and whether it was the heavy closer, per punch.
+func _chain(m: MechMelee, left_ok: bool, right_ok: bool) -> Array[Vector2i]:
+	_tap(m, left_ok, right_ok)
+	var out: Array[Vector2i] = []
+	var tap_next: bool = false
+	for i: int in 240:
+		var h: int = m.update(DT, tap_next, false, left_ok, right_ok)
+		tap_next = false
+		if h == MechMelee.Move.PUNCH:
+			out.append(Vector2i(m.side, int(m.heavy())))
+			tap_next = true
+	return out
+
+
 func test_punch_data_is_sane() -> void:
 	assert_gt(punch.windup, 0.0)
 	assert_gt(punch.active, 0.0)
 	assert_gt(punch.recovery, 0.0)
 	assert_gte(punch.combo_hits, 2)
 	assert_gt(punch.combo_finisher_mult, 1.0)
-	assert_gt(bunker.hold_time, 0.0)
 	assert_gt(bunker.damage, punch.damage * punch.combo_finisher_mult, "the bunker outhits any punch")
 
 
@@ -53,28 +71,17 @@ func test_tap_throws_one_punch_with_the_left_fist() -> void:
 	assert_eq(hits, [MechMelee.Move.PUNCH] as Array[int], "one hit at the end of the windup")
 	assert_eq(m.side, MechMelee.LEFT)
 	assert_eq(m.phase, MechMelee.Phase.ACTIVE)
+	assert_almost_eq(m.damage_mult(), 1.0, 0.001)
 	_run(m, punch.active + punch.recovery + 2.0 * DT)
 	assert_eq(m.move, MechMelee.Move.NONE)
 	assert_eq(m.phase, MechMelee.Phase.IDLE)
 
 
 func test_taps_alternate_fists_and_chain_into_a_heavy_closer() -> void:
-	var m := _melee()
-	_tap(m)
-	var sides: Array[int] = []
-	var heavies: Array[bool] = []
-	var tap_next: bool = false
-	for i: int in 240:
-		var h: int = m.update(DT, tap_next, false, true, true)
-		tap_next = false
-		if h == MechMelee.Move.PUNCH:
-			sides.append(m.side)
-			heavies.append(m.heavy())
-			if sides.size() == 1:
-				assert_almost_eq(m.damage_mult(), 1.0, 0.001)
-			tap_next = true  # buffered during the hit window
-	assert_eq(sides, [MechMelee.LEFT, MechMelee.RIGHT, MechMelee.LEFT] as Array[int], "left, right, left; the 4th tap falls in the chain cooldown")
-	assert_eq(heavies, [false, false, true] as Array[bool], "the chain's last punch is the heavy one")
+	var l: int = MechMelee.LEFT
+	var r: int = MechMelee.RIGHT
+	assert_eq(_chain(_melee(), true, true), [Vector2i(l, 0), Vector2i(r, 0), Vector2i(l, 1)] as Array[Vector2i],
+		"left, right, then a heavy left; the 4th tap falls in the chain cooldown")
 
 
 func test_buffered_tap_cuts_recovery_short() -> void:
@@ -95,7 +102,7 @@ func test_previous_fist_eases_back_while_the_other_winds_up() -> void:
 	var m := _melee()
 	_tap(m)
 	_run(m, punch.windup + DT)
-	m.update(DT, true, false, true, true)
+	_tap(m)
 	_run(m, punch.active)
 	assert_eq(m.side, MechMelee.RIGHT, "the right fist is winding up")
 	var ext: float = m.arm_ext(MechMelee.LEFT)
@@ -115,56 +122,43 @@ func test_chain_restarts_after_the_window() -> void:
 	assert_eq(m.side, MechMelee.LEFT, "a fresh chain opens with the left jab")
 
 
-func test_hold_drives_the_bunker() -> void:
+func test_bunker_button_drives_the_bunker() -> void:
 	var m := _melee()
-	m.update(DT, true, true, true, true)
-	var hits: Array[int] = _run(m, bunker.hold_time + bunker.windup + 0.1, true)
-	assert_eq(hits, [MechMelee.Move.BUNKER] as Array[int])
+	_bunker(m)
+	assert_eq(m.move, MechMelee.Move.BUNKER)
 	assert_eq(m.side, MechMelee.LEFT)
+	var hits: Array[int] = _run(m, bunker.windup + DT)
+	assert_eq(hits, [MechMelee.Move.BUNKER] as Array[int])
 	assert_false(m.bunker_ready())
 	_run(m, bunker.active + bunker.recovery + DT)
 	assert_eq(m.move, MechMelee.Move.NONE)
 	assert_false(m.bunker_ready(), "cooling down")
-	m.update(DT, true, true, true, true)
-	assert_eq(_run(m, 1.0, true), [] as Array[int], "a hold during the cooldown does nothing")
+	_bunker(m)
+	assert_eq(_run(m, 0.5), [] as Array[int], "a press during the cooldown is dropped")
 	_run(m, bunker.cooldown)
 	assert_true(m.bunker_ready())
+	assert_eq(_chain(_melee(), true, true).size(), 3, "the melee button alone never fires the bunker")
 
 
-func test_short_press_is_a_punch() -> void:
-	var m := _melee()
-	m.update(DT, true, true, true, true)
-	_run(m, bunker.hold_time * 0.5, true)
-	var hits: Array[int] = _run(m, 0.5)
-	assert_eq(hits, [MechMelee.Move.PUNCH] as Array[int])
-
-
-func test_punch_then_hold_flows_into_the_bunker() -> void:
+func test_bunker_waits_for_a_punch_to_finish() -> void:
 	var m := _melee()
 	_tap(m)
-	m.update(DT, true, true, true, true)
-	var hits: Array[int] = _run(m, 1.5, true)
+	_bunker(m)
+	assert_eq(m.move, MechMelee.Move.PUNCH, "the punch carries on")
+	var hits: Array[int] = _run(m, 1.5)
 	assert_eq(hits, [MechMelee.Move.PUNCH, MechMelee.Move.BUNKER] as Array[int])
 
 
 func test_lost_arms() -> void:
+	var l: int = MechMelee.LEFT
+	var r: int = MechMelee.RIGHT
+	assert_eq(_chain(_melee(), true, false), [Vector2i(l, 0), Vector2i(l, 0), Vector2i(l, 1)] as Array[Vector2i],
+		"no right arm: the left fist throws the whole chain")
+	assert_eq(_chain(_melee(), false, true), [Vector2i(r, 0), Vector2i(r, 0), Vector2i(r, 1)] as Array[Vector2i],
+		"no left arm: the right fist throws it")
 	var m := _melee()
-	_tap(m, true, false)
-	var sides: Array[int] = []
-	var tap_next: bool = false
-	for i: int in 240:
-		var h: int = m.update(DT, tap_next, false, true, false)
-		tap_next = false
-		if h == MechMelee.Move.PUNCH:
-			sides.append(m.side)
-			tap_next = true
-	assert_eq(sides, [MechMelee.LEFT, MechMelee.LEFT, MechMelee.LEFT] as Array[int], "no right arm: the left fist throws the whole chain")
-	m = _melee()
-	_tap(m, false, true)
-	assert_eq(m.side, MechMelee.RIGHT, "no left arm: the right fist punches")
-	_run(m, 1.5, false, false, true)
-	m.update(DT, true, true, false, true)
-	assert_eq(_run(m, 1.0, true, false, true), [] as Array[int], "no left arm, no bunker")
+	_bunker(m, false, true)
+	assert_eq(_run(m, 1.0, false, true), [] as Array[int], "no left arm, no bunker")
 	m = _melee()
 	_tap(m, false, false)
 	assert_eq(m.move, MechMelee.Move.NONE, "no arms, no melee")
@@ -172,18 +166,16 @@ func test_lost_arms() -> void:
 
 func test_arm_and_stake_animation() -> void:
 	var m := _melee()
-	m.update(DT, true, true, true, true)
-	_run(m, bunker.hold_time, true)
-	assert_eq(m.move, MechMelee.Move.BUNKER)
-	_run(m, bunker.windup * 0.5, true)
+	_bunker(m)
+	_run(m, bunker.windup * 0.5)
 	assert_lt(m.arm_ext(MechMelee.LEFT), 0.0, "drawn back in the windup")
 	assert_lt(m.spike_out(), 0.0, "stake loaded back")
 	assert_eq(m.arm_ext(MechMelee.RIGHT), 0.0)
-	_run(m, bunker.windup * 0.5 + DT, true)
+	_run(m, bunker.windup * 0.5 + DT)
 	assert_eq(m.phase, MechMelee.Phase.ACTIVE)
 	assert_eq(m.arm_ext(MechMelee.LEFT), 1.0, "fully extended on the hit")
 	assert_eq(m.spike_out(), 1.0, "stake driven out")
-	_run(m, bunker.active + bunker.recovery + DT, true)
+	_run(m, bunker.active + bunker.recovery + DT)
 	assert_eq(m.arm_ext(MechMelee.LEFT), 0.0)
 	assert_eq(m.spike_out(), 0.0)
 

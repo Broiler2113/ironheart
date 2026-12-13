@@ -14,6 +14,7 @@ var fire_missiles: bool = false
 var fire_heavy: bool = false
 var melee_held: bool = false
 var melee_pressed: bool = false
+var bunker_pressed: bool = false
 var boost_pressed: bool = false
 var shield: bool = false
 var vent: bool = false
@@ -28,6 +29,7 @@ func clear_impulses() -> void:
 	aim_delta = Vector2.ZERO
 	look_delta = Vector2.ZERO
 	melee_pressed = false
+	bunker_pressed = false
 	boost_pressed = false
 	preset_pressed = -1
 	fine_pressed = -1

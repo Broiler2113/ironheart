@@ -1,11 +1,11 @@
 class_name MechMelee
 extends RefCounted
-## Arm melee timing, pure logic. A tap of the melee button throws a punch,
-## alternating arms (left jab first) and chaining up to `punch.combo_hits`
-## punches, the last one heavier. A tap during a punch is buffered and cuts
-## its recovery short. Holding the button past `bunker.hold_time` drives the
-## left arm's pile bunker. update() returns the move whose hit lands this
-## frame; arm_ext() and spike_out() drive the arm animation.
+## Arm melee timing, pure logic. A melee press throws a punch, alternating
+## arms (left jab first) and chaining up to `punch.combo_hits` punches, the
+## last one heavier; a press during a punch is buffered and cuts its
+## recovery short. A bunker press drives the left arm's pile bunker once the
+## arms are free. The latest press wins the buffer. update() returns the move
+## whose hit lands this frame; arm_ext() and spike_out() drive the arms.
 
 enum Move { NONE, PUNCH, BUNKER }
 enum Phase { IDLE, WINDUP, ACTIVE, RECOVER }
@@ -27,8 +27,6 @@ var bunker_cooldown: float = 0.0
 var chain_cooldown: float = 0.0
 
 var _queued: int = Move.NONE
-var _holding: bool = false
-var _hold: float = 0.0
 var _idle: float = 0.0
 var _next_side: int = LEFT
 ## The arm a chained punch cut short, still easing back to guard.
@@ -41,12 +39,15 @@ func _init(punch_stats: WeaponStats, bunker_stats: WeaponStats) -> void:
 	bunker = bunker_stats
 
 
-## pressed: the button went down this frame; held: it is down now.
+## punch_pressed / bunker_pressed: that button went down this frame.
 ## left_ok / right_ok: that arm can strike. Returns the move that hits now.
-func update(delta: float, pressed: bool, held: bool, left_ok: bool, right_ok: bool) -> int:
+func update(delta: float, punch_pressed: bool, bunker_pressed: bool, left_ok: bool, right_ok: bool) -> int:
 	bunker_cooldown = maxf(bunker_cooldown - delta, 0.0)
 	chain_cooldown = maxf(chain_cooldown - delta, 0.0)
-	_read_button(delta, pressed, held)
+	if bunker_pressed:
+		_queued = Move.BUNKER
+	elif punch_pressed:
+		_queued = Move.PUNCH
 	timer += delta
 	_prev_t += delta
 	if _prev_t >= punch.recovery:
@@ -134,22 +135,6 @@ func spike_out() -> float:
 		Phase.RECOVER:
 			return 1.0 - smoothstep(0.4, 1.0, timer / maxf(bunker.recovery, 0.001))
 	return 0.0
-
-
-func _read_button(delta: float, pressed: bool, held: bool) -> void:
-	if pressed:
-		_holding = true
-		_hold = 0.0
-	if not _holding:
-		return
-	if not held:
-		_holding = false
-		_queued = Move.PUNCH
-		return
-	_hold += delta
-	if _hold >= bunker.hold_time:
-		_holding = false
-		_queued = Move.BUNKER
 
 
 func _start(left_ok: bool, right_ok: bool) -> void:

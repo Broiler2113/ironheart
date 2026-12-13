@@ -53,6 +53,3 @@ extends Resource
 @export var combo_hits: int
 @export var combo_window: float
 @export var combo_finisher_mult: float
-## Pile bunker: seconds the melee button is held before it drives the bunker
-## instead of punching.
-@export var hold_time: float

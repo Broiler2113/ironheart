@@ -85,11 +85,9 @@ func run() -> void:
 	check(dummy.damage_taken - dmg >= w.punch.damage * 3.0, "the punches connect (%.0f)" % (dummy.damage_taken - dmg))
 	await wait(1.0)
 	dmg = dummy.damage_taken
-	pilot.press(&"melee_pressed")
-	mech.input.melee_held = true
+	pilot.press(&"bunker_pressed")
 	await wait(1.0)
-	mech.input.melee_held = false
-	check(dummy.damage_taken - dmg >= 400.0, "holding melee drives the pile bunker (%.0f)" % (dummy.damage_taken - dmg))
+	check(dummy.damage_taken - dmg >= 400.0, "the bunker button drives the pile bunker (%.0f)" % (dummy.damage_taken - dmg))
 
 	mech.global_position = dummy.global_position + Vector3(0.0, 0.0, 60.0)
 	mech.input.shield = true

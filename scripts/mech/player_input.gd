@@ -71,6 +71,7 @@ func poll(delta: float) -> void:
 	c.fire_heavy = Input.is_action_pressed(&"fire_heavy")
 	c.melee_held = Input.is_action_pressed(&"melee")
 	c.melee_pressed = Input.is_action_just_pressed(&"melee")
+	c.bunker_pressed = Input.is_action_just_pressed(&"bunker")
 	c.boost_pressed = Input.is_action_just_pressed(&"boost")
 	c.shield = Input.is_action_pressed(&"shield")
 	c.vent = Input.is_action_pressed(&"vent")

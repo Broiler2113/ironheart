@@ -19,6 +19,7 @@ const DEFAULTS: Dictionary = {
 	"fire_missiles": ["mouse:2", "axis:4:1"],
 	"fire_heavy": ["key:E", "joy:10"],
 	"melee": ["key:F", "joy:2"],
+	"bunker": ["key:V", "joy:7"],
 	"boost": ["key:Space", "joy:0"],
 	"shield": ["key:Q", "joy:9"],
 	"vent": ["key:R", "joy:3"],
