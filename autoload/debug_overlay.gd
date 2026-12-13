@@ -1,2 +1,117 @@
 extends CanvasLayer
-## F3 debug overlay and debug hotkeys. (Stub until M1.)
+## F3 debug overlay (FPS, physics bodies, particles, mech, monster, city,
+## phase) and debug hotkeys: F5 heal, F6 kill targeted part, F7 next phase,
+## F8 debris storm, F9 god mode, F10 slow-mo.
+
+const REFRESH: float = 0.25
+
+var _label: Label
+var _timer: float = 0.0
+## Screenshot capture from the command line (debug tooling):
+##   godot --path . <scene> -- --capture=res://tests/screens/x.png --capture-frames=120 [--capture-setup=<name>]
+var _capture_path: String = ""
+var _capture_frames: int = 0
+var _capture_setup: String = ""
+
+
+func _ready() -> void:
+	layer = 100
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.0, 0.0, 0.0, 0.62)
+	style.set_content_margin_all(8.0)
+	panel.add_theme_stylebox_override(&"panel", style)
+	panel.position = Vector2(12.0, 12.0)
+	_label = Label.new()
+	_label.add_theme_font_size_override(&"font_size", 15)
+	_label.add_theme_color_override(&"font_color", Color(0.75, 1.0, 0.75))
+	panel.add_child(_label)
+	add_child(panel)
+	visible = false
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--capture="):
+			_capture_path = arg.get_slice("=", 1)
+			_capture_frames = 120
+		elif arg.begins_with("--capture-frames="):
+			_capture_frames = arg.get_slice("=", 1).to_int()
+		elif arg.begins_with("--capture-setup="):
+			_capture_setup = arg.get_slice("=", 1)
+		elif arg == "--debug-overlay":
+			visible = true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"debug_overlay"):
+		visible = not visible
+		_timer = 0.0
+	elif event.is_action_pressed(&"debug_god_mode"):
+		GameState.god_mode = not GameState.god_mode
+	elif event.is_action_pressed(&"debug_slowmo"):
+		GameState.toggle_debug_slowmo()
+	elif event.is_action_pressed(&"debug_heal"):
+		_call(GameState.mech, &"debug_heal")
+	elif event.is_action_pressed(&"debug_kill_part"):
+		_call(GameState.monster, &"debug_kill_targeted_part")
+	elif event.is_action_pressed(&"debug_next_phase"):
+		_call(GameState.monster, &"debug_next_phase")
+	elif event.is_action_pressed(&"debug_debris_storm"):
+		_call(GameState.city, &"debug_debris_storm")
+
+
+func _process(delta: float) -> void:
+	if _capture_path != "":
+		_tick_capture()
+	if not visible:
+		return
+	_timer -= delta / maxf(Engine.time_scale, 0.001)
+	if _timer > 0.0:
+		return
+	_timer = REFRESH
+	_label.text = "\n".join(lines())
+
+
+func lines() -> PackedStringArray:
+	var out := PackedStringArray([
+		"%s  FPS %d  frame %.1f ms  draw calls %d" % [GameInfo.TITLE, Engine.get_frames_per_second(),
+			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)],
+		"rigid bodies active %d  particles ~%d  time scale %.2f%s" % [
+			Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS), _particle_count(),
+			Engine.time_scale, "  GOD" if GameState.god_mode else ""],
+		"flow %s  phase %d  fight time %.0fs" % [GameState.Flow.keys()[GameState.flow], GameState.phase, GameState.fight_time],
+	])
+	for n: Node in [GameState.mech, GameState.monster, GameState.city]:
+		if n and n.has_method(&"debug_lines"):
+			out.append_array(n.call(&"debug_lines") as PackedStringArray)
+	return out
+
+
+func _tick_capture() -> void:
+	_capture_frames -= 1
+	if _capture_frames == 30 and _capture_setup != "":
+		for n: Node in [GameState.mech, GameState.monster, GameState.city]:
+			if n and n.has_method(&"debug_capture_setup"):
+				n.call(&"debug_capture_setup", _capture_setup)
+	if _capture_frames > 0:
+		return
+	var img: Image = get_viewport().get_texture().get_image()
+	var path: String = _capture_path
+	_capture_path = ""
+	if img == null:
+		push_error("capture: no image (headless renderer?)")
+		get_tree().quit(1)
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
+	var err: Error = img.save_png(path)
+	print("capture saved: ", path, " err=", err)
+	get_tree().quit(0 if err == OK else 1)
+
+
+func _particle_count() -> int:
+	return int(VfxManager.call(&"active_particles")) if VfxManager.has_method(&"active_particles") else 0
+
+
+func _call(target: Node, method: StringName) -> void:
+	if target and target.has_method(method):
+		target.call(method)
