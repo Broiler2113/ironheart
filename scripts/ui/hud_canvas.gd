@@ -21,6 +21,16 @@ const FEED_TIME: float = 3.5
 const BOSS_COLOR := Color(0.95, 0.3, 0.2, 0.9)
 const THREAT_TIME: float = 1.5
 const COMPASS_SPAN: float = 120.0  ## degrees shown across the strip
+const BOOT_LINES: PackedStringArray = [
+	"IRONHEART MK-IV  //  COMBAT FRAME BOOT",
+	"REACTOR IGNITION ............ OK",
+	"COOLANT LOOP ................ OK",
+	"ACTUATORS / GYROS ........... OK",
+	"ROTARY / MISSILES / PLASMA .. ARMED",
+	"PILE BUNKER ................. ARMED",
+	"SENSORS ..................... ACTIVE",
+	"ALL SYSTEMS NOMINAL",
+]
 
 var mech: Mech = null
 var _font: Font = null
@@ -33,6 +43,8 @@ var _blink: float = 0.0
 var _feed: Dictionary = {}  ## key -> [text, seconds left, color]
 var threats: Array = []  ## [world pos, attack id, seconds left]
 var objective: String = ""
+## Intro boot-up: below 1 the systems check list shows instead of the HUD.
+var boot: float = 1.0
 var _comms: Array = []  ## queue of [text, seconds left], current first
 
 
@@ -105,6 +117,13 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if mech == null or not is_instance_valid(mech) or mech.rig == null:
 		return
+	if GameState.flow == GameState.Flow.INTRO:
+		var skip: String = "[%s] SKIP" % Bindings.key(&"skip_intro")
+		_text(Vector2(size.x - 40.0 - _font.get_string_size(skip, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x, size.y - 30.0), skip, Color(HUD_COLOR, 0.7), 15)
+	if boot < 1.0:
+		_draw_boot()
+		_draw_comms()
+		return
 	var cam: Camera3D = mech.rig.camera
 	var center: Vector2 = size * 0.5
 	draw_circle(center, 2.0, HUD_COLOR)
@@ -136,7 +155,46 @@ func _draw() -> void:
 	_draw_feed()
 	_draw_compass()
 	_drawthreats(cam)
+	_draw_grapple(cam)
 	_draw_comms()
+
+
+func _draw_boot() -> void:
+	var shown: int = mini(int(boot * float(BOOT_LINES.size() + 1)), BOOT_LINES.size())
+	var pos := Vector2(size.x * 0.5 - 220.0, size.y * 0.3)
+	for i: int in shown:
+		_text(pos + Vector2(0.0, i * 26.0), BOOT_LINES[i], HUD_COLOR, 18)
+	if shown < BOOT_LINES.size() and _blink < 0.5:
+		_text(pos + Vector2(0.0, shown * 26.0), "_", HUD_COLOR, 18)
+
+
+## Grapple / finisher prompt; the struggle and charge bars; lock brackets
+## closing on the core during the finisher.
+func _draw_grapple(cam: Camera3D) -> void:
+	var g: MechGrapple = mech.grapple
+	var y: float = size.y * 0.66
+	var line: String = ""
+	var col: Color = WARN_COLOR
+	var bar := Vector2(size.x * 0.5 - 150.0, y + 14.0)
+	if g.state == MechGrapple.State.GRAPPLE:
+		line = "ALTERNATE [%s] [%s]  TEAR %s" % [Bindings.key(&"melee"), Bindings.key(&"bunker"), _pretty(g.part)]
+		_bar(bar, "TEAR", g.progress, CRIT_COLOR, "%.1f s" % g.time_left(), 240.0, 18.0)
+	elif g.state == MechGrapple.State.FINISHER:
+		col = CRIT_COLOR
+		line = "LOCKING CORE" if g.lock_progress() < 1.0 else ("BUNKER CHARGING" if g.charge() < 1.0 else "IMPACT")
+		_bar(bar, "CHARGE", g.charge(), CRIT_COLOR, "", 240.0, 18.0)
+		var mon: Monster = GameState.monster as Monster
+		var core: Node3D = mon.part_node(&"core") if mon else null
+		if core and not cam.is_position_behind(core.global_position):
+			var p: Vector2 = cam.unproject_position(core.global_position)
+			var half: float = lerpf(160.0, 40.0, g.lock_progress())
+			draw_rect(Rect2(p - Vector2(half, half), Vector2(half, half) * 2.0), CRIT_COLOR, false, 3.0)
+	elif not mech.prompt.is_empty():
+		line = "[%s] %s" % [Bindings.key(mech.prompt["action"] as StringName), mech.prompt["text"]]
+		col = WARN_COLOR if _blink < 0.5 else HUD_COLOR
+	if line != "":
+		var w: float = _font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		_text(Vector2((size.x - w) * 0.5, y), line, col, 24)
 
 
 func _draw_target(cam: Camera3D) -> void:

@@ -13,6 +13,7 @@ var _done: bool = false
 
 func _ready() -> void:
 	arena = (load("res://scenes/arena/arena.tscn") as PackedScene).instantiate() as Arena
+	arena.play_intro = false
 	configure_arena(arena)
 	add_child(arena)
 	await get_tree().physics_frame

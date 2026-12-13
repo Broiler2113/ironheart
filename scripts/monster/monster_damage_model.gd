@@ -18,13 +18,16 @@ var severed: Dictionary = {}  ## id -> bool
 var poise: float = 0.0
 var stagger_left: float = 0.0
 var collapse_left: float = 0.0
-## Fight phase (1..4), set by the phase system; the core can only die in 4.
+## Fight phase (1..4), set by the phase system. Hits never take the core
+## below 1 HP; in phase 4 a hit that reaches that floor collapses the
+## monster for the finisher, and only kill() (the finisher) destroys it.
 var phase: int = 1
 ## Set during phase transitions: hits land but deal no damage.
 var invulnerable: bool = false
 ## Phase 4 forces the core open regardless of the plates.
 var core_forced_open: bool = false
 
+var _lethal: bool = false  ## inside kill(): the core floor is lifted in phase 4
 var _since_hit: Dictionary = {}  ## id -> seconds since the part last took damage
 var _since_poise: float = 0.0
 
@@ -129,12 +132,17 @@ func apply_hit(id: StringName, info: DamageInfo, zone_mult: float = 1.0) -> Dict
 	var r: Dictionary = {"damage": 0.0, "broke": false, "severed": false, "staggered": false, "collapsed": false, "died": false}
 	if not alive(id) or invulnerable:
 		return r
-	var floor_hp: float = 1.0 if id == &"core" and phase < 4 else 0.0
+	var floor_hp: float = 1.0 if id == &"core" and not (_lethal and phase >= 4) else 0.0
 	var before: float = hp[id]
 	var after: float = maxf(before - damage_for(id, info, zone_mult), floor_hp)
 	hp[id] = after
 	r["damage"] = before - after
 	_since_hit[id] = 0.0
+	if id == &"core" and after == floor_hp and floor_hp > 0.0 and phase >= 4 and not is_collapsed():
+		collapse_left = stats.finisher_window
+		stagger_left = 0.0
+		poise = 0.0
+		r["collapsed"] = true
 	if after <= 0.0:
 		broken[id] = true
 		r["broke"] = true
@@ -169,6 +177,20 @@ func stagger(duration: float) -> bool:
 	return true
 
 
+## Phase 4, core open, monster down: the pile bunker finisher can kill it.
+func finishable() -> bool:
+	return phase >= 4 and core_exposed() and is_collapsed() and alive(&"core")
+
+
+## Keeps a stagger or collapse going for at least `t` more seconds (the
+## mech is grappling it).
+func hold_down(t: float) -> void:
+	if is_collapsed():
+		collapse_left = maxf(collapse_left, t)
+	elif is_staggered():
+		stagger_left = maxf(stagger_left, t)
+
+
 ## Ticks timers. Returns {stagger_ended, stood_up}.
 func update(delta: float) -> Dictionary:
 	var r: Dictionary = {"stagger_ended": false, "stood_up": false}
@@ -199,12 +221,14 @@ func update(delta: float) -> Dictionary:
 	return r
 
 
-## Debug and scenario helper: destroys a part outright (the core only dies
-## in phase 4).
+## Destroys a part outright: the grapple rip, the finisher, debug and
+## scenarios (the core only dies in phase 4).
 func kill(id: StringName) -> Dictionary:
 	var info := DamageInfo.make(1.0e9, DamageInfo.Type.KINETIC, Vector3.ZERO, Vector3.FORWARD, null)
 	var was: bool = invulnerable
 	invulnerable = false
+	_lethal = true
 	var r: Dictionary = apply_hit(id, info)
+	_lethal = false
 	invulnerable = was
 	return r

@@ -332,10 +332,24 @@ func part_node(id: StringName) -> Node3D:
 	return body.aim_nodes.get(id, null) as Node3D
 
 
-## Kills a part outright through the normal break path (debug, scenarios).
-func kill_part(id: StringName) -> void:
+## Kills a part outright through the normal break path (the grapple rip,
+## debug, scenarios). `dir` is where the blow came from (severed parts fly
+## along it).
+func kill_part(id: StringName, dir: Vector3 = Vector3.ZERO) -> void:
 	if not dead and model.alive(id):
-		_resolve(id, model.kill(id), -global_basis.z)
+		_resolve(id, model.kill(id), dir if dir.length_squared() > 0.0 else -global_basis.z)
+
+
+## The pile bunker finisher: the core bursts toward `from` and the monster
+## dies (phase 4 only). Returns true if it died.
+func finish(from: Vector3) -> bool:
+	var core: Node3D = body.aim_nodes[&"core"] as Node3D
+	var toward: Vector3 = (from - core.global_position).normalized()
+	VfxManager.spawn(&"blood_spray", core.global_position, toward, 4.0)
+	VfxManager.spawn(&"blood_mist", core.global_position, toward, 2.5)
+	VfxManager.blood_splat(core.global_position, -toward, 14.0)
+	kill_part(&"core", -toward)
+	return dead
 
 
 # --- debug -----------------------------------------------------------------

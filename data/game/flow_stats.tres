@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FlowStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/game/flow_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+intro_time = 20.0
+intro_monster_from = Vector3(0, 0, -270)
+boot_time = 6.0
+intro_cues = {
+&"intro_1": 1.0,
+&"intro_2": 6.5,
+&"intro_3": 10.0,
+&"intro_4": 14.0,
+&"intro_5": 17.5
+}
+victory_delay = 8.0
+defeat_delay = 5.0

@@ -2,8 +2,9 @@ extends Scenario
 ## M3: destroys every monster part in turn with real hits through its
 ## hitboxes and checks the consequences: jaw and head break, arms and tail
 ## sever into rigid bodies that land, plates come off and expose the core,
-## leg loss collapses the monster (then it gets up), the core survives
-## until phase 4, and destroying it kills the monster and wins the fight.
+## leg loss collapses the monster (then it gets up), the core holds at
+## 1 HP; in phase 4 that floor knocks the monster down and the finisher
+## kills it and wins the fight.
 
 var severed: Array[StringName] = []
 var died: bool = false
@@ -16,6 +17,7 @@ func run() -> void:
 	Events.monster_died.connect(func() -> void: died = true)
 	await wait(1.0)
 	await _punch(mon)
+	await _missiles_on_plate(mon)
 	var health: float = mon.overall_health()
 
 	await _destroy(mon, &"jaw")
@@ -54,9 +56,11 @@ func run() -> void:
 	GameState.phase = 4
 	mon.model.phase = 4
 	mon.force_core_open()
-	await _destroy(mon, &"core")
-	check(mon.dead and died, "destroying the core in phase 4 kills the monster")
-	check(GameState.flow == GameState.Flow.WON, "the monster dying wins the fight (stub until the finisher)")
+	_hit_part(mon, &"core", 1.0e7)
+	check(not mon.dead and mon.model.finishable(), "in phase 4 the core holds at 1 HP and the monster goes down for the finisher")
+	await wait(1.0)
+	check(mon.finish(arena.mech.aim_origin()) and died, "the finisher kills the monster")
+	check(GameState.flow == GameState.Flow.WON, "the monster dying wins the fight")
 	check(mon.overall_health() < 0.1, "overall health near zero (%.3f)" % mon.overall_health())
 	await wait(3.0)
 
@@ -83,6 +87,37 @@ func _punch(mon: Monster) -> void:
 	Events.hit_confirmed.disconnect(on_hit)
 	check(hits.size() == 3 and mon.overall_health() < before, "a three-punch combo lands on the monster (%s)" % [hits])
 	mech.input.aim_target = Vector3.INF
+
+
+## A back plate picked with Tab from 60 degrees off the monster's facing:
+## the missile trigger keeps it, and the salvo climbs over the body and
+## dives onto it.
+func _missiles_on_plate(mon: Monster) -> void:
+	var mech: Mech = arena.mech
+	var pilot := mech.controller as ScriptedPilot
+	var dir: Vector3 = (-mon.global_basis.z).rotated(Vector3.UP, deg_to_rad(60.0))
+	var p: Vector3 = mon.global_position + dir * 70.0
+	mech.global_position = Vector3(p.x, mech.global_position.y, p.z)
+	mech.legs_heading = atan2(dir.x, dir.z)
+	pilot.aim_node = mon.part_node(&"plate_3")
+	await wait(1.0)
+	var n: int = 0
+	while mech.target_id != &"plate_3" and n < 20:
+		pilot.press(&"cycle_target", 1)
+		await wait(0.1)
+		n += 1
+	var dmg: Dictionary = {}
+	var on_dmg := func(id: StringName, a: float, _f: float) -> void: dmg[id] = float(dmg.get(id, 0.0)) + a
+	Events.monster_part_damaged.connect(on_dmg)
+	mech.input.fire_missiles = true
+	await wait(2.7)
+	var salvo: int = mech.weapons.salvo
+	mech.input.fire_missiles = false
+	await wait(4.0)
+	Events.monster_part_damaged.disconnect(on_dmg)
+	pilot.aim_node = null
+	check(mech.weapons._launch_target == mon.part_node(&"plate_3"), "a Tab-picked back plate stays the missile target")
+	check(float(dmg.get(&"plate_3", 0.0)) >= mech.weapons.missiles.damage * salvo * 0.25, "locked missiles dive onto the back plate (%d missiles: %s)" % [salvo, dmg])
 
 
 func _destroy(mon: Monster, id: StringName) -> void:

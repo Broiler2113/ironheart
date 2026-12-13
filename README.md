@@ -25,8 +25,8 @@ godot --path . -e         # open in the editor
 | Rotary cannon | LMB | RT |
 | Missiles (hold to lock, release to fire) | RMB | LT |
 | Plasma cannon (hold to charge) | E | RB |
-| Punch (left-right-left combo) / grapple / finisher | F | X |
-| Pile bunker | V | Left stick click |
+| Punch (left-right-left combo), grapple | F | X |
+| Pile bunker, finisher | V | Left stick click |
 | Boost dodge | Space | A |
 | Shield (hold) | Q | LB |
 | Vent coolant (hold) | R | Y |
@@ -38,6 +38,34 @@ godot --path . -e         # open in the editor
 | Skip intro | Enter | A |
 | Pause | Esc | Start |
 | Debug overlay | F3 | n/a |
+
+## The fight
+
+Start from the main menu. During the intro the mech boots up, Control
+briefs you over the radio and KORVAN walks in up the avenue (Enter skips
+it). The fight runs through four phases as the monster's overall health
+falls (the boss bar).
+
+- Break it down part by part: head, jaw, arms and tail (these two sever),
+  legs (a leg at 0 drops the monster for a few seconds; legs regrow if left
+  alone) and the four back plates over the core. With all plates on the
+  core takes a fifth of the damage, more with each plate gone; in phase 4
+  the chest splits open.
+- The plates face away from you. Hit them from the flank while the
+  monster is down or mid-attack, or pick one with Tab and lock missiles
+  onto it: locked missiles climb over the body and dive on it.
+- Grapple: when the monster is staggered or down, target an arm, the tail,
+  the jaw or a leg within about 18 m and press F at the prompt, then
+  alternate F and V to tear it off before your grip slips (6 s).
+- Finisher: in phase 4, take the core down to its last hit point and the
+  monster collapses. Close in and press V at the FINISHER prompt to drive
+  the pile bunker into the core.
+- You lose when the reactor, the cockpit or the mech's total structure is
+  destroyed.
+
+Esc pauses (Resume, Settings, Restart, Quit to menu). The end screen shows
+the fight time, damage taken, buildings destroyed, parts severed and
+accuracy, with Fight again / Retry and Quit to menu.
 
 ## Cockpit
 
@@ -119,10 +147,16 @@ what they touch. The layout is fixed by a seed in `data/city/city_layout.tres`
 ## Settings
 
 Quality tier (Low/Medium/High/Ultra), resolution, fullscreen, mouse and stick
-sensitivity, invert Y, FOV, head-bob and camera-shake intensity, motion blur,
-weather effects, gore (Off/Reduced/Full), difficulty, volumes and key remapping.
-Saved to `user://settings.cfg`.
+sensitivity, invert Y, FOV, head-bob and camera-shake intensity, weather
+effects, gore (Off/Reduced/Full), difficulty, master/music/SFX/voice volume
+and key remapping (click a binding, then press the new key, mouse button or
+pad button; Reset controls restores the defaults). Saved to
+`user://settings.cfg`. The same settings open from the pause menu.
 
 ## Development
 
 See `CLAUDE.md` for the folder map, conventions and how to run the checks.
+The `playthrough_win` scenario has a bot pilot (`BotPilot`) fight the
+whole battle at default tuning and win with the finisher (about 11 to 14
+minutes of fight time); `playthrough_idle` checks that a mech that does
+nothing loses.

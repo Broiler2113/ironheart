@@ -126,3 +126,18 @@ extends Resource
 ## Speed into a wall (m/s) that counts as a bump, and seconds between bumps.
 @export var bump_speed: float
 @export var bump_cooldown: float
+
+@export_group("Grapple and finisher")
+## A downed monster's targeted limb, jaw or leg within this distance of the
+## cockpit can be grappled (and the core finished).
+@export var grapple_range: float
+## Struggle progress per alternating melee/bunker press, decay per second,
+## and the seconds before the grip slips.
+@export var grapple_gain: float
+@export var grapple_decay: float
+@export var grapple_time_limit: float
+## Finisher stages: the torso locks onto the core, the bunker charges, then
+## the thrust; the mech holds still for the recover time after it.
+@export var finisher_lock_time: float
+@export var finisher_charge_time: float
+@export var finisher_recover_time: float

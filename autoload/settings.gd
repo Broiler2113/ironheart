@@ -30,7 +30,6 @@ var invert_y: bool = false
 var fov: float = 75.0
 var head_bob: float = 1.0
 var camera_shake: float = 1.0
-var motion_blur: bool = false
 var weather: bool = true
 var volumes: Dictionary = {"Master": 0.9, "Music": 0.7, "SFX": 1.0, "Voice": 1.0}
 ## action name -> Array of InputEvent, only for remapped actions.
@@ -98,7 +97,6 @@ func save_settings() -> void:
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("video", "resolution", resolution)
 	cfg.set_value("video", "fov", fov)
-	cfg.set_value("video", "motion_blur", motion_blur)
 	cfg.set_value("video", "weather", weather)
 	cfg.set_value("game", "gore", gore)
 	cfg.set_value("game", "difficulty", difficulty)
@@ -120,7 +118,6 @@ func load_settings() -> void:
 	fullscreen = bool(cfg.get_value("video", "fullscreen", fullscreen))
 	resolution = cfg.get_value("video", "resolution", resolution) as Vector2i
 	fov = float(cfg.get_value("video", "fov", fov))
-	motion_blur = bool(cfg.get_value("video", "motion_blur", motion_blur))
 	weather = bool(cfg.get_value("video", "weather", weather))
 	gore = int(cfg.get_value("game", "gore", gore))
 	difficulty = int(cfg.get_value("game", "difficulty", difficulty))

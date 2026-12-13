@@ -136,7 +136,7 @@ func _on_fight_lost(_reason: StringName) -> void:
 		set_flow(Flow.LOST)
 
 
-## Win stub until the finisher sequence (M11): the monster dying wins.
+## The monster dying (the finisher, or a debug kill) wins the fight.
 func _on_monster_died() -> void:
 	if in_fight():
 		set_flow(Flow.WON)

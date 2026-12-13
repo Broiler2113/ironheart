@@ -19,6 +19,9 @@ extends Resource
 @export var eye_mult: float
 ## Hide hits on the torso go to the core at this multiplier.
 @export var torso_mult: float
+## Missiles locked on a back plate climb this many metres per metre of
+## ground distance before diving onto it (ProjectileManager top attack).
+@export var plate_missile_climb: float
 
 @export_group("Poise")
 @export var poise_threshold: float
@@ -42,6 +45,9 @@ extends Resource
 @export var leg_regen_cap: float
 ## Below this fraction a leg limps.
 @export var limp_threshold: float
+## Seconds the monster stays down when a phase 4 hit takes the core to its
+## floor: the window for the finisher.
+@export var finisher_window: float
 
 @export_group("Phases")
 ## Overall health below which phases 2, 3 and 4 start.

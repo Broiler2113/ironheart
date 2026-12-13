@@ -183,6 +183,8 @@ func _build_torso(stats: MonsterStats) -> void:
 		MeshUtil.box(Vector3(w, 5.4, 2.2), _bone, p)
 		MeshUtil.box(Vector3(1.8, 4.6, 3.0), _bone, p, Vector3(0.0, 0.6, 1.6), Vector3(-20.0, 0.0, 0.0))
 		aim_nodes[id] = _hitbox(id, p, _box(Vector3(w + 1.0, 6.0, 3.6)), Vector3(0.0, 0.0, 0.4))
+		# Locked missiles climb over the body and dive onto it (ProjectileManager).
+		(aim_nodes[id] as Node3D).set_meta(&"top_attack", stats.plate_missile_climb)
 		plates[id] = p
 
 

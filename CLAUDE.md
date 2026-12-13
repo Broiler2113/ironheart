@@ -72,19 +72,35 @@ script, scene and resource so they all get parsed.
   or a real `stream`. An unknown name prints a warning (which fails
   check.sh). Buses are in `default_bus_layout.tres`; mech sounds are driven
   by `MechAudio`, most others by `Events` hookups in `AudioManager`.
+- Fight flow: `Arena` builds `FightFlow` last (intro, pause, end screens via
+  `FightMenu`, which embeds `SettingsMenu`; the main menu uses it too).
+  `GameState.flow` is MENU, INTRO, FIGHT, FINISHER, WON, LOST; `fight_time`
+  only runs in FIGHT. Intro timing and comms cues are in
+  `data/game/flow_stats.tres`. `Bindings` turns InputMap events into key
+  names for prompts and the settings menu.
+- Grapple and finisher: `MechGrapple` (RefCounted) runs the struggle and the
+  finisher stages; `Mech._update_grapple` offers the prompt (`mech.prompt`,
+  drawn by the HUD), holds the monster down and applies the result
+  (`Monster.kill_part`, `Monster.finish`).
+- `BotPilot` (`scripts/mech/bot_pilot.gd`) is a mech controller that plays the
+  whole fight (dodges, plates, grapples, finisher) for the playthrough
+  scenarios; it reads the fight state directly. Each playthrough takes
+  about 2 minutes of real time.
 - Scenarios extend `Scenario` (`tests/scenarios/scenario.gd`): it loads the
   arena, awaits `run()`, and `check()` results set the exit code. Drive the
   mech with `ScriptedPilot`. Lint before running one by hand: a scenario whose
   script fails to parse never quits (check.sh caps it with `--quit-after`).
   A scenario that isn't about the AI sets `monster.ai.frozen = true`; one
   that runs the AI but isn't about the mech dying sets `GameState.god_mode`.
+  `Scenario` turns the intro off (`arena.play_intro = false`), so the fight
+  starts at once.
 - Unit tests that step a `CharacterBody3D` by hand await a physics frame
   first: outside one, `move_and_slide()` uses the idle frame's delta.
 
 ## Folder map
 
 - `autoload/` — Events, GameState, Settings, AudioManager, VfxManager, DebugOverlay
-- `data/` — tuning resources (`mech/`, `monster/`, `city/`, `difficulty/`, `settings/`, `audio/`, `comms/`)
+- `data/` — tuning resources (`mech/`, `monster/`, `city/`, `difficulty/`, `settings/`, `audio/`, `comms/`, `game/`)
 - `scenes/` — scene roots; `scripts/` — code by system; `shaders/`
 - `tests/unit/` — GUT tests (`test_*.gd`); `tests/scenarios/` — headless scripted scenes that quit with an exit code
 - `tools/` — check script, lint, input map generator
@@ -92,4 +108,6 @@ script, scene and resource so they all get parsed.
 
 ## Known issues
 
-- None yet.
+- Headless fights are not fully deterministic even with fixed seeds
+  (physics and city effects drift), so the playthrough's fight time varies
+  between runs (about 11 to 14 minutes).

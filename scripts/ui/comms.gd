@@ -25,6 +25,7 @@ func _ready() -> void:
 	Events.hazard_triggered.connect(func(_k: StringName, _p: Vector3) -> void: say(&"hazard"))
 	Events.power_failure.connect(func(_p: Vector3, _r: float) -> void: say(&"blackout"))
 	Events.building_collapse_started.connect(func(_b: Node, _p: Vector3, _m: float) -> void: say(&"collapse"))
+	Events.grapple_started.connect(func(part: StringName) -> void: say(&"finisher" if part == &"core" else &"grapple"))
 	Events.fight_won.connect(func() -> void: say(&"won"))
 	Events.fight_lost.connect(func(_r: StringName) -> void: say(&"lost"))
 

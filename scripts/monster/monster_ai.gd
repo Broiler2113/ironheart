@@ -17,6 +17,8 @@ const CRUSH_TICK: float = 0.1
 var monster: Monster = null
 ## Scenarios that test parts in isolation stand the monster still.
 var frozen: bool = false
+## Before the fight (the intro) the idle monster walks here; INF = stand.
+var walk_target: Vector3 = Vector3.INF
 var brain := MonsterBrain.new()
 var sense := MonsterBrain.Sense.new()
 
@@ -174,6 +176,8 @@ func _act(delta: float) -> Vector3:
 	var a: AttackStats = brain.current
 	var b: MonsterBody = monster.body
 	match brain.state:
+		MonsterBrain.State.IDLE:
+			return _walk_in(delta)
 		MonsterBrain.State.REPOSITION:
 			return _steer(delta)
 		MonsterBrain.State.TELEGRAPH:
@@ -247,6 +251,18 @@ func _steer(delta: float) -> Vector3:
 		return -to * _walk_speed() * 0.8
 	var dir: Vector3 = _avoid(to)
 	_turn_toward(dir, s.turn_rate_deg, delta)
+	return dir * _walk_speed() * clampf(_forward().dot(dir), 0.0, 1.0)
+
+
+func _walk_in(delta: float) -> Vector3:
+	if not walk_target.is_finite():
+		return Vector3.ZERO
+	var to: Vector3 = _flat(walk_target - monster.global_position)
+	if to.length() < 3.0:
+		walk_target = Vector3.INF
+		return Vector3.ZERO
+	var dir: Vector3 = to.normalized()
+	_turn_toward(dir, monster.stats.turn_rate_deg, delta)
 	return dir * _walk_speed() * clampf(_forward().dot(dir), 0.0, 1.0)
 
 

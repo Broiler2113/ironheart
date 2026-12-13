@@ -162,3 +162,36 @@ Each entry: what the spec asked for, what was built instead, and why.
 39. **Monster growls** play on a random timer while it lives (and on a
     stagger) rather than following AI states. The monster's walking
     footsteps are new in M10 (`Events.monster_footstep` at each footfall).
+40. **Reaching the back plates.** The plates face away from a monster that
+    turns to face the mech, so rounds from the front hit the head, jaw or
+    hide. They are stripped from the flank (while the monster is down or
+    mid-attack) or with missiles: a part picked with Tab stays the missile
+    target while it is in the lock cone (otherwise the trigger picks the
+    part under the crosshair), and missiles locked on a plate climb over
+    the body and dive onto it ("arcing trajectories"). From straight in
+    front some still clip the head.
+41. **Grapple.** The struggle is alternating presses of punch (F) and pile
+    bunker (V); a win rips the part off outright: arms and tail sever, the
+    jaw breaks, a leg drops to 0 and the monster collapses again. Any one
+    working arm can grapple; holding a grapple keeps the monster down.
+42. **Finisher trigger.** In phase 4 the core keeps its 1 HP floor: the
+    blow that would kill it knocks the monster down for `finisher_window`
+    (12 s) instead, and the finisher (lock, charge, thrust) is the only way
+    to win. It does not need a working arm, so the fight can always be won
+    once the monster is down in phase 4.
+43. **Intro.** A 20 s scripted intro rather than a cutscene: the HUD boots
+    up with a systems check, Control and the pilot talk over the radio and
+    the monster walks in from 270 m. The mech is held until it ends; Enter
+    (A) skips it. Phase transitions keep their M4 to M10 set pieces.
+44. **Victory stats** add accuracy (shots hit / shots fired) to the time,
+    damage taken, buildings destroyed and parts severed the spec lists.
+45. **Playthrough test.** "A player can fight through all 4 phases and win
+    or lose" is checked by a bot pilot (`BotPilot`) that plays through the
+    same `MechInput` as a player but reads the fight state directly. It wins
+    with the finisher in about 11 to 14 minutes of fight time; an idle mech
+    loses in about 5. Headless runs are not fully deterministic (physics
+    and city effects drift), so the time varies between runs.
+46. **No motion blur.** Godot 4's renderer has no motion blur, and a
+    post-process one needs per-object velocities (a camera-only blur would
+    smear the cockpit that moves with the pilot), so the optional setting
+    was left out.

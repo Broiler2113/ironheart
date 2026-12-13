@@ -6,6 +6,8 @@ extends CharacterBody3D
 ## (PlayerInput for the player, BotPilot in automated playthroughs).
 
 const STATS_PATH: String = "res://data/mech/mech_stats.tres"
+## Monster parts a grapple can tear (spec 8.5).
+const GRAPPLE_PARTS: Array[StringName] = [&"left_arm", &"right_arm", &"tail", &"jaw", &"left_leg", &"right_leg"]
 
 var stats: MechStats = null
 var input := MechInput.new()
@@ -17,6 +19,9 @@ var heat := HeatSystem.new()
 var shield := ShieldSystem.new()
 var weapons := MechWeapons.new()
 var integrity: MechIntegrity = null
+var grapple: MechGrapple = null
+## Grapple / finisher prompt for the HUD: {action, text}, or empty.
+var prompt: Dictionary = {}
 var body: MechBody = null
 var cockpit: Cockpit = null
 var rig: CameraRig = null
@@ -50,6 +55,7 @@ var _fall_speed: float = 0.0
 var _was_overheated: bool = false
 var _coolant: Array[GPUParticles3D] = []  ## back vents, spraying while venting or overheated
 var _missiles_held: bool = false
+var _tabbed: bool = false  ## the target was picked with Tab (cycle_target)
 var _shield_mesh: MeshInstance3D = null
 var _shield_mat: ShaderMaterial = null
 var _shield_flash: float = 0.0
@@ -61,11 +67,14 @@ var _wade_wait: float = 0.0
 var _wading: bool = false
 var _query := PhysicsShapeQueryParameters3D.new()
 var _query_sphere := SphereShape3D.new()
+var _reach_query := PhysicsShapeQueryParameters3D.new()
+var _reach_sphere := SphereShape3D.new()
 
 
 func _ready() -> void:
 	stats = load(STATS_PATH) as MechStats
 	integrity = MechIntegrity.new(stats, GameState.difficulty.repair_charges)
+	grapple = MechGrapple.new(stats)
 	torso.configure(stats)
 	boost.configure(stats)
 	power.configure(stats)
@@ -143,6 +152,7 @@ func _physics_process(delta: float) -> void:
 		input.clear_all()
 	stun_left = maxf(stun_left - delta, 0.0)
 	emp_left = maxf(emp_left - delta, 0.0)
+	_update_grapple(delta)
 	if not destroyed:
 		_update_integrity(delta)
 	_update_systems(delta)
@@ -153,6 +163,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		_update_movement(delta)
 	weapons.update(delta, not weapons_locked())
+	if grapple.active():
+		var arms: Vector3 = grapple.arm_pose()
+		body.pose_arms(arms.x, arms.y, arms.z)
 	_pose(delta)
 	_update_shield_visual(delta)
 	rig.update_rig(delta, input.look_delta, input.free_look, absf(speed) < 0.2)
@@ -384,8 +397,10 @@ func lock_enabled() -> bool:
 
 ## Picks the targeted part: Tab cycles; pressing the missile trigger
 ## targets the part under the crosshair (or nearest it inside the lock
-## cone); a dead or missing target falls back the same way, then to the
-## first living part.
+## cone), except that a part picked with Tab stays the target while it is
+## inside the cone (so a back plate hidden behind the body can be locked);
+## a dead or missing target falls back the same way, then to the first
+## living part.
 func _update_targeting() -> void:
 	var monster: Node3D = GameState.monster
 	if monster == null or not monster.has_method(&"target_candidates"):
@@ -395,16 +410,24 @@ func _update_targeting() -> void:
 	var cands: Array[Dictionary] = monster.call(&"target_candidates")
 	if input.cycle_target != 0:
 		target_id = TargetSelector.cycle(cands, target_id, input.cycle_target)
+		_tabbed = true
 	var current: Dictionary = TargetSelector.find(cands, target_id)
-	if (input.fire_missiles and not _missiles_held) or current.is_empty() or not bool(current["alive"]):
+	var gone: bool = current.is_empty() or not bool(current["alive"])
+	var keep: bool = _tabbed and not gone and _in_lock_cone(current["node"] as Node3D)
+	if (input.fire_missiles and not _missiles_held and not keep) or gone:
 		var pick: StringName = _part_near_crosshair(cands)
+		_tabbed = false
 		if pick != &"":
 			target_id = pick
-		elif current.is_empty() or not bool(current["alive"]):
+		elif gone:
 			target_id = TargetSelector.cycle(cands, &"", 1)
 	_missiles_held = input.fire_missiles
 	var entry: Dictionary = TargetSelector.find(cands, target_id)
 	target_node = entry.get("node", null) as Node3D
+
+
+func _in_lock_cone(node: Node3D) -> bool:
+	return node != null and aim_direction().angle_to(node.global_position - aim_origin()) <= deg_to_rad(weapons.missiles.lock_cone_deg)
 
 
 func _part_near_crosshair(cands: Array[Dictionary]) -> StringName:
@@ -413,6 +436,112 @@ func _part_near_crosshair(cands: Array[Dictionary]) -> StringName:
 		return weapons.aim_part
 	var i: int = TargetSelector.best_in_cone(cands, aim_origin(), aim_direction(), deg_to_rad(weapons.missiles.lock_cone_deg))
 	return cands[i]["id"] as StringName if i >= 0 else &""
+
+
+# --- grapple and finisher ----------------------------------------------------
+
+## Spec 8.5: offers the prompt when the downed monster's targeted limb, jaw
+## or leg (or, in phase 4, its core) is within grapple_range of the cockpit
+## and starts on the button press; then the struggle or the finisher
+## sequence takes over the controls.
+func _update_grapple(delta: float) -> void:
+	prompt = {}
+	var mon: Monster = GameState.monster as Monster
+	if not grapple.active():
+		var offer: StringName = _grapple_offer(mon)
+		if offer == &"":
+			return
+		var finisher: bool = offer == &"core"
+		prompt = {"action": &"bunker" if finisher else &"melee",
+			"text": "FINISHER" if finisher else "GRAPPLE " + String(offer).to_upper().replace("_", " ")}
+		if input.bunker_pressed if finisher else input.melee_pressed:
+			input.clear_all()
+			_grapple_begin(offer)
+		return
+	var melee: bool = input.melee_pressed
+	var bunker: bool = input.bunker_pressed
+	input.clear_all()
+	var part: StringName = grapple.part
+	var thrust_due: bool = grapple.state == MechGrapple.State.FINISHER and grapple.time < grapple.thrust_time()
+	if destroyed or held_by or ((grapple.state == MechGrapple.State.GRAPPLE or thrust_due)
+			and (mon == null or mon.dead or not mon.model.alive(part))):
+		grapple.cancel()
+		Events.grapple_finished.emit(part, false)
+		return
+	var node: Node3D = mon.part_node(part) if mon and not mon.dead else null
+	if node:
+		input.aim_target = node.global_position
+		mon.model.hold_down(1.0)
+	match grapple.update(delta, melee, bunker):
+		MechGrapple.Result.PULL:
+			rig.add_trauma(0.18)
+			rig.kick(deg_to_rad(-0.8), deg_to_rad(0.6 if bunker else -0.6))
+			AudioManager.play(&"grapple_strain")
+		MechGrapple.Result.RIPPED:
+			mon.kill_part(part, _flat(global_position - node.global_position))
+			rig.fov_kick()
+			rig.kick(deg_to_rad(-4.0), deg_to_rad(1.5))
+			rig.add_trauma(0.8)
+			GameState.hit_stop(0.08)
+			GameState.slow_motion(0.35, 1.0)
+			AudioManager.play(&"grapple_rip")
+			Events.glass_splatter.emit(&"blood", 0.5)
+			Events.grapple_finished.emit(part, true)
+		MechGrapple.Result.SLIPPED:
+			rig.add_trauma(0.25)
+			Events.grapple_finished.emit(part, false)
+		MechGrapple.Result.THRUST:
+			mon.finish(aim_origin())
+			rig.fov_kick()
+			rig.kick(deg_to_rad(-6.0), deg_to_rad(2.0))
+			rig.add_trauma(1.0)
+			GameState.slow_motion(0.25, 3.0)
+			AudioManager.play(&"finisher_thrust")
+			Events.glass_splatter.emit(&"blood", 1.0)
+			Events.grapple_finished.emit(&"core", true)
+
+
+## The part on offer: &"core" for the finisher, the targeted grapple part,
+## or &"".
+func _grapple_offer(mon: Monster) -> StringName:
+	if mon == null or mon.dead or destroyed or stunned() or emp_left > 0.0 or not GameState.in_fight() \
+			or integrity.repairing != &"" or integrity.menu_open:
+		return &""
+	if mon.model.finishable() and part_in_reach(&"core"):
+		return &"core"
+	if GRAPPLE_PARTS.has(target_id) and mon.model.is_down() and mon.model.alive(target_id) \
+			and (arm_usable(&"left_arm") or arm_usable(&"right_arm")) and part_in_reach(target_id):
+		return target_id
+	return &""
+
+
+func _grapple_begin(part: StringName) -> void:
+	speed = 0.0
+	rig.add_trauma(0.3)
+	Events.grapple_started.emit(part)
+	if part == &"core":
+		grapple.start_finisher()
+		GameState.set_flow(GameState.Flow.FINISHER)
+		AudioManager.play(&"finisher_charge")
+	else:
+		grapple.start_grapple(part)
+		AudioManager.play(&"grapple_strain")
+
+
+## True if a hitbox of monster part `id` is within grapple_range of the
+## cockpit.
+func part_in_reach(id: StringName) -> bool:
+	_reach_sphere.radius = stats.grapple_range
+	_reach_query.shape = _reach_sphere
+	_reach_query.transform = Transform3D(Basis.IDENTITY, aim_origin())
+	_reach_query.collision_mask = Layers.MONSTER_HITBOX
+	_reach_query.collide_with_areas = true
+	_reach_query.collide_with_bodies = false
+	for r: Dictionary in get_world_3d().direct_space_state.intersect_shape(_reach_query, 32):
+		var col: Object = r["collider"] as Object
+		if col and col.get_meta(&"part_id", &"") == id:
+			return true
+	return false
 
 
 # --- taking hits, repair, death ----------------------------------------------

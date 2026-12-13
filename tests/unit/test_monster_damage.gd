@@ -90,6 +90,31 @@ func test_core_cannot_die_before_phase_four() -> void:
 	assert_false(m.alive(&"core"))
 
 
+## Phase 4: hits floor the core and knock the monster down for the
+## finisher; only kill() (the finisher) destroys it.
+func test_phase_four_core_floor_opens_the_finisher() -> void:
+	m.phase = 4
+	m.core_forced_open = true
+	assert_false(m.finishable())
+	var r: Dictionary = m.apply_hit(&"core", _hit(1.0e7))
+	assert_false(r["died"])
+	assert_true(r["collapsed"])
+	assert_almost_eq(float(m.hp[&"core"]), 1.0, 0.0001)
+	assert_almost_eq(m.collapse_left, stats.finisher_window, 0.0001)
+	assert_true(m.finishable())
+	m.hold_down(30.0)
+	assert_almost_eq(m.collapse_left, 30.0, 0.0001)
+	assert_true(m.kill(&"core")["died"])
+	assert_false(m.finishable())
+
+
+func test_core_floor_does_not_collapse_before_phase_four() -> void:
+	m.phase = 3
+	var r: Dictionary = m.apply_hit(&"core", _hit(1.0e7))
+	assert_false(r["collapsed"])
+	assert_false(m.is_down())
+
+
 func test_severing_an_arm() -> void:
 	var r: Dictionary = m.kill(&"left_arm")
 	assert_true(r["severed"])

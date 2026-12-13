@@ -63,6 +63,9 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 | building_bump_damage, building_bump_cell_damage | Walking into a tall building: damage to the mech's nearest part, and to the cells it hits |
 | crush_radius | Wading spheres (and footsteps at 60%) that crush cells and props |
 | bump_speed, bump_cooldown | Speed into a wall (m/s) that counts as a bump; seconds between bumps |
+| grapple_range | A downed monster's targeted arm, tail, jaw or leg (and the core, for the finisher) within this distance of the cockpit can be grappled (spec: about 18 m) |
+| grapple_gain, grapple_decay, grapple_time_limit | Struggle progress per alternating F/V press, decay per second, seconds before the grip slips (0.09, 0.12, 6: about 3 to 5 s of steady presses) |
+| finisher_lock_time, finisher_charge_time, finisher_recover_time | Finisher stages: lock onto the core, bunker charge, hold after the thrust |
 
 ### Damage and repair (spec 7.3) — `MechIntegrity`
 
@@ -151,10 +154,12 @@ Difficulty `monster_hp_mult` scales every part's `max_hp`.
 | min_damage_share | Chip damage that always passes armor |
 | core_protected_mult, core_exposed_mult | Core multiplier with all plates intact (ramps to 1 as plates break) and once exposed |
 | eye_mult, torso_mult | Weak-point eyes; hide hits that go to the core |
+| plate_missile_climb | Locked missiles on a back plate climb this many m per m of ground distance before diving onto it |
 | poise_threshold, poise_recovery, poise_recovery_delay | Stagger build-up and decay |
 | stagger_time, sever_stagger_time, tailless_poise_mult | Stagger lengths; balance after losing the tail |
 | collapse_time, leg_restore_after_collapse | Collapse on leg loss and the HP the leg regrows to |
 | leg_regen_rate, leg_regen_delay, leg_regen_cap, limp_threshold | Slow leg regrowth and limping |
+| finisher_window | Seconds the monster stays down when a phase 4 hit takes the core to its 1 HP floor (the finisher window; a grapple or finisher in progress holds it down) |
 | phase_thresholds | Overall health where phases 2, 3 and 4 begin |
 
 ## Monster AI — `data/monster/monster_stats.tres` (`MonsterStats`, AI fields)
@@ -344,6 +349,16 @@ landing (cells, ref 40), building cracks (cells, ref 6), explosions (radius,
 ref 10 m), debris chunks on the mech or monster (size, ref 3 m), mech hits
 (damage, ref 200, silent under 10), monster pain (damage, ref 600, silent
 under 120), monster footsteps (gait), glass cracks (strength).
+
+## Fight flow — `data/game/flow_stats.tres` (`FlowStats`)
+
+| Field | Purpose |
+|---|---|
+| intro_time | Intro length (s); Enter skips |
+| intro_monster_from | Where the monster starts its walk in (it walks to `Arena.MONSTER_START`) |
+| boot_time | Seconds of the cockpit boot-up text at the start of the intro |
+| intro_cues | Comms key -> second of the intro it plays at |
+| victory_delay, defeat_delay | Seconds of slow-motion aftermath before the end screen |
 
 ## Comms — `data/comms/comms_script.tres` (`CommsScript`)
 

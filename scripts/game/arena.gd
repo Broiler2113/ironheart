@@ -1,7 +1,8 @@
 class_name Arena
 extends Node3D
-## The fight arena: environment, ground, bounds, city, mech (and later the
-## monster, HUD and fight director). Registers live references in GameState.
+## The fight arena: environment, ground, bounds, city, mech, monster, HUD
+## and the fight flow (intro, pause, end screens). Registers live references
+## in GameState.
 
 const HALF_SIZE: float = 300.0
 const MECH_START := Vector3(0.0, 0.0, 170.0)
@@ -18,6 +19,9 @@ var city: City = null
 var use_target_dummy: bool = false
 ## Falling ash around the mech (the weather setting).
 var ash: GPUParticles3D = null
+## Play the intro before the fight (scenarios start straight in).
+var play_intro: bool = true
+var flow: FightFlow = null
 
 
 func _ready() -> void:
@@ -27,6 +31,7 @@ func _ready() -> void:
 	_build_ground()
 	_build_bounds()
 	GameState.reset_fight()
+	VfxManager.clear()
 	city = City.new()
 	city.name = "City"
 	add_child(city)
@@ -62,7 +67,10 @@ func _ready() -> void:
 	hud.name = "Hud"
 	add_child(hud)
 	hud.setup(mech)
-	GameState.set_flow(GameState.Flow.FIGHT)
+	flow = FightFlow.new()
+	flow.name = "FightFlow"
+	add_child(flow)
+	flow.setup(self, play_intro and monster != null)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 

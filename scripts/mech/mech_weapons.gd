@@ -27,9 +27,6 @@ var ammo: float = 0.0
 var salvo: int = 0
 var charge: float = 0.0
 var plasma_cooldown: float = 0.0
-## Optional callback(melee_pressed) -> bool; returning true consumes the
-## press (grapple / finisher prompts).
-var melee_override: Callable = Callable()
 
 var _shot_accum: float = 0.0
 var _barrel_angle: float = 0.0
@@ -73,10 +70,7 @@ func update(delta: float, can_fire: bool) -> void:
 	_update_missiles(delta, inp.fire_missiles and can_fire, wmult)
 	if not arms.busy(MechMelee.LEFT):
 		_update_plasma(delta, inp.fire_heavy and left_ok, wmult)
-	var pressed: bool = inp.melee_pressed
-	if pressed and melee_override.is_valid() and bool(melee_override.call()):
-		pressed = false
-	match arms.update(delta, pressed, inp.bunker_pressed, left_ok, right_ok):
+	match arms.update(delta, inp.melee_pressed, inp.bunker_pressed, left_ok, right_ok):
 		MechMelee.Move.PUNCH:
 			strike(punch, mech.body.fist(arms.side).global_position, arms.damage_mult())
 		MechMelee.Move.BUNKER:

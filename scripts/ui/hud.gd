@@ -10,6 +10,7 @@ var canvas: HudCanvas = null
 var degradation: float = 0.0
 var emp: float = 0.0
 var post_fx: PostFx = null
+var comms: Comms = null
 
 var _sub: SubViewport = null
 var _mat: ShaderMaterial = null
@@ -28,7 +29,7 @@ func setup(m: Mech) -> void:
 	canvas = HudCanvas.new()
 	canvas.mech = m
 	_sub.add_child(canvas)
-	var comms := Comms.new()
+	comms = Comms.new()
 	comms.name = "Comms"
 	add_child(comms)
 	post_fx = PostFx.new()
@@ -48,6 +49,11 @@ func setup(m: Mech) -> void:
 	get_viewport().size_changed.connect(_resize)
 	_resize()
 	Events.emp_hit.connect(func(d: float) -> void: _emp_left = maxf(_emp_left, d))
+
+
+## Intro boot-up progress (0..1); 1 shows the full HUD.
+func set_boot(v: float) -> void:
+	canvas.boot = clampf(v, 0.0, 1.0)
 
 
 func _resize() -> void:

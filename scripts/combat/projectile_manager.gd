@@ -118,7 +118,15 @@ func _step(i: int, delta: float, space: PhysicsDirectSpaceState3D) -> bool:
 	var tgt: Node3D = _target[i]
 	if tgt != null:
 		if is_instance_valid(tgt) and tgt.is_inside_tree() and tgt.is_visible_in_tree():
-			var desired: Vector3 = (tgt.global_position - p).normalized() * _cruise[i]
+			var to: Vector3 = tgt.global_position - p
+			if tgt.has_meta(&"top_attack"):
+				# Armor on the far side (the back plates): steer for a point
+				# above and behind it that sinks as the missile closes in, so
+				# it climbs over the body and dives onto the plate. The meta
+				# is the climb (m per m of ground distance).
+				var ground: float = Vector2(to.x, to.z).length()
+				to += (Vector3.UP + tgt.global_basis.z * 0.4) * minf(ground * float(tgt.get_meta(&"top_attack")), 100.0)
+			var desired: Vector3 = to.normalized() * _cruise[i]
 			v = _rotate_toward(v, desired, _turn[i] * delta, _cruise[i] * 1.2 * delta)
 		else:
 			_target[i] = null
