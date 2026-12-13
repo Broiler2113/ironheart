@@ -1,8 +1,9 @@
 class_name MechBody
 extends Node3D
 ## Visual rig of the mech built from primitives: legs (rotated to the legs
-## heading), torso twist pivot, pitch pivot carrying arms, weapons and the
-## cockpit, plus one Area3D hitbox per damage component. -Z is forward.
+## heading), torso twist pivot, pitch pivot carrying the cockpit, missile
+## pods and two arms (shoulder, elbow, forearm weapon, fist), plus one Area3D
+## hitbox per damage component. -Z is forward.
 
 const COMPONENT_HITBOXES: Dictionary = {
 	# component: [parent ("upper" or "legs"), position, box size]
@@ -10,10 +11,17 @@ const COMPONENT_HITBOXES: Dictionary = {
 	&"sensors": ["upper", Vector3(0.0, 5.6, -1.2), Vector3(3.0, 1.6, 3.0)],
 	&"torso": ["upper", Vector3(0.0, -0.2, 1.2), Vector3(10.0, 6.6, 7.6)],
 	&"reactor": ["upper", Vector3(0.0, 0.2, 5.4), Vector3(5.0, 4.0, 2.6)],
-	&"right_arm": ["upper", Vector3(7.4, -0.6, -4.5), Vector3(3.6, 4.2, 13.0)],
-	&"left_arm": ["upper", Vector3(-7.4, -0.6, -4.5), Vector3(3.6, 4.2, 13.0)],
+	&"right_arm": ["upper", Vector3(7.8, -0.8, -5.4), Vector3(5.0, 6.0, 14.5)],
+	&"left_arm": ["upper", Vector3(-7.8, -0.8, -5.4), Vector3(5.0, 6.0, 14.5)],
 	&"legs": ["legs", Vector3(0.0, 7.5, 0.0), Vector3(9.0, 15.0, 6.5)],
 }
+## Elbow position under the shoulder in the guard pose, and how far the
+## forearm pistons forward on a punch.
+const ELBOW: Vector3 = Vector3(0.0, -2.6, -1.8)
+const PUNCH_REACH: float = 5.5
+## Forearms tilt up a little at guard so the fists show in the side windows.
+const GUARD_TILT: float = 0.08
+const SPIKE_REST_Z: float = -6.0
 
 var legs_pivot: Node3D
 var torso_pivot: Node3D
@@ -30,6 +38,10 @@ var hitboxes: Dictionary = {}  ## component -> Area3D
 
 var _hips: Array[Node3D] = []
 var _knees: Array[Node3D] = []
+var _shoulders: Array[Node3D] = []  ## left, right
+var _elbows: Array[Node3D] = []
+var _fists: Array[Node3D] = []
+var _rods: Array[MeshInstance3D] = []
 var _plasma_mat: StandardMaterial3D
 
 
@@ -60,30 +72,46 @@ func build() -> void:
 	cockpit_anchor = MeshUtil.pivot("CockpitAnchor", upper_pivot, Vector3(0.0, 3.0, -3.6))
 	MeshUtil.box(Vector3(5.6, 0.5, 4.6), hull, upper_pivot, Vector3(0.0, 5.0, -3.5))
 
-	# Right arm: rotary cannon.
-	var r_arm := MeshUtil.pivot("RightArm", upper_pivot, Vector3(7.4, 0.4, 0.0))
-	MeshUtil.box(Vector3(3.8, 3.8, 4.4), hull, r_arm)
-	MeshUtil.box(Vector3(2.8, 2.8, 8.0), dark, r_arm, Vector3(0.0, -1.0, -4.5))
-	rotary_barrels = MeshUtil.pivot("Barrels", r_arm, Vector3(0.0, -1.0, -11.0))
-	for i: int in 6:
-		var a: float = TAU * float(i) / 6.0
-		MeshUtil.cylinder(0.28, 0.28, 6.0, dark, rotary_barrels, Vector3(cos(a) * 0.7, sin(a) * 0.7, 0.0), Vector3(90.0, 0.0, 0.0), 6)
-	MeshUtil.cylinder(1.1, 1.1, 1.2, accent, rotary_barrels, Vector3(0.0, 0.0, 2.6), Vector3(90.0, 0.0, 0.0))
-	rotary_muzzle = Marker3D.new()
-	rotary_muzzle.position = Vector3(0.0, -1.0, -14.2)
-	r_arm.add_child(rotary_muzzle)
-
-	# Left arm: plasma cannon with the pile bunker underneath.
-	var l_arm := MeshUtil.pivot("LeftArm", upper_pivot, Vector3(-7.4, 0.4, 0.0))
-	MeshUtil.box(Vector3(3.8, 3.8, 4.4), hull, l_arm)
-	MeshUtil.cylinder(1.25, 1.4, 9.0, dark, l_arm, Vector3(0.0, -0.6, -7.0), Vector3(90.0, 0.0, 0.0))
-	_plasma_mat = MeshUtil.mat(Color(0.3, 0.7, 1.0), 0.3, 0.0, Color(0.3, 0.7, 1.0), 0.2)
-	plasma_glow = MeshUtil.cylinder(1.45, 1.45, 0.6, _plasma_mat, l_arm, Vector3(0.0, -0.6, -9.5), Vector3(90.0, 0.0, 0.0))
-	MeshUtil.cylinder(1.45, 1.45, 0.6, _plasma_mat, l_arm, Vector3(0.0, -0.6, -6.0), Vector3(90.0, 0.0, 0.0))
-	plasma_muzzle = Marker3D.new()
-	plasma_muzzle.position = Vector3(0.0, -0.6, -12.0)
-	l_arm.add_child(plasma_muzzle)
-	bunker_spike = MeshUtil.cylinder(0.05, 0.55, 5.0, accent, l_arm, Vector3(0.0, -2.4, -6.0), Vector3(-90.0, 0.0, 0.0), 8)
+	# Arms: shoulder, upper arm, elbow, forearm carrying a weapon, fist. Right
+	# forearm: rotary cannon, barrels flush with the fist. Left forearm: plasma
+	# cannon over the pile bunker, whose stake drives out past the fist.
+	for side: int in [-1, 1]:
+		var shoulder := MeshUtil.pivot("LeftShoulder" if side < 0 else "RightShoulder", upper_pivot, Vector3(7.4 * side, 0.8, 0.0))
+		MeshUtil.box(Vector3(3.8, 3.8, 4.4), hull, shoulder)
+		MeshUtil.box(Vector3(4.6, 1.0, 5.0), accent, shoulder, Vector3(0.5 * side, 2.3, 0.0))
+		MeshUtil.box(Vector3(2.6, 3.8, 2.8), dark, shoulder, Vector3(0.0, -1.3, -0.9), Vector3(35.0, 0.0, 0.0))
+		var elbow := MeshUtil.pivot("Elbow", shoulder, ELBOW)
+		# Piston rod bridging the shoulder and the forearm thrown forward;
+		# hidden inside the forearm in the guard pose.
+		_rods.append(MeshUtil.cylinder(0.7, 0.7, PUNCH_REACH, dark, shoulder, ELBOW + Vector3(0.0, 0.0, -PUNCH_REACH * 0.5), Vector3(90.0, 0.0, 0.0), 8))
+		MeshUtil.sphere(1.6, dark, elbow, Vector3.ZERO, 10)
+		MeshUtil.box(Vector3(3.0, 2.8, 8.0), hull, elbow, Vector3(0.0, 0.0, -4.4))
+		var hand := MeshUtil.pivot("Fist", elbow, Vector3(0.0, 0.0, -9.2))
+		MeshUtil.box(Vector3(3.2, 3.2, 2.6), dark, hand, Vector3(0.0, -0.1, -0.6))
+		MeshUtil.box(Vector3(3.4, 0.9, 0.7), accent, hand, Vector3(0.0, 0.8, -1.8))
+		MeshUtil.box(Vector3(1.0, 1.6, 1.6), dark, hand, Vector3(-1.9 * side, -0.4, -0.2))
+		_shoulders.append(shoulder)
+		_elbows.append(elbow)
+		_fists.append(hand)
+		if side > 0:
+			MeshUtil.box(Vector3(2.2, 2.2, 4.6), dark, elbow, Vector3(2.2, 0.6, -3.4))
+			rotary_barrels = MeshUtil.pivot("Barrels", elbow, Vector3(2.2, 0.6, -8.4))
+			for i: int in 6:
+				var a: float = TAU * float(i) / 6.0
+				MeshUtil.cylinder(0.26, 0.26, 5.0, dark, rotary_barrels, Vector3(cos(a) * 0.65, sin(a) * 0.65, 0.0), Vector3(90.0, 0.0, 0.0), 6)
+			MeshUtil.cylinder(1.05, 1.05, 1.0, accent, rotary_barrels, Vector3(0.0, 0.0, 2.2), Vector3(90.0, 0.0, 0.0))
+			rotary_muzzle = Marker3D.new()
+			rotary_muzzle.position = Vector3(2.2, 0.6, -11.0)
+			elbow.add_child(rotary_muzzle)
+		else:
+			MeshUtil.cylinder(1.2, 1.35, 7.0, dark, elbow, Vector3(-2.2, 0.6, -5.0), Vector3(90.0, 0.0, 0.0))
+			_plasma_mat = MeshUtil.mat(Color(0.3, 0.7, 1.0), 0.3, 0.0, Color(0.3, 0.7, 1.0), 0.2)
+			plasma_glow = MeshUtil.cylinder(1.4, 1.4, 0.5, _plasma_mat, elbow, Vector3(-2.2, 0.6, -8.0), Vector3(90.0, 0.0, 0.0))
+			MeshUtil.cylinder(1.4, 1.4, 0.5, _plasma_mat, elbow, Vector3(-2.2, 0.6, -2.6), Vector3(90.0, 0.0, 0.0))
+			plasma_muzzle = Marker3D.new()
+			plasma_muzzle.position = Vector3(-2.2, 0.6, -8.8)
+			elbow.add_child(plasma_muzzle)
+			bunker_spike = MeshUtil.cylinder(0.05, 0.55, 5.0, accent, elbow, Vector3(0.0, -1.9, SPIKE_REST_Z), Vector3(-90.0, 0.0, 0.0), 8)
 
 	# Shoulder missile pods.
 	for side: int in [-1, 1]:
@@ -99,6 +127,8 @@ func build() -> void:
 		var t := MeshUtil.pivot("Thruster", upper_pivot, Vector3(3.0 * side, -1.6, 5.4))
 		MeshUtil.cylinder(1.0, 1.3, 2.2, dark, t, Vector3.ZERO, Vector3(90.0, 0.0, 0.0))
 		thrusters.append(t)
+
+	pose_arms(0.0, 0.0, 0.0)
 
 	for comp: StringName in COMPONENT_HITBOXES:
 		var spec: Array = COMPONENT_HITBOXES[comp]
@@ -128,6 +158,27 @@ func pose(legs_heading: float, torso_world_yaw: float, pitch: float, stride_phas
 		var s: float = sin(stride_phase + PI * float(i))
 		_hips[i].rotation.x = s * 0.32 * moving
 		_knees[i].rotation.x = maxf(0.0, -cos(stride_phase + PI * float(i))) * 0.5 * moving
+
+
+## Arm extension per arm (-1 drawn back, 0 guard, 1 punch thrown) and the
+## bunker stake (-0.5 loaded back, 0 rest, 1 driven out). The punch swings
+## the arm forward and inward to meet the aim line ahead of the cockpit.
+func pose_arms(ext_left: float, ext_right: float, spike: float) -> void:
+	for i: int in 2:
+		var side: float = -1.0 if i == 0 else 1.0
+		var e: float = ext_left if i == 0 else ext_right
+		var out: float = maxf(e, 0.0)
+		var back: float = maxf(-e, 0.0)
+		_shoulders[i].rotation = Vector3(out * 0.26 - back * 0.3, side * (out * 0.32 - back * 0.12), 0.0)
+		_elbows[i].rotation.x = lerpf(GUARD_TILT, -0.12, out) + back * 0.6
+		_elbows[i].position = ELBOW + Vector3(0.0, 0.0, back * 1.4 - out * PUNCH_REACH)
+		_rods[i].visible = out > 0.0
+	bunker_spike.position.z = SPIKE_REST_Z - spike * (7.0 if spike > 0.0 else 5.0)
+
+
+## MechMelee.LEFT (-1) or RIGHT (1).
+func fist(side: int) -> Node3D:
+	return _fists[0 if side < 0 else 1]
 
 
 func set_plasma_charge(charge: float) -> void:

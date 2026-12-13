@@ -15,6 +15,7 @@ func run() -> void:
 	Events.monster_part_severed.connect(func(id: StringName, _p: Vector3) -> void: severed.append(id))
 	Events.monster_died.connect(func() -> void: died = true)
 	await wait(1.0)
+	await _punch(mon)
 	var health: float = mon.overall_health()
 
 	await _destroy(mon, &"jaw")
@@ -57,6 +58,30 @@ func run() -> void:
 	check(mon.dead and died, "destroying the core in phase 4 kills the monster")
 	check(mon.overall_health() < 0.1, "overall health near zero (%.3f)" % mon.overall_health())
 	await wait(3.0)
+
+
+## The mech's fists against the real monster: three taps, 26 m out, aimed
+## at its hips.
+func _punch(mon: Monster) -> void:
+	var mech: Mech = arena.mech
+	mech.set_controller(ScriptedPilot.new())
+	var fwd: Vector3 = -mon.global_basis.z
+	var p: Vector3 = mon.global_position + fwd * 26.0
+	mech.global_position = Vector3(p.x, mech.global_position.y, p.z)
+	mech.legs_heading = atan2(fwd.x, fwd.z)
+	mech.input.aim_target = mon.global_position + Vector3(0.0, 22.0, 0.0)
+	await wait(1.0)
+	var hits: Array[StringName] = []
+	var on_hit := func(kind: StringName, _p: Vector3, _d: float) -> void: hits.append(kind)
+	Events.hit_confirmed.connect(on_hit)
+	var before: float = mon.overall_health()
+	for i: int in 3:
+		(mech.controller as ScriptedPilot).press(&"melee_pressed")
+		await wait(0.2)
+	await wait(0.8)
+	Events.hit_confirmed.disconnect(on_hit)
+	check(hits.size() == 3 and mon.overall_health() < before, "a three-punch combo lands on the monster (%s)" % [hits])
+	mech.input.aim_target = Vector3.INF
 
 
 func _destroy(mon: Monster, id: StringName) -> void:

@@ -46,3 +46,10 @@ Each entry: what the spec asked for, what was built instead, and why.
     attack's weight grows the longer it goes unused and gets a large bonus
     until first used, so every available attack shows up in a fight. A
     windup cut short by a stagger refunds the attack's cooldown and variety.
+13. **Arms you fight with (added on request).** The arms are articulated
+    (shoulder, elbow, fist) and carry the rotary cannon on the right forearm
+    and the plasma cannon over the pile bunker on the left. The melee action
+    splits on how long it is held: a tap throws a punch, alternating fists in
+    a left-right-left combo whose last punch hits twice as hard; holding it
+    for 0.22 s drives the pile bunker, which strikes from the left fist. An
+    arm that is punching holds its weapon's fire.

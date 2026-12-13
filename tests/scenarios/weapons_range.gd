@@ -1,6 +1,7 @@
 extends Scenario
-## M2: every weapon against the target dummy, overheat lockout, shield block
-## and perfect-block reflection.
+## M2: every weapon against the target dummy (rotary, missiles, plasma, the
+## arms' punch combo and pile bunker), overheat lockout, shield block and
+## perfect-block reflection.
 
 var blocks: Array[bool] = []
 
@@ -69,10 +70,26 @@ func run() -> void:
 
 	mech.global_position = dummy.global_position + Vector3(0.0, 0.0, 24.0)
 	await wait(1.0)
+	var sides: Array[int] = []
+	var on_fired := func(id: StringName) -> void:
+		if id == &"punch":
+			sides.append(w.arms.side)
+	Events.weapon_fired.connect(on_fired)
+	dmg = dummy.damage_taken
+	for i: int in 3:
+		pilot.press(&"melee_pressed")
+		await wait(0.2)
+	await wait(0.8)
+	Events.weapon_fired.disconnect(on_fired)
+	check(sides == ([MechMelee.LEFT, MechMelee.RIGHT, MechMelee.LEFT] as Array[int]), "three taps throw a left-right-left punch combo %s" % [sides])
+	check(dummy.damage_taken - dmg >= w.punch.damage * 3.0, "the punches connect (%.0f)" % (dummy.damage_taken - dmg))
+	await wait(1.0)
 	dmg = dummy.damage_taken
 	pilot.press(&"melee_pressed")
-	await wait(1.2)
-	check(dummy.damage_taken - dmg >= 400.0, "pile bunker connects at close range (%.0f)" % (dummy.damage_taken - dmg))
+	mech.input.melee_held = true
+	await wait(1.0)
+	mech.input.melee_held = false
+	check(dummy.damage_taken - dmg >= 400.0, "holding melee drives the pile bunker (%.0f)" % (dummy.damage_taken - dmg))
 
 	mech.global_position = dummy.global_position + Vector3(0.0, 0.0, 60.0)
 	mech.input.shield = true

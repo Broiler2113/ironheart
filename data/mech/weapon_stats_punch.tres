@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/weapon_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"punch"
+damage = 90.0
+damage_type = 0
+poise = 30.0
+building_mult = 1.2
+sever_mult = 1.0
+heat_per_shot = 1.5
+blast_radius = 6.0
+cooldown = 0.5
+windup = 0.16
+active = 0.08
+recovery = 0.3
+reach = 18.0
+staggered_mult = 1.5
+combo_hits = 3
+combo_window = 0.5
+combo_finisher_mult = 2.0

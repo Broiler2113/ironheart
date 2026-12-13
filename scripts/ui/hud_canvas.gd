@@ -167,7 +167,7 @@ func _draw_gauges() -> void:
 	elif w.charge > 0.0:
 		plasma_text = "PLASMA  %d%%" % int(w.charge * 100.0)
 	_text(rbase + Vector2(0.0, 48.0), plasma_text, Color(0.5, 0.85, 1.0), 15)
-	_text(rbase + Vector2(0.0, 72.0), "BUNKER  %s" % ("READY" if w.melee_cooldown <= 0.0 and w.melee_state == MechWeapons.MeleeState.IDLE else "CYCLING"), HUD_COLOR, 15)
+	_text(rbase + Vector2(0.0, 72.0), "BUNKER  %s" % ("READY" if w.arms.bunker_ready() else "CYCLING"), HUD_COLOR, 15)
 
 
 func _draw_warnings() -> void:

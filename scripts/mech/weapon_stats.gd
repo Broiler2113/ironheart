@@ -42,6 +42,17 @@ extends Resource
 
 @export_group("Melee")
 @export var windup: float
+## Hit window after the windup, then the recovery before the arm is free.
+@export var active: float
+@export var recovery: float
 @export var reach: float
 @export var staggered_mult: float
 @export var grabbed_mult: float
+## Punches: chain length, seconds after a punch to continue the chain, and
+## damage/poise multiplier of the chain's last punch.
+@export var combo_hits: int
+@export var combo_window: float
+@export var combo_finisher_mult: float
+## Pile bunker: seconds the melee button is held before it drives the bunker
+## instead of punching.
+@export var hold_time: float
