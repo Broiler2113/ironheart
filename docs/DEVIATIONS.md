@@ -117,8 +117,8 @@ Each entry: what the spec asked for, what was built instead, and why.
     and damage what stands in them; they don't spread. At most `max_fires`
     burn at once.
 26. **Windshield layer.** The glass is a world-space quad in the cockpit
-    with its own shader rather than a full-screen pass. There is no rain or
-    weather, so the streak overlay is dust only. With no day/night cycle
+    with its own shader rather than a full-screen pass. There is no rain
+    (see 33), so the streak overlay is dust only. With no day/night cycle
     (the fight is at dusk) the interior light always reflects faintly, and
     more strongly when it flashes. Heat shimmer starts at 75% heat and is
     full while overheated.
@@ -127,4 +127,22 @@ Each entry: what the spec asked for, what was built instead, and why.
     for glancing down, the HUD for readability.
 28. **Comms.** Subtitle placeholders from `data/comms/comms_script.tres`,
     one line per event key with a cooldown; the radio static sound is M10.
-
+29. **Blood decals.** GPU particles can't report where droplets land, so a
+    heavy hit's spray drops one splat decal where a ray from just past the
+    hit meets the ground or a roof, rather than one per droplet.
+30. **Wound mask.** Each skin mesh has a per-instance `damage` value (its
+    part's lost HP) that opens noise-shaped wounds in object space; wounds
+    don't sit exactly where the shots landed. Armor plates don't wear the
+    wound shader: they break off instead.
+31. **Gore Off.** Severed limbs still fall off (they change the fight), but
+    the stumps are capped grey carapace, there are no fountains or chunks,
+    wounds show cracks and scorching only, and the windshield takes no
+    blood. Blood effects become pale sparks (`pale_sparks`, `spark_fountain`).
+32. **Death fall.** The body topples sideways (towards the side with more
+    standing buildings) onto the city; the fall crushes buildings and props
+    but not the mech, so the fight can't be lost after it is won.
+33. **Weather.** The weather setting adds falling ash around the mech; rain
+    isn't built (spec 10.2 allows rain or ash).
+34. **Lens dirt** is a fixed procedural smudge pattern lit by a blurred
+    bright pass of the frame, so it glows around any bright area (fires,
+    explosions, the sun) rather than only at light sources.

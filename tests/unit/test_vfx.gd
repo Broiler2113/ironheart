@@ -1,0 +1,190 @@
+extends GutTest
+## VfxManager and quality tiers: the gore setting keeps every organic effect
+## and decal out when Off and thins them when Reduced; pools, the particle
+## budget and the decal pool respect their caps; each quality tier carries
+## the values documented in docs/TUNING.md into the renderer and the VFX
+## manager; fountain pressure pulses and dies away.
+
+const TIER_FIELDS: Array[String] = ["sdfgi", "ssao", "ssr", "volumetric_fog", "glow", "fog", "shadow_distance",
+	"shadow_atlas_size", "msaa", "particle_mult", "max_gpu_particles", "debris_cap", "decal_cap"]
+
+var _gore: int
+var _quality: int
+var _holder: Node3D
+
+
+func before_each() -> void:
+	_gore = Settings.gore
+	_quality = Settings.quality
+	_holder = Node3D.new()
+	add_child_autofree(_holder)
+
+
+func after_each() -> void:
+	Settings.gore = _gore
+	Settings.quality = _quality
+	Settings.changed.emit()
+	VfxManager.clear()
+
+
+func _apply(gore: int, quality: int = -1) -> void:
+	Settings.gore = gore
+	if quality >= 0:
+		Settings.quality = quality
+	Settings.changed.emit()
+
+
+func _all_effects() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for e: StringName in EffectLibrary.SPECS:
+		out.append(e)
+	for e: StringName in EffectLibrary.CONTINUOUS:
+		out.append(e)
+	return out
+
+
+func _spawn_everything() -> Dictionary:
+	var before: Dictionary = VfxManager.spawned.duplicate()
+	for e: StringName in EffectLibrary.SPECS:
+		VfxManager.spawn(e, Vector3.ZERO)
+	for e: StringName in EffectLibrary.CONTINUOUS:
+		VfxManager.attach(e, _holder, Vector3.ZERO, Vector3.UP, 0.5)
+	var grew: Dictionary = {}
+	for e: StringName in VfxManager.spawned:
+		if int(VfxManager.spawned[e]) > int(before.get(e, 0)):
+			grew[e] = true
+	return grew
+
+
+func test_gore_off_removes_all_organic_gore() -> void:
+	_apply(Settings.Gore.OFF)
+	assert_eq(VfxManager.gore_scale(), 0.0, "the one gore flag every system reads")
+	for e: StringName in _all_effects():
+		assert_false(EffectLibrary.is_organic(VfxManager.resolve(e)), "%s resolves to something organic" % e)
+	var grew: Dictionary = _spawn_everything()
+	for e: StringName in grew:
+		assert_false(EffectLibrary.is_organic(e), "%s was spawned with gore Off" % e)
+	assert_true(grew.has(&"pale_sparks"), "blood is replaced by sparks")
+	assert_false(grew.has(&"wound_ooze"), "ooze has no substitute")
+	assert_null(VfxManager.decal(&"blood", Vector3.ZERO, Vector3.UP, 4.0))
+	assert_null(VfxManager.blood_pool(Vector3.ZERO, 10.0, 1.0))
+	assert_null(VfxManager.blood_splat(Vector3(0.0, 10.0, 0.0), Vector3.DOWN, 4.0))
+	assert_not_null(VfxManager.decal(&"scorch", Vector3.ZERO, Vector3.UP, 4.0), "non-organic decals still place")
+
+
+func test_full_and_reduced_gore() -> void:
+	_apply(Settings.Gore.FULL)
+	assert_eq(VfxManager.gore_scale(), 1.0)
+	for e: StringName in EffectLibrary.ORGANIC:
+		assert_eq(VfxManager.resolve(e), e)
+	assert_not_null(VfxManager.blood_pool(Vector3.ZERO, 10.0, 1.0))
+	_apply(Settings.Gore.REDUCED)
+	assert_eq(VfxManager.gore_scale(), VfxManager.REDUCED_RATIO)
+	for e: StringName in EffectLibrary.ORGANIC:
+		assert_eq(VfxManager.resolve(e), e, "Reduced keeps organic effects, thinned")
+	VfxManager.spawn(&"blood_spray", Vector3.ZERO)
+	var pool: Array = VfxManager._pools[&"blood_spray"]["nodes"]
+	var thinned: int = 0
+	for fx: Node3D in pool:
+		for c: Node in fx.get_children():
+			if c is GPUParticles3D and is_equal_approx((c as GPUParticles3D).amount_ratio, VfxManager.REDUCED_RATIO):
+				thinned += 1
+	assert_gt(thinned, 0, "spawned blood emits a fraction of its particles")
+	assert_null(VfxManager.decal(&"blood", Vector3.ZERO, Vector3.UP, 4.0), "no persistent decals on Reduced")
+	assert_eq(VfxManager.active_decals(), 0, "switching away from Full hides placed blood")
+
+
+func test_pools_and_budgets_respect_caps() -> void:
+	_apply(Settings.Gore.FULL, Settings.Quality.LOW)
+	var q: QualityPreset = Settings.quality_preset()
+	var size: int = int((EffectLibrary.SPECS[&"sparks"] as Dictionary)["pool"])
+	for i: int in size * 3:
+		VfxManager.spawn(&"sparks", Vector3.ZERO)
+	assert_eq((VfxManager._pools[&"sparks"]["nodes"] as Array).size(), size, "a pool never grows past its size")
+	for i: int in 400:
+		VfxManager.spawn(&"explosion", Vector3.ZERO)
+	assert_lte(VfxManager.active_particles(), q.max_gpu_particles, "particle budget holds")
+	assert_eq(VfxManager.decal_capacity(), q.decal_cap)
+	for i: int in q.decal_cap + 20:
+		VfxManager.blood_pool(Vector3(float(i), 0.0, 0.0), 6.0, 1.0)
+	assert_eq(VfxManager.active_decals(), q.decal_cap, "decals recycle the oldest past the cap")
+	_apply(Settings.Gore.FULL, Settings.Quality.ULTRA)
+	assert_eq(VfxManager.decal_capacity(), Settings.quality_preset().decal_cap, "the decal pool follows the tier")
+
+
+func test_quality_tiers_change_the_documented_parameters() -> void:
+	var doc: String = FileAccess.get_file_as_string("res://docs/TUNING.md")
+	var presets: Array[QualityPreset] = []
+	for tier: int in 4:
+		var q: QualityPreset = Settings.quality_preset(tier)
+		presets.append(q)
+		var row: PackedStringArray = _doc_row(doc, q.display_name)
+		assert_eq(row.size(), TIER_FIELDS.size(), "TUNING.md documents %s" % q.display_name)
+		if row.size() != TIER_FIELDS.size():
+			continue
+		for i: int in TIER_FIELDS.size():
+			var v: Variant = q.get(TIER_FIELDS[i])
+			if v is bool:
+				assert_eq(row[i], "on" if v else "off", "%s %s" % [q.display_name, TIER_FIELDS[i]])
+			else:
+				assert_almost_eq(float(row[i]), float(v), 0.001, "%s %s" % [q.display_name, TIER_FIELDS[i]])
+		var env := Environment.new()
+		var sun := DirectionalLight3D.new()
+		var view := SubViewport.new()
+		EnvironmentBuilder.apply_quality(env, sun, view, q)
+		assert_eq(env.sdfgi_enabled, q.sdfgi)
+		assert_eq(env.ssao_enabled, q.ssao)
+		assert_eq(env.ssr_enabled, q.ssr)
+		assert_eq(env.volumetric_fog_enabled, q.volumetric_fog)
+		assert_eq(env.glow_enabled, q.glow)
+		assert_eq(env.fog_enabled, q.fog)
+		assert_eq(sun.directional_shadow_max_distance, q.shadow_distance)
+		sun.free()
+		view.free()
+		_apply(Settings.gore, tier)
+		assert_eq(VfxManager._particle_mult, q.particle_mult, "VFX use the tier's particle multiplier")
+		assert_eq(VfxManager.decal_capacity(), q.decal_cap)
+	# The spec's tier table.
+	var low: QualityPreset = presets[0]
+	assert_true(not low.sdfgi and not low.ssao and not low.ssr and not low.volumetric_fog)
+	assert_eq(low.particle_mult, 0.4)
+	assert_eq(low.debris_cap, 60)
+	assert_true(presets[1].ssao and presets[1].fog and not presets[1].volumetric_fog)
+	assert_eq(presets[1].particle_mult, 0.7)
+	var high: QualityPreset = presets[2]
+	assert_true(high.sdfgi and high.ssr and high.ssao and high.volumetric_fog and high.glow)
+	assert_eq(high.particle_mult, 1.0)
+	var ultra: QualityPreset = presets[3]
+	assert_gt(ultra.shadow_atlas_size, high.shadow_atlas_size)
+	assert_gt(ultra.particle_mult, high.particle_mult)
+	assert_gt(ultra.debris_cap, high.debris_cap)
+	for tier: int in 3:
+		assert_lt(presets[tier].shadow_distance, presets[tier + 1].shadow_distance, "shadow reach grows with the tier")
+
+
+func _doc_row(doc: String, tier: String) -> PackedStringArray:
+	for line: String in doc.split("\n"):
+		if line.begins_with("| %s |" % tier):
+			var cells: PackedStringArray = []
+			for c: String in line.split("|").slice(2, -1):
+				cells.append(c.strip_edges())
+			return cells
+	return PackedStringArray()
+
+
+func test_fountain_pressure_pulses_and_dies_away() -> void:
+	var lo: float = INF
+	var hi: float = 0.0
+	var early: float = 0.0
+	var late: float = 0.0
+	for i: int in 100:
+		var t: float = float(i) / 100.0
+		var p: float = EffectLibrary.pulse_pressure(t, 9.0)
+		lo = minf(lo, p)
+		hi = maxf(hi, p)
+		early += p
+		late += EffectLibrary.pulse_pressure(t + 7.0, 9.0)
+	assert_gt(hi, lo * 2.0, "surges with the heartbeat")
+	assert_gt(early, late * 3.0, "pressure decays")
+	assert_eq(EffectLibrary.pulse_pressure(9.5, 9.0), 0.0, "spent at the end")
+	assert_gt(EffectLibrary.pulse_pressure(30.25, 0.0), 0.0, "no duration: keeps pumping")

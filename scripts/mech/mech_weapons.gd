@@ -296,8 +296,6 @@ func strike(stats: WeaponStats, origin: Vector3, damage_mult: float) -> int:
 			Events.hit_confirmed.emit(DamageInfo.hit_kind_name(hit_kind), info.position, info.amount)
 			if hit_kind == DamageInfo.Hit.ARMOR:
 				VfxManager.spawn(&"sparks", info.position, -dir, 1.5)
-			else:
-				VfxManager.spawn(&"blood_spray", info.position, -dir, 1.2)
 				if (info.position - mech.aim_origin()).length() < 45.0:
 					Events.glass_splatter.emit(&"blood", 0.6)
 	var bld := info.copy()

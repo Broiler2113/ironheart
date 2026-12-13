@@ -191,11 +191,10 @@ func _impact(i: int, pos: Vector3, normal: Vector3, collider: Object, space: Phy
 func _impact_feedback(kind: int, pos: Vector3, normal: Vector3, hit_kind: int, info: DamageInfo) -> void:
 	match kind:
 		Kind.BULLET:
-			if hit_kind == DamageInfo.Hit.FLESH or hit_kind == DamageInfo.Hit.WEAK:
-				VfxManager.spawn(&"blood_puff", pos, normal, 0.6)
-			elif hit_kind == DamageInfo.Hit.BUILDING or hit_kind == DamageInfo.Hit.NONE:
+			# Flesh hits: the target spawns its own gore, scaled by damage.
+			if hit_kind == DamageInfo.Hit.BUILDING or hit_kind == DamageInfo.Hit.NONE:
 				VfxManager.spawn(&"rubble_puff", pos, normal, 0.5)
-			else:
+			elif hit_kind != DamageInfo.Hit.FLESH and hit_kind != DamageInfo.Hit.WEAK:
 				VfxManager.spawn(&"sparks", pos, normal, 0.7)
 		Kind.MISSILE:
 			VfxManager.spawn(&"explosion", pos, normal, 0.8)

@@ -26,6 +26,17 @@ immediately in tests rather than silently falling back to a hidden default.
 | debris_cap | Hard cap of pooled debris rigid bodies |
 | decal_cap | Size of the blood/crack decal pool |
 
+Shipped values (checked against the `.tres` files by `tests/unit/test_vfx.gd`,
+which also checks that applying a tier sets them on the renderer and the VFX
+manager):
+
+| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | MSAA | Particles | GPU particle budget | Debris cap | Decal cap |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Low | off | off | off | off | on | on | 180 | 2048 | 0 | 0.4 | 8000 | 60 | 24 |
+| Medium | off | on | off | off | on | on | 300 | 4096 | 0 | 0.7 | 14000 | 100 | 48 |
+| High | on | on | on | on | on | on | 450 | 4096 | 1 | 1.0 | 20000 | 150 | 64 |
+| Ultra | on | on | on | on | on | on | 600 | 8192 | 2 | 1.3 | 26000 | 220 | 96 |
+
 ## Mech — `data/mech/mech_stats.tres` (`MechStats`)
 
 Grouped in the inspector: Movement, Torso and head, Boost, Camera, Power,
@@ -172,6 +183,28 @@ in one of its bands, `* flank_weight` (`prefers_flank`, mech more than
 | crush_radius, crush_heights, crush_ahead | Spheres up the body, a little ahead, that smash cells and props while it moves (every 0.1 s) |
 | walk_crush_damage, charge_crush_damage | Damage per crush tick walking and charging |
 | broken_head_tracking_mult | Windup tracking once the head is broken |
+
+## Monster gore and death — `data/monster/monster_stats.tres` (`MonsterStats`, "Gore and death")
+
+Hit gore scale is `clamp(sqrt(damage / gore_ref_damage), 0.3, 3)`: a rotary
+round gives about 0.3, a punch 1, the pile bunker 2, a plasma bolt 3. The
+wound shader opens each part by `1 - hp fraction`.
+
+| Field | Purpose |
+|---|---|
+| gore_ref_damage | Damage that gives a scale-1 blood puff |
+| gore_heavy_damage | From this damage a hit adds a spray, bone shards and a ground splat |
+| ooze_below, ooze_interval | Parts under this HP fraction drip from their wounds this often |
+| pool_interval, pool_size, pool_grow_time | While anything oozes, a pool spreads under the monster this often |
+| sever_pool_size | Pool under a severed limb's stump |
+| death_bursts, death_burst_interval | Death: wounds burst open one by one (the third tears a limb off) |
+| death_fall_start, death_fall_time | When the body starts to topple sideways, and how long the fall takes |
+| death_crush_damage, death_crush_radius | Damage to buildings and props at four points along the fall line on landing |
+| death_pool_size | The pool where the body lands |
+
+Effect pools, light flashes and particle layers are in
+`scripts/vfx/effect_library.gd` (`SPECS`, `CONTINUOUS`); the gore setting's
+Reduced ratio is `VfxManager.REDUCED_RATIO`.
 
 ## Attacks — `data/monster/attacks/*.tres` (`AttackStats`)
 

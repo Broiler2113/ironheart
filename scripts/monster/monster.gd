@@ -21,6 +21,14 @@ var _stride_phase: float = 0.0
 var _stagger_blend: float = 0.0
 var _collapse_blend: float = 0.0
 var _death_time: float = 0.0
+var _death_step: int = 0  ## wounds burst so far in the death sequence
+var _fell: bool = false
+var _fall_side: float = 1.0  ## +1 topples toward local +X
+var _ooze_t: float = 0.0
+var _pool_t: float = 0.0
+var _rng := RandomNumberGenerator.new()
+
+const DEATH_LEAN: float = 1.25  ## rad the body tips over when it falls
 
 
 func _ready() -> void:
@@ -51,9 +59,10 @@ func _physics_process(delta: float) -> void:
 		_death_time += delta
 		_collapse_blend = move_toward(_collapse_blend, 1.0, delta * 0.6)
 		body.pose(delta, 0.0, _stride_phase, Vector3.INF, 0.0, _collapse_blend, 0.0)
-		body.rotation.z = move_toward(body.rotation.z, 0.5, delta * 0.15) if _death_time > 1.5 else body.rotation.z
+		_death_sequence()
 		return
 	var r: Dictionary = model.update(delta)
+	_bleed(delta)
 	if bool(r["stood_up"]):
 		for id: StringName in MonsterDamageModel.LEGS:
 			body.set_part_enabled(id, true)
@@ -81,8 +90,26 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	if kind < 0:
 		kind = part_hit_kind(id)
 	var r: Dictionary = model.apply_hit(id, info, float(collider.get_meta(&"zone_mult", 1.0)))
+	_hit_gore(kind, info, float(r["damage"]))
 	_resolve(id, r, info.direction)
 	return kind
+
+
+## Impact gore scaled by damage: puffs on flesh, and for heavy hits a spray,
+## bone shards and a splat where the blood comes down.
+func _hit_gore(kind: int, info: DamageInfo, dmg: float) -> void:
+	if dmg <= 0.0:
+		return
+	var s: float = clampf(sqrt(dmg / stats.gore_ref_damage), 0.3, 3.0)
+	var heavy: bool = dmg >= stats.gore_heavy_damage
+	var back: Vector3 = -info.direction if info.direction.length_squared() > 0.01 else Vector3.UP
+	if kind == DamageInfo.Hit.FLESH or kind == DamageInfo.Hit.WEAK:
+		VfxManager.spawn(&"blood_puff", info.position, back, s)
+		if heavy:
+			VfxManager.spawn(&"blood_spray", info.position, back, s * 0.8)
+			VfxManager.blood_splat(info.position, info.direction, s * 4.0)
+	if heavy:
+		VfxManager.spawn(&"bone_shards", info.position, back, s)
 
 
 ## Hit feedback kind for a part: armor plates and the protected core read
@@ -95,6 +122,7 @@ func part_hit_kind(id: StringName) -> int:
 
 func _resolve(id: StringName, r: Dictionary, dir: Vector3) -> void:
 	var dmg: float = float(r["damage"])
+	body.set_wound(id, 1.0 - model.fraction(id))
 	if dmg > 0.0:
 		Events.monster_part_damaged.emit(id, dmg, model.fraction(id))
 	if bool(r["broke"]):
@@ -115,12 +143,10 @@ func _on_part_broken(id: StringName, severed: bool, dir: Vector3) -> void:
 		var root: Node3D = body.limb_roots[id]
 		var cut: Vector3 = root.global_position
 		var push: Vector3 = (dir * Vector3(1.0, 0.0, 1.0)).normalized() * 6.0 + Vector3.UP * 3.0 + velocity
-		body.sever(id, debris_parent if debris_parent else get_parent(), push)
-		var stump: Node3D = body.stumps[id]
-		var out_dir := Vector3(0.0, 0.4, 1.0) if id == &"tail" else Vector3(signf(stump.position.x), 0.4, -0.2)
-		VfxManager.attach(&"blood_fountain", stump, Vector3.ZERO, out_dir.normalized(), 9.0)
+		_sever_gore(id, body.sever(id, debris_parent if debris_parent else get_parent(), push), 9.0)
 		VfxManager.spawn(&"gore_chunks", cut, Vector3.UP, 2.0)
 		VfxManager.spawn(&"blood_spray", cut, dir * -1.0, 2.5)
+		VfxManager.blood_pool(Vector3(cut.x, global_position.y + 0.1, cut.z), stats.sever_pool_size, stats.pool_grow_time)
 		Events.monster_part_severed.emit(id, cut)
 		Events.camera_trauma.emit(0.6, cut)
 		GameState.hit_stop(0.08)
@@ -142,6 +168,38 @@ func _on_part_broken(id: StringName, severed: bool, dir: Vector3) -> void:
 		VfxManager.spawn(&"blood_spray", at, Vector3.UP, 2.0)
 
 
+## Pulsing fountains from the stump and from the cut end of the falling part.
+func _sever_gore(id: StringName, limb: RigidBody3D, stump_time: float) -> void:
+	var stump: Node3D = body.stumps[id]
+	var out_dir := Vector3(0.0, 0.4, 1.0) if id == &"tail" else Vector3(signf(stump.position.x), 0.4, -0.2)
+	VfxManager.attach(&"blood_fountain", stump, Vector3.ZERO, out_dir.normalized(), stump_time)
+	VfxManager.attach(&"blood_fountain", limb, Vector3.ZERO, Vector3.FORWARD if id == &"tail" else Vector3.UP, stump_time * 0.45)
+
+
+## Open wounds ooze while their part is under `ooze_below`, and pools
+## spread under the monster while anything oozes.
+func _bleed(delta: float) -> void:
+	_ooze_t -= delta
+	_pool_t -= delta
+	if _ooze_t > 0.0:
+		return
+	_ooze_t = stats.ooze_interval
+	var oozing: int = 0
+	for id: StringName in body.skin_meshes:
+		var meshes: Array = body.skin_meshes[id]
+		if meshes.is_empty() or not model.alive(id) or model.fraction(id) >= stats.ooze_below:
+			continue
+		oozing += 1
+		var mi: MeshInstance3D = meshes[_rng.randi() % meshes.size()] as MeshInstance3D
+		var half: Vector3 = mi.get_aabb().size * 0.35
+		var off := Vector3(_rng.randf_range(-half.x, half.x), _rng.randf_range(-half.y, half.y), _rng.randf_range(-half.z, half.z))
+		VfxManager.spawn(&"wound_ooze", mi.global_transform * off, Vector3.DOWN, 1.0 + (stats.ooze_below - model.fraction(id)) * 2.0)
+	if oozing > 0 and _pool_t <= 0.0:
+		_pool_t = stats.pool_interval
+		var at: Vector3 = global_position + Vector3(_rng.randf_range(-6.0, 6.0), 0.1, _rng.randf_range(-6.0, 6.0))
+		VfxManager.blood_pool(at, stats.pool_size * (0.7 + 0.15 * oozing), stats.pool_grow_time)
+
+
 func _update_core_visual() -> void:
 	var exposure: float = inverse_lerp(stats.core_protected_mult, 1.0, minf(model.core_mult(), 1.0))
 	body.set_core_exposure(exposure, model.core_forced_open)
@@ -159,9 +217,89 @@ func _die() -> void:
 	ai.stop()
 	for id: StringName in model.ids:
 		body.set_part_enabled(id, false)
-	VfxManager.spawn(&"explosion_large", (body.aim_nodes[&"core"] as Node3D).global_position, Vector3.UP, 1.5)
+	var core: Node3D = body.aim_nodes[&"core"] as Node3D
+	VfxManager.spawn(&"explosion_large", core.global_position, Vector3.UP, 1.5)
+	VfxManager.spawn(&"blood_mist", core.global_position, Vector3.UP, 2.0)
+	VfxManager.attach(&"blood_fountain", core, Vector3(0.0, 0.0, -3.0), Vector3(0.0, 0.3, -1.0).normalized(),
+		stats.death_fall_start + stats.death_fall_time + 3.0)
+	_fall_side = _fall_side_toward_city()
 	Events.camera_trauma.emit(1.0, global_position)
 	Events.monster_died.emit()
+
+
+## Death: wounds burst open one by one (an arm tears off on the way), then
+## the body topples sideways onto the city.
+func _death_sequence() -> void:
+	while _death_step < stats.death_bursts and _death_time >= 0.4 + _death_step * stats.death_burst_interval:
+		_burst_wound(_death_step)
+		_death_step += 1
+	var f: float = clampf((_death_time - stats.death_fall_start) / stats.death_fall_time, 0.0, 1.0)
+	body.rotation.z = -_fall_side * DEATH_LEAN * f * f
+	if f >= 1.0 and not _fell:
+		_fell = true
+		_land()
+
+
+func _burst_wound(step: int) -> void:
+	var ids: Array[StringName] = []
+	for id: StringName in body.skin_meshes:
+		if not (body.skin_meshes[id] as Array).is_empty() and body.aim_nodes.has(id) and not model.severed.get(id, false):
+			ids.append(id)
+	if ids.is_empty():
+		return
+	var id: StringName = ids[(step * 5) % ids.size()]
+	var at: Vector3 = (body.aim_nodes[id] as Node3D).global_position
+	body.set_wound(id, 1.0)
+	VfxManager.spawn(&"blood_spray", at, Vector3.UP, 3.0)
+	VfxManager.spawn(&"gore_chunks", at, Vector3.UP, 2.5)
+	VfxManager.blood_splat(at, Vector3.UP, 10.0)
+	Events.camera_trauma.emit(0.35, at)
+	if step == 2:
+		_tear_limb()
+
+
+## One limb still attached rips off (visual only: the fight is over).
+func _tear_limb() -> void:
+	for id: StringName in [&"left_arm", &"right_arm", &"tail"]:
+		if model.severed.get(id, false):
+			continue
+		var root: Node3D = body.limb_roots[id]
+		var cut: Vector3 = root.global_position
+		model.severed[id] = true
+		_sever_gore(id, body.sever(id, debris_parent if debris_parent else get_parent(), global_basis.x * _fall_side * 5.0 + Vector3.UP * 4.0), 5.0)
+		VfxManager.spawn(&"gore_chunks", cut, Vector3.UP, 2.5)
+		return
+
+
+## Topple toward the side with more standing buildings near the fall line.
+func _fall_side_toward_city() -> float:
+	if not is_instance_valid(GameState.city):
+		return 1.0
+	var city: City = GameState.city as City
+	var count: Array[int] = [0, 0]
+	for b: Building in city.buildings:
+		if b.destroyed:
+			continue
+		for k: int in 2:
+			if b.global_position.distance_to(global_position + global_basis.x * (-30.0 if k == 0 else 30.0)) < 35.0:
+				count[k] += 1
+	return 1.0 if count[1] >= count[0] else -1.0
+
+
+## The body hits the ground: crush damage to buildings and props along the
+## fall line, dust, and a large pool.
+func _land() -> void:
+	var side: Vector3 = global_basis.x * _fall_side
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	for k: int in 4:
+		var p: Vector3 = global_position + side * (10.0 + k * 10.0) + Vector3.UP * 6.0
+		var info := DamageInfo.make(stats.death_crush_damage, DamageInfo.Type.KINETIC, p, Vector3.DOWN, self)
+		info.radius = stats.death_crush_radius
+		Combat.explode(space, p, stats.death_crush_radius, info, Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.PROPS, false)
+		VfxManager.spawn(&"dust_cloud", Vector3(p.x, global_position.y + 1.0, p.z), Vector3.UP, 2.5)
+	VfxManager.blood_pool(global_position + side * 22.0 + Vector3.UP * 0.1, stats.death_pool_size, 8.0)
+	Events.camera_trauma.emit(1.0, global_position + side * 25.0)
+	Events.monster_landed.emit(global_position + side * 25.0)
 
 
 # --- queries for targeting, HUD, AI ------------------------------------------

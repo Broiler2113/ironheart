@@ -37,6 +37,7 @@ signal monster_attack_started(attack_id: StringName)
 signal monster_staggered(collapsed: bool)
 signal monster_footstep(world_pos: Vector3, strength: float)
 signal monster_died
+signal monster_landed(world_pos: Vector3)  ## the dead body hits the ground at the end of the death sequence
 
 # --- fight flow ---
 signal phase_changed(old_phase: int, new_phase: int)

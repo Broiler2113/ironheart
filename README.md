@@ -52,6 +52,23 @@ warning, flash red when the mech is in danger and flicker with a reactor
 leak. Damaged sensors make the HUD glitch and the radar noisy; destroyed
 ones blank the radar. An EMP drops the screens to static.
 
+## Gore and effects
+
+The monster's hide splits where it is hurt: cracks first, then raw flesh,
+then glowing fluid as a part nears breaking, and badly hurt parts ooze and
+leave spreading pools. Hits throw blood scaled to the damage (heavy ones
+add bone shards and splats where the blood lands); severed limbs pump
+blood from both ends in surges that die away. When the monster dies its
+wounds burst, a limb tears off and the body topples onto the buildings
+beside it, crushing them. Explosions throw a fireball, smoke, sparks, a
+ring and a refraction shockwave. The mech vents coolant while venting or
+overheated, heavy hits make the view split into colours, and a red
+vignette closes in as structure drops below half. Gore can be set to Off
+(sparks instead of blood, no wounds or blood on the glass, capped stumps),
+Reduced (thinner sprays, no blood decals) or Full. Quality tiers set the
+lighting features, shadows, particle counts and the debris and decal caps
+(table in `docs/TUNING.md`). The weather setting adds falling ash.
+
 ## Mech damage
 
 The mech has seven components: cockpit, sensors, torso, reactor, both arms and

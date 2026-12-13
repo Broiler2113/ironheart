@@ -5,9 +5,12 @@ extends RefCounted
 ## optional light flash and shockwave ring. Spawned through VfxManager pools.
 ## Layer keys: amount, life, vel [min,max], spread (deg), gravity, scale
 ## [min,max], curve (grow|shrink|puff), colors [..], blend (add|mix), sphere
-## (emission radius), damping, collide, explosiveness, dir.
+## (emission radius), damping, collide, explosiveness, dir. Spec keys: pool,
+## light, ring (torus radius), wave (refraction sphere radius); continuous
+## specs may set pulse (heartbeat surges, see pulse_pressure()).
 
-const ORGANIC: Array[StringName] = [&"blood_puff", &"blood_spray", &"gore_chunks", &"blood_fountain", &"wound_ooze", &"blood_mist"]
+const ORGANIC: Array[StringName] = [&"blood_puff", &"blood_spray", &"gore_chunks", &"bone_shards", &"blood_fountain", &"wound_ooze", &"blood_mist"]
+const WAVE_SHADER: Shader = preload("res://shaders/shockwave.gdshader")
 
 const SPECS: Dictionary = {
 	&"muzzle_flash": {"pool": 10, "layers": [
@@ -15,7 +18,7 @@ const SPECS: Dictionary = {
 		"light": {"color": Color(1.0, 0.72, 0.35), "energy": 4.0, "range": 16.0, "time": 0.07}},
 	&"sparks": {"pool": 24, "layers": [
 		{"amount": 22, "life": 0.45, "vel": [10.0, 32.0], "spread": 60.0, "gravity": 25.0, "scale": [0.18, 0.4], "curve": "shrink", "colors": [Color(1.0, 0.9, 0.5), Color(1.0, 0.45, 0.1, 0.0)], "blend": "add"}]},
-	&"ichor_sparks": {"pool": 24, "layers": [
+	&"pale_sparks": {"pool": 24, "layers": [
 		{"amount": 18, "life": 0.5, "vel": [8.0, 24.0], "spread": 55.0, "gravity": 20.0, "scale": [0.2, 0.45], "curve": "shrink", "colors": [Color(0.8, 0.9, 1.0), Color(0.4, 0.5, 0.9, 0.0)], "blend": "add"}]},
 	&"blood_puff": {"pool": 24, "layers": [
 		{"amount": 16, "life": 0.7, "vel": [6.0, 20.0], "spread": 45.0, "gravity": 18.0, "scale": [0.8, 2.0], "curve": "puff", "colors": [Color(0.55, 0.02, 0.02, 0.95), Color(0.25, 0.0, 0.0, 0.0)], "blend": "mix", "collide": true}]},
@@ -26,6 +29,8 @@ const SPECS: Dictionary = {
 		{"amount": 20, "life": 2.5, "vel": [1.0, 5.0], "spread": 180.0, "gravity": 1.0, "scale": [6.0, 14.0], "curve": "grow", "colors": [Color(0.45, 0.02, 0.02, 0.45), Color(0.2, 0.0, 0.0, 0.0)], "blend": "mix", "sphere": 4.0}]},
 	&"gore_chunks": {"pool": 8, "layers": [
 		{"amount": 24, "life": 2.5, "vel": [10.0, 30.0], "spread": 60.0, "gravity": 30.0, "scale": [0.8, 2.0], "curve": "none", "colors": [Color(0.45, 0.05, 0.04), Color(0.3, 0.02, 0.02)], "blend": "mix", "collide": true}]},
+	&"bone_shards": {"pool": 10, "layers": [
+		{"amount": 18, "life": 1.8, "vel": [12.0, 30.0], "spread": 55.0, "gravity": 30.0, "scale": [0.3, 0.9], "curve": "none", "colors": [Color(0.85, 0.8, 0.68), Color(0.6, 0.55, 0.45)], "blend": "mix", "collide": true}]},
 	&"rubble_puff": {"pool": 24, "layers": [
 		{"amount": 10, "life": 1.0, "vel": [2.0, 7.0], "spread": 50.0, "gravity": 2.0, "scale": [1.5, 3.5], "curve": "grow", "colors": [Color(0.55, 0.52, 0.48, 0.7), Color(0.45, 0.43, 0.4, 0.0)], "blend": "mix"},
 		{"amount": 8, "life": 1.2, "vel": [6.0, 16.0], "spread": 55.0, "gravity": 25.0, "scale": [0.3, 0.7], "curve": "none", "colors": [Color(0.3, 0.29, 0.28), Color(0.25, 0.24, 0.23)], "blend": "mix", "collide": true}]},
@@ -33,16 +38,16 @@ const SPECS: Dictionary = {
 		{"amount": 26, "life": 0.7, "vel": [6.0, 18.0], "spread": 180.0, "gravity": -4.0, "scale": [3.0, 7.0], "curve": "puff", "colors": [Color(1.0, 0.9, 0.55), Color(1.0, 0.45, 0.1, 0.9), Color(0.25, 0.1, 0.05, 0.0)], "blend": "add", "sphere": 2.0},
 		{"amount": 18, "life": 2.6, "vel": [3.0, 9.0], "spread": 180.0, "gravity": -3.0, "scale": [5.0, 11.0], "curve": "grow", "colors": [Color(0.2, 0.18, 0.16, 0.75), Color(0.1, 0.09, 0.08, 0.0)], "blend": "mix", "sphere": 3.0, "damping": 2.0},
 		{"amount": 30, "life": 0.8, "vel": [20.0, 50.0], "spread": 180.0, "gravity": 20.0, "scale": [0.2, 0.45], "curve": "shrink", "colors": [Color(1.0, 0.85, 0.4), Color(1.0, 0.4, 0.1, 0.0)], "blend": "add"}],
-		"light": {"color": Color(1.0, 0.6, 0.25), "energy": 9.0, "range": 45.0, "time": 0.35}, "ring": 18.0},
+		"light": {"color": Color(1.0, 0.6, 0.25), "energy": 9.0, "range": 45.0, "time": 0.35}, "ring": 18.0, "wave": 16.0},
 	&"explosion_large": {"pool": 8, "layers": [
 		{"amount": 50, "life": 1.2, "vel": [10.0, 30.0], "spread": 180.0, "gravity": -6.0, "scale": [8.0, 18.0], "curve": "puff", "colors": [Color(1.0, 0.9, 0.55), Color(1.0, 0.4, 0.08, 0.9), Color(0.2, 0.08, 0.04, 0.0)], "blend": "add", "sphere": 6.0},
 		{"amount": 34, "life": 5.0, "vel": [4.0, 14.0], "spread": 180.0, "gravity": -5.0, "scale": [14.0, 28.0], "curve": "grow", "colors": [Color(0.16, 0.14, 0.13, 0.8), Color(0.08, 0.07, 0.07, 0.0)], "blend": "mix", "sphere": 8.0, "damping": 1.5},
 		{"amount": 60, "life": 1.4, "vel": [30.0, 80.0], "spread": 180.0, "gravity": 22.0, "scale": [0.3, 0.8], "curve": "shrink", "colors": [Color(1.0, 0.85, 0.4), Color(1.0, 0.35, 0.1, 0.0)], "blend": "add"}],
-		"light": {"color": Color(1.0, 0.55, 0.2), "energy": 16.0, "range": 120.0, "time": 0.6}, "ring": 60.0},
+		"light": {"color": Color(1.0, 0.55, 0.2), "energy": 16.0, "range": 120.0, "time": 0.6}, "ring": 60.0, "wave": 55.0},
 	&"plasma_burst": {"pool": 8, "layers": [
 		{"amount": 30, "life": 0.6, "vel": [8.0, 30.0], "spread": 180.0, "gravity": 0.0, "scale": [1.5, 4.0], "curve": "shrink", "colors": [Color(0.85, 0.97, 1.0), Color(0.3, 0.6, 1.0, 0.0)], "blend": "add", "sphere": 1.5},
 		{"amount": 40, "life": 0.7, "vel": [20.0, 60.0], "spread": 180.0, "gravity": 10.0, "scale": [0.2, 0.5], "curve": "shrink", "colors": [Color(0.7, 0.95, 1.0), Color(0.2, 0.5, 1.0, 0.0)], "blend": "add"}],
-		"light": {"color": Color(0.45, 0.75, 1.0), "energy": 10.0, "range": 40.0, "time": 0.3}, "ring": 14.0},
+		"light": {"color": Color(0.45, 0.75, 1.0), "energy": 10.0, "range": 40.0, "time": 0.3}, "ring": 14.0, "wave": 14.0},
 	&"acid_splash": {"pool": 10, "layers": [
 		{"amount": 30, "life": 1.0, "vel": [6.0, 20.0], "spread": 70.0, "gravity": 20.0, "scale": [0.8, 2.0], "curve": "puff", "colors": [Color(0.6, 1.0, 0.2), Color(0.3, 0.7, 0.1, 0.0)], "blend": "add", "collide": true},
 		{"amount": 12, "life": 2.5, "vel": [1.0, 4.0], "spread": 90.0, "gravity": -2.0, "scale": [4.0, 9.0], "curve": "grow", "colors": [Color(0.4, 0.8, 0.2, 0.5), Color(0.2, 0.4, 0.1, 0.0)], "blend": "mix", "sphere": 3.0}],
@@ -66,7 +71,7 @@ const SPECS: Dictionary = {
 		"light": {"color": Color(1.0, 0.7, 0.3), "energy": 1.5, "range": 2.5, "time": 0.12}},
 	&"debris_dust": {"pool": 16, "layers": [
 		{"amount": 12, "life": 3.0, "vel": [2.0, 8.0], "spread": 90.0, "gravity": 0.5, "scale": [6.0, 14.0], "curve": "grow", "colors": [Color(0.52, 0.48, 0.44, 0.6), Color(0.45, 0.42, 0.38, 0.0)], "blend": "mix", "sphere": 5.0, "damping": 1.5}]},
-	&"wound_ooze": {"pool": 12, "layers": [
+	&"wound_ooze": {"pool": 16, "layers": [
 		{"amount": 6, "life": 1.4, "vel": [1.0, 4.0], "spread": 40.0, "gravity": 14.0, "scale": [0.5, 1.2], "curve": "none", "colors": [Color(0.5, 0.03, 0.02, 0.9), Color(0.3, 0.0, 0.0, 0.0)], "blend": "mix"}]},
 }
 
@@ -77,13 +82,15 @@ const CONTINUOUS: Dictionary = {
 	&"thruster": {"amount": 70, "life": 0.25, "vel": [25.0, 45.0], "spread": 8.0, "gravity": 0.0, "scale": [0.6, 1.4], "curve": "shrink", "colors": [Color(0.85, 0.9, 1.0), Color(0.35, 0.55, 1.0, 0.6), Color(0.2, 0.3, 0.8, 0.0)], "blend": "add", "dir": Vector3(0, 0, 1)},
 	&"fire": {"amount": 60, "life": 1.3, "vel": [3.0, 8.0], "spread": 20.0, "gravity": -6.0, "scale": [2.5, 6.0], "curve": "puff", "colors": [Color(1.0, 0.85, 0.4), Color(1.0, 0.4, 0.08, 0.8), Color(0.2, 0.08, 0.04, 0.0)], "blend": "add", "sphere": 5.0},
 	&"smoke_column": {"amount": 40, "life": 9.0, "vel": [5.0, 9.0], "spread": 12.0, "gravity": -1.0, "scale": [8.0, 22.0], "curve": "grow", "colors": [Color(0.12, 0.11, 0.1, 0.65), Color(0.2, 0.19, 0.18, 0.0)], "blend": "mix", "sphere": 6.0, "damping": 0.2},
-	&"blood_fountain": {"amount": 90, "life": 1.6, "vel": [12.0, 26.0], "spread": 18.0, "gravity": 24.0, "scale": [0.8, 2.0], "curve": "puff", "colors": [Color(0.6, 0.02, 0.02), Color(0.3, 0.0, 0.0, 0.0)], "blend": "mix", "collide": true},
-	&"ichor_fountain": {"amount": 50, "life": 0.6, "vel": [10.0, 22.0], "spread": 25.0, "gravity": 15.0, "scale": [0.2, 0.5], "curve": "shrink", "colors": [Color(0.8, 0.9, 1.0), Color(0.3, 0.5, 1.0, 0.0)], "blend": "add"},
+	&"blood_fountain": {"amount": 90, "life": 1.6, "vel": [12.0, 26.0], "spread": 18.0, "gravity": 24.0, "scale": [0.8, 2.0], "curve": "puff", "colors": [Color(0.6, 0.02, 0.02), Color(0.3, 0.0, 0.0, 0.0)], "blend": "mix", "collide": true, "pulse": true},
+	&"spark_fountain": {"amount": 50, "life": 0.6, "vel": [10.0, 22.0], "spread": 25.0, "gravity": 15.0, "scale": [0.2, 0.5], "curve": "shrink", "colors": [Color(0.8, 0.9, 1.0), Color(0.3, 0.5, 1.0, 0.0)], "blend": "add", "pulse": true},
+	&"coolant_spray": {"amount": 70, "life": 0.9, "vel": [14.0, 24.0], "spread": 12.0, "gravity": 4.0, "scale": [0.4, 1.6], "curve": "grow", "colors": [Color(0.8, 0.95, 1.0, 0.8), Color(0.85, 0.9, 0.95, 0.0)], "blend": "mix"},
 	&"rain": {"amount": 2500, "life": 1.2, "vel": [55.0, 65.0], "spread": 3.0, "gravity": 0.0, "scale": [0.08, 0.12], "curve": "none", "colors": [Color(0.7, 0.75, 0.8, 0.45), Color(0.7, 0.75, 0.8, 0.45)], "blend": "mix", "dir": Vector3(0.1, -1, 0), "box": Vector3(90, 2, 90)},
 	&"ash": {"amount": 1500, "life": 8.0, "vel": [1.0, 3.0], "spread": 60.0, "gravity": 0.6, "scale": [0.12, 0.3], "curve": "none", "colors": [Color(0.3, 0.28, 0.26, 0.8), Color(0.5, 0.3, 0.2, 0.6)], "blend": "mix", "box": Vector3(110, 40, 110)},
 }
 
 static var _soft_tex: Texture2D = null
+static var _wave_mat: ShaderMaterial = null
 static var _draw_cache: Dictionary = {}
 
 
@@ -152,6 +159,23 @@ static func build(effect: StringName, particle_mult: float) -> Node3D:
 		root.add_child(ring)
 		root.set_meta(&"ring", ring)
 		root.set_meta(&"ring_radius", float(spec["ring"]))
+	if spec.has("wave"):
+		var wave := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 1.0
+		sm.height = 2.0
+		sm.radial_segments = 24
+		sm.rings = 12
+		wave.mesh = sm
+		if _wave_mat == null:
+			_wave_mat = ShaderMaterial.new()
+			_wave_mat.shader = WAVE_SHADER
+		wave.material_override = _wave_mat
+		wave.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		wave.visible = false
+		root.add_child(wave)
+		root.set_meta(&"wave", wave)
+		root.set_meta(&"wave_radius", float(spec["wave"]))
 	root.set_meta(&"life", life)
 	root.set_meta(&"particles", total)
 	return root
@@ -248,6 +272,21 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 		_draw_cache[key] = q
 	p.draw_pass_1 = _draw_cache[key] as Mesh
 	return p
+
+
+## Fountain pressure: heartbeat surges that die away over `duration` (0 =
+## steady surges).
+static func pulse_pressure(t: float, duration: float) -> float:
+	var decay: float = pow(clampf(1.0 - t / duration, 0.0, 1.0), 1.5) if duration > 0.0 else 1.0
+	return decay * (0.35 + 0.65 * pow(maxf(sin(t * TAU * 1.2), 0.0), 2.0))
+
+
+## Rescales a layer's launch speed only (fountain pressure).
+static func set_layer_velocity(p: GPUParticles3D, s: float) -> void:
+	var m: ParticleProcessMaterial = p.process_material as ParticleProcessMaterial
+	var base: Array = m.get_meta(&"base") as Array
+	m.initial_velocity_min = float(base[2]) * s
+	m.initial_velocity_max = float(base[3]) * s
 
 
 ## Rescales a pooled particle layer's size, speed and emission radius.

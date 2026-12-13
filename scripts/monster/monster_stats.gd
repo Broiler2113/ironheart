@@ -109,3 +109,26 @@ extends Resource
 @export var charge_stun_time: float
 ## Telegraph tracking multiplier once the head is broken.
 @export var broken_head_tracking_mult: float
+
+@export_group("Gore and death")
+## Damage that gives a scale-1 hit puff (scale grows with the square root).
+@export var gore_ref_damage: float
+## Hits from this much damage add bone shards, a spray and a ground splat.
+@export var gore_heavy_damage: float
+## Parts below this HP fraction ooze from their wounds.
+@export var ooze_below: float
+@export var ooze_interval: float
+## While any part oozes, a ground pool spreads under the monster this often.
+@export var pool_interval: float
+@export var pool_size: float
+@export var pool_grow_time: float
+@export var sever_pool_size: float
+## Death: wounds burst open one by one, then the body topples sideways.
+@export var death_bursts: int
+@export var death_burst_interval: float
+@export var death_fall_start: float
+@export var death_fall_time: float
+## Crush damage to buildings and props along the fall line when it lands.
+@export var death_crush_damage: float
+@export var death_crush_radius: float
+@export var death_pool_size: float

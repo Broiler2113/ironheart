@@ -74,7 +74,10 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 		(_nodes[id] as Area3D).visible = false
 		(_nodes[id] as Area3D).collision_layer = 0
 		Events.monster_part_broken.emit(id)
-	return int((PARTS[id] as Array)[2])
+	var kind: int = int((PARTS[id] as Array)[2])
+	if kind != DamageInfo.Hit.ARMOR:
+		VfxManager.spawn(&"blood_puff", info.position, -info.direction, clampf(sqrt(info.amount / 100.0), 0.3, 3.0))
+	return kind
 
 
 func target_candidates() -> Array[Dictionary]:

@@ -60,6 +60,12 @@ script, scene and resource so they all get parsed.
   (`GlassState` holds cracks, films and the wiper; `cockpit_glass` shader
   draws it). Lighting follows `MechIntegrity.alert()`. Comms lines come from
   `Comms` + `data/comms/comms_script.tres` through `Events.comms`.
+- VFX: spawn named effects through `VfxManager` (`spawn`, `attach`,
+  `decal`, `blood_splat`, `blood_pool`); never instance particles directly.
+  Organic effects are listed in `EffectLibrary.ORGANIC`; anything else that
+  shows gore (glass blood, the wound shader, stumps) scales by
+  `VfxManager.gore_scale()`. The monster's skin meshes wear
+  `monster_skin.gdshader`; `MonsterBody.set_wound(part, amount)` opens them.
 - Scenarios extend `Scenario` (`tests/scenarios/scenario.gd`): it loads the
   arena, awaits `run()`, and `check()` results set the exit code. Drive the
   mech with `ScriptedPilot`. Lint before running one by hand: a scenario whose

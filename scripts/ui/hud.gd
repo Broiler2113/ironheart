@@ -9,6 +9,7 @@ var mech: Mech = null
 var canvas: HudCanvas = null
 var degradation: float = 0.0
 var emp: float = 0.0
+var post_fx: PostFx = null
 
 var _sub: SubViewport = null
 var _mat: ShaderMaterial = null
@@ -30,6 +31,10 @@ func setup(m: Mech) -> void:
 	var comms := Comms.new()
 	comms.name = "Comms"
 	add_child(comms)
+	post_fx = PostFx.new()
+	post_fx.name = "PostFx"
+	add_child(post_fx)
+	post_fx.setup(m)
 	var rect := TextureRect.new()
 	rect.name = "HudView"
 	rect.texture = _sub.get_texture()

@@ -16,6 +16,8 @@ var monster: Monster = null
 var city: City = null
 ## Weapons-range mode: a static target dummy instead of the monster.
 var use_target_dummy: bool = false
+## Falling ash around the mech (the weather setting).
+var ash: GPUParticles3D = null
 
 
 func _ready() -> void:
@@ -40,6 +42,9 @@ func _ready() -> void:
 	add_child(mech)
 	GameState.mech = mech
 	projectiles.shield_provider = mech
+	ash = VfxManager.attach(&"ash", mech, Vector3(0.0, 25.0, 0.0), Vector3.DOWN)
+	_apply_weather()
+	Settings.changed.connect(_apply_weather)
 	if use_target_dummy:
 		var dummy := TargetDummy.new()
 		dummy.name = "TargetDummy"
@@ -72,6 +77,10 @@ func _exit_tree() -> void:
 
 func _apply_quality() -> void:
 	EnvironmentBuilder.apply_quality(env_nodes["environment"] as Environment, env_nodes["sun"] as DirectionalLight3D, get_viewport(), Settings.quality_preset())
+
+
+func _apply_weather() -> void:
+	ash.emitting = Settings.weather
 
 
 func _build_ground() -> void:

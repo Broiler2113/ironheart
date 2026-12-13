@@ -18,6 +18,7 @@ const LIGHT_WARN := Color(1.0, 0.6, 0.2)
 const LIGHT_CRIT := Color(1.0, 0.12, 0.08)
 const LIGHT_LEAK := Color(0.7, 1.0, 0.75)
 ## Hanging items: pivot under the window frame, cord length.
+const CLOSE_GORE_RANGE: float = 35.0
 const HANGERS: Array[Vector4] = [Vector4(1.25, 1.33, -2.0, 0.2), Vector4(-1.6, 1.33, -2.0, 0.28)]
 
 var mech: Mech = null
@@ -126,7 +127,9 @@ func build() -> void:
 	interior_light.shadow_enabled = false
 	add_child(interior_light)
 	Events.glass_impact.connect(glass_state.impact)
-	Events.glass_splatter.connect(glass_state.splatter)
+	Events.glass_splatter.connect(_splatter)
+	Events.hit_confirmed.connect(_on_hit_confirmed)
+	Settings.changed.connect(_on_settings_changed)
 	Events.explosion.connect(_on_explosion)
 	Events.building_collapse_started.connect(_on_collapse)
 	Events.monster_part_severed.connect(_on_severed)
@@ -256,6 +259,24 @@ func _kick(v: Vector2) -> void:
 
 # --- what lands on the glass ---------------------------------------------------------
 
+## Blood on the glass follows the gore setting (none when Off).
+func _splatter(kind: StringName, amount: float) -> void:
+	glass_state.splatter(kind, amount * (VfxManager.gore_scale() if kind == &"blood" else 1.0))
+
+
+func _on_settings_changed() -> void:
+	if VfxManager.gore_scale() == 0.0:
+		glass_state.blood = 0.0
+		glass_state.streaks = 0.0
+
+
+## Flesh struck at close range spatters the windshield.
+func _on_hit_confirmed(kind: StringName, pos: Vector3, damage: float) -> void:
+	var d: float = pos.distance_to(global_position)
+	if (kind == &"flesh" or kind == &"weak") and d < CLOSE_GORE_RANGE:
+		_splatter(&"blood", clampf(damage / 1500.0, 0.0, 0.35) * (1.0 - d / CLOSE_GORE_RANGE))
+
+
 func _on_explosion(pos: Vector3, radius: float, _damage: float) -> void:
 	var d: float = pos.distance_to(global_position)
 	if d < radius + 30.0:
@@ -272,7 +293,7 @@ func _on_collapse(_b: Node, pos: Vector3, _mass: float) -> void:
 func _on_severed(_id: StringName, pos: Vector3) -> void:
 	var d: float = pos.distance_to(global_position)
 	if d < 80.0:
-		glass_state.splatter(&"blood", 0.5 * (1.0 - d / 80.0))
+		_splatter(&"blood", 0.5 * (1.0 - d / 80.0))
 
 
 func _on_mech_damaged(_c: StringName, amount: float, type: int, _pos: Vector3) -> void:

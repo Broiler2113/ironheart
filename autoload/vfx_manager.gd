@@ -1,22 +1,35 @@
 extends Node
 ## Named effects -> pooled instances (round-robin), light flashes, shockwave
-## rings and a capped decal pool. Respects the gore setting (organic effects
-## are swapped for non-organic ones when Off and thinned when Reduced) and
-## the quality tier's particle multiplier and particle budget.
+## rings and refraction waves, pulsing fountains and a capped decal pool
+## (blood splats, growing ground pools, cracks, scorch, acid). Respects the
+## gore setting (organic effects are swapped for non-organic ones when Off
+## and thinned when Reduced; organic decals need Full) and the quality
+## tier's particle multiplier, particle budget and decal cap.
 
 const GORE_SUBSTITUTE: Dictionary = {
-	&"blood_puff": &"ichor_sparks",
-	&"blood_spray": &"ichor_sparks",
+	&"blood_puff": &"pale_sparks",
+	&"blood_spray": &"pale_sparks",
 	&"blood_mist": &"",
 	&"gore_chunks": &"sparks",
+	&"bone_shards": &"sparks",
 	&"wound_ooze": &"",
-	&"blood_fountain": &"ichor_fountain",
+	&"blood_fountain": &"spark_fountain",
 }
+const ORGANIC_DECALS: Array[StringName] = [&"blood", &"pool"]
+const DECAL_COLORS: Dictionary = {
+	&"blood": Color(0.5, 0.03, 0.02), &"pool": Color(0.42, 0.02, 0.015), &"crack": Color(0.15, 0.14, 0.13),
+	&"scorch": Color(0.05, 0.04, 0.04), &"acid": Color(0.35, 0.8, 0.1),
+}
+const DECAL_DEPTH: float = 4.0
 const REDUCED_RATIO: float = 0.35
+const WAVE_TIME: float = 0.5
 
 var _pools: Dictionary = {}  ## effect -> {"nodes": Array[Node3D], "next": int}
 var _flashes: Array[Dictionary] = []
 var _rings: Array[Dictionary] = []
+var _waves: Array[Dictionary] = []
+var _pulses: Array[Dictionary] = []  ## pulsing fountains: {p, t, dur, ratio}
+var _growing: Array[Dictionary] = []  ## spreading pools: {decal, t, dur, size}
 var _budget: Array[Vector2] = []  ## x = expiry time, y = particle count
 var _decals: Array[Decal] = []
 var _decal_next: int = 0
@@ -41,6 +54,16 @@ func _on_settings_changed() -> void:
 	_particle_mult = q.particle_mult
 	_max_particles = q.max_gpu_particles
 	_resize_decals(q.decal_cap)
+	if Settings.gore != Settings.Gore.FULL:
+		for d: Decal in _decals:
+			if ORGANIC_DECALS.has(d.get_meta(&"kind", &"") as StringName):
+				d.visible = false
+
+
+## How much organic gore shows: 0 Off, REDUCED_RATIO Reduced, 1 Full. The
+## one gore flag every system reads (glass blood, wound shader, stumps).
+func gore_scale() -> float:
+	return [0.0, REDUCED_RATIO, 1.0][clampi(Settings.gore, 0, 2)] as float
 
 
 ## Resolves what will actually be spawned for `effect` under the gore setting.
@@ -77,6 +100,8 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 			"energy": float(fx.get_meta(&"light_energy")) * sqrt(scale), "range": light.omni_range})
 	if fx.has_meta(&"ring"):
 		_rings.append({"ring": fx.get_meta(&"ring"), "t": 0.0, "radius": float(fx.get_meta(&"ring_radius")) * scale})
+	if fx.has_meta(&"wave"):
+		_waves.append({"wave": fx.get_meta(&"wave"), "t": 0.0, "radius": float(fx.get_meta(&"wave_radius")) * scale})
 	_budget.append(Vector2(_time + float(fx.get_meta(&"life")), float(count) * ratio))
 	spawned[name_resolved] = int(spawned.get(name_resolved, 0)) + 1
 
@@ -98,12 +123,15 @@ func attach(effect: StringName, parent: Node3D, local_pos: Vector3 = Vector3.ZER
 	spawned[e] = int(spawned.get(e, 0)) + 1
 	if duration > 0.0:
 		get_tree().create_timer(duration, false).timeout.connect(_stop_emitting.bind(p))
+	if bool((EffectLibrary.CONTINUOUS[e] as Dictionary).get("pulse", false)):
+		_pulses.append({"p": p, "t": 0.0, "dur": duration, "ratio": p.amount_ratio})
 	return p
 
 
-func _stop_emitting(p: GPUParticles3D) -> void:
+## Variant: the emitter may be freed with its parent before the timer fires.
+func _stop_emitting(p: Variant) -> void:
 	if is_instance_valid(p):
-		p.emitting = false
+		(p as GPUParticles3D).emitting = false
 
 
 func active_particles() -> int:
@@ -113,22 +141,71 @@ func active_particles() -> int:
 	return int(total)
 
 
-## Places a decal from the capped pool. kind: &"blood", &"crack", &"scorch",
-## &"acid". Blood needs gore Full (Reduced has no persistent decals).
-func decal(kind: StringName, pos: Vector3, normal: Vector3, size: float) -> bool:
-	if kind == &"blood" and Settings.gore != Settings.Gore.FULL:
-		return false
+## Places a decal from the capped pool (the oldest is reused). kind:
+## &"blood", &"pool", &"crack", &"scorch", &"acid". Organic kinds need gore
+## Full (Reduced has no persistent decals). Null when refused.
+func decal(kind: StringName, pos: Vector3, normal: Vector3, size: float) -> Decal:
+	if ORGANIC_DECALS.has(kind) and Settings.gore != Settings.Gore.FULL:
+		return null
 	if _decals.is_empty():
-		return false
+		return null
 	var d: Decal = _decals[_decal_next]
 	_decal_next = (_decal_next + 1) % _decals.size()
+	for i: int in _growing.size():
+		if _growing[i]["decal"] == d:
+			_growing.remove_at(i)
+			break
 	d.texture_albedo = _decal_texture(kind)
-	d.size = Vector3(size, size * 0.6, size)
-	d.modulate = {&"blood": Color(0.45, 0.02, 0.02), &"crack": Color(0.15, 0.14, 0.13), &"scorch": Color(0.05, 0.04, 0.04), &"acid": Color(0.35, 0.8, 0.1)}.get(kind, Color.WHITE) as Color
+	d.size = Vector3(size, minf(size * 0.6, DECAL_DEPTH), size)
+	d.modulate = DECAL_COLORS.get(kind, Color.WHITE) as Color
 	d.global_transform = Transform3D(_basis_from_dir(normal).rotated(normal.normalized(), randf() * TAU), pos)
+	d.set_meta(&"kind", kind)
 	d.visible = true
 	spawned[StringName("decal_" + String(kind))] = int(spawned.get(StringName("decal_" + String(kind)), 0)) + 1
-	return true
+	return d
+
+
+## Where a spray from `from` along `dir` comes down: a splat on the ground or
+## a roof below. Stands in for per-droplet collision callbacks.
+func blood_splat(from: Vector3, dir: Vector3, size: float) -> Decal:
+	if Settings.gore != Settings.Gore.FULL:
+		return null
+	var flat := Vector3(dir.x, 0.0, dir.z)
+	var at: Vector3 = from + flat.normalized() * minf(size * 2.0, 12.0) if flat.length_squared() > 0.01 else from
+	var hit: Dictionary = _ray(at + Vector3.UP, at + Vector3.DOWN * 200.0)
+	if hit.is_empty():
+		return null
+	return decal(&"blood", hit["position"] as Vector3, hit["normal"] as Vector3, size)
+
+
+## A ground pool that spreads from a fifth of `size` to `size` over
+## `grow_time` seconds.
+func blood_pool(pos: Vector3, size: float, grow_time: float) -> Decal:
+	var d: Decal = decal(&"pool", pos, Vector3.UP, size)
+	if d:
+		_growing.append({"decal": d, "t": 0.0, "dur": maxf(grow_time, 0.01), "size": size})
+		_grow(d, size * 0.2)
+	return d
+
+
+func active_decals() -> int:
+	return _decals.filter(func(d: Decal) -> bool: return d.visible).size()
+
+
+func decal_capacity() -> int:
+	return _decals.size()
+
+
+static func _grow(d: Decal, s: float) -> void:
+	d.size = Vector3(s, minf(s * 0.6, DECAL_DEPTH), s)
+
+
+func _ray(a: Vector3, b: Vector3) -> Dictionary:
+	var world: World3D = get_viewport().get_world_3d()
+	if world == null:
+		return {}
+	var q := PhysicsRayQueryParameters3D.create(a, b, Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS)
+	return world.direct_space_state.intersect_ray(q)
 
 
 func clear() -> void:
@@ -138,7 +215,9 @@ func clear() -> void:
 	_pools.clear()
 	_flashes.clear()
 	_rings.clear()
+	_waves.clear()
 	_budget.clear()
+	_growing.clear()
 	for d: Decal in _decals:
 		d.visible = false
 
@@ -180,6 +259,42 @@ func _process(delta: float) -> void:
 			ring.scale = Vector3(rad, rad * 0.4, rad)
 			(ring.material_override as StandardMaterial3D).albedo_color.a = 0.6 * (1.0 - t)
 		i -= 1
+	i = _waves.size() - 1
+	while i >= 0:
+		var w: Dictionary = _waves[i]
+		var wave: MeshInstance3D = w["wave"] as MeshInstance3D
+		w["t"] = float(w["t"]) + delta
+		var wt: float = float(w["t"]) / WAVE_TIME
+		if wt >= 1.0 or not is_instance_valid(wave):
+			if is_instance_valid(wave):
+				wave.visible = false
+			_waves.remove_at(i)
+		else:
+			wave.visible = true
+			wave.scale = Vector3.ONE * float(w["radius"]) * (0.1 + 0.9 * sqrt(wt))
+			wave.set_instance_shader_parameter(&"strength", (1.0 - wt) * (1.0 - wt))
+		i -= 1
+	i = _pulses.size() - 1
+	while i >= 0:
+		var f: Dictionary = _pulses[i]
+		f["t"] = float(f["t"]) + delta
+		if not is_instance_valid(f["p"]) or not (f["p"] as GPUParticles3D).emitting:
+			_pulses.remove_at(i)
+		else:
+			var p: GPUParticles3D = f["p"] as GPUParticles3D
+			var pressure: float = EffectLibrary.pulse_pressure(float(f["t"]), float(f["dur"]))
+			p.amount_ratio = float(f["ratio"]) * maxf(pressure, 0.05)
+			EffectLibrary.set_layer_velocity(p, 0.3 + 0.7 * pressure)
+		i -= 1
+	i = _growing.size() - 1
+	while i >= 0:
+		var g: Dictionary = _growing[i]
+		g["t"] = float(g["t"]) + delta
+		var gk: float = clampf(float(g["t"]) / float(g["dur"]), 0.0, 1.0)
+		_grow(g["decal"] as Decal, float(g["size"]) * (0.2 + 0.8 * (1.0 - (1.0 - gk) * (1.0 - gk))))
+		if gk >= 1.0:
+			_growing.remove_at(i)
+		i -= 1
 
 
 func _pool(effect: StringName) -> Dictionary:
@@ -195,6 +310,8 @@ func _pool(effect: StringName) -> Dictionary:
 
 
 func _resize_decals(cap: int) -> void:
+	if _decals.size() > cap:
+		_growing.clear()
 	while _decals.size() > cap:
 		var d: Decal = _decals.pop_back() as Decal
 		d.queue_free()

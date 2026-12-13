@@ -129,3 +129,70 @@ func test_core_dies_only_in_phase_four() -> void:
 	assert_true(monster.dead)
 	assert_signal_emitted(Events, "monster_died")
 	assert_eq(Combat.hit(monster.part_node(&"head"), _hit(100.0)), DamageInfo.Hit.NONE, "no hits after death")
+
+
+# --- gore (M9) ---------------------------------------------------------------
+
+func _gore(level: int) -> void:
+	Settings.gore = level
+	Settings.changed.emit()
+
+
+func _grew(before: Dictionary, key: StringName) -> int:
+	return int(VfxManager.spawned.get(key, 0)) - int(before.get(key, 0))
+
+
+func test_wounds_follow_part_hp() -> void:
+	for id: StringName in [&"head", &"jaw", &"left_arm", &"right_arm", &"left_leg", &"right_leg", &"tail", &"core"]:
+		assert_gt((monster.body.skin_meshes[id] as Array).size(), 0, "%s wears the wound shader" % id)
+	for id: StringName in MonsterDamageModel.PLATES:
+		assert_eq((monster.body.skin_meshes.get(id, []) as Array).size(), 0, "plates are bone, not skin")
+	assert_eq(monster.body.wound(&"head"), 0.0)
+	Combat.hit(monster.part_node(&"head"), _hit(monster.model.max_hp[&"head"] * 0.4))
+	assert_gt(monster.body.wound(&"head"), 0.2)
+	assert_almost_eq(monster.body.wound(&"head"), 1.0 - monster.model.fraction(&"head"), 0.001)
+	assert_eq(monster.body.wound(&"jaw"), 0.0, "only the hit part opens up")
+
+
+func test_gore_setting_reaches_skin_and_stumps() -> void:
+	var saved: int = Settings.gore
+	_gore(Settings.Gore.FULL)
+	var skin: ShaderMaterial = ((monster.body.skin_meshes[&"head"] as Array)[0] as MeshInstance3D).material_override as ShaderMaterial
+	assert_eq(float(skin.get_shader_parameter(&"gore")), 1.0)
+	_gore(Settings.Gore.OFF)
+	assert_eq(float(skin.get_shader_parameter(&"gore")), 0.0, "wounds show no flesh with gore Off")
+	var before: Dictionary = VfxManager.spawned.duplicate()
+	monster.kill_part(&"left_arm")
+	var stump: StandardMaterial3D = (monster.body.stumps[&"left_arm"] as MeshInstance3D).material_override as StandardMaterial3D
+	assert_false(stump.emission_enabled, "the stump reads as capped carapace")
+	assert_lt(stump.albedo_color.r, 0.2)
+	for e: StringName in EffectLibrary.ORGANIC:
+		assert_eq(_grew(before, e), 0, "no %s when severing with gore Off" % e)
+	assert_eq(_grew(before, &"decal_pool"), 0)
+	_gore(saved)
+
+
+func test_hits_scale_their_gore_with_damage() -> void:
+	var saved: int = Settings.gore
+	_gore(Settings.Gore.FULL)
+	var head: Node3D = monster.part_node(&"head")
+	var before: Dictionary = VfxManager.spawned.duplicate()
+	Combat.hit(head, DamageInfo.make(20.0, DamageInfo.Type.KINETIC, head.global_position, Vector3.FORWARD, null))
+	assert_eq(_grew(before, &"blood_puff"), 1)
+	assert_eq(_grew(before, &"bone_shards"), 0, "light hits only puff")
+	Combat.hit(head, DamageInfo.make(600.0, DamageInfo.Type.KINETIC, head.global_position, Vector3.FORWARD, null))
+	assert_eq(_grew(before, &"bone_shards"), 1, "heavy hits break bone")
+	assert_eq(_grew(before, &"blood_spray"), 1)
+	assert_eq(_grew(before, &"decal_blood"), 1, "the spray comes down on the ground")
+	_gore(saved)
+
+
+func test_badly_hurt_parts_ooze_and_pool() -> void:
+	var saved: int = Settings.gore
+	_gore(Settings.Gore.FULL)
+	var before: Dictionary = VfxManager.spawned.duplicate()
+	monster.model.hp[&"left_arm"] = monster.model.max_hp[&"left_arm"] * 0.3
+	await wait_physics_frames(40)
+	assert_gt(_grew(before, &"wound_ooze"), 0, "the arm oozes")
+	assert_eq(_grew(before, &"decal_pool"), 1, "a pool spreads under the monster")
+	_gore(saved)

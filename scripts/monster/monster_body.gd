@@ -7,6 +7,7 @@ extends Node3D
 ## joints. Local -Z is forward. pose() drives breathing, gait, stagger,
 ## collapse and head tracking; sever()/detach() turn parts into rigid bodies.
 
+const SKIN_SHADER: Shader = preload("res://shaders/monster_skin.gdshader")
 const PELVIS_Y: float = 29.0
 const TAIL_SEGMENTS: int = 6
 const SEVER_TAIL_AT: int = 1
@@ -39,6 +40,7 @@ var hitboxes: Dictionary = {}  ## part id -> Array of Area3D
 var aim_nodes: Dictionary = {}  ## part id -> Node3D the HUD and missiles aim at
 var limb_roots: Dictionary = {}  ## severable part id -> joint that detaches
 var stumps: Dictionary = {}  ## severable part id -> wound mesh shown after severing
+var skin_meshes: Dictionary = {}  ## part id -> Array of MeshInstance3D wearing the wound shader
 ## 0 = closed. The AI opens it for roars and bites.
 var jaw_open: float = 0.0
 var act_target := PackedFloat32Array()
@@ -46,8 +48,8 @@ var act_target := PackedFloat32Array()
 var eye_flare: float = 0.0
 
 var _owner_target: Node = null
-var _hide: StandardMaterial3D
-var _belly: StandardMaterial3D
+var _hide: ShaderMaterial
+var _belly: ShaderMaterial
 var _bone: StandardMaterial3D
 var _claw: StandardMaterial3D
 var _wound: StandardMaterial3D
@@ -65,8 +67,8 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 	_owner_target = damage_target
 	act_target.resize(Act.COUNT)
 	_act.resize(Act.COUNT)
-	_hide = MeshUtil.mat(Color(0.15, 0.16, 0.14), 0.85)
-	_belly = MeshUtil.mat(Color(0.32, 0.27, 0.22), 0.8)
+	_hide = _skin(Color(0.15, 0.16, 0.14), 0.85)
+	_belly = _skin(Color(0.32, 0.27, 0.22), 0.8)
 	_bone = MeshUtil.mat(Color(0.46, 0.42, 0.36), 0.55, 0.1)
 	_claw = MeshUtil.mat(Color(0.78, 0.74, 0.64), 0.4)
 	_wound = MeshUtil.mat(Color(0.4, 0.03, 0.03), 0.3, 0.0, Color(0.5, 0.02, 0.0), 0.4)
@@ -81,7 +83,56 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 	_build_head(stats)
 	_build_arms()
 	_build_tail()
+	_map_skin()
+	Settings.changed.connect(_apply_gore)
+	_apply_gore()
 	pose(0.0, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
+
+
+static func _skin(color: Color, roughness: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = SKIN_SHADER
+	m.set_shader_parameter(&"base_color", color)
+	m.set_shader_parameter(&"base_roughness", roughness)
+	return m
+
+
+## Skin meshes belong to the part whose hitbox shares their joint.
+func _map_skin() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for id: StringName in hitboxes:
+		var list: Array[MeshInstance3D] = []
+		for a: Area3D in hitboxes[id]:
+			for c: Node in a.get_parent().get_children():
+				var mi := c as MeshInstance3D
+				if mi and (mi.material_override == _hide or mi.material_override == _belly) and not mi.has_meta(&"skin_part"):
+					mi.set_meta(&"skin_part", id)
+					mi.set_instance_shader_parameter(&"seed", rng.randf() * 10.0)
+					mi.set_instance_shader_parameter(&"damage", 0.0)
+					list.append(mi)
+		skin_meshes[id] = list
+
+
+## Opens the wound shader on a part (0 = intact, 1 = torn open).
+func set_wound(id: StringName, amount: float) -> void:
+	for mi: MeshInstance3D in skin_meshes.get(id, []):
+		mi.set_instance_shader_parameter(&"damage", clampf(amount, 0.0, 1.0))
+
+
+func wound(id: StringName) -> float:
+	var list: Array = skin_meshes.get(id, [])
+	var v: Variant = (list[0] as MeshInstance3D).get_instance_shader_parameter(&"damage") if not list.is_empty() else null
+	return float(v) if v != null else 0.0
+
+
+## Gore Off: no flesh in wounds and stumps read as capped carapace.
+func _apply_gore() -> void:
+	var g: float = VfxManager.gore_scale()
+	for m: ShaderMaterial in [_hide, _belly]:
+		m.set_shader_parameter(&"gore", g)
+	_wound.albedo_color = Color(0.4, 0.03, 0.03) if g > 0.0 else Color(0.1, 0.095, 0.09)
+	_wound.emission_enabled = g > 0.0
 
 
 func _build_legs() -> void:
@@ -312,6 +363,9 @@ func detach(root: Node3D, container: Node, mass: float, push: Vector3) -> RigidB
 		var copy := MeshInstance3D.new()
 		copy.mesh = mi.mesh
 		copy.material_override = mi.material_override
+		if mi.material_override is ShaderMaterial:
+			copy.set_instance_shader_parameter(&"seed", mi.get_instance_shader_parameter(&"seed"))
+			copy.set_instance_shader_parameter(&"damage", 0.85)
 		copy.transform = xf.affine_inverse() * mi.global_transform
 		rb.add_child(copy)
 		var cs := CollisionShape3D.new()

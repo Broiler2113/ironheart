@@ -48,6 +48,7 @@ var _foot_side: int = 1
 var _was_on_floor: bool = true
 var _fall_speed: float = 0.0
 var _was_overheated: bool = false
+var _coolant: Array[GPUParticles3D] = []  ## back vents, spraying while venting or overheated
 var _missiles_held: bool = false
 var _shield_mesh: MeshInstance3D = null
 var _shield_mat: ShaderMaterial = null
@@ -88,6 +89,10 @@ func _ready() -> void:
 	body.build()
 	for area: Area3D in body.hitboxes.values():
 		area.set_meta(&"damage_target", self)
+	for side: float in [-1.0, 1.0]:
+		var vent: GPUParticles3D = VfxManager.attach(&"coolant_spray", body.upper_pivot, Vector3(3.2 * side, 2.0, 5.2), Vector3(0.3 * side, 0.6, 1.0).normalized())
+		vent.emitting = false
+		_coolant.append(vent)
 	cockpit = Cockpit.new()
 	cockpit.name = "Cockpit"
 	cockpit.mech = self
@@ -341,6 +346,10 @@ func _update_systems(delta: float) -> void:
 		Events.mech_overheated.emit()
 		rig.add_trauma(0.3)
 	_was_overheated = heat.is_overheated()
+	var spray: bool = (venting or heat.is_overheated()) and not destroyed
+	for vent: GPUParticles3D in _coolant:
+		if vent.emitting != spray:
+			vent.emitting = spray
 	var was_broken: bool = shield.is_broken()
 	shield.update(delta, input.shield and not venting, not heat.is_overheated(), power.mult(PowerSystem.System.SHIELD))
 	if shield.is_broken() and not was_broken:
