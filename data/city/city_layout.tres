@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CityLayout" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/city_layout.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="2"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_office.tres" id="office"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_residential.tres" id="residential"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_warehouse.tres" id="warehouse"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_landmark.tres" id="landmark"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_highway.tres" id="highway"]
+
+[resource]
+script = ExtResource("1")
+layout_seed = 1337
+randomise = false
+half_size = 300.0
+cell_size = 5.0
+block_size = 60.0
+street_width = 30.0
+buildings_min = 14
+buildings_max = 24
+park_chance = 0.15
+two_lot_chance = 0.45
+lot_margin = 4.0
+archetypes = Array[ExtResource("2")]([ExtResource("office"), ExtResource("residential"), ExtResource("warehouse")])
+landmark = ExtResource("landmark")
+landmark_pos = Vector2(135, -45)
+highway = ExtResource("highway")
+highway_x = -180.0
+highway_z = Vector2(-240, 240)
+clear_zones = Array[Rect2]([Rect2(-40, -300, 80, 600), Rect2(-80, -130, 160, 120)])
+integrity_budget_ms = 2.0
+collision_interval = 6
+section_floors = 3
+section_stagger = 0.15
+collapse_gravity = 14.0
+rubble_fill = 0.08
+rubble_max_ratio = 0.3
+collapse_damage_per_cell = 1.5
+destroyed_ratio = 0.25
+debris_per_cell = 0.3
+debris_per_section = 6
+debris_life = 8.0
+debris_life_per_m = 4.0
+debris_damage_size = 2.5
+debris_damage_speed = 12.0
+debris_damage = 30.0

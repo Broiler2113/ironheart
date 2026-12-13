@@ -49,6 +49,17 @@ cockpit or the total structure reaches zero. Repair charges (3 on Normal)
 each restore 35% of a chosen part over 4 s with the weapons offline. A repair
 never takes a part past 85%. Numbers are in `docs/TUNING.md`.
 
+## City
+
+A district of 14–24 procedural buildings around a central boulevard, with a
+120 m landmark tower, an elevated highway and parks, ringed by rubble walls.
+Buildings are grids of columns, window walls and floor slabs. Shots and
+blows knock out cells; floors that lose their columns break off and fall in
+sections, raising dust, throwing debris and leaving rubble the mech can
+climb (slowly). Falling sections and big fast debris hurt the mech and the
+monster. The layout is fixed by a seed in `data/city/city_layout.tres`
+(`randomise` for a new one each fight).
+
 ## Settings
 
 Quality tier (Low/Medium/High/Ultra), resolution, fullscreen, mouse and stick

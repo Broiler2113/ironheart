@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BuildingArchetype" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Meridian Tower"
+kind = 0
+weight = 0.0
+footprint_min = 7
+footprint_max = 7
+floors_min = 28
+floors_max = 30
+floor_height = 4.2
+column_spacing = 3
+max_span = 3
+setback_at = 0.6
+facade_color = Color(0.7, 0.68, 0.62, 1)
+color_jitter = 0.03
+glass_color = Color(0.32, 0.42, 0.52, 1)
+windows_per_cell = 3
+lit_chance = 0.4
+roof = 2
+weakness = 0.8
+column_hp = 700.0
+wall_hp = 150.0
+slab_hp = 350.0

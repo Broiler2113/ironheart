@@ -13,6 +13,7 @@ var mech: Mech = null
 var projectiles: ProjectileManager = null
 var hud: Hud = null
 var monster: Monster = null
+var city: City = null
 ## Weapons-range mode: a static target dummy instead of the monster.
 var use_target_dummy: bool = false
 
@@ -23,8 +24,12 @@ func _ready() -> void:
 	Settings.changed.connect(_apply_quality)
 	_build_ground()
 	_build_bounds()
-	_build_greybox_city()
 	GameState.reset_fight()
+	city = City.new()
+	city.name = "City"
+	add_child(city)
+	city.build()
+	GameState.city = city
 	projectiles = ProjectileManager.new()
 	projectiles.name = "Projectiles"
 	add_child(projectiles)
@@ -99,25 +104,3 @@ func _build_bounds() -> void:
 		walls.add_child(cs)
 	add_child(walls)
 
-
-## Greybox placeholder city: static boxes (replaced by the destructible city).
-func _build_greybox_city() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 42
-	var m := MeshUtil.mat(Color(0.45, 0.43, 0.42), 0.9)
-	for i: int in 18:
-		var size := Vector3(rng.randf_range(25.0, 45.0), rng.randf_range(15.0, 90.0), rng.randf_range(25.0, 45.0))
-		var pos := Vector3(rng.randf_range(-250.0, 250.0), size.y * 0.5, rng.randf_range(-250.0, 100.0))
-		if absf(pos.x) < 50.0 and pos.z > -40.0:
-			continue  # keep the firing lane to the target dummy clear
-		var b := StaticBody3D.new()
-		b.collision_layer = Layers.BUILDINGS
-		b.collision_mask = 0
-		b.position = pos
-		var cs := CollisionShape3D.new()
-		var shape := BoxShape3D.new()
-		shape.size = size
-		cs.shape = shape
-		b.add_child(cs)
-		MeshUtil.box(size, m, b)
-		add_child(b)

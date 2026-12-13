@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BuildingArchetype" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Elevated highway"
+kind = 1
+weight = 0.0
+footprint_min = 2
+footprint_max = 2
+floors_min = 4
+floors_max = 4
+floor_height = 4.0
+column_spacing = 5
+max_span = 3
+setback_at = 0.0
+facade_color = Color(0.5, 0.5, 0.48, 1)
+color_jitter = 0.0
+glass_color = Color(0.2, 0.2, 0.2, 1)
+windows_per_cell = 0
+lit_chance = 0.0
+roof = 0
+weakness = 1.0
+column_hp = 900.0
+wall_hp = 0.0
+slab_hp = 500.0

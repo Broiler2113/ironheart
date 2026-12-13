@@ -187,3 +187,56 @@ lost) and thrash (jaw broken).
 | struggle_time, struggle_step, struggle_drain, escape_damage | Grab: hold time, progress per boost press, decay per second, arm damage on escape |
 | pool_radius, pool_time, pool_dps | Acid pools left by the spit |
 | telegraph_fx, telegraph_sfx | Windup effect and sound slots |
+
+## City — `data/city/city_layout.tres` (`CityLayout`)
+
+Blocks of `block_size` sit on a grid `block_size + street_width` apart.
+`clear_zones` (x/z rects) clip or drop blocks; the default keeps the
+boulevard (|x| < 40) and the monster's plaza clear. The landmark takes the
+block nearest `landmark_pos`; the rest become parks or one or two lots, and a
+seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| layout_seed, randomise | Fixed layout seed, or a new layout every fight | — |
+| half_size | Arena half extent; the rubble walls stand just outside it | 300 |
+| cell_size | Width of one building cell (m) | 4 – 6 |
+| block_size, street_width | Block side and street width (m); streets narrower than ~25 m pinch the mech | 50 – 80, 25 – 40 |
+| buildings_min, buildings_max | Regular buildings (landmark and highway extra) | spec: 14 – 24 |
+| park_chance, two_lot_chance, lot_margin | Share of blocks left as parks, of blocks split in two, gap to the lot edge | 0 – 0.3, 0 – 0.6, 2 – 8 |
+| integrity_budget_ms | Frame budget for structural passes | spec: 2 |
+| collision_interval | Frames between collision rebuilds of one building | 3 – 10 |
+| section_floors, section_stagger | Floors per falling section; seconds between sections starting | 2 – 4, 0.08 – 0.3 |
+| collapse_gravity | Fall acceleration of sections (slower than g reads bigger) | 8 – 20 |
+| rubble_fill, rubble_max_ratio | Share of collapsed volume left as rubble; height cap as a share of the short side | 0.04 – 0.12, 0.2 – 0.4 |
+| collapse_damage_per_cell | Explosive damage per cell of a landing section, around its footprint | 0.5 – 3 |
+| destroyed_ratio | A building counts as destroyed with this share of cells left | 0.1 – 0.4 |
+| debris_per_cell, debris_per_section | Chance a shot-out cell throws a chunk; chunks per landing section | 0.1 – 0.5, 2 – 10 |
+| debris_life, debris_life_per_m | Chunk lifetime: base plus per metre of size | 5 – 15, 2 – 6 |
+| debris_damage_size, debris_damage_speed, debris_damage | Chunks at least this big and fast hurt the mech/monster: size × speed/10 × damage | 2 – 3, 8 – 16, 15 – 50 |
+
+### Buildings — `data/city/building_archetype_*.tres` (`BuildingArchetype`)
+
+| Field | Purpose |
+|---|---|
+| kind | TOWER (piers, window walls, slabs) or ELEVATED (deck on a row of pillars) |
+| weight | How often it is picked for a lot (0 = only as landmark/highway) |
+| footprint_min/max, floors_min/max, floor_height | Size in cells and floors; floor height (m) |
+| column_spacing, max_span | Columns every N cells; how many cells a floor reaches from a grounded column |
+| setback_at | Floor share above which the floors step in one cell (0 = none) |
+| facade_color, color_jitter, glass_color, windows_per_cell, lit_chance | Look |
+| roof | FLAT, WATER_TOWER or ANTENNA |
+| weakness | Damage multiplier for its cells |
+| column_hp, wall_hp, slab_hp | Cell HP (±15% seeded jitter) |
+
+| Archetype | Footprint | Floors × height | Columns / span | Cell HP (column/wall/slab) | Weakness |
+|---|---|---|---|---|---|
+| office | 5–8 | 12–22 × 4 m | 3 / 3, setback 0.7 | 500 / 120 / 300 | 1.0 |
+| residential | 4–6 | 6–12 × 3.5 m | 2 / 2 | 380 / 100 / 240 | 1.2 |
+| warehouse | 6–9 | 2–4 × 5 m | 3 / 3 | 300 / 80 / 200 | 1.3 |
+| landmark | 7 | 28–30 × 4.2 m | 3 / 3, setback 0.6 | 700 / 150 / 350 | 0.8 |
+| highway | 96 × 2 | 4 × 4 m | 5 / 3 | 900 / – / 500 | 1.0 |
+
+Buildings under `MechStats.low_building_height` are on the LOW_BUILDINGS
+layer. Damage to a cell is `amount * building_mult * weakness`, with
+falloff `1 - 0.75 * d / radius` for area hits.

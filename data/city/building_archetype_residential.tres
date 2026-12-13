@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BuildingArchetype" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Apartment block"
+kind = 0
+weight = 3.0
+footprint_min = 4
+footprint_max = 6
+floors_min = 6
+floors_max = 12
+floor_height = 3.5
+column_spacing = 2
+max_span = 2
+setback_at = 0.0
+facade_color = Color(0.62, 0.5, 0.42, 1)
+color_jitter = 0.1
+glass_color = Color(0.28, 0.3, 0.3, 1)
+windows_per_cell = 2
+lit_chance = 0.45
+roof = 1
+weakness = 1.2
+column_hp = 380.0
+wall_hp = 100.0
+slab_hp = 240.0

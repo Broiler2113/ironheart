@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BuildingArchetype" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Office tower"
+kind = 0
+weight = 3.0
+footprint_min = 5
+footprint_max = 8
+floors_min = 12
+floors_max = 22
+floor_height = 4.0
+column_spacing = 3
+max_span = 3
+setback_at = 0.7
+facade_color = Color(0.55, 0.58, 0.62, 1)
+color_jitter = 0.08
+glass_color = Color(0.22, 0.32, 0.42, 1)
+windows_per_cell = 2
+lit_chance = 0.3
+roof = 2
+weakness = 1.0
+column_hp = 500.0
+wall_hp = 120.0
+slab_hp = 300.0

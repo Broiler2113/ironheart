@@ -1,0 +1,579 @@
+class_name Building
+extends StaticBody3D
+## A destructible building (spec 9.2). Its BuildingGrid cells are drawn with
+## one MultiMesh per part (piers and road deck, window panels, pillars, floor
+## plates and roofs); its collision is the grid's merged boxes, rebuilt at
+## most every few frames. Hits damage cells in cell space. Cells that lose
+## their support break off in sections of a few floors, bottom first; a
+## section falls, then crumbles on landing into debris, dust and a growing
+## rubble pile, hurting whatever stands underneath. A building counts as
+## destroyed once its live cells drop to destroyed_ratio of the start.
+
+enum Part { BLOCK, PANEL, PILLAR, PILLAR_FLOOR, PLATE }
+
+const PART_COUNT: int = 5
+const PLATE_T: float = 0.7
+const PANEL_T: float = 0.6
+const RUBBLE_MARGIN: float = 4.0
+const CONCRETE := Color(0.56, 0.55, 0.53)
+const RUBBLE_COLOR := Color(0.36, 0.34, 0.31)
+## Effects spawned per hit at most (a big blast kills many cells at once).
+const FX_PER_HIT: int = 4
+
+static var _meshes: Dictionary = {}  ## "part:w:h" -> ArrayMesh
+static var _hidden := Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
+static var _concrete_mat: StandardMaterial3D = null
+static var _facade_mat: ShaderMaterial = null
+static var _rubble_mat: StandardMaterial3D = null
+
+var grid: BuildingGrid = null
+var archetype: BuildingArchetype = null
+var layout: CityLayout = null
+var city: City = null
+var destroyed: bool = false
+var rubble_height: float = 0.0
+var base_color: Color = Color.WHITE
+
+var _mmi: Array[MultiMeshInstance3D] = []  ## per Part (null when unused)
+var _part: PackedByteArray = PackedByteArray()  ## per cell: Part of its main instance
+var _main: PackedInt32Array = PackedInt32Array()  ## per cell: index in its part (-1 none)
+var _roof: PackedInt32Array = PackedInt32Array()  ## per cell: roof plate index in PLATE (-1 none)
+var _props: Dictionary = {}  ## cell -> Node3D standing on its roof
+var _queue: Array[PackedInt32Array] = []  ## bands waiting to break off, lowest first
+var _queued_bands: int = 0
+var _sections: Array[Dictionary] = []
+var _collision_dirty: bool = false
+var _collision_wait: int = 0
+var _rubble: StaticBody3D = null
+var _rubble_volume: float = 0.0
+var _initial: int = 0
+var _rng := RandomNumberGenerator.new()
+
+
+## spec: {archetype, pos, nx, ny, nz, seed, rot} from CityGenerator.plan.
+func setup(spec: Dictionary, p_layout: CityLayout, p_city: City) -> void:
+	archetype = spec["archetype"] as BuildingArchetype
+	layout = p_layout
+	city = p_city
+	_rng.seed = int(spec["seed"])
+	var nx: int = spec["nx"]
+	var ny: int = spec["ny"]
+	var nz: int = spec["nz"]
+	if archetype.kind == BuildingArchetype.Kind.ELEVATED:
+		grid = BuildingGrid.elevated(archetype, layout.cell_size, nx, ny, nz, int(spec["seed"]))
+	else:
+		grid = BuildingGrid.tower(archetype, layout.cell_size, nx, ny, nz, int(spec["seed"]))
+	position = spec["pos"] as Vector3
+	rotation.y = float(spec.get("rot", 0.0))
+	var j: float = archetype.color_jitter
+	base_color = archetype.facade_color * Color(1.0 + _rng.randf_range(-j, j), 1.0 + _rng.randf_range(-j, j), 1.0 + _rng.randf_range(-j, j))
+	_initial = grid.alive_count
+	collision_layer = Layers.LOW_BUILDINGS if grid.height() < city.low_height else Layers.BUILDINGS
+	collision_mask = 0
+	set_meta(&"damage_target", self)
+	set_meta(&"is_building", true)
+	_build_visuals()
+	_build_props()
+	_rebuild_collision()
+	set_physics_process(false)
+
+
+func height() -> float:
+	return grid.height()
+
+
+func footprint_size() -> Vector2:
+	return Vector2(float(grid.nx) * grid.cell.x, float(grid.nz) * grid.cell.z)
+
+
+## Sections still waiting or falling, or collision still to rebuild.
+func is_busy() -> bool:
+	return not _queue.is_empty() or not _sections.is_empty() or _collision_dirty
+
+
+# --- damage -----------------------------------------------------------------------
+
+## Damage entry point (Combat.hit / Combat.explode). Area hits carry their
+## radius and falloff is applied per cell.
+func take_hit(info: DamageInfo, _collider: Object) -> int:
+	if grid.alive_count == 0:
+		return DamageInfo.Hit.BUILDING
+	var p: Vector3 = to_local(info.position)
+	if info.radius <= 0.0 and info.direction.length_squared() > 0.0:
+		p += (global_basis.inverse() * info.direction).normalized() * 0.3
+	var killed: PackedInt32Array = grid.damage(p, info.radius, info.amount * info.building_mult * archetype.weakness)
+	if not killed.is_empty():
+		_on_cells_destroyed(killed, info.position)
+	return DamageInfo.Hit.BUILDING
+
+
+func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3) -> void:
+	var fx: int = 0
+	for i: int in killed:
+		_hide_cell(i)
+		var at: Vector3 = to_global(grid.center(i))
+		if fx < FX_PER_HIT:
+			fx += 1
+			VfxManager.spawn(&"rubble_puff", at, (at - from).normalized(), 1.6)
+			if _part[i] == Part.PANEL:
+				VfxManager.spawn(&"glass_shards", at, (at - from).normalized(), 1.0)
+		if _rng.randf() < layout.debris_per_cell:
+			var out: Vector3 = (at - from).normalized() if at.distance_squared_to(from) > 1.0 else Vector3.UP
+			var vel: Vector3 = out * _rng.randf_range(4.0, 12.0) + Vector3.UP * _rng.randf_range(2.0, 7.0)
+			city.debris.spawn(at, Vector3.ONE * _rng.randf_range(1.2, 2.8), vel, _cell_color(i))
+		_drop_prop(i)
+	Events.building_damaged.emit(self, killed.size())
+	_collision_dirty = true
+	city.queue_integrity(self)
+	set_physics_process(true)
+
+
+# --- structural integrity and collapse ----------------------------------------------
+
+## City's time-sliced pass: cells that lost support start to collapse.
+func run_integrity() -> void:
+	var lost: PackedInt32Array = grid.unsupported()
+	if not lost.is_empty():
+		collapse(lost)
+
+
+## Breaks `cells` off in bands of section_floors floors, bottom first. They
+## count as gone at once (support, collision, damage); one band leaves per
+## frame and the bands start to fall section_stagger apart.
+func collapse(cells: PackedInt32Array) -> void:
+	var bands: Dictionary = {}
+	var lowest: int = grid.ny
+	for i: int in cells:
+		if not grid.is_alive(i):
+			continue
+		grid.kill(i)
+		var y: int = grid.coords(i).y
+		lowest = mini(lowest, y)
+		var band: int = floori(float(y) / float(maxi(layout.section_floors, 1)))
+		if not bands.has(band):
+			bands[band] = []
+		(bands[band] as Array).append(i)
+	if bands.is_empty():
+		return
+	var keys: Array = bands.keys()
+	keys.sort()
+	for k: int in keys:
+		_queue.append(PackedInt32Array(bands[k] as Array))
+	var mass: float = float(cells.size()) * grid.cell.x * grid.cell.y * grid.cell.z
+	Events.building_collapse_started.emit(self, to_global(Vector3(0.0, float(lowest) * grid.cell.y, 0.0)), mass)
+	AudioManager.play_3d(&"building_collapse", to_global(Vector3(0.0, float(lowest) * grid.cell.y, 0.0)))
+	_collision_dirty = true
+	set_physics_process(true)
+
+
+func _physics_process(delta: float) -> void:
+	if not _queue.is_empty():
+		_detach(_queue.pop_front(), _queued_bands)
+		_queued_bands += 1
+	_update_sections(delta)
+	if _collision_dirty:
+		_collision_wait -= 1
+		if _collision_wait <= 0:
+			_rebuild_collision()
+	if _queue.is_empty() and _sections.is_empty():
+		_queued_bands = 0
+		_settle()
+		if not _collision_dirty:
+			set_physics_process(false)
+
+
+## Moves a band's instances into a falling section node and hides them here.
+func _detach(cells: PackedInt32Array, order: int) -> void:
+	var lowest: float = INF
+	var c := Vector3.ZERO
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for i: int in cells:
+		var p: Vector3 = grid.center(i)
+		lowest = minf(lowest, p.y - grid.cell.y * 0.5)
+		c += p
+		lo = lo.min(Vector2(p.x, p.z))
+		hi = hi.max(Vector2(p.x, p.z))
+	c /= float(cells.size())
+	var node := Node3D.new()
+	node.name = "Section"
+	add_child(node)
+	node.position = Vector3(c.x, lowest, c.z)
+	var off := Transform3D(Basis.IDENTITY, -node.position)
+	var lists: Array = []
+	for p: int in PART_COUNT:
+		lists.append([])
+	for i: int in cells:
+		if _main[i] >= 0:
+			(lists[_part[i]] as Array).append(_main[i])
+		if _roof[i] >= 0:
+			(lists[Part.PLATE] as Array).append(_roof[i])
+		var prop: Node3D = _props.get(i) as Node3D
+		if prop:
+			_props.erase(i)
+			prop.reparent(node)
+	for p: int in PART_COUNT:
+		var ids: Array = lists[p]
+		if ids.is_empty() or _mmi[p] == null:
+			continue
+		var src: MultiMesh = _mmi[p].multimesh
+		var mm := _new_multimesh(src.mesh, ids.size())
+		for k: int in ids.size():
+			mm.set_instance_transform(k, off * src.get_instance_transform(ids[k]))
+			mm.set_instance_color(k, src.get_instance_color(ids[k]))
+			mm.set_instance_custom_data(k, src.get_instance_custom_data(ids[k]))
+			src.set_instance_transform(ids[k], _hidden)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		_style(mmi, p)
+		node.add_child(mmi)
+	var ang: float = _rng.randf_range(0.0, TAU)
+	_sections.append({
+		"node": node,
+		"vel": 0.0,
+		"delay": float(order) * layout.section_stagger,
+		"cells": cells.size(),
+		"axis": Vector3(cos(ang), 0.0, sin(ang)),
+		"spin": _rng.randf_range(0.04, 0.22),
+		"half": Vector2(hi.x - lo.x + grid.cell.x, hi.y - lo.y + grid.cell.z) * 0.5,
+	})
+
+
+func _update_sections(delta: float) -> void:
+	for k: int in range(_sections.size() - 1, -1, -1):
+		var s: Dictionary = _sections[k]
+		var node: Node3D = s["node"]
+		if float(s["delay"]) > 0.0:
+			s["delay"] = float(s["delay"]) - delta
+			if float(s["delay"]) <= 0.0:
+				AudioManager.play_3d(&"debris_whistle", node.global_position)
+			continue
+		var vel: float = float(s["vel"]) + layout.collapse_gravity * delta
+		s["vel"] = vel
+		node.position.y -= vel * delta
+		node.rotate(s["axis"] as Vector3, float(s["spin"]) * delta)
+		if node.position.y <= rubble_height:
+			_land(s)
+			node.queue_free()
+			_sections.remove_at(k)
+
+
+## A section hits the ground: dust, debris chunks, shake, damage to whatever
+## is underneath, and more rubble.
+func _land(s: Dictionary) -> void:
+	var node: Node3D = s["node"]
+	var at: Vector3 = node.global_position
+	var cells: int = s["cells"]
+	var half: Vector2 = s["half"]
+	var size: float = maxf(half.x, half.y)
+	VfxManager.spawn(&"dust_cloud", at, Vector3.UP, clampf(size / 12.0, 0.8, 3.0))
+	VfxManager.spawn(&"debris_dust", at + Vector3(half.x, 0.0, 0.0), Vector3.UP, 1.5)
+	VfxManager.spawn(&"debris_dust", at - Vector3(half.x, 0.0, 0.0), Vector3.UP, 1.5)
+	city.fog_burst(at, size)
+	for i: int in mini(layout.debris_per_section, floori(float(cells) / 6.0) + 1):
+		var p: Vector3 = at + global_basis * Vector3(_rng.randf_range(-half.x, half.x), _rng.randf_range(1.0, 6.0), _rng.randf_range(-half.y, half.y))
+		var out: Vector3 = (p - at).normalized() * _rng.randf_range(3.0, 10.0)
+		city.debris.spawn(p, Vector3(_rng.randf_range(1.8, 4.5), _rng.randf_range(1.2, 3.0), _rng.randf_range(1.8, 4.5)), out + Vector3.UP * _rng.randf_range(2.0, 6.0), base_color)
+	Events.camera_trauma.emit(clampf(float(cells) * 0.004, 0.15, 0.9), at)
+	AudioManager.play_3d(&"debris_impact", at)
+	var info := DamageInfo.make(float(cells) * layout.collapse_damage_per_cell, DamageInfo.Type.EXPLOSIVE, at, Vector3.DOWN, self)
+	info.poise = float(cells) * 2.0
+	Combat.explode(get_world_3d().direct_space_state, at + Vector3(0.0, 6.0, 0.0), size + 6.0, info, Layers.MECH_HITBOX | Layers.MONSTER_HITBOX, false)
+	_rubble_volume += float(cells) * grid.cell.x * grid.cell.y * grid.cell.z * layout.rubble_fill
+	var area: float = footprint_size().x * footprint_size().y
+	var cap: float = minf(footprint_size().x, footprint_size().y) * layout.rubble_max_ratio
+	rubble_height = minf(_rubble_volume / maxf(area, 1.0), cap)
+	_rebuild_rubble()
+
+
+## Once nothing is falling: destroyed at destroyed_ratio, visuals freed when
+## nothing is left.
+func _settle() -> void:
+	if not destroyed and float(grid.alive_count) <= float(_initial) * layout.destroyed_ratio:
+		destroyed = true
+		Events.building_destroyed.emit(self)
+	if grid.alive_count == 0 and _mmi.any(func(m: MultiMeshInstance3D) -> bool: return m != null):
+		for mmi: MultiMeshInstance3D in _mmi:
+			if mmi:
+				mmi.queue_free()
+		_mmi.fill(null)
+
+
+# --- collision and rubble ---------------------------------------------------------
+
+func _rebuild_collision() -> void:
+	_collision_dirty = false
+	_collision_wait = layout.collision_interval
+	for owner_id: int in get_shape_owners():
+		remove_shape_owner(owner_id)
+	for box: AABB in grid.boxes():
+		var shape := BoxShape3D.new()
+		shape.size = box.size
+		var owner_id: int = create_shape_owner(self)
+		shape_owner_add_shape(owner_id, shape)
+		shape_owner_set_transform(owner_id, Transform3D(Basis.IDENTITY, box.get_center()))
+
+
+## The rubble pile: a frustum over the footprint whose sides stay walkable
+## (rubble_max_ratio caps the height). Layer BUILDINGS: the mech walks over
+## it (slowed, meta rubble) and the monster wades through.
+func _rebuild_rubble() -> void:
+	if rubble_height <= 0.3:
+		return
+	if _rubble == null:
+		_rubble = StaticBody3D.new()
+		_rubble.name = "Rubble"
+		_rubble.collision_layer = Layers.BUILDINGS
+		_rubble.collision_mask = 0
+		_rubble.set_meta(&"rubble", true)
+		add_child(_rubble)
+		_rubble.add_child(CollisionShape3D.new())
+		_rubble.add_child(MeshInstance3D.new())
+	var f: Vector2 = footprint_size() * 0.5
+	var pts: PackedVector3Array = frustum_points(f + Vector2.ONE * RUBBLE_MARGIN, f * 0.5, rubble_height)
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = pts
+	(_rubble.get_child(0) as CollisionShape3D).shape = shape
+	var mi: MeshInstance3D = _rubble.get_child(1) as MeshInstance3D
+	mi.mesh = frustum_mesh(pts)
+	mi.material_override = _rubble_material()
+
+
+## Corners of a frustum: base half-extents, top half-extents, height.
+static func frustum_points(base: Vector2, top: Vector2, h: float) -> PackedVector3Array:
+	return PackedVector3Array([
+		Vector3(-base.x, 0.0, -base.y), Vector3(base.x, 0.0, -base.y), Vector3(base.x, 0.0, base.y), Vector3(-base.x, 0.0, base.y),
+		Vector3(-top.x, h, -top.y), Vector3(top.x, h, -top.y), Vector3(top.x, h, top.y), Vector3(-top.x, h, top.y)])
+
+
+## Flat-shaded mesh of frustum_points (no bottom face).
+static func frustum_mesh(pts: PackedVector3Array) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for quad: Array in [[4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]:
+		for k: int in [0, 2, 1, 0, 3, 2]:
+			st.add_vertex(pts[quad[k] as int])
+	st.generate_normals()
+	return st.commit()
+
+
+# --- visuals --------------------------------------------------------------------
+
+func _build_visuals() -> void:
+	var n: int = grid.size()
+	_part.resize(n)
+	_main.resize(n)
+	_main.fill(-1)
+	_roof.resize(n)
+	_roof.fill(-1)
+	var xf: Array = []
+	var cells: Array = []
+	for p: int in PART_COUNT:
+		xf.append([])
+		cells.append([])
+	for i: int in n:
+		if not grid.is_alive(i):
+			continue
+		var p: int = _part_for(i)
+		_part[i] = p
+		_main[i] = (cells[p] as Array).size()
+		(cells[p] as Array).append(i)
+		(xf[p] as Array).append(_part_transform(i, p))
+		if _needs_roof(i):
+			_roof[i] = (cells[Part.PLATE] as Array).size()
+			(cells[Part.PLATE] as Array).append(i)
+			(xf[Part.PLATE] as Array).append(Transform3D(Basis.IDENTITY, grid.center(i) + Vector3(0.0, grid.cell.y - PLATE_T, 0.0)))
+	_mmi.resize(PART_COUNT)
+	_mmi.fill(null)
+	for p: int in PART_COUNT:
+		var list: Array = cells[p]
+		if list.is_empty():
+			continue
+		var mm := _new_multimesh(_mesh(p, grid.cell), list.size())
+		for k: int in list.size():
+			mm.set_instance_transform(k, (xf[p] as Array)[k] as Transform3D)
+			mm.set_instance_color(k, _part_color(p))
+			mm.set_instance_custom_data(k, Color(_rng.randf(), 0.0, 0.0, 0.0))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = Part.keys()[p] as String
+		mmi.multimesh = mm
+		_style(mmi, p)
+		add_child(mmi)
+		_mmi[p] = mmi
+
+
+func _new_multimesh(mesh: Mesh, count: int) -> MultiMesh:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.instance_count = count
+	return mm
+
+
+func _style(mmi: MultiMeshInstance3D, p: int) -> void:
+	if p != Part.PANEL:
+		return
+	mmi.set_instance_shader_parameter(&"glass_color", archetype.glass_color)
+	mmi.set_instance_shader_parameter(&"cell_size", Vector2(grid.cell.x, grid.cell.y))
+	mmi.set_instance_shader_parameter(&"windows", float(archetype.windows_per_cell))
+	mmi.set_instance_shader_parameter(&"lit_chance", archetype.lit_chance)
+
+
+func _part_for(i: int) -> int:
+	if archetype.kind == BuildingArchetype.Kind.ELEVATED:
+		return Part.BLOCK if grid.coords(i).y == grid.ny - 1 else Part.PILLAR
+	match grid.type[i]:
+		BuildingGrid.Cell.COLUMN:
+			return Part.BLOCK if _outward(i) >= 0 else Part.PILLAR_FLOOR
+		BuildingGrid.Cell.WALL:
+			return Part.PANEL
+	return Part.PLATE
+
+
+## Index into BuildingGrid.DIRS of the first side facing out, or -1.
+func _outward(i: int) -> int:
+	var c: Vector3i = grid.coords(i)
+	for k: int in BuildingGrid.DIRS.size():
+		var d: Vector2i = BuildingGrid.DIRS[k]
+		if grid.type_at(c.x + d.x, c.y, c.z + d.y) == BuildingGrid.Cell.EMPTY:
+			return k
+	return -1
+
+
+func _needs_roof(i: int) -> bool:
+	if archetype.kind != BuildingArchetype.Kind.TOWER:
+		return false
+	var c: Vector3i = grid.coords(i)
+	return grid.type_at(c.x, c.y + 1, c.z) == BuildingGrid.Cell.EMPTY
+
+
+func _part_transform(i: int, p: int) -> Transform3D:
+	var b := Basis.IDENTITY
+	if p == Part.PANEL:
+		b = Basis(Vector3.UP, [0.0, -PI * 0.5, PI, PI * 0.5][maxi(_outward(i), 0)] as float)
+	return Transform3D(b, grid.center(i))
+
+
+func _part_color(p: int) -> Color:
+	if p == Part.PANEL or (p == Part.BLOCK and archetype.kind == BuildingArchetype.Kind.TOWER):
+		return base_color
+	return CONCRETE
+
+
+func _cell_color(i: int) -> Color:
+	return _part_color(_part[i])
+
+
+func _hide_cell(i: int) -> void:
+	if _main[i] >= 0 and _mmi[_part[i]]:
+		_mmi[_part[i]].multimesh.set_instance_transform(_main[i], _hidden)
+	if _roof[i] >= 0 and _mmi[Part.PLATE]:
+		_mmi[Part.PLATE].multimesh.set_instance_transform(_roof[i], _hidden)
+
+
+# --- roof props -------------------------------------------------------------------
+
+func _build_props() -> void:
+	if archetype.kind != BuildingArchetype.Kind.TOWER or archetype.roof == BuildingArchetype.Roof.FLAT:
+		return
+	var tops := PackedInt32Array()
+	for i: int in grid.size():
+		if grid.is_alive(i) and _roof[i] >= 0 and grid.coords(i).y == grid.ny - 1 and grid.type[i] != BuildingGrid.Cell.WALL:
+			tops.append(i)
+	if tops.is_empty():
+		return
+	var cell_i: int = tops[_rng.randi() % tops.size()]
+	var prop := Node3D.new()
+	prop.name = "RoofProp"
+	add_child(prop)
+	prop.position = grid.center(cell_i) + Vector3(0.0, grid.cell.y * 0.5, 0.0)
+	var metal := MeshUtil.mat(Color(0.3, 0.3, 0.32), 0.6, 0.5)
+	if archetype.roof == BuildingArchetype.Roof.WATER_TOWER:
+		for k: int in 4:
+			var a: float = PI * 0.25 + PI * 0.5 * float(k)
+			MeshUtil.cylinder(0.2, 0.2, 5.0, metal, prop, Vector3(cos(a) * 1.8, 2.5, sin(a) * 1.8), Vector3.ZERO, 6)
+		MeshUtil.cylinder(2.6, 2.6, 4.5, MeshUtil.mat(Color(0.45, 0.32, 0.22), 0.9), prop, Vector3(0.0, 7.2, 0.0), Vector3.ZERO, 14)
+		MeshUtil.cylinder(0.3, 2.8, 1.6, metal, prop, Vector3(0.0, 10.2, 0.0), Vector3.ZERO, 14)
+	else:
+		var tall: float = _rng.randf_range(14.0, 24.0)
+		MeshUtil.box(Vector3(2.0, 2.0, 2.0), metal, prop, Vector3(0.0, 1.0, 0.0))
+		MeshUtil.cylinder(0.25, 0.45, tall, metal, prop, Vector3(0.0, 2.0 + tall * 0.5, 0.0), Vector3.ZERO, 6)
+		MeshUtil.sphere(0.5, MeshUtil.mat(Color(1.0, 0.1, 0.05), 0.5, 0.0, Color(1.0, 0.1, 0.05), 6.0), prop, Vector3(0.0, 2.0 + tall, 0.0), 8)
+	_props[cell_i] = prop
+
+
+## The roof prop over cell i falls when the cell is shot out.
+func _drop_prop(i: int) -> void:
+	var prop: Node3D = _props.get(i) as Node3D
+	if prop == null:
+		return
+	_props.erase(i)
+	city.debris.spawn(prop.global_position + Vector3(0.0, 3.0, 0.0), Vector3(3.0, 4.0, 3.0), Vector3(_rng.randf_range(-3.0, 3.0), 2.0, _rng.randf_range(-3.0, 3.0)), Color(0.4, 0.38, 0.36))
+	prop.queue_free()
+
+
+# --- shared meshes and materials ------------------------------------------------------
+
+static func _mesh(p: int, c: Vector3) -> ArrayMesh:
+	var key: String = "%d:%.2f:%.2f" % [p, c.x, c.y]
+	if _meshes.has(key):
+		return _meshes[key] as ArrayMesh
+	var w: float = c.x
+	var h: float = c.y
+	var plate := [Vector3(w, PLATE_T, w), Vector3(0.0, -h * 0.5 + PLATE_T * 0.5, 0.0)]
+	var am := ArrayMesh.new()
+	match p:
+		Part.BLOCK:
+			_add_boxes(am, [[Vector3(w, h, w), Vector3.ZERO]], _concrete())
+		Part.PANEL:
+			_add_boxes(am, [[Vector3(w, h, PANEL_T), Vector3(0.0, 0.0, -w * 0.5 + PANEL_T * 0.5)]], _facade())
+			_add_boxes(am, [plate], _concrete())
+		Part.PILLAR:
+			_add_boxes(am, [[Vector3(w * 0.5, h, w * 0.5), Vector3.ZERO]], _concrete())
+		Part.PILLAR_FLOOR:
+			_add_boxes(am, [[Vector3(w * 0.3, h, w * 0.3), Vector3.ZERO], plate], _concrete())
+		_:
+			_add_boxes(am, [plate], _concrete())
+	_meshes[key] = am
+	return am
+
+
+## One surface made of boxes ([size, offset] pairs) with `mat`.
+static func _add_boxes(am: ArrayMesh, boxes: Array, mat: Material) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for b: Array in boxes:
+		var bm := BoxMesh.new()
+		bm.size = b[0] as Vector3
+		st.append_from(bm, 0, Transform3D(Basis.IDENTITY, b[1] as Vector3))
+	st.commit(am)
+	am.surface_set_material(am.get_surface_count() - 1, mat)
+
+
+static func _concrete() -> StandardMaterial3D:
+	if _concrete_mat == null:
+		_concrete_mat = MeshUtil.mat(Color.WHITE, 0.9)
+		_concrete_mat.vertex_color_use_as_albedo = true
+	return _concrete_mat
+
+
+static func _facade() -> ShaderMaterial:
+	if _facade_mat == null:
+		_facade_mat = ShaderMaterial.new()
+		_facade_mat.shader = load("res://shaders/building_facade.gdshader") as Shader
+	return _facade_mat
+
+
+static func _rubble_material() -> StandardMaterial3D:
+	if _rubble_mat == null:
+		_rubble_mat = MeshUtil.mat(RUBBLE_COLOR, 1.0)
+	return _rubble_mat
+
+
+# --- debug ------------------------------------------------------------------------
+
+func debug_line() -> String:
+	return "%s %dx%dx%d  cells %d/%d  sections %d  rubble %.1fm%s" % [archetype.display_name, grid.nx, grid.ny, grid.nz,
+		grid.alive_count, _initial, _sections.size() + _queue.size(), rubble_height, "  DESTROYED" if destroyed else ""]

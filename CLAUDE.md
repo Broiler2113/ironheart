@@ -45,6 +45,12 @@ script, scene and resource so they all get parsed.
   effects, lose triggers, repair menu) decides; `Mech` feeds it hits and
   reads effects through its hooks (`arm_usable`, `mobility_mult`,
   `lock_enabled`...). Component tuning is in `mech_stats.tres`.
+- City: `BuildingGrid` (RefCounted: cells, HP, support pass, merged boxes)
+  decides; `Building` draws it with MultiMeshes, rebuilds collision, and
+  breaks unsupported cells off in falling sections. `City` builds the
+  `CityGenerator` plan, owns the `DebrisPool` and time-slices integrity
+  passes. Keep per-cell lists in plain Arrays: appending to a
+  `PackedInt32Array` read out of a Dictionary or Array changes a copy.
 - Scenarios extend `Scenario` (`tests/scenarios/scenario.gd`): it loads the
   arena, awaits `run()`, and `check()` results set the exit code. Drive the
   mech with `ScriptedPilot`. Lint before running one by hand: a scenario whose

@@ -222,6 +222,11 @@ func _update_movement(delta: float) -> void:
 	move_and_slide()
 
 	var on_floor: bool = is_on_floor()
+	terrain_mult = 1.0
+	for k: int in get_slide_collision_count():
+		var hit: KinematicCollision3D = get_slide_collision(k)
+		if hit.get_normal().y > 0.5 and hit.get_collider() and hit.get_collider().has_meta(&"rubble"):
+			terrain_mult = stats.rubble_move_mult
 	if on_floor and not _was_on_floor and _fall_speed > 6.0:
 		rig.kick(deg_to_rad(clampf(_fall_speed * 0.15, 0.5, 3.0)), 0.0)
 		rig.add_trauma(clampf(_fall_speed * 0.02, 0.0, 0.4))

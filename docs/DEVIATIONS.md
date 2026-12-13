@@ -80,3 +80,28 @@ Each entry: what the spec asked for, what was built instead, and why.
     controls and a "MECH DESTROYED" banner; the defeat screen with Retry is
     M11. Until the finisher (M11), the monster dying wins the fight.
 
+19. **Landmark, not stadium.** The spec allows "a small stadium or large
+    landmark"; the city has a landmark tower (the tallest building, about
+    120 m) on the block nearest (135, −45).
+20. **City scope by milestone.** M6 builds the blocks, streets, parks (plain
+    grass), the elevated highway, the landmark, rubble walls at the edge
+    (the barrier) and the destructible buildings. The substation, gas
+    station, cars, lamp posts, trees and fires are M7 work, as are low
+    buildings and the highway giving way under the mech. Until then the mech
+    walks through LOW_BUILDINGS (warehouses, the highway). The debris cap is
+    read from the quality tier when the fight starts. Throwing debris
+    (optional stretch in 9.3) is not built.
+21. **Support model.** The ground floor rests on the ground. Above it, only
+    column stacks that reach the ground hold floors up; each floor then
+    spans `max_span` cells from a grounded column through its live cells. A
+    wall cell carries its strip of floor, so it conducts span but never
+    holds anything up. Columns run from the ground to the corners of a
+    setback.
+22. **Collapse as sections.** Cells that lose support leave the structure
+    at once (collision, support and damage) and fall as visual sections of
+    `section_floors` floors, one band detached per frame and bands starting
+    `section_stagger` apart. Each section turns into debris chunks, dust, a
+    fog burst, damage around its footprint and more rubble when it lands, so
+    a falling building is not hundreds of rigid bodies. When the pool is at
+    its cap the oldest chunk is recycled at once rather than fading.
+    A building counts as destroyed once `destroyed_ratio` of it is left.

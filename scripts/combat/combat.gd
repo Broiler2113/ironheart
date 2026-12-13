@@ -28,7 +28,7 @@ static func explode(space: PhysicsDirectSpaceState3D, pos: Vector3, radius: floa
 	_params.collide_with_areas = true
 	_params.collide_with_bodies = true
 	var best: Dictionary = {}  # target -> [collider, distance]
-	for r: Dictionary in space.intersect_shape(_params, 64):
+	for r: Dictionary in space.intersect_shape(_params, 128):
 		var col: Object = r["collider"] as Object
 		if col == null or not col.has_meta(&"damage_target"):
 			continue
