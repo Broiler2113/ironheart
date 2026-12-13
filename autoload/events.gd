@@ -1,0 +1,58 @@
+extends Node
+## Global signal bus. Signals only, no state. Emitters and listeners never
+## reference each other directly for cross-system events.
+@warning_ignore_start("unused_signal")
+
+# --- combat / feedback ---
+## kind: &"armor", &"flesh", &"weak", &"building", &"shield"
+signal hit_confirmed(kind: StringName, world_pos: Vector3, damage: float)
+## Adds camera trauma; listeners attenuate by distance from world_pos.
+signal camera_trauma(amount: float, world_pos: Vector3)
+signal explosion(world_pos: Vector3, radius: float, damage: float)
+
+# --- mech ---
+signal mech_damaged(component: StringName, amount: float, damage_type: int, world_pos: Vector3)
+signal mech_component_destroyed(component: StringName)
+signal mech_repair_started(component: StringName)
+signal mech_repaired(component: StringName)
+signal mech_overheated
+signal mech_shield_blocked(perfect: bool)
+signal mech_shield_broken
+signal mech_boosted
+signal mech_footstep(world_pos: Vector3, side: int)
+signal weapon_fired(weapon: StringName)
+signal emp_hit(duration: float)
+## uv in 0..1 glass space, strength 0..1
+signal glass_impact(uv: Vector2, strength: float)
+## kind: &"blood", &"acid", &"dirt"
+signal glass_splatter(kind: StringName, amount: float)
+
+# --- monster ---
+signal monster_part_damaged(part_id: StringName, amount: float, hp_fraction: float)
+signal monster_part_broken(part_id: StringName)
+signal monster_part_severed(part_id: StringName, world_pos: Vector3)
+signal monster_state_changed(old_state: int, new_state: int)
+signal monster_telegraph(attack_id: StringName, world_pos: Vector3)
+signal monster_attack_started(attack_id: StringName)
+signal monster_staggered(collapsed: bool)
+signal monster_footstep(world_pos: Vector3, strength: float)
+signal monster_died
+
+# --- fight flow ---
+signal phase_changed(old_phase: int, new_phase: int)
+signal fight_started
+signal fight_won
+signal fight_lost(reason: StringName)
+signal comms(text: String, duration: float)
+signal objective_changed(text: String)
+signal grapple_started(part_id: StringName)
+signal grapple_finished(part_id: StringName, success: bool)
+
+# --- city ---
+signal building_damaged(building: Node, cells_destroyed: int)
+signal building_collapse_started(building: Node, world_pos: Vector3, mass: float)
+signal building_destroyed(building: Node)
+signal hazard_triggered(kind: StringName, world_pos: Vector3)
+signal power_failure(world_pos: Vector3, radius: float)
+
+@warning_ignore_restore("unused_signal")

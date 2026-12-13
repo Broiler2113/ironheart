@@ -1,0 +1,137 @@
+extends Node
+## Player settings: quality tier, gore, display, audio, sensitivity,
+## accessibility scales and key remaps. Persisted to user://settings.cfg.
+
+signal changed
+
+enum Quality { LOW, MEDIUM, HIGH, ULTRA }
+enum Gore { OFF, REDUCED, FULL }
+
+const PATH: String = "user://settings.cfg"
+const QUALITY_PATHS: Array[String] = [
+	"res://data/settings/quality_low.tres",
+	"res://data/settings/quality_medium.tres",
+	"res://data/settings/quality_high.tres",
+	"res://data/settings/quality_ultra.tres",
+]
+const RESOLUTIONS: Array[Vector2i] = [
+	Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160),
+]
+const VOLUME_BUSES: Array[String] = ["Master", "Music", "SFX", "Voice"]
+
+var quality: int = Quality.HIGH
+var gore: int = Gore.FULL
+var difficulty: int = 1
+var fullscreen: bool = false
+var resolution: Vector2i = Vector2i(1600, 900)
+var mouse_sensitivity: float = 1.0
+var stick_sensitivity: float = 1.0
+var invert_y: bool = false
+var fov: float = 75.0
+var head_bob: float = 1.0
+var camera_shake: float = 1.0
+var motion_blur: bool = false
+var weather: bool = true
+var volumes: Dictionary = {"Master": 0.9, "Music": 0.7, "SFX": 1.0, "Voice": 1.0}
+## action name -> Array of InputEvent, only for remapped actions.
+var input_overrides: Dictionary = {}
+
+var _quality_cache: Array[QualityPreset] = []
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for p: String in QUALITY_PATHS:
+		_quality_cache.append(load(p) as QualityPreset)
+	load_settings()
+	apply()
+
+
+func quality_preset(tier: int = -1) -> QualityPreset:
+	return _quality_cache[clampi(quality if tier < 0 else tier, 0, _quality_cache.size() - 1)]
+
+
+func gore_enabled() -> bool:
+	return gore != Gore.OFF
+
+
+func apply() -> void:
+	GameState.set_difficulty(difficulty)
+	_apply_input()
+	if DisplayServer.get_name() != "headless":
+		if fullscreen:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		else:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+			DisplayServer.window_set_size(resolution)
+	for bus: String in VOLUME_BUSES:
+		var idx: int = AudioServer.get_bus_index(bus)
+		if idx >= 0:
+			AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(float(volumes.get(bus, 1.0)), 0.0001)))
+	changed.emit()
+
+
+func set_action_events(action: StringName, events: Array[InputEvent]) -> void:
+	input_overrides[String(action)] = events
+	_apply_input()
+
+
+func reset_input() -> void:
+	input_overrides.clear()
+	InputMap.load_from_project_settings()
+
+
+func _apply_input() -> void:
+	InputMap.load_from_project_settings()
+	for action: String in input_overrides:
+		if not InputMap.has_action(action):
+			continue
+		InputMap.action_erase_events(action)
+		for ev: Variant in input_overrides[action]:
+			if ev is InputEvent:
+				InputMap.action_add_event(action, ev as InputEvent)
+
+
+func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("video", "quality", quality)
+	cfg.set_value("video", "fullscreen", fullscreen)
+	cfg.set_value("video", "resolution", resolution)
+	cfg.set_value("video", "fov", fov)
+	cfg.set_value("video", "motion_blur", motion_blur)
+	cfg.set_value("video", "weather", weather)
+	cfg.set_value("game", "gore", gore)
+	cfg.set_value("game", "difficulty", difficulty)
+	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
+	cfg.set_value("controls", "stick_sensitivity", stick_sensitivity)
+	cfg.set_value("controls", "invert_y", invert_y)
+	cfg.set_value("accessibility", "head_bob", head_bob)
+	cfg.set_value("accessibility", "camera_shake", camera_shake)
+	cfg.set_value("audio", "volumes", volumes)
+	cfg.set_value("input", "overrides", input_overrides)
+	cfg.save(PATH)
+
+
+func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(PATH) != OK:
+		return
+	quality = int(cfg.get_value("video", "quality", quality))
+	fullscreen = bool(cfg.get_value("video", "fullscreen", fullscreen))
+	resolution = cfg.get_value("video", "resolution", resolution) as Vector2i
+	fov = float(cfg.get_value("video", "fov", fov))
+	motion_blur = bool(cfg.get_value("video", "motion_blur", motion_blur))
+	weather = bool(cfg.get_value("video", "weather", weather))
+	gore = int(cfg.get_value("game", "gore", gore))
+	difficulty = int(cfg.get_value("game", "difficulty", difficulty))
+	mouse_sensitivity = float(cfg.get_value("controls", "mouse_sensitivity", mouse_sensitivity))
+	stick_sensitivity = float(cfg.get_value("controls", "stick_sensitivity", stick_sensitivity))
+	invert_y = bool(cfg.get_value("controls", "invert_y", invert_y))
+	head_bob = float(cfg.get_value("accessibility", "head_bob", head_bob))
+	camera_shake = float(cfg.get_value("accessibility", "camera_shake", camera_shake))
+	var vols: Variant = cfg.get_value("audio", "volumes", volumes)
+	if vols is Dictionary:
+		volumes.merge(vols as Dictionary, true)
+	var overrides: Variant = cfg.get_value("input", "overrides", {})
+	if overrides is Dictionary:
+		input_overrides = overrides as Dictionary

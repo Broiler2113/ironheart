@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="QualityPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/quality_preset.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "High"
+sdfgi = true
+ssao = true
+ssr = true
+volumetric_fog = true
+glow = true
+fog = true
+shadow_distance = 450.0
+shadow_atlas_size = 4096
+msaa = 1
+particle_mult = 1.0
+max_gpu_particles = 20000
+debris_cap = 150
+decal_cap = 64
