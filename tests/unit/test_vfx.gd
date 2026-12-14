@@ -6,7 +6,7 @@ extends GutTest
 ## manager; fountain pressure pulses and dies away.
 
 const TIER_FIELDS: Array[String] = ["sdfgi", "ssao", "ssr", "volumetric_fog", "glow", "fog", "shadow_distance",
-	"shadow_atlas_size", "msaa", "particle_mult", "max_gpu_particles", "debris_cap", "decal_cap"]
+	"shadow_atlas_size", "shadow_splits", "dof", "msaa", "particle_mult", "max_gpu_particles", "debris_cap", "decal_cap"]
 
 var _gore: int
 var _quality: int
@@ -131,7 +131,10 @@ func test_quality_tiers_change_the_documented_parameters() -> void:
 		var env := Environment.new()
 		var sun := DirectionalLight3D.new()
 		var view := SubViewport.new()
-		EnvironmentBuilder.apply_quality(env, sun, view, q)
+		var attrs := CameraAttributesPractical.new()
+		EnvironmentBuilder.apply_quality(env, sun, view, q, attrs)
+		assert_eq(attrs.dof_blur_far_enabled, q.dof)
+		assert_eq(sun.directional_shadow_mode, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if q.shadow_splits == 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS)
 		assert_eq(env.sdfgi_enabled, q.sdfgi)
 		assert_eq(env.ssao_enabled, q.ssao)
 		assert_eq(env.ssr_enabled, q.ssr)
@@ -149,6 +152,7 @@ func test_quality_tiers_change_the_documented_parameters() -> void:
 	assert_true(not low.sdfgi and not low.ssao and not low.ssr and not low.volumetric_fog)
 	assert_eq(low.particle_mult, 0.4)
 	assert_eq(low.debris_cap, 60)
+	assert_eq(Settings.Quality.MEDIUM, 1)
 	assert_true(presets[1].ssao and presets[1].fog and not presets[1].volumetric_fog)
 	assert_eq(presets[1].particle_mult, 0.7)
 	var high: QualityPreset = presets[2]

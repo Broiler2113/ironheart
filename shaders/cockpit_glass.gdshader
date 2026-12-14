@@ -22,7 +22,7 @@ uniform float speed_lines = 0.0;
 uniform vec3 light_color = vec3(0.75, 0.85, 1.0);
 uniform float light_energy = 0.6;
 uniform float aspect = 2.5;
-uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D screen : hint_screen_texture, filter_linear;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -92,20 +92,31 @@ void fragment() {
 	vec4 c = vec4(0.6, 0.72, 0.78, 0.04);
 	float edge = max(abs(uv.x - 0.5) * 2.0, abs(uv.y - 0.5) * 2.0);
 	c.a += smoothstep(0.85, 1.0, edge) * 0.12;
-	// Films.
-	float haze = dust * keep * (0.6 + 0.4 * fbm(p * 10.0)) * (0.75 + 0.25 * noise(vec2(p.x * 60.0, p.y * 2.0)));
-	over(c, vec3(0.3, 0.24, 0.17), haze * 0.5);
-	float mud = smoothstep(1.0 - dirt * 0.75, 1.08 - dirt * 0.75, fbm(p * 5.0 + 5.3)) * keep;
-	over(c, vec3(0.08, 0.055, 0.03), mud * 0.65);
+	// Films, each skipped while its amount is zero (uniform branches cost
+	// nothing; the noise behind them is most of this shader).
+	if (dust > 0.001) {
+		float haze = dust * keep * (0.6 + 0.4 * fbm(p * 10.0)) * (0.75 + 0.25 * noise(vec2(p.x * 60.0, p.y * 2.0)));
+		over(c, vec3(0.3, 0.24, 0.17), haze * 0.5);
+	}
+	if (dirt > 0.001) {
+		float mud = smoothstep(1.0 - dirt * 0.75, 1.08 - dirt * 0.75, fbm(p * 5.0 + 5.3)) * keep;
+		over(c, vec3(0.08, 0.055, 0.03), mud * 0.65);
+	}
 	float resid = streaks + (1.0 - keep) * blood * residue;
-	float arcs = smoothstep(0.55, 0.85, noise(vec2(length(q) * 70.0, 0.5))) * smoothstep(0.3, 0.6, noise(vec2(length(q) * 9.0, ang * 2.0)));
-	over(c, vec3(0.2, 0.02, 0.015), clamp(resid, 0.0, 1.0) * arcs * 0.5);
-	float am = smoothstep(1.0 - acid * 0.8, 1.06 - acid * 0.8, fbm(p * 3.5 + 11.7)) * keep;
-	over(c, vec3(0.1, 0.42, 0.012), am * 0.6);
-	float bf = fbm(p * 3.0 + 1.7);
-	float bm = smoothstep(1.0 - blood * 0.85, 1.04 - blood * 0.85, bf);
-	bm = max(bm, step(1.0 - blood * 0.05, hash(floor(p * 140.0))) * smoothstep(0.85 - blood * 0.85, 1.0 - blood * 0.85, bf)) * keep;
-	over(c, mix(vec3(0.16, 0.006, 0.005), vec3(0.06, 0.002, 0.002), smoothstep(1.0, 1.15, bf + blood * 0.85 - 0.0)), bm * 0.92);
+	if (resid > 0.001) {
+		float arcs = smoothstep(0.55, 0.85, noise(vec2(length(q) * 70.0, 0.5))) * smoothstep(0.3, 0.6, noise(vec2(length(q) * 9.0, ang * 2.0)));
+		over(c, vec3(0.2, 0.02, 0.015), clamp(resid, 0.0, 1.0) * arcs * 0.5);
+	}
+	if (acid > 0.001) {
+		float am = smoothstep(1.0 - acid * 0.8, 1.06 - acid * 0.8, fbm(p * 3.5 + 11.7)) * keep;
+		over(c, vec3(0.1, 0.42, 0.012), am * 0.6);
+	}
+	if (blood > 0.001) {
+		float bf = fbm(p * 3.0 + 1.7);
+		float bm = smoothstep(1.0 - blood * 0.85, 1.04 - blood * 0.85, bf);
+		bm = max(bm, step(1.0 - blood * 0.05, hash(floor(p * 140.0))) * smoothstep(0.85 - blood * 0.85, 1.0 - blood * 0.85, bf)) * keep;
+		over(c, mix(vec3(0.16, 0.006, 0.005), vec3(0.06, 0.002, 0.002), smoothstep(1.0, 1.15, bf + blood * 0.85 - 0.0)), bm * 0.92);
+	}
 	// Cracks.
 	float k = 0.0;
 	for (int i = 0; i < 8; i++) {

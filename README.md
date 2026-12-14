@@ -181,7 +181,7 @@ what they touch. The layout is fixed by a seed in `data/city/city_layout.tres`
 
 ## Settings
 
-Quality tier (Low/Medium/High/Ultra), resolution, fullscreen, mouse and stick
+Quality tier (Low/Medium/High/Ultra; Medium by default), resolution, fullscreen, mouse and stick
 sensitivity, invert Y, FOV, head-bob and camera-shake intensity, weather
 effects, gore (Off/Reduced/Full), difficulty, master/music/SFX/voice volume
 and key remapping (click a binding, then press the new key, mouse button or
@@ -218,12 +218,17 @@ which has no GPU (see `docs/DEVIATIONS.md` 47):
 
 | Budget | Measured |
 |---|---|
-| Fewer than about 1500 draw calls in the main view on High | 1277 at the start of the fight, 1388 in a heavy battle (main pass plus shadow cascades, real renderer at 1080p) |
+| Fewer than about 1500 draw calls in the main view on High | 1030 at the start of the fight (main pass plus shadow cascades, real renderer); 706 on Medium. A heavy battle measured 1388 before mesh batching |
 | At most 150 awake rigid bodies on High, 60 on Low | Capped by the tier's `debris_cap`; the stress test peaks at the cap |
 | At most 20k GPU particles on High | 2472 at the stress test's peak |
 | Structural passes and collider rebuilds under 2 ms a frame | 1.25 ms and 0.36 ms at peak |
 | 60 FPS at 1080p Medium and 1440p High | GPU frame time not measured; the CPU side of a frame takes 2.45 ms on average (p99 4.84 ms, worst 12.9 ms) on High |
 | No script errors or warnings in a 15-minute soak | The exported Linux build ran 15 minutes of game time clean; `check.sh` fails on any error or warning in every test and the full-fight playthrough |
+
+On the build machine's software renderer (lavapipe, 960x540) the performance
+pass took a steady frame from 463 ms to 174 ms on the default tier (High
+then, Medium now) and to 318 ms on High, and the first arena frame from
+10.5 s to about 3.7 s on Medium; a GPU is far faster, but the ratios hold.
 
 The stress test is `tests/scenarios/perf_budget.tscn`: a High-tier fight with
 the bot pilot, three building collapses and a debris storm. The debug overlay

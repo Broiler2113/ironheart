@@ -3,7 +3,7 @@ shader_type canvas_item;
 // pulses on heavy hits, a red vignette as structure runs low, and lens dirt
 // lit by bright light (explosions, fires, the low sun).
 
-uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D screen : hint_screen_texture, filter_linear;
 uniform float aberration = 0.0;
 uniform float vignette = 0.0;
 uniform float dirt = 0.6;
@@ -23,10 +23,19 @@ void fragment() {
 	vec2 uv = SCREEN_UV;
 	vec2 dir = uv - 0.5;
 	float ab = aberration * 0.012;
-	vec3 col = vec3(texture(screen, uv + dir * ab).r, texture(screen, uv).g, texture(screen, uv - dir * ab).b);
-	vec3 bright = max(textureLod(screen, uv, 4.0).rgb - 0.75, 0.0);
+	vec3 col = texture(screen, uv).rgb;
+	if (aberration > 0.0) {
+		col.r = texture(screen, uv + dir * ab).r;
+		col.b = texture(screen, uv - dir * ab).b;
+	}
+	// Dirt lights up where the light around it is bright: four wide taps
+	// stand in for a blurred copy of the screen (no mipmaps to build).
 	float smudge = smoothstep(0.5, 0.85, noise(uv * vec2(5.0, 3.0))) * 0.7 + smoothstep(0.75, 0.95, noise(uv * 21.0 + 3.0)) * 0.5;
-	col += bright * smudge * dirt * 1.5;
+	if (smudge > 0.0) {
+		vec3 around = texture(screen, uv + vec2(0.02, 0.03)).rgb + texture(screen, uv + vec2(-0.03, 0.02)).rgb
+			+ texture(screen, uv + vec2(0.03, -0.02)).rgb + texture(screen, uv + vec2(-0.02, -0.03)).rgb;
+		col += max(around * 0.25 - 0.75, 0.0) * smudge * dirt * 1.5;
+	}
 	float v = smoothstep(0.3, 0.8, length(dir * vec2(1.0, 0.75))) * vignette;
 	col = mix(col, col * vec3(0.55, 0.08, 0.06), v);
 	COLOR = vec4(col, 1.0);

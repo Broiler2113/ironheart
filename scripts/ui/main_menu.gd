@@ -34,7 +34,7 @@ func _ready() -> void:
 	sub.add_theme_font_size_override(&"font_size", 20)
 	box.add_child(sub)
 	box.add_child(Control.new())
-	_start = _button(box, "Start", func() -> void: get_tree().change_scene_to_file(ARENA))
+	_start = _button(box, "Start", _start_fight)
 	_button(box, "Settings", func() -> void: _settings.open())
 	_button(box, "Quit", func() -> void: get_tree().quit())
 	var version := Label.new()
@@ -66,3 +66,12 @@ func _button(parent: Control, text: String, action: Callable) -> Button:
 		action.call())
 	parent.add_child(b)
 	return b
+
+
+## Shows the loading card first: building the fight and its first frame
+## freeze the window for a moment.
+func _start_fight() -> void:
+	add_child(LoadingScreen.new())
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_tree().change_scene_to_file(ARENA)

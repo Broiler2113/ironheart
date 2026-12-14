@@ -1,8 +1,9 @@
 extends Node
 ## Named sound events -> players, bus routing (spec 10.3). The events, their
 ## asset slots and the mix numbers are in data/audio/sound_bank.tres; an
-## event without a stream gets a SoundSynth placeholder, baked on worker
-## threads at startup (or on first use if the workers are not there yet).
+## event without a stream gets a SoundSynth placeholder, loaded from the
+## disk cache or baked on worker threads at startup, loops (music) first
+## (or on first use if the workers are not there yet).
 ## Buses come from default_bus_layout.tres: Cockpit and External feed SFX,
 ## External is muffled by a low-pass the glass damage
 ## opens up. Also runs the looping sounds, the music layers and the city
@@ -47,6 +48,8 @@ func _ready() -> void:
 			_streams[ev.id] = ev.stream
 		else:
 			_to_bake.append(ev)
+	_to_bake.sort_custom(func(a: SoundEvent, b: SoundEvent) -> bool: return a.loop and not b.loop)
+	DirAccess.make_dir_recursive_absolute(SoundSynth.CACHE_DIR)
 	_task = WorkerThreadPool.add_group_task(_bake, _to_bake.size(), -1, false, "sound bank")
 	_lowpass = AudioServer.get_bus_effect(AudioServer.get_bus_index(&"External"), 0) as AudioEffectLowPassFilter
 	for i: int in POOL_2D:
@@ -110,7 +113,7 @@ func stream(id: StringName) -> AudioStream:
 	var s: AudioStream = _streams.get(id)
 	_mutex.unlock()
 	if s == null and _events.has(id):
-		s = SoundSynth.bake(_events[id] as SoundEvent)
+		s = SoundSynth.cached(_events[id] as SoundEvent)
 		_mutex.lock()
 		_streams[id] = s
 		_mutex.unlock()
@@ -119,7 +122,7 @@ func stream(id: StringName) -> AudioStream:
 
 func _bake(i: int) -> void:
 	var ev: SoundEvent = _to_bake[i]
-	var wav: AudioStreamWAV = SoundSynth.bake(ev)
+	var wav: AudioStreamWAV = SoundSynth.cached(ev)
 	_mutex.lock()
 	if not _streams.has(ev.id):
 		_streams[ev.id] = wav

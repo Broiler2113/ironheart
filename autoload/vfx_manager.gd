@@ -297,6 +297,32 @@ func _process(delta: float) -> void:
 		i -= 1
 
 
+## Builds every effect's pool and fires one of each (and each continuous
+## effect for a moment) at `pos`, behind the loading screen, so their
+## shaders compile while loading rather than on first use mid-fight. Not
+## counted in `spawned` or the particle budget; effects the gore setting
+## hides are skipped.
+func prewarm(pos: Vector3) -> void:
+	for effect: StringName in EffectLibrary.SPECS:
+		if resolve(effect) != effect:
+			continue
+		var fx: Node3D = (_pool(effect)["nodes"] as Array)[0] as Node3D
+		fx.global_position = pos
+		for c: Node in fx.get_children():
+			var p := c as GPUParticles3D
+			if p:
+				p.restart()
+				p.emitting = true
+	for effect: StringName in EffectLibrary.CONTINUOUS:
+		if resolve(effect) != effect:
+			continue
+		var p: GPUParticles3D = EffectLibrary.continuous(effect, _particle_mult)
+		add_child(p)
+		p.global_position = pos
+		p.emitting = true
+		get_tree().create_timer(0.5, false).timeout.connect(p.queue_free)
+
+
 func _pool(effect: StringName) -> Dictionary:
 	if not _pools.has(effect):
 		var size: int = int((EffectLibrary.SPECS[effect] as Dictionary).get("pool", 8))

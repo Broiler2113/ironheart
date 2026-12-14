@@ -139,6 +139,7 @@ func build() -> void:
 		area.position = spec[1]
 		parent.add_child(area)
 		hitboxes[comp] = area
+	MeshUtil.batch_tree(self, _rods)
 
 
 ## Pose the rig. stride_phase in radians (0..TAU per two steps), moving
@@ -231,6 +232,7 @@ func mount_weapon(side: int, stats: WeaponStats) -> Mount:
 	m.muzzle = Marker3D.new()
 	m.muzzle.position = Vector3(x, 0.6, muzzle_z)
 	m.root.add_child(m.muzzle)
+	MeshUtil.batch_tree(m.root, [m.spike])
 	mounts[i] = m
 	return m
 

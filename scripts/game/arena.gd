@@ -8,6 +8,8 @@ const HALF_SIZE: float = 300.0
 const MECH_START := Vector3(0.0, 0.0, 170.0)
 const DUMMY_POS := Vector3(0.0, 0.0, 60.0)
 const MONSTER_START := Vector3(0.0, 0.0, -60.0)
+## Frames the loading screen covers (shader compiles, VfxManager.prewarm).
+const LOADING_FRAMES: int = 6
 
 var env_nodes: Dictionary = {}
 var mech: Mech = null
@@ -24,6 +26,8 @@ var ash: GPUParticles3D = null
 ## Play the intro before the fight (scenarios start straight in).
 var play_intro: bool = true
 var flow: FightFlow = null
+var _loading: LoadingScreen = null
+var _loading_frames: int = 0
 
 
 func _ready() -> void:
@@ -76,6 +80,21 @@ func _ready() -> void:
 	flow.setup(self, play_intro and monster != null)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_loading = LoadingScreen.new()
+	add_child(_loading)
+
+
+## The loading screen stays up while the first frames compile shaders and
+## every effect is fired once behind it.
+func _process(_delta: float) -> void:
+	if _loading == null:
+		return
+	_loading_frames += 1
+	if _loading_frames == 2:
+		VfxManager.prewarm(mech.aim_origin() + mech.aim_direction() * 60.0)
+	elif _loading_frames >= LOADING_FRAMES:
+		_loading.queue_free()
+		_loading = null
 
 
 func _exit_tree() -> void:
@@ -88,7 +107,8 @@ func _exit_tree() -> void:
 
 
 func _apply_quality() -> void:
-	EnvironmentBuilder.apply_quality(env_nodes["environment"] as Environment, env_nodes["sun"] as DirectionalLight3D, get_viewport(), Settings.quality_preset())
+	EnvironmentBuilder.apply_quality(env_nodes["environment"] as Environment, env_nodes["sun"] as DirectionalLight3D, get_viewport(), Settings.quality_preset(),
+		(env_nodes["world_environment"] as WorldEnvironment).camera_attributes as CameraAttributesPractical)
 
 
 func _apply_weather() -> void:

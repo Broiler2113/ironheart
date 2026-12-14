@@ -88,6 +88,29 @@ Each entry: what the spec asked for, what was built instead, and why.
   its life (airburst, a missile that lost its target) damages monster and
   mech hitboxes in its radius; a round that struck something still splashes
   only the world around it, as in v1.
+- **v2.16 Performance pass.** Measured on lavapipe (Spec v1 item 47): a steady
+  frame on the old default (High) took 463 ms, the first arena frame 10.5 s.
+  - Medium is the default tier (the spec's 60 FPS mid-range target); the
+    tier is saved under `video/tier`, so a saved High from before starts on
+    Medium once.
+  - High drops MSAA and depth of field and keeps SDFGI, SSR, SSAO and
+    volumetric fog. Ultra keeps depth of field. Low and Medium use two
+    shadow splits, High and Ultra four (`QualityPreset.shadow_splits`).
+  - Cheaper renderer settings in `project.godot`: half-resolution GI, SDFGI
+    probe rays and cell size, SSAO and SSR roughness quality, a 48-cell
+    volumetric fog grid, 32 SSR steps, no SDFGI occlusion.
+  - Console screens redraw at 20 Hz, staggered, not every frame.
+  - The windshield shader skips each film while its amount is zero, and
+    neither screen-space shader builds mipmaps of the screen any more (the
+    lens dirt samples four wide taps instead).
+  - Static pieces that share a material are merged into one mesh
+    (`MeshUtil.batch`): cockpit, mech body and weapon mounts, roof props.
+    Props stop drawing past 450 m.
+  - Start shows a loading screen; the arena fills every effect pool and
+    fires each effect once behind it, so shaders compile before the fight
+    rather than at the first hit. Baked synth sounds are cached in
+    `user://sound_cache` (keyed by recipe), so only the first start bakes.
+  After: 174 ms steady on Medium (318 ms on High), first frame 3.7 s.
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 

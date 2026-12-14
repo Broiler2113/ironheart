@@ -20,9 +20,28 @@ extends RefCounted
 ##                 is silence); `repeat` plays that many hits through the list
 
 const RATE: int = 22050
+## Baked sounds are cached here by recipe, so only the first launch (or a
+## changed recipe) pays for the bake. Bump VERSION when the synth's output
+## changes.
+const CACHE_DIR: String = "user://sound_cache"
+const VERSION: int = 1
 const REST: float = -48.0
 const XFADE: float = 0.15  ## loop crossfade when there is no loop_len
 const WAVES: Array[String] = ["sine", "saw", "square", "tri", "noise"]
+
+
+## The baked sound from the disk cache, or baked now and cached. Safe on
+## worker threads (each event has its own file).
+static func cached(ev: SoundEvent) -> AudioStreamWAV:
+	var key: int = hash(var_to_str([VERSION, ev.layers, ev.loop, ev.loop_len]))
+	var path: String = "%s/%s_%08x.res" % [CACHE_DIR, ev.id, key & 0xffffffff]
+	if FileAccess.file_exists(path):
+		var hit := ResourceLoader.load(path, "AudioStreamWAV", ResourceLoader.CACHE_MODE_IGNORE) as AudioStreamWAV
+		if hit:
+			return hit
+	var wav: AudioStreamWAV = bake(ev)
+	ResourceSaver.save(wav, path)
+	return wav
 
 
 static func bake(ev: SoundEvent) -> AudioStreamWAV:

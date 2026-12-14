@@ -19,7 +19,8 @@ const RESOLUTIONS: Array[Vector2i] = [
 ]
 const VOLUME_BUSES: Array[String] = ["Master", "Music", "SFX", "Voice"]
 
-var quality: int = Quality.HIGH
+## Medium is the spec's 60 FPS target on a mid-range GPU (v2 section 12).
+var quality: int = Quality.MEDIUM
 var gore: int = Gore.FULL
 var difficulty: int = 1
 var fullscreen: bool = false
@@ -102,7 +103,7 @@ func _apply_input() -> void:
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
-	cfg.set_value("video", "quality", quality)
+	cfg.set_value("video", "tier", quality)
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("video", "resolution", resolution)
 	cfg.set_value("video", "fov_h", fov)
@@ -124,7 +125,7 @@ func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) != OK:
 		return
-	quality = int(cfg.get_value("video", "quality", quality))
+	quality = int(cfg.get_value("video", "tier", quality))  # "quality" held the old, costlier tiers
 	fullscreen = bool(cfg.get_value("video", "fullscreen", fullscreen))
 	resolution = cfg.get_value("video", "resolution", resolution) as Vector2i
 	fov = float(cfg.get_value("video", "fov_h", fov))  # v1 saved a vertical "fov"

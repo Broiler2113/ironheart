@@ -83,6 +83,49 @@ static func merged(parts: Array, material: Material, am: ArrayMesh = null) -> Ar
 	return am
 
 
+## Merges the plain mesh pieces directly under `parent` (no children of
+## their own, not in `keep`) that share a material and shadow setting into
+## one MeshInstance3D: one draw call, and one per shadow cascade, instead of
+## one per piece. Run it once a static assembly is built; pieces code moves
+## or hides on their own go in `keep`.
+static func batch(parent: Node3D, keep: Array = []) -> void:
+	var groups: Dictionary = {}  # "material id:shadow" -> Array of pieces
+	for c: Node in parent.get_children():
+		var mi := c as MeshInstance3D
+		if mi == null or mi.get_child_count() > 0 or keep.has(mi) or mi.material_override == null \
+				or mi.mesh == null or mi.mesh.get_surface_count() != 1 or not mi.visible:
+			continue
+		var key: String = "%d:%d" % [mi.material_override.get_instance_id(), mi.cast_shadow]
+		if not groups.has(key):
+			groups[key] = []
+		(groups[key] as Array).append(mi)
+	for key: String in groups:
+		var pieces: Array = groups[key]
+		if pieces.size() < 2:
+			continue
+		var parts: Array = []
+		for mi: MeshInstance3D in pieces:
+			parts.append([mi.mesh, mi.transform])
+		var first: MeshInstance3D = pieces[0]
+		var one := MeshInstance3D.new()
+		one.name = "Batch"
+		one.mesh = merged(parts, first.material_override)
+		one.cast_shadow = first.cast_shadow
+		parent.add_child(one)
+		for mi: MeshInstance3D in pieces:
+			parent.remove_child(mi)
+			mi.free()
+
+
+## batch() on `root` and every node under it.
+static func batch_tree(root: Node3D, keep: Array = []) -> void:
+	var nodes: Array[Node] = root.find_children("*", "Node3D", true, false)
+	nodes.push_front(root)
+	for n: Node in nodes:
+		if is_instance_valid(n) and n.get_child_count() > 1:
+			batch(n as Node3D, keep)
+
+
 static func box_mesh(size: Vector3) -> BoxMesh:
 	var m := BoxMesh.new()
 	m.size = size

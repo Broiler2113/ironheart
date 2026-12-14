@@ -10,6 +10,9 @@ extends Control
 enum Kind { SCHEMATIC, RADAR, MONSTER, POWER }
 
 const SIZE := Vector2i(320, 200)
+## Console refresh rate: the screens gather and redraw (and their viewports
+## render) this often, staggered, rather than every frame.
+const REFRESH_HZ: float = 20.0
 const BG := Color(0.015, 0.04, 0.035)
 const FG := Color(0.55, 1.0, 0.75)
 const DIM := Color(0.55, 1.0, 0.75, 0.35)
@@ -30,6 +33,7 @@ var kind: int = Kind.SCHEMATIC
 var mech: Mech = null
 var data: Dictionary = {}
 var _emp_left: float = 0.0
+var _refresh: float = 0.0
 var _font: Font = null
 var _rng := RandomNumberGenerator.new()
 
@@ -37,13 +41,16 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	size = Vector2(SIZE)
+	_refresh = float(kind) * 0.25 / REFRESH_HZ  # the four screens take turns
 	Events.emp_hit.connect(func(d: float) -> void: _emp_left = maxf(_emp_left, d))
 
 
 func _process(delta: float) -> void:
 	_emp_left = maxf(_emp_left - delta, 0.0)
-	if mech == null or not is_instance_valid(mech):
+	_refresh -= delta
+	if mech == null or not is_instance_valid(mech) or _refresh > 0.0:
 		return
+	_refresh = maxf(_refresh, -0.05) + 1.0 / REFRESH_HZ
 	match kind:
 		Kind.SCHEMATIC:
 			data = _schematic()
@@ -54,6 +61,9 @@ func _process(delta: float) -> void:
 		Kind.POWER:
 			data = _power()
 	queue_redraw()
+	var vp := get_parent() as SubViewport
+	if vp:
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func emp_active() -> bool:

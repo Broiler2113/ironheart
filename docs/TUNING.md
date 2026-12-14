@@ -33,6 +33,8 @@ losing.
 | display_name | Tier name in the debug overlay |
 | sdfgi, ssao, ssr, volumetric_fog, glow, fog | Environment toggles |
 | shadow_distance, shadow_atlas_size | Directional shadow reach and resolution |
+| shadow_splits | Sun shadow cascades (2 or 4): each cascade draws every caster in it again |
+| dof | Far depth-of-field blur |
 | msaa | 0 = off, 1 = 2x, 2 = 4x |
 | particle_mult | Scales particle amounts of every pooled effect |
 | max_gpu_particles | Budget of simultaneously emitting particles |
@@ -43,12 +45,18 @@ Shipped values (checked against the `.tres` files by `tests/unit/test_vfx.gd`,
 which also checks that applying a tier sets them on the renderer and the VFX
 manager):
 
-| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | MSAA | Particles | GPU particle budget | Debris cap | Decal cap |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Low | off | off | off | off | on | on | 180 | 2048 | 0 | 0.4 | 8000 | 60 | 24 |
-| Medium | off | on | off | off | on | on | 300 | 4096 | 0 | 0.7 | 14000 | 100 | 48 |
-| High | on | on | on | on | on | on | 450 | 4096 | 1 | 1.0 | 20000 | 150 | 64 |
-| Ultra | on | on | on | on | on | on | 600 | 8192 | 2 | 1.3 | 26000 | 220 | 96 |
+| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | DOF | MSAA | Particles | GPU particle budget | Debris cap | Decal cap |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.4 | 8000 | 60 | 24 |
+| Medium | off | on | off | off | on | on | 250 | 2048 | 2 | off | 0 | 0.7 | 14000 | 100 | 48 |
+| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.0 | 20000 | 150 | 64 |
+| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 1.3 | 26000 | 220 | 96 |
+
+Medium is the default tier (the spec's 60 FPS target on a mid-range GPU).
+Every tier also uses the cheaper renderer settings in `project.godot`
+(half-resolution GI, 8 SDFGI probe rays, low SSAO, no SSR roughness blur,
+48^3 volumetric fog) and `EnvironmentBuilder`'s coarse SDFGI cells
+(0.8 m, no occlusion) and 32 SSR steps.
 
 `debris_cap` and `max_gpu_particles` are the spec's performance budgets (at
 most 150 awake rigid bodies and 20k GPU particles on High, 60 bodies on Low);

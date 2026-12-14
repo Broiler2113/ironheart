@@ -77,14 +77,16 @@ func build() -> void:
 	for i: int in 4:
 		_add_screen(i, Vector3((float(i) - 1.5) * (SCREEN_SIZE.x + 0.06), 0.07, -0.28), frame)
 	# Side panels with switches.
+	var switch_on := MeshUtil.mat(Color(0.2, 1.0, 0.4), 0.5, 0.0, Color(0.2, 1.0, 0.4), 2.0)
+	var switch_warn := MeshUtil.mat(Color(1.0, 0.6, 0.1), 0.5, 0.0, Color(1.0, 0.6, 0.1), 2.0)
 	for side: int in [-1, 1]:
 		var panel := MeshUtil.pivot("SidePanel", self, Vector3(2.1 * side, -0.35, -0.6))
 		panel.rotation_degrees = Vector3(0.0, -35.0 * side, 0.0)
 		MeshUtil.box(Vector3(0.1, 1.1, 1.3), shell, panel)
 		for i: int in 8:
-			var c := Color(0.2, 1.0, 0.4) if i % 3 != 0 else Color(1.0, 0.6, 0.1)
-			MeshUtil.box(Vector3(0.05, 0.07, 0.1), MeshUtil.mat(c, 0.5, 0.0, c, 2.0), panel,
+			MeshUtil.box(Vector3(0.05, 0.07, 0.1), switch_on if i % 3 != 0 else switch_warn, panel,
 				Vector3(-0.07 * side, -0.35 + float(i % 4) * 0.22, -0.35 + float(i % 2) * 0.5))
+		MeshUtil.batch(panel)
 	# Warning lamps above the window.
 	for i: int in LAMP_COLORS.size():
 		var m := MeshUtil.mat(LAMP_COLORS[i] * 0.25, 0.4, 0.0, LAMP_COLORS[i], 0.0)
@@ -129,6 +131,8 @@ func build() -> void:
 	interior_light.light_energy = 0.6
 	interior_light.shadow_enabled = false
 	add_child(interior_light)
+	MeshUtil.batch(self, [glass])
+	MeshUtil.batch(console_top)
 	Events.glass_impact.connect(glass_state.impact)
 	Events.glass_splatter.connect(_splatter)
 	Events.hit_confirmed.connect(_on_hit_confirmed)
@@ -147,7 +151,7 @@ func _add_screen(kind: int, at: Vector3, bezel: Material) -> void:
 	sub.name = "Screen%d" % kind
 	sub.size = CockpitScreen.SIZE
 	sub.disable_3d = true
-	sub.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	sub.render_target_update_mode = SubViewport.UPDATE_ONCE  # CockpitScreen asks for each refresh
 	add_child(sub)
 	var screen := CockpitScreen.new()
 	screen.kind = kind

@@ -25,6 +25,7 @@ top of the v1 code one v2 milestone at a time (progress below);
   auto-lock; `StatResolver.resolve(base, loadout)` gives the effective
   `MechStats` (weight class, overweight strain, `power_supply`);
   `Overdrive` (V) then meltdown; `Mech.equip(side, stats)` swaps an arm.
+- Performance pass after M2 (DEVIATIONS v2.16).
 - M3-M21: not started.
 
 ## Run / test
@@ -103,6 +104,13 @@ script, scene and resource so they all get parsed.
   (`GlassState` holds cracks, films and the wiper; `cockpit_glass` shader
   draws it). Lighting follows `MechIntegrity.alert()`. Comms lines come from
   `Comms` + `data/comms/comms_script.tres` through `Events.comms`.
+- Performance: static pieces built in code that share a material go
+  through `MeshUtil.batch(parent, keep)` (or `batch_tree`) once built;
+  `keep` lists nodes that move, hide or change on their own. Effects are
+  prewarmed behind the `LoadingScreen` (`VfxManager.prewarm`); synth
+  sounds bake once into `user://sound_cache` (`SoundSynth.cached`, bump
+  `SoundSynth.VERSION` when the synth itself changes). Medium is the
+  default tier.
 - VFX: spawn named effects through `VfxManager` (`spawn`, `attach`,
   `decal`, `blood_splat`, `blood_pool`); never instance particles directly.
   Organic effects are listed in `EffectLibrary.ORGANIC`; anything else that

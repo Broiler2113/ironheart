@@ -7,6 +7,8 @@ extends StaticBody3D
 ## explosions can leave fires and black out lights.
 
 const FALL_TIME: float = 0.8
+## Metres beyond which a prop is not drawn (a car is a few pixels there).
+const VIS_RANGE: float = 450.0
 
 static var _meshes: Dictionary = {}  ## Kind -> ArrayMesh
 static var _paints: Dictionary = {}  ## rgba32 -> material
@@ -46,6 +48,8 @@ func setup(p_stats: PropStats, p_city: City, p_color: Color, p_seed: int) -> voi
 	_visual.mesh = _mesh(stats.kind)
 	_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if stats.casts_shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_visual.set_surface_override_material(0, _paint(color))
+	# A few pixels past this: skip its draw calls and its shadow.
+	_visual.visibility_range_end = VIS_RANGE
 	add_child(_visual)
 	set_lit(true)
 	set_physics_process(false)

@@ -525,6 +525,7 @@ func _build_props() -> void:
 		MeshUtil.box(Vector3(2.0, 2.0, 2.0), metal, prop, Vector3(0.0, 1.0, 0.0))
 		MeshUtil.cylinder(0.25, 0.45, tall, metal, prop, Vector3(0.0, 2.0 + tall * 0.5, 0.0), Vector3.ZERO, 6)
 		MeshUtil.sphere(0.5, MeshUtil.mat(Color(1.0, 0.1, 0.05), 0.5, 0.0, Color(1.0, 0.1, 0.05), 6.0), prop, Vector3(0.0, 2.0 + tall, 0.0), 8)
+	MeshUtil.batch(prop)
 	_props[cell_i] = prop
 
 
