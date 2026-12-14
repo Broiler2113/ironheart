@@ -2,7 +2,8 @@ extends GutTest
 ## AudioManager (spec 10.3, M10): the buses exist and route as specified,
 ## every named event has a non-silent sound and plays without errors, the
 ## names the game asks for exist, glass damage opens the External low-pass,
-## the music layers follow the phases, and size scales volume and pitch.
+## the music layers follow the phases, size scales volume and pitch, and
+## the weather drives rain on the hull and thunder (spec v2 M10).
 
 const BUSES: Dictionary = {"Music": "Master", "SFX": "Master", "Cockpit": "SFX", "External": "SFX", "Voice": "Master", "UI": "Master"}
 
@@ -11,6 +12,8 @@ func after_each() -> void:
 	AudioManager.stop_all()
 	AudioManager.set_glass_damage(0.0)
 	GameState.reset_fight()
+	WeatherManager.rain = 0.0
+	WeatherManager.storm = 0.0
 
 
 func test_buses_route_as_specified() -> void:
@@ -117,3 +120,20 @@ func _event(id: StringName) -> SoundEvent:
 		if ev.id == id:
 			return ev
 	return null
+
+
+func test_weather_drives_rain_and_thunder() -> void:
+	AudioManager.wait_ready()
+	AudioManager.set_ambience(true)
+	AudioManager._timers[&"thunder"] = 0.5
+	AudioManager._last.erase(&"thunder")
+	AudioManager._update_ambience(10.0)
+	assert_false(AudioManager.is_looping(&"rain_hull"), "dry: no rain")
+	assert_false(AudioManager._last.has(&"thunder"), "calm: no thunder however long")
+	WeatherManager.rain = 0.8
+	WeatherManager.storm = 1.0
+	AudioManager._update_ambience(1.0)
+	assert_true(AudioManager.is_looping(&"rain_hull"))
+	assert_true(AudioManager._last.has(&"thunder"), "storm: thunder")
+	var r: Vector2 = AudioManager.bank.thunder_interval
+	assert_between(float(AudioManager._timers[&"thunder"]), r.x, r.y)

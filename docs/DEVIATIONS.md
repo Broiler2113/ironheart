@@ -209,6 +209,12 @@ Each entry: what the spec asked for, what was built instead, and why.
   seam. Monster back plates already detached (v1). Mark sizes are visual
   constants in code, not tuning. Marks show only where the hit point is
   near the mesh surface (hitbox shapes follow the meshes).
+- **v2.27 M10 audio.** v1's M10 already had the manager, buses, synth
+  placeholders, music layers, comms static and the glass low-pass (M1 added
+  wind with speed). New: rain on the hull (`rain_hull`, Cockpit bus) and
+  thunder, driven by `WeatherManager.rain` and `storm`, which stay 0 until
+  M13's weather states set them; the External low-pass opens with cockpit
+  damage as well as with broken glass (whichever is worse).
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 

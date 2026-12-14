@@ -5,8 +5,8 @@ extends Node
 ## disk cache or baked on worker threads at startup, loops (music) first
 ## (or on first use if the workers are not there yet).
 ## Buses come from default_bus_layout.tres: Cockpit and External feed SFX,
-## External is muffled by a low-pass the glass damage
-## opens up. Also runs the looping sounds, the music layers and the city
+## External is muffled by a low-pass that glass and cockpit damage
+## open up. Also runs the looping sounds, the music layers and the city
 ## ambience, and turns Events into sounds.
 
 const BANK_PATH: String = "res://data/audio/sound_bank.tres"
@@ -14,7 +14,7 @@ const POOL_2D: int = 16
 const POOL_3D: int = 32
 const LOOP_FADE: float = 12.0  ## loop volume change per second (0..1 scale)
 const MUSIC: Array[StringName] = [&"music_ambient", &"music_percussion", &"music_full"]
-const AMBIENT: Array[StringName] = [&"siren", &"distant_boom", &"monster_growl"]
+const AMBIENT: Array[StringName] = [&"siren", &"distant_boom", &"monster_growl", &"thunder"]
 
 var bank: SoundBank = null
 var glass_damage: float = 0.0
@@ -302,7 +302,8 @@ func _update_music(dt: float) -> void:
 
 # --- ambience ---------------------------------------------------------------------
 
-## Wind, far sirens and explosions, and monster growls during the fight.
+## Wind, rain on the hull, far sirens and explosions, thunder in a storm,
+## and monster growls during the fight.
 func set_ambience(on: bool) -> void:
 	ambience = on
 	for id: StringName in AMBIENT:
@@ -311,17 +312,25 @@ func set_ambience(on: bool) -> void:
 
 func _update_ambience(dt: float) -> void:
 	loop(&"wind_loop", 1.0 if ambience else 0.0)
+	loop(&"rain_hull", WeatherManager.rain if ambience else 0.0)
 	if not ambience:
 		return
 	for id: StringName in AMBIENT:
-		_timers[id] = float(_timers.get(id, 0.0)) - dt
+		_timers[id] = float(_timers.get(id, 0.0)) - dt * (WeatherManager.storm if id == &"thunder" else 1.0)
 		if float(_timers[id]) <= 0.0:
 			_timers[id] = _interval(id)
 			_ambient_sound(id)
 
 
 func _interval(id: StringName) -> float:
-	var r: Vector2 = bank.growl_interval if id == &"monster_growl" else (bank.siren_interval if id == &"siren" else bank.boom_interval)
+	var r: Vector2 = bank.boom_interval
+	match id:
+		&"monster_growl":
+			r = bank.growl_interval
+		&"siren":
+			r = bank.siren_interval
+		&"thunder":
+			r = bank.thunder_interval
 	return _rng.randf_range(r.x, r.y)
 
 
@@ -330,6 +339,9 @@ func _ambient_sound(id: StringName) -> void:
 		var m: Monster = GameState.monster as Monster
 		if m and not m.dead:
 			play_3d(id, m.body.head.global_position)
+		return
+	if id == &"thunder":
+		play(id)
 		return
 	var mech: Node3D = GameState.mech
 	var center: Vector3 = mech.global_position if is_instance_valid(mech) else Vector3.ZERO

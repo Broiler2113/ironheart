@@ -57,7 +57,10 @@ top of the v1 code one v2 milestone at a time (progress below);
   `armor_plate.gdshader`; saved in `MechIntegrity.to_dict`, repair takes
   them off in proportion, a lost plate flies off as debris) and the
   monster's skin (`MonsterBody.add_mark`, per-mesh skin materials).
-- M10-M21: not started.
+- M10 audio: done (v1's M10 plus rain on the hull and thunder from
+  `WeatherManager.rain` / `storm`, and cockpit damage opening the External
+  low-pass).
+- M11-M21: not started.
 
 ## Run / test
 

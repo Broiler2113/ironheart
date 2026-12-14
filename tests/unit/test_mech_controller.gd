@@ -332,3 +332,14 @@ func test_hits_mark_plates_and_lost_plates_fly_off() -> void:
 	_run(mech.stats.repair_duration + 0.1)
 	assert_true(plate.visible, "repaired")
 	assert_eq(int(mat.get_shader_parameter(&"mark_count")), marks.size())
+
+
+## Spec v2 M10: a damaged cockpit lets the outside in (the External bus
+## low-pass opens as it does for broken glass).
+func test_cockpit_damage_opens_the_low_pass() -> void:
+	mech.cockpit._process(DT)
+	var closed: float = AudioManager.external_cutoff()
+	_cripple(&"cockpit", 0.3)
+	mech.cockpit._process(DT)
+	assert_gt(AudioManager.external_cutoff(), closed * 2.0)
+	AudioManager.set_glass_damage(0.0)

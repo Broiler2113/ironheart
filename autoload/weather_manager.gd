@@ -10,3 +10,8 @@ var time_of_day: StringName = &"day"
 ## smoke drift read them.
 var wind := Vector2(3.0, 1.0)
 var moisture: float = 0.1
+## Rain drumming on the hull and how stormy it is (both 0..1; thunder rolls
+## at storm > 0). AudioManager's ambience follows them; M13's weather
+## states set them.
+var rain: float = 0.0
+var storm: float = 0.0

@@ -501,6 +501,7 @@ sizes under `min_size` stay silent. `layers` is the procedural recipe
 | music_fade_time | 4 s | Time for a layer to fade fully in or out |
 | siren_interval | 25-45 s | Between far sirens (one also sounds at each phase change) |
 | boom_interval | 12-30 s | Between distant explosions |
+| thunder_interval | 10-25 s | Between thunderclaps at full storm (`WeatherManager.storm`; a lighter storm stretches it) |
 | growl_interval | 7-14 s | Between monster growls while it lives |
 | ambient_distance | 180-400 m | How far from the mech sirens and booms sound |
 

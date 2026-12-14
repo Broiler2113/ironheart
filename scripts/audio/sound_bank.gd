@@ -15,4 +15,5 @@ extends Resource
 @export var siren_interval: Vector2 = Vector2.ZERO  ## random seconds between sirens
 @export var boom_interval: Vector2 = Vector2.ZERO  ## distant explosions
 @export var growl_interval: Vector2 = Vector2.ZERO  ## monster growls while it is alive
+@export var thunder_interval: Vector2 = Vector2.ZERO  ## thunderclaps at full storm (longer in a lighter one)
 @export var ambient_distance: Vector2 = Vector2.ZERO  ## sirens and booms, metres from the mech

@@ -144,7 +144,9 @@ and fire, the plasma charge whine, vents, and alarms for heat, critical
 damage, lost components, lock-on and a monster attack starting close by.
 Hits sound different on armor, flesh and weak points. The outside world
 (the monster, buildings, explosions, debris, sirens, wind) is muffled by
-the cockpit and comes through clearer as the windshield cracks. The music
+the cockpit and comes through clearer as the windshield cracks or the
+cockpit takes damage. Rain drums on the hull and thunder rolls in storms
+(weather arrives with a later milestone; missions are clear for now). The music
 builds in layers with the phases, from an ambient pad to percussion to the
 full arrangement, with stingers for the start, each phase change, the win
 and the loss. Comms lines play radio static.
