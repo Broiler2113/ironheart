@@ -3,8 +3,10 @@ extends Node3D
 ## The destructible district (spec 9): builds CityGenerator's plan (blocks,
 ## parks, rubble walls at the edge, buildings, props), owns the debris pool
 ## and the fires, runs damaged buildings' structural-integrity passes in
-## time slices (integrity_budget_ms per physics frame), and turns lights off
-## around a blown substation. Registered as GameState.city.
+## time slices (integrity_budget_ms per physics frame), and steps the world
+## sims (spec v2 13.5-13.7): FireGrid spreads fire, SmokeGrid carries smoke,
+## UtilityGraph decides which districts a blown substation darkens and how
+## far a gas blast chains. Registered as GameState.city.
 
 const LAYOUT_PATH: String = "res://data/city/city_layout.tres"
 const FOG_CAP: int = 6
@@ -31,7 +33,15 @@ var low_height: float = 0.0
 ## Milliseconds the last frame's integrity passes took (debug overlay).
 var integrity_ms: float = 0.0
 
+var fire: FireGrid = null
+var smoke: SmokeGrid = null
+var utilities: UtilityGraph = null
+
 var _pending: Array[Building] = []
+var _sim_clock: float = 0.0
+var _smoke_live: bool = false
+var _node_prop: Dictionary = {}  ## utility node -> Prop
+var _district_nodes: Dictionary = {}  ## district node -> Array[Node] (buildings, lamps)
 var _fogs: Array[FogVolume] = []
 var _fires: Array[Fire] = []
 var _rng := RandomNumberGenerator.new()
@@ -56,7 +66,9 @@ func build(p_layout: CityLayout = null) -> void:
 		b.setup(spec, layout, self)
 		buildings.append(b)
 	_build_props()
+	_build_sims()
 	Events.power_failure.connect(_on_power_failure)
+	Events.hazard_triggered.connect(_on_hazard)
 	Events.building_destroyed.connect(_on_building_destroyed)
 	Events.phase_changed.connect(_on_phase_changed)
 	set_physics_process(false)
@@ -82,8 +94,108 @@ func _build_props() -> void:
 		props.append(p)
 
 
-## Starts a fire (the oldest goes out when max_fires burn already).
+func _build_sims() -> void:
+	var bounds := Rect2(-layout.half_size, -layout.half_size, layout.half_size * 2.0, layout.half_size * 2.0).grow(40.0)
+	fire = FireGrid.new()
+	fire.setup(bounds.position, bounds.size, layout.fire_cell, layout, city_seed + 3)
+	fire.fuel.fill(layout.fuel_street)
+	fire.moisture.fill(clampf(WeatherManager.moisture, 0.0, 1.0))
+	for r: Rect2 in plan["blocks"]:
+		fire.set_fuel(r, layout.fuel_block)
+	for r: Rect2 in plan["parks"]:
+		fire.set_fuel(r, layout.fuel_park)
+	for b: Building in buildings:
+		fire.set_fuel(_footprint(b), layout.fuel_building)
+	fire.wind = WeatherManager.wind
+	smoke = SmokeGrid.new()
+	smoke.setup(bounds.position, bounds.size, layout.smoke_cell, layout.smoke_keep)
+	smoke.wind = WeatherManager.wind
+	var subs := PackedVector2Array()
+	var gas := PackedVector2Array()
+	var sub_props: Array[Prop] = []
+	var gas_props: Array[Prop] = []
+	for p: Prop in props:
+		if p.stats.kind == PropStats.Kind.TRANSFORMER:
+			subs.append(_xz(p.position))
+			sub_props.append(p)
+		elif p.stats.kind == PropStats.Kind.FUEL_TANK or p.stats.kind == PropStats.Kind.PUMP:
+			gas.append(_xz(p.position))
+			gas_props.append(p)
+	var districts := PackedVector2Array()
+	for r: Rect2 in plan["blocks"]:
+		districts.append(r.get_center())
+	utilities = UtilityGraph.build(Vector2(bounds.position.x, 0.0), subs, districts, gas, layout.substation_range)
+	# build() adds the plant, the substations, the districts, then the gas
+	# main's root and the gas nodes, each in the order given.
+	for k: int in sub_props.size():
+		_node_prop[1 + k] = sub_props[k]
+	var gas0: int = 2 + subs.size() + districts.size()
+	for k: int in gas_props.size():
+		_node_prop[gas0 + k] = gas_props[k]
+	for d: int in districts.size():
+		var none: Array[Node] = []
+		_district_nodes[1 + subs.size() + d] = none
+	var lit: Array[Node] = []
+	lit.append_array(buildings)
+	for p: Prop in props:
+		if p.stats.kind == PropStats.Kind.LAMP:
+			lit.append(p)
+	for n: Node3D in lit:
+		(_district_nodes[utilities.nearest(UtilityGraph.Kind.DISTRICT, _xz(n.position))] as Array[Node]).append(n)
+
+
+static func _xz(v: Vector3) -> Vector2:
+	return Vector2(v.x, v.z)
+
+
+## A building's ground rect on the map (axis-aligned around its rotation).
+func _footprint(b: Building) -> Rect2:
+	var half: Vector2 = b.footprint_size() * 0.5
+	var r := Rect2(_xz(b.to_global(Vector3(-half.x, 0.0, -half.y))), Vector2.ZERO)
+	for c: Vector3 in [Vector3(half.x, 0.0, -half.y), Vector3(-half.x, 0.0, half.y), Vector3(half.x, 0.0, half.y)]:
+		r = r.expand(_xz(b.to_global(c)))
+	return r
+
+
+func _process(delta: float) -> void:
+	_sim_clock += delta
+	if _sim_clock < layout.fire_tick:
+		return
+	var dt: float = _sim_clock
+	_sim_clock = 0.0
+	for i: int in fire.step(dt):
+		var at: Vector2 = fire.center(i)
+		if not _fire_near(at, layout.fire_cell * 2.5):
+			_add_fire(at, layout.fire_cell * 2.0, fire.fuel[i] / maxf(layout.fire_burn_rate, 0.001))
+	for i: int in fire.burning:
+		smoke.add(fire.center(i), layout.smoke_per_fire)
+		_smoke_live = true
+	if _smoke_live:
+		smoke.step(dt)
+		_smoke_live = not fire.burning.is_empty() or smoke.density.count(0.0) < smoke.density.size()
+
+
+func _fire_near(at: Vector2, reach: float) -> bool:
+	for f: Fire in fires():
+		if _xz(f.global_position).distance_to(at) < reach:
+			return true
+	return false
+
+
+## Smoke between two world points (density x metres): lock-on reads it.
+func smoke_between(a: Vector3, b: Vector3) -> float:
+	return smoke.along(_xz(a), _xz(b)) if _smoke_live else 0.0
+
+
+## Starts a fire (the oldest goes out when max_fires burn already); the
+## ground under it catches in the fire automaton, which spreads it on.
 func start_fire(pos: Vector3, radius: float, time: float) -> void:
+	for o: Vector2 in [Vector2.ZERO, Vector2(1.0, 0.0), Vector2(-1.0, 0.0), Vector2(0.0, 1.0), Vector2(0.0, -1.0)]:
+		fire.ignite(_xz(pos) + o * radius * 0.7)
+	_add_fire(_xz(pos), radius, time)
+
+
+func _add_fire(at: Vector2, radius: float, time: float) -> void:
 	_fires = _fires.filter(_alive)
 	while _fires.size() >= layout.max_fires:
 		_fires.pop_front().queue_free()
@@ -92,7 +204,7 @@ func start_fire(pos: Vector3, radius: float, time: float) -> void:
 	f.life = time
 	f.dps = layout.fire_dps
 	add_child(f)
-	f.global_position = Vector3(pos.x, 0.0, pos.z)
+	f.global_position = Vector3(at.x, 0.0, at.y)
 	_fires.append(f)
 
 
@@ -109,14 +221,31 @@ func fire_count() -> int:
 	return fires().size()
 
 
-## A blown substation: windows and street lamps go dark around it.
-func _on_power_failure(pos: Vector3, radius: float) -> void:
-	for b: Building in buildings:
-		if Vector2(b.global_position.x - pos.x, b.global_position.z - pos.z).length() < radius:
-			b.set_lights(false)
-	for p: Prop in props:
-		if p.stats.kind == PropStats.Kind.LAMP and p.global_position.distance_to(pos) < radius:
-			p.set_lit(false)
+## A blown substation: every district the grid no longer reaches goes dark
+## (windows and street lamps).
+func _on_power_failure(pos: Vector3, _radius: float) -> void:
+	var n: int = utilities.nearest(UtilityGraph.Kind.SUBSTATION, _xz(pos))
+	if n < 0:
+		return
+	for d: int in utilities.cut_node(n):
+		for node: Node in _district_nodes[d] as Array[Node]:
+			if node is Building:
+				(node as Building).set_lights(false)
+			elif node is Prop:
+				(node as Prop).set_lit(false)
+
+
+## Blasts raise smoke; a gas node going off sets off the next ones along
+## its mains.
+func _on_hazard(kind: StringName, at: Vector3) -> void:
+	smoke.add(_xz(at), layout.smoke_per_blast)
+	_smoke_live = true
+	if kind != &"fuel_tank" and kind != &"pump":
+		return
+	for m: int in utilities.gas_chain(utilities.nearest(UtilityGraph.Kind.GAS, _xz(at)), layout.gas_chain_hops):
+		var p: Prop = _node_prop.get(m) as Prop
+		if p and not p.broken:
+			get_tree().create_timer(layout.gas_chain_delay, false).timeout.connect(p.detonate)
 
 
 ## Rubble fires (spec 9.4: fires on collapsed buildings).
@@ -180,6 +309,8 @@ func standing() -> int:
 ## A burst of volumetric dust where a section lands (when the quality tier
 ## has volumetric fog). It swells and thins out over FOG_TIME.
 func fog_burst(at: Vector3, size: float) -> void:
+	smoke.add(_xz(at), layout.smoke_per_collapse)
+	_smoke_live = true
 	if not Settings.quality_preset().volumetric_fog or _fogs.size() >= FOG_CAP:
 		return
 	var fog := FogVolume.new()

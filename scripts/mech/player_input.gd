@@ -9,7 +9,9 @@ extends Node
 ## preset (D-pad up alone is overdrive). A pad alt-fire (LB, RB) fires when
 ## the button is released without having been part of a chord; holding one
 ## alone holds the alt (zoom). A tap of Y fires the shoulder weapons and a
-## hold vents (the keyboard has E and R).
+## hold vents (the keyboard has E and R). Holding panel mode (Ctrl, Back)
+## moves the hand cursor instead of the aim; LMB or A clicks (and neither
+## fires nor boosts meanwhile). The "hotkeys only" setting turns it off.
 
 const TAP_TIME: float = 0.2
 const PRESET_ACTIONS: Array[StringName] = [&"preset_weapons", &"preset_shield", &"preset_mobility", &"preset_balanced"]
@@ -31,6 +33,7 @@ var _lb: bool = false
 var _rb: bool = false
 var _chord: bool = false  ## the held shoulder buttons were used in a chord
 var _pad_alt: int = 0  ## pad alt-fires released this frame: 1 left, 2 right
+var _mouse_delta_px: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -78,12 +81,20 @@ func poll(delta: float) -> void:
 	c.turn = Input.get_axis(&"turn_left", &"turn_right")
 
 	var look: Vector2 = -_mouse_delta * deg_to_rad(stats.mouse_deg_per_px) * Settings.mouse_sensitivity
+	_mouse_delta_px = _mouse_delta
 	_mouse_delta = Vector2.ZERO
 	var stick := Vector2(Input.get_axis(&"aim_right", &"aim_left"), Input.get_axis(&"aim_down", &"aim_up"))
 	look += stick * deg_to_rad(stats.stick_deg_per_sec) * Settings.stick_sensitivity * delta
 	if Settings.invert_y:
 		look.y = -look.y
 
+	var panel: bool = Input.is_action_pressed(&"panel_mode") and not Settings.hotkeys_only
+	c.panel = panel
+	if panel:
+		c.cursor_delta = _mouse_delta_px + Vector2(-stick.x, -stick.y) * stats.panel_cursor_speed * get_viewport().get_visible_rect().size.y * delta
+		c.panel_click = Input.is_action_just_pressed(&"fire_left") or Input.is_action_just_pressed(&"boost")
+		look = Vector2.ZERO
+	_mouse_delta_px = Vector2.ZERO
 	var free_look: bool = false
 	if Input.is_action_pressed(&"free_look"):
 		_free_look_time = maxf(_free_look_time, 0.0) + delta
@@ -145,3 +156,9 @@ func poll(delta: float) -> void:
 			_chord = true
 	c.cycle_target = _cycle
 	_cycle = 0
+	if panel:
+		c.fire_left = false
+		c.fire_right = false
+		c.boost_pressed = false
+		c.jets = false
+		_boost_time = -1.0

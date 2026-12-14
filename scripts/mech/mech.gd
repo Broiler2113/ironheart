@@ -179,6 +179,8 @@ func _physics_process(delta: float) -> void:
 		controller.call(&"poll", delta)
 	elif not controls_enabled:
 		input.clear_all()
+	cockpit.update_panel(input, rig.camera)
+	rig.panel_on = input.panel
 	if input.wipe_pressed and not destroyed:
 		cockpit.wipe()
 	if held_by:
@@ -318,6 +320,7 @@ func _update_movement(delta: float) -> void:
 		var t: float = boost.elapsed / boost.duration
 		hv = boost.direction * stats.boost_speed * boost_strength() * lerpf(1.0, 0.55, t)
 		speed = fwd.dot(hv) * 0.3
+	var drive: Vector3 = hv  ## own movement: a shove never plows
 	hv += _push
 	_push = _push.move_toward(Vector3.ZERO, 40.0 * delta)
 
@@ -351,7 +354,7 @@ func _update_movement(delta: float) -> void:
 		if hit.get_normal().y > 0.5 and col.has_meta(&"rubble"):
 			terrain_mult = stats.rubble_move_mult
 		elif absf(hit.get_normal().y) < 0.5 and col.has_meta(&"is_building"):
-			if not plowed and col is Building and _plow(col as Building, pushed):
+			if not plowed and col is Building and _plow(col as Building, drive):
 				plowed = true
 			elif -pushed.dot(hit.get_normal()) > stats.bump_speed:
 				_bump(hit)
@@ -413,8 +416,8 @@ func _bump(hit: KinematicCollision3D) -> void:
 
 ## Running into a building fast enough to plow through it (PlowRule):
 ## smash the path, lose some speed, take a knock. False when it blocks.
-func _plow(b: Building, pushed: Vector3) -> bool:
-	var flat: Vector3 = _flat(pushed)
+func _plow(b: Building, drive: Vector3) -> bool:
+	var flat: Vector3 = _flat(drive)
 	var spd: float = flat.length()
 	if spd < 0.1 or not PlowRule.can_plow(stats, spd, b.grid.height(), b.intact_fraction()):
 		return false
@@ -532,12 +535,24 @@ func weapon_spread_mult(arm: StringName) -> float:
 	return integrity.spread_mult(arm)
 
 
+## Damaged sensors and smoke between the mech and the monster (spec v2
+## 13.7) slow the lock; thick enough smoke stops it.
 func lock_time_mult() -> float:
-	return integrity.lock_time_mult()
+	return integrity.lock_time_mult() * (1.0 + _smoke_to_monster() * _city_layout().smoke_lock_mult) if _city_layout() else integrity.lock_time_mult()
 
 
 func lock_enabled() -> bool:
-	return integrity.lock_enabled()
+	return integrity.lock_enabled() and (_city_layout() == null or _smoke_to_monster() < _city_layout().smoke_lock_block)
+
+
+func _city_layout() -> CityLayout:
+	var c := GameState.city as City
+	return c.layout if c and c.smoke else null
+
+
+func _smoke_to_monster() -> float:
+	var c := GameState.city as City
+	return c.smoke_between(global_position, GameState.monster.global_position) if c and c.smoke and GameState.monster else 0.0
 
 
 ## Picks the targeted part (the shoulder pods lock onto it): Tab cycles;
@@ -724,6 +739,8 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	rig.add_trauma(clampf(amount / 250.0, 0.15, 0.9))
 	if comp == &"cockpit" or (comp == &"torso" and integrity.damaged(&"torso")):
 		_crack_glass(info.position, amount)
+	if comp == &"cockpit" and amount >= stats.panel_break_damage:
+		cockpit.break_random()
 	if integrity.last_crit:
 		VfxManager.spawn(&"electric_arcs", (body.hitboxes[&"reactor"] as Node3D).global_position, Vector3.UP, 1.5)
 		rig.add_trauma(0.5)

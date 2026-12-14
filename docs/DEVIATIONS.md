@@ -154,6 +154,37 @@ Each entry: what the spec asked for, what was built instead, and why.
   load; a damaged building counts as tall as its standing share. A boost
   plows about 65 m; downtown towers block. Not built: interiors behind
   broken walls, and runtime Voronoi shatter for hero set pieces.
+- **v2.22 M7 world sims on the CPU.** Fire is a 2D cellular automaton
+  (`FireGrid`, 4 m cells, stepped 4 times a second); a newly burning cell
+  away from the drawn fires gets a `Fire` node, so the visible and damaging
+  fires stay capped at `max_fires`. Smoke is a CPU 2D density grid
+  (`SmokeGrid`, 12 m cells, wind advection) drawn with the existing
+  particle smoke and FogVolume dust, not a compute shader and froxel
+  volume; lock-on integrates it between the mech and the monster. Utilities
+  (`UtilityGraph`): the plant is off the map's west edge, the substation's
+  transformers are the only substations, so districts farther than 250 m
+  from them are fed straight from the plant and never go dark; gas mains
+  join the fuel tanks and pumps. No traffic: parked cars only. Burning does
+  not damage building cells (fires hurt what stands in them).
+- **v2.23 M6 fixes found by the playthrough.** Fracture-shaped chunks of a
+  single broken cell mostly came out at the old 2.8 m maximum, over the
+  2.5 m size at which debris hurts, and a tail sweep batted them into the
+  mech at 60 to 100 m/s (3000 damage in 0.2 s). Single-cell chunks now stay
+  under 2.4 m and one chunk deals at most `debris_damage_max`. A shove
+  (knockback) no longer plows; only the mech's own drive does, and plowing
+  costs at most `plow_damage_max` per contact.
+- **v2.24 M8 panel.** Panel mode (hold Ctrl / Back) eases the head down to
+  the console and moves a hand cursor (mouse or right stick); LMB or A
+  clicks; neither fires nor dashes meanwhile. The panel has the four power
+  presets, repair, wipers (guarded switch), coolant vent (latching lever)
+  and overdrive (guarded switch), each labelled with its hotkey and doing
+  exactly what the hotkey does (`MechInput.press`). Not on the panel yet:
+  support switches and the tactical table (support is M16), power sliders
+  (Ctrl+1/2/3 fine adjustment stays a hotkey), a reload lever (no weapon
+  reloads by hand), the breaker panel (an EMP clears by itself) and the
+  extinguisher. A cockpit hit of `panel_break_damage` breaks a random
+  control until the mission ends; its hotkey works with no penalty. Sensor
+  damage already degraded the HUD (v1's distortion shader).
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 

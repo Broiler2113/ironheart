@@ -30,6 +30,11 @@ var fine_pressed: int = -1  ## system index for fine power adjustment or -1
 var cycle_target: int = 0  ## +1 / -1 this frame
 var repair_pressed: bool = false
 var wipe_pressed: bool = false
+## Panel mode (held): the hand cursor moves (viewport pixels) instead of
+## the aim, and a click works the control under it.
+var panel: bool = false
+var cursor_delta: Vector2 = Vector2.ZERO
+var panel_click: bool = false
 
 
 func clear_impulses() -> void:
@@ -47,12 +52,15 @@ func clear_impulses() -> void:
 	cycle_target = 0
 	repair_pressed = false
 	wipe_pressed = false
+	cursor_delta = Vector2.ZERO
+	panel_click = false
 
 
 func clear_all() -> void:
 	clear_impulses()
 	move = 0.0
 	turn = 0.0
+	panel = false
 	aim_target = Vector3.INF
 	free_look = false
 	fire_left = false
@@ -64,3 +72,23 @@ func clear_all() -> void:
 	sprint = false
 	shield = false
 	vent = false
+
+
+## A cockpit panel control does what its hotkey does: sets the field the
+## hotkey sets. False for an action no panel control mirrors.
+func press(action: StringName) -> bool:
+	match action:
+		&"overdrive":
+			overdrive_pressed = true
+		&"repair":
+			repair_pressed = true
+		&"wipe":
+			wipe_pressed = true
+		&"vent":
+			vent = true
+		_:
+			var i: int = PlayerInput.PRESET_ACTIONS.find(action)
+			if i < 0:
+				return false
+			preset_pressed = i
+	return true

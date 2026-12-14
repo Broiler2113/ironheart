@@ -108,6 +108,15 @@ func _throw(info: DamageInfo) -> void:
 	city.debris.spawn(global_position + Vector3(0.0, stats.size.y * 0.5, 0.0), stats.size, away.normalized() * spd + Vector3.UP * spd * 0.7, color)
 
 
+## Set off from afar (a gas blast chaining along the mains).
+func detonate() -> void:
+	if broken:
+		return
+	broken = true
+	collision_layer = 0
+	_arm()
+
+
 func _arm() -> void:
 	_fuse = stats.blast_delay
 	set_physics_process(true)

@@ -37,7 +37,19 @@ top of the v1 code one v2 milestone at a time (progress below);
   weight), cell damage stages (`BuildingGrid.stage`), baked
   `FracturePatterns` (`tools/gen_fracture.gd`; a test checks the bake is
   current) for debris shapes.
-- M7-M21: not started.
+- M7 world sims: done. `FireGrid` (fire spread CA: fuel, moisture, wind,
+  embers), `SmokeGrid` (drifting smoke; `City.smoke_between` slows and
+  blocks lock-on), `UtilityGraph` (power: blackouts darken the districts a
+  cut substation fed; gas: blasts chain along the mains, `Prop.detonate`).
+  `City` steps them every `fire_tick`; wind and moisture come from
+  `WeatherManager`.
+- M6 fixes: single-cell debris stays under the hurting size, debris
+  damage is capped, knockback does not plow (DEVIATIONS v2.23).
+- M8 cockpit panel: done. `PanelControl` buttons, guarded switches and a
+  latching lever on the console, `Cockpit.update_panel` (hand cursor,
+  `pick`, `click`), `MechInput.press(action)` (a control does what its
+  hotkey does), "Hotkeys only" setting, controls break on cockpit hits.
+- M9-M21: not started.
 
 ## Run / test
 
@@ -108,7 +120,11 @@ script, scene and resource so they all get parsed.
   `PackedInt32Array` read out of a Dictionary or Array changes a copy.
   Props (`Prop` + `PropStats` `.tres` in `data/city/props/`) are breakables
   on the PROPS layer; hazard blasts go through `Combat.explode`, which is
-  what chains them. Fires are `Fire` nodes placed by `City.start_fire`.
+  what chains them. Fires are `Fire` nodes placed by `City.start_fire`
+  and where `FireGrid` spreads.
+- Cockpit panel: a new panel control is a `Cockpit.PANEL` row whose action
+  `MechInput.press` handles; `test_cockpit_panel` checks it matches the
+  hotkey.
 - Cockpit: `Cockpit` builds the interior, the console screens
   (`CockpitScreen` in SubViewports; each gathers `data` from the live game
   and draws only that, so tests read what is on screen) and the windshield

@@ -74,6 +74,8 @@ extends Resource
 @export var debris_damage_speed: float
 ## Damage per metre of size per 10 m/s.
 @export var debris_damage: float
+## Most one chunk deals (a monster's tail can bat chunks at 80 m/s).
+@export var debris_damage_max: float
 
 @export_group("Props and hazards")
 ## One PropStats per PropStats.Kind used (cars, lamps, trees, station parts).
@@ -99,3 +101,40 @@ extends Resource
 @export var phase_fires: int
 @export var phase_fire_time: float
 @export var phase_fire_radius: float
+
+@export_group("World sims")
+## Fire spread (FireGrid, spec v2 13.6): cell size (m), seconds per step.
+@export var fire_cell: float
+@export var fire_tick: float
+## Ignition chance per second of a dry, fuelled neighbour in still air.
+@export var fire_spread_rate: float
+## Fuel burnt per second (a full cell burns for 1 / this).
+@export var fire_burn_rate: float
+## Spread multiplier per m/s of wind along the spread direction.
+@export var fire_wind_factor: float
+## Ember chance per second per m/s of wind, and their reach in cells.
+@export var fire_ember_chance: float
+@export var fire_ember_range: int
+## Fuel by ground: building footprints, parks, blocks (sidewalks), streets.
+@export var fuel_building: float
+@export var fuel_park: float
+@export var fuel_block: float
+@export var fuel_street: float
+## Smoke (SmokeGrid, spec v2 13.7): cell size (m), share left after a second.
+@export var smoke_cell: float
+@export var smoke_keep: float
+## Smoke added per step by each burning cell, by a landing section, by a blast.
+@export var smoke_per_fire: float
+@export var smoke_per_collapse: float
+@export var smoke_per_blast: float
+## Lock time grows by this per density-metre of smoke between the mech and
+## the monster; past smoke_lock_block no lock holds.
+@export var smoke_lock_mult: float
+@export var smoke_lock_block: float
+## Utilities (UtilityGraph, spec v2 13.5): a district (block) hangs off its
+## nearest substation within this range, else straight off the grid.
+@export var substation_range: float
+## A gas node going off reaches the nodes this many hops along its mains,
+## after this delay each.
+@export var gas_chain_hops: int
+@export var gas_chain_delay: float

@@ -33,6 +33,13 @@ extends Resource
 @export var head_yaw_limit_deg: float
 @export var head_pitch_limit_deg: float
 @export var head_return_speed: float
+## Panel mode (spec v2 7.3): the head pitches down this far (deg) over
+## panel_ease_time s; the stick moves the hand cursor this many screen
+## heights a second; a cockpit hit of panel_break_damage breaks a control.
+@export var panel_pitch_deg: float
+@export var panel_ease_time: float
+@export var panel_cursor_speed: float
+@export var panel_break_damage: float
 
 @export_group("Boost")
 ## Dash: burst speed and seconds; charges, each rebuilt in boost_recharge
@@ -206,6 +213,7 @@ extends Resource
 @export var plow_min_speed_kept: float
 ## Mech damage per cell smashed.
 @export var plow_damage_per_cell: float
+@export var plow_damage_max: float
 ## Height (m) of the path the mech's body clears.
 @export var plow_top: float
 

@@ -165,6 +165,24 @@ func _draw() -> void:
 	_drawthreats(cam)
 	_draw_grapple(cam)
 	_draw_comms()
+	_draw_panel()
+
+
+## Panel mode: the hand cursor over the console and the control under it
+## with its hotkey.
+func _draw_panel() -> void:
+	var c: Cockpit = mech.cockpit
+	if not c.panel_active:
+		return
+	var p: Vector2 = c.cursor * size
+	var skin := Color(0.82, 0.78, 0.7)
+	draw_rect(Rect2(p + Vector2(-6.0, 9.0), Vector2(17.0, 15.0)), skin)
+	draw_rect(Rect2(p + Vector2(-2.0, 0.0), Vector2(5.0, 10.0)), skin)
+	draw_circle(p, 2.0, HUD_COLOR)
+	if c.hover:
+		var key: String = Bindings.key(c.hover.action)
+		var t: String = "%s  BROKEN, USE [%s]" % [c.hover.title, key] if c.hover.broken else "%s  [%s]" % [c.hover.title, key]
+		_text(p + Vector2(20.0, 4.0), t, WARN_COLOR if c.hover.broken else HUD_COLOR, 15)
 
 
 func _draw_boot() -> void:

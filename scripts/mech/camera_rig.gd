@@ -10,6 +10,9 @@ var camera: Camera3D = null
 var look: Vector2 = Vector2.ZERO  ## free-look offset, x = yaw, y = pitch (radians)
 var trauma: float = 0.0
 var zoom: float = 1.0
+## Panel mode held: the head eases down to the console (panel 0..1).
+var panel_on: bool = false
+var panel: float = 0.0
 
 var _base_pos: Vector3 = Vector3.ZERO
 var _bob: Vector3 = Vector3.ZERO
@@ -79,7 +82,9 @@ func update_rig(delta: float, look_input: Vector2, free_look_active: bool, idle:
 	var breath: float = sin(_t * 1.7) * stats.breathing_amp * (1.0 if idle else 0.35) * Settings.head_bob
 	position = _base_pos + _bob * Settings.head_bob + shake_off + Vector3(0.0, breath, 0.0)
 	var kick_scale: float = Settings.camera_shake
-	rotation = Vector3(look.y + _kick.x * kick_scale + shake_rot.x, look.x + shake_rot.y, _kick.z * Settings.head_bob + shake_rot.z)
+	panel = move_toward(panel, 1.0 if panel_on else 0.0, delta / maxf(stats.panel_ease_time, 0.01))
+	var down: float = -deg_to_rad(stats.panel_pitch_deg) * smoothstep(0.0, 1.0, panel)
+	rotation = Vector3(look.y + down + _kick.x * kick_scale + shake_rot.x, look.x + shake_rot.y, _kick.z * Settings.head_bob + shake_rot.z)
 	_fov_kick = move_toward(_fov_kick, 0.0, delta * 22.0)
 	_zoom = move_toward(_zoom, zoom, delta * 4.0)
 	camera.fov = Settings.vertical_fov(Settings.fov * _zoom + _fov_kick)

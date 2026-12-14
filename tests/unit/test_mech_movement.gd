@@ -186,3 +186,4 @@ func test_plowing_costs_scale_with_cells() -> void:
 	assert_almost_eq(PlowRule.speed_kept(s, 10), 1.0 - s.plow_speed_loss_per_cell * 10.0, 0.0001)
 	assert_eq(PlowRule.speed_kept(s, 100000), s.plow_min_speed_kept, "never stops dead")
 	assert_gt(PlowRule.structure_damage(s, 60), PlowRule.structure_damage(s, 20))
+	assert_eq(PlowRule.structure_damage(s, 100000), s.plow_damage_max, "capped per contact")

@@ -88,6 +88,9 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 | torso_stiffness, torso_damping | Spring that drags the torso toward the aim (heavier below ~40) | 35 – 80, 9 – 18 |
 | mouse_deg_per_px, stick_deg_per_sec | Aim speed before the settings menu's sensitivity | 0.04 – 0.15, 70 – 160 |
 | head_yaw_limit_deg, head_pitch_limit_deg, head_return_speed | Free look (Alt) limits and how fast the head recentres | 50 – 90, 25 – 50, 3 – 10 |
+| panel_pitch_deg, panel_ease_time | Panel mode (hold Ctrl): how far the head looks down at the console, and how fast | 20 – 40, 0.15 – 0.4 |
+| panel_cursor_speed | Hand cursor speed on the stick (screen heights per second) | 0.5 – 1.5 |
+| panel_break_damage | A cockpit hit this big breaks a random panel control (its hotkey still works) | 60 – 250 |
 | boost_speed, boost_duration | Dash burst speed (m/s, easing to 55% by the end) and length (s) | 70 – 120, 0.25 – 0.5 |
 | boost_charges, boost_recharge, boost_damaged_regen_mult | Dash charges, seconds to rebuild one (one at a time, scaled by mobility power), the rebuild rate with damaged legs | 2 – 4, 2.5 – 6, 0.3 – 0.8 |
 | boost_invuln_window, boost_invuln_enabled | I-frames at the start of a dash (the bot pilot's dodges rely on them) | 0.1 – 0.25 |
@@ -120,7 +123,7 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 | bump_speed, bump_cooldown | Speed into a wall (m/s) that counts as a bump; seconds between bumps | 3 – 6, 0.5 – 1.5 |
 | plow_min_speed, plow_base_height, plow_height_per_speed, plow_weight_bonus | Plowing (`PlowRule`): from this speed the mech smashes through buildings up to base height plus height per m/s over it, times 1 + bonus at full weight capacity; a damaged building counts as tall as its standing share | 35 – 50, 20 – 40, 0.2 – 0.6, 0 – 0.5 |
 | plow_speed_loss_per_cell, plow_min_speed_kept | Speed lost per cell smashed, and the least kept | 0.002 – 0.01, 0.4 – 0.8 |
-| plow_damage_per_cell, plow_top | Mech damage per cell smashed; height of the path cleared (m) | 0.5 – 3, 25 – 35 |
+| plow_damage_per_cell, plow_damage_max, plow_top | Mech damage per cell smashed, capped per contact (a frame can smash hundreds of cells); height of the path cleared (m). Only the mech's own drive plows: a shove (knockback) bumps | 0.5 – 3, 60 – 200, 25 – 35 |
 | grapple_range | A downed monster's targeted arm, tail, jaw or leg (and the core, for the finisher) within this distance of the cockpit can be grappled (spec: about 18 m) | 14 – 24 |
 | grapple_gain, grapple_decay, grapple_time_limit | Struggle progress per alternating melee / left alt-fire press, decay per second, seconds before the grip slips (0.09, 0.12, 6: about 3 to 5 s of steady presses) | 0.06 – 0.14, 0.05 – 0.2, 4 – 9 |
 | finisher_lock_time, finisher_charge_time, finisher_recover_time | Finisher stages: lock onto the core, bunker charge, hold after the thrust | 0.5 – 1.2, 1 – 2, 1 – 2.5 |
@@ -392,7 +395,7 @@ seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
 | fracture | Pre-baked shard sets for debris (`tools/gen_fracture.gd` bakes `fracture_patterns.tres`) | — |
 | debris_per_cell, debris_per_section | Chance a shot-out cell throws a chunk; chunks per landing section | 0.1 – 0.5, 2 – 10 |
 | debris_life, debris_life_per_m | Chunk lifetime: base plus per metre of size | 5 – 15, 2 – 6 |
-| debris_damage_size, debris_damage_speed, debris_damage | Chunks at least this big and fast hurt the mech/monster: size × speed/10 × damage | 2 – 3, 8 – 16, 15 – 50 |
+| debris_damage_size, debris_damage_speed, debris_damage, debris_damage_max | Chunks at least this big and fast hurt the mech/monster: size × speed/10 × damage, at most debris_damage_max a chunk (a tail sweep bats chunks at 60–100 m/s). Chunks of a single broken cell stay under 2.4 m (under debris_damage_size), so only landing sections' chunks hurt | 2 – 3, 8 – 16, 15 – 50, 100 – 250 |
 
 ### Buildings — `data/city/building_archetype_*.tres` (`BuildingArchetype`)
 
@@ -440,7 +443,7 @@ the monster, buildings and other props, so fuel tanks and pumps chain.
 | hp, size, break_mode | Prop HP, collision box, FLATTEN / TOPPLE / EXPLODE | — |
 | explode_chance, blast_delay | Chance a flattened prop (car) blows up; fuse before a blast | 0 – 0.5, 0.1 – 0.8 |
 | blast_damage, blast_radius, blast_poise, blast_type | The explosion | — |
-| fire_time, fire_radius, blackout_radius | Fire it leaves; radius of the power failure it causes | — |
+| fire_time, fire_radius, blackout_radius | Fire it leaves; blackout_radius is only announced (the utility graph decides what goes dark) | — |
 | throw_damage | Area hit that throws the prop (0 = never) | — |
 | casts_shadow | Whether the prop's mesh casts shadows; off for cars, lamp posts and pumps, whose shadows cost draw calls and barely show (tree, canopy, shop, transformer and fuel tank keep theirs) | — |
 
@@ -456,6 +459,28 @@ the monster, buildings and other props, so fuel tanks and pumps chain.
 
 A neighbour's blast must beat a part's HP for a chain: transformers stand
 9 m apart (350 × 0.85 > 250), fuel tanks 7 m.
+
+### World sims — `CityLayout` "World sims" group (`FireGrid`, `SmokeGrid`, `UtilityGraph`)
+
+Fire spreads over a grid of `fire_cell` cells from each fire started;
+smoke from fires, landing sections and blasts drifts with
+`WeatherManager.wind` and slows lock-on; the substation's transformers feed
+the districts (blocks) within `substation_range`; a fuel tank or pump going
+off sets off its neighbours on the gas mains.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| fire_cell, fire_tick | Fire grid cell (m) and seconds per step | 3 – 6, 0.1 – 0.5 |
+| fire_spread_rate | Ignition chance per second of a dry, fuelled neighbour in still air (with fuel 0.9 and burn rate 0.04 a building block burns through; sidewalks barely carry it) | 0.03 – 0.15 |
+| fire_burn_rate | Fuel burnt per second; a full cell burns 1 / this seconds | 0.02 – 0.1 |
+| fire_wind_factor | Spread multiplier per m/s of wind along the spread (against it: down to 0.05) | 0.05 – 0.3 |
+| fire_ember_chance, fire_ember_range | Ember chance per second per m/s of wind from each burning cell; cells they fly downwind | 0 – 0.01, 2 – 8 |
+| fuel_building, fuel_park, fuel_block, fuel_street | Fuel by ground (0 = firebreak) | 0 – 1 |
+| smoke_cell, smoke_keep | Smoke grid cell (m; the step costs about 3 ms at 12 m) and the share left after a second | 8 – 20, 0.9 – 0.99 |
+| smoke_per_fire, smoke_per_collapse, smoke_per_blast | Smoke added per step by a burning cell, by a landing section, by a blast (a cell holds up to 1) | 0.01 – 0.1, 0.3 – 1, 0.2 – 0.8 |
+| smoke_lock_mult, smoke_lock_block | Lock time grows by this per density-metre of smoke between the mech and the monster; at smoke_lock_block no lock holds | 0.005 – 0.05, 40 – 150 |
+| substation_range | Districts farther than this from every substation are fed straight from the plant (a blackout never reaches them) | 150 – 400 |
+| gas_chain_hops, gas_chain_delay | Gas nodes a gas blast sets off along the mains, and the delay | 1 – 2, 0.3 – 1.5 |
 
 ## Audio — `data/audio/sound_bank.tres` (`SoundBank`, `SoundEvent`)
 

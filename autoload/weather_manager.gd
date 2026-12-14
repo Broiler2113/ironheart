@@ -6,3 +6,7 @@ extends Node
 var weather: StringName = &"clear"
 var season: StringName = &"summer"
 var time_of_day: StringName = &"day"
+## Wind (m/s on the map's x/z) and ground moisture (0..1): fire spread and
+## smoke drift read them.
+var wind := Vector2(3.0, 1.0)
+var moisture: float = 0.1

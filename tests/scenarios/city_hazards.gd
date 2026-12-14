@@ -3,7 +3,8 @@ extends Scenario
 ## damages and staggers it. One shot fuel tank blows up the whole gas
 ## station in a chain, starts fires and hurts the monster standing nearby.
 ## A blown transformer chains through the substation and blacks out the
-## lights around it.
+## districts it fed (UtilityGraph); districts out of its range stay lit.
+## Smoke from the blasts slows lock-on through it; thick smoke stops it.
 
 var staggers: int = 0
 var blasts: Dictionary = {}  ## hazard kind -> explosions
@@ -67,6 +68,26 @@ func run() -> void:
 			near += 1
 			lit += int(p.lit)
 	check(near > 0 and lit == 0, "the lights around it went out (%d of %d still lit)" % [lit, near])
+	var far: int = 0
+	var far_lit: int = 0
+	for b: Building in city.buildings:
+		if Vector2(b.global_position.x - at.x, b.global_position.z - at.z).length() > city.layout.substation_range + city.layout.block_size:
+			far += 1
+			far_lit += int(b.lights)
+	check(far == 0 or far_lit == far, "districts beyond the substation's reach stay lit (%d of %d)" % [far_lit, far])
+
+	var mech: Mech = arena.mech
+	mech.global_position = station + Vector3(-40.0, 0.0, -10.0)
+	monster.global_position = station + Vector3(40.0, 0.0, 10.0)
+	await get_tree().physics_frame
+	var base: float = mech.integrity.lock_time_mult()
+	check(city.smoke_between(mech.global_position, monster.global_position) > 0.0 and mech.lock_time_mult() > base,
+		"smoke over the station slows the lock (x%.2f -> x%.2f)" % [base, mech.lock_time_mult()])
+	for k: int in 17:
+		var p: Vector3 = mech.global_position.lerp(monster.global_position, float(k) / 16.0)
+		for o: float in [-12.0, 0.0, 12.0]:
+			city.smoke.add(Vector2(p.x, p.z + o), 1.0)
+	check(not mech.lock_enabled(), "thick smoke blocks the lock (%.0f density-m)" % city.smoke_between(mech.global_position, monster.global_position))
 
 
 func _hit(target: Node, at: Vector3) -> void:

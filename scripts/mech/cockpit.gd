@@ -17,6 +17,20 @@ const LIGHT_NORMAL := Color(0.75, 0.85, 1.0)
 const LIGHT_WARN := Color(1.0, 0.6, 0.2)
 const LIGHT_CRIT := Color(1.0, 0.12, 0.08)
 const LIGHT_LEAK := Color(0.7, 1.0, 0.75)
+## Panel controls along the near edge of the console (spec v2 7.3): action,
+## title, kind, colour. Every one mirrors a hotkey.
+const PANEL: Array = [
+	[&"preset_weapons", "WPN", PanelControl.Kind.BUTTON, Color(1.0, 0.35, 0.2)],
+	[&"preset_shield", "SHLD", PanelControl.Kind.BUTTON, Color(0.3, 0.6, 1.0)],
+	[&"preset_mobility", "MOB", PanelControl.Kind.BUTTON, Color(0.3, 1.0, 0.5)],
+	[&"preset_balanced", "BAL", PanelControl.Kind.BUTTON, Color(0.9, 0.9, 0.9)],
+	[&"repair", "REPAIR", PanelControl.Kind.BUTTON, Color(1.0, 0.8, 0.2)],
+	[&"wipe", "WIPERS", PanelControl.Kind.SWITCH, Color(0.6, 0.8, 1.0)],
+	[&"vent", "VENT", PanelControl.Kind.LEVER, Color(0.3, 0.8, 1.0)],
+	[&"overdrive", "OVERDRIVE", PanelControl.Kind.SWITCH, Color(1.0, 0.2, 0.1)],
+]
+## The hand cursor picks a control within this share of the screen height.
+const PICK_RADIUS: float = 0.06
 ## Hanging items: pivot under the window frame, cord length.
 const CLOSE_GORE_RANGE: float = 35.0
 const HANGERS: Array[Vector4] = [Vector4(1.25, 1.33, -2.0, 0.2), Vector4(-1.6, 1.33, -2.0, 0.28)]
@@ -31,6 +45,12 @@ var screens: Array[CockpitScreen] = []
 var alert: int = MechIntegrity.Alert.NORMAL
 ## Windshield speed-line strength this frame (0..1).
 var speed_lines: float = 0.0
+var controls: Array[PanelControl] = []
+## Panel mode: held this frame; the hand cursor (share of the viewport) and
+## the control under it.
+var panel_active: bool = false
+var cursor := Vector2(0.5, 0.75)
+var hover: PanelControl = null
 
 var _glass_mat: ShaderMaterial = null
 var _cracks_hash: int = 0
@@ -133,6 +153,12 @@ func build() -> void:
 	add_child(interior_light)
 	MeshUtil.batch(self, [glass])
 	MeshUtil.batch(console_top)
+	for i: int in PANEL.size():
+		var c := PanelControl.new()
+		console_top.add_child(c)
+		c.build(PANEL[i][0] as StringName, PANEL[i][1] as String, int(PANEL[i][2]), PANEL[i][3] as Color)
+		c.position = Vector3((float(i) - float(PANEL.size() - 1) * 0.5) * 0.36, 0.06, 0.18)
+		controls.append(c)
 	Events.glass_impact.connect(glass_state.impact)
 	Events.glass_splatter.connect(_splatter)
 	Events.hit_confirmed.connect(_on_hit_confirmed)
@@ -171,6 +197,50 @@ func _add_screen(kind: int, at: Vector3, bezel: Material) -> void:
 	quad.rotation_degrees.x = -90.0
 	console_top.add_child(quad)
 	MeshUtil.box(Vector3(SCREEN_SIZE.x + 0.04, 0.02, SCREEN_SIZE.y + 0.04), bezel, console_top, at - Vector3(0.0, 0.012, 0.0))
+
+
+## Panel mode (spec v2 7.3): the hand cursor moves over the console and a
+## click works the control under it, which presses its action into the
+## mech's input exactly as its hotkey does. Latched levers press theirs
+## every frame, panel mode or not.
+func update_panel(input: MechInput, cam: Camera3D) -> void:
+	panel_active = input.panel
+	hover = null
+	if input.panel:
+		var view: Vector2 = get_viewport().get_visible_rect().size
+		cursor = (cursor + input.cursor_delta / view).clamp(Vector2.ZERO, Vector2.ONE)
+		hover = pick(cam, cursor * view)
+		if input.panel_click and hover:
+			click(hover, input)
+	for c: PanelControl in controls:
+		if c.on:
+			input.press(c.action)
+
+
+func click(c: PanelControl, input: MechInput) -> void:
+	if c.activate() and c.kind != PanelControl.Kind.LEVER:
+		input.press(c.action)
+
+
+## The control nearest `at` (viewport pixels) within PICK_RADIUS.
+func pick(cam: Camera3D, at: Vector2) -> PanelControl:
+	var best: PanelControl = null
+	var best_d: float = PICK_RADIUS * get_viewport().get_visible_rect().size.y
+	for c: PanelControl in controls:
+		if cam.is_position_behind(c.global_position):
+			continue
+		var d: float = cam.unproject_position(c.global_position).distance_to(at)
+		if d < best_d:
+			best = c
+			best_d = d
+	return best
+
+
+## A hit on the cockpit breaks a working control (its hotkey still works).
+func break_random() -> void:
+	var ok: Array[PanelControl] = controls.filter(func(c: PanelControl) -> bool: return not c.broken)
+	if not ok.is_empty():
+		ok[_rng.randi() % ok.size()].break_off()
 
 
 func wipe() -> void:

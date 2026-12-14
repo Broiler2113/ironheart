@@ -169,7 +169,7 @@ func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3) -> void:
 			var f: FracturePatterns = layout.fracture
 			var pat: int = _rng.randi() % f.patterns.size()
 			var shard: int = _rng.randi() % f.shard_count(pat)
-			city.debris.spawn(at + f.center(pat, shard) * grid.cell, (f.half_size(pat, shard) * 2.0 * grid.cell).clamp(Vector3.ONE * 1.2, Vector3.ONE * 3.5), vel, _cell_color(i))
+			city.debris.spawn(at + f.center(pat, shard) * grid.cell, (f.half_size(pat, shard) * 2.0 * grid.cell).clamp(Vector3.ONE * 1.0, Vector3.ONE * 2.4), vel, _cell_color(i))
 		_drop_prop(i)
 		if not gas and grid.coords(i).y == 0 and _rng.randf() < layout.gas_line_chance:
 			gas = true

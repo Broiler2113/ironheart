@@ -31,4 +31,4 @@ static func speed_kept(s: MechStats, cells: int) -> float:
 
 
 static func structure_damage(s: MechStats, cells: int) -> float:
-	return s.plow_damage_per_cell * float(cells)
+	return minf(s.plow_damage_per_cell * float(cells), s.plow_damage_max)

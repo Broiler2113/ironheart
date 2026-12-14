@@ -28,6 +28,8 @@ var resolution: Vector2i = Vector2i(1600, 900)
 var mouse_sensitivity: float = 1.0
 var stick_sensitivity: float = 1.0
 var invert_y: bool = false
+## Spec v2 7.3: no panel mode; every panel action through its hotkey.
+var hotkeys_only: bool = false
 ## Horizontal field of view (degrees) on a 16:9 screen; wider screens see
 ## more at the sides (see vertical_fov).
 var fov: float = 100.0
@@ -114,6 +116,7 @@ func save_settings() -> void:
 	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	cfg.set_value("controls", "stick_sensitivity", stick_sensitivity)
 	cfg.set_value("controls", "invert_y", invert_y)
+	cfg.set_value("controls", "hotkeys_only", hotkeys_only)
 	cfg.set_value("accessibility", "head_bob", head_bob)
 	cfg.set_value("accessibility", "camera_shake", camera_shake)
 	cfg.set_value("audio", "volumes", volumes)
@@ -136,6 +139,7 @@ func load_settings() -> void:
 	mouse_sensitivity = float(cfg.get_value("controls", "mouse_sensitivity", mouse_sensitivity))
 	stick_sensitivity = float(cfg.get_value("controls", "stick_sensitivity", stick_sensitivity))
 	invert_y = bool(cfg.get_value("controls", "invert_y", invert_y))
+	hotkeys_only = bool(cfg.get_value("controls", "hotkeys_only", hotkeys_only))
 	head_bob = float(cfg.get_value("accessibility", "head_bob", head_bob))
 	camera_shake = float(cfg.get_value("accessibility", "camera_shake", camera_shake))
 	var vols: Variant = cfg.get_value("audio", "volumes", volumes)
