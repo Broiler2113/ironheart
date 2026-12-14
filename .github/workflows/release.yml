@@ -1,0 +1,55 @@
+# Publishing a GitHub release (tag vX.Y) exports the Linux, Windows and
+# macOS builds and attaches them; the notes come from docs/releases/<tag>.md
+# when the release was published without any. Run it by hand
+# (workflow_dispatch) to rebuild an existing release.
+name: Release builds
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and attach to (e.g. v0.3)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    env:
+      GODOT: 4.8-stable
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Godot and export templates
+        run: |
+          base=https://github.com/godotengine/godot-builds/releases/download/$GODOT
+          curl -sSLo godot.zip "$base/Godot_v${GODOT}_linux.x86_64.zip"
+          unzip -q godot.zip && sudo mv "Godot_v${GODOT}_linux.x86_64" /usr/local/bin/godot
+          curl -sSLo templates.tpz "$base/Godot_v${GODOT}_export_templates.tpz"
+          unzip -q templates.tpz -d /tmp/tpl
+          dir=~/.local/share/godot/export_templates/${GODOT/-/.}
+          mkdir -p "$dir" && mv /tmp/tpl/templates/* "$dir"/
+      - name: Export
+        run: |
+          godot --headless --path . --import
+          mkdir -p build/linux build/windows build/macos
+          godot --headless --path . --export-release "Linux" build/linux/ironheart.x86_64
+          godot --headless --path . --export-release "Windows Desktop" build/windows/ironheart.exe
+          godot --headless --path . --export-release "macOS" build/macos/ironheart.zip
+      - name: Attach builds and notes
+        run: |
+          v=${TAG#v}
+          (cd build/linux && zip -q "../../ironheart-$v-linux.zip" ironheart.x86_64)
+          (cd build/windows && zip -q "../../ironheart-$v-windows.zip" ironheart.exe)
+          cp build/macos/ironheart.zip "ironheart-$v-macos.zip"
+          gh release upload "$TAG" ironheart-$v-*.zip --clobber
+          if [ -f "docs/releases/$TAG.md" ] && [ -z "$(gh release view "$TAG" --json body -q .body)" ]; then
+            gh release edit "$TAG" --notes-file "docs/releases/$TAG.md"
+          fi
