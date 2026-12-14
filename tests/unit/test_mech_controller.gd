@@ -308,3 +308,27 @@ func test_repair_through_the_menu_locks_weapons() -> void:
 	assert_signal_emitted_with_parameters(Events, "mech_repaired", [&"left_arm"])
 	assert_almost_eq(mech.integrity.fraction(&"left_arm"), 0.3 + mech.stats.repair_amount, 0.001)
 	assert_eq(mech.integrity.charges, GameState.difficulty.repair_charges - 1)
+
+
+## Spec v2 14: hits mark the part's plate; a destroyed part's plate flies
+## off and a repair puts it back with fewer marks.
+func test_hits_mark_plates_and_lost_plates_fly_off() -> void:
+	var plate: MeshInstance3D = mech.body.plates[&"left_arm"]
+	var at: Vector3 = plate.global_position + plate.global_basis.y * 0.5
+	Combat.hit(mech.body.hitboxes[&"left_arm"], DamageInfo.make(80.0, DamageInfo.Type.KINETIC, at, Vector3.DOWN, null))
+	var marks: DamageMarks = mech.integrity.marks[&"left_arm"]
+	assert_eq(marks.size(), 1)
+	assert_eq(marks.type[0], DamageMarks.Type.DENT)
+	assert_almost_eq(marks.pos[0].y, 0.2, 0.001, "on the plate's top face")
+	var mat := plate.material_override as ShaderMaterial
+	assert_eq(int(mat.get_shader_parameter(&"mark_count")), 1, "the shader shows it")
+	_cripple(&"left_arm", 0.01)
+	Combat.hit(mech.body.hitboxes[&"left_arm"], DamageInfo.make(400.0, DamageInfo.Type.KINETIC, at, Vector3.DOWN, null))
+	assert_true(mech.integrity.destroyed(&"left_arm"))
+	assert_false(mech.destroyed)
+	assert_false(plate.visible, "the plate flew off")
+	assert_true(mech.body.plates[&"torso"].visible)
+	mech.integrity.start_repair(&"left_arm")
+	_run(mech.stats.repair_duration + 0.1)
+	assert_true(plate.visible, "repaired")
+	assert_eq(int(mat.get_shader_parameter(&"mark_count")), marks.size())

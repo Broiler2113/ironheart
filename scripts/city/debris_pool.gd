@@ -19,6 +19,7 @@ var _bodies: Array[RigidBody3D] = []
 var _life := PackedFloat32Array()  ## seconds left; <= 0 = free
 var _size := PackedFloat32Array()
 var _vel: Array[Vector3] = []  ## last frame's velocity (for impact damage)
+var _shed: Array[Node] = []  ## what shed each chunk (it does not hurt them)
 var _order: Array[int] = []  ## active bodies, oldest first
 var _mats: Dictionary = {}  ## rgba32 -> material (a handful of facade tints)
 
@@ -48,11 +49,13 @@ func setup(p_cap: int, p_layout: CityLayout) -> void:
 		add_child(b)
 		_bodies.append(b)
 		_vel.append(Vector3.ZERO)
+		_shed.append(null)
 		_release(i)
 
 
 ## Throws a chunk of `size` (m) from `pos`. Recycles the oldest at the cap.
-func spawn(pos: Vector3, size: Vector3, vel: Vector3, color: Color = Color(0.5, 0.48, 0.45)) -> void:
+## A chunk never hurts `shed_by` (a mech's own armor plate).
+func spawn(pos: Vector3, size: Vector3, vel: Vector3, color: Color = Color(0.5, 0.48, 0.45), shed_by: Node = null) -> void:
 	var i: int = _life.find(0.0)
 	if i < 0:
 		i = _order.pop_front()
@@ -75,6 +78,7 @@ func spawn(pos: Vector3, size: Vector3, vel: Vector3, color: Color = Color(0.5, 
 	b.linear_velocity = vel
 	b.angular_velocity = Vector3(r.randf_range(-3.0, 3.0), r.randf_range(-3.0, 3.0), r.randf_range(-3.0, 3.0))
 	_vel[i] = vel
+	_shed[i] = shed_by
 	b.visible = true
 	set_physics_process(true)
 
@@ -113,7 +117,7 @@ func _release(i: int) -> void:
 ## Big fast chunks hurt the mech or monster: a small blast at the chunk
 ## so the hit lands on the nearest hitbox.
 func _on_body_entered(other: Node, i: int) -> void:
-	if not (other is Mech or other is Monster):
+	if not (other is Mech or other is Monster) or other == _shed[i]:
 		return
 	var speed: float = _vel[i].length()
 	if _size[i] < layout.debris_damage_size or speed < layout.debris_damage_speed:

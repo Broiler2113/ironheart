@@ -41,6 +41,8 @@ var aim_nodes: Dictionary = {}  ## part id -> Node3D the HUD and missiles aim at
 var limb_roots: Dictionary = {}  ## severable part id -> joint that detaches
 var stumps: Dictionary = {}  ## severable part id -> wound mesh shown after severing
 var skin_meshes: Dictionary = {}  ## part id -> Array of MeshInstance3D wearing the wound shader
+## Joint (a hitbox's parent) -> DamageMarks in its space (spec v2 14).
+var marks: Dictionary = {}
 ## 0 = closed. The AI opens it for roars and bites.
 var jaw_open: float = 0.0
 var act_target := PackedFloat32Array()
@@ -50,6 +52,7 @@ var eye_flare: float = 0.0
 var _owner_target: Node = null
 var _hide: ShaderMaterial
 var _belly: ShaderMaterial
+var _skin_mats: Array[ShaderMaterial] = []  ## one per skin mesh, for its marks
 var _bone: StandardMaterial3D
 var _claw: StandardMaterial3D
 var _wound: StandardMaterial3D
@@ -97,7 +100,8 @@ static func _skin(color: Color, roughness: float) -> ShaderMaterial:
 	return m
 
 
-## Skin meshes belong to the part whose hitbox shares their joint.
+## Skin meshes belong to the part whose hitbox shares their joint. Each
+## gets its own copy of the skin material to carry its damage marks.
 func _map_skin() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -108,10 +112,42 @@ func _map_skin() -> void:
 				var mi := c as MeshInstance3D
 				if mi and (mi.material_override == _hide or mi.material_override == _belly) and not mi.has_meta(&"skin_part"):
 					mi.set_meta(&"skin_part", id)
+					var m := (mi.material_override as ShaderMaterial).duplicate() as ShaderMaterial
+					mi.material_override = m
+					_skin_mats.append(m)
 					mi.set_instance_shader_parameter(&"seed", rng.randf() * 10.0)
 					mi.set_instance_shader_parameter(&"damage", 0.0)
 					list.append(mi)
 		skin_meshes[id] = list
+
+
+## A damage mark where a hit lands, in the space of the hitbox's joint, on
+## every skin mesh of that joint.
+func add_mark(hitbox: Node3D, world: Vector3, radius: float, depth: float, kind: int) -> void:
+	var joint: Node3D = hitbox.get_parent() as Node3D
+	if not marks.has(joint):
+		marks[joint] = DamageMarks.new(4.0)
+	var m: DamageMarks = marks[joint]
+	m.add(joint.to_local(world), radius, depth, kind)
+	for c: Node in joint.get_children():
+		var mi := c as MeshInstance3D
+		if mi and mi.has_meta(&"skin_part"):
+			var u: Array = m.uniforms(mi.transform.affine_inverse())
+			var mat := mi.material_override as ShaderMaterial
+			mat.set_shader_parameter(&"mark_count", m.size())
+			mat.set_shader_parameter(&"marks", u[0])
+			mat.set_shader_parameter(&"mark_info", u[1])
+
+
+## Marks on a part, over all its joints.
+func mark_count(id: StringName) -> int:
+	var joints: Dictionary = {}
+	for a: Area3D in hitboxes.get(id, []):
+		joints[a.get_parent()] = true
+	var n: int = 0
+	for j: Node in joints:
+		n += (marks[j] as DamageMarks).size() if marks.has(j) else 0
+	return n
 
 
 ## Opens the wound shader on a part (0 = intact, 1 = torn open).
@@ -129,7 +165,7 @@ func wound(id: StringName) -> float:
 ## Gore Off: no flesh in wounds and stumps read as capped carapace.
 func _apply_gore() -> void:
 	var g: float = VfxManager.gore_scale()
-	for m: ShaderMaterial in [_hide, _belly]:
+	for m: ShaderMaterial in _skin_mats + [_hide, _belly]:
 		m.set_shader_parameter(&"gore", g)
 	_wound.albedo_color = Color(0.4, 0.03, 0.03) if g > 0.0 else Color(0.1, 0.095, 0.09)
 	_wound.emission_enabled = g > 0.0

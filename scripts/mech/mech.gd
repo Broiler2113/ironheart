@@ -133,6 +133,9 @@ func _ready() -> void:
 	body.build()
 	for area: Area3D in body.hitboxes.values():
 		area.set_meta(&"damage_target", self)
+	for c: StringName in body.plates:
+		body.show_marks(c, integrity.marks[c])
+	_sync_plates(false)
 	for side: float in [-1.0, 1.0]:
 		var vent: GPUParticles3D = VfxManager.attach(&"coolant_spray", body.upper_pivot, Vector3(3.2 * side, 2.0, 5.2), Vector3(0.3 * side, 0.6, 1.0).normalized())
 		vent.emitting = false
@@ -748,9 +751,11 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	if amount <= 0.0:
 		return DamageInfo.Hit.SHIELD
 	var comp: StringName = collider.get_meta(&"component", &"torso") as StringName if collider else &"torso"
+	var raw: float = amount
 	if not GameState.god_mode:
 		amount = integrity.apply(comp, amount, info.type)
 		comp = integrity.last_hit
+	_mark_plate(comp, info, raw)
 	Events.mech_damaged.emit(comp, amount, info.type, info.position)
 	rig.add_trauma(clampf(amount / 250.0, 0.15, 0.9))
 	if comp == &"cockpit" or (comp == &"torso" and integrity.damaged(&"torso")):
@@ -762,6 +767,37 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 		rig.add_trauma(0.5)
 	_check_integrity()
 	return DamageInfo.Hit.STRUCTURE
+
+
+## A damage mark where the hit lands on the part's armor plate (spec v2
+## 14): bigger and deeper for bigger hits.
+func _mark_plate(comp: StringName, info: DamageInfo, amount: float) -> void:
+	if not body.plates.has(comp) or amount <= 0.0:
+		return
+	var m: DamageMarks = integrity.marks[comp]
+	m.add(body.plate_point(comp, info.position), clampf(0.3 + sqrt(amount) * 0.05, 0.3, 1.6),
+			clampf(amount / 1500.0, 0.03, 0.3), DamageMarks.kind_for(info.type, amount, false))
+	body.show_marks(comp, m)
+
+
+## Plates fly off when their part loses its armor or is destroyed, and come
+## back with a repair (spec v2 14). `fly` throws them as debris.
+func _sync_plates(fly: bool) -> void:
+	for c: StringName in body.plates:
+		var mi: MeshInstance3D = body.plates[c]
+		var gone: bool = integrity.plate_gone(c)
+		if gone != mi.visible:
+			continue
+		mi.visible = not gone
+		if not (gone and fly):
+			continue
+		var at: Vector3 = mi.global_position
+		var out: Vector3 = _flat(at - global_position).normalized()
+		VfxManager.spawn(&"electric_arcs", at, out, 1.0)
+		var city := GameState.city as City
+		if city and city.debris:
+			city.debris.spawn(at + out, (mi.mesh as BoxMesh).size, velocity + out * 10.0 + Vector3.UP * 8.0,
+					((mi.material_override as ShaderMaterial).get_shader_parameter(&"base_color") as Color), self)
 
 
 ## Glass cracks spread from where the hit lands, as seen from the seat
@@ -789,6 +825,8 @@ func _update_integrity(delta: float) -> void:
 		Events.mech_damaged.emit(c, float(burned[c]), DamageInfo.Type.ACID, (body.hitboxes[c] as Node3D).global_position)
 	if was_repairing != &"" and integrity.repairing == &"":
 		Events.mech_repaired.emit(was_repairing)
+		body.show_marks(was_repairing, integrity.marks[was_repairing])
+		_sync_plates(false)
 	var sev: float = integrity.severity(&"torso")
 	if sev > 0.0:
 		_spark_wait -= delta * sev
@@ -812,6 +850,7 @@ func _check_integrity() -> void:
 			VfxManager.attach(&"smoke_column", body.hitboxes[c] as Node3D, Vector3.ZERO, Vector3.UP, 30.0)
 			rig.add_trauma(0.6)
 		_down[c] = down
+	_sync_plates(true)
 	var reason: StringName = integrity.loss_reason()
 	if reason != &"" and not destroyed:
 		_die(reason)
@@ -954,9 +993,18 @@ func _update_shield_visual(delta: float) -> void:
 ## DebugOverlay --capture-setup hook (comma-separated names). "weapons":
 ## hold shield + rotary fire; "close": stand 110 m from the monster. Both
 ## drop the controller and aim at the monster's chest. "sensors": sensors
-## at 10%; "glass": cracks, blood and dust on the windshield.
+## at 10%; "glass": cracks, blood and dust on the windshield; "marks":
+## a dozen damage marks of every type on each plate.
 func debug_capture_setup(setup: String) -> void:
 	var names: PackedStringArray = setup.split(",")
+	if names.has("marks"):
+		var r: RandomNumberGenerator = RunRng.stream(&"fx")
+		for c: StringName in body.plates:
+			var half: Vector3 = ((body.plates[c] as MeshInstance3D).mesh as BoxMesh).size * 0.5
+			for i: int in 12:
+				var p := Vector3(r.randf_range(-half.x, half.x), r.randf_range(-half.y, half.y), r.randf_range(-half.z, half.z))
+				var at: Vector3 = (body.plates[c] as MeshInstance3D).global_transform * (p * 1.5)
+				_mark_plate(c, DamageInfo.make(0.0, [0, 5, 2][i % 3], at, Vector3.ZERO, null), r.randf_range(40.0, 400.0))
 	if names.has("sensors"):
 		integrity.hp[&"sensors"] = integrity.max_hp(&"sensors") * 0.1
 	if names.has("glass"):

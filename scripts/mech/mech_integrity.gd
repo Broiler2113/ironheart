@@ -17,6 +17,7 @@ var hp: Dictionary = {}  ## component -> HP
 ## component -> armor left after acid corrosion (1 intact .. 0 eaten away)
 var armor: Dictionary = {}
 var burns: Dictionary = {}  ## component -> seconds of acid burn left
+var marks: Dictionary = {}  ## component -> DamageMarks on its armor plate
 ## Every hit that gets through armor also drains this; 0 loses the fight.
 var structure: float = 0.0
 var charges: int = 0
@@ -43,15 +44,21 @@ func _init(p_stats: MechStats, p_charges: int) -> void:
 		_specs[c.id] = c
 		hp[c.id] = c.max_hp
 		armor[c.id] = 1.0
+		marks[c.id] = DamageMarks.new()
 	structure = stats.structure_max
 	rng.seed = RunRng.derive(&"combat")
 
 
 ## Damage carried to the next mission (spec v2 M5): component HP, armor,
-## structure and repair charges. Acid burns and a repair in progress end
+## structure, repair charges and the plates' damage marks (M9; a plate is
+## missing while plate_gone()). Acid burns and a repair in progress end
 ## with the mission.
 func to_dict() -> Dictionary:
-	return {"hp": hp.duplicate(), "armor": armor.duplicate(), "structure": structure, "charges": charges}
+	var m: Dictionary = {}
+	for c: StringName in marks:
+		if (marks[c] as DamageMarks).size() > 0:
+			m[c] = (marks[c] as DamageMarks).to_array()
+	return {"hp": hp.duplicate(), "armor": armor.duplicate(), "structure": structure, "charges": charges, "marks": m}
 
 
 ## Restores to_dict() output, also after a JSON round trip (string keys,
@@ -67,6 +74,15 @@ func load_dict(d: Dictionary) -> void:
 			armor[c] = clampf(float(d["armor"][key]), 0.0, 1.0)
 	structure = clampf(float(d.get("structure", structure)), 0.0, stats.structure_max)
 	charges = int(d.get("charges", charges))
+	for key: Variant in (d.get("marks", {}) as Dictionary):
+		var c := StringName(str(key))
+		if marks.has(c):
+			(marks[c] as DamageMarks).from_array(d["marks"][key] as Array)
+
+
+## The armor plate has flown off: no armor left or the part is destroyed.
+func plate_gone(c: StringName) -> bool:
+	return float(armor[c]) <= 0.0 or destroyed(c)
 
 
 func max_hp(c: StringName) -> float:
@@ -253,6 +269,8 @@ func _finish_repair() -> void:
 	hp[c] = maxf(before, minf(before + stats.repair_amount * max_hp(c), stats.repair_cap * max_hp(c)))
 	armor[c] = 1.0
 	burns.erase(c)
+	# Marks come off in proportion to the damage the repair made good.
+	(marks[c] as DamageMarks).repair((float(hp[c]) - before) / maxf(max_hp(c) - before, 0.001))
 	structure = maxf(structure, minf(structure + float(hp[c]) - before, stats.repair_cap * stats.structure_max))
 
 

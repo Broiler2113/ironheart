@@ -121,7 +121,8 @@ ones blank the radar. An EMP drops the screens to static.
 
 The monster's hide splits where it is hurt: cracks first, then raw flesh,
 then glowing fluid as a part nears breaking, and badly hurt parts ooze and
-leave spreading pools. Hits throw blood scaled to the damage (heavy ones
+leave spreading pools. Every hit also leaves a mark where it landed: a
+wound, or a charred patch from fire, plasma and shock. Hits throw blood scaled to the damage (heavy ones
 add bone shards and splats where the blood lands); severed limbs pump
 blood from both ends in surges that die away. When the monster dies its
 wounds burst, a limb tears off and the body topples onto the buildings
@@ -162,6 +163,11 @@ destroyed component fails outright. The fight is lost when the reactor, the
 cockpit or the total structure reaches zero. Repair charges (3 on Normal)
 each restore 35% of a chosen part over 4 s with the weapons offline. A repair
 never takes a part past 85%. Numbers are in `docs/TUNING.md`.
+
+Hits dent, crack, scorch or chip the armor plate of the part they land on.
+A plate flies off when its part is destroyed or acid eats its armor away.
+Marks and missing plates carry over to the next mission; a repair bolts the
+plate back on and clears marks in proportion to the damage it fixes.
 
 ## City
 

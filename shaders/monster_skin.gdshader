@@ -3,7 +3,9 @@ shader_type spatial;
 // part's HP) opens noise-shaped wounds in object space: carapace cracks
 // first, then raw wet flesh, then glowing internal fluid in the deepest
 // parts. `gore` (0 Off, 0.35 Reduced, 1 Full) scales the organic layers;
-// at 0 wounds show as cracked, scorched carapace only.
+// at 0 wounds show as cracked, scorched carapace only. Damage marks
+// (spec v2 14, object space) open wounds where hits landed (type 4) or
+// char the hide (type 1).
 
 uniform vec3 base_color : source_color = vec3(0.15, 0.16, 0.14);
 uniform float base_roughness = 0.85;
@@ -11,6 +13,9 @@ uniform float gore = 1.0;
 uniform float pattern_scale = 0.22;
 instance uniform float damage : hint_range(0.0, 1.0) = 0.0;
 instance uniform float seed = 0.0;
+uniform int mark_count = 0;
+uniform vec4 marks[32];      // xyz position, w radius
+uniform vec2 mark_info[32];  // x depth, y type
 
 varying vec3 obj_pos;
 
@@ -54,15 +59,35 @@ void fragment() {
 	float rough = base_roughness;
 	vec3 emit = vec3(0.0);
 
+	// Marks: the deepest wound opening here, and how charred it is.
+	float mark_open = 0.0;
+	float charred = 0.0;
+	for (int i = 0; i < mark_count; i++) {
+		float md = distance(obj_pos, marks[i].xyz);
+		float r = marks[i].w;
+		if (md > r * 1.4) {
+			continue;
+		}
+		float f = 1.0 - smoothstep(r * (0.3 + 0.5 * noise(obj_pos * 0.9 + marks[i].xyz)), r * 1.4, md);
+		if (int(mark_info[i].y + 0.5) == 1) {
+			charred = max(charred, f);
+		} else {
+			mark_open = max(mark_open, f * mark_info[i].x);
+		}
+	}
+	col = mix(col, vec3(0.03, 0.025, 0.02) * (0.7 + 0.6 * detail), charred * 0.85);
+	rough = mix(rough, 0.95, charred);
+
 	float d = clamp(damage, 0.0, 1.0);
 	// Wound depth: positive inside a wound. fbm sits around 0.47, so the
 	// threshold opens about 2% of the hide at 25% damage, 12% at half and
 	// 45% at full.
-	float depth = (0.18 + 0.28 * d) - n;
-	float has = step(0.03, d);
+	float hp_depth = (0.18 + 0.28 * d) - n;
+	float depth = hp_depth + mark_open;
+	float has = max(step(0.03, d), step(0.01, mark_open));
 	// Cracks run ahead of the wound along noise ridges.
 	float ridge = abs(noise(p * 2.7 + 4.0) - 0.5);
-	float crack = (1.0 - smoothstep(0.0, 0.03, ridge)) * smoothstep(-0.12, -0.02, depth) * step(0.08, d);
+	float crack = (1.0 - smoothstep(0.0, 0.03, ridge)) * smoothstep(-0.12, -0.02, depth) * max(step(0.08, d), step(0.01, mark_open));
 	col = mix(col, vec3(0.03, 0.025, 0.02), crack * 0.85);
 
 	float open = smoothstep(0.0, 0.025, depth) * has;
@@ -77,7 +102,7 @@ void fragment() {
 	// Glowing fluid: thin veins in the open flesh of badly hurt parts, and
 	// small pools in the deepest pockets.
 	float vein = 1.0 - smoothstep(0.0, 0.035, abs(noise(p * 3.1 + 7.0) - 0.5));
-	float glow = clamp(vein * smoothstep(0.45, 0.9, d) + smoothstep(0.15, 0.19, depth), 0.0, 1.0) * open * gore;
+	float glow = clamp(vein * smoothstep(0.45, 0.9, d) + smoothstep(0.15, 0.19, hp_depth), 0.0, 1.0) * open * gore;
 	emit = vec3(1.0, 0.3, 0.05) * glow * (0.8 + 0.6 * detail);
 	col = mix(col, vec3(0.8, 0.25, 0.04), glow * 0.4);
 

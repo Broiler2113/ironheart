@@ -22,6 +22,8 @@ func after_each() -> void:
 	SaveManager.run_path = _run_path
 	SaveManager.meta_path = _meta_path
 	RunRng.load_state(_rng_state)
+	RunState.active = false
+	RunState.mech = {}
 
 
 func _draw(id: StringName, n: int) -> Array[int]:
@@ -102,6 +104,39 @@ func test_mech_damage_round_trip() -> void:
 		assert_almost_eq(float(n.armor[c]), float(m.armor[c]), 0.0001, "%s armor" % c)
 	assert_almost_eq(n.structure, m.structure, 0.01)
 	assert_eq(n.charges, m.charges, "a spent repair charge stays spent")
+
+
+## The M9 acceptance check: marks and missing plates go through the run
+## save (JSON) and come back the same, to the centimetre.
+func test_mech_marks_save_and_load() -> void:
+	var stats: MechStats = load("res://data/mech/mech_stats.tres") as MechStats
+	var a := MechIntegrity.new(stats, 3)
+	var r: RandomNumberGenerator = RandomNumberGenerator.new()
+	r.seed = 3
+	for i: int in 40:
+		(a.marks[&"torso"] as DamageMarks).add(Vector3(r.randf_range(-4, 4), r.randf_range(-2, 2), 0.25), r.randf_range(0.3, 1.5), r.randf_range(0.03, 0.3), r.randi_range(0, 3))
+	(a.marks[&"left_arm"] as DamageMarks).add(Vector3(0.1, 0.2, -1.0), 0.8, 0.1, DamageMarks.Type.SCORCH)
+	a.apply(&"right_arm", 1.0e6, DamageInfo.Type.KINETIC)
+	a.armor[&"legs"] = 0.0
+	RunState.new_run(5)
+	RunState.mech = a.to_dict()
+	assert_eq(SaveManager.save_run(), OK)
+	RunState.new_run(1)
+	assert_true(SaveManager.load_run())
+	var b := MechIntegrity.new(stats, 3)
+	b.load_dict(RunState.mech)
+	for c: StringName in a.ids:
+		var ma: DamageMarks = a.marks[c]
+		var mb: DamageMarks = b.marks[c]
+		assert_eq(mb.size(), ma.size(), "%s mark count" % c)
+		for i: int in ma.size():
+			assert_almost_eq(mb.pos[i], ma.pos[i], Vector3.ONE * 0.006, "%s mark %d" % [c, i])
+			assert_almost_eq(mb.radius[i], ma.radius[i], 0.006)
+			assert_almost_eq(mb.depth[i], ma.depth[i], 0.006)
+			assert_eq(mb.type[i], ma.type[i])
+		assert_eq(b.plate_gone(c), a.plate_gone(c), "%s plate" % c)
+	assert_true(b.plate_gone(&"right_arm") and b.plate_gone(&"legs"))
+	assert_false(b.plate_gone(&"torso"))
 
 
 func test_version_one_saves_migrate() -> void:

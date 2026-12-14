@@ -196,6 +196,19 @@ Each entry: what the spec asked for, what was built instead, and why.
   (was 14 to 24) and fewer parks; the central avenue and plaza stay clear
   for the fight. On Medium the opening view went from 742 to 1090 draw
   calls; `perf_budget` still passes.
+- **v2.26 M9 damage marks.** The gore, decal, stump, glass gore and
+  quality-tier parts of M9 were v1's M9 (`test_vfx` covers gore Off and the
+  pool caps). New: `DamageMarks` (32 marks a plate or joint, merging when
+  full) on seven mech armor plates (one per component, thin slabs over the
+  body) and on the monster's skin meshes, keyed by the joint a hitbox
+  rides on rather than by part, so marks stay put while limbs bend. Mech
+  plates fly off as debris (a chunk never hurts the mech that shed it)
+  when their part loses its armor or is destroyed, since mech armor has no
+  HP of its own; they come back with a repair. Plates are BoxMesh slabs
+  subdivided every 0.5 m, not tessellated: a dent near an edge can open a
+  seam. Monster back plates already detached (v1). Mark sizes are visual
+  constants in code, not tuning. Marks show only where the hit point is
+  near the mesh surface (hitbox shapes follow the meshes).
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 

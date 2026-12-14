@@ -100,8 +100,18 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 		kind = part_hit_kind(id)
 	var r: Dictionary = model.apply_hit(id, info, float(collider.get_meta(&"zone_mult", 1.0)))
 	_hit_gore(kind, info, float(r["damage"]))
+	_mark(collider as Node3D, info, float(r["damage"]))
 	_resolve(id, r, info.direction)
 	return kind
+
+
+## A damage mark on the hide where the hit landed (spec v2 14): wounds
+## open flesh, burns char it.
+func _mark(hitbox: Node3D, info: DamageInfo, dmg: float) -> void:
+	if dmg <= 0.0 or hitbox == null:
+		return
+	body.add_mark(hitbox, info.position, clampf(0.5 + sqrt(dmg) * 0.12, 0.5, 3.0),
+			clampf(0.2 + dmg / 800.0, 0.2, 0.38), DamageMarks.kind_for(info.type, dmg, true))
 
 
 ## Impact gore scaled by damage: puffs on flesh, and for heavy hits a spray,
@@ -367,9 +377,19 @@ func debug_kill_targeted_part() -> void:
 
 
 ## DebugOverlay --capture-setup hook: "severed" breaks an arm, the jaw and
-## two plates; "collapsed" takes a leg out.
+## two plates; "collapsed" takes a leg out; "marks": wounds and burns on
+## every part's hitboxes.
 func debug_capture_setup(setup: String) -> void:
 	var names: PackedStringArray = setup.split(",")
+	if names.has("marks"):
+		var r: RandomNumberGenerator = RunRng.stream(&"fx")
+		for id: StringName in body.hitboxes:
+			for a: Area3D in body.hitboxes[id]:
+				var shape: Shape3D = (a.get_child(0) as CollisionShape3D).shape
+				var reach: float = shape.get(&"radius") if shape.get(&"radius") != null else 3.0
+				for i: int in 6:
+					var at: Vector3 = a.global_position + Vector3(r.randf_range(-1, 1), r.randf_range(-1, 1), r.randf_range(-1, 1)).normalized() * reach
+					_mark(a, DamageInfo.make(0.0, [0, 0, 5][i % 3], at, Vector3.ZERO, null), r.randf_range(40.0, 300.0))
 	if names.has("severed"):
 		for id: StringName in [&"right_arm", &"jaw", &"plate_1", &"plate_2"]:
 			kill_part(id)

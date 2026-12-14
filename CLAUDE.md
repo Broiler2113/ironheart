@@ -52,7 +52,12 @@ top of the v1 code one v2 milestone at a time (progress below);
 - User changes after M8: A/D strafe and the legs follow the cockpit, the
   cockpit turns 360 degrees, packed city (about 65 buildings, blocks split
   in up to four lots) (DEVIATIONS v2.25).
-- M9-M21: not started.
+- M9 damage marks: done. `DamageMarks` (dent, scorch, crack, chip, wound;
+  32 per plate or joint) on the mech's armor plates (`MechBody.plates`,
+  `armor_plate.gdshader`; saved in `MechIntegrity.to_dict`, repair takes
+  them off in proportion, a lost plate flies off as debris) and the
+  monster's skin (`MonsterBody.add_mark`, per-mesh skin materials).
+- M10-M21: not started.
 
 ## Run / test
 
@@ -146,7 +151,10 @@ script, scene and resource so they all get parsed.
   Organic effects are listed in `EffectLibrary.ORGANIC`; anything else that
   shows gore (glass blood, the wound shader, stumps) scales by
   `VfxManager.gore_scale()`. The monster's skin meshes wear
-  `monster_skin.gdshader`; `MonsterBody.set_wound(part, amount)` opens them.
+  `monster_skin.gdshader` (each its own material copy);
+  `MonsterBody.set_wound(part, amount)` opens them by HP, damage marks
+  open them where hits land. Mech hits mark `MechBody.plates` through
+  `Mech._mark_plate`.
 - Audio: play named events through `AudioManager` (`play`, `play_3d`,
   `loop` for sounds held at a level each frame); every event is a
   `SoundEvent` in `data/audio/sound_bank.tres` with a `SoundSynth` recipe

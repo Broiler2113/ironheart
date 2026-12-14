@@ -196,3 +196,27 @@ func test_badly_hurt_parts_ooze_and_pool() -> void:
 	assert_gt(_grew(before, &"wound_ooze"), 0, "the arm oozes")
 	assert_eq(_grew(before, &"decal_pool"), 1, "a pool spreads under the monster")
 	_gore(saved)
+
+
+## Spec v2 14: hits leave marks on the joint's skin meshes, in each mesh's
+## own space; burns char instead of opening wounds.
+func test_hits_mark_the_hide() -> void:
+	var box: Area3D = monster.body.hitboxes[&"left_arm"][0]
+	var at: Vector3 = box.global_position
+	Combat.hit(box, DamageInfo.make(60.0, DamageInfo.Type.KINETIC, at, Vector3.FORWARD, null))
+	Combat.hit(box, DamageInfo.make(60.0, DamageInfo.Type.FIRE, at + Vector3.UP, Vector3.FORWARD, null))
+	assert_eq(monster.body.mark_count(&"left_arm"), 2)
+	assert_eq(monster.body.mark_count(&"right_arm"), 0)
+	var m: DamageMarks = monster.body.marks[box.get_parent()]
+	assert_eq([m.type[0], m.type[1]], [DamageMarks.Type.WOUND, DamageMarks.Type.SCORCH])
+	var mi: MeshInstance3D = null
+	for c: Node in box.get_parent().get_children():
+		if c is MeshInstance3D and c.has_meta(&"skin_part"):
+			mi = c as MeshInstance3D
+	assert_not_null(mi)
+	var mat := mi.material_override as ShaderMaterial
+	assert_eq(int(mat.get_shader_parameter(&"mark_count")), 2)
+	var v: Vector4 = (mat.get_shader_parameter(&"marks") as PackedVector4Array)[0]
+	assert_almost_eq(Vector3(v.x, v.y, v.z), mi.to_local(at), Vector3.ONE * 0.01, "in the mesh's own space")
+	var other: MeshInstance3D = monster.body.skin_meshes[&"right_arm"][0]
+	assert_ne(other.material_override, mat, "every skin mesh has its own material")
