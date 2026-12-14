@@ -270,6 +270,8 @@ func _process(delta: float) -> void:
 	_glass_mat.set_shader_parameter(&"dirt", g.dirt)
 	_glass_mat.set_shader_parameter(&"dust", g.dust)
 	_glass_mat.set_shader_parameter(&"streaks", g.streaks)
+	_glass_mat.set_shader_parameter(&"wet", g.wet)
+	_glass_mat.set_shader_parameter(&"frost", g.frost)
 	_glass_mat.set_shader_parameter(&"wipe", g.wipe)
 	_glass_mat.set_shader_parameter(&"heat", 1.0 if mech.heat.is_overheated() else clampf((mech.heat.fraction() - 0.75) * 2.0, 0.0, 0.5))
 	_glass_mat.set_shader_parameter(&"light_color", interior_light.light_color)

@@ -512,6 +512,63 @@ and building archetypes come from `CityLayout`.
 | fill_chance | A lot gets a building | 0.4 – 0.9 |
 | pad_color | The block's paving colour in the chunk mesh | — |
 
+## Weather — `data/weather/weather_table.tres` (`WeatherTable`, `WeatherDef`, `SeasonDef`, `TimeOfDayDef`)
+
+A mission's season, time of day and weather are rolled from the weather
+stream (same seed, same plan); the weather may change part-way through.
+
+| Field | Meaning | Safe range |
+|---|---|---|
+| weathers, seasons, times | Every weather state, season and time of day (below) | — |
+| change_chance | Share of missions whose weather changes mid-mission | 0 – 0.6 |
+| change_window | When the change starts (mission seconds, x to y) | 60 – 300 |
+| warning_time | Comms warning this long before the change (s) | 15 – 60 |
+| transition_time | The old weather blends into the new over this long (s) | 10 – 40 |
+| lightning_mech_chance | Share of strikes that hit the mech; the rest hit the tallest building near it | 0.1 – 0.4 |
+| lightning_radius | Buildings this close to the mech draw strikes (m) | 100 – 300 |
+| lightning_damage | Shock damage of a strike (before the weather's shock multiplier) | 80 – 250 |
+| lights_out_share, lights_out_time | This share of lit windows is dark after this many seconds of fight | 0.5 – 1, 240 – 900 |
+
+`WeatherDef` (one per state: clear, overcast, rain, storm, fog, snow, blizzard, sandstorm, ash, heat_wave):
+
+| Field | Meaning | Safe range |
+|---|---|---|
+| id, display_name | Name in plans and in the forecast | — |
+| fog_density, fog_color | Exponential fog (visibility about 3 / density m); above 0.002 it shows on every quality tier | 0.0005 – 0.03 |
+| light_mult | Sun and sky light (overcast skies also lose their colour) | 0.2 – 1.2 |
+| lock_range | Missile lock range (m) | 150 – 2000 |
+| shock_mult, fire_mult | Damage multipliers for shock and fire hits, on the mech and the monster alike (rain: shock 1.3) | 0.5 – 1.5 |
+| fire_spread_mult | Fire spread rate | 0.3 – 2 |
+| heat_dissipation_mult | Mech cooling | 0.6 – 1.3 |
+| snow_slow | Speed a light mech loses (medium half, heavy none) | 0 – 0.2 |
+| moisture, wind | Ground moisture for fires (0..1) and wind speed (m/s) | 0 – 1, 0 – 20 |
+| projectile_drift | Push on projectiles per m/s of wind (m/s²) | 0 – 0.5 |
+| rain, storm | Rain on the hull and thunder (audio, 0..1) | 0 – 1 |
+| lightning_interval | Mean seconds between strikes (0 none) | 5 – 30 |
+| particles, particle_amount | Effect falling around the mech (`rain`, `snow`, `sand`, `ash`) and its share | 0 – 1 |
+| glass_wet, glass_frost, glass_dust | Water and frost on the windshield (levels 0..1), sand or ash scouring it (per s) | 0 – 1, 0 – 1, 0 – 0.03 |
+
+`SeasonDef`:
+
+| Field | Meaning | Safe range |
+|---|---|---|
+| id, weight | Name and roll weight | 0 – 3 |
+| weathers | Weather id -> roll weight; only these happen in the season | 0 – 5 each |
+| moisture_add | Added to the weather's moisture | 0 – 0.3 |
+| fire_spread_mult | Fire spread (times the weather's) | 0.5 – 1.3 |
+| foliage | Tree and grass colour | — |
+| snow_cover | How white grounds, pavements and trees are | 0 – 1 |
+
+`TimeOfDayDef`:
+
+| Field | Meaning | Safe range |
+|---|---|---|
+| id, weight | Name and roll weight | 0 – 3 |
+| sun_pitch, sun_color, sun_energy | Sun angle (degrees, negative above the horizon), colour and energy | -70 – -5, —, 0.1 – 2 |
+| sky_top, sky_horizon | Sky colours | — |
+| ambient_energy | Ambient light | 0.1 – 1 |
+| window_glow | Lit window brightness (2.2 reads as dusk) | 0 – 4 |
+
 ## Audio — `data/audio/sound_bank.tres` (`SoundBank`, `SoundEvent`)
 
 Each event: `bus`, `volume_db`, `pitch_jitter`, `min_interval` (s before it

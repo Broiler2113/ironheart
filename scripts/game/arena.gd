@@ -21,8 +21,8 @@ var city: City = null
 var use_target_dummy: bool = false
 ## False for the flat greybox arena (spec v2 M1): no city.
 var build_city: bool = true
-## Falling ash around the mech (the weather setting).
-var ash: GPUParticles3D = null
+## Draws the weather and runs its clock during the fight.
+var weather: WeatherView = null
 ## Play the intro before the fight (scenarios start straight in).
 var play_intro: bool = true
 var flow: FightFlow = null
@@ -31,6 +31,7 @@ var _loading_frames: int = 0
 
 
 func _ready() -> void:
+	WeatherManager.roll(RunRng.stream(&"weather"))
 	env_nodes = EnvironmentBuilder.build(self)
 	_apply_quality()
 	Settings.changed.connect(_apply_quality)
@@ -54,9 +55,10 @@ func _ready() -> void:
 	add_child(mech)
 	GameState.mech = mech
 	projectiles.shield_provider = mech
-	ash = VfxManager.attach(&"ash", mech, Vector3(0.0, 25.0, 0.0), Vector3.DOWN)
-	_apply_weather()
-	Settings.changed.connect(_apply_weather)
+	weather = WeatherView.new()
+	weather.name = "Weather"
+	add_child(weather)
+	weather.setup(env_nodes, mech)
 	if use_target_dummy:
 		var dummy := TargetDummy.new()
 		dummy.name = "TargetDummy"
@@ -115,10 +117,6 @@ func _apply_quality() -> void:
 		(env_nodes["world_environment"] as WorldEnvironment).camera_attributes as CameraAttributesPractical)
 
 
-func _apply_weather() -> void:
-	ash.emitting = Settings.weather
-
-
 func _build_ground() -> void:
 	var ground := StaticBody3D.new()
 	ground.name = "Ground"
@@ -132,7 +130,7 @@ func _build_ground() -> void:
 	ground.add_child(cs)
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(1600.0, 1600.0)
-	MeshUtil.add(plane, MeshUtil.mat(Color(0.2, 0.19, 0.19), 0.95), ground)
+	MeshUtil.add(plane, MeshUtil.mat(City.snowed(Color(0.2, 0.19, 0.19), 0.6), 0.95), ground)
 	add_child(ground)
 
 

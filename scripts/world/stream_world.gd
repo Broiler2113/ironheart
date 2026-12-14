@@ -28,6 +28,7 @@ func _ready() -> void:
 	WorldOrigin.offset = Vector3(start.x, 0.0, start.z)
 	GameState.reset_fight()
 	VfxManager.clear()
+	WeatherManager.roll(RunRng.stream(&"weather"))
 	env_nodes = EnvironmentBuilder.build(self)
 	EnvironmentBuilder.apply_quality(env_nodes["environment"] as Environment, env_nodes["sun"] as DirectionalLight3D, get_viewport(), Settings.quality_preset(),
 		(env_nodes["world_environment"] as WorldEnvironment).camera_attributes as CameraAttributesPractical)
@@ -44,6 +45,7 @@ func _ready() -> void:
 	city.build_streamed(null, map_seed)
 	GameState.city = city
 	gen = WorldGen.new(world, city.layout, map_seed)
+	gen.grass = City.snowed(WeatherManager.season_def().foliage.darkened(0.3))
 	streamer = ChunkStreamer.new()
 	streamer.name = "Streamer"
 	map.add_child(streamer)
@@ -64,6 +66,10 @@ func _ready() -> void:
 	add_child(hud)
 	hud.setup(mech)
 	GameState.flow = GameState.Flow.FIGHT
+	var weather := WeatherView.new()
+	weather.name = "Weather"
+	add_child(weather)
+	weather.setup(env_nodes, mech)
 	_follow()
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

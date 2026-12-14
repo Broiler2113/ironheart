@@ -75,7 +75,16 @@ top of the v1 code one v2 milestone at a time (progress below);
   within `commit_budget_ms`, damage records), `WorldOrigin` (origin shift,
   `Events.origin_shifted`), `StreamWorld` scene (Free roam), zones in
   `data/world/world_layout.tres`; `stream_traverse` crosses 5 km.
-- M13-M21: not started.
+- M13 weather: done. `WeatherManager` rolls a plan per fight from the
+  weather stream (season, time of day, weather, maybe a change warned over
+  comms and blended in) from `data/weather/weather_table.tres`
+  (`WeatherDef`, `SeasonDef`, `TimeOfDayDef`); modifiers: damage by type in
+  `Combat`, lock range, heat dissipation, fire spread, snow on light
+  mechs, storm wind on projectiles. `WeatherView` (arena and free roam)
+  draws it: sky, sun, fog, particles, windshield water/frost/dust, window
+  lights dying over the fight, lightning. Scenarios pin clear summer day;
+  `weather_transition` checks a change.
+- M14-M21: not started.
 
 ## Run / test
 
@@ -85,7 +94,7 @@ tools/check.sh --fast   # same without the scenario scenes
 godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json   # unit tests only
 godot --headless --path . --fixed-fps 60 res://tests/scenarios/<name>.tscn             # one scenario
 godot --headless --path . --script res://tools/gen_input_map.gd                       # regenerate [input] in project.godot
-tools/capture.sh res://scenes/arena/arena.tscn res://tests/screens/x.png 120 [setup]   # real-renderer screenshot (Xvfb + lavapipe, ~1 min)
+tools/capture.sh res://scenes/arena/arena.tscn res://tests/screens/x.png 120 [setup]   # real-renderer screenshot (Xvfb + lavapipe, ~1 min; setup "weather:fog,time:night,season:winter" pins the weather)
 godot --headless --path . --export-release "Linux" build/linux/ironheart.x86_64        # also "Windows Desktop" (.exe), "macOS" (.zip)
 ```
 
@@ -215,7 +224,8 @@ script, scene and resource so they all get parsed.
   A scenario that isn't about the AI sets `monster.ai.frozen = true`; one
   that runs the AI but isn't about the mech dying sets `GameState.god_mode`.
   `Scenario` turns the intro off (`arena.play_intro = false`), so the fight
-  starts at once.
+  starts at once, and pins the weather to clear summer day
+  (`WeatherManager.set_plan`; set another in `configure_arena`).
 - Performance: `perf_budget` (scenario) holds the spec budgets on High:
   awake rigid bodies (`DebugOverlay.awake_rigid_bodies()`; Jolt's monitor
   reads 0), emitting particles, integrity slice and collider rebuilds
@@ -229,6 +239,7 @@ script, scene and resource so they all get parsed.
 ## Folder map
 
 - `scripts/world/`, `data/world/` — the large streamed city (WorldGen, ChunkStreamer, WorldOrigin, StreamWorld)
+- `data/weather/` — weather states, seasons, times of day (`scripts/world/weather_*.gd`, `WeatherManager`, `WeatherView`)
 - `autoload/` — Events, GameState, RunRng, RunState, MetaState, SaveManager, Settings, WeatherManager, AudioManager, VfxManager, DebugOverlay
 - `data/` — tuning resources (`mech/`, `monster/`, `city/`, `difficulty/`, `settings/`, `audio/`, `comms/`, `game/`)
 - `scenes/` — scene roots; `scripts/` — code by system; `shaders/`

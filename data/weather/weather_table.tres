@@ -1,0 +1,359 @@
+[gd_resource type="Resource" script_class="WeatherTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/weather_table.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/weather_def.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/world/season_def.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/world/time_of_day_def.gd" id="4"]
+
+[sub_resource type="Resource" id="w_clear"]
+script = ExtResource("2")
+id = &"clear"
+display_name = "Clear"
+fog_density = 0.0008
+fog_color = Color(0.62, 0.6, 0.58, 1)
+light_mult = 1.0
+lock_range = 2000
+shock_mult = 1.0
+fire_mult = 1.0
+fire_spread_mult = 1.0
+heat_dissipation_mult = 1.0
+snow_slow = 0.0
+moisture = 0.1
+wind = 3.0
+projectile_drift = 0.0
+rain = 0.0
+storm = 0.0
+lightning_interval = 0.0
+particles = &""
+particle_amount = 0.0
+glass_wet = 0.0
+glass_frost = 0.0
+glass_dust = 0.0
+
+[sub_resource type="Resource" id="w_overcast"]
+script = ExtResource("2")
+id = &"overcast"
+display_name = "Overcast"
+fog_density = 0.0016
+fog_color = Color(0.5, 0.52, 0.55, 1)
+light_mult = 0.6
+lock_range = 2000
+shock_mult = 1.0
+fire_mult = 1.0
+fire_spread_mult = 0.9
+heat_dissipation_mult = 1.0
+snow_slow = 0.0
+moisture = 0.25
+wind = 5.0
+projectile_drift = 0.0
+rain = 0.0
+storm = 0.0
+lightning_interval = 0.0
+particles = &""
+particle_amount = 0.0
+glass_wet = 0.0
+glass_frost = 0.0
+glass_dust = 0.0
+
+[sub_resource type="Resource" id="w_rain"]
+script = ExtResource("2")
+id = &"rain"
+display_name = "Rain"
+fog_density = 0.003
+fog_color = Color(0.42, 0.45, 0.5, 1)
+light_mult = 0.45
+lock_range = 1200
+shock_mult = 1.3
+fire_mult = 0.8
+fire_spread_mult = 0.5
+heat_dissipation_mult = 1.1
+snow_slow = 0.0
+moisture = 0.6
+wind = 6.0
+projectile_drift = 0.0
+rain = 0.7
+storm = 0.0
+lightning_interval = 0.0
+particles = &"rain"
+particle_amount = 0.7
+glass_wet = 0.8
+glass_frost = 0.0
+glass_dust = 0.0
+
+[sub_resource type="Resource" id="w_storm"]
+script = ExtResource("2")
+id = &"storm"
+display_name = "Storm"
+fog_density = 0.004
+fog_color = Color(0.3, 0.32, 0.38, 1)
+light_mult = 0.3
+lock_range = 900
+shock_mult = 1.3
+fire_mult = 0.7
+fire_spread_mult = 0.4
+heat_dissipation_mult = 1.1
+snow_slow = 0.0
+moisture = 0.7
+wind = 14.0
+projectile_drift = 0.35
+rain = 1.0
+storm = 1.0
+lightning_interval = 9.0
+particles = &"rain"
+particle_amount = 1.0
+glass_wet = 1.0
+glass_frost = 0.0
+glass_dust = 0.0
+
+[sub_resource type="Resource" id="w_fog"]
+script = ExtResource("2")
+id = &"fog"
+display_name = "Fog"
+fog_density = 0.02
+fog_color = Color(0.62, 0.64, 0.66, 1)
+light_mult = 0.55
+lock_range = 180
+shock_mult = 1.0
+fire_mult = 1.0
+fire_spread_mult = 0.8
+heat_dissipation_mult = 1.0
+snow_slow = 0.0
+moisture = 0.4
+wind = 1.0
+projectile_drift = 0.0
+rain = 0.0
+storm = 0.0
+lightning_interval = 0.0
+particles = &""
+particle_amount = 0.0
+glass_wet = 0.15
+glass_frost = 0.0
+glass_dust = 0.0
+
+[sub_resource type="Resource" id="w_snow"]
+script = ExtResource("2")
+id = &"snow"
+display_name = "Snow"
+fog_density = 0.006
+fog_color = Color(0.78, 0.8, 0.84, 1)
+light_mult = 0.7
+lock_range = 900
+shock_mult = 1.0
+fire_mult = 0.9
+fire_spread_mult = 0.6
+heat_dissipation_mult = 1.15
+snow_slow = 0.08
+moisture = 0.5
+wind = 4.0
+projectile_drift = 0.0
+rain = 0.0
+storm = 0.0
+lightning_interval = 0.0
+particles = &"snow"
+particle_amount = 0.6
+glass_wet = 0.0
+glass_frost = 0.35
+glass_dust = 0.0
+
+[sub_resource type="Resource" id="w_blizzard"]
+script = ExtResource("2")
+id = &"blizzard"
+display_name = "Blizzard"
+fog_density = 0.018
+fog_color = Color(0.82, 0.85, 0.9, 1)
+light_mult = 0.45
+lock_range = 300
+shock_mult = 1.0
+fire_mult = 0.85
+fire_spread_mult = 0.4
+heat_dissipation_mult = 1.25
+snow_slow = 0.15
+moisture = 0.6
+wind = 16.0
+projectile_drift = 0.2
+rain = 0.0
+storm = 0.0
+lightning_interval = 0.0
+particles = &"snow"
+particle_amount = 1.0
+glass_wet = 0.0
+glass_frost = 0.7
+glass_dust = 0.0
+
+[sub_resource type="Resource" id="w_sandstorm"]
+script = ExtResource("2")
+id = &"sandstorm"
+display_name = "Sandstorm"
+fog_density = 0.016
+fog_color = Color(0.72, 0.55, 0.35, 1)
+light_mult = 0.5
+lock_range = 350
+shock_mult = 1.0
+fire_mult = 1.0
+fire_spread_mult = 1.1
+heat_dissipation_mult = 0.9
+snow_slow = 0.0
+moisture = 0.0
+wind = 15.0
+projectile_drift = 0.25
+rain = 0.0
+storm = 0.0
+lightning_interval = 0.0
+particles = &"sand"
+particle_amount = 1.0
+glass_wet = 0.0
+glass_frost = 0.0
+glass_dust = 0.02
+
+[sub_resource type="Resource" id="w_ash"]
+script = ExtResource("2")
+id = &"ash"
+display_name = "Ash fall"
+fog_density = 0.01
+fog_color = Color(0.35, 0.3, 0.28, 1)
+light_mult = 0.5
+lock_range = 700
+shock_mult = 1.0
+fire_mult = 1.0
+fire_spread_mult = 1.0
+heat_dissipation_mult = 0.8
+snow_slow = 0.0
+moisture = 0.05
+wind = 3.0
+projectile_drift = 0.0
+rain = 0.0
+storm = 0.0
+lightning_interval = 0.0
+particles = &"ash"
+particle_amount = 1.0
+glass_wet = 0.0
+glass_frost = 0.0
+glass_dust = 0.008
+
+[sub_resource type="Resource" id="w_heat_wave"]
+script = ExtResource("2")
+id = &"heat_wave"
+display_name = "Heat wave"
+fog_density = 0.001
+fog_color = Color(0.75, 0.65, 0.5, 1)
+light_mult = 1.15
+lock_range = 2000
+shock_mult = 1.0
+fire_mult = 1.15
+fire_spread_mult = 1.6
+heat_dissipation_mult = 0.75
+snow_slow = 0.0
+moisture = 0.0
+wind = 2.0
+projectile_drift = 0.0
+rain = 0.0
+storm = 0.0
+lightning_interval = 0.0
+particles = &""
+particle_amount = 0.0
+glass_wet = 0.0
+glass_frost = 0.0
+glass_dust = 0.0
+
+[sub_resource type="Resource" id="s_spring"]
+script = ExtResource("3")
+id = &"spring"
+weight = 1.0
+weathers = Dictionary[StringName, float]({&"clear": 3.0, &"overcast": 2.0, &"rain": 3.0, &"storm": 1.0, &"fog": 2.0})
+moisture_add = 0.15
+fire_spread_mult = 0.85
+foliage = Color(0.35, 0.55, 0.25, 1)
+snow_cover = 0.0
+
+[sub_resource type="Resource" id="s_summer"]
+script = ExtResource("3")
+id = &"summer"
+weight = 1.0
+weathers = Dictionary[StringName, float]({&"clear": 4.0, &"overcast": 1.0, &"rain": 1.0, &"storm": 2.0, &"fog": 0.5, &"heat_wave": 2.0})
+moisture_add = 0.0
+fire_spread_mult = 1.15
+foliage = Color(0.25, 0.42, 0.18, 1)
+snow_cover = 0.0
+
+[sub_resource type="Resource" id="s_autumn"]
+script = ExtResource("3")
+id = &"autumn"
+weight = 1.0
+weathers = Dictionary[StringName, float]({&"clear": 2.0, &"overcast": 3.0, &"rain": 3.0, &"storm": 1.0, &"fog": 3.0})
+moisture_add = 0.1
+fire_spread_mult = 1.0
+foliage = Color(0.62, 0.36, 0.12, 1)
+snow_cover = 0.0
+
+[sub_resource type="Resource" id="s_winter"]
+script = ExtResource("3")
+id = &"winter"
+weight = 1.0
+weathers = Dictionary[StringName, float]({&"clear": 2.0, &"overcast": 3.0, &"fog": 2.0, &"snow": 4.0, &"blizzard": 2.0})
+moisture_add = 0.1
+fire_spread_mult = 0.6
+foliage = Color(0.36, 0.34, 0.31, 1)
+snow_cover = 0.7
+
+[sub_resource type="Resource" id="t_dawn"]
+script = ExtResource("4")
+id = &"dawn"
+weight = 1.0
+sun_pitch = -10.0
+sun_color = Color(1.0, 0.7, 0.55, 1)
+sun_energy = 0.9
+sky_top = Color(0.25, 0.3, 0.45, 1)
+sky_horizon = Color(0.95, 0.65, 0.5, 1)
+ambient_energy = 0.45
+window_glow = 1.6
+
+[sub_resource type="Resource" id="t_day"]
+script = ExtResource("4")
+id = &"day"
+weight = 2.0
+sun_pitch = -50.0
+sun_color = Color(1.0, 0.96, 0.9, 1)
+sun_energy = 1.6
+sky_top = Color(0.25, 0.45, 0.75, 1)
+sky_horizon = Color(0.7, 0.8, 0.9, 1)
+ambient_energy = 0.8
+window_glow = 0.3
+
+[sub_resource type="Resource" id="t_dusk"]
+script = ExtResource("4")
+id = &"dusk"
+weight = 1.5
+sun_pitch = -14.0
+sun_color = Color(1.0, 0.62, 0.38, 1)
+sun_energy = 1.25
+sky_top = Color(0.18, 0.13, 0.22, 1)
+sky_horizon = Color(0.95, 0.42, 0.18, 1)
+ambient_energy = 0.55
+window_glow = 2.2
+
+[sub_resource type="Resource" id="t_night"]
+script = ExtResource("4")
+id = &"night"
+weight = 1.0
+sun_pitch = -35.0
+sun_color = Color(0.55, 0.65, 1.0, 1)
+sun_energy = 0.18
+sky_top = Color(0.01, 0.015, 0.04, 1)
+sky_horizon = Color(0.05, 0.06, 0.1, 1)
+ambient_energy = 0.12
+window_glow = 3.0
+
+[resource]
+script = ExtResource("1")
+weathers = Array[ExtResource("2")]([SubResource("w_clear"), SubResource("w_overcast"), SubResource("w_rain"), SubResource("w_storm"), SubResource("w_fog"), SubResource("w_snow"), SubResource("w_blizzard"), SubResource("w_sandstorm"), SubResource("w_ash"), SubResource("w_heat_wave")])
+seasons = Array[ExtResource("3")]([SubResource("s_spring"), SubResource("s_summer"), SubResource("s_autumn"), SubResource("s_winter")])
+times = Array[ExtResource("4")]([SubResource("t_dawn"), SubResource("t_day"), SubResource("t_dusk"), SubResource("t_night")])
+change_chance = 0.35
+change_window = Vector2(90, 240)
+warning_time = 30.0
+transition_time = 20.0
+lightning_mech_chance = 0.2
+lightning_radius = 200.0
+lightning_damage = 140.0
+lights_out_share = 0.8
+lights_out_time = 480.0

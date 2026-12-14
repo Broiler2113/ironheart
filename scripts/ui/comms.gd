@@ -28,6 +28,7 @@ func _ready() -> void:
 	Events.grapple_started.connect(func(part: StringName) -> void: say(&"finisher" if part == &"core" else &"grapple"))
 	Events.fight_won.connect(func() -> void: say(&"won"))
 	Events.fight_lost.connect(func(_r: StringName) -> void: say(&"lost"))
+	Events.weather_warning.connect(func(next: StringName, _s: float) -> void: say(StringName("weather_%s" % next)))
 
 
 func _process(delta: float) -> void:
@@ -46,7 +47,8 @@ func say(key: StringName) -> bool:
 		return false
 	_cool[key] = lines.cooldown
 	var pick: int = _rng.randi() % options.size()
-	Events.comms.emit(options[pick], lines.line_time)
+	var text: String = options[pick] % WeatherManager.forecast() if key == &"forecast" else options[pick]
+	Events.comms.emit(text, lines.line_time)
 	var vo := StringName("vo_%s_%d" % [key, pick])  # recorded line slot: a SoundEvent with this id
 	if AudioManager.has_event(vo):
 		AudioManager.play(vo)

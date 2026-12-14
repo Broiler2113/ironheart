@@ -26,6 +26,8 @@ var _vel := PackedVector3Array()
 var _life := PackedFloat32Array()
 var _age := PackedFloat32Array()
 var _gravity := PackedFloat32Array()
+## Storm wind on every projectile this frame (m/s).
+var _push := Vector3.ZERO
 var _turn := PackedFloat32Array()
 var _cruise := PackedFloat32Array()
 var _kind := PackedByteArray()
@@ -112,6 +114,7 @@ func clear() -> void:
 
 func _physics_process(delta: float) -> void:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	_push = WeatherManager.projectile_push() * delta
 	var w: int = 0
 	for r: int in _active_count:
 		var i: int = _active[r]
@@ -143,6 +146,7 @@ func _step(i: int, delta: float, space: PhysicsDirectSpaceState3D) -> bool:
 		else:
 			_target[i] = null
 	v.y -= _gravity[i] * delta
+	v += _push
 	var np: Vector3 = p + v * delta
 	if shield_provider and (_mask[i] & Layers.MECH_HITBOX) != 0:
 		var res: int = int(shield_provider.call(&"intercept_projectile", p, np, _info[i]))

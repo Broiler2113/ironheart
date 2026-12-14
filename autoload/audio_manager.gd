@@ -311,7 +311,7 @@ func set_ambience(on: bool) -> void:
 
 
 func _update_ambience(dt: float) -> void:
-	loop(&"wind_loop", 1.0 if ambience else 0.0)
+	loop(&"wind_loop", clampf(0.5 + WeatherManager.wind.length() / 8.0, 0.5, 2.5) if ambience else 0.0)
 	loop(&"rain_hull", WeatherManager.rain if ambience else 0.0)
 	if not ambience:
 		return

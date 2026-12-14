@@ -6,14 +6,26 @@ static var _sphere := SphereShape3D.new()
 static var _params := PhysicsShapeQueryParameters3D.new()
 
 
-## Sends `info` to the damage target behind `collider`, if any.
+## Sends `info` to the damage target behind `collider`, if any, with the
+## weather's multiplier for its damage type (rain makes shock stronger and
+## fire weaker for the mech and the monster alike).
 static func hit(collider: Object, info: DamageInfo) -> int:
 	if collider == null or not collider.has_meta(&"damage_target"):
 		return DamageInfo.Hit.NONE
 	var target: Object = collider.get_meta(&"damage_target") as Object
 	if not is_instance_valid(target):
 		return DamageInfo.Hit.NONE
-	return int(target.call(&"take_hit", info, collider))
+	return int(target.call(&"take_hit", weathered(info), collider))
+
+
+## `info`, or a copy scaled by WeatherManager.damage_mult for its type.
+static func weathered(info: DamageInfo) -> DamageInfo:
+	var m: float = WeatherManager.damage_mult(info.type)
+	if m == 1.0:
+		return info
+	var d: DamageInfo = info.copy()
+	d.amount *= m
+	return d
 
 
 ## Area damage: every damage target within radius gets one hit through its
@@ -41,6 +53,7 @@ static func explode(space: PhysicsDirectSpaceState3D, pos: Vector3, radius: floa
 			continue
 		var entry: Array = best[target]
 		var inf: DamageInfo = info.copy()
+		inf.amount *= WeatherManager.damage_mult(info.type)
 		inf.position = pos
 		inf.radius = radius
 		if not target.has_meta(&"is_building"):

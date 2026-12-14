@@ -102,6 +102,8 @@ func _build_props() -> void:
 		p.name = "%s%d" % [(PropStats.Kind.keys()[st.kind] as String).capitalize().replace(" ", ""), props.size()]
 		add_child(p)
 		var c: Color = PROP_COLORS.get(st.kind, Color.WHITE) as Color
+		if st.kind == PropStats.Kind.TREE:
+			c = snowed(WeatherManager.season_def().foliage, 0.5)
 		if st.kind == PropStats.Kind.CAR:
 			c = CAR_PAINTS[int(spec["seed"]) % CAR_PAINTS.size()]
 		p.setup(st, self, c, int(spec["seed"]))
@@ -160,6 +162,11 @@ func _build_sims() -> void:
 		(_district_nodes[utilities.nearest(UtilityGraph.Kind.DISTRICT, _xz(n.position))] as Array[Node]).append(n)
 
 
+## A ground colour under the season's snow cover (`share` of it for trees).
+static func snowed(c: Color, share: float = 1.0) -> Color:
+	return c.lerp(Color(0.86, 0.88, 0.92), WeatherManager.season_def().snow_cover * share)
+
+
 static func _xz(v: Vector3) -> Vector2:
 	return Vector2(v.x, v.z)
 
@@ -179,6 +186,9 @@ func _process(delta: float) -> void:
 		return
 	var dt: float = _sim_clock
 	_sim_clock = 0.0
+	fire.wind = WeatherManager.wind
+	smoke.wind = WeatherManager.wind
+	fire.spread_rate = layout.fire_spread_rate * WeatherManager.fire_spread_mult()
 	for i: int in fire.step(dt):
 		var at: Vector2 = fire.center(i)
 		if not _fire_near(at, layout.fire_cell * 2.5):
@@ -358,9 +368,9 @@ func _fog_done(fog: FogVolume) -> void:
 func _build_ground_cover() -> void:
 	var rects: Array = []
 	for r: Rect2 in plan["blocks"]:
-		rects.append([r, 0.25, SIDEWALK])
+		rects.append([r, 0.25, snowed(SIDEWALK)])
 	for r: Rect2 in plan["parks"]:
-		rects.append([r.grow(-4.0), 0.4, GRASS])
+		rects.append([r.grow(-4.0), 0.4, snowed(WeatherManager.season_def().foliage.darkened(0.3))])
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true

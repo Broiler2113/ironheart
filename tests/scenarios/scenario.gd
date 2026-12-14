@@ -18,6 +18,7 @@ var _done: bool = false
 
 func _ready() -> void:
 	RunState.new_run(run_seed)
+	WeatherManager.set_plan(&"clear", &"summer", &"day")  # configure_arena may set another
 	scene = (load(scene_path) as PackedScene).instantiate()
 	arena = scene as Arena
 	if arena:

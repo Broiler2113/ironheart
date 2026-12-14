@@ -3,11 +3,15 @@ extends Scenario
 ## bot fights in god mode against a monster with six times the HP, so the
 ## fight runs the whole time; check.sh fails on any error or warning. Also
 ## checks the AI still attacks at the end and nothing piles up (nodes,
-## debris).
+## debris). It runs at night in a storm (lightning) that turns to fog.
 
 const SOAK: float = 900.0
 
 var attacks: Array[float] = []  ## fight times attacks started
+
+
+func configure_arena(_a: Arena) -> void:
+	WeatherManager.set_plan(&"storm", &"autumn", &"night", &"fog", 600.0)
 
 
 func run() -> void:

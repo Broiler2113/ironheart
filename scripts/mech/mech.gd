@@ -247,7 +247,7 @@ func _update_aim(delta: float) -> void:
 ## Combined multiplier for travel speed and turn rate.
 func mobility_mult() -> float:
 	return terrain_mult * power.mult(PowerSystem.System.MOBILITY) * (stats.vent_move_mult if venting else 1.0) \
-		* integrity.move_mult() * overdrive.speed_mult()
+		* integrity.move_mult() * overdrive.speed_mult() * WeatherManager.move_mult(stats.weight_class)
 
 
 ## Dashes, jump jets and the air slam: not while venting or legless.
@@ -522,7 +522,8 @@ func _update_systems(delta: float) -> void:
 		heat.add(heat.max_heat * stats.meltdown_heat)
 		rig.add_trauma(0.4)
 		AudioManager.play(&"meltdown")
-	heat.dissipation_mult = GameState.difficulty.heat_dissipation_mult * integrity.heat_dissipation_mult() * overdrive.dissipation_mult()
+	heat.dissipation_mult = GameState.difficulty.heat_dissipation_mult * integrity.heat_dissipation_mult() * overdrive.dissipation_mult() \
+		* WeatherManager.heat_dissipation_mult()
 	venting = input.vent and not heat.is_overheated()
 	heat.update(delta, venting)
 	if heat.is_overheated() and not _was_overheated:
@@ -559,8 +560,10 @@ func lock_time_mult() -> float:
 	return integrity.lock_time_mult() * (1.0 + _smoke_to_monster() * _city_layout().smoke_lock_mult) if _city_layout() else integrity.lock_time_mult()
 
 
+## Also false beyond the weather's lock range (fog, sandstorms).
 func lock_enabled() -> bool:
-	return integrity.lock_enabled() and (_city_layout() == null or _smoke_to_monster() < _city_layout().smoke_lock_block)
+	return integrity.lock_enabled() and (_city_layout() == null or _smoke_to_monster() < _city_layout().smoke_lock_block) \
+		and (GameState.monster == null or global_position.distance_to(GameState.monster.global_position) <= WeatherManager.lock_range())
 
 
 func _city_layout() -> CityLayout:

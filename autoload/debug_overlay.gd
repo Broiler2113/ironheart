@@ -40,6 +40,7 @@ func _ready() -> void:
 			_capture_frames = arg.get_slice("=", 1).to_int()
 		elif arg.begins_with("--capture-setup="):
 			_capture_setup = arg.get_slice("=", 1)
+			WeatherManager.debug_setup(_capture_setup)
 		elif arg == "--debug-overlay":
 			visible = true
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), visible)
@@ -104,8 +105,7 @@ func lines() -> PackedStringArray:
 		"rigid bodies active %d  particles ~%d%s%s" % [awake_rigid_bodies(), _particle_count(),
 			"  PAUSED" if get_tree().paused else "", "  GOD" if GameState.god_mode else ""],
 		"flow %s  phase %d  fight time %.0fs" % [GameState.Flow.keys()[GameState.flow], GameState.phase, GameState.fight_time],
-		"run seed %d  depth %d  weather %s, %s, %s" % [RunRng.run_seed, RunState.depth, WeatherManager.weather,
-			WeatherManager.season, WeatherManager.time_of_day],
+		"run seed %d  depth %d  weather %s" % [RunRng.run_seed, RunState.depth, WeatherManager.forecast()],
 	])
 	for n: Node in [GameState.mech, GameState.monster, GameState.city]:
 		if n and n.has_method(&"debug_lines"):

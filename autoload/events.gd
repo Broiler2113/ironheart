@@ -50,6 +50,11 @@ signal fight_started
 signal fight_won
 signal fight_lost(reason: StringName)
 signal comms(text: String, duration: float)
+## Weather (WeatherManager): a change is coming in `seconds`, then it is done;
+## lightning struck at `pos`.
+signal weather_warning(next: StringName, seconds: float)
+signal weather_changed(weather: StringName)
+signal lightning_strike(pos: Vector3)
 signal objective_changed(text: String)
 signal grapple_started(part_id: StringName)
 signal grapple_finished(part_id: StringName, success: bool)

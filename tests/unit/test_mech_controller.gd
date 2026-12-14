@@ -216,6 +216,7 @@ func test_aim_target_points_torso() -> void:
 
 
 func after_each() -> void:
+	WeatherManager.set_plan(&"clear", &"summer", &"day")
 	GameState.reset_fight()
 
 
@@ -362,3 +363,20 @@ func test_signal_loss_takes_all_control() -> void:
 		mech.input.move = 1.0
 		mech._physics_process(DT)
 	assert_gt(mech.ground_speed(), 1.0, "control comes back when the signal does")
+
+
+func test_weather_reaches_the_mech() -> void:
+	var monster := Node3D.new()
+	add_child_autofree(monster)
+	monster.global_position = mech.global_position + Vector3(0.0, 0.0, -300.0)
+	GameState.monster = monster
+	assert_true(mech.lock_enabled(), "clear: locks at 300 m")
+	WeatherManager.set_plan(&"fog")
+	assert_false(mech.lock_enabled(), "fog: out of lock range")
+	GameState.monster = null
+	WeatherManager.set_plan(&"clear")
+	_run(DT)
+	var clear: float = mech.heat.dissipation_mult
+	WeatherManager.set_plan(&"heat_wave")
+	_run(DT)
+	assert_almost_eq(mech.heat.dissipation_mult / clear, WeatherManager.def().heat_dissipation_mult, 0.001, "heat wave: slower cooling")

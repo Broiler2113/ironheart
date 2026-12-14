@@ -11,6 +11,8 @@ extends RefCounted
 var world: WorldLayout
 var city: CityLayout
 var map_seed: int = 0
+## Park grass (the season's; set before any chunk is generated).
+var grass: Color = City.GRASS
 
 
 func _init(p_world: WorldLayout, p_city: CityLayout, p_seed: int) -> void:
@@ -108,7 +110,7 @@ func arrays(d: Dictionary, tops: Dictionary = {}) -> Dictionary:
 		var zone: ZoneDef = world.downtown if b[1] == world.downtown.id else (world.industrial if b[1] == world.industrial.id else world.suburbs)
 		pads.add(Vector3(r.get_center().x, 0.06, r.get_center().y), Vector3(r.size.x, 0.12, r.size.y), zone.pad_color)
 	for r: Rect2 in d["parks"]:
-		pads.add(Vector3(r.get_center().x, 0.1, r.get_center().y), Vector3(r.size.x - 4.0, 0.12, r.size.y - 4.0), City.GRASS)
+		pads.add(Vector3(r.get_center().x, 0.1, r.get_center().y), Vector3(r.size.x - 4.0, 0.12, r.size.y - 4.0), grass)
 	var hlod := _Boxes.new()
 	var list: Array = d["buildings"]
 	for i: int in list.size():

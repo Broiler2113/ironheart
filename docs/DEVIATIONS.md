@@ -260,6 +260,24 @@ Each entry: what the spec asked for, what was built instead, and why.
   WorkerThreadPool; the main thread only adds nodes, a step at a time
   within `commit_budget_ms` (peak about 2 ms a frame in
   `stream_traverse`). Roof props are made once per kind and instanced.
+- **v2.33 M13 weather.** All ten weather states, four seasons and four
+  times of day are data (`data/weather/weather_table.tres`). Until the
+  node map (M18) and biomes (M19) exist: each fight rolls its own plan from
+  the weather stream (scenarios pin clear summer day); the city's seasons
+  decide which weathers happen, so sandstorm and ash fall are defined but
+  only come up with the desert and volcanic biomes; the forecast is a comms
+  line in the intro (and on the debug overlay), not a briefing screen.
+  Night has no flares or thermal vision yet: those are a support (M16) and
+  a head module (M14); night is dark but the windows, lamps and the
+  monster's eyes stay lit. "Monster silhouette hidden until close" is the
+  fog itself; lock range is the gameplay part. Damage multipliers by type
+  apply to every hit (`Combat.hit`, `Combat.explode`), so the monster's
+  fire attacks are weaker in rain and shock is stronger for both sides.
+  Lightning strikes the mech or the tallest building near it. Snow cover
+  and foliage tint the arena's grounds, pavements, parks and trees (free
+  roam: its parks only); there is no snow on roofs or ice yet (tundra,
+  M19). The free-roam map has no fight clock, so its weather plan runs
+  from the start.
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 

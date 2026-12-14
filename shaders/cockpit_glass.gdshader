@@ -15,6 +15,8 @@ uniform float acid = 0.0;
 uniform float dirt = 0.0;
 uniform float dust = 0.0;
 uniform float streaks = 0.0;
+uniform float wet = 0.0;
+uniform float frost = 0.0;
 uniform float residue = 0.35;
 uniform float wipe = -1.0;
 uniform float heat = 0.0;
@@ -116,6 +118,27 @@ void fragment() {
 		float bm = smoothstep(1.0 - blood * 0.85, 1.04 - blood * 0.85, bf);
 		bm = max(bm, step(1.0 - blood * 0.05, hash(floor(p * 140.0))) * smoothstep(0.85 - blood * 0.85, 1.0 - blood * 0.85, bf)) * keep;
 		over(c, mix(vec3(0.16, 0.006, 0.005), vec3(0.06, 0.002, 0.002), smoothstep(1.0, 1.15, bf + blood * 0.85 - 0.0)), bm * 0.92);
+	}
+	if (wet > 0.001) {
+		// Rain: small beads that flip the view behind them, and a few runs
+		// sliding down.
+		vec2 g = p * vec2(80.0, 56.0);
+		vec2 cell = floor(g);
+		vec2 off = fract(g) - 0.5 + (vec2(hash(cell + 3.1), hash(cell + 7.7)) - 0.5) * 0.4;
+		float size = 0.1 + 0.16 * hash(cell + 1.3);
+		float bead = step(0.62, hash(cell)) * (1.0 - smoothstep(size * 0.6, size, length(off)));
+		float lane = floor(p.x * 60.0);
+		float run = step(0.93, hash(vec2(lane, 7.0))) * (1.0 - smoothstep(0.15, 0.45, abs(fract(p.x * 60.0) - 0.5)))
+			* smoothstep(0.55, 1.0, fract(p.y * 1.2 + TIME * (0.25 + 0.3 * hash(vec2(lane, 2.0)))));
+		float m = clamp(bead + run * 0.7, 0.0, 1.0) * wet * keep;
+		if (m > 0.001) {
+			vec3 refr = textureLod(screen, SCREEN_UV - off * 0.03, 0.0).rgb;
+			over(c, refr * 1.1 + 0.02, m * 0.8);
+		}
+	}
+	if (frost > 0.001) {
+		float f = smoothstep(1.0 - frost, 1.15 - frost, edge * 0.75 + fbm(p * 7.0) * 0.45);
+		over(c, vec3(0.86, 0.92, 0.97), f * 0.75);
 	}
 	// Cracks.
 	float k = 0.0;

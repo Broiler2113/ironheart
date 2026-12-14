@@ -11,6 +11,9 @@ const MERGE_DIST: float = 0.08
 const WIPE_TIME: float = 0.9
 ## Share of the blood a wipe smears into streaks.
 const BLOOD_RESIDUE: float = 0.35
+## Water and frost settle toward the weather's level at these rates (per s).
+const WET_RATE: float = 0.3
+const FROST_RATE: float = 0.05
 
 var cracks: Array[Vector4] = []  ## uv.x, uv.y, size 0..1, seed 0..1
 var blood: float = 0.0
@@ -18,6 +21,9 @@ var acid: float = 0.0
 var dirt: float = 0.0
 var dust: float = 0.0
 var streaks: float = 0.0
+## Weather films (WeatherView): rain water and frost from the edges.
+var wet: float = 0.0
+var frost: float = 0.0
 var wipe: float = -1.0  ## sweep progress 0..1 while wiping, -1 idle
 var _rng := RandomNumberGenerator.new()
 
@@ -85,6 +91,15 @@ func tick(delta: float) -> void:
 		acid = 0.0
 		dirt = 0.0
 		dust = 0.0
+		wet = 0.0
+
+
+## Weather on the glass: water and frost settle toward their levels
+## (the wiper clears water, not frost); sand and ash scour it as dust.
+func weather(delta: float, p_wet: float, p_frost: float, dust_rate: float) -> void:
+	wet = move_toward(wet, p_wet, delta * WET_RATE)
+	frost = move_toward(frost, p_frost, delta * FROST_RATE)
+	dust = minf(dust + dust_rate * delta, 1.0)
 
 
 func is_clean() -> bool:

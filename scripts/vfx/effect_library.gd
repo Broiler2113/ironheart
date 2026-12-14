@@ -86,6 +86,8 @@ const CONTINUOUS: Dictionary = {
 	&"spark_fountain": {"amount": 50, "life": 0.6, "vel": [10.0, 22.0], "spread": 25.0, "gravity": 15.0, "scale": [0.2, 0.5], "curve": "shrink", "colors": [Color(0.8, 0.9, 1.0), Color(0.3, 0.5, 1.0, 0.0)], "blend": "add", "pulse": true},
 	&"coolant_spray": {"amount": 70, "life": 0.9, "vel": [14.0, 24.0], "spread": 12.0, "gravity": 4.0, "scale": [0.4, 1.6], "curve": "grow", "colors": [Color(0.8, 0.95, 1.0, 0.8), Color(0.85, 0.9, 0.95, 0.0)], "blend": "mix"},
 	&"rain": {"amount": 2500, "life": 1.2, "vel": [55.0, 65.0], "spread": 3.0, "gravity": 0.0, "scale": [0.08, 0.12], "curve": "none", "colors": [Color(0.7, 0.75, 0.8, 0.45), Color(0.7, 0.75, 0.8, 0.45)], "blend": "mix", "dir": Vector3(0.1, -1, 0), "box": Vector3(90, 2, 90)},
+	&"snow": {"amount": 2000, "life": 7.0, "vel": [2.0, 4.0], "spread": 35.0, "gravity": 1.2, "scale": [0.1, 0.24], "curve": "none", "colors": [Color(0.95, 0.96, 1.0, 0.9), Color(0.9, 0.92, 0.98, 0.8)], "blend": "mix", "box": Vector3(110, 40, 110)},
+	&"sand": {"amount": 2500, "life": 2.2, "vel": [20.0, 30.0], "spread": 12.0, "gravity": 0.5, "scale": [0.05, 0.14], "curve": "none", "colors": [Color(0.78, 0.62, 0.4, 0.55), Color(0.7, 0.55, 0.35, 0.45)], "blend": "mix", "dir": Vector3(1, -0.1, 0.3), "box": Vector3(90, 20, 90)},
 	&"ash": {"amount": 1500, "life": 8.0, "vel": [1.0, 3.0], "spread": 60.0, "gravity": 0.6, "scale": [0.12, 0.3], "curve": "none", "colors": [Color(0.3, 0.28, 0.26, 0.8), Color(0.5, 0.3, 0.2, 0.6)], "blend": "mix", "box": Vector3(110, 40, 110)},
 }
 

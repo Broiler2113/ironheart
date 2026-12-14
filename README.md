@@ -197,6 +197,21 @@ worker threads as it moves (real, destructible buildings close by, merged
 stand-ins in the distance), and damage stays when you come back. There is
 no monster there yet. Esc returns to the menu.
 
+### Weather
+
+Each fight rolls a season (spring, summer, autumn, winter), a time of day
+(dawn, day, dusk, night) and a weather: clear, overcast, rain, storm, fog,
+snow, blizzard, heat wave (sandstorm and ash fall arrive with other
+biomes). Control reads the forecast during the intro, and about a third of
+fights change weather part-way, with a warning 30 s ahead. Weather is
+gameplay: rain makes shock hits 30% stronger and fire weaker (for the
+monster too) and slows fires; storms add lightning on the tallest building
+near you or on you, and wind that pushes shots; fog and blizzards cut the
+lock range to a few hundred metres; cold helps cooling, heat waves and ash
+hurt it; snow slows light mechs. Rain and frost settle on the windshield
+(the wiper clears water, not ice), and the city's lit windows go dark as the
+fight drags on. "Ash and weather" in Settings turns the particles off.
+
 ## Settings
 
 Quality tier (Low/Medium/High/Ultra; Medium by default), resolution, fullscreen, mouse and stick

@@ -10,6 +10,8 @@ instance uniform float windows = 3.0;
 instance uniform float lit_chance = 0.3;
 uniform vec3 lit_color : source_color = vec3(1.0, 0.78, 0.45);
 uniform float lit_energy = 2.2;
+// Share of the lit windows still on (city lights die as the fight goes on).
+uniform float lights_left = 1.0;
 
 varying vec3 local_pos;
 varying vec3 local_normal;
@@ -34,7 +36,7 @@ void fragment() {
 		float v = local_pos.y / cell_size.y + 0.5;
 		float fu = fract(u);
 		float win = step(0.14, fu) * step(fu, 0.86) * step(0.3, v) * step(v, 0.86);
-		float lit = step(1.0 - lit_chance, hash(vec2(floor(u), seed * 97.0)));
+		float lit = step(1.0 - lit_chance * lights_left, hash(vec2(floor(u), seed * 97.0)));
 		ALBEDO = mix(tint, glass_color, win);
 		ROUGHNESS = mix(0.85, 0.12, win);
 		METALLIC = 0.25 * win;

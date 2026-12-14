@@ -693,6 +693,16 @@ static func _concrete() -> StandardMaterial3D:
 	return _concrete_mat
 
 
+## Time of day sets how bright lit windows are; WeatherManager.lights_left()
+## how many of them are still on.
+static func set_window_glow(energy: float) -> void:
+	_facade().set_shader_parameter(&"lit_energy", energy)
+
+
+static func set_lights_left(left: float) -> void:
+	_facade().set_shader_parameter(&"lights_left", left)
+
+
 static func _facade() -> ShaderMaterial:
 	if _facade_mat == null:
 		_facade_mat = ShaderMaterial.new()
