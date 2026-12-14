@@ -84,7 +84,16 @@ top of the v1 code one v2 milestone at a time (progress below);
   draws it: sky, sun, fog, particles, windshield water/frost/dust, window
   lights dying over the fight, lightning. Scenarios pin clear summer day;
   `weather_transition` checks a change.
-- M14-M21: not started.
+- M14 modules: done. `ItemCatalog` (`data/items/item_catalog.tres`:
+  `ModuleDef`, `AffixDef`, `SetDef`, `RelicDef`), `ModuleInstance` (def id,
+  rarity, affixes, roll seed), `Loadout` (nine slots, ammo; two-handed in
+  right_arm), `StatResolver.resolve(base, loadout, relics)` (adds then
+  mults; `hp_<component>`), `StatResolver.weapon/arm/shoulders`; module
+  effects in `MechStats` "Module effects" read by `Mech.damage_mult`,
+  `module_effects`, `_update_modules`; `RunState.loadout`, `inventory`,
+  `relics`, `install` (save version 3); `Hangar` screen from the main
+  menu; `MechBody.show_modules`.
+- M15-M21: not started.
 
 ## Run / test
 
@@ -200,6 +209,11 @@ script, scene and resource so they all get parsed.
   (`Monster.kill_part`, `Monster.finish`).
 - Mech weapons (spec v2 7.7): `Mech.stats` is the resolved copy of
   `base_stats` (never edit `mech_stats.tres` values through it).
+  `Mech.loadout` is the run's (`RunState.loadout` when a run is active),
+  else the starter (`data/mech/loadout_default.tres`). A new module is a
+  catalog entry (an arm weapon module also a `WeaponStats` `.tres` with the
+  same id); a new stat effect is a `MechStats` "Module effects" field that
+  `Mech` reads.
   `MechWeapons.left` / `right` are `ArmWeapon`s; `arm(side)` with
   `MechWeapons.LEFT` (-1) / `RIGHT` (1). `MechBody.mount_weapon` builds an
   arm's model per weapon id and its `Mount.muzzle`. A weapon's `behavior`,
@@ -239,6 +253,7 @@ script, scene and resource so they all get parsed.
 ## Folder map
 
 - `scripts/world/`, `data/world/` — the large streamed city (WorldGen, ChunkStreamer, WorldOrigin, StreamWorld)
+- `scripts/items/`, `data/items/` — modules, affixes, sets, relics, loadout (`ItemCatalog`, `ModuleInstance`, `Loadout`)
 - `data/weather/` — weather states, seasons, times of day (`scripts/world/weather_*.gd`, `WeatherManager`, `WeatherView`)
 - `autoload/` — Events, GameState, RunRng, RunState, MetaState, SaveManager, Settings, WeatherManager, AudioManager, VfxManager, DebugOverlay
 - `data/` — tuning resources (`mech/`, `monster/`, `city/`, `difficulty/`, `settings/`, `audio/`, `comms/`, `game/`)

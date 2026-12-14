@@ -47,10 +47,10 @@ var _ray := PhysicsRayQueryParameters3D.new()
 func setup(m: Mech) -> void:
 	mech = m
 	punch = load("res://data/mech/weapon_stats_punch.tres") as WeaponStats
-	missiles = m.loadout.shoulders
+	missiles = StatResolver.shoulders(m.loadout)
 	arms = MechMelee.new(punch, null)
-	equip(LEFT, m.loadout.left_arm)
-	equip(RIGHT, m.loadout.right_arm)
+	equip(LEFT, StatResolver.arm(m.loadout, &"left_arm"))
+	equip(RIGHT, StatResolver.arm(m.loadout, &"right_arm"))
 	ammo = float(missiles.ammo_max)
 	salvo = missiles.salvo_min
 	_ray.collision_mask = Layers.PLAYER_SHOTS
@@ -153,16 +153,21 @@ func _fire(side: int, w: ArmWeapon, n: int) -> void:
 		radius = s.alt_blast_radius
 	elif s.behavior == WeaponStats.Behavior.CHARGE:
 		radius *= 0.5 + 0.5 * w.shot_damage_mult
+	var dmg: float = s.damage * w.shot_damage_mult * mech.damage_mult(s.damage_type)
 	for k: int in n:
+		w.fired += 1
+		var nth: float = s.nth_mult if s.nth_shot > 0 and w.fired % s.nth_shot == 0 else 1.0
 		for p: int in w.shot_pellets:
 			var dir: Vector3 = spread_dir(aim, cone)
-			var info := DamageInfo.make(s.damage * w.shot_damage_mult, s.damage_type, muzzle, dir, mech)
-			info.poise = s.poise * w.shot_damage_mult
+			var info := DamageInfo.make(dmg * nth, s.damage_type, muzzle, dir, mech)
+			info.poise = s.poise * w.shot_damage_mult * nth
 			info.radius = radius
 			info.sever_mult = s.sever_mult
 			info.building_mult = s.building_mult
 			info.weapon = s.id
-			pm.fire(s.projectile_kind, muzzle, dir * s.projectile_speed + mech.velocity, info, Layers.PLAYER_SHOTS, life)
+			mech.module_effects(info)
+			info.pierce = s.pierce
+			pm.fire(s.projectile_kind, muzzle, dir * s.projectile_speed + mech.velocity, info, Layers.PLAYER_SHOTS, life, s.projectile_gravity)
 			GameState.stats["shots_fired"] = int(GameState.stats["shots_fired"]) + 1
 		Events.weapon_fired.emit(s.id)
 	var recoil: float = s.recoil_deg * float(n) * (w.shot_damage_mult if s.behavior == WeaponStats.Behavior.CHARGE else 1.0)
@@ -266,7 +271,9 @@ func _launch_one(wmult: float) -> void:
 	var aim: Vector3 = mech.aim_direction()
 	var up: Vector3 = mech.body.upper_pivot.global_basis.y
 	var side: Vector3 = mech.body.upper_pivot.global_basis.x * RunRng.stream(&"combat").randf_range(-0.6, 0.6)
-	var info := DamageInfo.make(missiles.damage, missiles.damage_type, from, aim, mech)
+	var info := DamageInfo.make(missiles.damage * mech.damage_mult(missiles.damage_type), missiles.damage_type, from, aim, mech)
+	mech.module_effects(info)
+	info.pierce = missiles.pierce
 	info.poise = missiles.poise
 	info.radius = missiles.blast_radius
 	info.building_mult = missiles.building_mult
@@ -310,7 +317,8 @@ func strike(stats: WeaponStats, origin: Vector3, damage_mult: float) -> int:
 		if d < best_d:
 			best_d = d
 			best = col
-	var info := DamageInfo.make(stats.damage * damage_mult, stats.damage_type, center, dir, mech)
+	var info := DamageInfo.make(stats.damage * damage_mult * mech.damage_mult(stats.damage_type), stats.damage_type, center, dir, mech)
+	mech.module_effects(info)
 	info.poise = stats.poise * damage_mult
 	info.is_melee = true
 	info.vs_staggered_mult = stats.staggered_mult

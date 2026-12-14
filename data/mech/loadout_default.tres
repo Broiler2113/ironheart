@@ -1,12 +1,11 @@
 [gd_resource type="Resource" script_class="MechLoadout" format=3]
 
 [ext_resource type="Script" path="res://scripts/mech/mech_loadout.gd" id="1"]
-[ext_resource type="Resource" path="res://data/mech/weapon_stats_plasma.tres" id="2"]
-[ext_resource type="Resource" path="res://data/mech/weapon_stats_rotary.tres" id="3"]
-[ext_resource type="Resource" path="res://data/mech/weapon_stats_missiles.tres" id="4"]
 
 [resource]
 script = ExtResource("1")
-left_arm = ExtResource("2")
-right_arm = ExtResource("3")
-shoulders = ExtResource("4")
+slots = Dictionary[StringName, StringName]({
+&"left_arm": &"plasma",
+&"right_arm": &"rotary",
+&"shoulder_l": &"missiles"
+})

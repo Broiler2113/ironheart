@@ -127,7 +127,8 @@ func damage_for(id: StringName, info: DamageInfo, zone_mult: float) -> float:
 	if info.is_melee and is_down():
 		raw *= info.vs_staggered_mult
 	raw *= adaptation.mult(MonsterAdaptation.category(info))
-	return maxf(raw * (1.0 - ps.armor_pct) - ps.armor_flat, raw * stats.min_damage_share)
+	var keep: float = 1.0 - clampf(info.pierce, 0.0, 1.0)
+	return maxf(raw * (1.0 - ps.armor_pct * keep) - ps.armor_flat * keep, raw * stats.min_damage_share)
 
 
 ## Applies a hit to part `id`. Returns what happened:

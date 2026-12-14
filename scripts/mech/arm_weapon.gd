@@ -23,6 +23,8 @@ var shot_alt: bool = false
 var shot_pellets: int = 1
 var shot_spread_deg: float = 0.0
 var shot_damage_mult: float = 1.0
+## Rounds fired so far (nth_shot weapons).
+var fired: int = 0
 var heat_out: float = 0.0
 var bunker: bool = false
 
@@ -192,6 +194,8 @@ func charging() -> bool:
 
 ## HUD line: the weapon's state.
 func status() -> String:
+	if stats.behavior == WeaponStats.Behavior.NONE:
+		return "EMPTY"
 	match stats.behavior:
 		WeaponStats.Behavior.AUTO:
 			if alt_queued > 0:

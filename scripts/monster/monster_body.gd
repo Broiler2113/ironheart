@@ -162,6 +162,18 @@ func wound(id: StringName) -> float:
 	return float(v) if v != null else 0.0
 
 
+## Thermal vision (a mech module): the hide glows and fog no longer hides
+## it (a copy of the skin shader with fog off).
+func set_thermal(on: bool) -> void:
+	var sh: Shader = _hide.shader
+	if on and not sh.code.contains("fog_disabled"):
+		sh = Shader.new()
+		sh.code = _hide.shader.code.replace("shader_type spatial;", "shader_type spatial;\nrender_mode fog_disabled;")
+	for m: ShaderMaterial in _skin_mats + [_hide, _belly]:
+		m.shader = sh
+		m.set_shader_parameter(&"thermal", 1.0 if on else 0.0)
+
+
 ## Gore Off: no flesh in wounds and stumps read as capped carapace.
 func _apply_gore() -> void:
 	var g: float = VfxManager.gore_scale()

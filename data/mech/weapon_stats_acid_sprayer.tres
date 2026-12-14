@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/weapon_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"acid_sprayer"
+damage = 22.0
+damage_type = 1
+poise = 1.0
+building_mult = 0.6
+sever_mult = 0.8
+heat_per_shot = 1.0
+weight = 22.0
+power_draw = 20.0
+recoil_deg = 0.1
+behavior = 1
+projectile_kind = 3
+projectile_speed = 120.0
+max_range = 220.0
+fire_rate = 8.0
+spread_min_deg = 1.0
+spread_max_deg = 4.0
+spread_growth_deg = 0.6
+spread_recovery_deg = 2.0

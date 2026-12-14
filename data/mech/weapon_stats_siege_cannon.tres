@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/weapon_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"siege_cannon"
+damage = 1600.0
+damage_type = 2
+poise = 120.0
+building_mult = 2.5
+sever_mult = 2.0
+heat_per_shot = 45.0
+weight = 60.0
+power_draw = 60.0
+recoil_deg = 5.0
+behavior = 2
+projectile_kind = 4
+projectile_speed = 500.0
+max_range = 2000.0
+blast_radius = 18.0
+fire_rate = 0.5
+spread_min_deg = 0.1
+burst_count = 1
+alt = 2
+alt_damage_mult = 1.0
+alt_spread_mult = 0.2
+zoom_fov_mult = 0.4

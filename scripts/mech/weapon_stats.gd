@@ -35,6 +35,13 @@ enum Alt { NONE, FOCUS, ZOOM, AIRBURST, SLUG, BUNKER }
 @export var projectile_kind: ProjectileManager.Kind
 
 @export_group("Projectile")
+## Share of the target's armor ignored (armor-piercing).
+@export var pierce: float
+## Drop (m/s²) for lobbed rounds.
+@export var projectile_gravity: float
+## Every nth_shot-th round deals nth_mult times the damage (0: none).
+@export var nth_shot: int
+@export var nth_mult: float
 @export var projectile_speed: float
 @export var max_range: float
 @export var blast_radius: float

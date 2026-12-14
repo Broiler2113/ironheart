@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/weapon_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cluster_rack"
+damage = 160.0
+damage_type = 2
+poise = 20.0
+building_mult = 2.0
+sever_mult = 1.2
+heat_per_shot = 4.0
+projectile_speed = 130.0
+max_range = 1000.0
+blast_radius = 14.0
+ammo_max = 12
+ammo_regen_time = 5.0
+salvo_min = 3
+salvo_max = 6
+salvo_grow_time = 2.0
+lock_time = 1.3
+lock_cone_deg = 12.0
+homing_turn_rate = 1.8
+launch_interval = 0.1
+weight = 24.0
+power_draw = 18.0
+projectile_kind = 1

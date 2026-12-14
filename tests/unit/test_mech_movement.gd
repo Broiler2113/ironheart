@@ -169,7 +169,7 @@ func test_boost_invulnerability_first_hit_only() -> void:
 # --- plowing (spec v2 7.1, 13.4) ----------------------------------------------
 
 func _plow_stats() -> MechStats:
-	return StatResolver.resolve(load("res://data/mech/mech_stats.tres") as MechStats, load(Mech.LOADOUT_PATH) as MechLoadout)
+	return StatResolver.resolve(load("res://data/mech/mech_stats.tres") as MechStats, Loadout.starter())
 
 
 func test_plowing_needs_speed() -> void:

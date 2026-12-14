@@ -40,6 +40,8 @@ var thrusters: Array[Node3D] = []
 var hitboxes: Dictionary = {}  ## component -> Area3D
 ## component -> armor plate (MeshInstance3D wearing armor_plate.gdshader).
 var plates: Dictionary = {}
+## Placeholder module looks (show_modules), by slot.
+var module_looks: Dictionary[StringName, MeshInstance3D] = {}
 
 var _hips: Array[Node3D] = []
 var _knees: Array[Node3D] = []
@@ -50,6 +52,12 @@ var _rods: Array[MeshInstance3D] = []
 var _hull: StandardMaterial3D
 var _dark: StandardMaterial3D
 var _accent: StandardMaterial3D
+
+
+## Where a module's look sits (on upper_pivot; legs on legs_pivot). Arm and
+## shoulder modules show as their weapons and pods.
+const MODULE_SPOTS: Dictionary[StringName, Vector3] = {&"head": Vector3(0.0, 6.2, -1.0), &"torso": Vector3(0.0, -1.0, -3.3),
+	&"back": Vector3(0.0, 2.0, 5.8), &"utility": Vector3(5.5, -1.5, 2.0), &"legs": Vector3(0.0, 13.0, 3.6)}
 
 
 ## A weapon mesh on one forearm.
@@ -245,6 +253,8 @@ func mount_weapon(side: int, stats: WeaponStats) -> Mount:
 	var along := Vector3(90.0, 0.0, 0.0)
 	var muzzle_z: float = -11.0
 	match stats.id:
+		&"none":
+			muzzle_z = -2.0
 		&"rotary":
 			MeshUtil.box(Vector3(2.2, 2.2, 4.6), _dark, m.root, Vector3(x, 0.6, -3.4))
 			m.spinner = MeshUtil.pivot("Barrels", m.root, Vector3(x, 0.6, -8.4))
@@ -328,3 +338,19 @@ func nearest_hitbox(point: Vector3) -> Area3D:
 func hitbox_position(comp: StringName) -> Vector3:
 	var area: Area3D = hitboxes.get(comp) as Area3D
 	return to_local(area.global_position) if area else Vector3.ZERO
+
+
+## Shows each installed module (spec v2 9.2) as a box of its look_size and
+## look_color on its slot.
+func show_modules(l: Loadout) -> void:
+	for n: MeshInstance3D in module_looks.values():
+		n.queue_free()
+	module_looks.clear()
+	for slot: StringName in MODULE_SPOTS:
+		var m: ModuleInstance = l.get_module(slot)
+		if m == null:
+			continue
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = m.def().look_color
+		mat.roughness = 0.6
+		module_looks[slot] = MeshUtil.box(m.def().look_size, mat, legs_pivot if slot == &"legs" else upper_pivot, MODULE_SPOTS[slot])

@@ -8,17 +8,24 @@ extends CharacterBody3D
 ## `loadout` (StatResolver: weight class, power draw).
 
 const STATS_PATH: String = "res://data/mech/mech_stats.tres"
-const LOADOUT_PATH: String = "res://data/mech/loadout_default.tres"
 ## Monster parts a grapple can tear (spec 8.5).
 const GRAPPLE_PARTS: Array[StringName] = [&"left_arm", &"right_arm", &"tail", &"jaw", &"left_leg", &"right_leg"]
 ## Seconds a Tab pick holds wherever the part is, so Tab can step through parts out of view.
 const TAB_GRACE: float = 1.5
+## Phoenix Protocol brings the breached parts back to this share.
+const PHOENIX_SHARE: float = 0.15
+## Shock aura damage ticks (s); below this speed (m/s) the mech stands still.
+const AURA_TICK: float = 0.5
+const STILL_SPEED: float = 1.0
 
 var base_stats: MechStats = null
 var stats: MechStats = null
 ## Installed modules; set before the mech enters the tree to start with
-## another loadout.
-var loadout: MechLoadout = null
+## another loadout (else the run's, else the starter).
+var loadout: Loadout = null
+var _phoenix_left: int = 0
+var _aura_clock: float = 0.0
+var _thermal_shown: bool = false
 var input := MechInput.new()
 var controller: Node = null
 var torso := TorsoAim.new()
@@ -96,9 +103,12 @@ var _reach_sphere := SphereShape3D.new()
 func _ready() -> void:
 	base_stats = load(STATS_PATH) as MechStats
 	if loadout == null:
-		loadout = load(LOADOUT_PATH) as MechLoadout
-	stats = StatResolver.resolve(base_stats, loadout)
-	integrity = MechIntegrity.new(stats, GameState.difficulty.repair_charges)
+		loadout = RunState.loadout if RunState.active and RunState.loadout else Loadout.starter()
+	stats = StatResolver.resolve(base_stats, loadout, RunState.relics if RunState.active else ([] as Array[StringName]))
+	integrity = MechIntegrity.new(stats, GameState.difficulty.repair_charges + int(stats.extra_repair_charges))
+	_phoenix_left = int(stats.phoenix)
+	if stats.boost_on_break > 0.0:
+		Events.monster_part_broken.connect(func(_id: StringName) -> void: boost.charges = boost.max_charges)
 	if RunState.active and not RunState.mech.is_empty():
 		integrity.load_dict(RunState.mech)
 		for c: StringName in integrity.ids:
@@ -131,6 +141,7 @@ func _ready() -> void:
 	body.name = "Body"
 	add_child(body)
 	body.build()
+	body.show_modules(loadout)
 	for area: Area3D in body.hitboxes.values():
 		area.set_meta(&"damage_target", self)
 	for c: StringName in body.plates:
@@ -199,6 +210,7 @@ func _physics_process(delta: float) -> void:
 	_update_grapple(delta)
 	if not destroyed:
 		_update_integrity(delta)
+		_update_modules(delta)
 	_update_systems(delta)
 	_update_aim(delta)
 	_update_targeting()
@@ -497,6 +509,10 @@ func _footstep() -> void:
 	var info := DamageInfo.make(stats.building_bump_cell_damage, DamageInfo.Type.KINETIC, foot, Vector3.DOWN, self)
 	info.radius = stats.crush_radius * 0.6
 	Combat.explode(get_world_3d().direct_space_state, foot, info.radius, info, Layers.PROPS, false)
+	if stats.stomp_damage > 0.0:  # seismic stompers
+		var stomp := DamageInfo.make(stats.stomp_damage * strength, DamageInfo.Type.KINETIC, foot, Vector3.DOWN, self)
+		stomp.radius = stats.crush_radius
+		Combat.explode(get_world_3d().direct_space_state, foot, stomp.radius, stomp, Layers.BUILDINGS | Layers.LOW_BUILDINGS, false)
 
 
 func _pose(delta: float) -> void:
@@ -556,14 +572,23 @@ func weapon_spread_mult(arm: StringName) -> float:
 
 ## Damaged sensors and smoke between the mech and the monster (spec v2
 ## 13.7) slow the lock; thick enough smoke stops it.
+## Thermal vision sees through smoke.
 func lock_time_mult() -> float:
-	return integrity.lock_time_mult() * (1.0 + _smoke_to_monster() * _city_layout().smoke_lock_mult) if _city_layout() else integrity.lock_time_mult()
+	if _city_layout() == null or stats.thermal > 0.0:
+		return integrity.lock_time_mult()
+	return integrity.lock_time_mult() * (1.0 + _smoke_to_monster() * _city_layout().smoke_lock_mult)
 
 
-## Also false beyond the weather's lock range (fog, sandstorms).
+## Also false beyond the lock range: the weather's (fog, sandstorms) plus
+## a radar's; thermal vision ignores the weather.
 func lock_enabled() -> bool:
-	return integrity.lock_enabled() and (_city_layout() == null or _smoke_to_monster() < _city_layout().smoke_lock_block) \
-		and (GameState.monster == null or global_position.distance_to(GameState.monster.global_position) <= WeatherManager.lock_range())
+	var see_smoke: bool = _city_layout() == null or stats.thermal > 0.0 or _smoke_to_monster() < _city_layout().smoke_lock_block
+	return integrity.lock_enabled() and see_smoke and (GameState.monster == null
+		or global_position.distance_to(GameState.monster.global_position) <= lock_range())
+
+
+func lock_range() -> float:
+	return (WeatherManager.def(&"clear").lock_range if stats.thermal > 0.0 else WeatherManager.lock_range()) + stats.lock_range_bonus
 
 
 func _city_layout() -> CityLayout:
@@ -753,6 +778,8 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 		_shield_flash = 1.0
 	if amount <= 0.0:
 		return DamageInfo.Hit.SHIELD
+	if info.type == DamageInfo.Type.FIRE:
+		amount *= 1.0 - clampf(stats.fire_resist, 0.0, 1.0)
 	var comp: StringName = collider.get_meta(&"component", &"torso") as StringName if collider else &"torso"
 	var raw: float = amount
 	if not GameState.god_mode:
@@ -855,6 +882,12 @@ func _check_integrity() -> void:
 		_down[c] = down
 	_sync_plates(true)
 	var reason: StringName = integrity.loss_reason()
+	if reason != &"" and not destroyed and _phoenix_left > 0:
+		_phoenix_left -= 1
+		integrity.revive(PHOENIX_SHARE)
+		VfxManager.spawn(&"electric_arcs", aim_origin(), Vector3.UP, 3.0)
+		Events.comms.emit("IRONHEART: Phoenix Protocol engaged. Still standing.", 3.0)
+		reason = &""
 	if reason != &"" and not destroyed:
 		_die(reason)
 
@@ -1011,6 +1044,8 @@ func debug_capture_setup(setup: String) -> void:
 				_mark_plate(c, DamageInfo.make(0.0, [0, 5, 2][i % 3], at, Vector3.ZERO, null), r.randf_range(40.0, 400.0))
 	if names.has("sensors"):
 		integrity.hp[&"sensors"] = integrity.max_hp(&"sensors") * 0.1
+	if names.has("thermal"):
+		stats.thermal = 1.0
 	if names.has("glass"):
 		Events.glass_impact.emit(Vector2(0.66, 0.32), 0.7)
 		Events.glass_impact.emit(Vector2(0.18, 0.62), 0.35)
@@ -1038,34 +1073,79 @@ func debug_capture_setup(setup: String) -> void:
 ## F5: back to full health, repair and dash charges, full jets, overdrive
 ## ready.
 func debug_heal() -> void:
-	integrity = MechIntegrity.new(stats, GameState.difficulty.repair_charges)
+	integrity = MechIntegrity.new(stats, GameState.difficulty.repair_charges + int(stats.extra_repair_charges))
 	_down.clear()
 	boost.charges = boost.max_charges
 	jets.fuel = 1.0
 	overdrive.reset()
 
 
+## Damage multiplier on everything the mech deals (spec v2 9 module
+## effects): bonuses for fire, standing still, rain, missing structure
+## (Last Stand) and reactor HP (Colossus Heart).
+func damage_mult(type: int) -> float:
+	var m: float = 1.0 + stats.damage_bonus + stats.rain_damage_bonus * WeatherManager.rain
+	if type == DamageInfo.Type.FIRE:
+		m += stats.fire_damage_bonus
+	if absf(speed) + absf(strafe_speed) < STILL_SPEED:
+		m += stats.still_damage_bonus
+	if stats.last_stand > 0.0:
+		m += stats.last_stand * (1.0 - integrity.structure / maxf(stats.structure_max, 1.0))
+	if stats.reactor_rage > 0.0:
+		m += stats.reactor_rage * (1.0 - integrity.fraction(&"reactor"))
+	return m
+
+
+## Module effects carried by a round: weak-point bonus and ignition.
+func module_effects(info: DamageInfo) -> void:
+	info.weak_mult = 1.0 + stats.weak_damage_bonus
+	info.ignite = stats.ignite_chance
+
+
+## Passive module effects: heat, nanite repair, the shock aura, and the
+## thermal signature on the monster.
+func _update_modules(delta: float) -> void:
+	heat.add(stats.passive_heat * delta)
+	if stats.repair_regen > 0.0:
+		integrity.regen(stats.repair_regen * delta)
+	if stats.aura_dps > 0.0:
+		_aura_clock += delta
+		if _aura_clock >= AURA_TICK:
+			_aura_clock = 0.0
+			var mon: Node3D = GameState.monster
+			if mon and mon.global_position.distance_to(global_position) < stats.aura_radius + 20.0:
+				var info := DamageInfo.make(stats.aura_dps * AURA_TICK * damage_mult(DamageInfo.Type.SHOCK), DamageInfo.Type.SHOCK, global_position, Vector3.UP, self)
+				Combat.explode(get_world_3d().direct_space_state, global_position + Vector3.UP * 12.0, stats.aura_radius, info, Layers.MONSTER_HITBOX, false)
+				VfxManager.spawn(&"electric_arcs", global_position + Vector3.UP * 18.0, Vector3.UP, 1.5)
+	if stats.thermal > 0.0 and not _thermal_shown and GameState.monster and GameState.monster.has_method(&"set_thermal"):
+		_thermal_shown = true
+		GameState.monster.call(&"set_thermal", true)
+
+
 ## Swaps one arm's weapon (-1 left, 1 right; debug keys and tests, the
 ## hangar later) and resolves the stats again for the new weight and power
 ## draw. Dash charges and jets refill.
 func equip(side: int, w: WeaponStats) -> void:
-	loadout = loadout.duplicate() as MechLoadout
-	if side < 0:
-		loadout.left_arm = w
-	else:
-		loadout.right_arm = w
-	stats = StatResolver.resolve(base_stats, loadout)
+	var slot: StringName = &"left_arm" if side < 0 else &"right_arm"
+	loadout = Loadout.from_dict(loadout.to_dict())  # never the run's own
+	loadout.equip(slot, ModuleInstance.make(w.id))
+	stats = StatResolver.resolve(base_stats, loadout, RunState.relics if RunState.active else ([] as Array[StringName]))
 	boost.configure(stats)
 	jets.configure(stats)
 	power.supply = stats.power_supply
-	weapons.equip(side, w)
+	weapons.equip(MechWeapons.LEFT, StatResolver.arm(loadout, &"left_arm"))
+	weapons.equip(MechWeapons.RIGHT, StatResolver.arm(loadout, &"right_arm"))
 
 
-## F1 / F2: the next arm weapon on the left / right arm.
+## F1 / F2: the next one-handed arm weapon in the catalog on the left /
+## right arm.
 func debug_cycle_weapon(side: int) -> void:
-	var paths: Array[String] = MechWeapons.ARM_WEAPONS
-	var i: int = paths.find(weapons.arm(side).stats.resource_path)
-	equip(side, load(paths[(i + 1) % paths.size()]) as WeaponStats)
+	var arms: Array[WeaponStats] = []
+	for d: ModuleDef in ItemCatalog.get_catalog().modules:
+		if d.slot == ModuleDef.Slot.ARM and not d.two_handed:
+			arms.append(d.weapon)
+	var i: int = arms.map(func(w: WeaponStats) -> StringName: return w.id).find(weapons.arm(side).stats.id)
+	equip(side, arms[(i + 1) % arms.size()])
 
 
 ## F4: jump to the ground under the crosshair (at most 400 m out, stopping

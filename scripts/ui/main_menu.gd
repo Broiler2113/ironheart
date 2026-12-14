@@ -1,12 +1,13 @@
 extends Control
-## Main menu: start the fight, roam the large streamed city, settings,
-## quit. `-- --start` on the command line goes straight to the fight
+## Main menu: start the fight, the hangar (loadout), roam the large
+## streamed city, settings, quit. `-- --start` on the command line goes straight to the fight
 ## (smoke-testing exported builds, which cannot be given a scene path).
 
 const ARENA: String = "res://scenes/arena/arena.tscn"
 const FREE_ROAM: String = "res://scenes/world/stream_world.tscn"
 
 var _settings: SettingsMenu = null
+var _hangar: Hangar = null
 var _start: Button = null
 
 
@@ -36,6 +37,7 @@ func _ready() -> void:
 	box.add_child(sub)
 	box.add_child(Control.new())
 	_start = _button(box, "Start", _start_fight.bind(ARENA))
+	_button(box, "Hangar", func() -> void: _hangar.open())
 	_button(box, "Free roam (5 km city)", _start_fight.bind(FREE_ROAM))
 	_button(box, "Settings", func() -> void: _settings.open())
 	_button(box, "Quit", func() -> void: get_tree().quit())
@@ -49,12 +51,20 @@ func _ready() -> void:
 	_settings.visible = false
 	_settings.closed.connect(_start.grab_focus)
 	add_child(_settings)
+	_hangar = Hangar.new()
+	_hangar.visible = false
+	_hangar.closed.connect(_start.grab_focus)
+	_hangar.launch.connect(_start_fight.bind(ARENA))
+	add_child(_hangar)
 	_start.grab_focus.call_deferred()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"pause") and _settings.visible:
-		_settings.close()
+	if event.is_action_pressed(&"pause") and (_settings.visible or _hangar.visible):
+		if _settings.visible:
+			_settings.close()
+		else:
+			_hangar.close()
 		get_viewport().set_input_as_handled()
 
 
@@ -77,3 +87,9 @@ func _start_fight(scene: String) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	get_tree().change_scene_to_file(scene)
+
+
+## Capture tool hook: "hangar" opens the hangar.
+func debug_capture_setup(setup: String) -> void:
+	if setup.split(",").has("hangar"):
+		_hangar.open()

@@ -100,6 +100,21 @@ falls (the boss bar).
 - You lose when the reactor, the cockpit or the mech's total structure is
   destroyed.
 
+### Hangar
+
+The main menu's Hangar starts a run and shows the mech's nine slots (head,
+torso, both arms, both shoulders, back, legs, utility). Pick a slot, then
+install a module that fits it from the inventory; what comes out goes back.
+Modules come in five rarities (Common to Legendary: better weapon damage
+and up to three affixes such as Incendiary, Armor-Piercing or Lightweight),
+some belong to a set (Pyro, Siege, Stormcaller: bonuses at 2, 3 and 4
+pieces), and each costs weight, power and sometimes heat. The stats panel
+shows weight against capacity (Light, Medium or Heavy handling; past the
+capacity the mech loses speed) and power draw against the reactor (over it,
+every system runs slower). Pick the ammo (standard, armor-piercing,
+high-explosive, incendiary) for bullet and shell weapons, then Launch.
+Until the shop arrives the inventory holds one of every module.
+
 Esc pauses (Resume, Settings, Restart, Quit to menu). The end screen shows
 the fight time, damage taken, buildings destroyed, parts severed and
 accuracy, with Fight again / Retry and Quit to menu.

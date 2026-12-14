@@ -115,11 +115,15 @@ func _lightning(delta: float) -> void:
 		strike(_strike_point())
 
 
-## The mech (lightning_mech_chance of strikes) or the tallest building
-## within lightning_radius of it, else open ground near it.
+## The monster (the mech's lightning_assist share of strikes), the mech
+## (lightning_mech_chance) or the tallest building within lightning_radius
+## of it, else open ground near it.
 func _strike_point() -> Vector3:
 	var tbl: WeatherTable = WeatherManager.table
 	var r: RandomNumberGenerator = WeatherManager.rng
+	var m := GameState.monster as Monster
+	if m and mech.stats.lightning_assist > 0.0 and r.randf() < mech.stats.lightning_assist:
+		return (m.body.aim_nodes[&"core"] as Node3D).global_position
 	if r.randf() < tbl.lightning_mech_chance:
 		return mech.global_position + Vector3.UP * 14.0
 	var best: Vector3 = mech.global_position + Vector3(r.randf_range(-1.0, 1.0), 0.0, r.randf_range(-1.0, 1.0)) * tbl.lightning_radius

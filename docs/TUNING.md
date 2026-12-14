@@ -130,9 +130,10 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 
 ### Weight, power and overdrive (spec v2 7.1, 7.5) — `StatResolver`, `Overdrive`
 
-`StatResolver.resolve(base, loadout)` sums the loadout's module `weight` and
-`power_draw` into a resolved copy of these stats; the class comes from
-weight / `weight_capacity`.
+`StatResolver.resolve(base, loadout, relics)` sums the installed modules'
+`weight` and `power_draw` (see Items) into a resolved copy of these stats;
+the class comes from weight / `weight_capacity` (modules may change the
+capacity too).
 
 | Field | Purpose | Safe range |
 |---|---|---|
@@ -148,6 +149,31 @@ weight / `weight_capacity`.
 | overdrive_speed_mult, overdrive_fire_rate_mult, overdrive_dissipation_mult | Speed, fire rate (and charge / reload) and heat dissipation while active | 1.1 – 1.3, 1.2 – 1.5, 1.5 – 3 |
 | meltdown_heat | Heat added when the overdrive ends, as a share of max heat (a hot mech overheats) | 0.3 – 0.7 |
 | meltdown_duration, meltdown_dissipation_mult | Seconds of slow dissipation after the meltdown, and its multiplier | 4 – 8, 0.3 – 0.7 |
+
+### Module effects (spec v2 9) — `Mech.damage_mult`, `Mech._update_modules`
+
+0 on the chassis; modules, affixes, sets and relics set them.
+
+| Field | Purpose |
+|---|---|
+| damage_bonus | Damage dealt + this share |
+| fire_damage_bonus | Fire damage + this share |
+| still_damage_bonus | + this share while the mech stands still |
+| rain_damage_bonus | + this share times the rain (0 – 1) |
+| last_stand | + this times the structure share lost |
+| reactor_rage | + this times the reactor HP share lost |
+| weak_damage_bonus | Weak points take + this share more |
+| aura_dps, aura_radius | Shock damage per second to monster parts within the radius (m), every 0.5 s |
+| stomp_damage | Extra footstep damage to the buildings under the feet |
+| repair_regen | Component HP repaired per second (most damaged working component) |
+| extra_repair_charges | Repair charges on top of the difficulty's |
+| phoenix | Fatal hits survived per mission (back at 15% reactor, cockpit and structure) |
+| fire_resist | Share of fire damage ignored |
+| thermal | 1: locks through smoke and weather, the monster glows and fog stops hiding it |
+| lock_range_bonus | Lock range (m) added to the weather's |
+| boost_on_break | 1: breaking a monster part refills the dash charges |
+| lightning_assist | Share of storm lightning that strikes the monster instead |
+| ignite_chance | Chance a fire hit sets the ground alight |
 
 ### Damage and repair (spec 7.3) — `MechIntegrity`
 
@@ -197,8 +223,12 @@ also scales heat per shot by its square root. `melee` is the pile bunker
 (the plasma bunker's alt-fire), `punch` the fists (`MechMelee`); a punch or
 bunker hits the monster part nearest the fist inside a sphere `reach * 0.6`
 wide centred `reach * 0.45` along the aim. The six starter arm weapons are
-`rotary`, `plasma`, `burst_rifle`, `marksman`, `autocannon` and `shotgun`;
-`missiles` are the shoulder pods.
+`rotary`, `plasma`, `burst_rifle`, `marksman`, `autocannon` and `shotgun`
+(`MechWeapons.ARM_WEAPONS`); the item catalog adds `minigun`, `gauss`,
+`hand_cannon`, `grenade_launcher`, `flamethrower`, `acid_sprayer`, the
+two-handed `siege_cannon` and the legendary `equalizer`. `missiles`,
+`swarm_rack` and `cluster_rack` are shoulder pods (two racks add their
+ammo and salvo).
 
 | Field | Used by | Purpose |
 |---|---|---|
@@ -210,6 +240,9 @@ wide centred `reach * 0.45` along the aim. The six starter arm weapons are
 | behavior | arm weapons | `WeaponStats.Behavior`: AUTO (held stream), BURST (bursts of `burst_count`; 1 for single shots), SHOTGUN (pellet blasts from a magazine), CHARGE (charge on hold, fire on release) |
 | projectile_kind | arm weapons | `ProjectileManager.Kind` drawn and how it detonates: BULLET, MISSILE, PLASMA, ACID, SHELL (shells explode on impact and at the end of their life) |
 | projectile_speed, max_range, blast_radius | firing weapons | Travel speed (m/s), range (m), splash radius (m) |
+| pierce | firing weapons | Share of the monster's armor ignored (0 – 0.8) |
+| projectile_gravity | lobbed rounds | Drop (m/s²); 0 flies straight |
+| nth_shot, nth_mult | firing weapons | Every nth_shot-th round deals nth_mult times the damage (0: off) |
 | fire_rate, spin_up | firing weapons | AUTO: rounds per second (at full spin); BURST: bursts per second; SHOTGUN: blasts per second; spin-up seconds (0: fires at once) |
 | spread_min_deg, spread_max_deg, spread_growth_deg, spread_recovery_deg | firing weapons | Cone growth under sustained fire and recovery; a shotgun's pellets use `spread_max_deg` |
 | burst_count, burst_interval | BURST | Rounds per burst and seconds between them |
@@ -620,5 +653,64 @@ under 120), monster footsteps (gait), glass cracks (strength).
 
 | Field | Purpose |
 |---|---|
-| left_arm, right_arm | Arm weapons (`WeaponStats`); the left arm's alt is on Mouse 4, the right's on Mouse 5 |
-| shoulders | Shoulder pods (`weapon_stats_missiles.tres`) |
+| slots | The starting loadout: a module id (from the item catalog) per slot name in `Loadout.SLOTS` (head, torso, left_arm, right_arm, shoulder_l, shoulder_r, back, legs, utility), installed at Common without affixes. The left arm's alt is on Mouse 4, the right's on Mouse 5 |
+
+## Items — `data/items/item_catalog.tres` (`ItemCatalog`, `ModuleDef`, `AffixDef`, `SetDef`, `RelicDef`)
+
+Spec v2 9. A run owns `ModuleInstance`s (a module id, a rarity, affix ids and
+a roll seed) and installs them in a `Loadout`; `StatResolver.resolve` turns
+the chassis, the installed modules, their affixes, set bonuses and the
+run's relics into the mech's stats: every `stat_add` first, then every
+`stat_mult`. A key names a `MechStats` field, or `hp_<component>` /
+`hp_all` for component HP (`test_items` checks every key).
+`StatResolver.weapon` gives a weapon module's `WeaponStats`: damage times
+the rarity quality, the affixes, and the ammo type on ballistic arm weapons.
+
+| ItemCatalog field | Purpose | Safe range |
+|---|---|---|
+| modules, affixes, sets, relics | Everything that can drop, roll or be bought | — |
+| affix_count | Affixes rolled per rarity, Common to Legendary | 0 – 3 each |
+| quality_per_rarity | Weapon damage added per rarity step above Common | 0.03 – 0.1 |
+| quality_jitter | Seeded spread on that (±) | 0 – 0.04 |
+
+| ModuleDef field | Purpose |
+|---|---|
+| id, display_name, description | Name in saves (a weapon module shares its weapon's id) and in the hangar |
+| slot | `ModuleDef.Slot`: HEAD, TORSO, ARM, SHOULDER, BACK, LEGS, UTILITY |
+| two_handed | Takes both arms (sits in right_arm) |
+| weight, power_draw, heat_cost | Tonnes and power on top of its weapon's; heat per second while installed |
+| tags | Groups for the shop and synergies (weapon, fire, armor...) |
+| stat_add, stat_mult | What it changes (see above) |
+| weapon | Its `WeaponStats` (arm and shoulder weapons) |
+| rarity_min, rarity_max | Rarities it can roll at; a legendary is 4 to 4 |
+| set_id | The `SetDef` it is a piece of |
+| shop_weight | Relative chance to be offered (M15) |
+| unlock_id | Meta unlock that makes it appear; empty: always |
+| look_size, look_color | Placeholder box on the mech (`MechBody.show_modules`) |
+
+| AffixDef field | Purpose |
+|---|---|
+| id, display_name, slots, tags | Name, the module slots it can roll on, groups |
+| stat_add, stat_mult | Mech stat changes, like a module's |
+| weapon_mult | Multipliers on the module's `WeaponStats` fields |
+| sets_type, damage_type | Turns the weapon's damage into `damage_type` |
+| pierce, blast_add | Armor share ignored; blast radius added (m) |
+| weight_mult | Multiplies the module's weight (0 leaves it) |
+| rarity_weight | Relative chance to roll |
+| exclusive_with | Affixes it never rolls with (the four elements) |
+
+| SetDef field | Purpose |
+|---|---|
+| id, display_name | Matches modules' `set_id` |
+| two, three, four | Stat adds at 2, 3 and 4 pieces installed (each on top of the last) |
+
+| RelicDef field | Purpose |
+|---|---|
+| id, display_name, description | Name and hangar text |
+| stat_add, stat_mult | Mech stat changes for the whole run |
+| effects | Run effects read by name: price_mult, reroll_mult, luck, heal_after_mission, interest, scrap (the economy, M15) |
+
+Ammo types (`Loadout.Ammo`, `StatResolver` constants) change bullet and
+shell arm weapons only: armor-piercing adds `AP_PIERCE` pierce;
+high-explosive turns rounds into `HE_BLAST` m shells at `HE_DAMAGE`;
+incendiary makes them fire damage at `INCENDIARY_DAMAGE`.

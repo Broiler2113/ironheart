@@ -20,6 +20,11 @@ var is_melee: bool = false
 ## Multiplier when the target is staggered or collapsed (pile bunker).
 var vs_staggered_mult: float = 1.0
 var weapon: StringName = &""
+## Share of armor ignored; weak points take weak_mult times; a fire hit may
+## set the ground alight (ignite chance).
+var pierce: float = 0.0
+var weak_mult: float = 1.0
+var ignite: float = 0.0
 
 
 static func make(p_amount: float, p_type: int, p_position: Vector3, p_direction: Vector3, p_source: Node) -> DamageInfo:
@@ -41,6 +46,9 @@ func copy() -> DamageInfo:
 	d.is_melee = is_melee
 	d.vs_staggered_mult = vs_staggered_mult
 	d.weapon = weapon
+	d.pierce = pierce
+	d.weak_mult = weak_mult
+	d.ignite = ignite
 	return d
 
 

@@ -11,6 +11,8 @@ uniform vec3 base_color : source_color = vec3(0.15, 0.16, 0.14);
 uniform float base_roughness = 0.85;
 uniform float gore = 1.0;
 uniform float pattern_scale = 0.22;
+// Thermal vision (module): the body glows hot.
+uniform float thermal = 0.0;
 instance uniform float damage : hint_range(0.0, 1.0) = 0.0;
 instance uniform float seed = 0.0;
 uniform int mark_count = 0;
@@ -109,5 +111,5 @@ void fragment() {
 	ALBEDO = col;
 	ROUGHNESS = rough;
 	SPECULAR = mix(0.3, 0.6, open * gore);
-	EMISSION = emit;
+	EMISSION = emit + vec3(0.9, 0.38, 0.1) * thermal * (0.18 + 0.22 * detail);
 }

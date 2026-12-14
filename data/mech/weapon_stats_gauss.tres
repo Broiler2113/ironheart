@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/weapon_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"gauss"
+damage = 1100.0
+damage_type = 0
+poise = 90.0
+building_mult = 1.6
+sever_mult = 2.0
+heat_per_shot = 40.0
+weight = 38.0
+power_draw = 55.0
+recoil_deg = 3.5
+behavior = 4
+projectile_kind = 0
+projectile_speed = 2500.0
+max_range = 2500.0
+pierce = 0.3
+charge_time = 2.2
+min_charge = 0.5
+cooldown = 5.0
+spread_min_deg = 0.1
+alt = 2
+alt_damage_mult = 1.0
+alt_spread_mult = 0.1
+zoom_fov_mult = 0.3

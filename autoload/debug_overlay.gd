@@ -120,7 +120,7 @@ func _tick_capture() -> void:
 		skip.action = &"skip_intro"
 		skip.pressed = true
 		Input.parse_input_event(skip)
-		for n: Node in [GameState.mech, GameState.monster, GameState.city]:
+		for n: Node in [GameState.mech, GameState.monster, GameState.city, get_tree().current_scene]:
 			if n and n.has_method(&"debug_capture_setup"):
 				n.call(&"debug_capture_setup", _capture_setup)
 	if _capture_frames > 0:

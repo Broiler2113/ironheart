@@ -150,6 +150,25 @@ func loss_reason() -> StringName:
 	return &""
 
 
+## Nanite repair (MechStats.repair_regen): `amount` HP to the most damaged
+## component that still works.
+func regen(amount: float) -> void:
+	var worst: StringName = &""
+	for c: StringName in ids:
+		if not destroyed(c) and fraction(c) < 1.0 and (worst == &"" or fraction(c) < fraction(worst)):
+			worst = c
+	if worst != &"":
+		hp[worst] = minf(float(hp[worst]) + amount, max_hp(worst))
+
+
+## Phoenix Protocol: a fatal breach is undone; the reactor, cockpit and
+## frame come back to `share` of their maximum.
+func revive(share: float) -> void:
+	for c: StringName in [&"reactor", &"cockpit"]:
+		hp[c] = maxf(float(hp[c]), max_hp(c) * share)
+	structure = maxf(structure, stats.structure_max * share)
+
+
 ## Advances acid burns (armor does not stop them) and the running repair.
 ## Returns the burn damage dealt per component this call, usually none.
 func tick(delta: float) -> Dictionary:

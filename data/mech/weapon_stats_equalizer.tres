@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/weapon_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"equalizer"
+damage = 160.0
+damage_type = 0
+poise = 24.0
+building_mult = 1.2
+sever_mult = 1.5
+heat_per_shot = 6.0
+weight = 16.0
+power_draw = 12.0
+recoil_deg = 2.6
+behavior = 3
+projectile_kind = 0
+projectile_speed = 950.0
+max_range = 1000.0
+fire_rate = 2.5
+spread_min_deg = 0.1
+spread_max_deg = 0.1
+pellets = 1
+magazine = 6
+reload_time = 2.0
+nth_shot = 6
+nth_mult = 5.0

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/weapon_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"flamethrower"
+damage = 14.0
+damage_type = 5
+poise = 0.5
+building_mult = 0.8
+sever_mult = 0.5
+heat_per_shot = 1.6
+weight = 24.0
+power_draw = 25.0
+recoil_deg = 0.0
+behavior = 1
+projectile_kind = 2
+projectile_speed = 70.0
+max_range = 90.0
+blast_radius = 3.0
+fire_rate = 12.0
+spread_min_deg = 3.0
+spread_max_deg = 7.0
+spread_growth_deg = 1.0
+spread_recovery_deg = 3.0

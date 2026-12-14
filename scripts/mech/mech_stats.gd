@@ -232,8 +232,46 @@ extends Resource
 @export var finisher_charge_time: float
 @export var finisher_recover_time: float
 
+@export_group("Module effects")
+## Set by modules, affixes, sets and relics (spec v2 9; 0 on the chassis).
+## Damage dealt: + damage_bonus, + fire_damage_bonus on fire hits, +
+## still_damage_bonus while standing still, + rain_damage_bonus times the
+## rain, + last_stand times the structure lost, + reactor_rage times the
+## reactor HP lost; weak points take + weak_damage_bonus more.
+@export var damage_bonus: float
+@export var fire_damage_bonus: float
+@export var still_damage_bonus: float
+@export var rain_damage_bonus: float
+@export var last_stand: float
+@export var reactor_rage: float
+@export var weak_damage_bonus: float
+## Shock aura: damage per second to the monster within aura_radius m.
+@export var aura_dps: float
+@export var aura_radius: float
+## Extra damage of each footstep to the buildings under it.
+@export var stomp_damage: float
+## Component HP repaired per second (spread over the damaged ones).
+@export var repair_regen: float
+@export var extra_repair_charges: float
+## Fatal hits survived per mission (Phoenix Protocol).
+@export var phoenix: float
+## Share of fire damage ignored.
+@export var fire_resist: float
+## Thermal vision (1): sees and locks through smoke, fog and night.
+@export var thermal: float
+## Lock range added to the weather's (m).
+@export var lock_range_bonus: float
+## Breaking a monster part refills the dash charges (1).
+@export var boost_on_break: float
+## Share of storm lightning that strikes the monster instead.
+@export var lightning_assist: float
+## Chance a fire hit sets the ground alight.
+@export var ignite_chance: float
+
 # Derived by StatResolver.resolve() (not saved).
 var loadout_weight: float = 0.0
+## Heat per second from installed modules.
+var passive_heat: float = 0.0
 var power_draw: float = 0.0
 var weight_class: int = 1  ## StatResolver.WeightClass
 var stagger_mult: float = 1.0

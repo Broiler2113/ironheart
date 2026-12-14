@@ -278,6 +278,32 @@ Each entry: what the spec asked for, what was built instead, and why.
   roam: its parks only); there is no snow on roofs or ice yet (tundra,
   M19). The free-roam map has no fight clock, so its weather plan runs
   from the start.
+- **v2.34 M14 modules.** Every module, affix, set and relic is data in
+  one `data/items/item_catalog.tres` (41 modules: 13 arm weapons, 4
+  shoulder, 4 back, 3 legs, 3 torso, 3 head, 5 utility, 6 of them
+  legendaries; 12 affixes; 3 sets; 10 relics). Until the shop (M15) and
+  loot exist, a new run's inventory holds one of every module, its rarity
+  and affixes rolled from the loot stream, so the hangar has something to
+  install; relics are in the save and the resolver but nothing grants one
+  yet, and their economy effects wait for M15. The hangar is a screen over
+  the main menu (slots, the modules that fit, stats, ammo, Launch), not a
+  3D bay with the mech in it; modules show on the mech as coloured boxes
+  on their slot (arm and shoulder modules as their weapon and pod). The
+  flamethrower fires short-lived burning plasma (the PLASMA projectile
+  with fire damage) rather than a flame stream; the acid sprayer uses the
+  ACID projectile. Thermal vision makes the monster's hide glow and drops
+  fog on it (a copy of its skin shader with fog off) and locks through
+  smoke and weather; there is no separate thermal screen mode. Sets are
+  three (Pyro, Siege, Stormcaller) of four pieces each. Ammo types change
+  bullet and shell arm weapons; missiles and energy weapons ignore them.
+  Two shoulder racks fire as one pod (the first rack's missiles with both
+  racks' ammo and salvo). The new arm weapons reuse the existing trigger
+  behaviours and alt-fires: the hand cannon and the Equalizer reload by
+  themselves (no cockpit lever, no fan burst), the gauss rifle's and the
+  siege cannon's alt is a zoom (no overcharge), the minigun has no
+  spin-hold alt, and grenades lob but do not bounce or stick (airburst
+  alt). Module tags use the spec's list plus acid. Scrap (a relic effect
+  for M15) comes from destroyed buildings, never from monster parts.
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 

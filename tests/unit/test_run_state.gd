@@ -67,6 +67,10 @@ func test_run_save_round_trip() -> void:
 	RunState.new_run(1234)
 	RunState.depth = 3
 	RunState.money = 870
+	RunState.relics.assign([&"haggler"])
+	RunState.loadout.equip(&"back", RunState.inventory[RunState.inventory.size() - 1])  # the Colossus Heart
+	var loadout: Dictionary = RunState.loadout.to_dict()
+	var inventory: Array = RunState.inventory.map(func(m: ModuleInstance) -> Dictionary: return m.to_dict())
 	_draw(&"shop", 5)
 	assert_eq(SaveManager.save_run(), OK)
 	assert_true(SaveManager.has_run())
@@ -74,6 +78,9 @@ func test_run_save_round_trip() -> void:
 	RunState.new_run(1)
 	assert_true(SaveManager.load_run())
 	assert_eq([RunState.depth, RunState.money, RunRng.run_seed], [3, 870, 1234])
+	assert_eq(RunState.loadout.to_dict(), loadout, "the installed modules come back")
+	assert_eq(RunState.inventory.map(func(m: ModuleInstance) -> Dictionary: return m.to_dict()), inventory)
+	assert_eq(RunState.relics, [&"haggler"] as Array[StringName])
 	assert_eq(_draw(&"shop", 4), next, "a reload cannot reroll")
 	var save: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveManager.run_path)) as Dictionary
 	assert_eq(int(save["version"]), SaveManager.VERSION, "the save is versioned")
@@ -144,6 +151,9 @@ func test_version_one_saves_migrate() -> void:
 	var up: Dictionary = SaveManager.migrate(old)
 	assert_eq(int(up["version"]), SaveManager.VERSION)
 	assert_eq(up["data"]["mech"], {})
+	var lo: Loadout = Loadout.from_dict(up["data"]["loadout"] as Dictionary)
+	assert_eq(lo.get_module(&"right_arm").def_id, &"rotary", "an old run gets the starter loadout")
+	assert_eq(up["data"]["inventory"], [])
 
 
 func test_meta_save_round_trip() -> void:

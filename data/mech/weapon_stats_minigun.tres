@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/weapon_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"minigun"
+damage = 7.0
+damage_type = 0
+poise = 0.8
+building_mult = 1.0
+sever_mult = 1.0
+heat_per_shot = 0.9
+weight = 36.0
+power_draw = 40.0
+recoil_deg = 0.1
+behavior = 1
+projectile_kind = 0
+projectile_speed = 700.0
+max_range = 1100.0
+fire_rate = 30.0
+spin_up = 1.2
+spread_min_deg = 0.5
+spread_max_deg = 3.5
+spread_growth_deg = 0.9
+spread_recovery_deg = 2.5

@@ -98,7 +98,8 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	var kind: int = int(collider.get_meta(&"zone_kind", -1))
 	if kind < 0:
 		kind = part_hit_kind(id)
-	var r: Dictionary = model.apply_hit(id, info, float(collider.get_meta(&"zone_mult", 1.0)))
+	var zone: float = float(collider.get_meta(&"zone_mult", 1.0)) * (info.weak_mult if kind == DamageInfo.Hit.WEAK else 1.0)
+	var r: Dictionary = model.apply_hit(id, info, zone)
 	_hit_gore(kind, info, float(r["damage"]))
 	_mark(collider as Node3D, info, float(r["damage"]))
 	_resolve(id, r, info.direction)
@@ -410,3 +411,8 @@ func debug_lines() -> PackedStringArray:
 		"  " + ", ".join(parts),
 		"  " + ai.debug_line(),
 	])
+
+
+## Thermal vision on the mech (spec v2 9.3): see MonsterBody.set_thermal.
+func set_thermal(on: bool) -> void:
+	body.set_thermal(on)

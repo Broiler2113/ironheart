@@ -1,17 +1,7 @@
 class_name MechLoadout
 extends Resource
-## Installed modules (spec v2 9.2; data/mech/loadout_*.tres). M2 has the
-## arm weapons and the shoulder pods; the other slots come with the hangar
-## (M14).
+## The starting loadout (data/mech/loadout_default.tres): a module id per
+## slot (Loadout.SLOTS), installed at Common without affixes. Empty slots
+## leave the chassis as it is.
 
-@export var left_arm: WeaponStats
-@export var right_arm: WeaponStats
-@export var shoulders: WeaponStats
-
-
-func modules() -> Array[WeaponStats]:
-	var out: Array[WeaponStats] = []
-	for m: WeaponStats in [left_arm, right_arm, shoulders]:
-		if m:
-			out.append(m)
-	return out
+@export var slots: Dictionary[StringName, StringName]
