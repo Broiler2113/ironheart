@@ -68,7 +68,8 @@ extends Resource
 @export var debris_per_cell: float
 ## Chunks thrown per falling section (at most).
 @export var debris_per_section: int
-## Seconds a small chunk lives, and extra seconds per metre of size.
+## Longest a small chunk stays a rigid body (s), and extra seconds per metre
+## of size; then (or at rest) it is baked onto the map for good.
 @export var debris_life: float
 @export var debris_life_per_m: float
 ## Chunks at least this big (m) and this fast (m/s) hurt what they hit.

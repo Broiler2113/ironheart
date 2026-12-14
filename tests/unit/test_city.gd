@@ -87,6 +87,16 @@ func test_every_generated_building_starts_supported() -> void:
 
 
 func test_debris_pool_recycles_the_oldest_at_the_cap() -> void:
+	var ground := StaticBody3D.new()
+	ground.collision_layer = Layers.WORLD
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(400.0, 2.0, 400.0)
+	cs.shape = box
+	cs.position = Vector3(0.0, -1.0, 0.0)
+	ground.add_child(cs)
+	add_child_autofree(ground)
+	await get_tree().physics_frame
 	var pool := DebrisPool.new()
 	add_child_autofree(pool)
 	pool.setup(10, load(LAYOUT) as CityLayout)
@@ -97,8 +107,17 @@ func test_debris_pool_recycles_the_oldest_at_the_cap() -> void:
 	var shown: int = 0
 	for b: Node in pool.get_children():
 		var body := b as RigidBody3D
-		if body.visible:
+		if body and body.visible:
 			shown += 1
-			assert_true(body.global_position.x >= 60.0, "only the newest 10 remain")
+			assert_true(body.global_position.x >= 60.0, "only the newest 10 are still bodies")
 	assert_eq(shown, 10)
+	assert_eq(pool.settled_count, 15, "the 15 recycled chunks stay on the map")
+	assert_eq((pool.get_node("Settled0") as MultiMeshInstance3D).multimesh.visible_instance_count, 15)
+	var k: int = pool._order[0]
+	var at: Vector3 = pool._bodies[k].global_position
+	var xf: Transform3D = pool._settle(k)  # still in the air: laid on the ground below
+	assert_almost_eq(xf.origin.x, at.x, 0.01, "baked where it was")
+	var half_up: float = 0.5 * (absf(xf.basis.x.y) + absf(xf.basis.y.y) + absf(xf.basis.z.y))
+	assert_gt(half_up, 0.9, "keeps its size")
+	assert_almost_eq(xf.origin.y, half_up, 0.05, "resting on the ground, not left in the air")
 

@@ -237,6 +237,15 @@ Each entry: what the spec asked for, what was built instead, and why.
 - **v2.30 Signal lost (user request).** An EMP used to lock only the
   weapons and blank the screens. Now it takes all control, as a stun does
   (movement, aim, jets, shield, wiper), until the signal comes back.
+- **v2.31 Debris and marks stay (user request).** Debris chunks (building
+  chunks, broken props, shed plates) and decals no longer disappear. A
+  chunk that comes to rest, reaches `debris_life` or is recycled at the cap
+  is baked into a static MultiMesh (1024 per block, no collision), and its
+  body goes back to the pool. One still moving is laid on whatever is below
+  it. A decal pushed out of the pool becomes a flat textured quad (512 per
+  block per kind). The cap still limits moving bodies and projected
+  decals. Known limit: a chunk or mark baked on a roof stays where it was
+  if that building later falls.
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 

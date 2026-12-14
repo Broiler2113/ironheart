@@ -105,9 +105,11 @@ func test_pools_and_budgets_respect_caps() -> void:
 		VfxManager.spawn(&"explosion", Vector3.ZERO)
 	assert_lte(VfxManager.active_particles(), q.max_gpu_particles, "particle budget holds")
 	assert_eq(VfxManager.decal_capacity(), q.decal_cap)
+	var baked: int = VfxManager.baked_decals
 	for i: int in q.decal_cap + 20:
 		VfxManager.blood_pool(Vector3(float(i), 0.0, 0.0), 6.0, 1.0)
 	assert_eq(VfxManager.active_decals(), q.decal_cap, "decals recycle the oldest past the cap")
+	assert_eq(VfxManager.baked_decals - baked, 20, "the recycled ones stay on the map as baked quads")
 	_apply(Settings.Gore.FULL, Settings.Quality.ULTRA)
 	assert_eq(VfxManager.decal_capacity(), Settings.quality_preset().decal_cap, "the decal pool follows the tier")
 

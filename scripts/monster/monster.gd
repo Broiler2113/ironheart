@@ -395,6 +395,9 @@ func debug_capture_setup(setup: String) -> void:
 			kill_part(id)
 	if names.has("collapsed"):
 		kill_part(&"left_leg")
+	if names.has("away"):  # out of the way of a city shot
+		ai.frozen = true
+		global_position += Vector3(0.0, 0.0, -500.0)
 
 
 func debug_lines() -> PackedStringArray:

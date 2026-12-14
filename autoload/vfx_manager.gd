@@ -21,6 +21,11 @@ const DECAL_COLORS: Dictionary = {
 	&"scorch": Color(0.05, 0.04, 0.04), &"acid": Color(0.35, 0.8, 0.1),
 }
 const DECAL_DEPTH: float = 4.0
+## Decals pushed out of the pool stay as flat quads, this many per MultiMesh
+## block (one draw call each), so marks never disappear from the map.
+const BAKED_BLOCK: int = 512
+## Baked quads sit this far off the surface (avoids z-fighting).
+const BAKED_LIFT: float = 0.04
 const REDUCED_RATIO: float = 0.35
 const WAVE_TIME: float = 0.5
 
@@ -34,6 +39,10 @@ var _budget: Array[Vector2] = []  ## x = expiry time, y = particle count
 var _decals: Array[Decal] = []
 var _decal_next: int = 0
 var _decal_textures: Dictionary = {}
+var _baked: Dictionary = {}  ## decal kind -> Array of MultiMeshInstance3D blocks
+var _quad: PlaneMesh = null
+## Decals baked so far.
+var baked_decals: int = 0
 var _time: float = 0.0
 var _particle_mult: float = 1.0
 var _max_particles: int = 20000
@@ -44,6 +53,7 @@ var spawned: Dictionary = {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	Settings.changed.connect(_on_settings_changed)
+	Events.origin_shifted.connect(_on_origin_shifted)
 	_on_settings_changed()
 
 
@@ -58,6 +68,16 @@ func _on_settings_changed() -> void:
 		for d: Decal in _decals:
 			if ORGANIC_DECALS.has(d.get_meta(&"kind", &"") as StringName):
 				d.visible = false
+	for kind: StringName in ORGANIC_DECALS:
+		for mmi: MultiMeshInstance3D in _baked.get(kind, []) as Array:
+			mmi.visible = Settings.gore == Settings.Gore.FULL
+
+
+## The streaming world moved everything by -by: marks move with it.
+func _on_origin_shifted(by: Vector3) -> void:
+	for c: Node in get_children():
+		if c is Node3D:
+			(c as Node3D).global_position -= by
 
 
 ## How much organic gore shows: 0 Off, REDUCED_RATIO Reduced, 1 Full. The
@@ -151,6 +171,7 @@ func decal(kind: StringName, pos: Vector3, normal: Vector3, size: float) -> Deca
 		return null
 	var d: Decal = _decals[_decal_next]
 	_decal_next = (_decal_next + 1) % _decals.size()
+	_bake(d)
 	for i: int in _growing.size():
 		if _growing[i]["decal"] == d:
 			_growing.remove_at(i)
@@ -220,6 +241,10 @@ func clear() -> void:
 	_growing.clear()
 	for d: Decal in _decals:
 		d.visible = false
+	for blocks: Array in _baked.values():
+		for mmi: MultiMeshInstance3D in blocks:
+			mmi.queue_free()
+	_baked.clear()
 
 
 func _process(delta: float) -> void:
@@ -340,6 +365,7 @@ func _resize_decals(cap: int) -> void:
 		_growing.clear()
 	while _decals.size() > cap:
 		var d: Decal = _decals.pop_back() as Decal
+		_bake(d)
 		d.queue_free()
 	while _decals.size() < cap:
 		var d := Decal.new()
@@ -350,6 +376,53 @@ func _resize_decals(cap: int) -> void:
 		add_child(d)
 		_decals.append(d)
 	_decal_next = 0
+
+
+## A shown decal leaving the pool becomes a flat textured quad where it lay
+## (its size then; tint as modulate).
+func _bake(d: Decal) -> void:
+	if not d.visible:
+		return
+	var kind: StringName = d.get_meta(&"kind", &"") as StringName
+	if not _baked.has(kind):
+		_baked[kind] = []
+	var blocks: Array = _baked[kind]
+	if blocks.is_empty() or (blocks.back() as MultiMeshInstance3D).multimesh.visible_instance_count >= BAKED_BLOCK:
+		blocks.append(_baked_block(kind))
+	var mmi: MultiMeshInstance3D = blocks.back()
+	var mm: MultiMesh = mmi.multimesh
+	var k: int = mm.visible_instance_count
+	var b: Basis = d.global_basis.orthonormalized()
+	mm.set_instance_transform(k, Transform3D(b * Basis.from_scale(Vector3(d.size.x, 1.0, d.size.z)), d.global_position + b.y * BAKED_LIFT))
+	mm.set_instance_color(k, d.modulate)
+	mm.visible_instance_count = k + 1
+	mmi.visible = not ORGANIC_DECALS.has(kind) or Settings.gore == Settings.Gore.FULL
+	baked_decals += 1
+	d.visible = false
+
+
+func _baked_block(kind: StringName) -> MultiMeshInstance3D:
+	if _quad == null:
+		_quad = PlaneMesh.new()
+		_quad.size = Vector2.ONE
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = _decal_texture(kind)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 1.0
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = _quad
+	mm.instance_count = BAKED_BLOCK
+	mm.visible_instance_count = 0
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Baked_%s" % kind
+	mmi.multimesh = mm
+	mmi.material_override = m
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
+	return mmi
 
 
 func _decal_texture(kind: StringName) -> Texture2D:

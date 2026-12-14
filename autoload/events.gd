@@ -60,5 +60,7 @@ signal building_collapse_started(building: Node, world_pos: Vector3, mass: float
 signal building_destroyed(building: Node)
 signal hazard_triggered(kind: StringName, world_pos: Vector3)
 signal power_failure(world_pos: Vector3, radius: float)
+## The world moved by -by to keep the mech near the origin (WorldOrigin).
+signal origin_shifted(by: Vector3)
 
 @warning_ignore_restore("unused_signal")

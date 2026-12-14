@@ -1,12 +1,15 @@
 class_name DebrisPool
 extends Node3D
 ## Pooled debris chunks (spec 9.3): `cap` rigid bodies made up front (from
-## the quality preset). When all are in use the oldest is recycled, so the
-## number of live chunks never exceeds the cap. A chunk freezes once it
-## sleeps and shrinks away when its life runs out. Big fast chunks hurt the
-## mech or monster they hit.
+## the quality preset), so the number of moving chunks never exceeds the
+## cap. Chunks never disappear: one that comes to rest, runs out of life or
+## is recycled at the cap is baked into a static MultiMesh block (no body,
+## no collision) and its body goes back to the pool. A chunk still moving
+## when baked is laid on whatever is below it. Big fast chunks hurt the mech
+## or monster they hit.
 
-const SHRINK_TIME: float = 0.6
+## Settled chunks per MultiMesh block (one draw call each).
+const SETTLED_BLOCK: int = 1024
 ## Rigid bodies the monster can shed outside the pool (two arms, the tail,
 ## four back plates): the pool takes the quality cap minus these, so the
 ## total stays within the spec's budget.
@@ -22,12 +25,18 @@ var _vel: Array[Vector3] = []  ## last frame's velocity (for impact damage)
 var _shed: Array[Node] = []  ## what shed each chunk (it does not hurt them)
 var _order: Array[int] = []  ## active bodies, oldest first
 var _mats: Dictionary = {}  ## rgba32 -> material (a handful of facade tints)
+var _mesh: BoxMesh = null
+var _settled: Array[MultiMeshInstance3D] = []
+var _settled_mat: StandardMaterial3D = null
+## Chunks baked so far (they stay on the map).
+var settled_count: int = 0
 
 
 func setup(p_cap: int, p_layout: CityLayout) -> void:
 	cap = maxi(p_cap, 1)
 	layout = p_layout
 	var mesh := BoxMesh.new()
+	_mesh = mesh
 	_life.resize(cap)
 	_life.fill(0.0)
 	_size.resize(cap)
@@ -53,12 +62,14 @@ func setup(p_cap: int, p_layout: CityLayout) -> void:
 		_release(i)
 
 
-## Throws a chunk of `size` (m) from `pos`. Recycles the oldest at the cap.
-## A chunk never hurts `shed_by` (a mech's own armor plate).
+## Throws a chunk of `size` (m) from `pos`. At the cap the oldest chunk is
+## baked where it lies and its body reused. A chunk never hurts `shed_by`
+## (a mech's own armor plate).
 func spawn(pos: Vector3, size: Vector3, vel: Vector3, color: Color = Color(0.5, 0.48, 0.45), shed_by: Node = null) -> void:
 	var i: int = _life.find(0.0)
 	if i < 0:
 		i = _order.pop_front()
+		_settle(i)
 	var b: RigidBody3D = _bodies[i]
 	var s: float = maxf(size.x, maxf(size.y, size.z))
 	_size[i] = s
@@ -92,17 +103,63 @@ func _physics_process(delta: float) -> void:
 		var i: int = _order[k]
 		var b: RigidBody3D = _bodies[i]
 		_life[i] -= delta
-		if _life[i] <= 0.0:
+		if _life[i] <= 0.0 or b.sleeping:
 			_order.remove_at(k)
+			_settle(i)
 			_release(i)
 			continue
-		if _life[i] < SHRINK_TIME:
-			(b.get_child(1) as MeshInstance3D).scale *= maxf(1.0 - delta / SHRINK_TIME * 3.0, 0.0)
-		if b.sleeping and not b.freeze:
-			b.freeze = true
 		_vel[i] = b.linear_velocity
 	if _order.is_empty():
 		set_physics_process(false)
+
+
+## Bakes chunk i into the settled blocks where it rests; one still moving
+## is laid on what is below it (nothing below: it fell out of the world).
+## ponytail: a chunk baked on a roof stays up if that building later falls;
+## track the building and drop its chunks if that shows.
+## Returns the baked transform (pool space), or a zero-scale one if dropped.
+func _settle(i: int) -> Transform3D:
+	var b: RigidBody3D = _bodies[i]
+	var mi: MeshInstance3D = b.get_child(1) as MeshInstance3D
+	var xf := Transform3D(b.global_basis.orthonormalized() * Basis.from_scale(mi.scale), b.global_position)
+	if not b.sleeping:
+		var from: Vector3 = b.global_position + Vector3.UP
+		var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 400.0, Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS)
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.is_empty():
+			return Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
+		# Half the box's height along world up, so it sits on the surface.
+		var up: float = 0.5 * (absf(xf.basis.x.y) + absf(xf.basis.y.y) + absf(xf.basis.z.y))
+		xf.origin = (hit["position"] as Vector3) + Vector3.UP * up
+	if _settled.is_empty() or (_settled.back() as MultiMeshInstance3D).multimesh.visible_instance_count >= SETTLED_BLOCK:
+		_settled.append(_new_block())
+	var mm: MultiMesh = (_settled.back() as MultiMeshInstance3D).multimesh
+	var k: int = mm.visible_instance_count
+	var local: Transform3D = global_transform.affine_inverse() * xf
+	mm.set_instance_transform(k, local)
+	mm.set_instance_color(k, (mi.material_override as StandardMaterial3D).albedo_color)
+	mm.visible_instance_count = k + 1
+	settled_count += 1
+	return local
+
+
+func _new_block() -> MultiMeshInstance3D:
+	if _settled_mat == null:
+		_settled_mat = MeshUtil.mat(Color.WHITE, 0.95)
+		_settled_mat.vertex_color_use_as_albedo = true
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = _mesh
+	mm.instance_count = SETTLED_BLOCK
+	mm.visible_instance_count = 0
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Settled%d" % _settled.size()
+	mmi.multimesh = mm
+	mmi.material_override = _settled_mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
+	return mmi
 
 
 func _release(i: int) -> void:

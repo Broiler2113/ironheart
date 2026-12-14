@@ -65,8 +65,10 @@ top of the v1 code one v2 milestone at a time (progress below);
   `playthrough_idle` loses; `soak` runs 15 minutes of fight.
 - User fixes after M11: the monster handles a mech above `reach_height`
   (ranged only, or topples the building it stands on: `MonsterBrain.reaches`,
-  `monster_perch`); an EMP (signal lost) takes all control like a stun
-  (DEVIATIONS v2.29, v2.30).
+  `monster_perch`); an EMP (signal lost) takes all control like a stun;
+  debris chunks and decals never disappear: settled chunks bake into
+  `DebrisPool` MultiMesh blocks, decals leaving the pool into quads
+  (`VfxManager._bake`) (DEVIATIONS v2.29 to v2.31).
 - M12-M21: not started.
 
 ## Run / test
