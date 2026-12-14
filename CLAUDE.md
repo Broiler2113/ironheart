@@ -33,7 +33,11 @@ top of the v1 code one v2 milestone at a time (progress below);
   `MonsterStats.final_phase()` (two thresholds = the 3-phase template).
 - M5 mech damage: done. `MechIntegrity.to_dict` / `load_dict`; a won
   mission stores it in `RunState.mech` (save version 2, `migrate()`).
-- M6-M21: not started.
+- M6 city: done. `PlowRule` (mech plows through buildings by speed and
+  weight), cell damage stages (`BuildingGrid.stage`), baked
+  `FracturePatterns` (`tools/gen_fracture.gd`; a test checks the bake is
+  current) for debris shapes.
+- M7-M21: not started.
 
 ## Run / test
 

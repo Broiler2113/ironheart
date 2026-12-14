@@ -58,6 +58,52 @@ func run() -> void:
 	check(max_debris <= city.debris.cap, "debris never above the cap (peak %d / %d)" % [max_debris, city.debris.cap])
 	check(max_bodies <= city.debris.cap, "active rigid bodies never above the cap (peak %d)" % max_bodies)
 	check(city.debris.get_child_count() == city.debris.cap, "the pool made no new bodies")
+	await _plow(city)
+
+
+## Spec v2 13.4: boosting into a mid-height building plows through it; a
+## tower over the threshold blocks.
+func _plow(city: City) -> void:
+	var mech: Mech = arena.mech
+	var top: float = PlowRule.max_height(mech.stats, mech.stats.boost_speed * 0.6)
+	var low: Building = null
+	var tall: Building = null
+	for b: Building in city.buildings:
+		if b.destroyed or b.is_busy() or b.intact_fraction() < 0.99:
+			continue
+		if low == null and b.height() > city.low_height + 2.0 and b.height() < top - 4.0:
+			low = b
+		if tall == null or b.height() > tall.height():
+			tall = b
+	var plowed: Array[int] = []
+	Events.mech_plowed.connect(func(_b: Node, n: int) -> void: plowed.append(n))
+	var pilot := ScriptedPilot.new()
+	mech.set_controller(pilot)
+	var before: int = low.grid.alive_count
+	await _charge(mech, pilot, low)
+	check(not plowed.is_empty() and low.grid.alive_count < before,
+		"boosting into a %.0f m building plows through it (%d cells)" % [low.height(), before - low.grid.alive_count])
+	plowed.clear()
+	check(tall.height() > PlowRule.max_height(mech.stats, mech.stats.boost_speed),
+		"the tallest standing building (%.0f m) is over the boost threshold (%.0f m)" % [tall.height(), PlowRule.max_height(mech.stats, mech.stats.boost_speed)])
+	await _charge(mech, pilot, tall)
+	check(plowed.is_empty(), "a %.0f m tower blocks the charge" % tall.height())
+
+
+func _charge(mech: Mech, pilot: ScriptedPilot, b: Building) -> void:
+	var start: Vector3 = b.to_global(Vector3(0.0, 0.0, b.footprint_size().y * 0.5 + 24.0))
+	var dir: Vector3 = (b.global_position - start) * Vector3(1.0, 0.0, 1.0)
+	mech.global_position = Vector3(start.x, 0.5, start.z)
+	mech.velocity = Vector3.ZERO
+	mech.speed = 0.0
+	mech.legs_heading = atan2(-dir.x, -dir.z)
+	await wait(0.3)
+	pilot.target.move = 1.0
+	pilot.target.sprint = true
+	pilot.press(&"boost_pressed")
+	await wait(1.2)
+	pilot.target.move = 0.0
+	pilot.target.sprint = false
 
 
 func _shoot(b: Building, i: int) -> void:

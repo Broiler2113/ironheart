@@ -342,6 +342,7 @@ func _update_movement(delta: float) -> void:
 	_air_time = 0.0 if on_floor else _air_time + delta
 	terrain_mult = 1.0
 	_bump_wait -= delta
+	var plowed: bool = false
 	for k: int in get_slide_collision_count():
 		var hit: KinematicCollision3D = get_slide_collision(k)
 		var col: Object = hit.get_collider()
@@ -349,8 +350,11 @@ func _update_movement(delta: float) -> void:
 			continue
 		if hit.get_normal().y > 0.5 and col.has_meta(&"rubble"):
 			terrain_mult = stats.rubble_move_mult
-		elif absf(hit.get_normal().y) < 0.5 and col.has_meta(&"is_building") and -pushed.dot(hit.get_normal()) > stats.bump_speed:
-			_bump(hit)
+		elif absf(hit.get_normal().y) < 0.5 and col.has_meta(&"is_building"):
+			if not plowed and col is Building and _plow(col as Building, pushed):
+				plowed = true
+			elif -pushed.dot(hit.get_normal()) > stats.bump_speed:
+				_bump(hit)
 	_wade(delta)
 	if _wading:
 		terrain_mult = minf(terrain_mult, stats.low_building_move_mult)
@@ -405,6 +409,28 @@ func _bump(hit: KinematicCollision3D) -> void:
 	VfxManager.spawn(&"rubble_puff", p, hit.get_normal(), 1.5)
 	rig.add_trauma(0.3)
 	rig.kick(deg_to_rad(1.2), 0.0)
+
+
+## Running into a building fast enough to plow through it (PlowRule):
+## smash the path, lose some speed, take a knock. False when it blocks.
+func _plow(b: Building, pushed: Vector3) -> bool:
+	var flat: Vector3 = _flat(pushed)
+	var spd: float = flat.length()
+	if spd < 0.1 or not PlowRule.can_plow(stats, spd, b.grid.height(), b.intact_fraction()):
+		return false
+	var dir: Vector3 = flat / spd
+	var n: int = b.plow(global_position, dir, stats.crush_radius * 1.4, stats.plow_top)
+	if n == 0:
+		return false
+	speed *= PlowRule.speed_kept(stats, n)
+	var p: Vector3 = global_position + dir * 6.0 + Vector3(0.0, 15.0, 0.0)
+	take_hit(DamageInfo.make(PlowRule.structure_damage(stats, n), DamageInfo.Type.KINETIC, p, -dir, null), body.nearest_hitbox(p))
+	VfxManager.spawn(&"dust_cloud", global_position + dir * 8.0, Vector3.UP, 2.0)
+	AudioManager.play_3d(&"debris_impact", p, float(n))
+	rig.add_trauma(clampf(float(n) * 0.005, 0.25, 0.7))
+	rig.kick(deg_to_rad(2.0), 0.0)
+	Events.mech_plowed.emit(b, n)
+	return true
 
 
 ## Low buildings (under low_building_height) don't block the mech: it wades

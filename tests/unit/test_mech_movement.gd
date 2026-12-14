@@ -147,3 +147,42 @@ func test_boost_invulnerability_first_hit_only() -> void:
 	b.try_start(Vector3.BACK)
 	b.update(stats.boost_invuln_window + 0.05, 1.0)
 	assert_false(b.is_invulnerable(), "window closes")
+
+
+# --- plowing (spec v2 7.1, 13.4) ----------------------------------------------
+
+func _plow_stats() -> MechStats:
+	return StatResolver.resolve(load("res://data/mech/mech_stats.tres") as MechStats, load(Mech.LOADOUT_PATH) as MechLoadout)
+
+
+func test_plowing_needs_speed() -> void:
+	var s: MechStats = _plow_stats()
+	assert_eq(PlowRule.max_height(s, s.cruise_speed), 0.0, "cruising never plows")
+	assert_false(PlowRule.can_plow(s, s.plow_min_speed - 1.0, 10.0, 1.0))
+	assert_true(PlowRule.can_plow(s, s.boost_speed, s.plow_base_height, 1.0))
+
+
+func test_plow_threshold_grows_with_speed_and_weight() -> void:
+	var s: MechStats = _plow_stats()
+	assert_gt(PlowRule.max_height(s, s.boost_speed), PlowRule.max_height(s, s.sprint_speed))
+	var heavy: MechStats = s.duplicate() as MechStats
+	heavy.loadout_weight = s.weight_capacity
+	var light: MechStats = s.duplicate() as MechStats
+	light.loadout_weight = 0.0
+	assert_gt(PlowRule.max_height(heavy, s.boost_speed), PlowRule.max_height(light, s.boost_speed))
+	var top: float = PlowRule.max_height(heavy, s.boost_speed)
+	assert_false(PlowRule.can_plow(heavy, s.boost_speed, top + 1.0, 1.0), "taller blocks")
+
+
+func test_damaged_buildings_plow_lower() -> void:
+	var s: MechStats = _plow_stats()
+	var top: float = PlowRule.max_height(s, s.sprint_speed)
+	assert_false(PlowRule.can_plow(s, s.sprint_speed, top * 1.5, 1.0))
+	assert_true(PlowRule.can_plow(s, s.sprint_speed, top * 1.5, 0.6), "a building missing 40% plows like a shorter one")
+
+
+func test_plowing_costs_scale_with_cells() -> void:
+	var s: MechStats = _plow_stats()
+	assert_almost_eq(PlowRule.speed_kept(s, 10), 1.0 - s.plow_speed_loss_per_cell * 10.0, 0.0001)
+	assert_eq(PlowRule.speed_kept(s, 100000), s.plow_min_speed_kept, "never stops dead")
+	assert_gt(PlowRule.structure_damage(s, 60), PlowRule.structure_damage(s, 20))

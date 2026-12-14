@@ -19,6 +19,8 @@ signal mech_overheated
 signal mech_shield_blocked(perfect: bool)
 signal mech_shield_broken
 signal mech_boosted
+## The mech plowed through a building, smashing `cells`.
+signal mech_plowed(building: Node, cells: int)
 signal mech_footstep(world_pos: Vector3, side: int)
 signal weapon_fired(weapon: StringName)
 signal emp_hit(duration: float)

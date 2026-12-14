@@ -24,6 +24,9 @@ var cell: Vector3 = Vector3.ONE
 var max_span: int = 3
 var type: PackedByteArray = PackedByteArray()
 var hp: PackedFloat32Array = PackedFloat32Array()
+var max_hp: PackedFloat32Array = PackedFloat32Array()
+## Cells the last damage() call hurt without destroying.
+var hurt: PackedInt32Array = PackedInt32Array()
 var alive: PackedByteArray = PackedByteArray()
 var alive_count: int = 0
 
@@ -80,6 +83,8 @@ func _alloc(p_nx: int, p_ny: int, p_nz: int, p_cell: Vector3, span: int) -> void
 	type.fill(Cell.EMPTY)
 	hp.resize(size())
 	hp.fill(0.0)
+	max_hp.resize(size())
+	max_hp.fill(0.0)
 	alive.resize(size())
 	alive.fill(0)
 
@@ -143,6 +148,7 @@ func _fill_hp(arch: BuildingArchetype, p_seed: int) -> void:
 			continue
 		var base: float = arch.column_hp if t == Cell.COLUMN else (arch.wall_hp if t == Cell.WALL else arch.slab_hp)
 		hp[i] = base * rng.randf_range(0.85, 1.15)
+		max_hp[i] = hp[i]
 		alive[i] = 1
 		alive_count += 1
 
@@ -155,6 +161,7 @@ func _fill_hp(arch: BuildingArchetype, p_seed: int) -> void:
 ## one is already gone). Returns the cells destroyed.
 func damage(p: Vector3, r: float, amount: float) -> PackedInt32Array:
 	var killed := PackedInt32Array()
+	hurt.clear()
 	if amount <= 0.0:
 		return killed
 	if r <= 0.0:
@@ -181,6 +188,16 @@ func _hurt(i: int, amount: float, killed: PackedInt32Array) -> void:
 	if hp[i] <= 0.0:
 		kill(i)
 		killed.append(i)
+	else:
+		hurt.append(i)
+
+
+## Damage stage of a live cell (spec v2 13.1): 0 intact, 1 cracked, 2
+## exposed rebar. A building down to its columns and slabs is the skeletal
+## frame.
+func stage(i: int, cracked_below: float, rebar_below: float) -> int:
+	var f: float = hp[i] / max_hp[i] if max_hp[i] > 0.0 else 1.0
+	return 2 if f < rebar_below else (1 if f < cracked_below else 0)
 
 
 func kill(i: int) -> void:

@@ -194,6 +194,20 @@ extends Resource
 ## Speed into a wall (m/s) that counts as a bump, and seconds between bumps.
 @export var bump_speed: float
 @export var bump_cooldown: float
+## Plowing (PlowRule): from this speed (m/s) the mech smashes through
+## buildings up to plow_base_height, plus plow_height_per_speed per m/s over
+## it, times 1 + plow_weight_bonus at full weight capacity.
+@export var plow_min_speed: float
+@export var plow_base_height: float
+@export var plow_height_per_speed: float
+@export var plow_weight_bonus: float
+## Speed lost per cell smashed, never below plow_min_speed_kept of it.
+@export var plow_speed_loss_per_cell: float
+@export var plow_min_speed_kept: float
+## Mech damage per cell smashed.
+@export var plow_damage_per_cell: float
+## Height (m) of the path the mech's body clears.
+@export var plow_top: float
 
 @export_group("Grapple and finisher")
 ## A downed monster's targeted limb, jaw or leg within this distance of the

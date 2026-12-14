@@ -54,6 +54,13 @@ extends Resource
 ## Poise (stagger) a landing section deals per cell.
 @export var collapse_poise_per_cell: float
 
+## Pre-baked shard sets for debris (tools/gen_fracture.gd).
+@export var fracture: FracturePatterns
+## Damage stages (spec v2 13.1): a cell under this share of its HP shows
+## cracked, under the next exposed rebar.
+@export var stage_cracked_below: float
+@export var stage_rebar_below: float
+
 @export_group("Debris")
 ## Chance a cell destroyed by a hit throws a debris body.
 @export var debris_per_cell: float

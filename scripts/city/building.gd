@@ -16,6 +16,8 @@ const PLATE_T: float = 0.7
 const PANEL_T: float = 0.6
 const RUBBLE_MARGIN: float = 4.0
 const CONCRETE := Color(0.56, 0.55, 0.53)
+## Instance colour multipliers per damage stage: intact, cracked, rebar.
+const STAGE_TINT: Array[Color] = [Color(1.0, 1.0, 1.0), Color(0.72, 0.7, 0.68), Color(0.5, 0.38, 0.32)]
 const RUBBLE_COLOR := Color(0.36, 0.34, 0.31)
 ## Effects spawned per hit at most (a big blast kills many cells at once).
 const FX_PER_HIT: int = 4
@@ -43,6 +45,7 @@ var base_color: Color = Color.WHITE
 var _mmi: Array[MultiMeshInstance3D] = []  ## per Part (null when unused)
 var _part: PackedByteArray = PackedByteArray()  ## per cell: Part of its main instance
 var _main: PackedInt32Array = PackedInt32Array()  ## per cell: index in its part (-1 none)
+var _stage: PackedByteArray = PackedByteArray()  ## per cell: damage stage shown
 var _roof: PackedInt32Array = PackedInt32Array()  ## per cell: roof plate index in PLATE (-1 none)
 var _props: Dictionary = {}  ## cell -> Node3D standing on its roof
 var _queue: Array[PackedInt32Array] = []  ## bands waiting to break off, lowest first
@@ -108,9 +111,45 @@ func take_hit(info: DamageInfo, _collider: Object) -> int:
 	if info.radius <= 0.0 and info.direction.length_squared() > 0.0:
 		p += (global_basis.inverse() * info.direction).normalized() * 0.3
 	var killed: PackedInt32Array = grid.damage(p, info.radius, info.amount * info.building_mult * archetype.weakness)
+	_show_stages(grid.hurt)
 	if not killed.is_empty():
 		_on_cells_destroyed(killed, info.position)
 	return DamageInfo.Hit.BUILDING
+
+
+## Damage stages: cracked cells darken, exposed rebar turns rust-dark, with
+## a puff of dust as a cell gets worse.
+func _show_stages(cells: PackedInt32Array) -> void:
+	for i: int in cells:
+		var s: int = grid.stage(i, layout.stage_cracked_below, layout.stage_rebar_below)
+		if s <= _stage[i] or _main[i] < 0 or _mmi[_part[i]] == null:
+			continue
+		_stage[i] = s
+		_mmi[_part[i]].multimesh.set_instance_color(_main[i], _cell_color(i) * STAGE_TINT[s])
+		if s == 2:
+			VfxManager.spawn(&"rubble_puff", to_global(grid.center(i)), Vector3.UP, 0.8)
+
+
+## Share of the starting cells still standing.
+func intact_fraction() -> float:
+	return float(grid.alive_count) / float(maxi(_initial, 1))
+
+
+## Plowing (PlowRule): smashes the cells in a path `radius` wide from the
+## ground at `at` up to `top` along `dir`, and rebuilds collision at once so
+## the mech carries on. Returns the cells smashed.
+func plow(at: Vector3, dir: Vector3, radius: float, top: float) -> int:
+	var killed := PackedInt32Array()
+	var h: float = radius * 0.5
+	while h < top + radius * 0.5:
+		for ahead: float in [0.0, radius]:
+			killed.append_array(grid.damage(to_local(at + dir * ahead + Vector3(0.0, h, 0.0)), radius, 1.0e9))
+		h += radius
+	if killed.is_empty():
+		return 0
+	_on_cells_destroyed(killed, at)
+	_rebuild_collision()
+	return killed.size()
 
 
 func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3) -> void:
@@ -127,7 +166,10 @@ func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3) -> void:
 		if _rng.randf() < layout.debris_per_cell:
 			var out: Vector3 = (at - from).normalized() if at.distance_squared_to(from) > 1.0 else Vector3.UP
 			var vel: Vector3 = out * _rng.randf_range(4.0, 12.0) + Vector3.UP * _rng.randf_range(2.0, 7.0)
-			city.debris.spawn(at, Vector3.ONE * _rng.randf_range(1.2, 2.8), vel, _cell_color(i))
+			var f: FracturePatterns = layout.fracture
+			var pat: int = _rng.randi() % f.patterns.size()
+			var shard: int = _rng.randi() % f.shard_count(pat)
+			city.debris.spawn(at + f.center(pat, shard) * grid.cell, (f.half_size(pat, shard) * 2.0 * grid.cell).clamp(Vector3.ONE * 1.2, Vector3.ONE * 3.5), vel, _cell_color(i))
 		_drop_prop(i)
 		if not gas and grid.coords(i).y == 0 and _rng.randf() < layout.gas_line_chance:
 			gas = true
@@ -280,10 +322,16 @@ func _land(s: Dictionary) -> void:
 	VfxManager.spawn(&"debris_dust", at + Vector3(half.x, 0.0, 0.0), Vector3.UP, 1.5)
 	VfxManager.spawn(&"debris_dust", at - Vector3(half.x, 0.0, 0.0), Vector3.UP, 1.5)
 	city.fog_burst(at, size)
-	for i: int in mini(layout.debris_per_section, floori(float(cells) / 6.0) + 1):
-		var p: Vector3 = at + global_basis * Vector3(_rng.randf_range(-half.x, half.x), _rng.randf_range(1.0, 6.0), _rng.randf_range(-half.y, half.y))
+	# The section breaks along a pre-baked fracture pattern scaled to its
+	# footprint (spec v2 13.2).
+	var f: FracturePatterns = layout.fracture
+	var pat: int = _rng.randi() % f.patterns.size()
+	var box := Vector3(half.x * 2.0, 6.0, half.y * 2.0)
+	for k: int in mini(mini(layout.debris_per_section, floori(float(cells) / 6.0) + 1), f.shard_count(pat)):
+		var p: Vector3 = at + global_basis * ((f.center(pat, k) + Vector3(0.0, 0.5, 0.0)) * box)
 		var out: Vector3 = (p - at).normalized() * _rng.randf_range(3.0, 10.0)
-		city.debris.spawn(p, Vector3(_rng.randf_range(1.8, 4.5), _rng.randf_range(1.2, 3.0), _rng.randf_range(1.8, 4.5)), out + Vector3.UP * _rng.randf_range(2.0, 6.0), base_color)
+		var chunk: Vector3 = (f.half_size(pat, k) * 2.0 * box).clamp(Vector3(1.5, 1.2, 1.5), Vector3(5.0, 3.0, 5.0))
+		city.debris.spawn(p, chunk, out + Vector3.UP * _rng.randf_range(2.0, 6.0), base_color)
 	Events.camera_trauma.emit(clampf(float(cells) * 0.004, 0.15, 0.9), at)
 	AudioManager.play_3d(&"debris_impact", at, float(cells))
 	var info := DamageInfo.make(float(cells) * layout.collapse_damage_per_cell, DamageInfo.Type.EXPLOSIVE, at, Vector3.DOWN, self)
@@ -381,6 +429,8 @@ func _build_visuals() -> void:
 	_part.resize(n)
 	_main.resize(n)
 	_main.fill(-1)
+	_stage.resize(n)
+	_stage.fill(0)
 	_roof.resize(n)
 	_roof.fill(-1)
 	var xf: Array = []

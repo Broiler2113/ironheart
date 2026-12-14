@@ -118,6 +118,9 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 | building_bump_damage, building_bump_cell_damage | Walking into a tall building: damage to the mech's nearest part, and to the cells it hits | 5 – 25, 100 – 400 |
 | crush_radius | Wading spheres (and footsteps at 60%) that crush cells and props | 4 – 8 |
 | bump_speed, bump_cooldown | Speed into a wall (m/s) that counts as a bump; seconds between bumps | 3 – 6, 0.5 – 1.5 |
+| plow_min_speed, plow_base_height, plow_height_per_speed, plow_weight_bonus | Plowing (`PlowRule`): from this speed the mech smashes through buildings up to base height plus height per m/s over it, times 1 + bonus at full weight capacity; a damaged building counts as tall as its standing share | 35 – 50, 20 – 40, 0.2 – 0.6, 0 – 0.5 |
+| plow_speed_loss_per_cell, plow_min_speed_kept | Speed lost per cell smashed, and the least kept | 0.002 – 0.01, 0.4 – 0.8 |
+| plow_damage_per_cell, plow_top | Mech damage per cell smashed; height of the path cleared (m) | 0.5 – 3, 25 – 35 |
 | grapple_range | A downed monster's targeted arm, tail, jaw or leg (and the core, for the finisher) within this distance of the cockpit can be grappled (spec: about 18 m) | 14 – 24 |
 | grapple_gain, grapple_decay, grapple_time_limit | Struggle progress per alternating melee / left alt-fire press, decay per second, seconds before the grip slips (0.09, 0.12, 6: about 3 to 5 s of steady presses) | 0.06 – 0.14, 0.05 – 0.2, 4 – 9 |
 | finisher_lock_time, finisher_charge_time, finisher_recover_time | Finisher stages: lock onto the core, bunker charge, hold after the thrust | 0.5 – 1.2, 1 – 2, 1 – 2.5 |
@@ -385,6 +388,8 @@ seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
 | rubble_fill, rubble_max_ratio | Share of collapsed volume left as rubble; height cap as a share of the short side | 0.04 – 0.12, 0.2 – 0.4 |
 | collapse_damage_per_cell, collapse_poise_per_cell | Explosive damage and monster poise per cell of a landing section, around its footprint (a 3-floor landmark band is about 190 cells) | 2 – 6, 1 – 5 |
 | destroyed_ratio | A building counts as destroyed with this share of cells left | 0.1 – 0.4 |
+| stage_cracked_below, stage_rebar_below | Damage stages: a cell under this share of its HP shows cracked, under the next exposed rebar | 0.5 – 0.8, 0.2 – 0.4 |
+| fracture | Pre-baked shard sets for debris (`tools/gen_fracture.gd` bakes `fracture_patterns.tres`) | — |
 | debris_per_cell, debris_per_section | Chance a shot-out cell throws a chunk; chunks per landing section | 0.1 – 0.5, 2 – 10 |
 | debris_life, debris_life_per_m | Chunk lifetime: base plus per metre of size | 5 – 15, 2 – 6 |
 | debris_damage_size, debris_damage_speed, debris_damage | Chunks at least this big and fast hurt the mech/monster: size × speed/10 × damage | 2 – 3, 8 – 16, 15 – 50 |

@@ -126,3 +126,35 @@ func test_boxes_cover_exactly_the_live_cells() -> void:
 	for i: int in g.size():
 		if g.is_alive(i):
 			assert_true(list.any(func(b: AABB) -> bool: return b.has_point(g.center(i))), "cell %d covered" % i)
+
+
+## Spec v2 13.1 damage stages: intact, cracked, exposed rebar, then gone.
+func test_damage_stages() -> void:
+	var g: BuildingGrid = _tower()
+	var i: int = g.idx(3, 2, 3)
+	var p: Vector3 = g.center(i)
+	assert_eq(g.stage(i, 0.66, 0.33), 0)
+	g.damage(p, 0.0, g.max_hp[i] * 0.4)
+	assert_true(g.hurt.has(i))
+	assert_eq(g.stage(i, 0.66, 0.33), 1, "cracked")
+	g.damage(p, 0.0, g.max_hp[i] * 0.4)
+	assert_eq(g.stage(i, 0.66, 0.33), 2, "exposed rebar")
+	var killed: PackedInt32Array = g.damage(p, 0.0, g.max_hp[i])
+	assert_true(killed.has(i))
+	assert_false(g.hurt.has(i), "a destroyed cell is not listed as hurt")
+
+
+## Spec v2 13.2: the baked fracture patterns are what the baker makes, and
+## every shard lies inside the unit box.
+func test_fracture_patterns_are_baked_and_in_the_box() -> void:
+	var baked: FracturePatterns = (load("res://data/city/city_layout.tres") as CityLayout).fracture
+	var fresh: FracturePatterns = FracturePatterns.generate(baked.patterns.size(), 9, 1)
+	assert_eq(fresh.patterns, baked.patterns, "re-run tools/gen_fracture.gd after changing the baker")
+	assert_gte(baked.patterns.size(), 4)
+	for p: int in baked.patterns.size():
+		assert_gte(baked.shard_count(p), 4)
+		for s: int in baked.shard_count(p):
+			var lo: Vector3 = baked.center(p, s) - baked.half_size(p, s)
+			var hi: Vector3 = baked.center(p, s) + baked.half_size(p, s)
+			assert_true(lo.x >= -0.5001 and lo.y >= -0.5001 and lo.z >= -0.5001 and hi.x <= 0.5001 and hi.y <= 0.5001 and hi.z <= 0.5001,
+				"pattern %d shard %d inside the box" % [p, s])

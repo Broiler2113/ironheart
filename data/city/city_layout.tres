@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="CityLayout" format=3]
 
 [ext_resource type="Script" path="res://scripts/city/city_layout.gd" id="1"]
+[ext_resource type="Resource" path="res://data/city/fracture_patterns.tres" id="fracture"]
 [ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="2"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_office.tres" id="office"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_residential.tres" id="residential"]
@@ -46,6 +47,9 @@ rubble_fill = 0.08
 rubble_max_ratio = 0.3
 collapse_damage_per_cell = 4.0
 destroyed_ratio = 0.25
+fracture = ExtResource("fracture")
+stage_cracked_below = 0.66
+stage_rebar_below = 0.33
 collapse_poise_per_cell = 3.0
 debris_per_cell = 0.3
 debris_per_section = 6

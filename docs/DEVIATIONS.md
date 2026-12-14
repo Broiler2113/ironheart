@@ -143,6 +143,17 @@ Each entry: what the spec asked for, what was built instead, and why.
   version 2); acid burns and a repair in progress end with the mission, and
   carried damage starts without the destruction effects. Nothing starts a
   multi-mission run until the node map (M18).
+- **v2.21 M6 on top of v1's city.** v1 already had cell buildings, the
+  time-sliced connectivity pass, debris caps and rubble. v2 adds damage
+  stages (cracked and exposed rebar tint the cell; a building down to its
+  columns and slabs is the skeletal frame), fracture patterns baked by
+  `tools/gen_fracture.gd` (8 Voronoi-style sets of 9 shards, shared by all
+  archetypes) that size the debris of broken cells and landing sections,
+  and plowing (`PlowRule`): from 40 m/s the mech smashes through buildings
+  up to 30 m plus 0.4 m per m/s over that, up to 30% more with a full
+  load; a damaged building counts as tall as its standing share. A boost
+  plows about 65 m; downtown towers block. Not built: interiors behind
+  broken walls, and runtime Voronoi shatter for hero set pieces.
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 
