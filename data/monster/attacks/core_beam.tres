@@ -29,6 +29,7 @@ mech_stagger = 0.0
 emp_time = 0.0
 building_damage = 2500.0
 dodge_by_boost = false
+armor_check = true
 prefers_flank = false
 gap_closer = false
 struggle_time = 0.0

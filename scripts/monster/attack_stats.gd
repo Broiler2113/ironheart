@@ -57,6 +57,9 @@ enum Band { CLOSE = 1, MID = 2, FAR = 4 }
 @export var building_damage: float
 ## Boosting through the hit avoids it (stomp shockwave, tail sweep).
 @export var dodge_by_boost: bool
+## Explicit armor check (spec v2 11.3): cover or the shield is the answer,
+## so AttackValidator does not ask for a dodge (the core beam).
+@export var armor_check: bool
 
 @export_group("Selection")
 ## Favoured when the mech is beside or behind the monster.

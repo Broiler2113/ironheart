@@ -4,7 +4,7 @@ extends RefCounted
 ## implement `take_hit(info: DamageInfo, collider: Object) -> int` returning a
 ## Hit value used for hit feedback.
 
-enum Type { KINETIC, ACID, EXPLOSIVE, SHOCK }
+enum Type { KINETIC, ACID, EXPLOSIVE, SHOCK, PLASMA, FIRE }
 enum Hit { NONE, ARMOR, FLESH, WEAK, BUILDING, SHIELD, STRUCTURE }
 
 var amount: float = 0.0

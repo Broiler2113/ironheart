@@ -47,6 +47,28 @@ func _init(p_stats: MechStats, p_charges: int) -> void:
 	rng.seed = RunRng.derive(&"combat")
 
 
+## Damage carried to the next mission (spec v2 M5): component HP, armor,
+## structure and repair charges. Acid burns and a repair in progress end
+## with the mission.
+func to_dict() -> Dictionary:
+	return {"hp": hp.duplicate(), "armor": armor.duplicate(), "structure": structure, "charges": charges}
+
+
+## Restores to_dict() output, also after a JSON round trip (string keys,
+## float numbers). Unknown components are skipped.
+func load_dict(d: Dictionary) -> void:
+	for key: Variant in (d.get("hp", {}) as Dictionary):
+		var c := StringName(str(key))
+		if hp.has(c):
+			hp[c] = clampf(float(d["hp"][key]), 0.0, max_hp(c))
+	for key: Variant in (d.get("armor", {}) as Dictionary):
+		var c := StringName(str(key))
+		if armor.has(c):
+			armor[c] = clampf(float(d["armor"][key]), 0.0, 1.0)
+	structure = clampf(float(d.get("structure", structure)), 0.0, stats.structure_max)
+	charges = int(d.get("charges", charges))
+
+
 func max_hp(c: StringName) -> float:
 	return (_specs[c] as MechComponentStats).max_hp
 

@@ -84,6 +84,10 @@ func _ready() -> void:
 	add_child(_loading)
 
 
+func is_loading() -> bool:
+	return _loading != null
+
+
 ## The loading screen stays up while the first frames compile shaders and
 ## every effect is fired once behind it.
 func _process(_delta: float) -> void:

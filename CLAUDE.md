@@ -26,7 +26,14 @@ top of the v1 code one v2 milestone at a time (progress below);
   `MechStats` (weight class, overweight strain, `power_supply`);
   `Overdrive` (V) then meltdown; `Mech.equip(side, stats)` swaps an arm.
 - Performance pass after M2 (DEVIATIONS v2.16).
-- M3-M21: not started.
+- M3 monster parts: done (v1's monster; plasma and fire damage types).
+- M4 AI: done. `AttackValidator` (fairness rules from
+  `data/monster/attack_rules.tres` and a bot dodge simulation; the generator
+  must run it), `MonsterAdaptation` (per-category resistance, HUD meter),
+  `MonsterStats.final_phase()` (two thresholds = the 3-phase template).
+- M5 mech damage: done. `MechIntegrity.to_dict` / `load_dict`; a won
+  mission stores it in `RunState.mech` (save version 2, `migrate()`).
+- M6-M21: not started.
 
 ## Run / test
 

@@ -154,7 +154,7 @@ func _enter_state(s: int) -> void:
 			AudioManager.play_3d(&"monster_roar", monster.body.head.global_position)
 			if brain.phase == 2:
 				_transition_smash()
-			if brain.phase >= 4:
+			if brain.phase >= monster.stats.final_phase():
 				monster.force_core_open()
 		MonsterBrain.State.TELEGRAPH:
 			_on_telegraph(brain.current)

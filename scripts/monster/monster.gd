@@ -62,6 +62,8 @@ func _physics_process(delta: float) -> void:
 		_death_sequence()
 		return
 	var r: Dictionary = model.update(delta)
+	for c: int in r["adapted"] as Array[int]:
+		Events.monster_adapted.emit(c, model.adaptation.level(c))
 	_bleed(delta)
 	if bool(r["stood_up"]):
 		for id: StringName in MonsterDamageModel.LEGS:
@@ -211,7 +213,7 @@ func _update_core_visual() -> void:
 	body.set_core_exposure(exposure, model.core_forced_open)
 
 
-## Phase 4: the chest splits open regardless of the plates.
+## Final phase: the chest splits open regardless of the plates.
 func force_core_open() -> void:
 	model.core_forced_open = true
 	_update_core_visual()
@@ -340,7 +342,7 @@ func kill_part(id: StringName, dir: Vector3 = Vector3.ZERO) -> void:
 
 
 ## The pile bunker finisher: the core bursts toward `from` and the monster
-## dies (phase 4 only). Returns true if it died.
+## dies (final phase only). Returns true if it died.
 func finish(from: Vector3) -> bool:
 	var core: Node3D = body.aim_nodes[&"core"] as Node3D
 	var toward: Vector3 = (from - core.global_position).normalized()

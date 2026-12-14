@@ -3,7 +3,7 @@ extends Node
 ## at `run_path`, the meta save at `meta_path`. migrate() brings a save
 ## written by an older version up to VERSION before it is read.
 
-const VERSION: int = 1
+const VERSION: int = 2
 
 var run_path: String = "user://runs/current.json"
 var meta_path: String = "user://meta.json"
@@ -43,8 +43,14 @@ func load_meta() -> bool:
 	return true
 
 
-## Upgrades an older save one version at a time (none older than 1 yet).
-static func migrate(save: Dictionary) -> Dictionary:
+## Upgrades an older save one version at a time. 2: the run carries the
+## mech's damage.
+func migrate(save: Dictionary) -> Dictionary:
+	var v: int = int(save.get("version", 1))
+	if v < 2:
+		(save["data"] as Dictionary)["mech"] = {}
+		v = 2
+	save["version"] = v
 	return save
 
 

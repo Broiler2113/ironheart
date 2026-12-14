@@ -37,6 +37,9 @@ signal monster_attack_started(attack_id: StringName)
 signal monster_staggered(collapsed: bool)
 signal monster_footstep(world_pos: Vector3, strength: float)
 signal monster_died
+## The monster crossed a cue level of resistance to a damage category
+## (MonsterAdaptation.Category); level is the meter, 0..1 of the cap.
+signal monster_adapted(category: int, level: float)
 signal monster_landed(world_pos: Vector3)  ## the dead body hits the ground at the end of the death sequence
 
 # --- fight flow ---

@@ -97,6 +97,13 @@ func _ready() -> void:
 		loadout = load(LOADOUT_PATH) as MechLoadout
 	stats = StatResolver.resolve(base_stats, loadout)
 	integrity = MechIntegrity.new(stats, GameState.difficulty.repair_charges)
+	if RunState.active and not RunState.mech.is_empty():
+		integrity.load_dict(RunState.mech)
+		for c: StringName in integrity.ids:
+			_down[c] = integrity.destroyed(c)  # carried damage is not announced again
+	Events.fight_won.connect(func() -> void:
+		if RunState.active:
+			RunState.mech = integrity.to_dict())
 	grapple = MechGrapple.new(stats)
 	torso.configure(stats)
 	boost.configure(stats)

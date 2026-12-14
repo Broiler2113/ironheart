@@ -99,7 +99,7 @@ func _struggle(c: MechInput) -> void:
 func _choose_target(mon: Monster, dist: float) -> void:
 	var m: MonsterDamageModel = mon.model
 	var want: StringName = &""
-	if m.phase >= 4:
+	if m.phase >= m.stats.final_phase():
 		want = &"core"
 	elif m.is_down() and dist < close_in + 20.0:
 		for id: StringName in Mech.GRAPPLE_PARTS:

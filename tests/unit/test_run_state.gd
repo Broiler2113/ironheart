@@ -79,6 +79,38 @@ func test_run_save_round_trip() -> void:
 	assert_false(SaveManager.load_run(), "no run once cleared")
 
 
+## Spec v2 M5: the mech's damage persists between missions through the run
+## save (JSON turns keys into strings and numbers into floats).
+func test_mech_damage_round_trip() -> void:
+	var stats: MechStats = load("res://data/mech/mech_stats.tres") as MechStats
+	var m := MechIntegrity.new(stats, 3)
+	m.apply(&"left_arm", 1.0e6, DamageInfo.Type.KINETIC)
+	m.apply(&"legs", 300.0, DamageInfo.Type.ACID)
+	m.start_repair(&"legs")
+	RunState.new_run(5)
+	RunState.mech = m.to_dict()
+	assert_eq(SaveManager.save_run(), OK)
+	RunState.new_run(1)
+	assert_true(RunState.mech.is_empty())
+	assert_true(SaveManager.load_run())
+	var n := MechIntegrity.new(stats, 3)
+	n.load_dict(RunState.mech)
+	assert_true(n.destroyed(&"left_arm"))
+	assert_false(n.arm_usable(&"left_arm"))
+	for c: StringName in m.ids:
+		assert_almost_eq(float(n.hp[c]), float(m.hp[c]), 0.01, "%s HP" % c)
+		assert_almost_eq(float(n.armor[c]), float(m.armor[c]), 0.0001, "%s armor" % c)
+	assert_almost_eq(n.structure, m.structure, 0.01)
+	assert_eq(n.charges, m.charges, "a spent repair charge stays spent")
+
+
+func test_version_one_saves_migrate() -> void:
+	var old: Dictionary = {"version": 1, "data": {"rng": {}, "depth": 2, "money": 10}}
+	var up: Dictionary = SaveManager.migrate(old)
+	assert_eq(int(up["version"]), SaveManager.VERSION)
+	assert_eq(up["data"]["mech"], {})
+
+
 func test_meta_save_round_trip() -> void:
 	MetaState.pilot_xp = 450
 	MetaState.unlocks.assign(["chassis_light", "module_minigun"])

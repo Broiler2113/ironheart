@@ -117,7 +117,7 @@ static func _local(world: Vector3, origin: Vector3, yaw: float) -> Vector2:
 func _monster() -> Dictionary:
 	var mon := GameState.monster as Monster
 	if mon == null or not is_instance_valid(mon):
-		return {"rows": [], "state": "NO TARGET", "health": 0.0, "phase": GameState.phase}
+		return {"rows": [], "state": "NO TARGET", "health": 0.0, "phase": GameState.phase, "adapt": ""}
 	var m: MonsterDamageModel = mon.model
 	var rows: Array = []
 	for id: StringName in MONSTER_ROWS:
@@ -138,7 +138,8 @@ func _monster() -> Dictionary:
 	var brain: MonsterBrain = mon.ai.brain
 	if brain.current and (brain.state == MonsterBrain.State.TELEGRAPH or brain.state == MonsterBrain.State.ATTACK):
 		state = String(brain.current.id).to_upper().replace("_", " ") + "!"
-	return {"rows": rows, "state": state, "health": mon.overall_health(), "phase": GameState.phase}
+	return {"rows": rows, "state": state, "health": mon.overall_health(), "phase": GameState.phase,
+		"adapt": HudCanvas.adapt_text(m.adaptation)}
 
 
 func _power() -> Dictionary:
@@ -243,7 +244,8 @@ func _draw_monster() -> void:
 		_text(Vector2(8, y + 11.0), row[0] as String, col, 13)
 		_bar(Rect2(88, y + 2.0, 120, 9), f, col, false)
 		_text(Vector2(216, y + 11.0), note, col, 13)
-		y += 17.0
+		y += 16.0
+	_text(Vector2(8, 194), str(data["adapt"]), WARN, 13)
 
 
 func _draw_power() -> void:

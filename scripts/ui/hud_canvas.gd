@@ -57,6 +57,8 @@ func _ready() -> void:
 	Events.monster_part_severed.connect(func(id: StringName, _p: Vector3) -> void: _push(id, "%s SEVERED" % _pretty(id), CRIT_COLOR))
 	Events.monster_staggered.connect(func(collapsed: bool) -> void: _push(&"stagger", "TARGET DOWN" if collapsed else "TARGET STAGGERED", HUD_COLOR))
 	Events.mech_component_destroyed.connect(func(c: StringName) -> void: _push(c, "%s DESTROYED" % _pretty(c), CRIT_COLOR))
+	Events.monster_adapted.connect(func(c: int, level: float) -> void:
+		_push(&"adapt", "ADAPTING: %s %d%%" % [MonsterAdaptation.NAMES[c], roundi(level * 100.0)], WARN_COLOR))
 	Events.mech_repaired.connect(func(c: StringName) -> void: _push(c, "%s REPAIRED" % _pretty(c), HUD_COLOR))
 	Events.monster_telegraph.connect(func(id: StringName, at: Vector3) -> void:
 		threats.append([at, id, THREAT_TIME])
@@ -400,9 +402,21 @@ func _draw_boss() -> void:
 		var x: float = r.position.x + w * t
 		draw_line(Vector2(x, r.position.y - 3.0), Vector2(x, r.end.y + 3.0), Color(1.0, 1.0, 1.0, 0.8), 2.0)
 	draw_rect(r, BOSS_COLOR, false, 1.0)
+	var adapt: String = adapt_text(mon.model.adaptation)
+	if adapt != "":
+		var aw: float = _font.get_string_size(adapt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		_text(Vector2(r.end.x - aw, r.end.y + 16.0), adapt, WARN_COLOR if adapt.ends_with("100%") else BOSS_COLOR, 13)
 	if mon.model.is_down():
 		var state: String = "COLLAPSED" if mon.model.is_collapsed() else "STAGGERED"
 		_text(Vector2(size.x * 0.5 - 40.0, r.end.y + 20.0), state, WARN_COLOR, 15)
+
+
+## The adaptation meter (spec v2 11.7): the most-resisted category and its
+## level, "" while nothing is adapting.
+static func adapt_text(a: MonsterAdaptation) -> String:
+	var c: int = a.top()
+	var level: float = a.level(c)
+	return "ADAPTING: %s %d%%" % [MonsterAdaptation.NAMES[c], roundi(level * 100.0)] if level >= 0.01 else ""
 
 
 func _draw_feed() -> void:

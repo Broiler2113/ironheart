@@ -38,6 +38,6 @@ func _physics_process(delta: float) -> void:
 	if _tick > 0.0:
 		return
 	_tick = TICK
-	var info := DamageInfo.make(dps * TICK, DamageInfo.Type.EXPLOSIVE, global_position, Vector3.UP, self)
+	var info := DamageInfo.make(dps * TICK, DamageInfo.Type.FIRE, global_position, Vector3.UP, self)
 	Combat.explode(get_world_3d().direct_space_state, global_position + Vector3(0.0, 2.0, 0.0), radius, info,
 		Layers.MECH_HITBOX | Layers.MONSTER_HITBOX | Layers.PROPS, false)

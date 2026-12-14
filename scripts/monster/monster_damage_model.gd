@@ -16,18 +16,20 @@ var max_hp: Dictionary = {}  ## id -> float
 var broken: Dictionary = {}  ## id -> bool (severed parts stay broken)
 var severed: Dictionary = {}  ## id -> bool
 var poise: float = 0.0
+## Per-category resistance built from the damage taken (spec v2 11.7).
+var adaptation := MonsterAdaptation.new()
 var stagger_left: float = 0.0
 var collapse_left: float = 0.0
-## Fight phase (1..4), set by the phase system. Hits never take the core
-## below 1 HP; in phase 4 a hit that reaches that floor collapses the
+## Fight phase (1..final), set by the phase system. Hits never take the core
+## below 1 HP; in the final phase a hit that reaches that floor collapses the
 ## monster for the finisher, and only kill() (the finisher) destroys it.
 var phase: int = 1
 ## Set during phase transitions: hits land but deal no damage.
 var invulnerable: bool = false
-## Phase 4 forces the core open regardless of the plates.
+## The final phase forces the core open regardless of the plates.
 var core_forced_open: bool = false
 
-var _lethal: bool = false  ## inside kill(): the core floor is lifted in phase 4
+var _lethal: bool = false  ## inside kill(): the core floor is lifted in the final phase
 var _since_hit: Dictionary = {}  ## id -> seconds since the part last took damage
 var _since_poise: float = 0.0
 
@@ -42,6 +44,7 @@ func configure(s: MonsterStats, hp_mult: float = 1.0) -> void:
 		broken[ps.id] = false
 		severed[ps.id] = false
 		_since_hit[ps.id] = 0.0
+	adaptation.configure(s)
 
 
 func alive(id: StringName) -> bool:
@@ -123,6 +126,7 @@ func damage_for(id: StringName, info: DamageInfo, zone_mult: float) -> float:
 		raw *= core_mult()
 	if info.is_melee and is_down():
 		raw *= info.vs_staggered_mult
+	raw *= adaptation.mult(MonsterAdaptation.category(info))
 	return maxf(raw * (1.0 - ps.armor_pct) - ps.armor_flat, raw * stats.min_damage_share)
 
 
@@ -132,13 +136,15 @@ func apply_hit(id: StringName, info: DamageInfo, zone_mult: float = 1.0) -> Dict
 	var r: Dictionary = {"damage": 0.0, "broke": false, "severed": false, "staggered": false, "collapsed": false, "died": false}
 	if not alive(id) or invulnerable:
 		return r
-	var floor_hp: float = 1.0 if id == &"core" and not (_lethal and phase >= 4) else 0.0
+	var floor_hp: float = 1.0 if id == &"core" and not (_lethal and phase >= stats.final_phase()) else 0.0
 	var before: float = hp[id]
 	var after: float = maxf(before - damage_for(id, info, zone_mult), floor_hp)
 	hp[id] = after
 	r["damage"] = before - after
+	if not _lethal:
+		adaptation.record(MonsterAdaptation.category(info), before - after)
 	_since_hit[id] = 0.0
-	if id == &"core" and after == floor_hp and floor_hp > 0.0 and phase >= 4 and not is_collapsed():
+	if id == &"core" and after == floor_hp and floor_hp > 0.0 and phase >= stats.final_phase() and not is_collapsed():
 		collapse_left = stats.finisher_window
 		stagger_left = 0.0
 		poise = 0.0
@@ -177,9 +183,9 @@ func stagger(duration: float) -> bool:
 	return true
 
 
-## Phase 4, core open, monster down: the pile bunker finisher can kill it.
+## Final phase, core open, monster down: the pile bunker finisher can kill it.
 func finishable() -> bool:
-	return phase >= 4 and core_exposed() and is_collapsed() and alive(&"core")
+	return phase >= stats.final_phase() and core_exposed() and is_collapsed() and alive(&"core")
 
 
 ## Keeps a stagger or collapse going for at least `t` more seconds (the
@@ -191,9 +197,10 @@ func hold_down(t: float) -> void:
 		stagger_left = maxf(stagger_left, t)
 
 
-## Ticks timers. Returns {stagger_ended, stood_up}.
+## Ticks timers. Returns {stagger_ended, stood_up, adapted}: adapted lists
+## the MonsterAdaptation categories that crossed a cue level.
 func update(delta: float) -> Dictionary:
-	var r: Dictionary = {"stagger_ended": false, "stood_up": false}
+	var r: Dictionary = {"stagger_ended": false, "stood_up": false, "adapted": adaptation.update(delta)}
 	if stagger_left > 0.0:
 		stagger_left -= delta
 		if stagger_left <= 0.0:
@@ -222,7 +229,7 @@ func update(delta: float) -> Dictionary:
 
 
 ## Destroys a part outright: the grapple rip, the finisher, debug and
-## scenarios (the core only dies in phase 4).
+## scenarios (the core only dies in the final phase).
 func kill(id: StringName) -> Dictionary:
 	var info := DamageInfo.make(1.0e9, DamageInfo.Type.KINETIC, Vector3.ZERO, Vector3.FORWARD, null)
 	var was: bool = invulnerable

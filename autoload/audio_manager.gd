@@ -368,6 +368,7 @@ func _connect_events() -> void:
 	Events.monster_staggered.connect(func(collapsed: bool) -> void: _monster_sound(&"monster_pain" if collapsed else &"monster_growl", 1000.0))
 	Events.monster_footstep.connect(func(p: Vector3, s: float) -> void: play_3d(&"monster_footstep", p, s))
 	Events.monster_died.connect(func() -> void: _monster_sound(&"monster_death"))
+	Events.monster_adapted.connect(func(_c: int, _l: float) -> void: _monster_sound(&"monster_adapt", 1000.0))
 	Events.monster_landed.connect(func(p: Vector3) -> void: play_3d(&"monster_landed", p))
 	Events.monster_telegraph.connect(_on_telegraph)
 	Events.phase_changed.connect(_on_phase)

@@ -235,7 +235,7 @@ Difficulty `monster_hp_mult` scales every part's `max_hp`.
 |---|---|
 | max_hp | Part HP before the difficulty multiplier |
 | armor_pct, armor_flat | Percentage then flat reduction per hit |
-| mult_kinetic, mult_acid, mult_explosive, mult_shock | Per-damage-type multipliers |
+| mult_kinetic, mult_acid, mult_explosive, mult_shock, mult_plasma, mult_fire | Per-damage-type multipliers (plasma: the plasma bunker; fire: burning ground) |
 | weight | Share of the overall health bar (all parts sum to 100) |
 | severable | Detaches as a rigid body at 0 HP (arms, tail) |
 | armored | Hits read as armor (plates) |
@@ -252,7 +252,7 @@ Difficulty `monster_hp_mult` scales every part's `max_hp`.
 | collapse_time, leg_restore_after_collapse | Collapse on leg loss and the HP the leg regrows to |
 | leg_regen_rate, leg_regen_delay, leg_regen_cap, limp_threshold | Slow leg regrowth and limping |
 | finisher_window | Seconds the monster stays down when a phase 4 hit takes the core to its 1 HP floor (the finisher window; a grapple or finisher in progress holds it down) |
-| phase_thresholds | Overall health where phases 2, 3 and 4 begin |
+| phase_thresholds | Overall health where phases 2, 3 (and 4) begin: two values make the 3-phase template, three an apex fight; the last phase opens the core for the finisher |
 
 ## Monster AI — `data/monster/monster_stats.tres` (`MonsterStats`, AI fields)
 
@@ -280,6 +280,23 @@ in one of its bands, `* flank_weight` (`prefers_flank`, mech more than
 | crush_radius, crush_heights, crush_ahead | Spheres up the body, a little ahead, that smash cells and props while it moves (every 0.1 s) |
 | walk_crush_damage, charge_crush_damage | Damage per crush tick walking and charging |
 | broken_head_tracking_mult | Windup tracking once the head is broken |
+
+## Monster adaptation — `data/monster/monster_stats.tres` (`MonsterStats`, "Adaptation")
+
+Damage taken per category (kinetic, explosive, plasma, fire, shock, acid,
+melee) over a rolling window; a category above the threshold share builds
+resistance, which decays once it drops (`MonsterAdaptation`). The HUD and the
+monster screen show the most-resisted category as a percentage of the cap.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| adapt_window | Seconds of damage history | 15 to 60 |
+| adapt_threshold | Share of that damage a category needs to build resistance | 0.4 to 0.7 |
+| adapt_build | Resistance per second at a share of 1 | 0.01 to 0.05 |
+| adapt_decay | Resistance lost per second under the threshold | 0.01 to 0.05 |
+| adapt_cap | Most resistance in one category (spec: 0.4, apex 0.5) | 0.2 to 0.5 |
+| adapt_min_damage | Window damage before anything adapts | 300 to 2000 |
+| adapt_cues | Meter levels (fractions of the cap) that play the cue | 0.25 to 1 |
 
 ## Monster gore and death — `data/monster/monster_stats.tres` (`MonsterStats`, "Gore and death")
 
@@ -321,10 +338,27 @@ lost) and thrash (jaw broken).
 | damage, damage_type, knockback, mech_stagger, emp_time | Effect on the mech |
 | reach, arc_deg, speed | Shape size, sweep arc, ring/projectile/charge speed |
 | building_damage, dodge_by_boost | Damage to buildings in the path; boosting avoids the hit |
+| armor_check | Cover or the shield is the answer: the validator asks for no dodge (core_beam) |
 | prefers_flank, gap_closer | Selection hints |
 | struggle_time, struggle_step, struggle_drain, escape_damage | Grab: hold time, progress per boost press, decay per second, arm damage on escape |
 | pool_radius, pool_time, pool_dps, pool_building_dps | Acid pools left by the spit; damage per second to cells and props in them |
 | telegraph_fx, telegraph_sfx | Windup effect and sound slots |
+
+## Attack fairness — `data/monster/attack_rules.tres` (`AttackRules`)
+
+`AttackValidator` checks a moveset against these at the hardest difficulty's
+telegraph and the fastest phase each attack is used in (`test_attack_validator`
+runs it on the moveset). Per-shape arrays follow `AttackStats.Shape`: arc,
+sweep, ring, projectile, charge, grab, beam.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| min_telegraph | Shortest windup per shape (s) | 0.3 to 1 |
+| min_recovery | Shortest recovery per shape (s) | 0.4 to 1 |
+| min_combo_telegraph | Shortest windup of a combo follow-up (s) | 0.15 to 0.4 |
+| max_combo_hits | Longest combo before a recovery | 2 to 5 |
+| reaction_time | The dodge bot's reaction after a telegraph starts (s) | 0.2 to 0.4 |
+| distance_samples | Mech distances tried per range band | 3 to 10 |
 
 ## City — `data/city/city_layout.tres` (`CityLayout`)
 

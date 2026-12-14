@@ -48,6 +48,13 @@ func test_damage_type_multipliers() -> void:
 	assert_almost_eq(m.damage_for(&"head", _hit(100.0, DamageInfo.Type.ACID), 1.0), flesh * _part(&"head").mult_acid, 0.001)
 	assert_gt(m.damage_for(&"plate_1", _hit(100.0, DamageInfo.Type.EXPLOSIVE), 1.0), m.damage_for(&"plate_1", _hit(100.0), 1.0),
 		"explosives beat armor plates")
+	for t: int in DamageInfo.Type.values():
+		for id: StringName in m.ids:
+			assert_gt(_part(id).type_mult(t), 0.0, "%s takes damage type %d" % [id, t])
+	assert_gt(m.damage_for(&"plate_1", _hit(100.0, DamageInfo.Type.PLASMA), 1.0), m.damage_for(&"plate_1", _hit(100.0), 1.0),
+		"plasma burns through plates")
+	assert_lt(m.damage_for(&"plate_1", _hit(100.0, DamageInfo.Type.FIRE), 1.0), m.damage_for(&"head", _hit(100.0, DamageInfo.Type.FIRE), 1.0),
+		"fire barely scorches plates")
 
 
 func test_weak_point_zone_multiplier() -> void:
@@ -106,6 +113,25 @@ func test_phase_four_core_floor_opens_the_finisher() -> void:
 	assert_almost_eq(m.collapse_left, 30.0, 0.0001)
 	assert_true(m.kill(&"core")["died"])
 	assert_false(m.finishable())
+
+
+## Spec v2 11.5: generated monsters use three phases; the third is final.
+func test_three_phase_template_finishes_in_phase_three() -> void:
+	var three: MonsterStats = stats.duplicate() as MonsterStats
+	three.phase_thresholds = PackedFloat32Array([0.65, 0.3])
+	assert_eq(three.final_phase(), 3)
+	assert_eq(stats.final_phase(), 4)
+	assert_eq(MonsterBrain.phase_for_health(0.5, three.phase_thresholds), 2)
+	assert_eq(MonsterBrain.phase_for_health(0.2, three.phase_thresholds), 3)
+	var t := MonsterDamageModel.new()
+	t.configure(three)
+	t.phase = 2
+	assert_false(t.kill(&"core")["died"])
+	t.phase = 3
+	t.core_forced_open = true
+	assert_true(t.apply_hit(&"core", _hit(1.0e7))["collapsed"])
+	assert_true(t.finishable())
+	assert_true(t.kill(&"core")["died"])
 
 
 func test_core_floor_does_not_collapse_before_phase_four() -> void:

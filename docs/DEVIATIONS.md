@@ -111,6 +111,38 @@ Each entry: what the spec asked for, what was built instead, and why.
     rather than at the first hit. Baked synth sounds are cached in
     `user://sound_cache` (keyed by recipe), so only the first start bakes.
   After: 174 ms steady on Medium (318 ms on High), first frame 3.7 s.
+- **v2.17 M3 is v1's monster plus two damage types.** v1 already had parts
+  with HP, armor, weak-point zones, severing into rigid bodies, poise and
+  stagger, leg collapse and a weighted overall health. v2 adds plasma (the
+  plasma bunker) and fire (burning ground) damage with per-part
+  multipliers; melee counts as its own category for adaptation. The
+  `on_broken` / `on_severed` behaviours stay rules in `MonsterDamageModel`
+  keyed by part role (severable, regenerates, core, plates) rather than
+  per-part data, until the generator (M17) needs other plans.
+- **v2.18 Attack fairness.** `AttackValidator` checks a moveset at the
+  hardest telegraph and the fastest phase: telegraph and recovery minimums
+  per shape (`attack_rules.tres`), combos of at most 4 hits with a minimum
+  follow-up windup, a distinct sound and pose/effect per telegraph, and a
+  bot dodge simulation (react after 0.3 s, dash then sprint, five
+  directions, any start time). The spec's "telegraph scaled by relative
+  speed" is the simulation itself, which uses the real distances and
+  speeds. The dash's invulnerability window is not counted. It runs in tests
+  (no generator yet); the core beam is the explicit armor check (cover or
+  the shield). It found three unfair attacks, now retuned: the roar can be
+  boosted through like the stomp, the wounded rage winds up 0.9 s (was
+  0.7), and combo follow-ups wind up at 0.6 of the first hit (was 0.45).
+- **v2.19 Adaptation and phases.** Damage adaptation follows 11.7 with a
+  30 s window, a 50% share threshold, 0.025/s build, 0.02/s decay and a 40%
+  cap; the HUD and monster screen show the meter and a cue plays at half
+  and full. Behaviour adaptation (feints) is not built; the v1 pressure
+  meter already closes in on a player who camps at range. Phase rules key
+  on `MonsterStats.final_phase()`, so two thresholds make the 3-phase
+  template; the hand-made monster keeps v1's four (apex-style).
+- **v2.20 Mech damage between missions.** After a won mission the run keeps
+  component HP, armor, structure and repair charges (`RunState.mech`, save
+  version 2); acid burns and a repair in progress end with the mission, and
+  carried damage starts without the destruction effects. Nothing starts a
+  multi-mission run until the node map (M18).
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 

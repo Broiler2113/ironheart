@@ -12,6 +12,8 @@ extends Resource
 @export var mult_acid: float
 @export var mult_explosive: float
 @export var mult_shock: float
+@export var mult_plasma: float
+@export var mult_fire: float
 ## Share of the derived overall health.
 @export var weight: float
 ## Detaches as a rigid body at 0 HP (arms, tail).
@@ -30,4 +32,8 @@ func type_mult(t: int) -> float:
 			return mult_explosive
 		DamageInfo.Type.SHOCK:
 			return mult_shock
+		DamageInfo.Type.PLASMA:
+			return mult_plasma
+		DamageInfo.Type.FIRE:
+			return mult_fire
 	return mult_kinetic

@@ -24,6 +24,8 @@ func run() -> void:
 	timeout_sec = 400.0
 	GameState.god_mode = true
 	AudioManager.wait_ready()  # the menu covers the startup sound bake in the game
+	while arena.is_loading():  # the effect prewarm happens behind the loading screen
+		await get_tree().process_frame
 	var city: City = arena.city
 	var q: QualityPreset = Settings.quality_preset()
 	arena.mech.set_controller(BotPilot.new())

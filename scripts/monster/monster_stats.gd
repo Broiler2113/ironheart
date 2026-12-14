@@ -13,7 +13,7 @@ extends Resource
 ## Core damage multiplier while all four back plates are intact; rises
 ## linearly to 1 as plates break.
 @export var core_protected_mult: float
-## Core multiplier once exposed (all plates broken, or phase 4).
+## Core multiplier once exposed (all plates broken, or the final phase).
 @export var core_exposed_mult: float
 ## Eyes (head weak-point zone) multiplier.
 @export var eye_mult: float
@@ -45,13 +45,31 @@ extends Resource
 @export var leg_regen_cap: float
 ## Below this fraction a leg limps.
 @export var limp_threshold: float
-## Seconds the monster stays down when a phase 4 hit takes the core to its
+## Seconds the monster stays down when a final-phase hit takes the core to its
 ## floor: the window for the finisher.
 @export var finisher_window: float
 
 @export_group("Phases")
-## Overall health below which phases 2, 3 and 4 start.
+## Overall health below which phases 2, 3 (and 4) start. Two thresholds
+## make the spec's 3-phase template, three an apex fight; the last phase
+## opens the core for the finisher.
 @export var phase_thresholds: PackedFloat32Array
+
+@export_group("Adaptation")
+## Seconds of damage history the adaptation looks at.
+@export var adapt_window: float
+## A category's share of that damage above which resistance to it builds.
+@export var adapt_threshold: float
+## Resistance gained per second at a share of 1 (scaled down to 0 at the threshold).
+@export var adapt_build: float
+## Resistance lost per second while the share is at or under the threshold.
+@export var adapt_decay: float
+## Most resistance in one category (spec: 0.4, apex 0.5).
+@export var adapt_cap: float
+## Window damage needed before anything adapts.
+@export var adapt_min_damage: float
+## Meter levels (fractions of the cap) that play the adaptation cue.
+@export var adapt_cues: PackedFloat32Array
 
 @export_group("Movement")
 @export var walk_speed: float
@@ -138,3 +156,8 @@ extends Resource
 @export var death_crush_damage: float
 @export var death_crush_radius: float
 @export var death_pool_size: float
+
+
+## The last phase: the core opens and only the finisher kills.
+func final_phase() -> int:
+	return phase_thresholds.size() + 1
