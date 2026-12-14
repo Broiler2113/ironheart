@@ -19,7 +19,13 @@ top of the v1 code one v2 milestone at a time (progress below);
   air slam, speed lines on the windshield, horizontal FOV 100, HUD speed
   readout, wind loop, F4 teleport, frame-time split in the overlay; flat
   greybox arena (`Arena.build_city = false`) for `mech_movement`.
-- M2-M21: not started.
+- M2 weapons: done. `ArmWeapon` (RefCounted: AUTO, BURST, SHOTGUN, CHARGE
+  behaviours and the alt-fires) per arm from a `MechLoadout`; six starter
+  weapons in `MechWeapons.ARM_WEAPONS` (F1/F2 cycle them); shoulder pods
+  auto-lock; `StatResolver.resolve(base, loadout)` gives the effective
+  `MechStats` (weight class, overweight strain, `power_supply`);
+  `Overdrive` (V) then meltdown; `Mech.equip(side, stats)` swaps an arm.
+- M3-M21: not started.
 
 ## Run / test
 
@@ -119,6 +125,13 @@ script, scene and resource so they all get parsed.
   finisher stages; `Mech._update_grapple` offers the prompt (`mech.prompt`,
   drawn by the HUD), holds the monster down and applies the result
   (`Monster.kill_part`, `Monster.finish`).
+- Mech weapons (spec v2 7.7): `Mech.stats` is the resolved copy of
+  `base_stats` (never edit `mech_stats.tres` values through it).
+  `MechWeapons.left` / `right` are `ArmWeapon`s; `arm(side)` with
+  `MechWeapons.LEFT` (-1) / `RIGHT` (1). `MechBody.mount_weapon` builds an
+  arm's model per weapon id and its `Mount.muzzle`. A weapon's `behavior`,
+  `alt` and `projectile_kind` drive everything; a new weapon is a `.tres`
+  (plus a model case in `mount_weapon`).
 - Mech movement (spec v2 7.1): `Mech._update_movement` reads `MechInput`
   (`sprint`, `jets` held, `boost_pressed` and `slide_pressed` impulses;
   `PlayerInput` turns a tap of boost into the dash and a hold into jets).

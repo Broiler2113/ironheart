@@ -1,7 +1,20 @@
 class_name WeaponStats
 extends Resource
 ## Weapon tuning (data/mech/weapon_stats_*.tres). One class for all weapons;
-## fields a weapon does not use stay 0. See docs/TUNING.md.
+## fields a weapon does not use stay 0. See docs/TUNING.md. Arm weapons
+## (spec v2 9.4) pick a trigger `behavior` and an `alt` fire; ArmWeapon runs
+## them.
+
+## AUTO: fires while held at fire_rate (barrels spin up first if spin_up >
+## 0; the cone grows). BURST: burst_count rounds per pull, fire_rate bursts
+## a second. SHOTGUN: pellets per blast, magazine blasts, then a reload.
+## CHARGE: hold to charge, release to fire.
+enum Behavior { NONE, AUTO, BURST, SHOTGUN, CHARGE }
+## FOCUS: a press fires alt_count tight rounds. ZOOM: held, narrows the
+## view and the cone. AIRBURST: a press fires a shell that bursts at the
+## aim distance. SLUG: a press fires one slug. BUNKER: a press drives the
+## pile bunker (alt_stats).
+enum Alt { NONE, FOCUS, ZOOM, AIRBURST, SLUG, BUNKER }
 
 @export var id: StringName
 @export var damage: float
@@ -11,18 +24,51 @@ extends Resource
 @export var sever_mult: float
 @export var heat_per_shot: float
 
+@export_group("Module")
+## Loadout cost (spec v2 7.5): tonnes against the chassis capacity, power
+## against the reactor output.
+@export var weight: float
+@export var power_draw: float
+## Camera kick per shot (degrees of pitch; trauma follows it).
+@export var recoil_deg: float
+@export var behavior: Behavior
+@export var projectile_kind: ProjectileManager.Kind
+
 @export_group("Projectile")
 @export var projectile_speed: float
 @export var max_range: float
 @export var blast_radius: float
 
-@export_group("Rotary")
+@export_group("Rate and spread")
+## Rounds a second (AUTO), bursts a second (BURST), blasts a second
+## (SHOTGUN).
 @export var fire_rate: float
 @export var spin_up: float
 @export var spread_min_deg: float
 @export var spread_max_deg: float
 @export var spread_growth_deg: float
 @export var spread_recovery_deg: float
+
+@export_group("Burst and shotgun")
+@export var burst_count: int
+@export var burst_interval: float
+@export var pellets: int
+@export var magazine: int
+@export var reload_time: float
+
+@export_group("Alt fire")
+@export var alt: Alt
+## Rounds a FOCUS press fires.
+@export var alt_count: int
+@export var alt_damage_mult: float
+@export var alt_spread_mult: float
+@export var alt_heat_mult: float
+## AIRBURST blast radius (m).
+@export var alt_blast_radius: float
+## ZOOM: field of view multiplier while held.
+@export var zoom_fov_mult: float
+## BUNKER: the pile bunker's stats.
+@export var alt_stats: WeaponStats
 
 @export_group("Missiles")
 @export var ammo_max: int

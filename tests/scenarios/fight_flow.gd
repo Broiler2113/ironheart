@@ -71,7 +71,7 @@ func run() -> void:
 	var t: float = 0.0
 	while mech.grapple.active() and t < 8.0:
 		melee = not melee
-		pilot.press(&"melee_pressed" if melee else &"bunker_pressed")
+		pilot.press(&"melee_pressed" if melee else &"alt_left_pressed")
 		await wait(0.2)
 		t += 0.2
 	check(grapples.has([&"left_arm", true]) and bool(mon.model.severed[&"left_arm"]), "alternating presses tear the arm off %s" % [grapples])
@@ -85,7 +85,7 @@ func run() -> void:
 	await wait(2.0)
 	check(str(mech.prompt.get("text", "")) == "FINISHER", "the finisher prompt shows (%s)" % [mech.prompt])
 	var blood_before: float = glass_blood
-	pilot.press(&"bunker_pressed")
+	pilot.press(&"alt_left_pressed")
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	check(GameState.flow == GameState.Flow.FINISHER and mech.grapple.state == MechGrapple.State.FINISHER, "the bunker starts the finisher")

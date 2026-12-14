@@ -11,7 +11,8 @@ const PAD_ONLY: Array[String] = ["aim_left", "aim_right", "aim_up", "aim_down"]
 ## On the pad these are chords or tap/hold splits handled by PlayerInput.
 const KBM_ONLY: Array[String] = [
 	"shield", "vent", "preset_weapons", "preset_shield", "preset_mobility", "preset_balanced",
-	"cycle_target", "cycle_target_prev", "repair", "wipe", "debug_overlay", "debug_teleport", "debug_heal", "debug_kill_part",
+	"cycle_target", "cycle_target_prev", "repair", "wipe", "debug_cycle_left", "debug_cycle_right", "debug_overlay",
+	"debug_teleport", "debug_heal", "debug_kill_part",
 	"debug_next_phase", "debug_debris_storm", "debug_god_mode", "debug_pause", "debug_step",
 ]
 
@@ -129,18 +130,18 @@ func test_pad_chords() -> void:
 	add_child_autofree(p)
 	_pad(p, JOY_BUTTON_LEFT_SHOULDER, true)
 	p.poll(1.0 / 60.0)
-	assert_false(p.target.shield or p.target.bunker_pressed, "LB alone does nothing until released")
+	assert_false(p.target.shield or p.target.alt_left_pressed, "LB alone does nothing until released")
 	_pad(p, JOY_BUTTON_RIGHT_SHOULDER, true)
 	p.poll(1.0 / 60.0)
 	assert_true(p.target.shield, "LB + RB raises the shield")
 	_pad(p, JOY_BUTTON_RIGHT_SHOULDER, false)
 	_pad(p, JOY_BUTTON_LEFT_SHOULDER, false)
 	p.poll(1.0 / 60.0)
-	assert_false(p.target.shield or p.target.bunker_pressed, "a chord fires no alt-fire")
+	assert_false(p.target.shield or p.target.alt_left_pressed, "a chord fires no alt-fire")
 	_pad(p, JOY_BUTTON_LEFT_SHOULDER, true)
 	_pad(p, JOY_BUTTON_LEFT_SHOULDER, false)
 	p.poll(1.0 / 60.0)
-	assert_true(p.target.bunker_pressed, "a tap of LB is the left alt-fire")
+	assert_true(p.target.alt_left_pressed, "a tap of LB is the left alt-fire")
 	_pad(p, JOY_BUTTON_LEFT_SHOULDER, true)
 	Input.action_press(&"support_3")
 	p.poll(1.0 / 60.0)
@@ -148,4 +149,55 @@ func test_pad_chords() -> void:
 	assert_eq(p.target.preset_pressed, PowerSystem.Preset.MOBILITY, "LB + D-pad down picks the mobility preset")
 	_pad(p, JOY_BUTTON_LEFT_SHOULDER, false)
 	p.poll(1.0 / 60.0)
-	assert_false(p.target.bunker_pressed, "the preset chord fires no alt-fire")
+	assert_false(p.target.alt_left_pressed, "the preset chord fires no alt-fire")
+
+
+func test_weapon_buttons() -> void:
+	var p := PlayerInput.new()
+	p.stats = load("res://data/mech/mech_stats.tres") as MechStats
+	p.target = MechInput.new()
+	add_child_autofree(p)
+	for a: StringName in [&"fire_left", &"fire_right", &"alt_fire_right", &"fire_shoulder", &"overdrive"]:
+		Input.action_press(a)
+	p.poll(1.0 / 60.0)
+	assert_true(p.target.fire_left and p.target.fire_right, "both arms fire")
+	assert_true(p.target.alt_right and p.target.alt_right_pressed, "the right alt-fire is held and pressed")
+	assert_false(p.target.alt_left or p.target.alt_left_pressed)
+	assert_true(p.target.shoulder_pressed, "E fires the shoulder weapons on the press")
+	assert_true(p.target.overdrive_pressed, "V is overdrive")
+	await get_tree().process_frame
+	p.poll(1.0 / 60.0)
+	assert_false(p.target.alt_right_pressed or p.target.shoulder_pressed or p.target.overdrive_pressed, "presses last one frame")
+	assert_true(p.target.alt_right, "the alt is still held (zoom)")
+	for a: StringName in [&"fire_left", &"fire_right", &"alt_fire_right", &"fire_shoulder", &"overdrive"]:
+		Input.action_release(a)
+	p.poll(1.0 / 60.0)
+	assert_false(p.target.fire_left or p.target.fire_right or p.target.alt_right)
+
+
+func test_pad_y_taps_the_shoulders_and_holds_to_vent() -> void:
+	var p := PlayerInput.new()
+	p.stats = load("res://data/mech/mech_stats.tres") as MechStats
+	p.target = MechInput.new()
+	add_child_autofree(p)
+	_pad(p, JOY_BUTTON_Y, true)
+	Input.action_press(&"fire_shoulder")
+	p.poll(1.0 / 60.0)
+	assert_false(p.target.shoulder_pressed or p.target.vent, "nothing while Y goes down")
+	await get_tree().process_frame
+	Input.action_release(&"fire_shoulder")
+	p.poll(1.0 / 60.0)
+	assert_true(p.target.shoulder_pressed, "a tap of Y fires the shoulder weapons")
+	assert_false(p.target.vent)
+	await get_tree().process_frame
+	_pad(p, JOY_BUTTON_Y, true)
+	Input.action_press(&"fire_shoulder")
+	p.poll(1.0 / 60.0)
+	await get_tree().process_frame
+	p.poll(PlayerInput.TAP_TIME)
+	assert_true(p.target.vent, "holding Y vents")
+	assert_false(p.target.shoulder_pressed)
+	await get_tree().process_frame
+	Input.action_release(&"fire_shoulder")
+	p.poll(1.0 / 60.0)
+	assert_false(p.target.vent or p.target.shoulder_pressed, "letting go of a hold fires nothing")

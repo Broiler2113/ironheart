@@ -23,3 +23,5 @@ lock_time = 1.0
 lock_cone_deg = 14.0
 homing_turn_rate = 2.6
 launch_interval = 0.06
+weight = 18.0
+power_draw = 15.0

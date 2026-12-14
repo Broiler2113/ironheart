@@ -48,6 +48,27 @@ func _wall(z: float, thickness: float, layer: int) -> StaticBody3D:
 	return b
 
 
+class Mover extends AnimatableBody3D:
+	var speed: float = 0.0
+
+	func _physics_process(delta: float) -> void:
+		position.z += speed * delta
+
+
+func _hitbox(target: Node3D, pos: Vector3, radius: float) -> Area3D:
+	var area := Area3D.new()
+	area.collision_layer = Layers.MONSTER_HITBOX
+	area.position = pos
+	area.set_meta(&"damage_target", target)
+	var cs := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = radius
+	cs.shape = sphere
+	area.add_child(cs)
+	add_child_autofree(area)
+	return area
+
+
 func _info(amount: float = 10.0) -> DamageInfo:
 	return DamageInfo.make(amount, DamageInfo.Type.KINETIC, Vector3.ZERO, Vector3.FORWARD, null)
 
@@ -125,3 +146,51 @@ func test_shield_provider_blocks_monster_shots() -> void:
 	if impacts.size() == 1:
 		assert_eq(impacts[0][3], DamageInfo.Hit.SHIELD)
 	assert_eq(pm.active_count(), 0)
+
+
+func test_rounds_hit_plates_closing_at_100_mps() -> void:
+	# A 600 m/s round and a 5 cm plate closing at 100 m/s can pass each other
+	# between two sweeps unless the sweep starts behind the round. Twelve
+	# lanes start their plates 1 m apart, so every phase of the frame is tried.
+	var plates: Array[Node3D] = []
+	for k: int in 12:
+		var b := Mover.new()
+		b.sync_to_physics = false
+		b.speed = ProjectileManager.CLOSING_SPEED
+		b.collision_layer = Layers.BUILDINGS
+		b.collision_mask = 0
+		b.position = Vector3(30.0 * k, 0.0, -60.0 - float(k))
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(4.0, 4.0, 0.05)
+		cs.shape = box
+		b.add_child(cs)
+		add_child_autofree(b)
+		plates.append(b)
+	await wait_physics_frames(2)
+	for k: int in 12:
+		pm.fire(ProjectileManager.Kind.BULLET, Vector3(30.0 * k, 0.0, 0.0), Vector3(0.0, 0.0, -600.0), _info(), Layers.PLAYER_SHOTS, 1.0)
+	await wait_physics_frames(20)
+	var hit: Array[Object] = []
+	for e: Array in impacts:
+		hit.append(e[1] as Object)
+	for b: Node3D in plates:
+		assert_eq(hit.count(b), 1, "lane at x %.0f" % b.position.x)
+	assert_eq(pm.active_count(), 0)
+
+
+func test_shell_bursts_at_the_end_of_its_life() -> void:
+	var target := Target.new()
+	add_child_autofree(target)
+	_hitbox(target, Vector3(0.0, 0.0, -50.0), 2.0)
+	await wait_physics_frames(2)
+	var info := _info(50.0)
+	info.radius = 16.0
+	# 380 m/s for six frames: the shell bursts 12 m short of the hitbox.
+	pm.fire(ProjectileManager.Kind.SHELL, Vector3.ZERO, Vector3(0.0, 0.0, -380.0), info, Layers.PLAYER_SHOTS, 0.09)
+	await wait_physics_frames(12)
+	assert_eq(impacts.size(), 1)
+	if impacts.size() == 1:
+		assert_null(impacts[0][1], "it touched nothing")
+	assert_eq(target.hits, 1, "the burst reaches the part anyway")
+	assert_lt(target.last.amount if target.last else 0.0, 50.0, "less at a distance")

@@ -1,8 +1,10 @@
 class_name PowerSystem
 extends RefCounted
 ## Reactor power split between Weapons (x), Shield (y) and Mobility (z).
-## Presets transition smoothly; reactor damage shrinks the pool.
-## mult(system) is 1.0 at a balanced split with an intact reactor.
+## Presets transition smoothly; reactor damage shrinks the pool; a loadout
+## drawing more than the reactor makes (StatResolver) lowers `supply`, which
+## scales every system. mult(system) is 1.0 at a balanced split with an
+## intact reactor and enough supply.
 
 enum Preset { WEAPONS, SHIELD, MOBILITY, BALANCED }
 enum System { WEAPONS, SHIELD, MOBILITY }
@@ -14,6 +16,7 @@ var allocation: Vector3 = Vector3.ONE / 3.0
 var target: Vector3 = Vector3.ONE / 3.0
 var preset: int = Preset.BALANCED
 var pool_mult: float = 1.0
+var supply: float = 1.0
 var transition_time: float = 0.6
 var fine_step: float = 0.1
 var presets: Array[Vector3] = []
@@ -66,7 +69,7 @@ func transitioning() -> bool:
 
 
 func mult(system: int) -> float:
-	return 0.5 + 0.5 * allocation[system] * pool_mult / BALANCED_SHARE
+	return (0.5 + 0.5 * allocation[system] * pool_mult / BALANCED_SHARE) * supply
 
 
 func _start(t: Vector3) -> void:

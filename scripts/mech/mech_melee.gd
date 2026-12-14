@@ -3,8 +3,8 @@ extends RefCounted
 ## Arm melee timing, pure logic. A melee press throws a punch, alternating
 ## arms (left jab first) and chaining up to `punch.combo_hits` punches, the
 ## last one heavier; a press during a punch is buffered and cuts its
-## recovery short. A bunker press drives the left arm's pile bunker once the
-## arms are free. The latest press wins the buffer. update() returns the move
+## recovery short. A bunker press drives the pile bunker of `bunker_arm`
+## (the arm carrying a plasma bunker) once the arms are free. The latest press wins the buffer. update() returns the move
 ## whose hit lands this frame; arm_ext() and spike_out() drive the arms.
 
 enum Move { NONE, PUNCH, BUNKER }
@@ -24,6 +24,7 @@ var side: int = 0  ## arm of the current move, LEFT or RIGHT
 var combo: int = 0  ## punches thrown in the current chain
 var timer: float = 0.0  ## seconds in the current phase
 var bunker_cooldown: float = 0.0
+var bunker_arm: int = LEFT
 var chain_cooldown: float = 0.0
 
 var _queued: int = Move.NONE
@@ -140,9 +141,9 @@ func spike_out() -> float:
 func _start(left_ok: bool, right_ok: bool) -> void:
 	var q: int = _queued
 	_queued = Move.NONE
-	if q == Move.BUNKER and left_ok and bunker_cooldown <= 0.0:
+	if q == Move.BUNKER and _arm_ok(bunker_arm, left_ok, right_ok) and bunker_cooldown <= 0.0:
 		move = Move.BUNKER
-		side = LEFT
+		side = bunker_arm
 		combo = 0
 		_next_side = LEFT
 		_set_phase(Phase.WINDUP)

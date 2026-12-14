@@ -1,59 +1,86 @@
 class_name MechWeapons
 extends RefCounted
-## The mech's weapons. Rotary cannon (right arm): spin-up, growing spread,
-## heat. Missile pods (shoulders): hold to lock the targeted part, salvo
-## grows from salvo_min to salvo_max while held locked, release to fire
-## arcing homing missiles. Plasma cannon (left arm): hold to charge, release
-## to fire. Arms (MechMelee): melee punches, alternating fists in a combo;
-## the bunker button drives the left arm's pile bunker. A punching arm's
-## weapon holds fire. Weapons power scales fire rate, charge speed and heat.
+## The mech's weapons (spec v2 7.7). Each arm carries an ArmWeapon from the
+## loadout, fired by that arm's button with its alt-fire on the arm's alt
+## button. The shoulder pods lock onto the targeted part by themselves while
+## it stays in the lock cone (the salvo grows while locked) and launch on
+## the shoulder button, homing if locked. The fists punch on melee
+## (MechMelee) and a plasma bunker's alt drives its pile bunker; a punching
+## arm's weapon holds fire. Weapons power and overdrive scale fire rate,
+## charging and reloads.
+
+## Arm weapons the debug keys cycle through (F1 left arm, F2 right arm).
+const ARM_WEAPONS: Array[String] = [
+	"res://data/mech/weapon_stats_rotary.tres",
+	"res://data/mech/weapon_stats_plasma.tres",
+	"res://data/mech/weapon_stats_burst_rifle.tres",
+	"res://data/mech/weapon_stats_marksman.tres",
+	"res://data/mech/weapon_stats_autocannon.tres",
+	"res://data/mech/weapon_stats_shotgun.tres",
+]
+const LEFT: int = MechMelee.LEFT
+const RIGHT: int = MechMelee.RIGHT
 
 var mech: Mech = null
-var rotary: WeaponStats
+var left: ArmWeapon = null
+var right: ArmWeapon = null
 var missiles: WeaponStats
-var plasma: WeaponStats
-var melee: WeaponStats  ## the pile bunker
 var punch: WeaponStats
 var arms: MechMelee
 var lock := LockOn.new()
 var aim_point: Vector3 = Vector3.ZERO
 ## Monster part under the crosshair (from the aim ray), or &"".
 var aim_part: StringName = &""
-
-var spin: float = 0.0
-var spread_deg: float = 0.0
-var firing_rotary: bool = false
 var ammo: float = 0.0
 var salvo: int = 0
-var charge: float = 0.0
-var plasma_cooldown: float = 0.0
 
-var _shot_accum: float = 0.0
-var _barrel_angle: float = 0.0
+var _barrels := PackedFloat32Array([0.0, 0.0])
 var _salvo_hold: float = 0.0
-var _was_holding_missiles: bool = false
 var _launch_queue: int = 0
 var _launch_timer: float = 0.0
 var _launch_target: Node3D = null
 var _launch_port: int = 0
-var _charging: bool = false
 var _casing_timer: float = 0.0
 var _ray := PhysicsRayQueryParameters3D.new()
 
 
 func setup(m: Mech) -> void:
 	mech = m
-	rotary = load("res://data/mech/weapon_stats_rotary.tres") as WeaponStats
-	missiles = load("res://data/mech/weapon_stats_missiles.tres") as WeaponStats
-	plasma = load("res://data/mech/weapon_stats_plasma.tres") as WeaponStats
-	melee = load("res://data/mech/weapon_stats_melee.tres") as WeaponStats
 	punch = load("res://data/mech/weapon_stats_punch.tres") as WeaponStats
-	arms = MechMelee.new(punch, melee)
+	missiles = m.loadout.shoulders
+	arms = MechMelee.new(punch, null)
+	equip(LEFT, m.loadout.left_arm)
+	equip(RIGHT, m.loadout.right_arm)
 	ammo = float(missiles.ammo_max)
 	salvo = missiles.salvo_min
-	spread_deg = rotary.spread_min_deg
 	_ray.collision_mask = Layers.PLAYER_SHOTS
 	_ray.collide_with_areas = true
+
+
+## Puts `stats` on one arm (LEFT / RIGHT): a fresh ArmWeapon and its mesh.
+func equip(side: int, stats: WeaponStats) -> void:
+	var w := ArmWeapon.new(stats)
+	if side == LEFT:
+		left = w
+	else:
+		right = w
+	mech.body.mount_weapon(side, stats)
+	if arms.move != MechMelee.Move.BUNKER:
+		arms.bunker = null
+	for s: int in [LEFT, RIGHT]:
+		var a: ArmWeapon = arm(s)
+		if a and a.stats.alt == WeaponStats.Alt.BUNKER:
+			arms.bunker = a.stats.alt_stats
+			arms.bunker_arm = s
+			return
+
+
+func arm(side: int) -> ArmWeapon:
+	return left if side < 0 else right
+
+
+static func arm_id(side: int) -> StringName:
+	return &"left_arm" if side < 0 else &"right_arm"
 
 
 func projectiles() -> ProjectileManager:
@@ -64,18 +91,36 @@ func update(delta: float, can_fire: bool) -> void:
 	var inp: MechInput = mech.input
 	_update_aim_point()
 	var wmult: float = mech.power.mult(PowerSystem.System.WEAPONS)
+	var rate: float = wmult * mech.overdrive.fire_rate_mult()
 	var left_ok: bool = can_fire and mech.arm_usable(&"left_arm")
 	var right_ok: bool = can_fire and mech.arm_usable(&"right_arm")
-	_update_rotary(delta, inp.fire_primary and right_ok and not arms.busy(MechMelee.RIGHT), wmult)
-	_update_missiles(delta, inp.fire_missiles and can_fire, wmult)
-	if not arms.busy(MechMelee.LEFT):
-		_update_plasma(delta, inp.fire_heavy and left_ok, wmult)
-	match arms.update(delta, inp.melee_pressed, inp.bunker_pressed, left_ok, right_ok):
+	_casing_timer -= delta
+	var bunker: bool = _update_arm(LEFT, delta, inp.fire_left, inp.alt_left, inp.alt_left_pressed, left_ok, rate, wmult)
+	bunker = _update_arm(RIGHT, delta, inp.fire_right, inp.alt_right, inp.alt_right_pressed, right_ok, rate, wmult) or bunker
+	_update_missiles(delta, inp.shoulder_pressed, can_fire, wmult)
+	match arms.update(delta, inp.melee_pressed, bunker, left_ok, right_ok):
 		MechMelee.Move.PUNCH:
 			strike(punch, mech.body.fist(arms.side).global_position, arms.damage_mult())
 		MechMelee.Move.BUNKER:
-			strike(melee, mech.body.fist(MechMelee.LEFT).global_position, 1.0)
-	mech.body.pose_arms(arms.arm_ext(MechMelee.LEFT), arms.arm_ext(MechMelee.RIGHT), arms.spike_out())
+			strike(arms.bunker, mech.body.fist(arms.side).global_position, 1.0)
+	mech.body.pose_arms(arms.arm_ext(LEFT), arms.arm_ext(RIGHT), arms.spike_out(), arms.bunker_arm)
+
+
+## Steps one arm's weapon and fires what it lets out. Returns true when its
+## alt-fire asks for the pile bunker.
+func _update_arm(side: int, delta: float, fire: bool, alt_held: bool, alt_pressed: bool, ok: bool, rate: float, wmult: float) -> bool:
+	var w: ArmWeapon = arm(side)
+	if arms.busy(side):
+		return ok and alt_pressed and w.stats.alt == WeaponStats.Alt.BUNKER
+	var n: int = w.update(delta, fire, alt_held, alt_pressed, ok, rate)
+	if n > 0:
+		_fire(side, w, n)
+	if w.heat_out > 0.0:
+		mech.heat.add(w.heat_out * sqrt(wmult))
+	var i: int = 0 if side < 0 else 1
+	_barrels[i] = fmod(_barrels[i] + w.spin * 45.0 * delta, TAU)
+	mech.body.set_weapon_state(side, _barrels[i], w.charge)
+	return w.bunker
 
 
 func _update_aim_point() -> void:
@@ -89,51 +134,47 @@ func _update_aim_point() -> void:
 	aim_part = col.get_meta(&"part_id", &"") as StringName if col else &""
 
 
-# --- rotary ------------------------------------------------------------------
+# --- arm weapons ---------------------------------------------------------
 
-func _update_rotary(delta: float, want: bool, wmult: float) -> void:
-	firing_rotary = false
-	if want:
-		spin = minf(spin + delta / rotary.spin_up, 1.0)
-	else:
-		spin = maxf(spin - delta / (rotary.spin_up * 2.0), 0.0)
-	_barrel_angle = fmod(_barrel_angle + spin * 45.0 * delta, TAU)
-	mech.body.rotary_barrels.rotation.z = _barrel_angle
-	if want and spin >= 1.0:
-		firing_rotary = true
-		spread_deg = minf(spread_deg + rotary.spread_growth_deg * delta, rotary.spread_max_deg)
-		_shot_accum += rotary.fire_rate * wmult * delta
-		while _shot_accum >= 1.0:
-			_shot_accum -= 1.0
-			_fire_round(wmult)
-		_casing_timer -= delta
-		if _casing_timer <= 0.0:
-			_casing_timer = 0.5
-			VfxManager.spawn(&"shell_casings", mech.body.rotary_muzzle.global_position + mech.aim_direction() * 6.0, mech.body.torso_pivot.global_basis.x)
-	else:
-		spread_deg = maxf(spread_deg - rotary.spread_recovery_deg * delta, rotary.spread_min_deg)
-		_shot_accum = 0.0
-
-
-func _fire_round(wmult: float) -> void:
+func _fire(side: int, w: ArmWeapon, n: int) -> void:
 	var pm: ProjectileManager = projectiles()
 	if pm == null:
 		return
-	var muzzle: Vector3 = mech.body.rotary_muzzle.global_position
-	var dir: Vector3 = spread_dir((aim_point - muzzle).normalized(), deg_to_rad(spread_deg * mech.weapon_spread_mult(&"right_arm")))
-	var info := DamageInfo.make(rotary.damage, rotary.damage_type, muzzle, dir, mech)
-	info.poise = rotary.poise
-	info.radius = 1.5
-	info.building_mult = rotary.building_mult
-	info.weapon = &"rotary"
-	pm.fire(ProjectileManager.Kind.BULLET, muzzle, dir * rotary.projectile_speed + mech.velocity, info,
-		Layers.PLAYER_SHOTS, rotary.max_range / rotary.projectile_speed)
-	mech.heat.add(rotary.heat_per_shot * sqrt(wmult))
-	mech.rig.add_trauma(0.01)
-	GameState.stats["shots_fired"] = int(GameState.stats["shots_fired"]) + 1
-	if RunRng.stream(&"fx").randf() < 0.5:
-		VfxManager.spawn(&"muzzle_flash", muzzle, dir, 0.8)
-	Events.weapon_fired.emit(&"rotary")
+	var s: WeaponStats = w.stats
+	var muzzle: Vector3 = mech.body.mount(side).muzzle.global_position
+	var aim: Vector3 = (aim_point - muzzle).normalized()
+	var cone: float = deg_to_rad(w.shot_spread_deg * mech.weapon_spread_mult(arm_id(side)))
+	var airburst: bool = w.shot_alt and s.alt == WeaponStats.Alt.AIRBURST
+	var life: float = s.max_range / s.projectile_speed
+	var radius: float = s.blast_radius if s.blast_radius > 0.0 else 1.5
+	if airburst:
+		# Fused to burst just short of whatever is under the crosshair.
+		life = clampf((muzzle.distance_to(aim_point) - s.alt_blast_radius * 0.5) / s.projectile_speed, 0.05, life)
+		radius = s.alt_blast_radius
+	elif s.behavior == WeaponStats.Behavior.CHARGE:
+		radius *= 0.5 + 0.5 * w.shot_damage_mult
+	for k: int in n:
+		for p: int in w.shot_pellets:
+			var dir: Vector3 = spread_dir(aim, cone)
+			var info := DamageInfo.make(s.damage * w.shot_damage_mult, s.damage_type, muzzle, dir, mech)
+			info.poise = s.poise * w.shot_damage_mult
+			info.radius = radius
+			info.sever_mult = s.sever_mult
+			info.building_mult = s.building_mult
+			info.weapon = s.id
+			pm.fire(s.projectile_kind, muzzle, dir * s.projectile_speed + mech.velocity, info, Layers.PLAYER_SHOTS, life)
+			GameState.stats["shots_fired"] = int(GameState.stats["shots_fired"]) + 1
+		Events.weapon_fired.emit(s.id)
+	var recoil: float = s.recoil_deg * float(n) * (w.shot_damage_mult if s.behavior == WeaponStats.Behavior.CHARGE else 1.0)
+	mech.rig.kick(deg_to_rad(recoil), deg_to_rad(recoil * 0.3 * float(side)))
+	mech.rig.add_trauma(minf(recoil * 0.12, 0.5))
+	if s.projectile_kind == ProjectileManager.Kind.PLASMA:
+		VfxManager.spawn(&"plasma_burst", muzzle, aim, 0.5)
+	elif s.behavior != WeaponStats.Behavior.AUTO or RunRng.stream(&"fx").randf() < 0.6:
+		VfxManager.spawn(&"muzzle_flash", muzzle, aim, clampf(0.6 + s.recoil_deg * 0.2, 0.6, 1.4))
+	if s.projectile_kind == ProjectileManager.Kind.BULLET and _casing_timer <= 0.0:
+		_casing_timer = 0.5
+		VfxManager.spawn(&"shell_casings", muzzle + mech.aim_direction() * 6.0, mech.body.torso_pivot.global_basis.x * float(side))
 
 
 static func spread_dir(dir: Vector3, cone: float) -> Vector3:
@@ -147,31 +188,65 @@ static func spread_dir(dir: Vector3, cone: float) -> Vector3:
 	return dir.rotated(perp, sqrt(rng.randf()) * cone)
 
 
+## Widest cone of the two arms (the reticle).
+func spread_deg() -> float:
+	return maxf(left.spread_deg, right.spread_deg)
+
+
+## Highest charge of the two arms (0..1).
+func charge() -> float:
+	return maxf(left.charge, right.charge)
+
+
+## Barrel spin of the spinning weapons, and whether one is streaming fire.
+func spin() -> float:
+	var s: float = 0.0
+	for w: ArmWeapon in [left, right]:
+		if w.stats.spin_up > 0.0:
+			s = maxf(s, w.spin)
+	return s
+
+
+func streaming() -> bool:
+	return (left.firing and left.stats.spin_up > 0.0) or (right.firing and right.stats.spin_up > 0.0)
+
+
+## Field of view multiplier: a zoomed arm narrows the view.
+func zoom() -> float:
+	var z: float = 1.0
+	for w: ArmWeapon in [left, right]:
+		if w.zoomed:
+			z = minf(z, w.stats.zoom_fov_mult)
+	return z
+
+
+## Projectile speed for the HUD lead marker (the right arm, else the left).
+func lead_speed() -> float:
+	return right.stats.projectile_speed if right.stats.projectile_speed > 0.0 else left.stats.projectile_speed
+
+
 # --- missiles ------------------------------------------------------------
 
 func lock_time() -> float:
 	return missiles.lock_time * mech.lock_time_mult()
 
 
-func _update_missiles(delta: float, holding: bool, wmult: float) -> void:
+func _update_missiles(delta: float, fire_pressed: bool, can_fire: bool, wmult: float) -> void:
 	ammo = minf(ammo + delta / missiles.ammo_regen_time, float(missiles.ammo_max))
 	var tgt: Node3D = mech.target_node
-	if not holding and _was_holding_missiles:
+	var in_cone: bool = tgt != null and mech.aim_direction().angle_to(tgt.global_position - mech.aim_origin()) <= deg_to_rad(missiles.lock_cone_deg)
+	lock.update(delta, can_fire and ammo >= 1.0, mech.target_id, in_cone, lock_time(), mech.lock_enabled())
+	_salvo_hold = _salvo_hold + delta if lock.is_locked() else 0.0
+	salvo = missiles.salvo_min + int(float(missiles.salvo_max - missiles.salvo_min) * clampf(_salvo_hold / missiles.salvo_grow_time, 0.0, 1.0))
+	if fire_pressed and can_fire:
 		var locked: bool = lock.is_locked() and tgt != null
 		var n: int = mini(salvo if locked else missiles.salvo_min, int(ammo))
 		if n > 0:
 			_launch_queue += n
 			_launch_target = tgt if locked else null
 			ammo -= float(n)
+			_salvo_hold = 0.0
 			Events.weapon_fired.emit(&"missile_salvo")
-	var in_cone: bool = tgt != null and mech.aim_direction().angle_to(tgt.global_position - mech.aim_origin()) <= deg_to_rad(missiles.lock_cone_deg)
-	lock.update(delta, holding, mech.target_id, in_cone, lock_time(), mech.lock_enabled())
-	if holding and lock.is_locked():
-		_salvo_hold += delta
-	else:
-		_salvo_hold = 0.0
-	salvo = missiles.salvo_min + int(float(missiles.salvo_max - missiles.salvo_min) * clampf(_salvo_hold / missiles.salvo_grow_time, 0.0, 1.0))
-	_was_holding_missiles = holding
 	if _launch_queue > 0:
 		_launch_timer -= delta
 		while _launch_queue > 0 and _launch_timer <= 0.0:
@@ -210,46 +285,6 @@ func _launch_one(wmult: float) -> void:
 	Events.weapon_fired.emit(&"missile")
 
 
-# --- plasma --------------------------------------------------------------
-
-func _update_plasma(delta: float, holding: bool, wmult: float) -> void:
-	plasma_cooldown = maxf(plasma_cooldown - delta, 0.0)
-	if holding and plasma_cooldown <= 0.0:
-		if not _charging:
-			Events.weapon_fired.emit(&"plasma_charge")
-		_charging = true
-		charge = minf(charge + delta * wmult / plasma.charge_time, 1.0)
-	elif _charging:
-		_charging = false
-		if charge >= plasma.min_charge and mech.arm_usable(&"left_arm") and not mech.weapons_locked():
-			_fire_plasma(charge, wmult)
-		charge = 0.0
-	mech.body.set_plasma_charge(charge)
-
-
-func _fire_plasma(c: float, wmult: float) -> void:
-	var pm: ProjectileManager = projectiles()
-	if pm == null:
-		return
-	var muzzle: Vector3 = mech.body.plasma_muzzle.global_position
-	var dir: Vector3 = spread_dir((aim_point - muzzle).normalized(), deg_to_rad(0.3 * mech.weapon_spread_mult(&"left_arm")))
-	var info := DamageInfo.make(plasma.damage * c, plasma.damage_type, muzzle, dir, mech)
-	info.poise = plasma.poise * c
-	info.radius = plasma.blast_radius * (0.5 + 0.5 * c)
-	info.sever_mult = plasma.sever_mult
-	info.building_mult = plasma.building_mult
-	info.weapon = &"plasma"
-	pm.fire(ProjectileManager.Kind.PLASMA, muzzle, dir * plasma.projectile_speed, info, Layers.PLAYER_SHOTS,
-		plasma.max_range / plasma.projectile_speed)
-	mech.heat.add(plasma.heat_per_shot * c * sqrt(wmult))
-	plasma_cooldown = plasma.cooldown
-	mech.rig.kick(deg_to_rad(2.5 * c), deg_to_rad(-1.0))
-	mech.rig.add_trauma(0.35 * c)
-	VfxManager.spawn(&"plasma_burst", muzzle, dir, 0.5)
-	GameState.stats["shots_fired"] = int(GameState.stats["shots_fired"]) + 1
-	Events.weapon_fired.emit(&"plasma")
-
-
 # --- melee ---------------------------------------------------------------
 
 ## A punch or the pile bunker from a fist: the monster part closest to it
@@ -282,7 +317,7 @@ func strike(stats: WeaponStats, origin: Vector3, damage_mult: float) -> int:
 	info.sever_mult = stats.sever_mult
 	info.building_mult = stats.building_mult
 	info.weapon = stats.id
-	var heavy: bool = stats == melee or damage_mult > 1.0
+	var heavy: bool = stats != punch or damage_mult > 1.0
 	var hit_kind: int = DamageInfo.Hit.NONE
 	if best:
 		info.position = (best as Node3D).global_position.lerp(origin, 0.3)

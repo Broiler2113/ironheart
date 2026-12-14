@@ -184,11 +184,30 @@ func test_body_rig_moves_the_fist_and_stake() -> void:
 	var body := MechBody.new()
 	add_child_autofree(body)
 	body.build()
+	var plasma := load("res://data/mech/weapon_stats_plasma.tres") as WeaponStats
+	var left_spike: Node3D = body.mount_weapon(MechMelee.LEFT, plasma).spike
+	var right_spike: Node3D = body.mount_weapon(MechMelee.RIGHT, plasma).spike
 	var guard: Vector3 = body.to_local(body.fist(MechMelee.RIGHT).global_position)
 	body.pose_arms(0.0, 1.0, 1.0)
 	var thrown: Vector3 = body.to_local(body.fist(MechMelee.RIGHT).global_position)
 	assert_lt(thrown.z, guard.z - 3.0, "the punch reaches forward (%.1f -> %.1f)" % [guard.z, thrown.z])
 	assert_lt(thrown.x, guard.x - 3.0, "and swings inward toward the aim line (%.1f -> %.1f)" % [guard.x, thrown.x])
-	assert_lt(body.bunker_spike.position.z, MechBody.SPIKE_REST_Z - 5.0, "the stake drives out")
+	assert_lt(left_spike.position.z, MechBody.SPIKE_REST_Z - 5.0, "the stake drives out")
+	assert_eq(right_spike.position.z, MechBody.SPIKE_REST_Z, "only on the bunker's arm")
+	body.pose_arms(0.0, 0.0, 1.0, MechMelee.RIGHT)
+	assert_lt(right_spike.position.z, MechBody.SPIKE_REST_Z - 5.0, "a bunker on the right arm drives the right stake")
 	body.pose_arms(0.0, 0.0, 0.0)
 	assert_almost_eq(body.to_local(body.fist(MechMelee.RIGHT).global_position), guard, Vector3.ONE * 0.01, "back to guard")
+
+
+func test_bunker_on_the_right_arm() -> void:
+	var m := _melee()
+	m.bunker_arm = MechMelee.RIGHT
+	m.update(DT, false, true, true, true)
+	assert_eq(m.move, MechMelee.Move.BUNKER)
+	assert_eq(m.side, MechMelee.RIGHT, "the stake drives from the arm that carries it")
+	assert_true(m.busy(MechMelee.RIGHT) and not m.busy(MechMelee.LEFT))
+	var m2 := _melee()
+	m2.bunker_arm = MechMelee.RIGHT
+	m2.update(DT, false, true, true, false)
+	assert_eq(m2.move, MechMelee.Move.NONE, "not with that arm gone")

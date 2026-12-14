@@ -217,19 +217,19 @@ func test_damaged_legs_slow_the_walk() -> void:
 
 
 func test_destroyed_arm_disables_its_weapon() -> void:
-	mech.input.fire_heavy = true
+	mech.input.fire_left = true
 	_run(0.3)
-	assert_gt(mech.weapons.charge, 0.0, "plasma charges with the arm intact")
-	mech.input.fire_heavy = false
+	assert_gt(mech.weapons.left.charge, 0.0, "plasma charges with the arm intact")
+	mech.input.fire_left = false
 	_run(0.1)
 	_cripple(&"left_arm", 0.0)
-	mech.input.fire_heavy = true
+	mech.input.fire_left = true
 	_run(0.3)
-	assert_eq(mech.weapons.charge, 0.0, "no plasma without the left arm")
+	assert_eq(mech.weapons.left.charge, 0.0, "no plasma without the left arm")
 	_cripple(&"right_arm", 0.0)
-	mech.input.fire_primary = true
+	mech.input.fire_right = true
 	_run(1.0)
-	assert_false(mech.weapons.firing_rotary, "no rotary without the right arm")
+	assert_false(mech.weapons.right.firing, "no rotary without the right arm")
 
 
 func test_sensor_loss_disables_lock_and_scrambles_hud() -> void:

@@ -1,6 +1,8 @@
 class_name MechStats
 extends Resource
-## Mech tuning (data/mech/mech_stats.tres). See docs/TUNING.md.
+## Mech tuning (data/mech/mech_stats.tres). See docs/TUNING.md. The mech
+## runs on a copy resolved against its loadout (StatResolver), which also
+## fills the derived values at the end.
 
 @export_group("Movement")
 ## Top speed on the legs (cruise) and holding sprint (forward only), m/s.
@@ -110,6 +112,38 @@ extends Resource
 ## EMP duration multiplier when the raised shield faces the source.
 @export var shield_emp_mult: float
 
+@export_group("Weight and power")
+## Spec v2 7.1, 7.5: installed module weight (t) against this capacity sets
+## the weight class: Light below light_below of it, Heavy above heavy_above.
+@export var weight_capacity: float
+@export var light_below: float
+@export var heavy_above: float
+## Acceleration times and leg turn rate are multiplied by these.
+@export var light_accel_mult: float
+@export var heavy_accel_mult: float
+@export var light_turn_mult: float
+@export var heavy_turn_mult: float
+## Dash charges gained (Light) or lost (Heavy).
+@export var class_boost_charges: int
+## Knockback and stun taken are multiplied by these.
+@export var light_stagger_mult: float
+@export var heavy_stagger_mult: float
+## Past the capacity: speed lost = penalty * over * (1 + 10 * over).
+@export var overweight_penalty: float
+## Total module power draw above this scales every system down.
+@export var reactor_output: float
+
+@export_group("Overdrive")
+@export var overdrive_duration: float
+@export var overdrive_speed_mult: float
+@export var overdrive_fire_rate_mult: float
+@export var overdrive_dissipation_mult: float
+## Heat added when it runs out, as a share of max heat.
+@export var meltdown_heat: float
+@export var meltdown_duration: float
+@export var meltdown_dissipation_mult: float
+@export var overdrive_cooldown: float
+
 @export_group("Damage")
 ## Components with HP and armor (spec 7.3); ids match the mech hitboxes.
 @export var components: Array[MechComponentStats]
@@ -175,3 +209,10 @@ extends Resource
 @export var finisher_lock_time: float
 @export var finisher_charge_time: float
 @export var finisher_recover_time: float
+
+# Derived by StatResolver.resolve() (not saved).
+var loadout_weight: float = 0.0
+var power_draw: float = 0.0
+var weight_class: int = 1  ## StatResolver.WeightClass
+var stagger_mult: float = 1.0
+var power_supply: float = 1.0

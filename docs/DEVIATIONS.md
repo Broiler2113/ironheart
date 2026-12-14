@@ -54,6 +54,40 @@ Each entry: what the spec asked for, what was built instead, and why.
   every awake rigid body, not just the debris pool: the pool gets the cap
   minus `DebrisPool.PART_RESERVE` (8), the most the monster can shed (two
   arms, the tail, four back plates). v1 let these go over the cap by a few.
+- **v2.12 Starter arm weapons.** Section 7.7 lists weapon families, not a
+  starter set; M2 ships six, each with one alt-fire: rotary cannon (alt:
+  focus burst, 14 tight rounds), plasma bunker (charged plasma; alt: the
+  pile bunker), burst rifle and marksman rifle (alt held: zoom, tighter and
+  harder rounds), autocannon (alt: an airburst shell fused half its blast
+  radius short of the crosshair) and double-barrel shotgun (alt: a slug
+  worth the whole blast). The plasma bunker is v1's left arm, so the pile
+  bunker moved from its own button to the left alt-fire (Mouse 4 / LB),
+  where section 6 puts alt-fires; the grapple struggle and the finisher
+  still use melee and the left alt-fire. Until the hangar (M14), F1 and F2
+  cycle the arms through the six.
+- **v2.13 Shoulder pods lock by themselves.** Missiles lock onto the
+  targeted part while it stays in the lock cone and the salvo grows while
+  locked; E (a tap of pad Y) fires, homing if locked. Holding pad Y vents.
+  The part under the crosshair becomes the target; a Tab pick holds inside
+  the lock cone, and for 1.5 s anywhere so Tab can step through parts out
+  of view.
+- **v2.14 Weight, power and overdrive numbers.** The spec gives the rules
+  but not the numbers: capacity 100 t (Light under 60%, Heavy over 85%),
+  acceleration x0.7 / x1.4, turn rate x1.15 / x0.85, one dash charge more /
+  less, stagger x1.3 / x0.7; over capacity, an escalating strain cuts top
+  speed (10% at 110%, 30% at 120%, at most 75%). Reactor output 100; a draw
+  above it scales every power multiplier by output / draw. Overdrive lasts
+  8 s (speed x1.2, fire rate x1.35, dissipation x2), then the meltdown adds
+  half of max heat and halves dissipation for 6 s; the spec's "partial
+  shutdown risk" is the overheat that heat spike causes on a hot mech.
+  The spec sets no recharge; it is 45 s.
+- **v2.15 Sweeps against closing surfaces.** Projectile sweeps start
+  `ProjectileManager.CLOSING_SPEED` (100 m/s) times the frame behind the
+  round after its first frame, so a surface closing at up to 100 m/s
+  cannot pass a round between two sweeps. A round that bursts at the end of
+  its life (airburst, a missile that lost its target) damages monster and
+  mech hitboxes in its radius; a round that struck something still splashes
+  only the world around it, as in v1.
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 

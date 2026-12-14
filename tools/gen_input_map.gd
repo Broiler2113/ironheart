@@ -45,6 +45,8 @@ const DEFAULTS: Dictionary = {
 	"wipe": ["key:B"],
 	"pause": ["key:Escape", "joy:6"],
 	"skip_intro": ["key:Enter", "joy:0"],
+	"debug_cycle_left": ["key:F1"],
+	"debug_cycle_right": ["key:F2"],
 	"debug_overlay": ["key:F3"],
 	"debug_teleport": ["key:F4"],
 	"debug_heal": ["key:F5"],

@@ -109,10 +109,9 @@ func _missiles_on_plate(mon: Monster) -> void:
 	var dmg: Dictionary = {}
 	var on_dmg := func(id: StringName, a: float, _f: float) -> void: dmg[id] = float(dmg.get(id, 0.0)) + a
 	Events.monster_part_damaged.connect(on_dmg)
-	mech.input.fire_missiles = true
 	await wait(2.7)
 	var salvo: int = mech.weapons.salvo
-	mech.input.fire_missiles = false
+	pilot.press(&"shoulder_pressed")
 	await wait(4.0)
 	Events.monster_part_damaged.disconnect(on_dmg)
 	pilot.aim_node = null

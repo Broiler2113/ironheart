@@ -6,7 +6,7 @@ extends GutTest
 func test_every_tunable_is_documented() -> void:
 	var classes: Array[Script] = [DifficultyPreset, QualityPreset, MechStats, MechComponentStats, WeaponStats,
 		MonsterStats, MonsterPartStats, AttackStats, CityLayout, BuildingArchetype, PropStats, SoundBank,
-		SoundEvent, FlowStats, CommsScript]
+		SoundEvent, FlowStats, CommsScript, MechLoadout]
 	var doc: String = FileAccess.get_file_as_string("res://docs/TUNING.md")
 	var missing: Array[String] = []
 	for s: Script in classes:

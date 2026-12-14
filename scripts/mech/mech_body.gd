@@ -2,8 +2,9 @@ class_name MechBody
 extends Node3D
 ## Visual rig of the mech built from primitives: legs (rotated to the legs
 ## heading), torso twist pivot, pitch pivot carrying the cockpit, missile
-## pods and two arms (shoulder, elbow, forearm weapon, fist), plus one Area3D
-## hitbox per damage component. -Z is forward.
+## pods and two arms (shoulder, elbow, forearm, fist; mount_weapon() puts the
+## loadout's weapon on each forearm), plus one Area3D hitbox per damage
+## component. -Z is forward.
 
 const COMPONENT_HITBOXES: Dictionary = {
 	# component: [parent ("upper" or "legs"), position, box size]
@@ -28,11 +29,8 @@ var legs_pivot: Node3D
 var torso_pivot: Node3D
 var upper_pivot: Node3D
 var cockpit_anchor: Node3D
-var rotary_barrels: Node3D
-var rotary_muzzle: Marker3D
-var plasma_muzzle: Marker3D
-var plasma_glow: MeshInstance3D
-var bunker_spike: MeshInstance3D
+## Forearm weapons, left and right (null until mounted).
+var mounts: Array[Mount] = [null, null]
 var missile_ports: Array[Marker3D] = []
 var thrusters: Array[Node3D] = []
 var hitboxes: Dictionary = {}  ## component -> Area3D
@@ -43,13 +41,27 @@ var _shoulders: Array[Node3D] = []  ## left, right
 var _elbows: Array[Node3D] = []
 var _fists: Array[Node3D] = []
 var _rods: Array[MeshInstance3D] = []
-var _plasma_mat: StandardMaterial3D
+var _hull: StandardMaterial3D
+var _dark: StandardMaterial3D
+var _accent: StandardMaterial3D
+
+
+## A weapon mesh on one forearm.
+class Mount:
+	var root: Node3D
+	var muzzle: Marker3D
+	var spinner: Node3D = null  ## barrels that spin up
+	var glow: StandardMaterial3D = null  ## charge glow
+	var spike: Node3D = null  ## pile bunker stake
 
 
 func build() -> void:
-	var hull := MeshUtil.mat(Color(0.32, 0.34, 0.36), 0.55, 0.6)
-	var dark := MeshUtil.mat(Color(0.14, 0.15, 0.16), 0.6, 0.7)
-	var accent := MeshUtil.mat(Color(0.85, 0.42, 0.12), 0.5, 0.3)
+	_hull = MeshUtil.mat(Color(0.32, 0.34, 0.36), 0.55, 0.6)
+	_dark = MeshUtil.mat(Color(0.14, 0.15, 0.16), 0.6, 0.7)
+	_accent = MeshUtil.mat(Color(0.85, 0.42, 0.12), 0.5, 0.3)
+	var hull: StandardMaterial3D = _hull
+	var dark: StandardMaterial3D = _dark
+	var accent: StandardMaterial3D = _accent
 	var glow := MeshUtil.mat(Color(1.0, 0.5, 0.2), 0.4, 0.0, Color(1.0, 0.45, 0.15), 3.0)
 
 	legs_pivot = MeshUtil.pivot("Legs", self)
@@ -73,9 +85,7 @@ func build() -> void:
 	cockpit_anchor = MeshUtil.pivot("CockpitAnchor", upper_pivot, Vector3(0.0, 3.0, -3.6))
 	MeshUtil.box(Vector3(5.6, 0.5, 4.6), hull, upper_pivot, Vector3(0.0, 5.0, -3.5))
 
-	# Arms: shoulder, upper arm, elbow, forearm carrying a weapon, fist. Right
-	# forearm: rotary cannon, barrels flush with the fist. Left forearm: plasma
-	# cannon over the pile bunker, whose stake drives out past the fist.
+	# Arms: shoulder, upper arm, elbow, forearm carrying a weapon, fist.
 	for side: int in [-1, 1]:
 		var shoulder := MeshUtil.pivot("LeftShoulder" if side < 0 else "RightShoulder", upper_pivot, Vector3(7.4 * side, 0.8, 0.0))
 		MeshUtil.box(Vector3(3.8, 3.8, 4.4), hull, shoulder)
@@ -94,25 +104,6 @@ func build() -> void:
 		_shoulders.append(shoulder)
 		_elbows.append(elbow)
 		_fists.append(hand)
-		if side > 0:
-			MeshUtil.box(Vector3(2.2, 2.2, 4.6), dark, elbow, Vector3(2.2, 0.6, -3.4))
-			rotary_barrels = MeshUtil.pivot("Barrels", elbow, Vector3(2.2, 0.6, -8.4))
-			for i: int in 6:
-				var a: float = TAU * float(i) / 6.0
-				MeshUtil.cylinder(0.26, 0.26, 5.0, dark, rotary_barrels, Vector3(cos(a) * 0.65, sin(a) * 0.65, 0.0), Vector3(90.0, 0.0, 0.0), 6)
-			MeshUtil.cylinder(1.05, 1.05, 1.0, accent, rotary_barrels, Vector3(0.0, 0.0, 2.2), Vector3(90.0, 0.0, 0.0))
-			rotary_muzzle = Marker3D.new()
-			rotary_muzzle.position = Vector3(2.2, 0.6, -11.0)
-			elbow.add_child(rotary_muzzle)
-		else:
-			MeshUtil.cylinder(1.2, 1.35, 7.0, dark, elbow, Vector3(-2.2, 0.6, -5.0), Vector3(90.0, 0.0, 0.0))
-			_plasma_mat = MeshUtil.mat(Color(0.3, 0.7, 1.0), 0.3, 0.0, Color(0.3, 0.7, 1.0), 0.2)
-			plasma_glow = MeshUtil.cylinder(1.4, 1.4, 0.5, _plasma_mat, elbow, Vector3(-2.2, 0.6, -8.0), Vector3(90.0, 0.0, 0.0))
-			MeshUtil.cylinder(1.4, 1.4, 0.5, _plasma_mat, elbow, Vector3(-2.2, 0.6, -2.6), Vector3(90.0, 0.0, 0.0))
-			plasma_muzzle = Marker3D.new()
-			plasma_muzzle.position = Vector3(-2.2, 0.6, -8.8)
-			elbow.add_child(plasma_muzzle)
-			bunker_spike = MeshUtil.cylinder(0.05, 0.55, 5.0, accent, elbow, Vector3(0.0, -1.9, SPIKE_REST_Z), Vector3(-90.0, 0.0, 0.0), 8)
 
 	# Shoulder missile pods.
 	for side: int in [-1, 1]:
@@ -167,9 +158,10 @@ func pose(legs_heading: float, torso_world_yaw: float, pitch: float, stride_phas
 
 
 ## Arm extension per arm (-1 drawn back, 0 guard, 1 punch thrown) and the
-## bunker stake (-0.5 loaded back, 0 rest, 1 driven out). The punch swings
-## the arm forward and inward to meet the aim line ahead of the cockpit.
-func pose_arms(ext_left: float, ext_right: float, spike: float) -> void:
+## bunker stake on `spike_side`'s arm (-0.5 loaded back, 0 rest, 1 driven
+## out). The punch swings the arm forward and inward to meet the aim line
+## ahead of the cockpit.
+func pose_arms(ext_left: float, ext_right: float, spike: float, spike_side: int = -1) -> void:
 	for i: int in 2:
 		var side: float = -1.0 if i == 0 else 1.0
 		var e: float = ext_left if i == 0 else ext_right
@@ -179,7 +171,72 @@ func pose_arms(ext_left: float, ext_right: float, spike: float) -> void:
 		_elbows[i].rotation.x = lerpf(GUARD_TILT, -0.12, out) + back * 0.6
 		_elbows[i].position = ELBOW + Vector3(0.0, 0.0, back * 1.4 - out * PUNCH_REACH)
 		_rods[i].visible = out > 0.0
-	bunker_spike.position.z = SPIKE_REST_Z - spike * (7.0 if spike > 0.0 else 5.0)
+		var m: Mount = mounts[i]
+		if m and m.spike:
+			var sp: float = spike if (i == 0) == (spike_side < 0) else 0.0
+			m.spike.position.z = SPIKE_REST_Z - sp * (7.0 if sp > 0.0 else 5.0)
+
+
+## Builds the forearm weapon for `stats` on one arm (-1 left, 1 right),
+## replacing the one there. The weapon sits on the outboard side.
+func mount_weapon(side: int, stats: WeaponStats) -> Mount:
+	var i: int = 0 if side < 0 else 1
+	if mounts[i]:
+		mounts[i].root.queue_free()
+	var m := Mount.new()
+	m.root = MeshUtil.pivot("Weapon_" + String(stats.id), _elbows[i])
+	var x: float = 2.2 * float(signi(side))
+	var along := Vector3(90.0, 0.0, 0.0)
+	var muzzle_z: float = -11.0
+	match stats.id:
+		&"rotary":
+			MeshUtil.box(Vector3(2.2, 2.2, 4.6), _dark, m.root, Vector3(x, 0.6, -3.4))
+			m.spinner = MeshUtil.pivot("Barrels", m.root, Vector3(x, 0.6, -8.4))
+			for k: int in 6:
+				var a: float = TAU * float(k) / 6.0
+				MeshUtil.cylinder(0.26, 0.26, 5.0, _dark, m.spinner, Vector3(cos(a) * 0.65, sin(a) * 0.65, 0.0), along, 6)
+			MeshUtil.cylinder(1.05, 1.05, 1.0, _accent, m.spinner, Vector3(0.0, 0.0, 2.2), along)
+		&"plasma":
+			MeshUtil.cylinder(1.2, 1.35, 7.0, _dark, m.root, Vector3(x, 0.6, -5.0), along)
+			m.glow = MeshUtil.mat(Color(0.3, 0.7, 1.0), 0.3, 0.0, Color(0.3, 0.7, 1.0), 0.2)
+			MeshUtil.cylinder(1.4, 1.4, 0.5, m.glow, m.root, Vector3(x, 0.6, -8.0), along)
+			MeshUtil.cylinder(1.4, 1.4, 0.5, m.glow, m.root, Vector3(x, 0.6, -2.6), along)
+			m.spike = MeshUtil.cylinder(0.05, 0.55, 5.0, _accent, m.root, Vector3(0.0, -1.9, SPIKE_REST_Z), Vector3(-90.0, 0.0, 0.0), 8)
+			muzzle_z = -8.8
+		&"burst_rifle":
+			MeshUtil.box(Vector3(1.5, 1.7, 9.0), _dark, m.root, Vector3(x, 0.6, -5.5))
+			MeshUtil.cylinder(0.35, 0.35, 4.0, _dark, m.root, Vector3(x, 0.6, -11.8), along, 8)
+			MeshUtil.box(Vector3(1.0, 2.2, 1.4), _accent, m.root, Vector3(x, -0.8, -4.0))
+			muzzle_z = -13.9
+		&"marksman":
+			MeshUtil.box(Vector3(1.7, 1.9, 7.0), _dark, m.root, Vector3(x, 0.6, -4.5))
+			MeshUtil.cylinder(0.42, 0.42, 9.0, _dark, m.root, Vector3(x, 0.6, -12.5), along, 8)
+			MeshUtil.box(Vector3(0.9, 0.9, 3.2), _accent, m.root, Vector3(x, 2.0, -5.0))
+			muzzle_z = -17.1
+		&"autocannon":
+			MeshUtil.box(Vector3(2.8, 2.8, 6.0), _hull, m.root, Vector3(x, 0.6, -4.0))
+			MeshUtil.cylinder(0.75, 0.75, 6.5, _dark, m.root, Vector3(x, 0.6, -10.0), along)
+			MeshUtil.box(Vector3(1.9, 1.9, 1.2), _accent, m.root, Vector3(x, 0.6, -13.2))
+			MeshUtil.cylinder(1.3, 1.3, 1.6, _dark, m.root, Vector3(x, -1.4, -3.0), Vector3(0.0, 0.0, 90.0))
+			muzzle_z = -13.9
+		&"shotgun":
+			MeshUtil.box(Vector3(2.8, 2.0, 4.4), _hull, m.root, Vector3(x, 0.6, -3.2))
+			for k: float in [-0.65, 0.65]:
+				MeshUtil.cylinder(0.6, 0.6, 7.0, _dark, m.root, Vector3(x + k, 0.6, -8.6), along, 10)
+			MeshUtil.box(Vector3(2.8, 0.5, 1.0), _accent, m.root, Vector3(x, 1.7, -5.0))
+			muzzle_z = -12.2
+		_:
+			MeshUtil.box(Vector3(1.8, 1.8, 8.0), _dark, m.root, Vector3(x, 0.6, -5.0))
+			muzzle_z = -9.2
+	m.muzzle = Marker3D.new()
+	m.muzzle.position = Vector3(x, 0.6, muzzle_z)
+	m.root.add_child(m.muzzle)
+	mounts[i] = m
+	return m
+
+
+func mount(side: int) -> Mount:
+	return mounts[0 if side < 0 else 1]
 
 
 ## MechMelee.LEFT (-1) or RIGHT (1).
@@ -187,8 +244,15 @@ func fist(side: int) -> Node3D:
 	return _fists[0 if side < 0 else 1]
 
 
-func set_plasma_charge(charge: float) -> void:
-	_plasma_mat.emission_energy_multiplier = 0.2 + charge * 6.0
+## Barrel spin (radians) and charge glow (0..1) of one arm's weapon.
+func set_weapon_state(side: int, barrel_angle: float, charge: float) -> void:
+	var m: Mount = mount(side)
+	if m == null:
+		return
+	if m.spinner:
+		m.spinner.rotation.z = barrel_angle
+	if m.glow:
+		m.glow.emission_energy_multiplier = 0.2 + charge * 6.0
 
 
 ## Component hitbox nearest to a world point.

@@ -2,12 +2,14 @@ class_name CameraRig
 extends Node3D
 ## The pilot's head inside the cockpit. Layers, each scaled by accessibility
 ## settings: free-look, footstep bob and sway, trauma shake (trauma squared
-## into noise), boost and landing kicks, idle breathing, FOV kick.
+## into noise), boost and landing kicks, idle breathing, FOV kick, and the
+## zoom of a weapon's alt-fire (`zoom`, a field of view multiplier).
 
 var stats: MechStats = null
 var camera: Camera3D = null
 var look: Vector2 = Vector2.ZERO  ## free-look offset, x = yaw, y = pitch (radians)
 var trauma: float = 0.0
+var zoom: float = 1.0
 
 var _base_pos: Vector3 = Vector3.ZERO
 var _bob: Vector3 = Vector3.ZERO
@@ -15,6 +17,7 @@ var _bob_vel: Vector3 = Vector3.ZERO
 var _kick: Vector3 = Vector3.ZERO
 var _kick_vel: Vector3 = Vector3.ZERO
 var _fov_kick: float = 0.0
+var _zoom: float = 1.0
 var _t: float = 0.0
 var _noise := FastNoiseLite.new()
 
@@ -78,7 +81,8 @@ func update_rig(delta: float, look_input: Vector2, free_look_active: bool, idle:
 	var kick_scale: float = Settings.camera_shake
 	rotation = Vector3(look.y + _kick.x * kick_scale + shake_rot.x, look.x + shake_rot.y, _kick.z * Settings.head_bob + shake_rot.z)
 	_fov_kick = move_toward(_fov_kick, 0.0, delta * 22.0)
-	camera.fov = Settings.vertical_fov(Settings.fov + _fov_kick)
+	_zoom = move_toward(_zoom, zoom, delta * 4.0)
+	camera.fov = Settings.vertical_fov(Settings.fov * _zoom + _fov_kick)
 
 
 func _on_camera_trauma(amount: float, world_pos: Vector3) -> void:

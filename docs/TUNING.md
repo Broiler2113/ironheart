@@ -114,6 +114,27 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 | grapple_gain, grapple_decay, grapple_time_limit | Struggle progress per alternating melee / left alt-fire press, decay per second, seconds before the grip slips (0.09, 0.12, 6: about 3 to 5 s of steady presses) | 0.06 – 0.14, 0.05 – 0.2, 4 – 9 |
 | finisher_lock_time, finisher_charge_time, finisher_recover_time | Finisher stages: lock onto the core, bunker charge, hold after the thrust | 0.5 – 1.2, 1 – 2, 1 – 2.5 |
 
+### Weight, power and overdrive (spec v2 7.1, 7.5) — `StatResolver`, `Overdrive`
+
+`StatResolver.resolve(base, loadout)` sums the loadout's module `weight` and
+`power_draw` into a resolved copy of these stats; the class comes from
+weight / `weight_capacity`.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| weight_capacity | Chassis capacity (t); past it, overweight strain | 80 – 140 |
+| light_below, heavy_above | Weight ratio under which the mech is Light, over which it is Heavy | 0.5 – 0.7, 0.8 – 0.95 |
+| light_accel_mult, heavy_accel_mult | Multiplier on the acceleration times (lower is faster) | 0.6 – 0.85, 1.2 – 1.6 |
+| light_turn_mult, heavy_turn_mult | Multiplier on the leg turn rate | 1.05 – 1.25, 0.75 – 0.95 |
+| class_boost_charges | Dash charges a Light mech gains and a Heavy one loses | 0 – 1 |
+| light_stagger_mult, heavy_stagger_mult | Knockback and stun multiplier from monster hits | 1.1 – 1.5, 0.5 – 0.9 |
+| overweight_penalty | Speed share lost per unit over capacity, growing with the excess (capped at 75%) | 0.3 – 1 |
+| reactor_output | Power the modules may draw; above it every system scales by output / draw | 80 – 140 |
+| overdrive_duration, overdrive_cooldown | Seconds of overdrive (V); seconds after the meltdown before it is ready again | 6 – 10, 30 – 90 |
+| overdrive_speed_mult, overdrive_fire_rate_mult, overdrive_dissipation_mult | Speed, fire rate (and charge / reload) and heat dissipation while active | 1.1 – 1.3, 1.2 – 1.5, 1.5 – 3 |
+| meltdown_heat | Heat added when the overdrive ends, as a share of max heat (a hot mech overheats) | 0.3 – 0.7 |
+| meltdown_duration, meltdown_dissipation_mult | Seconds of slow dissipation after the meltdown, and its multiplier | 4 – 8, 0.3 – 0.7 |
+
 ### Damage and repair (spec 7.3) — `MechIntegrity`
 
 Each component is a `MechComponentStats` sub-resource (`components`), with ids
@@ -156,24 +177,40 @@ are reactor at 0, cockpit at 0, or structure at 0.
 
 ## Weapons — `data/mech/weapon_stats_*.tres` (`WeaponStats`)
 
-Weapons power scales rotary fire rate and plasma charge speed linearly and
-heat per shot by its square root. `melee` is the pile bunker (its own
-button), `punch` the fists (`MechMelee`); a punch or bunker hits the monster part nearest the fist
-inside a sphere `reach * 0.6` wide centred `reach * 0.45` along the aim.
+Arm weapons (`ArmWeapon`) fire by `behavior` and alt-fire by `alt`.
+Weapons power and overdrive scale fire rate, charge speed and reloads; power
+also scales heat per shot by its square root. `melee` is the pile bunker
+(the plasma bunker's alt-fire), `punch` the fists (`MechMelee`); a punch or
+bunker hits the monster part nearest the fist inside a sphere `reach * 0.6`
+wide centred `reach * 0.45` along the aim. The six starter arm weapons are
+`rotary`, `plasma`, `burst_rifle`, `marksman`, `autocannon` and `shotgun`;
+`missiles` are the shoulder pods.
 
 | Field | Used by | Purpose |
 |---|---|---|
 | damage, damage_type, poise | all | Hit damage, `DamageInfo.Type`, stagger build-up |
 | building_mult, sever_mult | all | Multipliers vs. buildings and severable parts |
-| heat_per_shot | all | Heat per round / missile / full-charge bolt / strike |
-| projectile_speed, max_range, blast_radius | rotary, missiles, plasma | Travel speed (m/s), range (m), splash radius (m) |
-| fire_rate, spin_up | rotary | Rounds per second at full spin; spin-up seconds |
-| spread_min_deg, spread_max_deg, spread_growth_deg, spread_recovery_deg | rotary | Cone growth under sustained fire and recovery |
+| heat_per_shot | all | Heat per round / pellet blast / missile / full-charge bolt / strike |
+| weight, power_draw | modules | Tonnes toward the weight class; power drawn from the reactor |
+| recoil_deg | arm weapons | Camera kick per shot (degrees) |
+| behavior | arm weapons | `WeaponStats.Behavior`: AUTO (held stream), BURST (bursts of `burst_count`; 1 for single shots), SHOTGUN (pellet blasts from a magazine), CHARGE (charge on hold, fire on release) |
+| projectile_kind | arm weapons | `ProjectileManager.Kind` drawn and how it detonates: BULLET, MISSILE, PLASMA, ACID, SHELL (shells explode on impact and at the end of their life) |
+| projectile_speed, max_range, blast_radius | firing weapons | Travel speed (m/s), range (m), splash radius (m) |
+| fire_rate, spin_up | firing weapons | AUTO: rounds per second (at full spin); BURST: bursts per second; SHOTGUN: blasts per second; spin-up seconds (0: fires at once) |
+| spread_min_deg, spread_max_deg, spread_growth_deg, spread_recovery_deg | firing weapons | Cone growth under sustained fire and recovery; a shotgun's pellets use `spread_max_deg` |
+| burst_count, burst_interval | BURST | Rounds per burst and seconds between them |
+| pellets, magazine, reload_time | SHOTGUN | Pellets per blast; blasts before the reload; reload seconds |
+| alt | arm weapons | `WeaponStats.Alt` on the alt button: FOCUS (a tight burst), ZOOM (held: narrower view, tighter and harder shots), AIRBURST (a shell bursting short of the aim point), SLUG (one pellet worth the whole blast), BUNKER (the pile bunker in `alt_stats`) |
+| alt_count | FOCUS, AIRBURST, SLUG | Rounds one alt press queues |
+| alt_damage_mult, alt_spread_mult, alt_heat_mult | alt-fire | Damage (per pellet for a slug), cone and heat multipliers of alt rounds |
+| alt_blast_radius | AIRBURST | Burst radius (m); the shell bursts half of it short of the aim point |
+| zoom_fov_mult | ZOOM | Field of view multiplier while zoomed |
+| alt_stats | BUNKER | The strike the alt-fire drives (`weapon_stats_melee.tres`) |
 | ammo_max, ammo_regen_time | missiles | Magazine and seconds per regenerated missile |
 | salvo_min, salvo_max, salvo_grow_time | missiles | Salvo size grows while the lock is held |
 | lock_time, lock_cone_deg | missiles | Seconds to lock (times sensor penalty); cone the part must stay in |
 | homing_turn_rate, launch_interval | missiles | Turn rate (rad/s); stagger between launches |
-| charge_time, min_charge, cooldown | plasma | Full charge seconds; minimum charge to fire; cooldown |
+| charge_time, min_charge, cooldown | CHARGE | Full charge seconds; minimum charge to fire; cooldown |
 | windup, active, recovery, reach | punch, melee | Windup to the hit (drawn back, then thrown), hit window, recovery, reach (m) from the fist |
 | cooldown | punch, melee | Punch: pause after a full chain. Bunker: cooldown after a strike |
 | combo_hits, combo_window, combo_finisher_mult | punch | Chain length, seconds after a punch to continue it, damage/poise multiplier of the last punch |
@@ -419,3 +456,9 @@ under 120), monster footsteps (gait), glass cracks (strength).
 | objectives | Objective text per phase |
 | line_time, cooldown | Seconds a line shows; seconds before the same key speaks again |
 
+## Loadout — `data/mech/loadout_default.tres` (`MechLoadout`)
+
+| Field | Purpose |
+|---|---|
+| left_arm, right_arm | Arm weapons (`WeaponStats`); the left arm's alt is on Mouse 4, the right's on Mouse 5 |
+| shoulders | Shoulder pods (`weapon_stats_missiles.tres`) |

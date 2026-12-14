@@ -135,16 +135,18 @@ func _draw() -> void:
 	if not cam.is_position_behind(w.aim_point):
 		reticle = cam.unproject_position(w.aim_point)
 	var px_per_rad: float = size.y * 0.5 / tan(deg_to_rad(cam.fov) * 0.5)
-	var r: float = 14.0 + w.spread_deg * deg_to_rad(1.0) * px_per_rad
+	var r: float = 14.0 + w.spread_deg() * deg_to_rad(1.0) * px_per_rad
 	var col: Color = CRIT_COLOR if mech.weapons_locked() else HUD_COLOR
 	draw_arc(reticle, r, 0.0, TAU, 40, col, 1.5, true)
 	for k: int in 4:
 		var d := Vector2.from_angle(k * PI * 0.5)
 		draw_line(reticle + d * (r + 3.0), reticle + d * (r + 11.0), col, 2.0)
-	if w.charge > 0.0:
-		draw_arc(reticle, r + 16.0, -PI * 0.5, -PI * 0.5 + TAU * w.charge, 48, Color(0.5, 0.85, 1.0), 3.0, true)
+	if w.charge() > 0.0:
+		draw_arc(reticle, r + 16.0, -PI * 0.5, -PI * 0.5 + TAU * w.charge(), 48, Color(0.5, 0.85, 1.0), 3.0, true)
 	if _hit_left > 0.0:
 		var a: float = _hit_left / HIT_TIME
+		# Hit feedback without slowing time: marker, a faint flash, sound.
+		draw_rect(Rect2(Vector2.ZERO, size), Color(_hit_color, (0.07 if _hit_heavy else 0.03) * a))
 		var s: float = 18.0 if _hit_heavy else 12.0
 		var hc := Color(_hit_color, a)
 		for k: int in 4:
@@ -228,7 +230,7 @@ func _draw_target(cam: Camera3D) -> void:
 		draw_rect(Rect2(p + Vector2(-half, half + 22.0), Vector2(half * 2.0, 4.0)), Color(0.0, 0.0, 0.0, 0.4))
 		draw_rect(Rect2(p + Vector2(-half, half + 22.0), Vector2(half * 2.0 * frac, 4.0)), col)
 	_text(p + Vector2(-half, -half - 6.0), "%dm" % int(dist), col, 12)
-	var speed: float = mech.weapons.rotary.projectile_speed
+	var speed: float = mech.weapons.lead_speed()
 	if _target_vel.length() > 0.5 and speed > 0.0:
 		var lead: Vector3 = t.global_position + _target_vel * (dist / speed)
 		if not cam.is_position_behind(lead):
@@ -263,16 +265,29 @@ func _draw_gauges() -> void:
 	for i: int in 3:
 		_bar(base + Vector2(0.0, 84.0 + 20.0 * i), names[i], al[i], Color(0.6, 0.8, 1.0, 0.9), "x%.2f" % mech.power.mult(i), 160.0, 12.0)
 	var w: MechWeapons = mech.weapons
-	var rbase := Vector2(size.x - 280.0, size.y - 170.0)
-	_text(rbase, "ROTARY  %s" % ("FIRING" if w.firing_rotary else ("SPIN %d%%" % int(w.spin * 100.0) if w.spin > 0.0 else "READY")), HUD_COLOR, 15)
-	_text(rbase + Vector2(0.0, 24.0), "MISSILES  %d / %d" % [int(w.ammo), w.missiles.ammo_max], HUD_COLOR if w.ammo >= 1.0 else CRIT_COLOR, 15)
-	var plasma_text: String = "PLASMA  READY"
-	if w.plasma_cooldown > 0.0:
-		plasma_text = "PLASMA  %.1fs" % w.plasma_cooldown
-	elif w.charge > 0.0:
-		plasma_text = "PLASMA  %d%%" % int(w.charge * 100.0)
-	_text(rbase + Vector2(0.0, 48.0), plasma_text, Color(0.5, 0.85, 1.0), 15)
-	_text(rbase + Vector2(0.0, 72.0), "BUNKER  %s" % ("READY" if w.arms.bunker_ready() else "CYCLING"), HUD_COLOR, 15)
+	var rbase := Vector2(size.x - 300.0, size.y - 170.0)
+	var y: float = 0.0
+	for side: int in [MechWeapons.LEFT, MechWeapons.RIGHT]:
+		var aw: ArmWeapon = w.arm(side)
+		var ok: bool = mech.arm_usable(MechWeapons.arm_id(side))
+		_text(rbase + Vector2(0.0, y), "%s  %s  %s" % ["L" if side < 0 else "R", _pretty(aw.stats.id), aw.status() if ok else "OFFLINE"],
+			HUD_COLOR if ok else CRIT_COLOR, 15)
+		y += 24.0
+	_text(rbase + Vector2(0.0, y), "MISSILES  %d / %d" % [int(w.ammo), w.missiles.ammo_max], HUD_COLOR if w.ammo >= 1.0 else CRIT_COLOR, 15)
+	y += 24.0
+	if w.arms.bunker:
+		_text(rbase + Vector2(0.0, y), "BUNKER  %s" % ("READY" if w.arms.bunker_ready() else "CYCLING"), HUD_COLOR, 15)
+		y += 24.0
+	var od: Overdrive = mech.overdrive
+	var od_text: String = "READY"
+	match od.state:
+		Overdrive.State.ACTIVE:
+			od_text = "ACTIVE %.1fs" % od.left
+		Overdrive.State.MELTDOWN:
+			od_text = "MELTDOWN"
+		Overdrive.State.COOLDOWN:
+			od_text = "%d%%" % int(od.gauge() * 100.0)
+	_text(rbase + Vector2(0.0, y), "OVERDRIVE  " + od_text, WARN_COLOR if od.state != Overdrive.State.READY else HUD_COLOR, 15)
 
 
 ## Component list with HP bars above the gauges, the structure bar, repair

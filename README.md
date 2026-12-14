@@ -30,16 +30,17 @@ The same `-- --start` and `-- --quality=` arguments work on an exported build.
 | Sprint (hold, forward) | Shift | Hold left stick click |
 | Aim torso and weapons | Mouse | Right stick |
 | Free-look head (hold) | Alt + mouse | Hold right stick click |
-| Left arm: plasma cannon (hold to charge) | LMB | LT |
-| Left arm alt-fire: pile bunker, finisher | Mouse 4 | Tap LB |
-| Right arm: rotary cannon | RMB | RT |
-| Right arm alt-fire | Mouse 5 | Tap RB |
-| Shoulder missiles (hold to lock, release to fire) | E | Y |
+| Left arm weapon (default: plasma bunker, hold to charge) | LMB | LT |
+| Left arm alt-fire (plasma bunker: pile bunker, finisher) | Mouse 4 | Tap LB |
+| Right arm weapon (default: rotary cannon) | RMB | RT |
+| Right arm alt-fire (rotary: focus burst) | Mouse 5 | Tap RB |
+| Shoulder missiles (lock on by themselves; fire) | E | Tap Y |
+| Overdrive | V | D-pad up |
 | Punch (left-right-left combo), grapple | F | X |
 | Boost dash (tap; 3 charges) / jump jets (hold) | Space | A |
 | Slide; in the air, air slam | C | B |
 | Shield (hold) | Q | LB + RB |
-| Vent coolant (hold) | R | n/a yet |
+| Vent coolant (hold) | R | Hold Y |
 | Power preset Weapons / Shield / Mobility / Balanced | 1 / 2 / 3 / 4 | LB + D-pad up / right / down / left |
 | Fine power adjustment | Ctrl + 1/2/3 | n/a |
 | Cycle target part | Tab, mouse wheel | Tap right stick click |
@@ -48,11 +49,23 @@ The same `-- --start` and `-- --quality=` arguments work on an exported build.
 | Skip intro | Enter | A |
 | Pause | Esc | Start |
 | Debug overlay | F3 | n/a |
+| Debug: next weapon on the left / right arm | F1 / F2 | n/a |
 | Debug: teleport to the crosshair, heal, kill targeted part, next phase, debris storm, god mode, pause, step one frame | F4, F5, F6, F7, F8, F9, F10, F11 | n/a |
 
-Overdrive (V / D-pad up), support calls (Z, X, G / D-pad left, right, down)
-and panel mode (Ctrl / Back) are bound already; their systems arrive in later
-milestones.
+Support calls (Z, X, G / D-pad left, right, down) and panel mode (Ctrl /
+Back) are bound already; their systems arrive in later milestones.
+
+Arm weapons each have a primary and an alt-fire: rotary cannon (spins up;
+alt: a tight focus burst), plasma bunker (charge and release; alt: the pile
+bunker), burst rifle (three-round bursts; hold alt to zoom), marksman rifle
+(one heavy round; hold alt to zoom), autocannon (explosive shells; alt: an
+airburst shell that bursts short of the crosshair) and double-barrel shotgun
+(two blasts, then a reload; alt: a slug). What you carry sets the weight
+class: Light mechs accelerate and turn faster and get an extra dash charge
+but stagger more, Heavy ones the reverse; past the chassis capacity top
+speed drops too. Modules that draw more power than the reactor gives scale
+every system down. Overdrive (V) gives 8 s of extra speed, fire rate and
+cooling, then a meltdown dumps heat; it recharges in 45 s.
 
 The mech is fast (spec v2): it cruises at 28 m/s (about 100 km/h on the speed
 readout under the compass) and sprints at 45; a dash bursts at 100 m/s and

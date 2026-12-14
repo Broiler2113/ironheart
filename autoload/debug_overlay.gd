@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## F3 debug overlay (FPS and the frame time split into process, physics and
 ## render, physics bodies, particles, mech, monster, city, phase, run seed,
-## weather) and debug hotkeys: F4 teleport to the crosshair, F5 heal, F6
+## weather) and debug hotkeys: F1 / F2 next left / right arm weapon, F4
+## teleport to the crosshair, F5 heal, F6
 ## kill targeted part, F7 next phase, F8 debris storm, F9 god mode, F10
 ## pause, F11 step one physics frame while paused (spec v2: no slow motion).
 
@@ -51,6 +52,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), visible)
 	elif event.is_action_pressed(&"debug_teleport"):
 		_call(GameState.mech, &"debug_teleport")
+	elif event.is_action_pressed(&"debug_cycle_left") and GameState.mech is Mech:
+		(GameState.mech as Mech).debug_cycle_weapon(MechWeapons.LEFT)
+	elif event.is_action_pressed(&"debug_cycle_right") and GameState.mech is Mech:
+		(GameState.mech as Mech).debug_cycle_weapon(MechWeapons.RIGHT)
 	elif event.is_action_pressed(&"debug_god_mode"):
 		GameState.god_mode = not GameState.god_mode
 	elif event.is_action_pressed(&"debug_pause"):

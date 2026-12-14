@@ -2,15 +2,20 @@ class_name ProjectileManager
 extends Node3D
 ## Pooled projectiles simulated as plain data. Each physics frame every
 ## projectile sweeps a ray from its previous to its next position, so fast
-## rounds cannot tunnel through thin geometry. One MultiMesh per kind renders
-## them; missiles drag pooled smoke-trail emitters.
+## rounds cannot tunnel through thin geometry; after the first frame the ray
+## starts CLOSING_SPEED * delta behind the round, so a surface closing on it
+## at up to that speed is crossed too. Missiles, plasma and shells explode
+## where their life runs out (the autocannon's airburst). One MultiMesh per
+## kind renders them; missiles drag pooled smoke-trail emitters.
 
 signal impacted(kind: int, collider: Object, position: Vector3, hit: int)
 
-enum Kind { BULLET, MISSILE, PLASMA, ACID }
+enum Kind { BULLET, MISSILE, PLASMA, ACID, SHELL }
 
 const MAX: int = 768
 const TRAILS: int = 48
+## m/s (spec v2 M2: no tunnelling at 100 m/s).
+const CLOSING_SPEED: float = 100.0
 
 ## Object with intercept_projectile(from, to, info) -> int (0 pass, 1 blocked,
 ## 2 reflected) and reflect_target() -> Node3D. Set to the mech.
@@ -19,6 +24,7 @@ var shield_provider: Object = null
 var _pos := PackedVector3Array()
 var _vel := PackedVector3Array()
 var _life := PackedFloat32Array()
+var _age := PackedFloat32Array()
 var _gravity := PackedFloat32Array()
 var _turn := PackedFloat32Array()
 var _cruise := PackedFloat32Array()
@@ -36,12 +42,14 @@ var _trail_nodes: Array[GPUParticles3D] = []
 
 var _query := PhysicsRayQueryParameters3D.new()
 var _mm: Array[MultiMesh] = []
+var _counts := PackedInt32Array()
 
 
 func _ready() -> void:
 	_pos.resize(MAX)
 	_vel.resize(MAX)
 	_life.resize(MAX)
+	_age.resize(MAX)
 	_gravity.resize(MAX)
 	_turn.resize(MAX)
 	_cruise.resize(MAX)
@@ -69,6 +77,7 @@ func fire(kind: int, from: Vector3, vel: Vector3, info: DamageInfo, mask: int, l
 	_pos[i] = from
 	_vel[i] = vel
 	_life[i] = life
+	_age[i] = 0.0
 	_gravity[i] = gravity
 	_turn[i] = turn_rate
 	_cruise[i] = cruise_speed if cruise_speed > 0.0 else vel.length()
@@ -140,7 +149,7 @@ func _step(i: int, delta: float, space: PhysicsDirectSpaceState3D) -> bool:
 		if res == 2:
 			_reflect(i, np)
 			return true
-	_query.from = p
+	_query.from = p - v.normalized() * CLOSING_SPEED * delta if _age[i] > 0.0 else p
 	_query.to = np
 	_query.collision_mask = _mask[i]
 	var hit: Dictionary = space.intersect_ray(_query)
@@ -148,8 +157,9 @@ func _step(i: int, delta: float, space: PhysicsDirectSpaceState3D) -> bool:
 		_impact(i, hit["position"] as Vector3, hit["normal"] as Vector3, hit["collider"] as Object, space, false)
 		return false
 	_life[i] -= delta
+	_age[i] += delta
 	if _life[i] <= 0.0:
-		if _kind[i] == Kind.MISSILE or _kind[i] == Kind.PLASMA:
+		if _kind[i] != Kind.BULLET and _kind[i] != Kind.ACID:
 			_impact(i, np, Vector3.UP, null, space, false)
 		return false
 	_pos[i] = np
@@ -185,10 +195,15 @@ func _impact(i: int, pos: Vector3, normal: Vector3, collider: Object, space: Phy
 	if not on_shield and collider != null and not (blast > 0.0 and collider.has_meta(&"is_building")):
 		hit_kind = Combat.hit(collider, info)
 	if blast > 0.0 and not on_shield:
+		# A round that struck something already hit it: its blast only
+		# reaches the world around. One that burst at the end of its life
+		# (airburst, a missile losing its target) hits everything in range.
 		var splash: DamageInfo = info.copy()
-		splash.amount *= 0.5
-		splash.poise *= 0.3
-		var mask: int = _mask[i] & ~(Layers.MONSTER_HITBOX | Layers.MECH_HITBOX)
+		var mask: int = _mask[i]
+		if collider != null:
+			splash.amount *= 0.5
+			splash.poise *= 0.3
+			mask &= ~(Layers.MONSTER_HITBOX | Layers.MECH_HITBOX)
 		Combat.explode(space, pos, blast, splash, mask)
 	if hit_kind == DamageInfo.Hit.NONE and collider != null and collider.has_meta(&"is_building"):
 		hit_kind = DamageInfo.Hit.BUILDING
@@ -206,6 +221,8 @@ func _impact_feedback(kind: int, pos: Vector3, normal: Vector3, hit_kind: int, i
 				VfxManager.spawn(&"sparks", pos, normal, 0.7)
 		Kind.MISSILE:
 			VfxManager.spawn(&"explosion", pos, normal, 0.8)
+		Kind.SHELL:
+			VfxManager.spawn(&"explosion", pos, normal, clampf(info.radius / 10.0, 0.4, 1.2))
 		Kind.PLASMA:
 			VfxManager.spawn(&"plasma_burst", pos, normal, 1.0)
 		Kind.ACID:
@@ -245,6 +262,7 @@ func _build_visuals() -> void:
 		[_box_mesh(Vector3(0.55, 0.55, 2.6)), MeshUtil.mat(Color(0.75, 0.75, 0.72), 0.5, 0.5, Color(1.0, 0.5, 0.2), 0.6)],
 		[_sphere_mesh(1.4), MeshUtil.mat(Color(0.5, 0.85, 1.0), 0.2, 0.0, Color(0.4, 0.8, 1.0), 9.0)],
 		[_sphere_mesh(1.3), MeshUtil.mat(Color(0.45, 0.95, 0.2), 0.3, 0.0, Color(0.4, 1.0, 0.15), 3.0)],
+		[_box_mesh(Vector3(0.6, 0.6, 2.2)), MeshUtil.mat(Color(1.0, 0.55, 0.2), 0.5, 0.0, Color(1.0, 0.45, 0.1), 5.0)],
 	]
 	for spec: Array in specs:
 		var mm := MultiMesh.new()
@@ -267,7 +285,8 @@ func _build_visuals() -> void:
 
 
 func _update_visuals() -> void:
-	var counts: Array[int] = [0, 0, 0, 0]
+	_counts.resize(_mm.size())
+	_counts.fill(0)
 	for r: int in _active_count:
 		var i: int = _active[r]
 		var k: int = _kind[i]
@@ -275,10 +294,10 @@ func _update_visuals() -> void:
 		if dir.length_squared() < 0.0001:
 			dir = Vector3.FORWARD
 		var up: Vector3 = Vector3.UP if absf(dir.normalized().y) < 0.98 else Vector3.RIGHT
-		_mm[k].set_instance_transform(counts[k], Transform3D(Basis.looking_at(dir, up), _pos[i]))
-		counts[k] += 1
+		_mm[k].set_instance_transform(_counts[k], Transform3D(Basis.looking_at(dir, up), _pos[i]))
+		_counts[k] += 1
 	for k: int in _mm.size():
-		_mm[k].visible_instance_count = counts[k]
+		_mm[k].visible_instance_count = _counts[k]
 
 
 static func _box_mesh(size: Vector3) -> BoxMesh:

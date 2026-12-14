@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WeaponStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/weapon_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shotgun"
+damage = 26.0
+damage_type = 0
+poise = 4.0
+building_mult = 1.3
+sever_mult = 1.0
+heat_per_shot = 9.0
+weight = 20.0
+power_draw = 15.0
+recoil_deg = 3.0
+behavior = 3
+projectile_kind = 0
+projectile_speed = 520.0
+max_range = 400.0
+fire_rate = 3.0
+spread_min_deg = 0.1
+spread_max_deg = 5.0
+pellets = 10
+magazine = 2
+reload_time = 1.6
+alt = 4
+alt_count = 1
+alt_damage_mult = 1.1
+alt_spread_mult = 1.0
+alt_heat_mult = 1.0

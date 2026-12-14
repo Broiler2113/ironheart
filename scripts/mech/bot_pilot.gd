@@ -32,7 +32,6 @@ var aim_part: StringName = &""
 var _t: float = 0.0
 var _rotary_hot: bool = false
 var _venting: bool = false
-var _missile_hold: float = -1.0
 var _next_press: float = 0.0
 var _press_melee: bool = false
 var _repair_step: int = 0
@@ -61,7 +60,7 @@ func poll(delta: float) -> void:
 		return
 	if not mech.prompt.is_empty():
 		if mech.prompt["action"] == &"alt_fire_left":
-			c.bunker_pressed = true
+			c.alt_left_pressed = true
 		else:
 			c.melee_pressed = true
 		_press_melee = false
@@ -88,7 +87,7 @@ func _struggle(c: MechInput) -> void:
 	if _press_melee:
 		c.melee_pressed = true
 	else:
-		c.bunker_pressed = true
+		c.alt_left_pressed = true
 
 
 # --- targeting -----------------------------------------------------------------
@@ -155,10 +154,10 @@ func _aim(c: MechInput, mon: Monster) -> void:
 	var node: Node3D = mon.part_node(aim_part)
 	if node == null:
 		return
-	var lead: float = node.global_position.distance_to(mech.aim_origin()) / mech.weapons.rotary.projectile_speed
+	var lead: float = node.global_position.distance_to(mech.aim_origin()) / mech.weapons.lead_speed()
 	c.aim_target = node.global_position + mon.velocity * lead
 	# Steer the mech's own target selection (missile lock, grapple prompt).
-	if mech.target_id != aim_part and not mech.integrity.menu_open and _missile_hold < 0.0 and int(_t * 10.0) % 2 == 0:
+	if mech.target_id != aim_part and not mech.integrity.menu_open and int(_t * 10.0) % 2 == 0:
 		c.cycle_target = 1
 
 
@@ -316,18 +315,13 @@ func _weapons(c: MechInput, mon: Monster, dist: float) -> void:
 		_rotary_hot = h > 0.45
 	elif h > 0.78:
 		_rotary_hot = true
-	c.fire_primary = on_target and not _rotary_hot and not _venting and dist < 700.0
+	c.fire_right = on_target and not _rotary_hot and not _venting and dist < 700.0
 	# Plasma: charge to full, release.
-	c.fire_heavy = on_target and not _venting and h < 0.7 and w.plasma_cooldown <= 0.0 and w.charge < 1.0
-	# Missiles: hold through lock and the salvo build-up, then release.
-	if _missile_hold >= 0.0:
-		_missile_hold += get_physics_process_delta_time()
-		c.fire_missiles = _missile_hold < 2.7
-		if not c.fire_missiles:
-			_missile_hold = -1.0
-	elif w.ammo >= float(w.missiles.salvo_max) and on_target and mech.target_id == aim_part and not _venting and h < 0.85:
-		_missile_hold = 0.0
-		c.fire_missiles = true
+	var pl: ArmWeapon = w.left
+	c.fire_left = on_target and not _venting and h < 0.7 and pl.cooldown <= 0.0 and pl.charge < 1.0
+	# Missiles: a full salvo once locked onto the chosen part.
+	c.shoulder_pressed = w.lock.is_locked() and w.salvo >= w.missiles.salvo_max and w.ammo >= float(w.missiles.salvo_max) \
+		and mech.target_id == aim_part and not _venting and h < 0.85
 	# Fists on a downed monster in reach.
 	if mon.model.is_down() and dist < 32.0 and _t >= _next_press:
 		_next_press = _t + 0.35

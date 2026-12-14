@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="WeaponStats" format=3]
 
 [ext_resource type="Script" path="res://scripts/mech/weapon_stats.gd" id="1"]
+[ext_resource type="Resource" path="res://data/mech/weapon_stats_melee.tres" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -17,3 +18,11 @@ blast_radius = 5.0
 charge_time = 1.8
 min_charge = 0.3
 cooldown = 4.0
+weight = 30.0
+power_draw = 40.0
+recoil_deg = 2.5
+behavior = 4
+projectile_kind = 2
+spread_min_deg = 0.3
+alt = 5
+alt_stats = ExtResource("2")

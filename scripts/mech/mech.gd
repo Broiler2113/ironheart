@@ -3,13 +3,22 @@ extends CharacterBody3D
 ## The player's mech. Legs heading drives travel; the torso twists and
 ## pitches independently (spring-damped) to aim; the cockpit camera rides on
 ## the torso. Commands come from a MechInput filled by a controller
-## (PlayerInput for the player, BotPilot in automated playthroughs).
+## (PlayerInput for the player, BotPilot in automated playthroughs). The
+## mech runs on `stats` resolved from the chassis (`base_stats`) and its
+## `loadout` (StatResolver: weight class, power draw).
 
 const STATS_PATH: String = "res://data/mech/mech_stats.tres"
+const LOADOUT_PATH: String = "res://data/mech/loadout_default.tres"
 ## Monster parts a grapple can tear (spec 8.5).
 const GRAPPLE_PARTS: Array[StringName] = [&"left_arm", &"right_arm", &"tail", &"jaw", &"left_leg", &"right_leg"]
+## Seconds a Tab pick holds wherever the part is, so Tab can step through parts out of view.
+const TAB_GRACE: float = 1.5
 
+var base_stats: MechStats = null
 var stats: MechStats = null
+## Installed modules; set before the mech enters the tree to start with
+## another loadout.
+var loadout: MechLoadout = null
 var input := MechInput.new()
 var controller: Node = null
 var torso := TorsoAim.new()
@@ -19,6 +28,7 @@ var power := PowerSystem.new()
 var heat := HeatSystem.new()
 var shield := ShieldSystem.new()
 var weapons := MechWeapons.new()
+var overdrive := Overdrive.new()
 var integrity: MechIntegrity = null
 var grapple: MechGrapple = null
 ## Grapple / finisher prompt for the HUD: {action, text}, or empty.
@@ -64,8 +74,8 @@ var _crouch: float = 0.0
 var _thrusters: Array[GPUParticles3D] = []
 var _was_overheated: bool = false
 var _coolant: Array[GPUParticles3D] = []  ## back vents, spraying while venting or overheated
-var _missiles_held: bool = false
 var _tabbed: bool = false  ## the target was picked with Tab (cycle_target)
+var _tab_grace: float = 0.0  ## seconds a fresh Tab pick holds outside the cone
 var _shield_mesh: MeshInstance3D = null
 var _shield_mat: ShaderMaterial = null
 var _shield_flash: float = 0.0
@@ -82,7 +92,10 @@ var _reach_sphere := SphereShape3D.new()
 
 
 func _ready() -> void:
-	stats = load(STATS_PATH) as MechStats
+	base_stats = load(STATS_PATH) as MechStats
+	if loadout == null:
+		loadout = load(LOADOUT_PATH) as MechLoadout
+	stats = StatResolver.resolve(base_stats, loadout)
 	integrity = MechIntegrity.new(stats, GameState.difficulty.repair_charges)
 	grapple = MechGrapple.new(stats)
 	torso.configure(stats)
@@ -91,6 +104,8 @@ func _ready() -> void:
 	power.configure(stats)
 	heat.configure(stats)
 	shield.configure(stats)
+	overdrive.configure(stats)
+	power.supply = stats.power_supply
 	collision_layer = Layers.MECH_BODY
 	collision_mask = Layers.WORLD | Layers.BUILDINGS | Layers.MONSTER_BODY
 	floor_snap_length = 2.5
@@ -183,6 +198,7 @@ func _physics_process(delta: float) -> void:
 		body.pose_arms(arms.x, arms.y, arms.z)
 	_pose(delta)
 	_update_shield_visual(delta)
+	rig.zoom = weapons.zoom()
 	rig.update_rig(delta, input.look_delta, input.free_look, absf(speed) < 0.2)
 
 
@@ -216,7 +232,8 @@ func _update_aim(delta: float) -> void:
 
 ## Combined multiplier for travel speed and turn rate.
 func mobility_mult() -> float:
-	return terrain_mult * power.mult(PowerSystem.System.MOBILITY) * (stats.vent_move_mult if venting else 1.0) * integrity.move_mult()
+	return terrain_mult * power.mult(PowerSystem.System.MOBILITY) * (stats.vent_move_mult if venting else 1.0) \
+		* integrity.move_mult() * overdrive.speed_mult()
 
 
 ## Dashes, jump jets and the air slam: not while venting or legless.
@@ -443,7 +460,15 @@ func _update_systems(delta: float) -> void:
 		power.nudge(input.fine_pressed)
 	power.pool_mult = integrity.power_pool_mult()
 	power.update(delta)
-	heat.dissipation_mult = GameState.difficulty.heat_dissipation_mult * integrity.heat_dissipation_mult()
+	if input.overdrive_pressed and not destroyed and overdrive.try_start():
+		rig.fov_kick()
+		rig.add_trauma(0.3)
+		AudioManager.play(&"overdrive")
+	if overdrive.update(delta):
+		heat.add(heat.max_heat * stats.meltdown_heat)
+		rig.add_trauma(0.4)
+		AudioManager.play(&"meltdown")
+	heat.dissipation_mult = GameState.difficulty.heat_dissipation_mult * integrity.heat_dissipation_mult() * overdrive.dissipation_mult()
 	venting = input.vent and not heat.is_overheated()
 	heat.update(delta, venting)
 	if heat.is_overheated() and not _was_overheated:
@@ -482,12 +507,14 @@ func lock_enabled() -> bool:
 	return integrity.lock_enabled()
 
 
-## Picks the targeted part: Tab cycles; pressing the missile trigger
-## targets the part under the crosshair (or nearest it inside the lock
-## cone), except that a part picked with Tab stays the target while it is
-## inside the cone (so a back plate hidden behind the body can be locked);
-## a dead or missing target falls back the same way, then to the first
-## living part.
+## Picks the targeted part (the shoulder pods lock onto it): Tab cycles;
+## otherwise the part under the crosshair becomes the target, except that a
+## part picked with Tab stays the target while it is inside the lock cone
+## (so a back plate hidden behind the body can be locked), for TAB_GRACE s
+## after the press wherever it is (so Tab can step past parts out of view),
+## or while the crosshair is on no part. Any other target that leaves the cone gives way
+## to the part nearest the crosshair inside it; a dead or missing one falls
+## back the same way, then to the first living part.
 func _update_targeting() -> void:
 	var monster: Node3D = GameState.monster
 	if monster == null or not monster.has_method(&"target_candidates"):
@@ -498,17 +525,24 @@ func _update_targeting() -> void:
 	if input.cycle_target != 0:
 		target_id = TargetSelector.cycle(cands, target_id, input.cycle_target)
 		_tabbed = true
+		_tab_grace = TAB_GRACE
+	_tab_grace = maxf(_tab_grace - get_physics_process_delta_time(), 0.0)
 	var current: Dictionary = TargetSelector.find(cands, target_id)
 	var gone: bool = current.is_empty() or not bool(current["alive"])
-	var keep: bool = _tabbed and not gone and _in_lock_cone(current["node"] as Node3D)
-	if (input.fire_missiles and not _missiles_held and not keep) or gone:
+	var in_cone: bool = not gone and _in_lock_cone(current["node"] as Node3D)
+	var under: Dictionary = TargetSelector.find(cands, weapons.aim_part)
+	var held: bool = _tabbed and not gone and (in_cone or _tab_grace > 0.0)
+	if not held and not under.is_empty() and bool(under["alive"]):
+		if weapons.aim_part != target_id:
+			target_id = weapons.aim_part
+			_tabbed = false
+	elif gone or (not in_cone and not _tabbed):
 		var pick: StringName = _part_near_crosshair(cands)
-		_tabbed = false
 		if pick != &"":
 			target_id = pick
+			_tabbed = false
 		elif gone:
 			target_id = TargetSelector.cycle(cands, &"", 1)
-	_missiles_held = input.fire_missiles
 	var entry: Dictionary = TargetSelector.find(cands, target_id)
 	target_node = entry.get("node", null) as Node3D
 
@@ -541,12 +575,12 @@ func _update_grapple(delta: float) -> void:
 		var finisher: bool = offer == &"core"
 		prompt = {"action": &"alt_fire_left" if finisher else &"melee",
 			"text": "FINISHER" if finisher else "GRAPPLE " + String(offer).to_upper().replace("_", " ")}
-		if input.bunker_pressed if finisher else input.melee_pressed:
+		if input.alt_left_pressed if finisher else input.melee_pressed:
 			input.clear_all()
 			_grapple_begin(offer)
 		return
 	var melee: bool = input.melee_pressed
-	var bunker: bool = input.bunker_pressed
+	var bunker: bool = input.alt_left_pressed
 	input.clear_all()
 	var part: StringName = grapple.part
 	var thrust_due: bool = grapple.state == MechGrapple.State.FINISHER and grapple.time < grapple.thrust_time()
@@ -733,10 +767,11 @@ func _die(reason: StringName) -> void:
 	Events.fight_lost.emit(reason)
 
 
-## Shove (m/s, decays quickly) and seconds without control.
+## Shove (m/s, decays quickly) and seconds without control, both scaled by
+## the weight class's stagger resistance.
 func knockback(push: Vector3, stun: float) -> void:
-	_push += Vector3(push.x, 0.0, push.z)
-	stun_left = maxf(stun_left, stun)
+	_push += Vector3(push.x, 0.0, push.z) * stats.stagger_mult
+	stun_left = maxf(stun_left, stun * stats.stagger_mult)
 
 
 ## Screens and weapons black out; a raised shield facing the source
@@ -877,15 +912,40 @@ func debug_capture_setup(setup: String) -> void:
 	input.aim_target = chest
 	if names.has("weapons"):
 		input.shield = true
-		input.fire_primary = true
+		input.fire_right = true
 
 
-## F5: back to full health, repair and dash charges, full jets.
+## F5: back to full health, repair and dash charges, full jets, overdrive
+## ready.
 func debug_heal() -> void:
 	integrity = MechIntegrity.new(stats, GameState.difficulty.repair_charges)
 	_down.clear()
 	boost.charges = boost.max_charges
 	jets.fuel = 1.0
+	overdrive.reset()
+
+
+## Swaps one arm's weapon (-1 left, 1 right; debug keys and tests, the
+## hangar later) and resolves the stats again for the new weight and power
+## draw. Dash charges and jets refill.
+func equip(side: int, w: WeaponStats) -> void:
+	loadout = loadout.duplicate() as MechLoadout
+	if side < 0:
+		loadout.left_arm = w
+	else:
+		loadout.right_arm = w
+	stats = StatResolver.resolve(base_stats, loadout)
+	boost.configure(stats)
+	jets.configure(stats)
+	power.supply = stats.power_supply
+	weapons.equip(side, w)
+
+
+## F1 / F2: the next arm weapon on the left / right arm.
+func debug_cycle_weapon(side: int) -> void:
+	var paths: Array[String] = MechWeapons.ARM_WEAPONS
+	var i: int = paths.find(weapons.arm(side).stats.resource_path)
+	equip(side, load(paths[(i + 1) % paths.size()]) as WeaponStats)
 
 
 ## F4: jump to the ground under the crosshair (at most 400 m out, stopping
@@ -914,7 +974,11 @@ func debug_lines() -> PackedStringArray:
 		"power W %.2f S %.2f M %.2f  heat %.0f%%%s%s" % [power.allocation.x, power.allocation.y, power.allocation.z, heat.fraction() * 100.0,
 			"  OVERHEAT" if heat.is_overheated() else "", "  VENT" if venting else ""],
 		"shield %.0f/%.0f%s  ammo %d  charge %.2f  target %s %s" % [shield.capacity, shield.effective_max(), " UP" if shield.raised else "",
-			int(weapons.ammo), weapons.charge, target_id, LockOn.State.keys()[weapons.lock.state]],
+			int(weapons.ammo), weapons.charge(), target_id, LockOn.State.keys()[weapons.lock.state]],
+		"arms L %s %s  R %s %s  weight %.0f/%.0f t %s  draw %.0f/%.0f  overdrive %s %.1fs" % [weapons.left.stats.id, weapons.left.status(),
+			weapons.right.stats.id, weapons.right.status(), stats.loadout_weight, stats.weight_capacity,
+			StatResolver.WeightClass.keys()[stats.weight_class], stats.power_draw, stats.reactor_output,
+			Overdrive.State.keys()[overdrive.state], overdrive.left],
 		"stun %.1f  emp %.1f%s" % [stun_left, emp_left, "  HELD (struggle %.0f%%)" % (struggle * 100.0) if held_by else ""],
 		"structure %d/%d  repair x%d %s  %s" % [int(integrity.structure), int(stats.structure_max), integrity.charges, integrity.repairing, "  ".join(parts)],
 	])

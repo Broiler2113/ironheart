@@ -136,7 +136,8 @@ func _power() -> Dictionary:
 	return {"alloc": mech.power.allocation, "mult": Vector3(mech.power.mult(0), mech.power.mult(1), mech.power.mult(2)),
 		"heat": mech.heat.fraction(), "overheated": mech.heat.is_overheated(), "warning": mech.heat.is_warning(),
 		"boost": mech.boost.level() / maxf(float(mech.boost.max_charges), 1.0), "ammo": int(w.ammo), "ammo_max": w.missiles.ammo_max,
-		"plasma": w.charge if w.plasma_cooldown <= 0.0 else -w.plasma_cooldown}
+		"weight": mech.stats.loadout_weight, "capacity": mech.stats.weight_capacity,
+		"class": StatResolver.WeightClass.keys()[mech.stats.weight_class], "draw": mech.stats.power_draw, "output": mech.stats.reactor_output}
 
 
 # --- draw ---------------------------------------------------------------------------
@@ -253,9 +254,13 @@ func _draw_power() -> void:
 	var ammo: int = data["ammo"]
 	_text(Vector2(232, 60), "MSL", DIM, 12)
 	_text(Vector2(232, 80), "%d/%d" % [ammo, int(data["ammo_max"])], FG if ammo > 0 else CRIT, 16)
-	var pl: float = data["plasma"]
-	_text(Vector2(232, 116), "PLASMA", DIM, 12)
-	_text(Vector2(232, 136), ("%.1fs" % -pl) if pl < 0.0 else ("%d%%" % int(pl * 100.0) if pl > 0.0 else "READY"), Color(0.5, 0.85, 1.0), 16)
+	var weight: float = data["weight"]
+	var over: bool = weight > float(data["capacity"])
+	_text(Vector2(232, 112), "WT " + String(data["class"]).left(1), DIM, 12)
+	_text(Vector2(232, 130), "%d/%dt" % [int(weight), int(data["capacity"])], CRIT if over else FG, 14)
+	var used: float = data["draw"]
+	_text(Vector2(232, 156), "DRAW", DIM, 12)
+	_text(Vector2(232, 174), "%d/%d" % [int(used), int(data["output"])], CRIT if used > float(data["output"]) else FG, 14)
 
 
 func _bar(r: Rect2, f: float, col: Color, vertical: bool) -> void:

@@ -6,11 +6,10 @@ extends Node
 ## Shared pad buttons: a tap of the right stick click cycles the target
 ## part, a hold free-looks; LB + RB raises the shield; LB + D-pad
 ## up/right/down/left picks the weapons, shield, mobility or balanced
-## preset. A pad alt-fire (LB, RB) fires when the button is released
-## without having been part of a chord.
-## Until the arm weapon framework (v2 M2) the V1 weapons sit on the new
-## buttons: left arm plasma with the pile bunker as its alt-fire, right arm
-## rotary, shoulder missiles.
+## preset (D-pad up alone is overdrive). A pad alt-fire (LB, RB) fires when
+## the button is released without having been part of a chord; holding one
+## alone holds the alt (zoom). A tap of Y fires the shoulder weapons and a
+## hold vents (the keyboard has E and R).
 
 const TAP_TIME: float = 0.2
 const PRESET_ACTIONS: Array[StringName] = [&"preset_weapons", &"preset_shield", &"preset_mobility", &"preset_balanced"]
@@ -25,6 +24,8 @@ var _mouse_delta: Vector2 = Vector2.ZERO
 var _free_look_time: float = -1.0
 var _free_look_from_joy: bool = false
 var _boost_time: float = -1.0
+var _shoulder_time: float = -1.0
+var _shoulder_from_joy: bool = false
 var _cycle: int = 0
 var _lb: bool = false
 var _rb: bool = false
@@ -44,6 +45,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_mouse_delta += motion.screen_relative
 	if event.is_action_pressed(&"free_look"):
 		_free_look_from_joy = event is InputEventJoypadButton
+	if event.is_action_pressed(&"fire_shoulder"):
+		_shoulder_from_joy = event is InputEventJoypadButton
+		_shoulder_time = 0.0
 	var jb := event as InputEventJoypadButton
 	if jb and (jb.button_index == JOY_BUTTON_LEFT_SHOULDER or jb.button_index == JOY_BUTTON_RIGHT_SHOULDER):
 		var left: bool = jb.button_index == JOY_BUTTON_LEFT_SHOULDER
@@ -94,13 +98,27 @@ func poll(delta: float) -> void:
 	else:
 		c.aim_delta = look
 
-	c.fire_heavy = Input.is_action_pressed(&"fire_left")
-	c.fire_primary = Input.is_action_pressed(&"fire_right")
-	c.fire_missiles = Input.is_action_pressed(&"fire_shoulder")
+	c.fire_left = Input.is_action_pressed(&"fire_left")
+	c.fire_right = Input.is_action_pressed(&"fire_right")
+	c.alt_left = Input.is_action_pressed(&"alt_fire_left") and not _chord
+	c.alt_right = Input.is_action_pressed(&"alt_fire_right") and not _chord
+	c.alt_left_pressed = (Input.is_action_just_pressed(&"alt_fire_left") and not _lb) or (_pad_alt & 1) != 0
+	c.alt_right_pressed = (Input.is_action_just_pressed(&"alt_fire_right") and not _rb) or (_pad_alt & 2) != 0
+	_pad_alt = 0
+	var shoulder_down: bool = Input.is_action_pressed(&"fire_shoulder")
+	var pad_vent: bool = false
+	if _shoulder_from_joy:
+		if shoulder_down and _shoulder_time >= 0.0:
+			_shoulder_time += delta
+			pad_vent = _shoulder_time >= TAP_TIME
+		elif not shoulder_down and _shoulder_time >= 0.0:
+			c.shoulder_pressed = _shoulder_time < TAP_TIME
+			_shoulder_time = -1.0
+	else:
+		c.shoulder_pressed = Input.is_action_just_pressed(&"fire_shoulder")
+	c.overdrive_pressed = Input.is_action_just_pressed(&"overdrive") and not _lb
 	c.melee_held = Input.is_action_pressed(&"melee")
 	c.melee_pressed = Input.is_action_just_pressed(&"melee")
-	c.bunker_pressed = (Input.is_action_just_pressed(&"alt_fire_left") and not _lb) or (_pad_alt & 1) != 0
-	_pad_alt = 0
 	var boost_down: bool = Input.is_action_pressed(&"boost")
 	if Input.is_action_just_pressed(&"boost"):
 		_boost_time = 0.0
@@ -113,7 +131,7 @@ func poll(delta: float) -> void:
 	c.sprint = Input.is_action_pressed(&"sprint")
 	c.slide_pressed = Input.is_action_just_pressed(&"slide")
 	c.shield = Input.is_action_pressed(&"shield") or (_lb and _rb)
-	c.vent = Input.is_action_pressed(&"vent")
+	c.vent = Input.is_action_pressed(&"vent") or pad_vent
 	c.repair_pressed = Input.is_action_just_pressed(&"repair")
 	c.wipe_pressed = Input.is_action_just_pressed(&"wipe")
 	for i: int in PRESET_ACTIONS.size():
