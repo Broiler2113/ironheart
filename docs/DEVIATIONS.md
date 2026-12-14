@@ -215,6 +215,15 @@ Each entry: what the spec asked for, what was built instead, and why.
   thunder, driven by `WeatherManager.rain` and `storm`, which stay 0 until
   M13's weather states set them; the External low-pass opens with cockpit
   damage as well as with broken glass (whichever is worse).
+- **v2.28 M11 vertical slice.** The slice is the existing city mission. To
+  bring the fight to 5 to 8 minutes every monster part's `max_hp` is 0.7
+  of v1's (the bot won in 9 to 12 minutes before; now about 5 to 8).
+  Headless runs vary, so `playthrough_win` accepts 4:30 to 9:00. "The bot
+  can lose" is `playthrough_idle` (a bot that does nothing) and
+  `mech_death`; the bot pilot itself plays to win. The 15-minute soak is a
+  scenario (`soak`, about 2.5 minutes of real time in `check.sh`) with the
+  mech in god mode and the monster at six times the HP, so the fight never
+  ends early.
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 

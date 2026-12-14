@@ -60,7 +60,10 @@ top of the v1 code one v2 milestone at a time (progress below);
 - M10 audio: done (v1's M10 plus rain on the hull and thunder from
   `WeatherManager.rain` / `storm`, and cockpit damage opening the External
   low-pass).
-- M11-M21: not started.
+- M11 vertical slice: done. Monster part HP at 0.7 of v1's, so the bot
+  wins in 5 to 8 minutes (`playthrough_win` checks 4:30 to 9:00);
+  `playthrough_idle` loses; `soak` runs 15 minutes of fight.
+- M12-M21: not started.
 
 ## Run / test
 
@@ -224,4 +227,4 @@ script, scene and resource so they all get parsed.
 
 - Headless fights are not fully deterministic even with fixed seeds
   (physics and city effects drift), so the playthrough's fight time varies
-  between runs (about 11 to 14 minutes).
+  between runs (about 5 to 8 minutes).

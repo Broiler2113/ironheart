@@ -232,7 +232,7 @@ which has no GPU (see `docs/DEVIATIONS.md` 47):
 | At most 20k GPU particles on High | 2472 at the stress test's peak |
 | Structural passes and collider rebuilds under 2 ms a frame | 1.25 ms and 0.36 ms at peak |
 | 60 FPS at 1080p Medium and 1440p High | GPU frame time not measured; the CPU side of a frame takes 2.45 ms on average (p99 4.84 ms, worst 12.9 ms) on High |
-| No script errors or warnings in a 15-minute soak | The exported Linux build ran 15 minutes of game time clean; `check.sh` fails on any error or warning in every test and the full-fight playthrough |
+| No script errors or warnings in a 15-minute soak | The `soak` scenario (in `check.sh`) runs 15 minutes of the full fight, the bot in god mode against a monster with six times the HP, and fails on any error or warning, on a growing node count or an AI that stops attacking; the exported Linux build also ran 15 minutes clean |
 
 On the build machine's software renderer (lavapipe, 960x540) the performance
 pass took a steady frame from 463 ms to 174 ms on the default tier (High
@@ -248,6 +248,6 @@ prints the draw calls of a captured frame (`QUALITY=high` picks the tier).
 
 See `CLAUDE.md` for the folder map, conventions and how to run the checks.
 The `playthrough_win` scenario has a bot pilot (`BotPilot`) fight the
-whole battle at default tuning and win with the finisher (about 11 to 14
-minutes of fight time); `playthrough_idle` checks that a mech that does
-nothing loses.
+whole battle at default tuning and win with the finisher in 5 to 8
+minutes of fight time; `playthrough_idle` checks that a mech that does
+nothing loses, and `soak` runs the fight for 15 minutes.
