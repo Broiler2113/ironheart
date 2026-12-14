@@ -246,6 +246,20 @@ Each entry: what the spec asked for, what was built instead, and why.
   block per kind). The cap still limits moving bodies and projected
   decals. Known limit: a chunk or mark baked on a roof stays where it was
   if that building later falls.
+- **v2.32 M12 streaming prototype.** The large city is its own scene
+  (`stream_world.tscn`, "Free roam" in the main menu): a 5 x 5 km map of
+  downtown, suburbs and industry around two open avenues, with the mech and
+  no monster, fight flow or mission yet (M17 brings missions to it). What
+  it leaves out for now: the world sims (fire, smoke, utilities), props
+  and cars, terrain (flat ground), and the simplified mid-ring collision
+  (spec 12.4); between near and far there is only the HLOD, which has no
+  collision. Unloaded chunks keep their data; a damaged building keeps a
+  `BuildingGrid` record (cell HP and alive flags) and comes back as it was,
+  without its rubble pile or loose sections. Generation and each
+  building's grid and instance buffers (`Building.prepare`) run on the
+  WorkerThreadPool; the main thread only adds nodes, a step at a time
+  within `commit_budget_ms` (peak about 2 ms a frame in
+  `stream_traverse`). Roof props are made once per kind and instanced.
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 

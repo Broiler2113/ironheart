@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="WorldLayout" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world_layout.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/zone_def.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="3"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_office.tres" id="office"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_residential.tres" id="residential"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_warehouse.tres" id="warehouse"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_house.tres" id="house"]
+
+[sub_resource type="Resource" id="downtown"]
+script = ExtResource("2")
+id = &"downtown"
+archetypes = Array[ExtResource("3")]([ExtResource("office"), ExtResource("residential")])
+park_chance = 0.06
+two_lot_chance = 0.45
+four_lot_chance = 0.2
+fill_chance = 0.75
+pad_color = Color(0.33, 0.32, 0.31, 1)
+
+[sub_resource type="Resource" id="suburbs"]
+script = ExtResource("2")
+id = &"suburbs"
+archetypes = Array[ExtResource("3")]([ExtResource("house")])
+park_chance = 0.2
+two_lot_chance = 0.0
+four_lot_chance = 1.0
+fill_chance = 0.5
+pad_color = Color(0.24, 0.3, 0.17, 1)
+
+[sub_resource type="Resource" id="industrial"]
+script = ExtResource("2")
+id = &"industrial"
+archetypes = Array[ExtResource("3")]([ExtResource("warehouse")])
+park_chance = 0.1
+two_lot_chance = 0.5
+four_lot_chance = 0.0
+fill_chance = 0.6
+pad_color = Color(0.36, 0.34, 0.3, 1)
+
+[resource]
+script = ExtResource("1")
+map_half = 2500.0
+chunk_size = 256.0
+edge_margin = 60.0
+downtown_radius = 900.0
+industrial_from = 1100.0
+downtown = SubResource("downtown")
+suburbs = SubResource("suburbs")
+industrial = SubResource("industrial")
+near_radius = 320.0
+far_radius = 1800.0
+prefetch_time = 3.0
+commit_budget_ms = 1.0
+max_tasks = 4
+shift_distance = 2000.0

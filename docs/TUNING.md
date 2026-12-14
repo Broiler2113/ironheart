@@ -483,6 +483,35 @@ off sets off its neighbours on the gas mains.
 | substation_range | Districts farther than this from every substation are fed straight from the plant (a blackout never reaches them) | 150 – 400 |
 | gas_chain_hops, gas_chain_delay | Gas nodes a gas blast sets off along the mains, and the delay | 1 – 2, 0.3 – 1.5 |
 
+## Large city — `data/world/world_layout.tres` (`WorldLayout`, `ZoneDef`)
+
+The streamed 5 x 5 km city (free roam). Block and street sizes, cell size
+and building archetypes come from `CityLayout`.
+
+| Field | Meaning | Safe range |
+|---|---|---|
+| map_half | The map is 2 x map_half metres square; walls stand at the edge | 1500 – 3000 |
+| chunk_size | Side of one streamed chunk (m) | 192 – 384 |
+| edge_margin | No block this close to the map edge (m) | 40 – 100 |
+| downtown_radius, industrial_from | Blocks within this distance of the centre are downtown; blocks east of this x industrial; the rest suburbs | 600 – 1200, 900 – 1500 |
+| downtown, suburbs, industrial | The three zones (`ZoneDef`, below) | — |
+| near_radius | Chunks this close (or this close to where the mech will be in prefetch_time) get real buildings, physics and destruction | 250 – 400 |
+| far_radius | Chunks this close show their paving and one merged box mesh (HLOD); beyond, nothing | 1200 – 2500 |
+| prefetch_time | Seconds of travel ahead that also count as near | 2 – 4 |
+| commit_budget_ms | Main-thread loading work started per frame (one step can overrun it; spec budget 4 ms a frame, `stream_traverse`) | 0.5 – 2 |
+| max_tasks | Chunk generations running on worker threads at once | 2 – 8 |
+| shift_distance | The origin moves back when the mech is this far from it (m) | 1000 – 4000 |
+
+`ZoneDef` (inline in the world layout):
+
+| Field | Meaning | Safe range |
+|---|---|---|
+| id | Zone name | — |
+| archetypes | Building archetypes its lots pick from (evenly) | — |
+| park_chance, two_lot_chance, four_lot_chance | A block is a park; splits in two; in four | 0 – 0.3, 0 – 0.6, 0 – 1 |
+| fill_chance | A lot gets a building | 0.4 – 0.9 |
+| pad_color | The block's paving colour in the chunk mesh | — |
+
 ## Audio — `data/audio/sound_bank.tres` (`SoundBank`, `SoundEvent`)
 
 Each event: `bus`, `volume_db`, `pitch_jitter`, `min_interval` (s before it

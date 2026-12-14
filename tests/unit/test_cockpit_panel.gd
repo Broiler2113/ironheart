@@ -32,6 +32,9 @@ func _player() -> PlayerInput:
 
 func _hotkey(action: StringName) -> Array:
 	var p: PlayerInput = _player()
+	# Pressed inside a physics frame, an action only reads "just pressed" from
+	# the next one; real presses arrive between frames.
+	await get_tree().process_frame
 	Input.action_press(action)
 	p.poll(1.0 / 60.0)
 	Input.action_release(action)

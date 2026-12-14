@@ -1,0 +1,300 @@
+class_name ChunkStreamer
+extends Node3D
+## Streams the large city around a focus point (spec v2 12.1, 12.4). Chunk
+## data comes from WorldGen on the WorkerThreadPool and stays in memory once
+## made (data first): a damaged building whose chunk unloads leaves a
+## BuildingGrid record that is put back when it loads again. Rings by
+## distance: NEAR chunks get real Building nodes (physics, destruction) in
+## `city`; FAR chunks their block paving and one merged box mesh (HLOD);
+## beyond far_radius nothing. Scene work goes in small steps, at most
+## commit_budget_ms of them a frame. Sits, like `city`, under a node at
+## -WorldOrigin.offset, so both use map coordinates.
+
+enum Ring { NONE, FAR, NEAR }
+
+
+class Chunk:
+	var key := Vector2i.ZERO
+	var data: Dictionary = {}  ## WorldGen.generate(); {} until made
+	var arrays: Dictionary = {}  ## WorldGen.arrays()
+	var task: int = -1
+	var want: int = Ring.NONE
+	var ring: int = Ring.NONE  ## what is on screen once its work is done
+	var dirty: bool = false
+	var pads: MeshInstance3D = null
+	var hlod: MeshInstance3D = null
+	var hlod_stale: bool = false
+	var buildings: Array = []  ## per data building: Building or null
+	var built: int = 0  ## buildings made, in order
+	var prepared: Array = []  ## per data building: Building prepared off-thread, not yet added
+	var records: Dictionary = {}  ## building index -> BuildingGrid.record()
+	var tops: Dictionary = {}  ## building index -> standing height (m) for the HLOD
+
+
+var gen: WorldGen = null
+var world: WorldLayout = null
+var city: City = null
+var chunks: Dictionary = {}  ## Vector2i -> Chunk
+## Main-thread loading work in the last frame and the most in one frame (µs).
+var commit_usec: int = 0
+var commit_usec_peak: int = 0
+## The slowest single step (µs) and what it was, for tuning.
+var step_usec_peak: int = 0
+var step_peak_what: String = ""
+var _material: StandardMaterial3D = null
+var _focus := Vector2.ZERO
+var _ahead := Vector2.ZERO
+var _tasks: int = 0
+
+
+func setup(p_gen: WorldGen, p_city: City) -> void:
+	gen = p_gen
+	world = gen.world
+	city = p_city
+	_material = StandardMaterial3D.new()
+	_material.vertex_color_use_as_albedo = true
+	_material.roughness = 0.9
+
+
+## The point to stream around (map metres on x/z) and how it moves: chunks
+## near where it will be in prefetch_time load early.
+func set_focus(focus: Vector2, velocity: Vector2 = Vector2.ZERO) -> void:
+	_focus = focus
+	_ahead = focus + velocity * world.prefetch_time
+	for c: Chunk in chunks.values():
+		_want(c, ring_for(c.key))
+	var reach: int = ceili(world.far_radius / world.chunk_size) + 1
+	var at: Vector2i = gen.chunk_of(focus)
+	var lo: Vector2i = gen.chunk_of(-Vector2.ONE * world.map_half)
+	var hi: Vector2i = gen.chunk_of(Vector2.ONE * (world.map_half - 0.01))
+	for z: int in range(maxi(at.y - reach, lo.y), mini(at.y + reach, hi.y) + 1):
+		for x: int in range(maxi(at.x - reach, lo.x), mini(at.x + reach, hi.x) + 1):
+			var key := Vector2i(x, z)
+			if chunks.has(key):
+				continue
+			var want: int = ring_for(key)
+			if want != Ring.NONE:
+				var c := Chunk.new()
+				c.key = key
+				chunks[key] = c
+				_want(c, want)
+
+
+func ring_for(key: Vector2i) -> int:
+	var r: Rect2 = gen.chunk_rect(key)
+	var d: float = _distance(r, _focus)
+	if d < world.near_radius or _distance(r, _ahead) < world.near_radius:
+		return Ring.NEAR
+	return Ring.FAR if d < world.far_radius else Ring.NONE
+
+
+static func _distance(r: Rect2, p: Vector2) -> float:
+	return p.clamp(r.position, r.end).distance_to(p)
+
+
+func _want(c: Chunk, want: int) -> void:
+	if c.want != want or c.ring != want:
+		c.want = want
+		c.dirty = true
+
+
+## Nothing generating and nothing left to put in or take out.
+func idle() -> bool:
+	return _tasks == 0 and chunks.values().all(func(c: Chunk) -> bool: return not c.dirty)
+
+
+func shown(key: Vector2i) -> int:
+	var c: Chunk = chunks.get(key)
+	return c.ring if c and not c.dirty else Ring.NONE
+
+
+func _process(_delta: float) -> void:
+	var start: int = Time.get_ticks_usec()
+	_poll()
+	var budget: int = int(world.commit_budget_ms * 1000.0)
+	var todo: Array = chunks.values().filter(func(c: Chunk) -> bool: return c.dirty and c.task < 0 and not c.data.is_empty())
+	todo.sort_custom(func(a: Chunk, b: Chunk) -> bool:
+		return _distance(gen.chunk_rect(a.key), _focus) < _distance(gen.chunk_rect(b.key), _focus))
+	for c: Chunk in todo:
+		while Time.get_ticks_usec() - start < budget:
+			var t: int = Time.get_ticks_usec()
+			var built: int = c.built
+			var more: bool = _step(c)
+			if Time.get_ticks_usec() - t > step_usec_peak:
+				step_usec_peak = Time.get_ticks_usec() - t
+				step_peak_what = "%s want %d built %d/%d" % [c.key, c.want, built, c.buildings.size()]
+			if c.task >= 0:
+				break  # waiting on its buildings' prep
+			if not more:
+				c.dirty = false
+				c.ring = c.want
+				break
+		if Time.get_ticks_usec() - start >= budget:
+			break
+	commit_usec = Time.get_ticks_usec() - start
+	commit_usec_peak = maxi(commit_usec_peak, commit_usec)
+
+
+## Collects finished generations and starts new ones, nearest first.
+func _poll() -> void:
+	var waiting: Array[Chunk] = []
+	for c: Chunk in chunks.values():
+		if c.task >= 0 and WorkerThreadPool.is_task_completed(c.task):
+			WorkerThreadPool.wait_for_task_completion(c.task)
+			c.task = -1
+			_tasks -= 1
+			c.buildings.resize((c.data["buildings"] as Array).size())
+		elif c.task < 0 and c.data.is_empty() and c.want != Ring.NONE:
+			waiting.append(c)
+	waiting.sort_custom(func(a: Chunk, b: Chunk) -> bool:
+		return _distance(gen.chunk_rect(a.key), _focus) < _distance(gen.chunk_rect(b.key), _focus))
+	for c: Chunk in waiting:
+		if _tasks >= world.max_tasks:
+			break
+		_tasks += 1
+		c.task = WorkerThreadPool.add_task(_generate.bind(c), false, "chunk")
+
+
+## On a worker: the chunk's data and meshes, data last (the main thread
+## only reads them once the task is done).
+func _generate(c: Chunk) -> void:
+	var d: Dictionary = gen.generate(c.key)
+	c.arrays = gen.arrays(d)
+	c.data = d
+
+
+## One piece of scene work towards what the chunk wants; false when it is
+## there.
+func _step(c: Chunk) -> bool:
+	if c.want != Ring.NEAR:
+		_discard_prepared(c)
+	if c.want == Ring.NONE:
+		if _drop_building(c):
+			return true
+		if c.pads or c.hlod:
+			for m: MeshInstance3D in [c.pads, c.hlod]:
+				if m:
+					m.queue_free()
+			c.pads = null
+			c.hlod = null
+			return true
+		return false
+	if c.pads == null and not (c.arrays["pads"] as Array).is_empty():
+		c.pads = _mesh(c.arrays["pads"] as Array, "Pads%d_%d" % [c.key.x, c.key.y])
+		return true
+	if c.want == Ring.FAR:
+		if c.hlod == null or c.hlod_stale:
+			_make_hlod(c)
+			return true
+		if not c.hlod.visible:
+			c.hlod.visible = true
+			return true
+		return _drop_building(c)
+	# NEAR: buildings in, then the HLOD goes.
+	if c.built < c.buildings.size():
+		if c.prepared.is_empty():
+			_prepare(c)
+		else:
+			_build_next(c)
+		return true
+	if c.hlod and c.hlod.visible:
+		c.hlod.visible = false
+		return true
+	return false
+
+
+func _mesh(arrays: Array, label: String) -> MeshInstance3D:
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mi := MeshInstance3D.new()
+	mi.name = label
+	mi.mesh = am
+	mi.material_override = _material
+	add_child(mi)
+	return mi
+
+
+func _make_hlod(c: Chunk) -> void:
+	if c.hlod:
+		c.hlod.queue_free()
+		c.hlod = null
+	var a: Array = (gen.arrays(c.data, c.tops)["hlod"] if c.hlod_stale else c.arrays["hlod"]) as Array
+	c.hlod_stale = false
+	if a.is_empty():
+		c.hlod = MeshInstance3D.new()  # nothing standing: an empty stand-in keeps the steps simple
+		add_child(c.hlod)
+		return
+	c.hlod = _mesh(a, "Hlod%d_%d" % [c.key.x, c.key.y])
+	c.hlod.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Starts a worker task preparing the chunk's buildings still to make
+## (grid, buffers, collision boxes: Building.prepare), damage records put back.
+func _prepare(c: Chunk) -> void:
+	var specs: Array = []
+	c.prepared.resize(c.buildings.size())
+	for i: int in range(c.built, c.buildings.size()):
+		if c.records.has(i) and float(c.tops.get(i, 1.0)) <= 0.0:
+			continue  # nothing left standing
+		var spec: Dictionary = c.data["buildings"][i]
+		if c.records.has(i):
+			spec = spec.duplicate()
+			spec["record"] = c.records[i]
+		var b := Building.new()
+		c.prepared[i] = b
+		specs.append([b, spec])
+	_tasks += 1
+	c.task = WorkerThreadPool.add_task(_prepare_all.bind(specs, city.layout.cell_size), false, "buildings")
+
+
+static func _prepare_all(specs: Array, width: float) -> void:
+	for pair: Array in specs:
+		(pair[0] as Building).prepare(pair[1] as Dictionary, width)
+
+
+func _build_next(c: Chunk) -> void:
+	var i: int = c.built
+	c.built += 1
+	var b: Building = c.prepared[i]
+	if b == null:
+		return
+	c.prepared[i] = null
+	b.name = "B%d_%d_%d" % [c.key.x, c.key.y, i]
+	city.add_child(b)
+	b.setup(c.data["buildings"][i] as Dictionary, city.layout, city)
+	city.buildings.append(b)
+	c.buildings[i] = b
+
+
+func _discard_prepared(c: Chunk) -> void:
+	for b: Variant in c.prepared:
+		if b != null:
+			(b as Building).free()
+	c.prepared = []
+
+
+## Takes the last made building away, keeping its damage. False when none.
+func _drop_building(c: Chunk) -> bool:
+	while c.built > 0:
+		c.built -= 1
+		var i: int = c.built
+		var b: Building = c.buildings[i]
+		c.buildings[i] = null
+		if b == null:
+			continue
+		var g: BuildingGrid = b.grid
+		var top: int = -1
+		var hurt: bool = false
+		for k: int in g.size():
+			if g.hp[k] < g.max_hp[k] or (g.max_hp[k] > 0.0 and not g.is_alive(k)):
+				hurt = true
+			if g.is_alive(k):
+				top = maxi(top, g.coords(k).y)
+		if hurt:
+			c.records[i] = g.record()
+			c.tops[i] = float(top + 1) * g.cell.y
+			c.hlod_stale = true
+		city.buildings.erase(b)
+		b.queue_free()
+		return true
+	return false

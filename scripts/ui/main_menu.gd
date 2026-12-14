@@ -1,9 +1,10 @@
 extends Control
-## Main menu: start the fight, settings, quit. `-- --start` on the command
-## line goes straight to the fight (smoke-testing exported builds, which
-## cannot be given a scene path).
+## Main menu: start the fight, roam the large streamed city, settings,
+## quit. `-- --start` on the command line goes straight to the fight
+## (smoke-testing exported builds, which cannot be given a scene path).
 
 const ARENA: String = "res://scenes/arena/arena.tscn"
+const FREE_ROAM: String = "res://scenes/world/stream_world.tscn"
 
 var _settings: SettingsMenu = null
 var _start: Button = null
@@ -34,7 +35,8 @@ func _ready() -> void:
 	sub.add_theme_font_size_override(&"font_size", 20)
 	box.add_child(sub)
 	box.add_child(Control.new())
-	_start = _button(box, "Start", _start_fight)
+	_start = _button(box, "Start", _start_fight.bind(ARENA))
+	_button(box, "Free roam (5 km city)", _start_fight.bind(FREE_ROAM))
 	_button(box, "Settings", func() -> void: _settings.open())
 	_button(box, "Quit", func() -> void: get_tree().quit())
 	var version := Label.new()
@@ -70,8 +72,8 @@ func _button(parent: Control, text: String, action: Callable) -> Button:
 
 ## Shows the loading card first: building the fight and its first frame
 ## freeze the window for a moment.
-func _start_fight() -> void:
+func _start_fight(scene: String) -> void:
 	add_child(LoadingScreen.new())
 	await get_tree().process_frame
 	await get_tree().process_frame
-	get_tree().change_scene_to_file(ARENA)
+	get_tree().change_scene_to_file(scene)

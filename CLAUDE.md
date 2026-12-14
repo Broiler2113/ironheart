@@ -69,7 +69,13 @@ top of the v1 code one v2 milestone at a time (progress below);
   debris chunks and decals never disappear: settled chunks bake into
   `DebrisPool` MultiMesh blocks, decals leaving the pool into quads
   (`VfxManager._bake`) (DEVIATIONS v2.29 to v2.31).
-- M12-M21: not started.
+- M12 streaming: done. `WorldGen` (RefCounted, thread safe: chunk data
+  per block seed, mesh arrays), `ChunkStreamer` (rings NEAR / FAR / NONE,
+  WorkerThreadPool generation and `Building.prepare`, main-thread steps
+  within `commit_budget_ms`, damage records), `WorldOrigin` (origin shift,
+  `Events.origin_shifted`), `StreamWorld` scene (Free roam), zones in
+  `data/world/world_layout.tres`; `stream_traverse` crosses 5 km.
+- M13-M21: not started.
 
 ## Run / test
 
@@ -222,6 +228,7 @@ script, scene and resource so they all get parsed.
 
 ## Folder map
 
+- `scripts/world/`, `data/world/` — the large streamed city (WorldGen, ChunkStreamer, WorldOrigin, StreamWorld)
 - `autoload/` — Events, GameState, RunRng, RunState, MetaState, SaveManager, Settings, WeatherManager, AudioManager, VfxManager, DebugOverlay
 - `data/` — tuning resources (`mech/`, `monster/`, `city/`, `difficulty/`, `settings/`, `audio/`, `comms/`, `game/`)
 - `scenes/` — scene roots; `scripts/` — code by system; `shaders/`

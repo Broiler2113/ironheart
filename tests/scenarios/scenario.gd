@@ -1,6 +1,6 @@
 class_name Scenario
 extends Node
-## Base for headless scripted scenarios: loads the arena, runs the `run()`
+## Base for headless scripted scenarios: loads the arena (or scene_path), runs the `run()`
 ## coroutine, prints PASS/FAIL per check and quits with exit code 0 when
 ## every check passed (1 otherwise, or on timeout). Every scenario starts its
 ## run from the same seed (`run_seed`).
@@ -8,6 +8,9 @@ extends Node
 var timeout_sec: float = 180.0
 var run_seed: int = 1
 var arena: Arena = null
+## The scene a scenario runs in (set in _init to use another than the arena).
+var scene_path: String = "res://scenes/arena/arena.tscn"
+var scene: Node = null
 var failures: PackedStringArray = []
 var _elapsed: float = 0.0
 var _done: bool = false
@@ -15,10 +18,12 @@ var _done: bool = false
 
 func _ready() -> void:
 	RunState.new_run(run_seed)
-	arena = (load("res://scenes/arena/arena.tscn") as PackedScene).instantiate() as Arena
-	arena.play_intro = false
-	configure_arena(arena)
-	add_child(arena)
+	scene = (load(scene_path) as PackedScene).instantiate()
+	arena = scene as Arena
+	if arena:
+		arena.play_intro = false
+		configure_arena(arena)
+	add_child(scene)
 	await get_tree().physics_frame
 	await run()
 	_finish()

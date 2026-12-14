@@ -53,7 +53,7 @@ static func plan(layout: CityLayout, p_seed: int) -> Dictionary:
 	var free: Array[Rect2] = blocks.duplicate()
 	if layout.landmark and not free.is_empty():
 		var best: int = _nearest(free, layout.landmark_pos)
-		var spec: Dictionary = _building(layout.landmark, free[best], layout, rng)
+		var spec: Dictionary = building_spec(layout.landmark, free[best], layout, rng)
 		if not spec.is_empty():
 			buildings.append(spec)
 		free.remove_at(best)
@@ -73,7 +73,7 @@ static func plan(layout: CityLayout, p_seed: int) -> Dictionary:
 			continue
 		var roll: float = rng.randf()
 		var count: int = 4 if roll < layout.four_lot_chance else (2 if roll < layout.four_lot_chance + layout.two_lot_chance else 1)
-		for lot: Rect2 in _split(free[i], count):
+		for lot: Rect2 in split_lots(free[i], count):
 			lots.append(lot)
 			lot_block.append(i)
 	var order: Array[int] = []
@@ -90,7 +90,7 @@ static func plan(layout: CityLayout, p_seed: int) -> Dictionary:
 	for k: int in order:
 		if placed >= want:
 			break
-		var spec: Dictionary = _building(_pick(layout.archetypes, rng), lots[k], layout, rng)
+		var spec: Dictionary = building_spec(_pick(layout.archetypes, rng), lots[k], layout, rng)
 		if spec.is_empty():
 			continue
 		buildings.append(spec)
@@ -172,9 +172,8 @@ static func _clip(r: Rect2, zone: Rect2) -> Rect2:
 	return best
 
 
-## One lot, or two halves across the longer side.
 ## One lot, two halves along the long side, or four quarters.
-static func _split(r: Rect2, count: int) -> Array[Rect2]:
+static func split_lots(r: Rect2, count: int) -> Array[Rect2]:
 	if count == 1:
 		return [r]
 	if count == 4:
@@ -201,7 +200,7 @@ static func _pick(list: Array[BuildingArchetype], rng: RandomNumberGenerator) ->
 
 
 ## A building of `arch` centred on `lot`, shrunk to fit; {} when it can't.
-static func _building(arch: BuildingArchetype, lot: Rect2, layout: CityLayout, rng: RandomNumberGenerator) -> Dictionary:
+static func building_spec(arch: BuildingArchetype, lot: Rect2, layout: CityLayout, rng: RandomNumberGenerator) -> Dictionary:
 	var fit := Vector2i(floori((lot.size.x - layout.lot_margin * 2.0) / layout.cell_size), floori((lot.size.y - layout.lot_margin * 2.0) / layout.cell_size))
 	var nx: int = mini(rng.randi_range(arch.footprint_min, arch.footprint_max), fit.x)
 	var nz: int = mini(rng.randi_range(arch.footprint_min, arch.footprint_max), fit.y)

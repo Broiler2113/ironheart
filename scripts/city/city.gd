@@ -6,7 +6,9 @@ extends Node3D
 ## time slices (integrity_budget_ms per physics frame), and steps the world
 ## sims (spec v2 13.5-13.7): FireGrid spreads fire, SmokeGrid carries smoke,
 ## UtilityGraph decides which districts a blown substation darkens and how
-## far a gas blast chains. Registered as GameState.city.
+## far a gas blast chains. Registered as GameState.city. In a streamed
+## world (spec v2 M12, build_streamed) a ChunkStreamer adds and removes the
+## buildings and there are no sims yet (fire, smoke and utilities stay null).
 
 const LAYOUT_PATH: String = "res://data/city/city_layout.tres"
 const FOG_CAP: int = 6
@@ -48,13 +50,8 @@ var _rng := RandomNumberGenerator.new()
 
 
 func build(p_layout: CityLayout = null) -> void:
-	layout = p_layout if p_layout else load(LAYOUT_PATH) as CityLayout
+	_base(p_layout)
 	city_seed = RunRng.stream(&"map").randi() if layout.randomise else layout.layout_seed
-	low_height = (load(Mech.STATS_PATH) as MechStats).low_building_height
-	debris = DebrisPool.new()
-	debris.name = "Debris"
-	add_child(debris)
-	debris.setup(Settings.quality_preset().debris_cap - DebrisPool.PART_RESERVE, layout)
 	_rng.seed = city_seed + 2
 	plan = CityGenerator.plan(layout, city_seed)
 	_build_ground_cover()
@@ -72,6 +69,25 @@ func build(p_layout: CityLayout = null) -> void:
 	Events.building_destroyed.connect(_on_building_destroyed)
 	Events.phase_changed.connect(_on_phase_changed)
 	set_physics_process(false)
+
+
+## A city whose buildings a ChunkStreamer brings and takes away: the debris
+## pool and the integrity slicing only.
+func build_streamed(p_layout: CityLayout, p_seed: int) -> void:
+	_base(p_layout)
+	city_seed = p_seed
+	_rng.seed = city_seed + 2
+	set_process(false)
+	set_physics_process(false)
+
+
+func _base(p_layout: CityLayout) -> void:
+	layout = p_layout if p_layout else load(LAYOUT_PATH) as CityLayout
+	low_height = (load(Mech.STATS_PATH) as MechStats).low_building_height
+	debris = DebrisPool.new()
+	debris.name = "Debris"
+	add_child(debris)
+	debris.setup(Settings.quality_preset().debris_cap - DebrisPool.PART_RESERVE, layout)
 
 
 func _build_props() -> void:
@@ -191,7 +207,8 @@ func smoke_between(a: Vector3, b: Vector3) -> float:
 ## ground under it catches in the fire automaton, which spreads it on.
 func start_fire(pos: Vector3, radius: float, time: float) -> void:
 	for o: Vector2 in [Vector2.ZERO, Vector2(1.0, 0.0), Vector2(-1.0, 0.0), Vector2(0.0, 1.0), Vector2(0.0, -1.0)]:
-		fire.ignite(_xz(pos) + o * radius * 0.7)
+		if fire:
+			fire.ignite(_xz(pos) + o * radius * 0.7)
 	_add_fire(_xz(pos), radius, time)
 
 
@@ -309,8 +326,9 @@ func standing() -> int:
 ## A burst of volumetric dust where a section lands (when the quality tier
 ## has volumetric fog). It swells and thins out over FOG_TIME.
 func fog_burst(at: Vector3, size: float) -> void:
-	smoke.add(_xz(at), layout.smoke_per_collapse)
-	_smoke_live = true
+	if smoke:
+		smoke.add(_xz(at), layout.smoke_per_collapse)
+		_smoke_live = true
 	if not Settings.quality_preset().volumetric_fog or _fogs.size() >= FOG_CAP:
 		return
 	var fog := FogVolume.new()
@@ -402,10 +420,18 @@ func debug_debris_storm() -> void:
 		debris.spawn(p, Vector3.ONE * _rng.randf_range(1.0, 4.0), Vector3(0.0, -8.0, 0.0))
 
 
-## DebugOverlay --capture-setup hook: "storm" drops an F8 debris storm.
+## DebugOverlay --capture-setup hook: "storm" drops an F8 debris storm;
+## "decals" scatters more marks in front of the mech than the decal pool
+## holds (the oldest bake into quads).
 func debug_capture_setup(setup: String) -> void:
 	if setup.split(",").has("storm"):
 		debug_debris_storm()
+	if setup.split(",").has("decals"):
+		var c: Vector3 = GameState.mech.global_position if GameState.mech else Vector3.ZERO
+		var kinds: Array[StringName] = [&"scorch", &"blood", &"acid", &"crack"]
+		for i: int in VfxManager.decal_capacity() + 60:
+			var p := Vector3(c.x + _rng.randf_range(-40.0, 40.0), 0.0, c.z + _rng.randf_range(-90.0, -25.0))
+			VfxManager.decal(kinds[i % kinds.size()], p, Vector3.UP, _rng.randf_range(5.0, 12.0))
 
 
 func debug_lines() -> PackedStringArray:

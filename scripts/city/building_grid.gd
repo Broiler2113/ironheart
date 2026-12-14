@@ -35,6 +35,18 @@ func size() -> int:
 	return nx * ny * nz
 
 
+## The damage to keep while the building's chunk is unloaded (spec v2
+## 12.4); restore() puts it back on a fresh grid of the same building.
+func record() -> Dictionary:
+	return {"hp": hp.duplicate(), "alive": alive.duplicate()}
+
+
+func restore(r: Dictionary) -> void:
+	hp = (r["hp"] as PackedFloat32Array).duplicate()
+	alive = (r["alive"] as PackedByteArray).duplicate()
+	alive_count = alive.size() - alive.count(0)
+
+
 func idx(x: int, y: int, z: int) -> int:
 	return x + nx * (z + nz * y)
 

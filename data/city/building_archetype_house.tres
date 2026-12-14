@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BuildingArchetype" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "House"
+kind = 0
+weight = 1.0
+footprint_min = 3
+footprint_max = 4
+floors_min = 2
+floors_max = 3
+floor_height = 3.2
+column_spacing = 2
+max_span = 2
+setback_at = 0.0
+facade_color = Color(0.7, 0.64, 0.55, 1)
+color_jitter = 0.14
+glass_color = Color(0.3, 0.32, 0.33, 1)
+windows_per_cell = 1
+lit_chance = 0.5
+roof = 0
+weakness = 1.5
+column_hp = 220.0
+wall_hp = 70.0
+slab_hp = 150.0

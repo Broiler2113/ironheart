@@ -27,6 +27,7 @@ static var _hidden := Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
 static var _concrete_mat: StandardMaterial3D = null
 static var _facade_mat: ShaderMaterial = null
 static var _rubble_mat: StandardMaterial3D = null
+static var _roof_props: Dictionary = {}  ## Vector2i(roof, antenna height) -> PackedScene
 ## Collider rebuild time in the current physics frame, all buildings (µs),
 ## and the highest seen: spec budget 2 ms per frame (perf_budget scenario).
 static var rebuild_usec: int = 0
@@ -57,34 +58,55 @@ var _rubble: StaticBody3D = null
 var _rubble_volume: float = 0.0
 var _initial: int = 0
 var _rng := RandomNumberGenerator.new()
+var _bufs: Array[PackedFloat32Array] = []  ## per Part: instance data from prepare(), until drawn
+var _boxes: Array[AABB] = []  ## first collision boxes from prepare()
+var _hurt := PackedInt32Array()  ## damaged cells of a restored record
 
 
 ## spec: {archetype, pos, nx, ny, nz, seed, rot} from CityGenerator.plan.
 func setup(spec: Dictionary, p_layout: CityLayout, p_city: City) -> void:
-	archetype = spec["archetype"] as BuildingArchetype
 	layout = p_layout
 	city = p_city
-	_rng.seed = int(spec["seed"])
-	var nx: int = spec["nx"]
-	var ny: int = spec["ny"]
-	var nz: int = spec["nz"]
-	if archetype.kind == BuildingArchetype.Kind.ELEVATED:
-		grid = BuildingGrid.elevated(archetype, layout.cell_size, nx, ny, nz, int(spec["seed"]))
-	else:
-		grid = BuildingGrid.tower(archetype, layout.cell_size, nx, ny, nz, int(spec["seed"]))
+	if grid == null:
+		prepare(spec, layout.cell_size)
 	position = spec["pos"] as Vector3
 	rotation.y = float(spec.get("rot", 0.0))
-	var j: float = archetype.color_jitter
-	base_color = archetype.facade_color * Color(1.0 + _rng.randf_range(-j, j), 1.0 + _rng.randf_range(-j, j), 1.0 + _rng.randf_range(-j, j))
-	_initial = grid.alive_count
 	collision_layer = Layers.LOW_BUILDINGS if grid.height() < city.low_height else Layers.BUILDINGS
 	collision_mask = 0
 	set_meta(&"damage_target", self)
 	set_meta(&"is_building", true)
 	_build_visuals()
+	if not _hurt.is_empty():
+		_show_stages(_hurt, false)
+		_hurt = PackedInt32Array()
 	_build_props()
 	_rebuild_collision()
 	set_physics_process(false)
+
+
+## The data half of setup (grid, colour, instance buffers, collision boxes,
+## a spec "record" put back). It touches no node or server, so the
+## ChunkStreamer runs it on a worker thread before the building is added.
+func prepare(spec: Dictionary, width: float) -> void:
+	archetype = spec["archetype"] as BuildingArchetype
+	_rng.seed = int(spec["seed"])
+	var nx: int = spec["nx"]
+	var ny: int = spec["ny"]
+	var nz: int = spec["nz"]
+	if archetype.kind == BuildingArchetype.Kind.ELEVATED:
+		grid = BuildingGrid.elevated(archetype, width, nx, ny, nz, int(spec["seed"]))
+	else:
+		grid = BuildingGrid.tower(archetype, width, nx, ny, nz, int(spec["seed"]))
+	var j: float = archetype.color_jitter
+	base_color = archetype.facade_color * Color(1.0 + _rng.randf_range(-j, j), 1.0 + _rng.randf_range(-j, j), 1.0 + _rng.randf_range(-j, j))
+	_initial = grid.alive_count
+	if spec.has("record"):
+		grid.restore(spec["record"] as Dictionary)
+		for i: int in grid.size():
+			if grid.is_alive(i) and grid.hp[i] < grid.max_hp[i]:
+				_hurt.append(i)
+	_visual_data()
+	_boxes = grid.boxes()
 
 
 func height() -> float:
@@ -119,14 +141,14 @@ func take_hit(info: DamageInfo, _collider: Object) -> int:
 
 ## Damage stages: cracked cells darken, exposed rebar turns rust-dark, with
 ## a puff of dust as a cell gets worse.
-func _show_stages(cells: PackedInt32Array) -> void:
+func _show_stages(cells: PackedInt32Array, puff: bool = true) -> void:
 	for i: int in cells:
 		var s: int = grid.stage(i, layout.stage_cracked_below, layout.stage_rebar_below)
 		if s <= _stage[i] or _main[i] < 0 or _mmi[_part[i]] == null:
 			continue
 		_stage[i] = s
 		_mmi[_part[i]].multimesh.set_instance_color(_main[i], _cell_color(i) * STAGE_TINT[s])
-		if s == 2:
+		if s == 2 and puff:
 			VfxManager.spawn(&"rubble_puff", to_global(grid.center(i)), Vector3.UP, 0.8)
 
 
@@ -365,7 +387,9 @@ func _rebuild_collision() -> void:
 	_collision_wait = layout.collision_interval
 	for owner_id: int in get_shape_owners():
 		remove_shape_owner(owner_id)
-	for box: AABB in grid.boxes():
+	var list: Array[AABB] = _boxes if not _boxes.is_empty() else grid.boxes()
+	_boxes = []
+	for box: AABB in list:
 		var shape := BoxShape3D.new()
 		shape.size = box.size
 		var owner_id: int = create_shape_owner(self)
@@ -424,7 +448,10 @@ static func frustum_mesh(pts: PackedVector3Array) -> ArrayMesh:
 
 # --- visuals --------------------------------------------------------------------
 
-func _build_visuals() -> void:
+## Per-cell part indices and one instance buffer per part (12 transform
+## floats, colour, custom data: a single write instead of a server call per
+## setter).
+func _visual_data() -> void:
 	var n: int = grid.size()
 	_part.resize(n)
 	_main.resize(n)
@@ -434,39 +461,63 @@ func _build_visuals() -> void:
 	_roof.resize(n)
 	_roof.fill(-1)
 	var xf: Array = []
-	var cells: Array = []
 	for p: int in PART_COUNT:
 		xf.append([])
-		cells.append([])
 	for i: int in n:
 		if not grid.is_alive(i):
 			continue
 		var p: int = _part_for(i)
 		_part[i] = p
-		_main[i] = (cells[p] as Array).size()
-		(cells[p] as Array).append(i)
+		_main[i] = (xf[p] as Array).size()
 		(xf[p] as Array).append(_part_transform(i, p))
 		if _needs_roof(i):
-			_roof[i] = (cells[Part.PLATE] as Array).size()
-			(cells[Part.PLATE] as Array).append(i)
+			_roof[i] = (xf[Part.PLATE] as Array).size()
 			(xf[Part.PLATE] as Array).append(Transform3D(Basis.IDENTITY, grid.center(i) + Vector3(0.0, grid.cell.y - PLATE_T, 0.0)))
+	_bufs.resize(PART_COUNT)
+	for p: int in PART_COUNT:
+		var list: Array = xf[p]
+		var col: Color = _part_color(p)
+		var buf := PackedFloat32Array()
+		buf.resize(list.size() * 20)
+		for k: int in list.size():
+			var t: Transform3D = list[k]
+			var o: int = k * 20
+			buf[o] = t.basis.x.x
+			buf[o + 1] = t.basis.y.x
+			buf[o + 2] = t.basis.z.x
+			buf[o + 3] = t.origin.x
+			buf[o + 4] = t.basis.x.y
+			buf[o + 5] = t.basis.y.y
+			buf[o + 6] = t.basis.z.y
+			buf[o + 7] = t.origin.y
+			buf[o + 8] = t.basis.x.z
+			buf[o + 9] = t.basis.y.z
+			buf[o + 10] = t.basis.z.z
+			buf[o + 11] = t.origin.z
+			buf[o + 12] = col.r
+			buf[o + 13] = col.g
+			buf[o + 14] = col.b
+			buf[o + 15] = col.a
+			buf[o + 16] = _rng.randf()
+		_bufs[p] = buf
+
+
+func _build_visuals() -> void:
 	_mmi.resize(PART_COUNT)
 	_mmi.fill(null)
 	for p: int in PART_COUNT:
-		var list: Array = cells[p]
-		if list.is_empty():
+		var buf: PackedFloat32Array = _bufs[p]
+		if buf.is_empty():
 			continue
-		var mm := _new_multimesh(_mesh(p, grid.cell), list.size())
-		for k: int in list.size():
-			mm.set_instance_transform(k, (xf[p] as Array)[k] as Transform3D)
-			mm.set_instance_color(k, _part_color(p))
-			mm.set_instance_custom_data(k, Color(_rng.randf(), 0.0, 0.0, 0.0))
+		var mm := _new_multimesh(_mesh(p, grid.cell), floori(buf.size() / 20.0))
+		mm.buffer = buf
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = Part.keys()[p] as String
 		mmi.multimesh = mm
 		_style(mmi, p)
 		add_child(mmi)
 		_mmi[p] = mmi
+	_bufs.clear()
 
 
 func _new_multimesh(mesh: Mesh, count: int) -> MultiMesh:
@@ -559,24 +610,44 @@ func _build_props() -> void:
 	if tops.is_empty():
 		return
 	var cell_i: int = tops[_rng.randi() % tops.size()]
-	var prop := Node3D.new()
+	var tall: int = 0
+	if archetype.roof != BuildingArchetype.Roof.WATER_TOWER:
+		tall = roundi(_rng.randf_range(14.0, 24.0))
+	var prop: Node3D = _roof_prop(archetype.roof, tall).instantiate() as Node3D
 	prop.name = "RoofProp"
 	add_child(prop)
 	prop.position = grid.center(cell_i) + Vector3(0.0, grid.cell.y * 0.5, 0.0)
+	_props[cell_i] = prop
+
+
+## One batched roof prop per kind (and antenna height), made once and
+## instanced (meshes and materials shared): building it per building cost a
+## millisecond or more on the streamer's main thread.
+static func _roof_prop(roof: int, tall: int) -> PackedScene:
+	var key := Vector2i(roof, tall)
+	if _roof_props.has(key):
+		return _roof_props[key] as PackedScene
+	var prop := Node3D.new()
 	var metal := MeshUtil.mat(Color(0.3, 0.3, 0.32), 0.6, 0.5)
-	if archetype.roof == BuildingArchetype.Roof.WATER_TOWER:
+	if roof == BuildingArchetype.Roof.WATER_TOWER:
 		for k: int in 4:
 			var a: float = PI * 0.25 + PI * 0.5 * float(k)
 			MeshUtil.cylinder(0.2, 0.2, 5.0, metal, prop, Vector3(cos(a) * 1.8, 2.5, sin(a) * 1.8), Vector3.ZERO, 6)
 		MeshUtil.cylinder(2.6, 2.6, 4.5, MeshUtil.mat(Color(0.45, 0.32, 0.22), 0.9), prop, Vector3(0.0, 7.2, 0.0), Vector3.ZERO, 14)
 		MeshUtil.cylinder(0.3, 2.8, 1.6, metal, prop, Vector3(0.0, 10.2, 0.0), Vector3.ZERO, 14)
 	else:
-		var tall: float = _rng.randf_range(14.0, 24.0)
+		var h := float(tall)
 		MeshUtil.box(Vector3(2.0, 2.0, 2.0), metal, prop, Vector3(0.0, 1.0, 0.0))
-		MeshUtil.cylinder(0.25, 0.45, tall, metal, prop, Vector3(0.0, 2.0 + tall * 0.5, 0.0), Vector3.ZERO, 6)
-		MeshUtil.sphere(0.5, MeshUtil.mat(Color(1.0, 0.1, 0.05), 0.5, 0.0, Color(1.0, 0.1, 0.05), 6.0), prop, Vector3(0.0, 2.0 + tall, 0.0), 8)
+		MeshUtil.cylinder(0.25, 0.45, h, metal, prop, Vector3(0.0, 2.0 + h * 0.5, 0.0), Vector3.ZERO, 6)
+		MeshUtil.sphere(0.5, MeshUtil.mat(Color(1.0, 0.1, 0.05), 0.5, 0.0, Color(1.0, 0.1, 0.05), 6.0), prop, Vector3(0.0, 2.0 + h, 0.0), 8)
 	MeshUtil.batch(prop)
-	_props[cell_i] = prop
+	for c: Node in prop.get_children():
+		c.owner = prop
+	var scene := PackedScene.new()
+	scene.pack(prop)
+	prop.free()
+	_roof_props[key] = scene
+	return scene
 
 
 ## The roof prop over cell i falls when the cell is shot out.

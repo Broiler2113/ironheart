@@ -46,6 +46,9 @@ var _counts := PackedInt32Array()
 
 
 func _ready() -> void:
+	Events.origin_shifted.connect(func(by: Vector3) -> void:
+		for k: int in _active_count:
+			_pos[_active[k]] -= by)
 	_pos.resize(MAX)
 	_vel.resize(MAX)
 	_life.resize(MAX)

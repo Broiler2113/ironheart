@@ -188,6 +188,15 @@ buildings and gets stunned charging into tall ones, and acid pools melt
 what they touch. The layout is fixed by a seed in `data/city/city_layout.tres`
 (`randomise` for a new one each fight).
 
+### Free roam
+
+"Free roam" in the main menu drops the mech into a 5 x 5 km streamed city:
+downtown towers in the middle, suburbs to the west, industry to the east,
+two open avenues crossing at the centre. Chunks load around the mech on
+worker threads as it moves (real, destructible buildings close by, merged
+stand-ins in the distance), and damage stays when you come back. There is
+no monster there yet. Esc returns to the menu.
+
 ## Settings
 
 Quality tier (Low/Medium/High/Ultra; Medium by default), resolution, fullscreen, mouse and stick
@@ -250,4 +259,6 @@ See `CLAUDE.md` for the folder map, conventions and how to run the checks.
 The `playthrough_win` scenario has a bot pilot (`BotPilot`) fight the
 whole battle at default tuning and win with the finisher in 5 to 8
 minutes of fight time; `playthrough_idle` checks that a mech that does
-nothing loses, and `soak` runs the fight for 15 minutes.
+nothing loses, and `soak` runs the fight for 15 minutes. `stream_traverse`
+sprints the mech 5 km across the free-roam city and holds the loading
+budget.
