@@ -23,6 +23,10 @@ class Sense:
 	var staggered: bool = false
 	var collapsed: bool = false
 	var dead: bool = false
+	## The mech is above MonsterStats.reach_height, and standing on a
+	## building (its distance is then to that building).
+	var high: bool = false
+	var perched: bool = false
 	## AttackStats.requires keys -> bool.
 	var conditions: Dictionary = {}
 
@@ -97,7 +101,24 @@ func allowed(a: AttackStats, sense: Sense) -> bool:
 
 
 func is_available(a: AttackStats, sense: Sense) -> bool:
-	return allowed(a, sense) and float(cooldowns.get(a.id, 0.0)) <= 0.0
+	return allowed(a, sense) and reaches(a, sense) and float(cooldowns.get(a.id, 0.0)) <= 0.0
+
+
+## Can the attack do anything about where the mech is? A high mech is out
+## of reach of blows, grabs and ground waves; spit, beam and the EMP roar
+## still reach it, and if it stands on a building, blows, stomps and charges
+## bring the building down (a tail sweep smashes behind, away from it).
+static func reaches(a: AttackStats, sense: Sense) -> bool:
+	if not sense.high:
+		return true
+	match a.shape:
+		AttackStats.Shape.PROJECTILE, AttackStats.Shape.BEAM:
+			return true
+		AttackStats.Shape.RING:
+			return a.emp_time > 0.0 or sense.perched
+		AttackStats.Shape.ARC, AttackStats.Shape.CHARGE:
+			return sense.perched
+	return false
 
 
 func weight(a: AttackStats, sense: Sense) -> float:

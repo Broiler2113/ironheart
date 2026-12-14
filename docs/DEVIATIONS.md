@@ -224,6 +224,19 @@ Each entry: what the spec asked for, what was built instead, and why.
   scenario (`soak`, about 2.5 minutes of real time in `check.sh`) with the
   mech in god mode and the monster at six times the HP, so the fight never
   ends early.
+- **v2.29 A mech out of the monster's reach (user report).** The AI sensed
+  and hit by flat distance, so with the mech on a tall roof it stood below
+  swinging ground blows that still landed through the air. Now blows,
+  grabs, charges and ground waves only land while the mech's feet are
+  within `reach_height` (20 m) above the monster's. Higher up, the brain
+  only picks spit, beam or the EMP roar (`MonsterBrain.reaches`). If the
+  mech stands on a building, the monster goes up to that building's wall
+  and claws, stomps or charges it until it falls. In phase 1, with nothing
+  that reaches the air, it waits under a mech on its jets.
+  `monster_perch` checks this.
+- **v2.30 Signal lost (user request).** An EMP used to lock only the
+  weapons and blank the screens. Now it takes all control, as a stun does
+  (movement, aim, jets, shield, wiper), until the signal comes back.
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 

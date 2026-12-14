@@ -63,6 +63,10 @@ top of the v1 code one v2 milestone at a time (progress below);
 - M11 vertical slice: done. Monster part HP at 0.7 of v1's, so the bot
   wins in 5 to 8 minutes (`playthrough_win` checks 4:30 to 9:00);
   `playthrough_idle` loses; `soak` runs 15 minutes of fight.
+- User fixes after M11: the monster handles a mech above `reach_height`
+  (ranged only, or topples the building it stands on: `MonsterBrain.reaches`,
+  `monster_perch`); an EMP (signal lost) takes all control like a stun
+  (DEVIATIONS v2.29, v2.30).
 - M12-M21: not started.
 
 ## Run / test

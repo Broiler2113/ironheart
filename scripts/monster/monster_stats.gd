@@ -78,6 +78,11 @@ extends Resource
 @export var limp_speed_mult: float
 ## Length of the obstacle-avoidance rays.
 @export var avoid_distance: float
+## How far above its feet (m) blows, grabs, charges and ground waves reach
+## the mech's feet. Higher, the mech is out of reach: only ranged attacks
+## and the EMP roar can be chosen, or, when it stands on a building, the
+## monster goes for that building to bring it down.
+@export var reach_height: float
 ## Body crush while moving: sphere radius, heights up the body and distance
 ## ahead, and damage per 0.1 s walking and charging.
 @export var crush_radius: float

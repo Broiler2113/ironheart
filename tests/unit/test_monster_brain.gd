@@ -454,3 +454,25 @@ func test_charge_can_end_early() -> void:
 	assert_eq(b.state, S.ATTACK)
 	b.end_attack()
 	assert_eq(b.state, S.RECOVER)
+
+
+func test_a_high_mech_is_only_attacked_with_what_reaches_it() -> void:
+	var b := _brain()
+	b.phase = 4
+	var s := _sense(30.0, {&"core_open": true})
+	s.high = true
+	var reach := PackedStringArray()
+	for a: AttackStats in stats.attacks:
+		if b.is_available(a, s):
+			reach.append(String(a.id))
+	reach.sort()
+	assert_eq(reach, PackedStringArray(["acid_spit", "core_beam", "roar"]), "in the air: spit, beam, EMP roar")
+	s.perched = true
+	for id: StringName in [&"claw_swipe", &"stomp", &"charge"]:
+		assert_true(b.is_available(_attack(id), s), "%s brings the perch down" % id)
+	for id: StringName in [&"tail_sweep", &"grab"]:
+		assert_false(b.is_available(_attack(id), s), "%s cannot touch a perch" % id)
+	var low := _brain()
+	var ground := _sense(30.0)
+	ground.high = true
+	assert_null(low.choose(ground), "phase 1 has nothing that reaches the air: it waits")

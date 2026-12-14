@@ -186,14 +186,14 @@ func _physics_process(delta: float) -> void:
 		input.clear_all()
 	cockpit.update_panel(input, rig.camera)
 	rig.panel_on = input.panel
-	if input.wipe_pressed and not destroyed:
-		cockpit.wipe()
 	if held_by:
 		if input.boost_pressed:
 			struggle_presses += 1
 		input.clear_all()
-	elif stun_left > 0.0:
-		input.clear_all()
+	elif stun_left > 0.0 or emp_left > 0.0:
+		input.clear_all()  # stunned, or signal lost to an EMP: no control at all
+	if input.wipe_pressed and not destroyed:
+		cockpit.wipe()
 	stun_left = maxf(stun_left - delta, 0.0)
 	emp_left = maxf(emp_left - delta, 0.0)
 	_update_grapple(delta)
@@ -879,8 +879,9 @@ func knockback(push: Vector3, stun: float) -> void:
 	stun_left = maxf(stun_left, stun * stats.stagger_mult)
 
 
-## Screens and weapons black out; a raised shield facing the source
-## shortens it.
+## Signal lost: screens black out and the pilot has no control at all
+## (no movement, aim, weapons or shield) until it ends; a raised shield
+## facing the source shortens it.
 func emp(duration: float, from: Vector3) -> void:
 	var d: float = duration
 	if shield.covers(_flat(aim_direction()), _flat(from - global_position)):

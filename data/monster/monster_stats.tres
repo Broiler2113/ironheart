@@ -253,6 +253,7 @@ walk_speed = 11.0
 turn_rate_deg = 45.0
 limp_speed_mult = 0.55
 avoid_distance = 70.0
+reach_height = 20.0
 crush_radius = 10.0
 crush_heights = PackedFloat32Array(6, 20, 34)
 crush_ahead = 5.0

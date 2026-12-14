@@ -343,3 +343,22 @@ func test_cockpit_damage_opens_the_low_pass() -> void:
 	mech.cockpit._process(DT)
 	assert_gt(AudioManager.external_cutoff(), closed * 2.0)
 	AudioManager.set_glass_damage(0.0)
+
+
+func test_signal_loss_takes_all_control() -> void:
+	mech.emp(1.0, mech.global_position + Vector3(0.0, 0.0, -50.0))
+	var yaw: float = mech.torso.yaw
+	for i: int in 30:
+		mech.input.move = 1.0
+		mech.input.strafe = 1.0
+		mech.input.jets = true
+		mech.input.fire_left = true
+		mech.input.aim_delta = Vector2(0.2, 0.0)
+		mech._physics_process(DT)
+	assert_almost_eq(mech.ground_speed(), 0.0, 0.01, "the mech does not move while the signal is lost")
+	assert_almost_eq(mech.torso.yaw, yaw, 0.001, "nor turn its torso")
+	assert_true(mech.is_on_floor(), "nor fire its jets")
+	for i: int in 60:
+		mech.input.move = 1.0
+		mech._physics_process(DT)
+	assert_gt(mech.ground_speed(), 1.0, "control comes back when the signal does")

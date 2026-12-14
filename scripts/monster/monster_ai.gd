@@ -38,6 +38,9 @@ var _charged: float = 0.0
 var _struggle: float = 0.0
 var _presses_seen: int = 0
 var _rings: Array[Dictionary] = []
+## Where the monster heads and faces: the mech, or the nearest wall of the
+## building a high mech stands on.
+var _target: Vector3 = Vector3.ZERO
 var _pools: Array[AcidPool] = []
 var _acid: AttackStats = null
 var _roar: AttackStats = null
@@ -109,11 +112,18 @@ func stop() -> void:
 
 
 func _sense() -> void:
-	var to: Vector3 = _flat(_mech.global_position - monster.global_position)
 	var s: MonsterStats = monster.stats
+	var m: Vector3 = _mech.global_position
+	sense.high = m.y - monster.global_position.y > s.reach_height
+	var perch: Building = _perch() if sense.high else null
+	sense.perched = perch != null
+	_target = _nearest_on(perch, monster.global_position) if perch else m
+	var to: Vector3 = _flat(_target - monster.global_position)
 	var model: MonsterDamageModel = monster.model
 	sense.distance = to.length()
 	sense.band = MonsterBrain.band_for(sense.distance, s.band_close, s.band_mid)
+	if sense.perched:  # blows and stomps start at the wall; from further, charge or spit
+		sense.band = AttackStats.Band.CLOSE if sense.distance < BODY_RADIUS + 8.0 else AttackStats.Band.FAR
 	sense.flank = sense.distance > 1.0 and absf(_forward().signed_angle_to(to, Vector3.UP)) > deg_to_rad(s.flank_angle_deg)
 	sense.mech_stunned = _mech.stunned()
 	sense.health = model.overall_health()
@@ -231,9 +241,7 @@ func _transition_smash() -> void:
 			best_d = d
 	if best == null:
 		return
-	var half: Vector2 = best.footprint_size() * 0.5
-	var local: Vector3 = best.to_local(monster.global_position)
-	var at: Vector3 = best.to_global(Vector3(clampf(local.x, -half.x, half.x), 8.0, clampf(local.z, -half.y, half.y)))
+	var at: Vector3 = _nearest_on(best, monster.global_position) + Vector3(0.0, 8.0, 0.0)
 	_smash(at, 20.0, DamageInfo.Type.KINETIC, monster.stats.transition_smash_damage)
 	VfxManager.spawn(&"debris_dust", at, _flat(monster.global_position - at).normalized(), 2.5)
 	Events.camera_trauma.emit(0.7, at)
@@ -266,10 +274,12 @@ func _walk_in(delta: float) -> Vector3:
 	return dir * _walk_speed() * clampf(_forward().dot(dir), 0.0, 1.0)
 
 
-## Contact attacks close in; others move just inside the nearest band they
-## can start from.
+## Contact attacks close in (against a perch, right up to its wall); others
+## move just inside the nearest band they can start from.
 func _preferred_distance(a: AttackStats) -> float:
 	var s: MonsterStats = monster.stats
+	if sense.perched and a and (_is_contact(a) or a.shape == AttackStats.Shape.RING):
+		return BODY_RADIUS
 	if a == null or _is_contact(a):
 		return s.band_close * 0.6
 	if (a.bands & sense.band) != 0:
@@ -286,7 +296,10 @@ func _preferred_distance(a: AttackStats) -> float:
 ## Raycasts ahead at body height and veers round tall buildings.
 func _avoid(dir: Vector3) -> Vector3:
 	var origin: Vector3 = monster.global_position + Vector3(0.0, 20.0, 0.0)
-	var reach: float = minf(monster.stats.avoid_distance, sense.distance)
+	# Stops short of the target, so the building a mech stands on is not avoided.
+	var reach: float = minf(monster.stats.avoid_distance, sense.distance - 1.0)
+	if reach <= 0.0:
+		return dir
 	for ang: float in [0.0, 0.6, -0.6, 1.2, -1.2]:
 		var d: Vector3 = dir.rotated(Vector3.UP, ang)
 		if _cast(origin, origin + d * reach, Layers.BUILDINGS).is_empty():
@@ -374,7 +387,7 @@ func _attack(a: AttackStats, t: float, delta: float) -> Vector3:
 func _swept_over_mech(a: AttackStats, from_ang: float, to_ang: float) -> bool:
 	var to: Vector3 = _flat(_mech.global_position - monster.global_position)
 	var dist: float = to.length()
-	if dist > a.reach + MECH_RADIUS:
+	if dist > a.reach + MECH_RADIUS or (a.shape != AttackStats.Shape.BEAM and not _in_reach()):
 		return false
 	var ref: Vector3 = -_ref_fwd if a.shape == AttackStats.Shape.SWEEP else _ref_fwd
 	var bearing: float = ref.signed_angle_to(to, Vector3.UP)
@@ -443,7 +456,7 @@ func _update_rings(delta: float) -> void:
 		ring["r"] = r
 		if not bool(ring["hit"]) and _mech and not monster.dead:
 			var d: float = _flat(_mech.global_position - (ring["center"] as Vector3)).length()
-			if d <= r + MECH_RADIUS and d >= prev - MECH_RADIUS:
+			if d <= r + MECH_RADIUS and d >= prev - MECH_RADIUS and (a.emp_time > 0.0 or _in_reach()):
 				ring["hit"] = true
 				_deliver(a, _hit_point(a))
 		var mi: MeshInstance3D = ring["mesh"]
@@ -511,7 +524,7 @@ func _charge(a: AttackStats, delta: float) -> Vector3:
 		return Vector3.ZERO
 	if not _hit_done:
 		var to: Vector3 = _flat(_mech.global_position - monster.global_position)
-		if to.length() < BODY_RADIUS + MECH_RADIUS + 6.0 and to.dot(_charge_dir) > -2.0:
+		if to.length() < BODY_RADIUS + MECH_RADIUS + 6.0 and to.dot(_charge_dir) > -2.0 and _in_reach():
 			_hit_done = true
 			_deliver(a, _hit_point(a))
 	if _charged >= a.reach or (brain.state_time > 0.6 and monster.is_on_wall()):
@@ -557,7 +570,7 @@ func _beam_blocked() -> Dictionary:
 
 func _in_grab_cone(a: AttackStats) -> bool:
 	var to: Vector3 = _flat(_mech.global_position - monster.global_position)
-	return to.length() <= a.reach + MECH_RADIUS and _mech.held_by == null and not _mech.boost.is_active() \
+	return to.length() <= a.reach + MECH_RADIUS and _mech.held_by == null and not _mech.boost.is_active() and _in_reach() \
 		and absf(_forward().signed_angle_to(to, Vector3.UP)) <= deg_to_rad(a.arc_deg) * 0.5
 
 
@@ -702,8 +715,28 @@ func _forward() -> Vector3:
 	return _flat(-monster.global_basis.z).normalized()
 
 
+## Flat direction to the target (the mech, or the building it is perched on).
 func _to_mech() -> Vector3:
-	return _flat(_mech.global_position - monster.global_position).normalized()
+	return _flat(_target - monster.global_position).normalized()
+
+
+## The mech's feet are low enough for blows and ground waves.
+func _in_reach() -> bool:
+	return _mech.global_position.y - monster.global_position.y <= monster.stats.reach_height
+
+
+## The building under the mech's feet, or null.
+func _perch() -> Building:
+	var m: Vector3 = _mech.global_position
+	var hit: Dictionary = _cast(m + Vector3.UP, m + Vector3.DOWN * 4.0, Layers.BUILDINGS | Layers.LOW_BUILDINGS)
+	return hit.get("collider") as Building if not hit.is_empty() else null
+
+
+## The point of b's footprint nearest p, on the ground.
+static func _nearest_on(b: Building, p: Vector3) -> Vector3:
+	var half: Vector2 = b.footprint_size() * 0.5
+	var local: Vector3 = b.to_local(p)
+	return b.to_global(Vector3(clampf(local.x, -half.x, half.x), 0.0, clampf(local.z, -half.y, half.y)))
 
 
 ## The body ploughs through what it walks into (spec 8.4): spheres up the

@@ -273,6 +273,7 @@ in one of its bands, `* flank_weight` (`prefers_flank`, mech more than
 | Field | Purpose |
 |---|---|
 | walk_speed, turn_rate_deg, limp_speed_mult, avoid_distance | Movement; building-avoidance look-ahead |
+| reach_height | Highest the mech's feet can be above the monster's for melee, grabs, charges and ground waves to land; above it the monster uses ranged attacks or topples the building the mech stands on |
 | band_close, band_mid | Close below band_close, mid below band_mid, far beyond |
 | intro_time, transition_time | Roar intro; phase transition (invulnerable) |
 | transition_smash_range, transition_smash_damage | Phase 2 set piece: the nearest standing building within range takes this damage at its point nearest the monster |
