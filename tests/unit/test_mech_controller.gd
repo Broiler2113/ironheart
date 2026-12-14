@@ -77,6 +77,27 @@ func test_sprint_is_faster_and_builds_more_slowly() -> void:
 	assert_almost_eq(mech.speed, -mech.stats.cruise_speed, 0.2, "no sprinting backwards")
 
 
+func test_player_strafes_and_the_legs_follow_the_cockpit() -> void:
+	mech.input.strafe_mode = true
+	mech.input.strafe = 1.0
+	var start: Vector3 = mech.global_position
+	_run(2.0)
+	var side := Vector3(cos(mech.torso_world_yaw()), 0.0, -sin(mech.torso_world_yaw()))
+	assert_gt((mech.global_position - start).dot(side), 20.0, "D walks to the right")
+	assert_almost_eq(mech.legs_heading, 0.0, 0.01, "without turning")
+	mech.input.strafe = 0.0
+	_run(2.0)
+	mech.torso.add_input(PI, 0.0)  # look behind: the cockpit turns all the way
+	_run(3.0)
+	assert_almost_eq(absf(wrapf(mech.torso_world_yaw(), -PI, PI)), PI, 0.05, "the cockpit faces back")
+	assert_almost_eq(wrapf(mech.torso.yaw, -PI, PI), 0.0, 0.05, "the legs swung round under it")
+	start = mech.global_position
+	mech.input.move = 1.0
+	_run(2.0)
+	var fwd := Vector3(-sin(mech.torso_world_yaw()), 0.0, -cos(mech.torso_world_yaw()))
+	assert_gt((mech.global_position - start).dot(fwd), 20.0, "W walks where the cockpit faces")
+
+
 func test_legs_turn_at_rate() -> void:
 	mech.input.turn = 1.0
 	_run(1.0)

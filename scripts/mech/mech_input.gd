@@ -5,6 +5,11 @@ extends RefCounted
 
 var move: float = 0.0  ## -1..1, forward positive
 var turn: float = 0.0  ## -1..1, right positive
+## Player controls: the legs follow the cockpit, move and strafe are
+## relative to where it faces (strafe -1..1, right positive). Bots steer
+## the legs with turn instead.
+var strafe_mode: bool = false
+var strafe: float = 0.0
 var aim_delta: Vector2 = Vector2.ZERO  ## radians: x = yaw (left +), y = pitch (up +)
 var aim_target: Vector3 = Vector3.INF  ## if finite, aim straight at this world point
 var free_look: bool = false
@@ -60,6 +65,7 @@ func clear_all() -> void:
 	clear_impulses()
 	move = 0.0
 	turn = 0.0
+	strafe = 0.0
 	panel = false
 	aim_target = Vector3.INF
 	free_look = false

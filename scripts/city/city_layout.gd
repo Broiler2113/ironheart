@@ -19,6 +19,8 @@ extends Resource
 @export var park_chance: float
 ## Chance a block is split into two lots.
 @export var two_lot_chance: float
+## Chance a block splits into four lots instead (packed downtown).
+@export var four_lot_chance: float
 ## Gap between a building and its lot edge (m).
 @export var lot_margin: float
 @export var archetypes: Array[BuildingArchetype]

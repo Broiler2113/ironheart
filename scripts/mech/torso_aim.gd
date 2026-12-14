@@ -18,8 +18,9 @@ var stiffness: float = 0.0
 var damping: float = 0.0
 
 
+## A yaw limit of 180 degrees or more lets the torso turn all the way round.
 func configure(stats: MechStats) -> void:
-	yaw_limit = deg_to_rad(stats.torso_yaw_limit_deg)
+	yaw_limit = deg_to_rad(stats.torso_yaw_limit_deg) if stats.torso_yaw_limit_deg < 180.0 else INF
 	pitch_min = deg_to_rad(stats.torso_pitch_min_deg)
 	pitch_max = deg_to_rad(stats.torso_pitch_max_deg)
 	stiffness = stats.torso_stiffness
@@ -47,6 +48,10 @@ func update(delta: float) -> void:
 	pitch_vel += (stiffness * (target_pitch - pitch) - damping * pitch_vel) * delta
 	yaw += yaw_vel * delta
 	pitch += pitch_vel * delta
+	if yaw_limit == INF and absf(yaw) > TAU:  # whole turns: keep the numbers small
+		var k: float = roundf(yaw / TAU) * TAU
+		yaw -= k
+		target_yaw -= k
 	if absf(yaw) > yaw_limit:
 		yaw = signf(yaw) * yaw_limit
 		yaw_vel = 0.0

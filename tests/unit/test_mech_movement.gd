@@ -8,9 +8,26 @@ func before_each() -> void:
 	stats = load("res://data/mech/mech_stats.tres") as MechStats
 
 
-func test_torso_yaw_and_pitch_limits() -> void:
+func _limited() -> MechStats:
+	var s: MechStats = stats.duplicate()
+	s.torso_yaw_limit_deg = 120.0
+	return s
+
+
+func test_torso_turns_all_the_way_round() -> void:
 	var t := TorsoAim.new()
 	t.configure(stats)
+	assert_eq(t.yaw_limit, INF, "the default torso turns freely")
+	for i: int in 600:
+		t.add_input(0.05, 0.0)
+		t.update(1.0 / 60.0)
+	assert_true(absf(t.yaw) <= TAU + 0.01, "whole turns are folded away")
+	assert_almost_eq(wrapf(t.target_yaw - t.yaw, -PI, PI), t.target_yaw - t.yaw, 0.0001)
+
+
+func test_torso_yaw_and_pitch_limits() -> void:
+	var t := TorsoAim.new()
+	t.configure(_limited())
 	t.add_input(100.0, 100.0)
 	for i: int in 600:
 		t.update(1.0 / 60.0)
@@ -38,7 +55,7 @@ func test_torso_has_inertia() -> void:
 
 func test_torso_compensates_leg_turn_within_limit() -> void:
 	var t := TorsoAim.new()
-	t.configure(stats)
+	t.configure(_limited())
 	t.on_legs_turned(deg_to_rad(30.0))
 	assert_almost_eq(t.target_yaw, deg_to_rad(-30.0), 0.0001)
 	t.on_legs_turned(deg_to_rad(200.0))

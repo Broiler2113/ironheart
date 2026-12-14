@@ -49,6 +49,9 @@ top of the v1 code one v2 milestone at a time (progress below);
   latching lever on the console, `Cockpit.update_panel` (hand cursor,
   `pick`, `click`), `MechInput.press(action)` (a control does what its
   hotkey does), "Hotkeys only" setting, controls break on cockpit hits.
+- User changes after M8: A/D strafe and the legs follow the cockpit, the
+  cockpit turns 360 degrees, packed city (about 65 buildings, blocks split
+  in up to four lots) (DEVIATIONS v2.25).
 - M9-M21: not started.
 
 ## Run / test
@@ -170,6 +173,10 @@ script, scene and resource so they all get parsed.
 - Mech movement (spec v2 7.1): `Mech._update_movement` reads `MechInput`
   (`sprint`, `jets` held, `boost_pressed` and `slide_pressed` impulses;
   `PlayerInput` turns a tap of boost into the dash and a hold into jets).
+  The player drives in `strafe_mode`: the legs follow the cockpit, `move`
+  and `strafe` (A/D) are relative to where it faces, and the torso turns
+  freely (`torso_yaw_limit_deg` 360). Bots and `ScriptedPilot` steer the
+  legs with `turn` as before.
   `ground_speed()` is what the HUD readout shows.
 - `BotPilot` (`scripts/mech/bot_pilot.gd`) is a mech controller that plays the
   whole fight (dodges, plates, grapples, finisher) for the playthrough

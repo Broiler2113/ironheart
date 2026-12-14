@@ -12,8 +12,8 @@ const DEADZONE: float = 0.25
 const DEFAULTS: Dictionary = {
 	"move_forward": ["key:W", "axis:1:-1"],
 	"move_back": ["key:S", "axis:1:1"],
-	"turn_left": ["key:A", "axis:0:-1"],
-	"turn_right": ["key:D", "axis:0:1"],
+	"strafe_left": ["key:A", "axis:0:-1"],
+	"strafe_right": ["key:D", "axis:0:1"],
 	"aim_left": ["axis:2:-1"],
 	"aim_right": ["axis:2:1"],
 	"aim_up": ["axis:3:-1"],

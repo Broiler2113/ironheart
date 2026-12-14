@@ -3,7 +3,7 @@ extends GutTest
 ## pad chords) into MechInput.
 
 const KBM_AND_PAD: Array[String] = [
-	"move_forward", "move_back", "turn_left", "turn_right", "free_look", "fire_left", "fire_right",
+	"move_forward", "move_back", "strafe_left", "strafe_right", "free_look", "fire_left", "fire_right",
 	"alt_fire_left", "alt_fire_right", "fire_shoulder", "sprint", "boost", "slide", "melee", "overdrive",
 	"support_1", "support_2", "support_3", "panel_mode", "pause", "skip_intro",
 ]
@@ -39,7 +39,7 @@ func test_every_action_exists_with_bindings() -> void:
 
 
 func test_spec_default_keys() -> void:
-	var keys: Dictionary = {"move_forward": KEY_W, "turn_left": KEY_A, "free_look": KEY_ALT, "fire_shoulder": KEY_E,
+	var keys: Dictionary = {"move_forward": KEY_W, "strafe_left": KEY_A, "free_look": KEY_ALT, "fire_shoulder": KEY_E,
 		"sprint": KEY_SHIFT, "boost": KEY_SPACE, "slide": KEY_C, "shield": KEY_Q, "melee": KEY_F, "vent": KEY_R,
 		"overdrive": KEY_V, "support_1": KEY_Z, "support_2": KEY_X, "support_3": KEY_G, "preset_weapons": KEY_1,
 		"preset_balanced": KEY_4, "cycle_target": KEY_TAB, "panel_mode": KEY_CTRL, "pause": KEY_ESCAPE,

@@ -3,7 +3,7 @@ extends RefCounted
 ## Lays out the district (spec 9.1). Pure: the same layout and seed give the
 ## same plan. Blocks sit on a grid between streets; clear zones clip blocks
 ## or drop them; the landmark takes the block nearest landmark_pos; the rest
-## become parks or one or two lots, and a seeded pick of lots gets buildings
+## become parks or one, two or four lots, and a seeded pick of lots gets buildings
 ## of weighted archetypes. The elevated highway runs along one street.
 ##
 ## The gas station and substation take the blocks nearest their positions;
@@ -71,7 +71,9 @@ static func plan(layout: CityLayout, p_seed: int) -> Dictionary:
 		if rng.randf() < layout.park_chance:
 			parks.append(free[i])
 			continue
-		for lot: Rect2 in _split(free[i], rng.randf() < layout.two_lot_chance):
+		var roll: float = rng.randf()
+		var count: int = 4 if roll < layout.four_lot_chance else (2 if roll < layout.four_lot_chance + layout.two_lot_chance else 1)
+		for lot: Rect2 in _split(free[i], count):
 			lots.append(lot)
 			lot_block.append(i)
 	var order: Array[int] = []
@@ -171,9 +173,14 @@ static func _clip(r: Rect2, zone: Rect2) -> Rect2:
 
 
 ## One lot, or two halves across the longer side.
-static func _split(r: Rect2, two: bool) -> Array[Rect2]:
-	if not two:
+## One lot, two halves along the long side, or four quarters.
+static func _split(r: Rect2, count: int) -> Array[Rect2]:
+	if count == 1:
 		return [r]
+	if count == 4:
+		var q: Vector2 = r.size * 0.5
+		return [Rect2(r.position, q), Rect2(r.position + Vector2(q.x, 0.0), q),
+			Rect2(r.position + Vector2(0.0, q.y), q), Rect2(r.position + q, q)]
 	if r.size.x >= r.size.y:
 		var h: float = r.size.x * 0.5
 		return [Rect2(r.position, Vector2(h, r.size.y)), Rect2(r.position + Vector2(h, 0.0), Vector2(h, r.size.y))]

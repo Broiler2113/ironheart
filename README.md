@@ -26,9 +26,9 @@ The same `-- --start` and `-- --quality=` arguments work on an exported build.
 
 | Action | Keyboard + Mouse | Gamepad |
 |---|---|---|
-| Move legs forward/back, turn legs | W/S, A/D | Left stick |
+| Walk forward/back, walk left/right (where the cockpit faces) | W/S, A/D | Left stick |
 | Sprint (hold, forward) | Shift | Hold left stick click |
-| Aim torso and weapons | Mouse | Right stick |
+| Turn the cockpit and aim (all the way round; the legs follow) | Mouse | Right stick |
 | Free-look head (hold) | Alt + mouse | Hold right stick click |
 | Left arm weapon (default: plasma bunker, hold to charge) | LMB | LT |
 | Left arm alt-fire (plasma bunker: pile bunker, finisher) | Mouse 4 | Tap LB |
@@ -46,14 +46,15 @@ The same `-- --start` and `-- --quality=` arguments work on an exported build.
 | Cycle target part | Tab, mouse wheel | Tap right stick click |
 | Repair (press to open, Tab to choose a part, press again to confirm; last row cancels) | H | n/a yet |
 | Windshield wipers | B | n/a |
+| Panel mode: hand cursor on the console's buttons, switches and vent lever (each also has its hotkey above; Settings has "Hotkeys only") | Hold Ctrl, click LMB | Hold Back, A |
 | Skip intro | Enter | A |
 | Pause | Esc | Start |
 | Debug overlay | F3 | n/a |
 | Debug: next weapon on the left / right arm | F1 / F2 | n/a |
 | Debug: teleport to the crosshair, heal, kill targeted part, next phase, debris storm, god mode, pause, step one frame | F4, F5, F6, F7, F8, F9, F10, F11 | n/a |
 
-Support calls (Z, X, G / D-pad left, right, down) and panel mode (Ctrl /
-Back) are bound already; their systems arrive in later milestones.
+Support calls (Z, X, G / D-pad left, right, down) are bound already; the
+support system arrives in a later milestone.
 
 Arm weapons each have a primary and an alt-fire: rotary cannon (spins up;
 alt: a tight focus burst), plasma bunker (charge and release; alt: the pile

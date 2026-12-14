@@ -84,7 +84,7 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 | leg_turn_rate_deg | Leg (heading) turn rate, degrees per second | 80 – 150 |
 | gravity | Fall acceleration (m/s²); above g so the mech lands heavily | 20 – 40 |
 | stride_length | Metres per step: footstep sound, shake and crush rhythm, leg swing | 10 – 18 |
-| torso_yaw_limit_deg, torso_pitch_min_deg, torso_pitch_max_deg | How far the torso aims off the legs | 90 – 150, -35 – -15, 25 – 45 |
+| torso_yaw_limit_deg, torso_pitch_min_deg, torso_pitch_max_deg | How far the torso aims off the legs; 180 or more turns the cockpit all the way round (the default, 360) | 90 – 360, -35 – -15, 25 – 45 |
 | torso_stiffness, torso_damping | Spring that drags the torso toward the aim (heavier below ~40) | 35 – 80, 9 – 18 |
 | mouse_deg_per_px, stick_deg_per_sec | Aim speed before the settings menu's sensitivity | 0.04 – 0.15, 70 – 160 |
 | head_yaw_limit_deg, head_pitch_limit_deg, head_return_speed | Free look (Alt) limits and how fast the head recentres | 50 – 90, 25 – 50, 3 – 10 |
@@ -383,7 +383,7 @@ seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
 | cell_size | Width of one building cell (m) | 4 – 6 |
 | block_size, street_width | Block side and street width (m); streets narrower than ~25 m pinch the mech | 50 – 80, 25 – 40 |
 | buildings_min, buildings_max | Regular buildings (landmark and highway extra) | spec: 14 – 24 |
-| park_chance, two_lot_chance, lot_margin | Share of blocks left as parks, of blocks split in two, gap to the lot edge | 0 – 0.3, 0 – 0.6, 2 – 8 |
+| park_chance, two_lot_chance, four_lot_chance, lot_margin | Share of blocks left as parks, split in two, split in four (packed downtown), gap to the lot edge | 0 – 0.3, 0 – 0.6, 0 – 0.6, 2 – 8 |
 | integrity_budget_ms | Frame budget for structural passes | spec: 2 |
 | collision_interval | Frames between collision rebuilds of one building | 3 – 10 |
 | section_floors, section_stagger | Floors per falling section; seconds between sections starting | 2 – 4, 0.08 – 0.3 |

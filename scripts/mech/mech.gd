@@ -39,6 +39,8 @@ var rig: CameraRig = null
 
 var legs_heading: float = 0.0
 var speed: float = 0.0
+## Sideways speed (m/s, right positive) in player controls.
+var strafe_speed: float = 0.0
 var controls_enabled: bool = true
 var terrain_mult: float = 1.0
 var venting: bool = false
@@ -208,7 +210,7 @@ func _physics_process(delta: float) -> void:
 	_pose(delta)
 	_update_shield_visual(delta)
 	rig.zoom = weapons.zoom()
-	rig.update_rig(delta, input.look_delta, input.free_look, absf(speed) < 0.2)
+	rig.update_rig(delta, input.look_delta, input.free_look, absf(speed) + absf(strafe_speed) < 0.2)
 
 
 # --- aim ---------------------------------------------------------------------
@@ -276,6 +278,10 @@ func _update_movement(delta: float) -> void:
 	var grounded: bool = _was_on_floor
 	var mob: float = mobility_mult()
 	var d_heading: float = -input.turn * deg_to_rad(stats.leg_turn_rate_deg) * mob * delta
+	if input.strafe_mode:
+		# The legs swing round under the cockpit at their turn rate.
+		var step: float = deg_to_rad(stats.leg_turn_rate_deg) * mob * delta
+		d_heading = clampf(wrapf(torso.yaw, -PI, PI), -step, step)
 	legs_heading = wrapf(legs_heading + d_heading, -PI, PI)
 	torso.on_legs_turned(d_heading)
 
@@ -293,9 +299,12 @@ func _update_movement(delta: float) -> void:
 			rig.kick(deg_to_rad(-2.5), 0.0)
 
 	var top: float = stats.sprint_speed if input.sprint and input.move > 0.0 else stats.cruise_speed
-	var target_speed: float = input.move * top * mob
+	var local := Vector2(input.strafe, input.move).limit_length(1.0)
+	var target_speed: float = local.y * top * mob
+	var strafe_rate: float = stats.cruise_speed / (stats.accel_time if absf(local.x) > 0.05 else stats.decel_time)
 	if sliding():
 		speed = move_toward(speed, 0.0, stats.slide_friction * delta)
+		strafe_speed = move_toward(strafe_speed, 0.0, stats.slide_friction * delta)
 		_slide_left = maxf(_slide_left - delta, 0.0)
 	else:
 		var accelerating: bool = absf(target_speed) > absf(speed) and (signf(target_speed) == signf(speed) or absf(speed) < 0.05)
@@ -306,9 +315,13 @@ func _update_movement(delta: float) -> void:
 				rate = (stats.sprint_speed - stats.cruise_speed) / stats.sprint_accel_time
 		if not grounded:
 			rate *= stats.air_control
+			strafe_rate *= stats.air_control
 		speed = move_toward(speed, target_speed, rate * delta)
-	var fwd := Vector3(-sin(legs_heading), 0.0, -cos(legs_heading))
-	var hv: Vector3 = fwd * speed
+		strafe_speed = move_toward(strafe_speed, local.x * stats.cruise_speed * mob, strafe_rate * delta)
+	var frame: float = torso_world_yaw() if input.strafe_mode else legs_heading
+	var fwd := Vector3(-sin(frame), 0.0, -cos(frame))
+	var side := Vector3(cos(frame), 0.0, -sin(frame))
+	var hv: Vector3 = fwd * speed + side * strafe_speed
 
 	if input.boost_pressed and boost_enabled() and boost.try_start(_boost_direction()):
 		Events.mech_boosted.emit()
@@ -320,6 +333,7 @@ func _update_movement(delta: float) -> void:
 		var t: float = boost.elapsed / boost.duration
 		hv = boost.direction * stats.boost_speed * boost_strength() * lerpf(1.0, 0.55, t)
 		speed = fwd.dot(hv) * 0.3
+		strafe_speed = side.dot(hv) * 0.3
 	var drive: Vector3 = hv  ## own movement: a shove never plows
 	hv += _push
 	_push = _push.move_toward(Vector3.ZERO, 40.0 * delta)
@@ -426,6 +440,7 @@ func _plow(b: Building, drive: Vector3) -> bool:
 	if n == 0:
 		return false
 	speed *= PlowRule.speed_kept(stats, n)
+	strafe_speed *= PlowRule.speed_kept(stats, n)
 	var p: Vector3 = global_position + dir * 6.0 + Vector3(0.0, 15.0, 0.0)
 	take_hit(DamageInfo.make(PlowRule.structure_damage(stats, n), DamageInfo.Type.KINETIC, p, -dir, null), body.nearest_hitbox(p))
 	VfxManager.spawn(&"dust_cloud", global_position + dir * 8.0, Vector3.UP, 2.0)
@@ -449,7 +464,7 @@ func _wade(delta: float) -> void:
 	_query.collision_mask = Layers.LOW_BUILDINGS
 	_query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0.0, stats.crush_radius, 0.0))
 	_wading = not space.intersect_shape(_query, 1).is_empty()
-	if not _wading or absf(speed) < 0.5:
+	if not _wading or absf(speed) + absf(strafe_speed) < 0.5:
 		return
 	for h: float in [stats.crush_radius, stats.crush_radius * 2.6]:
 		var at: Vector3 = global_position + Vector3(0.0, h, 0.0) + _flat(velocity).normalized() * 2.0
@@ -462,7 +477,7 @@ func _boost_direction() -> Vector3:
 	var yaw: float = torso_world_yaw()
 	var fwd := Vector3(-sin(yaw), 0.0, -cos(yaw))
 	var right := Vector3(cos(yaw), 0.0, -sin(yaw))
-	var d: Vector3 = fwd * input.move + right * input.turn
+	var d: Vector3 = fwd * input.move + right * (input.turn + input.strafe)
 	if d.length_squared() < 0.01:
 		d = -fwd
 	return d.normalized()
@@ -483,7 +498,7 @@ func _footstep() -> void:
 
 func _pose(delta: float) -> void:
 	_crouch = move_toward(_crouch, 1.0 if sliding() else 0.0, delta * 5.0)
-	var moving: float = clampf(absf(speed) / maxf(stats.cruise_speed, 0.01), 0.0, 1.0)
+	var moving: float = clampf(Vector2(speed, strafe_speed).length() / maxf(stats.cruise_speed, 0.01), 0.0, 1.0)
 	body.pose(legs_heading, torso_world_yaw(), torso.pitch, _stride_phase, moving, smoothstep(0.0, 1.0, _crouch) * stats.slide_drop)
 
 
@@ -683,6 +698,7 @@ func _grapple_offer(mon: Monster) -> StringName:
 
 func _grapple_begin(part: StringName) -> void:
 	speed = 0.0
+	strafe_speed = 0.0
 	rig.add_trauma(0.3)
 	Events.grapple_started.emit(part)
 	if part == &"core":
@@ -843,6 +859,7 @@ func grab(holder: Node3D) -> void:
 	held_by = holder
 	struggle = 0.0
 	speed = 0.0
+	strafe_speed = 0.0
 	velocity = Vector3.ZERO
 	rig.add_trauma(0.5)
 
@@ -860,6 +877,7 @@ func _follow_holder() -> void:
 	global_position = held_by.global_position + Vector3(0.0, -16.0, 0.0)
 	velocity = Vector3.ZERO
 	speed = 0.0
+	strafe_speed = 0.0
 
 
 static func _flat(v: Vector3) -> Vector3:
@@ -1009,6 +1027,7 @@ func debug_teleport() -> void:
 	global_position = Vector3(to.x, maxf(to.y - 20.0, 0.0), to.z)
 	velocity = Vector3.ZERO
 	speed = 0.0
+	strafe_speed = 0.0
 
 
 func debug_lines() -> PackedStringArray:

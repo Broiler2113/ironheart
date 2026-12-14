@@ -75,19 +75,19 @@ func _plow(city: City) -> void:
 			low = b
 		if tall == null or b.height() > tall.height():
 			tall = b
-	var plowed: Array[int] = []
-	Events.mech_plowed.connect(func(_b: Node, n: int) -> void: plowed.append(n))
+	var plowed: Array[Node] = []  ## a packed street can put a low building in the way too
+	Events.mech_plowed.connect(func(b: Node, _n: int) -> void: plowed.append(b))
 	var pilot := ScriptedPilot.new()
 	mech.set_controller(pilot)
 	var before: int = low.grid.alive_count
 	await _charge(mech, pilot, low)
-	check(not plowed.is_empty() and low.grid.alive_count < before,
+	check(plowed.has(low) and low.grid.alive_count < before,
 		"boosting into a %.0f m building plows through it (%d cells)" % [low.height(), before - low.grid.alive_count])
 	plowed.clear()
 	check(tall.height() > PlowRule.max_height(mech.stats, mech.stats.boost_speed),
 		"the tallest standing building (%.0f m) is over the boost threshold (%.0f m)" % [tall.height(), PlowRule.max_height(mech.stats, mech.stats.boost_speed)])
 	await _charge(mech, pilot, tall)
-	check(plowed.is_empty(), "a %.0f m tower blocks the charge" % tall.height())
+	check(not plowed.has(tall), "a %.0f m tower blocks the charge" % tall.height())
 
 
 func _charge(mech: Mech, pilot: ScriptedPilot, b: Building) -> void:

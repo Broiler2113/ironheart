@@ -78,7 +78,8 @@ func poll(delta: float) -> void:
 		_mouse_delta = Vector2.ZERO
 		return
 	c.move = Input.get_axis(&"move_back", &"move_forward")
-	c.turn = Input.get_axis(&"turn_left", &"turn_right")
+	c.strafe_mode = true
+	c.strafe = Input.get_axis(&"strafe_left", &"strafe_right")
 
 	var look: Vector2 = -_mouse_delta * deg_to_rad(stats.mouse_deg_per_px) * Settings.mouse_sensitivity
 	_mouse_delta_px = _mouse_delta

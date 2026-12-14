@@ -185,6 +185,17 @@ Each entry: what the spec asked for, what was built instead, and why.
   extinguisher. A cockpit hit of `panel_break_damage` breaks a random
   control until the mission ends; its hotkey works with no penalty. Sensor
   damage already degraded the HUD (v1's distortion shader).
+- **v2.25 Controls and city density (user request).** Spec section 6 has
+  A/D turn the legs, with the torso twisting up to 120 degrees off them. On
+  request A/D now walk the mech left and right, W/S walk where the cockpit
+  faces, the legs swing round under the cockpit at their turn rate, and the
+  cockpit turns all the way round (`torso_yaw_limit_deg` 360; under 180
+  restores a limit). The actions are `strafe_left` / `strafe_right`. Bots
+  keep the legs-and-torso model. The city is packed: 56 m blocks, 22 m
+  streets, blocks split into one, two or four lots, 50 to 64 buildings
+  (was 14 to 24) and fewer parks; the central avenue and plaza stay clear
+  for the fight. On Medium the opening view went from 742 to 1090 draw
+  calls; `perf_budget` still passes.
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 
