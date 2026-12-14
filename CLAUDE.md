@@ -93,7 +93,16 @@ top of the v1 code one v2 milestone at a time (progress below);
   `module_effects`, `_update_modules`; `RunState.loadout`, `inventory`,
   `relics`, `install` (save version 3); `Hangar` screen from the main
   menu; `MechBody.show_modules`.
-- M15-M21: not started.
+- M15 economy: done. `EconomyConfig` (`data/game/economy.tres`), `Shop`
+  (RefCounted: stock from hash(run seed, index), lock, rerolls, rarity
+  weights with luck and pity, variety rules, Black Market slot, cursed
+  affixes), `RepairBay` (static, on `RunState.mech`), consumables in the
+  catalog; `RunState` money, `missions`, `region()`, `effect()` (relics),
+  `buy` / `sell` / `reroll` / `win_mission` / `end_run` (save version 4);
+  hangar tabs Loadout / Shop / Repair Bay; main menu New run / Continue /
+  Quick fight; `FightFlow.run` (payout or run over, no restart);
+  `run_mission` scenario.
+- M16-M21: not started.
 
 ## Run / test
 
@@ -237,6 +246,8 @@ script, scene and resource so they all get parsed.
   script fails to parse never quits (check.sh caps it with `--quit-after`).
   A scenario that isn't about the AI sets `monster.ai.frozen = true`; one
   that runs the AI but isn't about the mech dying sets `GameState.god_mode`.
+  A scenario's fight is a run's mission only if it sets `in_run` in
+  `_init` (`run_mission`); scenario saves go to `user://test_saves/`.
   `Scenario` turns the intro off (`arena.play_intro = false`), so the fight
   starts at once, and pins the weather to clear summer day
   (`WeatherManager.set_plan`; set another in `configure_arena`).
@@ -253,7 +264,8 @@ script, scene and resource so they all get parsed.
 ## Folder map
 
 - `scripts/world/`, `data/world/` — the large streamed city (WorldGen, ChunkStreamer, WorldOrigin, StreamWorld)
-- `scripts/items/`, `data/items/` — modules, affixes, sets, relics, loadout (`ItemCatalog`, `ModuleInstance`, `Loadout`)
+- `scripts/items/`, `data/items/` — modules, affixes, sets, relics, consumables, loadout (`ItemCatalog`, `ModuleInstance`, `Loadout`)
+- `scripts/run/`, `data/game/economy.tres` — shop, Repair Bay, economy (`Shop`, `RepairBay`, `EconomyConfig`)
 - `data/weather/` — weather states, seasons, times of day (`scripts/world/weather_*.gd`, `WeatherManager`, `WeatherView`)
 - `autoload/` — Events, GameState, RunRng, RunState, MetaState, SaveManager, Settings, WeatherManager, AudioManager, VfxManager, DebugOverlay
 - `data/` — tuning resources (`mech/`, `monster/`, `city/`, `difficulty/`, `settings/`, `audio/`, `comms/`, `game/`)

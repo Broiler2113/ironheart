@@ -64,7 +64,7 @@ extends Resource
 @export var adapt_build: float
 ## Resistance lost per second while the share is at or under the threshold.
 @export var adapt_decay: float
-## Most resistance in one category (spec: 0.4, apex 0.5).
+## Damage cut in a fully adapted category (none before the meter is full).
 @export var adapt_cap: float
 ## Window damage needed before anything adapts.
 @export var adapt_min_damage: float

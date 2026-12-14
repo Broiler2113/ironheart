@@ -1,13 +1,13 @@
 class_name StatResolver
 extends RefCounted
 ## The mech's effective stats from the chassis, its modules, their affixes,
-## sets and the run's relics (spec v2 9.1), a pure function; and each
-## weapon module's effective WeaponStats. Weight class (7.1) from installed
-## weight against the chassis capacity: Light and Heavy change
-## acceleration, turn rate, dash charges and stagger; past the capacity an
-## escalating strain also cuts top speed. Power (7.5): a total draw above
-## the reactor output scales every system down in proportion
-## (PowerSystem.supply).
+## sets, the run's relics and the consumables for this mission (spec v2
+## 9.1), a pure function; and each weapon module's effective WeaponStats.
+## Weight class (7.1) from installed weight against the chassis capacity:
+## Light and Heavy change acceleration, turn rate, dash charges and
+## stagger; past the capacity an escalating strain also cuts top speed.
+## Power (7.5): a total draw above the reactor output scales every system
+## down in proportion (PowerSystem.supply).
 
 enum WeightClass { LIGHT, MEDIUM, HEAVY }
 
@@ -20,7 +20,7 @@ const HE_DAMAGE: float = 0.85
 const INCENDIARY_DAMAGE: float = 0.9
 
 
-static func resolve(base: MechStats, loadout: Loadout, relics: Array[StringName] = []) -> MechStats:
+static func resolve(base: MechStats, loadout: Loadout, relics: Array[StringName] = [], consumables: Array[StringName] = []) -> MechStats:
 	var s: MechStats = base.duplicate() as MechStats
 	var adds: Array[Dictionary] = []
 	var mults: Array[Dictionary] = []
@@ -48,6 +48,8 @@ static func resolve(base: MechStats, loadout: Loadout, relics: Array[StringName]
 	for id: StringName in relics:
 		adds.append(cat.relic(id).stat_add)
 		mults.append(cat.relic(id).stat_mult)
+	for id: StringName in consumables:
+		adds.append(cat.consumable(id).stat_add)
 	for d: Dictionary in adds:
 		for k: StringName in d:
 			_apply(s, k, d[k], false)

@@ -14,6 +14,10 @@ var menu: FightMenu = null
 ## Seconds into the intro; -1 outside it.
 var intro_time: float = -1.0
 var loss_reason: StringName = &""
+## The fight is a mission of a run (spec v2 5): no restart; a win pays out
+## and returns to the hangar, a loss ends the run.
+var run: bool = false
+var payout: int = 0
 
 var _end_left: float = -1.0
 var _cues: Dictionary = {}
@@ -22,6 +26,7 @@ var _cues: Dictionary = {}
 func setup(a: Arena, intro: bool) -> void:
 	arena = a
 	stats = load(STATS_PATH) as FlowStats
+	run = RunState.active
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	menu = FightMenu.new()
 	menu.name = "FightMenu"
@@ -76,7 +81,13 @@ func _process(delta: float) -> void:
 	if _end_left > 0.0:
 		_end_left -= delta
 		if _end_left <= 0.0:
-			menu.show_end(GameState.flow == GameState.Flow.WON)
+			var won: bool = GameState.flow == GameState.Flow.WON
+			if run and won:
+				payout = RunState.win_mission(arena.mech.stats, int(GameState.stats["buildings_destroyed"]))
+				SaveManager.save_run()
+			elif run:
+				RunState.end_run()
+			menu.show_end(won)
 			_show_mouse(true)
 
 
@@ -108,6 +119,8 @@ func restart() -> void:
 
 func quit_to_menu() -> void:
 	get_tree().paused = false
+	if run and RunState.active:
+		SaveManager.load_run()  # leaving mid-mission must not keep its random draws
 	get_tree().change_scene_to_file(MAIN_MENU)
 
 

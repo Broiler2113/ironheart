@@ -2,8 +2,8 @@ class_name MonsterAdaptation
 extends RefCounted
 ## Damage adaptation (spec v2 11.7): damage taken per category over a
 ## rolling window; while one category's share of it stays above `threshold`
-## the monster builds resistance to it (up to `cap`), and resistance decays
-## once the share drops. `level()` (resistance / cap) is the "ADAPTING:
+## the monster's meter for it builds (up to `cap`), and decays once the
+## share drops. Only a full meter cuts that category's damage (by `cap`). `level()` (resistance / cap) is the "ADAPTING:
 ## KINETIC 62%" meter; update() reports each cue level a category crosses
 ## on the way up. Pure logic, owned by MonsterDamageModel.
 
@@ -69,9 +69,10 @@ func record(cat: int, amount: float) -> void:
 	_sums[cat] += amount
 
 
-## Damage multiplier for a category.
+## Damage multiplier for a category: 1 - cap once fully adapted (the meter
+## at 100%), 1 until then.
 func mult(cat: int) -> float:
-	return 1.0 - resist[cat] if not resist.is_empty() else 1.0
+	return 1.0 - cap if not resist.is_empty() and cap > 0.0 and resist[cat] >= cap else 1.0
 
 
 func total() -> float:

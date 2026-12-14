@@ -100,9 +100,16 @@ falls (the boss bar).
 - You lose when the reactor, the cockpit or the mech's total structure is
   destroyed.
 
-### Hangar
+### Runs, the hangar and the shop
 
-The main menu's Hangar starts a run and shows the mech's nine slots (head,
+New run starts a roguelike run with 500 credits and the starter mech;
+Continue picks up the saved run (it saves after every mission and every
+hangar change). Each mission won pays about 800 to 1,200 credits (more the
+deeper you are) and returns you to the hangar with the mech's damage
+intact; losing the mech ends the run. Quick fight is a single fight outside
+any run.
+
+The hangar has three tabs. Loadout shows the mech's nine slots (head,
 torso, both arms, both shoulders, back, legs, utility). Pick a slot, then
 install a module that fits it from the inventory; what comes out goes back.
 Modules come in five rarities (Common to Legendary: better weapon damage
@@ -113,7 +120,19 @@ shows weight against capacity (Light, Medium or Heavy handling; past the
 capacity the mech loses speed) and power draw against the reactor (over it,
 every system runs slower). Pick the ammo (standard, armor-piercing,
 high-explosive, incendiary) for bullet and shell weapons, then Launch.
-Until the shop arrives the inventory holds one of every module.
+Sell spare modules for half their price.
+
+Shop: five items (modules, relics, consumables for the next mission) with
+prices and what each would change against what you have installed. The
+stock stays until it is refreshed: a paid reroll (each one dearer until the
+next region), or entering a new region (every three missions). Lock the
+shop to keep it as it is: no refresh of either kind while locked. Rarer
+items appear deeper into the run, and a Rare or better module is certain
+after a few shops without one.
+
+Repair Bay: pay per HP to repair each component and the structure (a
+repaired component gets its armor plate back), or repair everything at a
+discount. Prices rise with depth.
 
 Esc pauses (Resume, Settings, Restart, Quit to menu). The end screen shows
 the fight time, damage taken, buildings destroyed, parts severed and

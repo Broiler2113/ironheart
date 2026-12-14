@@ -20,3 +20,5 @@ extends Resource
 @export var weight_mult: float
 @export var rarity_weight: float
 @export var exclusive_with: Array[StringName]
+## Black Market only (spec v2 8.8): never rolled on ordinary modules.
+@export var cursed: bool

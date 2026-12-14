@@ -104,7 +104,8 @@ func _ready() -> void:
 	base_stats = load(STATS_PATH) as MechStats
 	if loadout == null:
 		loadout = RunState.loadout if RunState.active and RunState.loadout else Loadout.starter()
-	stats = StatResolver.resolve(base_stats, loadout, RunState.relics if RunState.active else ([] as Array[StringName]))
+	stats = StatResolver.resolve(base_stats, loadout, RunState.relics if RunState.active else ([] as Array[StringName]),
+		RunState.consumables if RunState.active else ([] as Array[StringName]))
 	integrity = MechIntegrity.new(stats, GameState.difficulty.repair_charges + int(stats.extra_repair_charges))
 	_phoenix_left = int(stats.phoenix)
 	if stats.boost_on_break > 0.0:
@@ -115,7 +116,8 @@ func _ready() -> void:
 			_down[c] = integrity.destroyed(c)  # carried damage is not announced again
 	Events.fight_won.connect(func() -> void:
 		if RunState.active:
-			RunState.mech = integrity.to_dict())
+			RunState.mech = integrity.to_dict()
+			RunState.mech.erase("charges"))  # charges come anew each mission
 	grapple = MechGrapple.new(stats)
 	torso.configure(stats)
 	boost.configure(stats)
@@ -1129,7 +1131,8 @@ func equip(side: int, w: WeaponStats) -> void:
 	var slot: StringName = &"left_arm" if side < 0 else &"right_arm"
 	loadout = Loadout.from_dict(loadout.to_dict())  # never the run's own
 	loadout.equip(slot, ModuleInstance.make(w.id))
-	stats = StatResolver.resolve(base_stats, loadout, RunState.relics if RunState.active else ([] as Array[StringName]))
+	stats = StatResolver.resolve(base_stats, loadout, RunState.relics if RunState.active else ([] as Array[StringName]),
+		RunState.consumables if RunState.active else ([] as Array[StringName]))
 	boost.configure(stats)
 	jets.configure(stats)
 	power.supply = stats.power_supply

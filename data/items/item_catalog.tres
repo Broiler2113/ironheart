@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/items/affix_def.gd" id="aff"]
 [ext_resource type="Script" path="res://scripts/items/set_def.gd" id="set"]
 [ext_resource type="Script" path="res://scripts/items/relic_def.gd" id="rel"]
+[ext_resource type="Script" path="res://scripts/items/consumable_def.gd" id="con"]
 [ext_resource type="Resource" path="res://data/mech/weapon_stats_rotary.tres" id="w_rotary"]
 [ext_resource type="Resource" path="res://data/mech/weapon_stats_plasma.tres" id="w_plasma"]
 [ext_resource type="Resource" path="res://data/mech/weapon_stats_burst_rifle.tres" id="w_burst_rifle"]
@@ -876,6 +877,7 @@ blast_add = 0.0
 weight_mult = 0.0
 rarity_weight = 1.0
 exclusive_with = Array[StringName]([&"corrosive", &"shocking", &"explosive"])
+cursed = false
 
 [sub_resource type="Resource" id="a_corrosive"]
 script = ExtResource("aff")
@@ -893,6 +895,7 @@ blast_add = 0.0
 weight_mult = 0.0
 rarity_weight = 1.0
 exclusive_with = Array[StringName]([&"incendiary", &"shocking", &"explosive"])
+cursed = false
 
 [sub_resource type="Resource" id="a_shocking"]
 script = ExtResource("aff")
@@ -910,6 +913,7 @@ blast_add = 0.0
 weight_mult = 0.0
 rarity_weight = 1.0
 exclusive_with = Array[StringName]([&"incendiary", &"corrosive", &"explosive"])
+cursed = false
 
 [sub_resource type="Resource" id="a_explosive"]
 script = ExtResource("aff")
@@ -927,6 +931,7 @@ blast_add = 3.0
 weight_mult = 0.0
 rarity_weight = 1.0
 exclusive_with = Array[StringName]([&"incendiary", &"corrosive", &"shocking"])
+cursed = false
 
 [sub_resource type="Resource" id="a_armor_piercing"]
 script = ExtResource("aff")
@@ -944,6 +949,7 @@ blast_add = 0.0
 weight_mult = 0.0
 rarity_weight = 1.0
 exclusive_with = Array[StringName]([])
+cursed = false
 
 [sub_resource type="Resource" id="a_lightweight"]
 script = ExtResource("aff")
@@ -961,6 +967,7 @@ blast_add = 0.0
 weight_mult = 0.7
 rarity_weight = 1.0
 exclusive_with = Array[StringName]([])
+cursed = false
 
 [sub_resource type="Resource" id="a_reinforced"]
 script = ExtResource("aff")
@@ -978,6 +985,7 @@ blast_add = 0.0
 weight_mult = 0.0
 rarity_weight = 1.0
 exclusive_with = Array[StringName]([])
+cursed = false
 
 [sub_resource type="Resource" id="a_gyro"]
 script = ExtResource("aff")
@@ -995,6 +1003,7 @@ blast_add = 0.0
 weight_mult = 0.0
 rarity_weight = 1.0
 exclusive_with = Array[StringName]([])
+cursed = false
 
 [sub_resource type="Resource" id="a_overclocked"]
 script = ExtResource("aff")
@@ -1012,6 +1021,7 @@ blast_add = 0.0
 weight_mult = 0.0
 rarity_weight = 1.0
 exclusive_with = Array[StringName]([])
+cursed = false
 
 [sub_resource type="Resource" id="a_efficient"]
 script = ExtResource("aff")
@@ -1029,6 +1039,7 @@ blast_add = 0.0
 weight_mult = 0.0
 rarity_weight = 1.0
 exclusive_with = Array[StringName]([])
+cursed = false
 
 [sub_resource type="Resource" id="a_long_range"]
 script = ExtResource("aff")
@@ -1046,6 +1057,7 @@ blast_add = 0.0
 weight_mult = 0.0
 rarity_weight = 1.0
 exclusive_with = Array[StringName]([])
+cursed = false
 
 [sub_resource type="Resource" id="a_rapid_reload"]
 script = ExtResource("aff")
@@ -1063,6 +1075,61 @@ blast_add = 0.0
 weight_mult = 0.0
 rarity_weight = 1.0
 exclusive_with = Array[StringName]([])
+cursed = false
+
+[sub_resource type="Resource" id="a_unstable"]
+script = ExtResource("aff")
+id = &"unstable"
+display_name = "Unstable"
+slots = Array[int]([0, 1, 2, 3, 4, 5, 6])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({&"damage_bonus": 0.3})
+stat_mult = Dictionary[StringName, float]({&"hp_all": 0.85})
+weapon_mult = Dictionary[StringName, float]({})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 0.0
+weight_mult = 0.0
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([])
+cursed = true
+
+[sub_resource type="Resource" id="a_overheating"]
+script = ExtResource("aff")
+id = &"overheating"
+display_name = "Overheating"
+slots = Array[int]([2, 3])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon_mult = Dictionary[StringName, float]({&"damage": 1.4, &"heat_per_shot": 1.8})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 0.0
+weight_mult = 0.0
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([])
+cursed = true
+
+[sub_resource type="Resource" id="a_dead_weight"]
+script = ExtResource("aff")
+id = &"dead_weight"
+display_name = "Dead-Weight"
+slots = Array[int]([0, 1, 2, 3, 4, 5, 6])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"hp_all": 1.2})
+weapon_mult = Dictionary[StringName, float]({})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 0.0
+weight_mult = 1.6
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([])
+cursed = true
 
 [sub_resource type="Resource" id="s_pyro"]
 script = ExtResource("set")
@@ -1178,12 +1245,53 @@ stat_add = Dictionary[StringName, float]({})
 stat_mult = Dictionary[StringName, float]({})
 effects = Dictionary[StringName, float]({&"scrap": 1.0})
 
+[sub_resource type="Resource" id="c_field_repair_kit"]
+script = ExtResource("con")
+id = &"field_repair_kit"
+display_name = "Field Repair Kit"
+description = "One more field repair next mission."
+price = 150.0
+stat_add = Dictionary[StringName, float]({&"extra_repair_charges": 1.0})
+
+[sub_resource type="Resource" id="c_coolant_canister"]
+script = ExtResource("con")
+id = &"coolant_canister"
+display_name = "Coolant Canister"
+description = "+30 max heat next mission."
+price = 120.0
+stat_add = Dictionary[StringName, float]({&"heat_max": 30.0})
+
+[sub_resource type="Resource" id="c_ammo_pack"]
+script = ExtResource("con")
+id = &"ammo_pack"
+display_name = "Ammo Pack"
+description = "+50% missiles next mission."
+price = 120.0
+stat_add = Dictionary[StringName, float]({&"missile_ammo_bonus": 0.5})
+
+[sub_resource type="Resource" id="c_power_cell"]
+script = ExtResource("con")
+id = &"power_cell"
+display_name = "Emergency Power Cell"
+description = "+25 reactor output next mission."
+price = 180.0
+stat_add = Dictionary[StringName, float]({&"reactor_output": 25.0})
+
+[sub_resource type="Resource" id="c_armor_patch"]
+script = ExtResource("con")
+id = &"armor_patch"
+display_name = "Armor Patch"
+description = "+120 HP on every component next mission."
+price = 200.0
+stat_add = Dictionary[StringName, float]({&"hp_all": 120.0})
+
 [resource]
 script = ExtResource("cat")
 modules = Array[ExtResource("mod")]([SubResource("m_rotary"), SubResource("m_plasma"), SubResource("m_burst_rifle"), SubResource("m_marksman"), SubResource("m_autocannon"), SubResource("m_shotgun"), SubResource("m_minigun"), SubResource("m_gauss"), SubResource("m_hand_cannon"), SubResource("m_grenade_launcher"), SubResource("m_flamethrower"), SubResource("m_acid_sprayer"), SubResource("m_siege_cannon"), SubResource("m_missiles"), SubResource("m_swarm_rack"), SubResource("m_cluster_rack"), SubResource("m_tesla_coil"), SubResource("m_jump_pack"), SubResource("m_afterburner"), SubResource("m_heat_sink_fins"), SubResource("m_nanite_cloud"), SubResource("m_sprinter_legs"), SubResource("m_tracked_legs"), SubResource("m_seismic_stompers"), SubResource("m_overclocked_reactor"), SubResource("m_battery_core"), SubResource("m_ablative_plating"), SubResource("m_thermal_vision"), SubResource("m_long_range_radar"), SubResource("m_weak_point_scanner"), SubResource("m_overdrive_switch"), SubResource("m_phoenix_protocol"), SubResource("m_extinguisher"), SubResource("m_repair_kit"), SubResource("m_coolant_reservoir"), SubResource("m_glass_cannon"), SubResource("m_equalizer"), SubResource("m_perpetual_motion"), SubResource("m_last_stand"), SubResource("m_siege_legs"), SubResource("m_colossus_heart")])
-affixes = Array[ExtResource("aff")]([SubResource("a_incendiary"), SubResource("a_corrosive"), SubResource("a_shocking"), SubResource("a_explosive"), SubResource("a_armor_piercing"), SubResource("a_lightweight"), SubResource("a_reinforced"), SubResource("a_gyro"), SubResource("a_overclocked"), SubResource("a_efficient"), SubResource("a_long_range"), SubResource("a_rapid_reload")])
+affixes = Array[ExtResource("aff")]([SubResource("a_incendiary"), SubResource("a_corrosive"), SubResource("a_shocking"), SubResource("a_explosive"), SubResource("a_armor_piercing"), SubResource("a_lightweight"), SubResource("a_reinforced"), SubResource("a_gyro"), SubResource("a_overclocked"), SubResource("a_efficient"), SubResource("a_long_range"), SubResource("a_rapid_reload"), SubResource("a_unstable"), SubResource("a_overheating"), SubResource("a_dead_weight")])
 sets = Array[ExtResource("set")]([SubResource("s_pyro"), SubResource("s_siege"), SubResource("s_stormcaller")])
 relics = Array[ExtResource("rel")]([SubResource("r_haggler"), SubResource("r_cheap_reroll"), SubResource("r_lucky_charm"), SubResource("r_second_wind"), SubResource("r_extra_repair"), SubResource("r_overcharger"), SubResource("r_lightning_rod"), SubResource("r_pyromaniac"), SubResource("r_deep_pockets"), SubResource("r_scrap_collector")])
+consumables = Array[ExtResource("con")]([SubResource("c_field_repair_kit"), SubResource("c_coolant_canister"), SubResource("c_ammo_pack"), SubResource("c_power_cell"), SubResource("c_armor_patch")])
 affix_count = PackedInt32Array(0, 1, 2, 3, 1)
 quality_per_rarity = 0.06
 quality_jitter = 0.02

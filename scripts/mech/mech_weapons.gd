@@ -48,6 +48,7 @@ func setup(m: Mech) -> void:
 	mech = m
 	punch = load("res://data/mech/weapon_stats_punch.tres") as WeaponStats
 	missiles = StatResolver.shoulders(m.loadout)
+	missiles.ammo_max = roundi(missiles.ammo_max * (1.0 + m.stats.missile_ammo_bonus))
 	arms = MechMelee.new(punch, null)
 	equip(LEFT, StatResolver.arm(m.loadout, &"left_arm"))
 	equip(RIGHT, StatResolver.arm(m.loadout, &"right_arm"))

@@ -174,6 +174,7 @@ capacity too).
 | boost_on_break | 1: breaking a monster part refills the dash charges |
 | lightning_assist | Share of storm lightning that strikes the monster instead |
 | ignite_chance | Chance a fire hit sets the ground alight |
+| missile_ammo_bonus | Missiles carried on top of the racks' (share; the ammo pack) |
 
 ### Damage and repair (spec 7.3) — `MechIntegrity`
 
@@ -324,17 +325,18 @@ in one of its bands, `* flank_weight` (`prefers_flank`, mech more than
 ## Monster adaptation — `data/monster/monster_stats.tres` (`MonsterStats`, "Adaptation")
 
 Damage taken per category (kinetic, explosive, plasma, fire, shock, acid,
-melee) over a rolling window; a category above the threshold share builds
-resistance, which decays once it drops (`MonsterAdaptation`). The HUD and the
-monster screen show the most-resisted category as a percentage of the cap.
+melee) over a rolling window; a category above the threshold share fills its
+meter, which drains once it drops (`MonsterAdaptation`). Only a full meter
+cuts that category's damage, by `adapt_cap`. The HUD and the monster screen
+show the fullest meter as a percentage.
 
 | Field | Purpose | Safe range |
 |---|---|---|
 | adapt_window | Seconds of damage history | 15 to 60 |
 | adapt_threshold | Share of that damage a category needs to build resistance | 0.4 to 0.7 |
-| adapt_build | Resistance per second at a share of 1 | 0.01 to 0.05 |
-| adapt_decay | Resistance lost per second under the threshold | 0.01 to 0.05 |
-| adapt_cap | Most resistance in one category (spec: 0.4, apex 0.5) | 0.2 to 0.5 |
+| adapt_build | Meter per second at a share of 1 (in resistance units: full at adapt_cap) | 0.01 to 0.05 |
+| adapt_decay | Meter lost per second under the threshold (same units) | 0.01 to 0.05 |
+| adapt_cap | Damage cut in a fully adapted category; nothing before it is full | 0.2 to 0.5 |
 | adapt_min_damage | Window damage before anything adapts | 300 to 2000 |
 | adapt_cues | Meter levels (fractions of the cap) that play the cue | 0.25 to 1 |
 
@@ -602,6 +604,41 @@ stream (same seed, same plan); the weather may change part-way through.
 | ambient_energy | Ambient light | 0.1 – 1 |
 | window_glow | Lit window brightness (2.2 reads as dusk) | 0 – 4 |
 
+## Economy and shop — `data/game/economy.tres` (`EconomyConfig`)
+
+Spec v2 5.6 and 8. `RunState` holds the money and the `Shop`; `RepairBay`
+prices repairs. Until the node map (M18) each won mission is one depth and
+`missions_per_region` missions make a region.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| starting_money | Credits at the start of a run | 300 – 800 |
+| payout_base, payout_per_depth, payout_jitter | Mission payout: (base + per depth × depth) × a roll within ±jitter | 800 – 1200, 80 – 200, 0 – 0.3 |
+| interest_cap | Most the interest relic pays a mission | 100 – 500 |
+| scrap_per_building | Scrap relic: credits per building destroyed | 5 – 30 |
+| price_min, price_max | Module price range by rarity, Common .. Legendary (fixed per module by its seed) | spec 8.9 |
+| relic_price | Price of a relic | 600 – 1500 |
+| price_inflation | Prices grow by this share per depth | 0 – 0.08 |
+| sell_share | Share of an item's price paid when selling | 0.3 – 0.6 |
+| shop_slots | Slots per shop | 5 |
+| relic_chance, consumable_chance | Chance a slot holds a relic or a consumable (one slot always holds one of them) | 0 – 0.15, 0.05 – 0.3 |
+| max_same_slot, max_legendary | Variety: modules of one slot type, and legendaries, per shop | 2, 1 |
+| base_reroll, reroll_growth, reroll_depth | reroll_cost(n) = round(base × growth^n × (1 + reroll_depth × depth)); n counts paid rerolls since the last automatic refresh | 75, 1.4, 0.08 |
+| missions_per_region | Missions per region (each new region refreshes the shop unless locked) | 2 – 5 |
+| auto_refresh_regions | Region changes per automatic refresh | 1 – 2 |
+| black_market_discount | Price multiplier of the Black Market's cursed slot | 0.4 – 0.8 |
+| weights_start, weights_end, weights_depth | Module rarity weights at depth 0 and from weights_depth on (lerped) | spec 8.7 |
+| pity_bonus | Weight added to Rare+ (in proportion) per shop without a Rare+ module | 2 – 8 |
+| pity_max | Shops without a Rare+ module before the next is certain to have one | 3 – 8 |
+| repair_hp_price, repair_depth | Repair Bay credits per HP restored, and its growth per depth | 0.3 – 1, 0 – 0.1 |
+| full_repair_discount | A full repair costs this share of repairing each part | 0.7 – 0.9 |
+
+Relic effects (`RelicDef.effects`, summed; `*_mult` ones multiply):
+price_mult (shop prices), reroll_mult (reroll cost), luck (share of the
+Common weight moved to Rare+), heal_after_mission (HP share back after a
+win), interest (share of unspent credits paid after a win), scrap (scrap
+from destroyed buildings).
+
 ## Audio — `data/audio/sound_bank.tres` (`SoundBank`, `SoundEvent`)
 
 Each event: `bus`, `volume_db`, `pitch_jitter`, `min_interval` (s before it
@@ -668,7 +705,7 @@ the rarity quality, the affixes, and the ammo type on ballistic arm weapons.
 
 | ItemCatalog field | Purpose | Safe range |
 |---|---|---|
-| modules, affixes, sets, relics | Everything that can drop, roll or be bought | — |
+| modules, affixes, sets, relics, consumables | Everything that can drop, roll or be bought | — |
 | affix_count | Affixes rolled per rarity, Common to Legendary | 0 – 3 each |
 | quality_per_rarity | Weapon damage added per rarity step above Common | 0.03 – 0.1 |
 | quality_jitter | Seeded spread on that (±) | 0 – 0.04 |
@@ -698,6 +735,7 @@ the rarity quality, the affixes, and the ammo type on ballistic arm weapons.
 | weight_mult | Multiplies the module's weight (0 leaves it) |
 | rarity_weight | Relative chance to roll |
 | exclusive_with | Affixes it never rolls with (the four elements) |
+| cursed | Black Market only: never rolled on ordinary modules (Unstable, Overheating, Dead-Weight) |
 
 | SetDef field | Purpose |
 |---|---|
@@ -709,6 +747,12 @@ the rarity quality, the affixes, and the ammo type on ballistic arm weapons.
 | id, display_name, description | Name and hangar text |
 | stat_add, stat_mult | Mech stat changes for the whole run |
 | effects | Run effects read by name: price_mult, reroll_mult, luck, heal_after_mission, interest, scrap (the economy, M15) |
+
+| ConsumableDef field | Purpose |
+|---|---|
+| id, display_name, description | Name and shop text |
+| price | Shop price before inflation |
+| stat_add | Mech stat adds for the next mission (then used up) |
 
 Ammo types (`Loadout.Ammo`, `StatResolver` constants) change bullet and
 shell arm weapons only: armor-piercing adds `AP_PIERCE` pierce;

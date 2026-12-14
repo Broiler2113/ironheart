@@ -1,10 +1,13 @@
 class_name Hangar
 extends Control
-## The hangar (spec v2 9.2): pick a slot, install a module from the
-## inventory that fits it (what comes out goes back), pick the mission's
-## ammo, and read the result: weight against capacity and class, power
-## draw against output, passive heat, warnings. Opens over the main menu;
-## Launch starts the fight with this loadout. Changes save the run.
+## Between missions (spec v2 5.5, 8.10, 9.2), over the main menu. Loadout:
+## pick a slot, install a module from the inventory that fits it (what
+## comes out goes back), sell spare modules, pick the mission's ammo, and
+## read the result (weight against capacity and class, power draw against
+## output, heat, warnings). Shop: the run's five slots with prices and a
+## comparison against the equipped module, buy, reroll, lock. Repair Bay:
+## restore the damage the mech carries. Launch starts the next mission.
+## Every change saves the run.
 
 signal closed
 signal launch
@@ -13,15 +16,26 @@ const SLOT_NAMES: Dictionary[StringName, String] = {&"head": "Head", &"torso": "
 	&"right_arm": "Right arm", &"shoulder_l": "Left shoulder", &"shoulder_r": "Right shoulder", &"back": "Back",
 	&"legs": "Legs", &"utility": "Utility"}
 const CLASS_NAMES: PackedStringArray = ["Light", "Medium", "Heavy"]
+const PART_NAMES: Dictionary[StringName, String] = {&"cockpit": "Cockpit", &"sensors": "Sensors", &"torso": "Torso",
+	&"reactor": "Reactor", &"left_arm": "Left arm", &"right_arm": "Right arm", &"legs": "Legs", &"structure": "Structure"}
+const WARN: String = "#ff6040"
 
 var slot: StringName = &"right_arm"
 
+var _header: Label = null
+var _tabs: TabContainer = null
 var _slots: VBoxContainer = null
 var _list: ItemList = null
 var _fits: Array[ModuleInstance] = []
+var _sell: Button = null
 var _info: RichTextLabel = null
 var _stats: RichTextLabel = null
 var _ammo: OptionButton = null
+var _cards: HBoxContainer = null
+var _reroll: Button = null
+var _lock: CheckButton = null
+var _owned: RichTextLabel = null
+var _repairs: VBoxContainer = null
 var _launch: Button = null
 
 
@@ -35,18 +49,41 @@ func _ready() -> void:
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.offset_left = 60.0
 	box.offset_right = -60.0
-	box.offset_top = 36.0
-	box.offset_bottom = -36.0
-	box.add_theme_constant_override(&"separation", 14)
+	box.offset_top = 30.0
+	box.offset_bottom = -30.0
+	box.add_theme_constant_override(&"separation", 12)
 	add_child(box)
+	var top := HBoxContainer.new()
+	box.add_child(top)
 	var title := Label.new()
 	title.text = "HANGAR"
 	title.add_theme_font_size_override(&"font_size", 36)
-	box.add_child(title)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	_header = Label.new()
+	_header.add_theme_font_size_override(&"font_size", 22)
+	top.add_child(_header)
+	_tabs = TabContainer.new()
+	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(_tabs)
+	_build_loadout()
+	_build_shop()
+	_build_repair()
+	_tabs.tab_changed.connect(func(_t: int) -> void: _refresh())
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override(&"separation", 12)
+	box.add_child(bar)
+	_button(bar, "Back", close)
+	_launch = _button(bar, "Launch", func() -> void:
+		SaveManager.save_run()
+		launch.emit())
+
+
+func _build_loadout() -> void:
 	var cols := HBoxContainer.new()
-	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cols.name = "Loadout"
 	cols.add_theme_constant_override(&"separation", 24)
-	box.add_child(cols)
+	_tabs.add_child(cols)
 	_slots = VBoxContainer.new()
 	_slots.custom_minimum_size = Vector2(380.0, 0.0)
 	cols.add_child(_slots)
@@ -55,7 +92,10 @@ func _ready() -> void:
 	cols.add_child(mid)
 	_list = ItemList.new()
 	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_list.item_selected.connect(func(i: int) -> void: _describe(_fits[i]))
+	_list.item_selected.connect(func(i: int) -> void:
+		_describe(_fits[i])
+		_sell.text = "Sell (%d cr)" % RunState.sell_value(_fits[i])
+		_sell.disabled = false)
 	_list.item_activated.connect(func(i: int) -> void: _install(_fits[i]))
 	mid.add_child(_list)
 	var row := HBoxContainer.new()
@@ -64,6 +104,10 @@ func _ready() -> void:
 		if not _list.get_selected_items().is_empty():
 			_install(_fits[_list.get_selected_items()[0]]))
 	_button(row, "Remove", func() -> void: _install(null))
+	_sell = _button(row, "Sell", func() -> void:
+		if not _list.get_selected_items().is_empty():
+			RunState.sell(_fits[_list.get_selected_items()[0]])
+			_changed())
 	_info = RichTextLabel.new()
 	_info.bbcode_enabled = true
 	_info.fit_content = true
@@ -89,22 +133,56 @@ func _ready() -> void:
 		RunState.loadout.ammo = i
 		_changed())
 	ammo_row.add_child(_ammo)
-	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override(&"separation", 12)
-	box.add_child(bar)
-	_button(bar, "Back", close)
-	_launch = _button(bar, "Launch", func() -> void:
-		SaveManager.save_run()
-		launch.emit())
+
+
+func _build_shop() -> void:
+	var col := VBoxContainer.new()
+	col.name = "Shop"
+	col.add_theme_constant_override(&"separation", 12)
+	_tabs.add_child(col)
+	_cards = HBoxContainer.new()
+	_cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_cards.add_theme_constant_override(&"separation", 12)
+	col.add_child(_cards)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 12)
+	col.add_child(row)
+	_reroll = _button(row, "Reroll", func() -> void:
+		if RunState.reroll():
+			_changed())
+	_reroll.custom_minimum_size.x = 260.0
+	_lock = CheckButton.new()
+	_lock.text = "Lock shop"
+	_lock.toggled.connect(func(on: bool) -> void:
+		RunState.shop.locked = on
+		_changed())
+	row.add_child(_lock)
+	_owned = RichTextLabel.new()
+	_owned.bbcode_enabled = true
+	_owned.fit_content = true
+	_owned.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_owned)
+
+
+func _build_repair() -> void:
+	var col := VBoxContainer.new()
+	col.name = "Repair Bay"
+	_tabs.add_child(col)
+	_repairs = VBoxContainer.new()
+	_repairs.add_theme_constant_override(&"separation", 8)
+	col.add_child(_repairs)
 
 
 func open() -> void:
-	if not RunState.active:
-		RunState.new_run(int(Time.get_unix_time_from_system() * 1000.0))
 	visible = true
 	_ammo.select(RunState.loadout.ammo)
 	_refresh()
 	_launch.grab_focus.call_deferred()
+
+
+## 0 Loadout, 1 Shop, 2 Repair Bay.
+func show_tab(i: int) -> void:
+	_tabs.current_tab = i
 
 
 func close() -> void:
@@ -134,7 +212,22 @@ func _changed() -> void:
 	_refresh()
 
 
+func _resolved(l: Loadout = RunState.loadout) -> MechStats:
+	return StatResolver.resolve(load(Mech.STATS_PATH) as MechStats, l, RunState.relics, RunState.consumables)
+
+
 func _refresh() -> void:
+	_header.text = "%d cr     Mission %d     Region %d" % [RunState.money, RunState.missions + 1, RunState.region() + 1]
+	match _tabs.current_tab:
+		0:
+			_refresh_loadout()
+		1:
+			_refresh_shop()
+		2:
+			_refresh_repair()
+
+
+func _refresh_loadout() -> void:
 	for c: Node in _slots.get_children():
 		c.queue_free()
 	for s: StringName in Loadout.SLOTS:
@@ -157,25 +250,46 @@ func _refresh() -> void:
 			_fits.append(m)
 			var i: int = _list.add_item("%s  (%s)" % [m.label(), ItemCatalog.RARITY_NAMES[m.rarity]])
 			_list.set_item_custom_fg_color(i, ItemCatalog.RARITY_COLORS[m.rarity])
+	_sell.text = "Sell"
+	_sell.disabled = true
 	var cur: ModuleInstance = RunState.loadout.get_module(slot)
 	if cur:
 		_describe(cur)
 	else:
 		_info.text = "[i]%s is empty.[/i]" % SLOT_NAMES[slot]
-	_stats.text = stats_text(StatResolver.resolve(load(Mech.STATS_PATH) as MechStats, RunState.loadout, RunState.relics))
+	_stats.text = stats_text(_resolved())
 
 
 func _describe(m: ModuleInstance) -> void:
+	_info.text = module_text(m, RunState.loadout.ammo)
+
+
+## A module's name, rarity, description, cost and weapon damage.
+static func module_text(m: ModuleInstance, ammo: int) -> String:
 	var d: ModuleDef = m.def()
 	var lines: PackedStringArray = ["[b][color=#%s]%s[/color][/b]  %s" % [ItemCatalog.RARITY_COLORS[m.rarity].to_html(false),
 		m.label(), ItemCatalog.RARITY_NAMES[m.rarity]], d.description,
 		"%.0f t   %.0f power   %s" % [d.weight_total(), d.power_total(), ("%.1f heat/s" % d.heat_cost) if d.heat_cost > 0.0 else ""]]
 	if d.set_id != &"":
 		lines.append("Set: " + ItemCatalog.get_catalog().set_def(d.set_id).display_name)
-	var w: WeaponStats = StatResolver.weapon(m, RunState.loadout.ammo)
+	var w: WeaponStats = StatResolver.weapon(m, ammo)
 	if w and d.slot == ModuleDef.Slot.ARM:
-		lines.append("Damage %.0f %s" % [w.damage, DamageInfo.Type.keys()[w.damage_type].capitalize()])
-	_info.text = "\n".join(lines)
+		lines.append("Damage %.0f %s   DPS %.0f" % [w.damage, DamageInfo.Type.keys()[w.damage_type].capitalize(), dps(w)])
+	return "\n".join(lines)
+
+
+## Sustained damage per second of a weapon, for comparisons.
+static func dps(w: WeaponStats) -> float:
+	match w.behavior:
+		WeaponStats.Behavior.AUTO:
+			return w.damage * w.fire_rate
+		WeaponStats.Behavior.BURST:
+			return w.damage * maxi(w.burst_count, 1) * w.fire_rate
+		WeaponStats.Behavior.SHOTGUN:
+			return w.damage * w.pellets * w.magazine / maxf(w.magazine / maxf(w.fire_rate, 0.01) + w.reload_time, 0.01)
+		WeaponStats.Behavior.CHARGE:
+			return w.damage / maxf(w.charge_time + w.cooldown, 0.01)
+	return w.damage / w.ammo_regen_time if w.ammo_regen_time > 0.0 else 0.0
 
 
 ## The loadout's numbers for the stats panel (spec v2 9.2).
@@ -186,9 +300,119 @@ static func stats_text(s: MechStats) -> String:
 		"[b]Heat[/b]  %.1f/s passive, %.0f/s cooling, %.0f max" % [s.passive_heat, s.heat_dissipation, s.heat_max],
 		"[b]Speed[/b]  %.0f / %.0f m/s   dashes %d" % [s.cruise_speed, s.sprint_speed, s.boost_charges],
 		"[b]Shield[/b]  %.0f" % s.shield_capacity]
-	if s.loadout_weight > s.weight_capacity:
-		lines.append("[color=#ff6040]OVERWEIGHT: %.0f%% speed lost[/color]" % (StatResolver.overweight_strain(
-			s.loadout_weight / s.weight_capacity, s.overweight_penalty) * 100.0))
-	if s.power_supply < 1.0:
-		lines.append("[color=#ff6040]OVER-DRAW: every system at %.0f%%[/color]" % (s.power_supply * 100.0))
+	lines.append_array(warnings(s))
 	return "\n".join(lines)
+
+
+static func warnings(s: MechStats) -> PackedStringArray:
+	var out: PackedStringArray = []
+	if s.loadout_weight > s.weight_capacity:
+		out.append("[color=%s]OVERWEIGHT: %.0f%% speed lost[/color]" % [WARN, StatResolver.overweight_strain(
+			s.loadout_weight / s.weight_capacity, s.overweight_penalty) * 100.0])
+	if s.power_supply < 1.0:
+		out.append("[color=%s]OVER-DRAW: every system at %.0f%%[/color]" % [WARN, s.power_supply * 100.0])
+	return out
+
+
+# --- shop ---------------------------------------------------------------------
+
+func _refresh_shop() -> void:
+	for c: Node in _cards.get_children():
+		c.queue_free()
+	for i: int in RunState.shop.stock.size():
+		_cards.add_child(_card(i, RunState.shop.stock[i]))
+	_lock.set_pressed_no_signal(RunState.shop.locked)
+	_reroll.text = "Unlock to reroll" if RunState.shop.locked else "Reroll (%d cr)" % RunState.reroll_cost()
+	_reroll.disabled = RunState.shop.locked or RunState.money < RunState.reroll_cost()
+	var owned: PackedStringArray = []
+	for r: StringName in RunState.relics:
+		owned.append(ItemCatalog.get_catalog().relic(r).display_name)
+	for x: StringName in RunState.consumables:
+		owned.append(ItemCatalog.get_catalog().consumable(x).display_name + " (next mission)")
+	_owned.text = "Relics and consumables: " + (", ".join(owned) if not owned.is_empty() else "none")
+
+
+func _card(i: int, it: Shop.Item) -> Control:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var col := VBoxContainer.new()
+	panel.add_child(col)
+	var text := RichTextLabel.new()
+	text.bbcode_enabled = true
+	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(text)
+	if it == null:
+		text.text = "[i]Sold[/i]"
+		return panel
+	text.text = card_text(it)
+	var cost: int = RunState.price(it)
+	var buy := _button(col, "Buy (%d cr)" % cost, func() -> void:
+		if RunState.buy(i):
+			_changed())
+	buy.disabled = RunState.money < cost
+	return panel
+
+
+## A shop card: the item, and for a module what changes against the one
+## installed in its slot (the right arm for arm weapons), with a warning
+## when it would overweight or over-draw the mech.
+func card_text(it: Shop.Item) -> String:
+	var kinds: PackedStringArray = ["Module", "Relic", "Consumable"]
+	if it.kind != Shop.Kind.MODULE:
+		return "[b]%s[/b]\n%s\n\n%s" % [it.label(), kinds[it.kind], it.description()]
+	var m: ModuleInstance = it.module
+	var lines: PackedStringArray = [module_text(m, RunState.loadout.ammo)]
+	if it.cursed:
+		lines.append("[color=%s]Cursed[/color]" % WARN)
+	var target: StringName = &""
+	for s: StringName in Loadout.SLOTS:
+		if RunState.loadout.fits(s, m) and target == &"":
+			target = &"right_arm" if Loadout.SLOTS[s] == ModuleDef.Slot.ARM else s
+	var cur: ModuleInstance = RunState.loadout.get_module(target)
+	var after: Loadout = Loadout.from_dict(RunState.loadout.to_dict())
+	after.equip(target, m)
+	var s0: MechStats = _resolved()
+	var s1: MechStats = _resolved(after)
+	lines.append("\n[b]vs %s[/b]" % (cur.label() if cur else "empty " + SLOT_NAMES[target].to_lower()))
+	lines.append("Weight %+.0f t   Power %+.0f   Heat %+.1f/s" % [s1.loadout_weight - s0.loadout_weight,
+		s1.power_draw - s0.power_draw, s1.passive_heat - s0.passive_heat])
+	var w1: WeaponStats = StatResolver.weapon(m, RunState.loadout.ammo)
+	if w1 and m.def().slot == ModuleDef.Slot.ARM:
+		var w0: WeaponStats = StatResolver.weapon(cur, RunState.loadout.ammo) if cur else null
+		lines.append("DPS %+.0f" % (dps(w1) - (dps(w0) if w0 else 0.0)))
+	lines.append_array(warnings(s1))
+	return "\n".join(lines)
+
+
+# --- repair bay ---------------------------------------------------------------
+
+func _refresh_repair() -> void:
+	for c: Node in _repairs.get_children():
+		c.queue_free()
+	var s: MechStats = _resolved()
+	var mech: Dictionary = RunState.mech
+	for part: StringName in RepairBay.parts(s):
+		var row := HBoxContainer.new()
+		_repairs.add_child(row)
+		var label := Label.new()
+		label.custom_minimum_size = Vector2(420.0, 0.0)
+		label.text = "%s   %.0f / %.0f" % [PART_NAMES.get(part, String(part)), RepairBay.hp(s, mech, part), RepairBay.max_hp(s, part)]
+		row.add_child(label)
+		var cost: int = RepairBay.cost(s, mech, part, RunState.depth)
+		var b := _button(row, "Repair (%d cr)" % cost if cost > 0 else "Intact", func() -> void: _repair(part, cost))
+		b.disabled = cost == 0 or RunState.money < cost
+	var full: int = RepairBay.full_cost(s, mech, RunState.depth)
+	var all := _button(_repairs, "Full repair (%d cr)" % full, func() -> void:
+		if RunState.money >= full:
+			RunState.money -= full
+			RepairBay.repair_all(s, RunState.mech)
+			_changed())
+	all.disabled = full == 0 or RunState.money < full
+
+
+func _repair(part: StringName, cost: int) -> void:
+	if RunState.money < cost:
+		return
+	RunState.money -= cost
+	RepairBay.repair(_resolved(), RunState.mech, part)
+	_changed()

@@ -267,6 +267,8 @@ extends Resource
 @export var lightning_assist: float
 ## Chance a fire hit sets the ground alight.
 @export var ignite_chance: float
+## Missiles carried on top of the racks' (share; consumables).
+@export var missile_ammo_bonus: float
 
 # Derived by StatResolver.resolve() (not saved).
 var loadout_weight: float = 0.0

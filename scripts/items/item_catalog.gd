@@ -1,6 +1,6 @@
 class_name ItemCatalog
 extends Resource
-## Every module, affix, set and relic (data/items/item_catalog.tres), and
+## Every module, affix, set, relic and consumable (data/items/item_catalog.tres), and
 ## the rarity rules: affix count by rarity and the quality roll.
 
 enum Rarity { COMMON, UNCOMMON, RARE, EPIC, LEGENDARY }
@@ -13,6 +13,7 @@ const RARITY_COLORS: Array[Color] = [Color(0.8, 0.8, 0.8), Color(0.35, 0.85, 0.3
 @export var affixes: Array[AffixDef]
 @export var sets: Array[SetDef]
 @export var relics: Array[RelicDef]
+@export var consumables: Array[ConsumableDef]
 ## Affix slots by rarity (Common .. Legendary; a legendary's own effect is
 ## its module).
 @export var affix_count: PackedInt32Array
@@ -47,6 +48,13 @@ func set_def(id: StringName) -> SetDef:
 	for s: SetDef in sets:
 		if s.id == id:
 			return s
+	return null
+
+
+func consumable(id: StringName) -> ConsumableDef:
+	for c: ConsumableDef in consumables:
+		if c.id == id:
+			return c
 	return null
 
 

@@ -68,7 +68,9 @@ func test_run_save_round_trip() -> void:
 	RunState.depth = 3
 	RunState.money = 870
 	RunState.relics.assign([&"haggler"])
-	RunState.loadout.equip(&"back", RunState.inventory[RunState.inventory.size() - 1])  # the Colossus Heart
+	RunState.inventory.append(ModuleInstance.roll(ItemCatalog.get_catalog().module(&"jump_pack"), 2, 99))
+	RunState.install(&"back", RunState.inventory[0])
+	RunState.inventory.append(ModuleInstance.make(&"gauss"))
 	var loadout: Dictionary = RunState.loadout.to_dict()
 	var inventory: Array = RunState.inventory.map(func(m: ModuleInstance) -> Dictionary: return m.to_dict())
 	_draw(&"shop", 5)

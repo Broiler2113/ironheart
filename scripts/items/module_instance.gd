@@ -30,7 +30,7 @@ static func roll(d: ModuleDef, p_rarity: int, p_seed: int) -> ModuleInstance:
 		var pool: Array[AffixDef] = []
 		var total: float = 0.0
 		for a: AffixDef in cat.affixes:
-			if a.slots.has(d.slot) and not picked.has(a.id) and not _clashes(a, picked):
+			if a.slots.has(d.slot) and not a.cursed and not picked.has(a.id) and not _clashes(a, picked):
 				pool.append(a)
 				total += a.rarity_weight
 		if pool.is_empty():

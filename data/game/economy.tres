@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EconomyConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/economy_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+starting_money = 500
+payout_base = 1000.0
+payout_per_depth = 120.0
+payout_jitter = 0.2
+interest_cap = 300.0
+scrap_per_building = 15.0
+price_min = PackedFloat32Array(150, 300, 600, 1200, 2500)
+price_max = PackedFloat32Array(250, 500, 900, 1800, 3500)
+relic_price = 900.0
+price_inflation = 0.04
+sell_share = 0.5
+shop_slots = 5
+relic_chance = 0.06
+consumable_chance = 0.12
+max_same_slot = 2
+max_legendary = 1
+base_reroll = 75.0
+reroll_growth = 1.4
+reroll_depth = 0.08
+missions_per_region = 3
+auto_refresh_regions = 1
+black_market_discount = 0.6
+weights_start = PackedFloat32Array(60, 28, 10, 2, 0)
+weights_end = PackedFloat32Array(30, 32, 25, 10, 3)
+weights_depth = 10.0
+pity_bonus = 4.0
+pity_max = 4
+repair_hp_price = 0.6
+repair_depth = 0.06
+full_repair_discount = 0.8

@@ -78,8 +78,10 @@ func test_the_damage_model_applies_and_records_it() -> void:
 	var fresh: float = m.damage_for(&"head", hit, 1.0)
 	m.apply_hit(&"head", hit)
 	assert_gt(m.adaptation.total(), 0.0)
-	m.adaptation.resist[MonsterAdaptation.Category.KINETIC] = 0.25
-	assert_almost_eq(m.damage_for(&"head", hit, 1.0), fresh * 0.75, 0.001)
+	m.adaptation.resist[MonsterAdaptation.Category.KINETIC] = stats.adapt_cap * 0.9
+	assert_almost_eq(m.damage_for(&"head", hit, 1.0), fresh, 0.001, "a filling meter cuts nothing")
+	m.adaptation.resist[MonsterAdaptation.Category.KINETIC] = stats.adapt_cap
+	assert_almost_eq(m.damage_for(&"head", hit, 1.0), fresh * 0.5, 0.001, "fully adapted: half damage")
 	var before: float = m.adaptation.total()
 	m.kill(&"tail")
 	assert_eq(m.adaptation.total(), before, "kills (rip, finisher) are not counted")

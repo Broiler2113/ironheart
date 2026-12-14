@@ -1,6 +1,7 @@
 extends Control
-## Main menu: start the fight, the hangar (loadout), roam the large
-## streamed city, settings, quit. `-- --start` on the command line goes straight to the fight
+## Main menu: a new run or the saved one (both open the hangar), a quick
+## fight outside any run, roaming the large streamed city, settings, quit.
+## Back from a mission of a run still going, it opens the hangar. `-- --start` on the command line goes straight to the fight
 ## (smoke-testing exported builds, which cannot be given a scene path).
 
 const ARENA: String = "res://scenes/arena/arena.tscn"
@@ -36,8 +37,17 @@ func _ready() -> void:
 	sub.add_theme_font_size_override(&"font_size", 20)
 	box.add_child(sub)
 	box.add_child(Control.new())
-	_start = _button(box, "Start", _start_fight.bind(ARENA))
-	_button(box, "Hangar", func() -> void: _hangar.open())
+	_start = _button(box, "New run", func() -> void:
+		RunState.new_run(int(Time.get_unix_time_from_system() * 1000.0))
+		SaveManager.save_run()
+		_hangar.open())
+	var cont := _button(box, "Continue", func() -> void:
+		if SaveManager.load_run():
+			_hangar.open())
+	cont.disabled = not SaveManager.has_run()
+	_button(box, "Quick fight", func() -> void:
+		RunState.active = false
+		_start_fight(ARENA))
 	_button(box, "Free roam (5 km city)", _start_fight.bind(FREE_ROAM))
 	_button(box, "Settings", func() -> void: _settings.open())
 	_button(box, "Quit", func() -> void: get_tree().quit())
@@ -57,6 +67,8 @@ func _ready() -> void:
 	_hangar.launch.connect(_start_fight.bind(ARENA))
 	add_child(_hangar)
 	_start.grab_focus.call_deferred()
+	if RunState.active:
+		_hangar.open.call_deferred()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -89,7 +101,17 @@ func _start_fight(scene: String) -> void:
 	get_tree().change_scene_to_file(scene)
 
 
-## Capture tool hook: "hangar" opens the hangar.
+## Capture tool hook: "hangar", "shop" or "repair" opens a new run's hangar
+## on that tab (the repair tab with a damaged mech).
 func debug_capture_setup(setup: String) -> void:
-	if setup.split(",").has("hangar"):
-		_hangar.open()
+	var tab: int = ["hangar", "shop", "repair"].find(setup.split(",")[0])
+	if tab < 0:
+		return
+	RunState.new_run(7)
+	if tab == 2:
+		var integrity := MechIntegrity.new(load(Mech.STATS_PATH) as MechStats, 3)
+		integrity.apply(&"torso", 700.0, DamageInfo.Type.KINETIC)
+		integrity.apply(&"left_arm", 450.0, DamageInfo.Type.ACID)
+		RunState.mech = integrity.to_dict()
+	_hangar.open()
+	_hangar.show_tab(tab)

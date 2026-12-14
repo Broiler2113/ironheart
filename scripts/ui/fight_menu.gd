@@ -1,7 +1,8 @@
 class_name FightMenu
 extends CanvasLayer
 ## In-fight menus: pause (resume, settings, restart, quit to menu) and the
-## victory / defeat screens with the fight stats. FightFlow drives it.
+## victory / defeat screens with the fight stats (in a run: the payout, or
+## the run's end). FightFlow drives it.
 
 const LOSS_TEXT: Dictionary = {&"reactor": "REACTOR BREACH", &"cockpit": "COCKPIT BREACH", &"structure": "STRUCTURAL FAILURE"}
 
@@ -53,8 +54,11 @@ func show_pause(on: bool) -> void:
 	_root.visible = on
 	_settings.visible = false
 	if on:
-		_fill("PAUSED", "", [["Resume", func() -> void: flow.set_paused(false)], ["Settings", _open_settings],
-			["Restart", flow.restart], ["Quit to menu", flow.quit_to_menu]])
+		var buttons: Array = [["Resume", func() -> void: flow.set_paused(false)], ["Settings", _open_settings],
+			["Restart", flow.restart], ["Quit to menu", flow.quit_to_menu]]
+		if flow.run:
+			buttons.remove_at(2)  # a run's mission cannot be replayed
+		_fill("PAUSED", "", buttons)
 
 
 func show_end(won: bool) -> void:
@@ -63,7 +67,13 @@ func show_end(won: bool) -> void:
 	_settings.visible = false
 	var title: String = "%s DESTROYED" % GameInfo.MONSTER_NAME if won else "IRONHEART LOST"
 	var reason: String = "" if won else str(LOSS_TEXT.get(flow.loss_reason, "")) + "\n\n"
-	_fill(title, reason + stats_text(), [["Fight again" if won else "Retry", flow.restart], ["Quit to menu", flow.quit_to_menu]])
+	if not flow.run:
+		_fill(title, reason + stats_text(), [["Fight again" if won else "Retry", flow.restart], ["Quit to menu", flow.quit_to_menu]])
+	elif won:
+		_fill(title, stats_text() + "\n\nPAYOUT  +%d cr\nCREDITS  %d" % [flow.payout, RunState.money],
+			[["Return to hangar", flow.quit_to_menu]])
+	else:
+		_fill(title, reason + stats_text() + "\n\nRUN OVER: %d missions won" % RunState.missions, [["Quit to menu", flow.quit_to_menu]])
 
 
 ## Closes the settings if open. Returns true if it did.

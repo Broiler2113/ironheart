@@ -165,7 +165,8 @@ func test_hangar_swaps_modules_and_warns() -> void:
 	var rng: Dictionary = RunRng.save_state()
 	SaveManager.run_path = "user://test_saves/hangar.json"
 	RunState.new_run(5)
-	assert_eq(RunState.inventory.size(), cat.modules.size(), "one of every module until the shop")
+	assert_eq(RunState.inventory.size(), 0, "a run starts with the starter loadout only")
+	RunState.inventory.append(ModuleInstance.make(&"siege_cannon"))
 	var h := Hangar.new()
 	add_child_autofree(h)
 	h.open()

@@ -304,6 +304,28 @@ Each entry: what the spec asked for, what was built instead, and why.
   spin-hold alt, and grenades lob but do not bounce or stick (airburst
   alt). Module tags use the spec's list plus acid. Scrap (a relic effect
   for M15) comes from destroyed buildings, never from monster parts.
+- **v2.35 M15 economy and shop.** Until the node map (M18): every won
+  mission is one step deeper, three missions make a region (the shop
+  refreshes on entering one), and the main menu's New run / Continue lead
+  to the hangar, whose Launch starts the next mission in the one arena.
+  "Quick fight" is a fight outside any run. A run's mission cannot be
+  restarted; quitting mid-mission goes back to the last save (before the
+  mission). Repair charges come anew each mission (only damage carries).
+  The reroll counter `n` counts paid rerolls since the last automatic
+  refresh (spec 8.5 says it resets "on any refresh", which would keep every
+  paid reroll at the base cost). The Black Market is a `Shop` with
+  `black_market` set (a sixth, cursed slot at a discount, no rerolls); it
+  is generated and tested but only a node (M18) opens one. Support calls
+  (M16) are not in the shop yet; its non-module items are relics and five
+  consumables (repair kit, coolant, ammo pack, power cell, armor patch),
+  which work as stat bonuses for the next mission rather than items used
+  during it. Shop cards compare against the equipped module in text (no 3D
+  hangar preview). Loadout presets (5.5) are not done. Relics count as
+  Rare and consumables as Common for display only; pity counts modules.
+- **v2.36 Adaptation is all or nothing (user request).** Spec 11.7 lets
+  resistance build gradually up to 40%. Now the meter still fills and
+  drains the same way, but a category takes full damage until its meter is
+  full, then 50% (`adapt_cap` 0.5), and back to full damage once it drains.
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 
