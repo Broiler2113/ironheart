@@ -1,15 +1,18 @@
 class_name MonsterBody
 extends Node3D
-## Procedural monster rig (about 60 m tall) built from primitives: pelvis,
-## two legs, a forward-leaning torso with four back plates over a glowing
-## chest core, neck, head with eyes and a hinged jaw, two clawed arms and a
-## six-segment tail. Part hitboxes (Area3D on MONSTER_HITBOX) ride on the
+## Procedural monster rig (about 60 m tall at scale 1) built from
+## primitives: pelvis, two legs, a forward-leaning torso with four back
+## plates over a glowing chest core, neck, head with eyes and a hinged jaw,
+## two clawed arms and a six-segment tail. Body plans (BodyPlan.Style) lay
+## the same parts out differently: a quadruped's torso lies level on its
+## arms as forelegs, a serpent rises from two ground coils (its legs) with a
+## longer tail. The whole rig scales by MonsterStats.body_scale. Part hitboxes (Area3D on MONSTER_HITBOX) ride on the
 ## joints. Local -Z is forward. pose() drives breathing, gait, stagger,
 ## collapse and head tracking; sever()/detach() turn parts into rigid bodies.
 
 const SKIN_SHADER: Shader = preload("res://shaders/monster_skin.gdshader")
 const PELVIS_Y: float = 29.0
-const TAIL_SEGMENTS: int = 6
+const SERPENT_PELVIS_Y: float = 6.0
 const SEVER_TAIL_AT: int = 1
 const PLATE_IDS: Array[StringName] = [&"plate_1", &"plate_2", &"plate_3", &"plate_4"]
 const ARM_IDS: Array[StringName] = [&"left_arm", &"right_arm"]
@@ -64,21 +67,44 @@ var _core_open: float = 0.0
 var _core_open_target: bool = false
 var _act := PackedFloat32Array()
 var _blind: bool = false
+var _plan: BodyPlan.Style = BodyPlan.Style.BIPED
+var _pelvis_y: float = PELVIS_Y
+## Rest angles (rad) of the torso, neck, shoulders and elbows, and how far
+## the torso tips when the monster collapses.
+var _torso_rest: float = -0.45
+var _neck_rest: float = -0.55
+var _shoulder_rest: float = 0.95
+var _elbow_rest: float = 0.9
+var _collapse_tip: float = 0.35
 
 
 func build(damage_target: Node, stats: MonsterStats) -> void:
 	_owner_target = damage_target
 	act_target.resize(Act.COUNT)
 	_act.resize(Act.COUNT)
-	_hide = _skin(Color(0.15, 0.16, 0.14), 0.85)
-	_belly = _skin(Color(0.32, 0.27, 0.22), 0.8)
+	_plan = stats.plan
+	scale = Vector3.ONE * stats.body_scale
+	match _plan:
+		BodyPlan.Style.QUADRUPED:
+			_torso_rest = -1.35
+			_neck_rest = 0.45
+			_shoulder_rest = 1.35
+			_elbow_rest = 0.15
+			_collapse_tip = 0.1
+		BodyPlan.Style.SERPENTINE:
+			_pelvis_y = SERPENT_PELVIS_Y
+			_torso_rest = -0.15
+			_collapse_tip = 1.0
+	var hue: float = stats.skin_hue
+	_hide = _skin(Color(0.15, 0.16, 0.14) if hue <= 0.0 else Color.from_hsv(hue, 0.45, 0.18), 0.85)
+	_belly = _skin(Color(0.32, 0.27, 0.22) if hue <= 0.0 else Color.from_hsv(fposmod(hue + 0.08, 1.0), 0.35, 0.34), 0.8)
 	_bone = MeshUtil.mat(Color(0.46, 0.42, 0.36), 0.55, 0.1)
 	_claw = MeshUtil.mat(Color(0.78, 0.74, 0.64), 0.4)
 	_wound = MeshUtil.mat(Color(0.4, 0.03, 0.03), 0.3, 0.0, Color(0.5, 0.02, 0.0), 0.4)
 	_core_mat = MeshUtil.mat(Color(1.0, 0.45, 0.15), 0.3, 0.0, Color(1.0, 0.35, 0.08), 1.0)
 	_eye_mat = MeshUtil.mat(Color(1.0, 0.85, 0.3), 0.3, 0.0, Color(1.0, 0.75, 0.2), 4.0)
 
-	pelvis = MeshUtil.pivot("Pelvis", self, Vector3(0.0, PELVIS_Y, 0.0))
+	pelvis = MeshUtil.pivot("Pelvis", self, Vector3(0.0, _pelvis_y, 0.0))
 	MeshUtil.capsule(7.0, 19.0, _hide, pelvis, Vector3.ZERO, Vector3(0.0, 0.0, 90.0))
 	_hitbox(&"core", pelvis, _capsule(7.0, 19.0), Vector3.ZERO, Vector3(0.0, 0.0, 90.0), stats.torso_mult, DamageInfo.Hit.ARMOR)
 	_build_legs()
@@ -86,10 +112,22 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 	_build_head(stats)
 	_build_arms()
 	_build_tail()
+	_size_parts(stats.part_scale)
 	_map_skin()
 	Settings.changed.connect(_apply_gore)
 	_apply_gore()
 	pose(0.0, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
+
+
+## Part types' model sizes (MonsterStats.part_scale, by slot). Legs, and
+## a quadruped's forelegs, keep theirs: the feet must stay on the ground.
+func _size_parts(sizes: Dictionary) -> void:
+	var joints: Dictionary = {&"head": [head], &"tail": [tail[0]], &"plate": plates.values()}
+	if _plan != BodyPlan.Style.QUADRUPED:
+		joints[&"arm"] = shoulders
+	for slot: StringName in joints:
+		for n: Node3D in joints[slot]:
+			n.scale = Vector3.ONE * float(sizes.get(slot, 1.0))
 
 
 static func _skin(color: Color, roughness: float) -> ShaderMaterial:
@@ -193,7 +231,7 @@ func _build_legs() -> void:
 		MeshUtil.capsule(3.3, 15.0, _hide, knee, Vector3(0.0, -6.5, 0.0))
 		var ankle := MeshUtil.pivot("Ankle%d" % i, knee, Vector3(0.0, -13.0, 0.0))
 		MeshUtil.box(Vector3(7.5, 3.0, 11.0), _hide, ankle, Vector3(0.0, -1.2, -2.0))
-		for c: int in 3:
+		for c: int in (3 if _plan != BodyPlan.Style.SERPENTINE else 0):
 			MeshUtil.cylinder(0.1, 1.0, 4.0, _claw, ankle, Vector3((c - 1) * 2.6, -1.8, -8.6), Vector3(-80.0, 0.0, 0.0), 6)
 		aim_nodes[id] = _hitbox(id, hip, _capsule(4.6, 17.0), Vector3(0.0, -7.5, 0.0))
 		_hitbox(id, knee, _capsule(3.6, 15.0), Vector3(0.0, -6.5, 0.0))
@@ -284,9 +322,10 @@ func _build_arms() -> void:
 func _build_tail() -> void:
 	var parent: Node3D = pelvis
 	var pos := Vector3(0.0, 0.5, 6.0)
-	for i: int in TAIL_SEGMENTS:
+	var count: int = 9 if _plan == BodyPlan.Style.SERPENTINE else 6
+	for i: int in count:
 		var seg := MeshUtil.pivot("Tail%d" % i, parent, pos)
-		var f: float = float(i) / float(TAIL_SEGMENTS - 1)
+		var f: float = float(i) / float(count - 1)
 		var r: float = lerpf(5.6, 1.4, f)
 		var length: float = lerpf(8.5, 5.5, f)
 		MeshUtil.capsule(r, length + r * 2.0, _hide, seg, Vector3(0.0, 0.0, length * 0.5), Vector3(90.0, 0.0, 0.0))
@@ -314,32 +353,39 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 		_act[i] = move_toward(_act[i], act_target[i], delta * 7.0) if delta > 0.0 else act_target[i]
 	var breath: float = sin(_t * 1.3)
 	var bob: float = absf(sin(stride_phase)) * gait
-	pelvis.position.y = PELVIS_Y - collapse * 19.5 - bob * 1.2 + breath * 0.15
+	pelvis.position.y = _pelvis_y * (1.0 - collapse * 0.67) - bob * 1.2 + breath * 0.15
 	pelvis.rotation.x = -collapse * 0.25 + stagger * 0.12
 	pelvis.rotation.z = limp * 0.07 * sin(stride_phase) + stagger * 0.05 * sin(_t * 5.0)
-	torso.rotation.x = -0.45 + breath * 0.015 + stagger * 0.4 - collapse * 0.35 + _act[Act.REAR] * 0.5 - _act[Act.LUNGE] * 0.25
+	torso.rotation.x = _torso_rest + breath * 0.015 + stagger * 0.4 - collapse * _collapse_tip + _act[Act.REAR] * 0.5 - _act[Act.LUNGE] * 0.25
 	torso.rotation.y = -_act[Act.TAIL] * 0.3 + _act[Act.THRASH] * 0.15
 	for i: int in 2:
 		var ph: float = stride_phase + PI * float(i)
 		var swing: float = sin(ph) * 0.45 * gait * (1.0 - limp * 0.4)
 		var lift: float = maxf(0.0, cos(ph)) * gait
 		var stomp: float = _act[Act.STOMP] if i == 1 else 0.0
-		var a: float = 0.35 + swing + collapse * 1.2 + stomp * 0.75
-		var b: float = -0.7 - lift * 0.55 - collapse * 1.9 - stomp * 0.9
-		hips[i].rotation.x = a
-		knees[i].rotation.x = b
-		ankles[i].rotation.x = -(a + b) - pelvis.rotation.x
 		var side: float = -1.0 if i == 0 else 1.0
-		var arm_swing: float = -swing * 0.5 + sin(_t * 0.7 + float(i)) * 0.04
+		if _plan == BodyPlan.Style.SERPENTINE:
+			# Coils lie on the ground and undulate as it moves.
+			hips[i].rotation = Vector3(-PI * 0.5, side * (0.55 + sin(ph) * 0.3 * gait + breath * 0.02), 0.0)
+			knees[i].rotation = Vector3(0.0, 0.0, -side * (1.1 + sin(ph + 1.2) * 0.4 * gait))
+			ankles[i].rotation = Vector3(0.0, 0.0, -side * 0.7)
+		else:
+			var a: float = 0.35 + swing + collapse * 1.2 + stomp * 0.75
+			var b: float = -0.7 - lift * 0.55 - collapse * 1.9 - stomp * 0.9
+			hips[i].rotation.x = a
+			knees[i].rotation.x = b
+			ankles[i].rotation.x = -(a + b) - pelvis.rotation.x
+		# Forelegs walk opposite their hind legs; arms swing a little.
+		var arm_swing: float = (sin(ph + PI) * 0.4 * gait if _plan == BodyPlan.Style.QUADRUPED else -swing * 0.5) + sin(_t * 0.7 + float(i)) * 0.04
 		var raise: float = _act[Act.RAISE_L + i]
 		var reach: float = _act[Act.REACH_L + i]
-		shoulders[i].rotation = Vector3(0.95 + arm_swing - stagger * 1.1 + collapse * 0.6 + raise * 0.4 + reach * 1.1,
+		shoulders[i].rotation = Vector3(_shoulder_rest + arm_swing - stagger * 1.1 + collapse * 0.6 + raise * 0.4 + reach * 1.1,
 			_act[Act.SWEEP_L + i] * 0.9, side * (0.22 + stagger * 0.35 + collapse * 0.3 + raise * 1.0))
-		elbows[i].rotation.x = 0.9 - stagger * 0.5 - collapse * 0.4 + raise * 0.3 - minf(reach, 1.0) * 0.7
+		elbows[i].rotation.x = _elbow_rest - stagger * 0.5 - collapse * 0.4 + raise * 0.3 - minf(reach, 1.0) * 0.7
 	for i: int in tail.size():
 		var sway: float = sin(_t * 0.9 - float(i) * 0.6) * (0.08 + 0.06 * gait)
 		tail[i].rotation = Vector3((-0.12 if i == 0 else 0.07) + collapse * 0.04, sway + _act[Act.TAIL] * (0.28 + 0.03 * float(i)), 0.0)
-	neck.rotation = Vector3(-0.55 + stagger * 0.3 + collapse * 0.45 - _act[Act.REAR] * 0.3 + _act[Act.LUNGE] * 0.35,
+	neck.rotation = Vector3(_neck_rest + stagger * 0.3 + collapse * 0.45 - _act[Act.REAR] * 0.3 + _act[Act.LUNGE] * 0.35,
 		_act[Act.THRASH] * 0.6, _act[Act.THRASH] * 0.3)
 	jaw.rotation.x = -(0.9 if _jaw_broken else jaw_open * 0.65)
 	jaw.rotation.z = 0.25 if _jaw_broken else 0.0

@@ -15,7 +15,6 @@ extends Node
 const PLATES: Array[StringName] = [&"plate_1", &"plate_2", &"plate_3", &"plate_4"]
 const FRONT: Array[StringName] = [&"jaw", &"left_arm", &"right_arm", &"tail"]
 const REPAIR_FIRST: Array[StringName] = [&"reactor", &"cockpit", &"torso", &"legs"]
-const CHARGE_HIT_RANGE: float = MonsterAI.BODY_RADIUS + MonsterAI.MECH_RADIUS + 6.0
 
 var target: MechInput = null
 var stats: MechStats = null
@@ -252,7 +251,7 @@ func _defend(c: MechInput, mon: Monster, brain: MonsterBrain, threat: AttackStat
 			c.shield = dist < 80.0
 			if attacking:
 				var closing: float = maxf(_flat(mon.velocity).dot(away.normalized()), 1.0)
-				var eta: float = (dist - CHARGE_HIT_RANGE) / closing
+				var eta: float = (dist - (mon.stats.body_radius + MonsterAI.MECH_RADIUS + 6.0)) / closing
 				if eta < 0.1 and eta > -0.05 and _dodged != brain.transitions:
 					_boost(c, away.cross(Vector3.UP) * _side, brain.transitions)
 		_:

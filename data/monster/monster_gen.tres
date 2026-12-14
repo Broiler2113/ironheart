@@ -1,0 +1,457 @@
+[gd_resource type="Resource" script_class="MonsterGenConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/gen/monster_gen_config.gd" id="s_cfg"]
+[ext_resource type="Script" path="res://scripts/monster/gen/body_plan.gd" id="s_plan"]
+[ext_resource type="Script" path="res://scripts/monster/gen/size_class.gd" id="s_size"]
+[ext_resource type="Script" path="res://scripts/monster/gen/part_variant.gd" id="s_part"]
+[ext_resource type="Script" path="res://scripts/monster/gen/ability_def.gd" id="s_ab"]
+[ext_resource type="Script" path="res://scripts/monster/gen/trait_def.gd" id="s_trait"]
+[ext_resource type="Script" path="res://scripts/monster/attack_stats.gd" id="s_atk"]
+[ext_resource type="Resource" path="res://data/monster/monster_stats.tres" id="base"]
+[ext_resource type="Resource" path="res://data/monster/attacks/claw_swipe.tres" id="a_claw_swipe"]
+[ext_resource type="Resource" path="res://data/monster/attacks/stomp.tres" id="a_stomp"]
+[ext_resource type="Resource" path="res://data/monster/attacks/tail_sweep.tres" id="a_tail_sweep"]
+[ext_resource type="Resource" path="res://data/monster/attacks/grab.tres" id="a_grab"]
+[ext_resource type="Resource" path="res://data/monster/attacks/thrash.tres" id="a_thrash"]
+[ext_resource type="Resource" path="res://data/monster/attacks/wounded_rage.tres" id="a_wounded_rage"]
+[ext_resource type="Resource" path="res://data/monster/attacks/acid_spit.tres" id="a_acid_spit"]
+[ext_resource type="Resource" path="res://data/monster/attacks/fire_breath.tres" id="a_fire_breath"]
+[ext_resource type="Resource" path="res://data/monster/attacks/shock_aura.tres" id="a_shock_aura"]
+[ext_resource type="Resource" path="res://data/monster/attacks/roar.tres" id="a_roar"]
+[ext_resource type="Resource" path="res://data/monster/attacks/charge.tres" id="a_charge"]
+[ext_resource type="Resource" path="res://data/monster/attacks/core_beam.tres" id="a_core_beam"]
+
+[sub_resource type="Resource" id="plan_biped"]
+script = ExtResource("s_plan")
+id = &"biped"
+display_name = "Biped"
+style = 0
+part_names = Dictionary[StringName, String]({})
+banned = Array[StringName]([])
+hp_mult = 1.0
+walk_speed_mult = 1.0
+weight = 1.0
+
+[sub_resource type="Resource" id="plan_quadruped"]
+script = ExtResource("s_plan")
+id = &"quadruped"
+display_name = "Quadruped"
+style = 1
+part_names = Dictionary[StringName, String]({&"left_arm": "L foreleg", &"right_arm": "R foreleg", &"left_leg": "L hind leg", &"right_leg": "R hind leg"})
+banned = Array[StringName]([&"grab"])
+hp_mult = 1.1
+walk_speed_mult = 1.15
+weight = 1.0
+
+[sub_resource type="Resource" id="plan_serpentine"]
+script = ExtResource("s_plan")
+id = &"serpentine"
+display_name = "Serpentine"
+style = 2
+part_names = Dictionary[StringName, String]({&"left_leg": "fore coil", &"right_leg": "hind coil", &"tail": "tail coil"})
+banned = Array[StringName]([&"stomp"])
+hp_mult = 0.95
+walk_speed_mult = 1.0
+weight = 1.0
+
+[sub_resource type="Resource" id="size_small"]
+script = ExtResource("s_size")
+id = &"small"
+display_name = "Small"
+scale_min = 0.12
+scale_max = 0.2
+reach_scale = 0.5
+walk_speed = 35.0
+turn_rate_deg = 160.0
+hp_mult = 0.3
+damage_mult = 0.6
+building_damage_mult = 0.3
+attack_interval_mult = 0.7
+evade_interval = 2.5
+evade_speed = 40.0
+evade_time = 0.5
+banned = Array[StringName]([&"grab"])
+region_weights = PackedFloat32Array(0.45, 0.3, 0.2)
+
+[sub_resource type="Resource" id="size_medium"]
+script = ExtResource("s_size")
+id = &"medium"
+display_name = "Medium"
+scale_min = 0.35
+scale_max = 0.55
+reach_scale = 0.75
+walk_speed = 22.0
+turn_rate_deg = 90.0
+hp_mult = 0.6
+damage_mult = 0.85
+building_damage_mult = 0.6
+attack_interval_mult = 0.9
+evade_interval = 0.0
+evade_speed = 0.0
+evade_time = 0.0
+banned = Array[StringName]([])
+region_weights = PackedFloat32Array(0.45, 0.45, 0.4)
+
+[sub_resource type="Resource" id="size_large"]
+script = ExtResource("s_size")
+id = &"large"
+display_name = "Large"
+scale_min = 0.85
+scale_max = 1.35
+reach_scale = 1.15
+walk_speed = 12.0
+turn_rate_deg = 45.0
+hp_mult = 1.0
+damage_mult = 1.0
+building_damage_mult = 1.0
+attack_interval_mult = 1.0
+evade_interval = 0.0
+evade_speed = 0.0
+evade_time = 0.0
+banned = Array[StringName]([])
+region_weights = PackedFloat32Array(0.1, 0.25, 0.4)
+
+[sub_resource type="Resource" id="part_horned_skull"]
+script = ExtResource("s_part")
+id = &"horned_skull"
+display_name = "Horned skull"
+slot = &"head"
+hp_mult = 1.15
+armor_add = 0.05
+weak_type = -1
+weak_mult = 1.0
+look_scale = 1.1
+weight = 1.0
+
+[sub_resource type="Resource" id="part_bulging_eyes"]
+script = ExtResource("s_part")
+id = &"bulging_eyes"
+display_name = "Bulging eyes"
+slot = &"head"
+hp_mult = 0.85
+armor_add = 0.0
+weak_type = 3
+weak_mult = 1.4
+look_scale = 1.2
+weight = 1.0
+
+[sub_resource type="Resource" id="part_armored_crest"]
+script = ExtResource("s_part")
+id = &"armored_crest"
+display_name = "Armored crest"
+slot = &"head"
+hp_mult = 1.1
+armor_add = 0.12
+weak_type = 4
+weak_mult = 1.3
+look_scale = 1.0
+weight = 1.0
+
+[sub_resource type="Resource" id="part_tusked_jaw"]
+script = ExtResource("s_part")
+id = &"tusked_jaw"
+display_name = "Tusked jaw"
+slot = &"jaw"
+hp_mult = 1.1
+armor_add = 0.05
+weak_type = -1
+weak_mult = 1.0
+look_scale = 1.0
+weight = 1.0
+
+[sub_resource type="Resource" id="part_brittle_mandible"]
+script = ExtResource("s_part")
+id = &"brittle_mandible"
+display_name = "Brittle mandible"
+slot = &"jaw"
+hp_mult = 0.8
+armor_add = 0.0
+weak_type = 2
+weak_mult = 1.35
+look_scale = 1.0
+weight = 1.0
+
+[sub_resource type="Resource" id="part_talons"]
+script = ExtResource("s_part")
+id = &"talons"
+display_name = "Talons"
+slot = &"arm"
+hp_mult = 1.0
+armor_add = 0.0
+weak_type = -1
+weak_mult = 1.0
+look_scale = 1.0
+weight = 1.0
+
+[sub_resource type="Resource" id="part_crusher_limbs"]
+script = ExtResource("s_part")
+id = &"crusher_limbs"
+display_name = "Crusher limbs"
+slot = &"arm"
+hp_mult = 1.25
+armor_add = 0.08
+weak_type = 5
+weak_mult = 1.25
+look_scale = 1.2
+weight = 1.0
+
+[sub_resource type="Resource" id="part_whip_limbs"]
+script = ExtResource("s_part")
+id = &"whip_limbs"
+display_name = "Whip limbs"
+slot = &"arm"
+hp_mult = 0.85
+armor_add = 0.0
+weak_type = 0
+weak_mult = 1.2
+look_scale = 0.85
+weight = 1.0
+
+[sub_resource type="Resource" id="part_spiked_tail"]
+script = ExtResource("s_part")
+id = &"spiked_tail"
+display_name = "Spiked tail"
+slot = &"tail"
+hp_mult = 1.0
+armor_add = 0.05
+weak_type = -1
+weak_mult = 1.0
+look_scale = 1.0
+weight = 1.0
+
+[sub_resource type="Resource" id="part_club_tail"]
+script = ExtResource("s_part")
+id = &"club_tail"
+display_name = "Club tail"
+slot = &"tail"
+hp_mult = 1.2
+armor_add = 0.1
+weak_type = 3
+weak_mult = 1.3
+look_scale = 1.2
+weight = 1.0
+
+[sub_resource type="Resource" id="part_whip_tail"]
+script = ExtResource("s_part")
+id = &"whip_tail"
+display_name = "Whip tail"
+slot = &"tail"
+hp_mult = 0.8
+armor_add = 0.0
+weak_type = 2
+weak_mult = 1.3
+look_scale = 0.8
+weight = 1.0
+
+[sub_resource type="Resource" id="part_bone_plates"]
+script = ExtResource("s_part")
+id = &"bone_plates"
+display_name = "Bone plates"
+slot = &"plate"
+hp_mult = 1.0
+armor_add = 0.0
+weak_type = -1
+weak_mult = 1.0
+look_scale = 1.0
+weight = 1.0
+
+[sub_resource type="Resource" id="part_chitin_plates"]
+script = ExtResource("s_part")
+id = &"chitin_plates"
+display_name = "Chitin plates"
+slot = &"plate"
+hp_mult = 0.9
+armor_add = 0.08
+weak_type = 1
+weak_mult = 1.4
+look_scale = 1.1
+weight = 1.0
+
+[sub_resource type="Resource" id="part_crystal_plates"]
+script = ExtResource("s_part")
+id = &"crystal_plates"
+display_name = "Crystal plates"
+slot = &"plate"
+hp_mult = 1.15
+armor_add = 0.05
+weak_type = 2
+weak_mult = 1.4
+look_scale = 1.2
+weight = 1.0
+
+[sub_resource type="Resource" id="part_pillar_legs"]
+script = ExtResource("s_part")
+id = &"pillar_legs"
+display_name = "Pillar legs"
+slot = &"leg"
+hp_mult = 1.2
+armor_add = 0.05
+weak_type = -1
+weak_mult = 1.0
+look_scale = 1.0
+weight = 1.0
+
+[sub_resource type="Resource" id="part_sinewy_legs"]
+script = ExtResource("s_part")
+id = &"sinewy_legs"
+display_name = "Sinewy legs"
+slot = &"leg"
+hp_mult = 0.9
+armor_add = 0.0
+weak_type = 5
+weak_mult = 1.3
+look_scale = 1.0
+weight = 1.0
+
+[sub_resource type="Resource" id="ab_acid"]
+script = ExtResource("s_ab")
+id = &"acid"
+display_name = "Acid glands"
+element = 1
+attacks = Array[ExtResource("s_atk")]([ExtResource("a_acid_spit")])
+weight = 1.0
+
+[sub_resource type="Resource" id="ab_fire"]
+script = ExtResource("s_ab")
+id = &"fire"
+display_name = "Fire breath"
+element = 5
+attacks = Array[ExtResource("s_atk")]([ExtResource("a_fire_breath")])
+weight = 1.0
+
+[sub_resource type="Resource" id="ab_shock"]
+script = ExtResource("s_ab")
+id = &"shock"
+display_name = "Electric aura"
+element = 3
+attacks = Array[ExtResource("s_atk")]([ExtResource("a_shock_aura")])
+weight = 1.0
+
+[sub_resource type="Resource" id="ab_screech"]
+script = ExtResource("s_ab")
+id = &"screech"
+display_name = "EMP screech"
+element = 3
+attacks = Array[ExtResource("s_atk")]([ExtResource("a_roar")])
+weight = 0.8
+
+[sub_resource type="Resource" id="ab_rampage"]
+script = ExtResource("s_ab")
+id = &"rampage"
+display_name = "Rampage"
+element = 0
+attacks = Array[ExtResource("s_atk")]([ExtResource("a_charge")])
+weight = 1.0
+
+[sub_resource type="Resource" id="ab_plasma_core"]
+script = ExtResource("s_ab")
+id = &"plasma_core"
+display_name = "Plasma core"
+element = 4
+attacks = Array[ExtResource("s_atk")]([ExtResource("a_core_beam")])
+weight = 0.6
+
+[sub_resource type="Resource" id="tr_charger"]
+script = ExtResource("s_trait")
+id = &"charger"
+display_name = "Charger"
+description = "Charges often and walks faster."
+stat_mult = Dictionary[StringName, float]({&"walk_speed": 1.1})
+attack_weight = Dictionary[StringName, float]({&"charge": 2.0})
+attacks = Array[ExtResource("s_atk")]([ExtResource("a_charge")])
+part_hp_mult = 1.0
+part_armor_add = 0.0
+weight = 1.0
+
+[sub_resource type="Resource" id="tr_regenerator"]
+script = ExtResource("s_trait")
+id = &"regenerator"
+display_name = "Regenerator"
+description = "Broken legs regrow fast."
+stat_mult = Dictionary[StringName, float]({&"leg_regen_rate": 3.0, &"leg_regen_delay": 0.5, &"leg_restore_after_collapse": 1.6})
+attack_weight = Dictionary[StringName, float]({})
+attacks = Array[ExtResource("s_atk")]([])
+part_hp_mult = 1.0
+part_armor_add = 0.0
+weight = 1.0
+
+[sub_resource type="Resource" id="tr_spitter"]
+script = ExtResource("s_trait")
+id = &"spitter"
+display_name = "Spitter"
+description = "Prefers ranged attacks."
+stat_mult = Dictionary[StringName, float]({})
+attack_weight = Dictionary[StringName, float]({&"acid_spit": 2.0, &"fire_breath": 1.5})
+attacks = Array[ExtResource("s_atk")]([ExtResource("a_acid_spit")])
+part_hp_mult = 1.0
+part_armor_add = 0.0
+weight = 1.0
+
+[sub_resource type="Resource" id="tr_armored"]
+script = ExtResource("s_trait")
+id = &"armored"
+display_name = "Armored"
+description = "Heavier armor and poise, slower."
+stat_mult = Dictionary[StringName, float]({&"walk_speed": 0.9, &"poise_threshold": 1.25})
+attack_weight = Dictionary[StringName, float]({})
+attacks = Array[ExtResource("s_atk")]([])
+part_hp_mult = 1.0
+part_armor_add = 0.1
+weight = 1.0
+
+[sub_resource type="Resource" id="tr_frenzied"]
+script = ExtResource("s_trait")
+id = &"frenzied"
+display_name = "Frenzied"
+description = "Attacks more often, staggers easier."
+stat_mult = Dictionary[StringName, float]({&"attack_interval": 0.85, &"poise_threshold": 0.85})
+attack_weight = Dictionary[StringName, float]({})
+attacks = Array[ExtResource("s_atk")]([])
+part_hp_mult = 1.0
+part_armor_add = 0.0
+weight = 1.0
+
+[sub_resource type="Resource" id="tr_ambusher"]
+script = ExtResource("s_trait")
+id = &"ambusher"
+display_name = "Ambusher"
+description = "Turns fast and goes for the flank."
+stat_mult = Dictionary[StringName, float]({&"turn_rate_deg": 1.3, &"flank_weight": 1.6})
+attack_weight = Dictionary[StringName, float]({})
+attacks = Array[ExtResource("s_atk")]([])
+part_hp_mult = 1.0
+part_armor_add = 0.0
+weight = 1.0
+
+[sub_resource type="Resource" id="tr_thick_hide"]
+script = ExtResource("s_trait")
+id = &"thick_hide"
+display_name = "Thick hide"
+description = "More HP everywhere, a little slower."
+stat_mult = Dictionary[StringName, float]({&"walk_speed": 0.95})
+attack_weight = Dictionary[StringName, float]({})
+attacks = Array[ExtResource("s_atk")]([])
+part_hp_mult = 1.2
+part_armor_add = 0.0
+weight = 1.0
+
+[resource]
+script = ExtResource("s_cfg")
+base = ExtResource("base")
+moveset = Array[ExtResource("s_atk")]([ExtResource("a_claw_swipe"), ExtResource("a_stomp"), ExtResource("a_tail_sweep"), ExtResource("a_grab"), ExtResource("a_thrash"), ExtResource("a_wounded_rage")])
+plans = Array[ExtResource("s_plan")]([SubResource("plan_biped"), SubResource("plan_quadruped"), SubResource("plan_serpentine")])
+sizes = Array[ExtResource("s_size")]([SubResource("size_small"), SubResource("size_medium"), SubResource("size_large")])
+parts = Array[ExtResource("s_part")]([SubResource("part_horned_skull"), SubResource("part_bulging_eyes"), SubResource("part_armored_crest"), SubResource("part_tusked_jaw"), SubResource("part_brittle_mandible"), SubResource("part_talons"), SubResource("part_crusher_limbs"), SubResource("part_whip_limbs"), SubResource("part_spiked_tail"), SubResource("part_club_tail"), SubResource("part_whip_tail"), SubResource("part_bone_plates"), SubResource("part_chitin_plates"), SubResource("part_crystal_plates"), SubResource("part_pillar_legs"), SubResource("part_sinewy_legs")])
+abilities = Array[ExtResource("s_ab")]([SubResource("ab_acid"), SubResource("ab_fire"), SubResource("ab_shock"), SubResource("ab_screech"), SubResource("ab_rampage"), SubResource("ab_plasma_core")])
+traits = Array[ExtResource("s_trait")]([SubResource("tr_charger"), SubResource("tr_regenerator"), SubResource("tr_spitter"), SubResource("tr_armored"), SubResource("tr_frenzied"), SubResource("tr_ambusher"), SubResource("tr_thick_hide")])
+ability_count = Vector2i(1, 3)
+trait_count = Vector2i(1, 2)
+phase_thresholds = PackedFloat32Array(0.65, 0.3)
+aggression = Vector2(0.8, 1.25)
+patience = Vector2(0.7, 1.4)
+preferred_band_weight = 1.4
+min_reach_margin = 6.0
+repair_step = 1.12
+repair_tries = 8
+name_first = PackedStringArray("Gor", "Vel", "Kra", "Mor", "Zul", "Thra", "Ny", "Bel", "Ska", "Ur", "Dra", "Hex", "Ok", "Vor", "Ish")
+name_last = PackedStringArray("gath", "mora", "ktar", "zun", "ragon", "lith", "osk", "vex", "thul", "akai", "drel", "gorr", "ion", "maw", "esh")

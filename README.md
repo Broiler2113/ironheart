@@ -79,14 +79,15 @@ landing shockwave hits everything around it. Settings has the field of view
 ## The fight
 
 Start from the main menu. During the intro the mech boots up, Control
-briefs you over the radio and KORVAN walks in up the avenue (Enter skips
-it). The fight runs through four phases as the monster's overall health
-falls (the boss bar).
+briefs you over the radio and the monster walks in up the avenue (Enter
+skips it). Quick fight is against KORVAN, the hand-made monster, through
+four phases as its overall health falls (the boss bar); a run's missions
+are against generated monsters with three phases (see Monsters below).
 
 - Break it down part by part: head, jaw, arms and tail (these two sever),
   legs (a leg at 0 drops the monster for a few seconds; legs regrow if left
   alone) and the four back plates over the core. With all plates on the
-  core takes a fifth of the damage, more with each plate gone; in phase 4
+  core takes a fifth of the damage, more with each plate gone; in the last phase
   the chest splits open.
 - The plates face away from you. Hit them from the flank while the
   monster is down or mid-attack, or pick one with Tab and lock missiles
@@ -94,7 +95,7 @@ falls (the boss bar).
 - Grapple: when the monster is staggered or down, target an arm, the tail,
   the jaw or a leg within about 18 m and press F at the prompt, then
   alternate F and Mouse 4 to tear it off before your grip slips (6 s).
-- Finisher: in phase 4, take the core down to its last hit point and the
+- Finisher: in the last phase, take the core down to its last hit point and the
   monster collapses. Close in and press Mouse 4 at the FINISHER prompt to
   drive the pile bunker into the core.
 - You lose when the reactor, the cockpit or the mech's total structure is
@@ -109,7 +110,7 @@ deeper you are) and returns you to the hangar with the mech's damage
 intact; losing the mech ends the run. Quick fight is a single fight outside
 any run.
 
-The hangar has four tabs. Loadout shows the mech's nine slots (head,
+The hangar has five tabs. Loadout shows the mech's nine slots (head,
 torso, both arms, both shoulders, back, legs, utility). Pick a slot, then
 install a module that fits it from the inventory; what comes out goes back.
 Modules come in five rarities (Common to Legendary: better weapon damage
@@ -136,6 +137,23 @@ discount. Prices rise with depth.
 
 Supports: the support calls you own. The first three are your deck
 (four with the Extra Support Slot relic); Move to deck swaps one in.
+
+Briefing: what is known about the next mission's monster: its name, size
+class, an element hint and one trait. Buy Scout Intel to see the rest:
+body plan, abilities, traits, part types, weak points and behaviour.
+
+### Monsters
+
+Each mission of a run fields a monster generated from the run's seed:
+a size class (Small 6-12 m: fast, frail, sidesteps your fire, cannot grab
+you; Medium 20-35 m; Large 50-90 m: slow, tough, long reach; bigger ones
+come deeper into the run), a body plan (biped, quadruped, serpent), a type
+for each part (some weak to one damage type), one to three abilities (acid
+spit, fire breath, electric aura, EMP screech, rampage charge, plasma core
+beam; each phase unlocks one), one or two traits (charger, regenerator,
+spitter, armored, frenzied, ambusher, thick hide) and a temperament. Every
+attack it gets is checked for fairness (telegraph, recovery, a dodge that
+works) before the fight.
 
 ### Support calls
 

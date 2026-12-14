@@ -65,7 +65,7 @@ func show_end(won: bool) -> void:
 	showing_end = true
 	_root.visible = true
 	_settings.visible = false
-	var title: String = "%s DESTROYED" % GameInfo.MONSTER_NAME if won else "IRONHEART LOST"
+	var title: String = "%s DESTROYED" % GameInfo.monster_name() if won else "IRONHEART LOST"
 	var reason: String = "" if won else str(LOSS_TEXT.get(flow.loss_reason, "")) + "\n\n"
 	if not flow.run:
 		_fill(title, reason + stats_text(), [["Fight again" if won else "Retry", flow.restart], ["Quit to menu", flow.quit_to_menu]])

@@ -67,7 +67,7 @@ static func distances(s: MonsterStats, a: AttackStats, n: int) -> PackedFloat32A
 	var out: PackedFloat32Array = []
 	var ranges: Array[Vector2] = []
 	if a.bands & AttackStats.Band.CLOSE:
-		ranges.append(Vector2(MonsterAI.BODY_RADIUS + MonsterAI.MECH_RADIUS, s.band_close))
+		ranges.append(Vector2(s.body_radius + MonsterAI.MECH_RADIUS, s.band_close))
 	if a.bands & AttackStats.Band.MID:
 		ranges.append(Vector2(s.band_close, s.band_mid))
 	if a.bands & AttackStats.Band.FAR:
@@ -180,7 +180,7 @@ static func hits(s: MonsterStats, a: AttackStats, mech: MechStats, windup: float
 					m += face * spd * STEP
 					charged += spd * STEP
 					to = p - m
-					if to.length() < MonsterAI.BODY_RADIUS + mr + 6.0 and to.dot(face) > -2.0:
+					if to.length() < s.body_radius + mr + 6.0 and to.dot(face) > -2.0:
 						return not (a.dodge_by_boost and boosting)
 					if charged >= a.reach:
 						return false

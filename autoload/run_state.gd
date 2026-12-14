@@ -24,6 +24,8 @@ var consumables: Array[StringName] = []
 var supports: Array[StringName] = []
 var used_once: Array[StringName] = []
 var shop: Shop = Shop.new()
+## Scout Intel bought for the next mission's monster (spec v2 5.5).
+var scouted: bool = false
 
 
 func new_run(p_seed: int) -> void:
@@ -39,6 +41,7 @@ func new_run(p_seed: int) -> void:
 	consumables = []
 	supports = ItemCatalog.get_catalog().starter_deck.duplicate()
 	used_once = []
+	scouted = false
 	shop = Shop.new()
 	refresh_shop(false)
 
@@ -152,12 +155,27 @@ func win_mission(stats: MechStats, buildings: int) -> int:
 	if effect(&"heal_after_mission") > 0.0:
 		RepairBay.heal(stats, mech, effect(&"heal_after_mission"))
 	consumables.clear()
+	scouted = false
 	var before: int = region()
 	missions += 1
 	depth += 1
 	if region() != before and region() % maxi(c.auto_refresh_regions, 1) == 0:
 		refresh_shop(false)
 	return pay
+
+
+func scout_price() -> int:
+	var c := EconomyConfig.get_config()
+	return roundi(c.scout_price * (1.0 + c.scout_depth * depth))
+
+
+## Buys Scout Intel on the next monster.
+func buy_intel() -> bool:
+	if scouted or money < scout_price():
+		return false
+	money -= scout_price()
+	scouted = true
+	return true
 
 
 ## The mech was destroyed (or the run retired): the run and its save end.
@@ -172,7 +190,7 @@ func to_dict() -> Dictionary:
 		"relics": relics.map(func(r: StringName) -> String: return String(r)),
 		"consumables": consumables.map(func(x: StringName) -> String: return String(x)), "shop": shop.to_dict(),
 		"supports": supports.map(func(x: StringName) -> String: return String(x)),
-		"used_once": used_once.map(func(x: StringName) -> String: return String(x))}
+		"used_once": used_once.map(func(x: StringName) -> String: return String(x)), "scouted": scouted}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -198,4 +216,5 @@ func from_dict(d: Dictionary) -> void:
 	for x: Variant in d["used_once"] as Array:
 		used_once.append(StringName(str(x)))
 	shop = Shop.from_dict(d["shop"] as Dictionary)
+	scouted = bool(d["scouted"])
 	active = true

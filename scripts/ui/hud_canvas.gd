@@ -53,8 +53,8 @@ func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Events.hit_confirmed.connect(_on_hit_confirmed)
-	Events.monster_part_broken.connect(func(id: StringName) -> void: _push(id, "%s BROKEN" % _pretty(id), WARN_COLOR))
-	Events.monster_part_severed.connect(func(id: StringName, _p: Vector3) -> void: _push(id, "%s SEVERED" % _pretty(id), CRIT_COLOR))
+	Events.monster_part_broken.connect(func(id: StringName) -> void: _push(id, "%s BROKEN" % _part(id), WARN_COLOR))
+	Events.monster_part_severed.connect(func(id: StringName, _p: Vector3) -> void: _push(id, "%s SEVERED" % _part(id), CRIT_COLOR))
 	Events.monster_staggered.connect(func(collapsed: bool) -> void: _push(&"stagger", "TARGET DOWN" if collapsed else "TARGET STAGGERED", HUD_COLOR))
 	Events.mech_component_destroyed.connect(func(c: StringName) -> void: _push(c, "%s DESTROYED" % _pretty(c), CRIT_COLOR))
 	Events.monster_adapted.connect(func(c: int, level: float) -> void:
@@ -83,6 +83,12 @@ func _push(key: StringName, text: String, col: Color) -> void:
 
 static func _pretty(id: StringName) -> String:
 	return String(id).to_upper().replace("_", " ")
+
+
+## A monster part's name for its body plan (a quadruped's arms are forelegs).
+static func _part(id: StringName) -> String:
+	var mon := GameState.monster as Monster
+	return mon.stats.part_name(id) if mon and is_instance_valid(mon) and mon.stats else _pretty(id)
 
 
 func _on_hit_confirmed(kind: StringName, _pos: Vector3, damage: float) -> void:
@@ -217,7 +223,7 @@ func _draw_grapple(cam: Camera3D) -> void:
 	var col: Color = WARN_COLOR
 	var bar := Vector2(size.x * 0.5 - 150.0, y + 14.0)
 	if g.state == MechGrapple.State.GRAPPLE:
-		line = "ALTERNATE [%s] [%s]  TEAR %s" % [Bindings.key(&"melee"), Bindings.key(&"alt_fire_left"), _pretty(g.part)]
+		line = "ALTERNATE [%s] [%s]  TEAR %s" % [Bindings.key(&"melee"), Bindings.key(&"alt_fire_left"), _part(g.part)]
 		_bar(bar, "TEAR", g.progress, CRIT_COLOR, "%.1f s" % g.time_left(), 240.0, 18.0)
 	elif g.state == MechGrapple.State.FINISHER:
 		col = CRIT_COLOR
@@ -254,7 +260,7 @@ func _draw_target(cam: Camera3D) -> void:
 		draw_line(c, c - Vector2(0.0, sy * half * 0.4), col, 2.0)
 	if lock.progress > 0.0:
 		draw_arc(p, half * 0.7, -PI * 0.5, -PI * 0.5 + TAU * lock.progress, 40, col, 2.5, true)
-	var label: String = _pretty(mech.target_id)
+	var label: String = _part(mech.target_id)
 	if lock.is_locked():
 		label += "  LOCK x%d" % mech.weapons.salvo
 	_text(p + Vector2(-half, half + 16.0), label, col, 14)
@@ -425,7 +431,7 @@ func _draw_boss() -> void:
 		return
 	var w: float = minf(680.0, size.x * 0.5)
 	var r := Rect2((size.x - w) * 0.5, 40.0, w, 12.0)
-	_text(r.position + Vector2(0.0, -8.0), GameInfo.MONSTER_NAME, BOSS_COLOR, 16)
+	_text(r.position + Vector2(0.0, -8.0), GameInfo.monster_name(), BOSS_COLOR, 16)
 	var phase_text: String = "PHASE %d" % GameState.phase
 	_text(r.position + Vector2(w - _font.get_string_size(phase_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x, -8.0), phase_text, BOSS_COLOR, 14)
 	draw_rect(r, Color(0.0, 0.0, 0.0, 0.45))

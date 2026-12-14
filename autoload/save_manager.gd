@@ -3,7 +3,7 @@ extends Node
 ## at `run_path`, the meta save at `meta_path`. migrate() brings a save
 ## written by an older version up to VERSION before it is read.
 
-const VERSION: int = 5
+const VERSION: int = 6
 
 var run_path: String = "user://runs/current.json"
 var meta_path: String = "user://meta.json"
@@ -68,6 +68,9 @@ func migrate(save: Dictionary) -> Dictionary:
 		d["supports"] = Array(ItemCatalog.get_catalog().starter_deck).map(func(x: StringName) -> String: return String(x))
 		d["used_once"] = []
 		v = 5
+	if v < 6:
+		(save["data"] as Dictionary)["scouted"] = false
+		v = 6
 	save["version"] = v
 	return save
 

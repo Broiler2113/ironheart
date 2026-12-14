@@ -140,7 +140,7 @@ func _monster() -> Dictionary:
 			note = "BROKEN"
 		elif f < 0.5:
 			note = "DAMAGED"
-		rows.append([String(id).to_upper().replace("_", " "), f, note])
+		rows.append([mon.stats.part_name(id), f, note])
 	rows.append(["PLATES", 1.0 - float(m.broken_plates()) / 4.0, "%d/4 OFF" % m.broken_plates()])
 	rows.append(["CORE", m.fraction(&"core"), "EXPOSED" if m.core_exposed() else "SHIELDED"])
 	var state: String = "COLLAPSED" if m.is_collapsed() else ("STAGGERED" if m.is_staggered() else "HOSTILE")

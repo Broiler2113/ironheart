@@ -345,6 +345,30 @@ Each entry: what the spec asked for, what was built instead, and why.
   equips. Map placement marks a point on the TACTICAL screen at the
   mech's height; MAP supports fall back to the reticle without a mark.
 
+- **v2.38 M17 procedural monsters.** Every body plan keeps the hand-made
+  monster's twelve part ids (head, jaw, arms, tail, four plates, legs,
+  core): a plan changes the layout (a quadruped's arms are its forelegs, a
+  serpent's legs are two ground coils), the names on the HUD and the
+  banned attacks, so the damage model, AI conditions, grapple and bot need
+  no per-plan code. Severing a quadruped's foreleg does not topple it. Body
+  plans are sub-resources of `data/monster/monster_gen.tres`, not separate
+  `BodyPlan.tres` files, and there is no `AttackPrimitive.tres`: the
+  generator works from the existing `AttackStats` attacks (two new:
+  fire_breath and shock_aura) and validates each one it builds. Built:
+  biped, quadruped, serpentine; Small, Medium and Large; six abilities
+  (acid, fire breath, electric aura, EMP screech, rampage charge, plasma
+  core) and seven traits. Not built: flyer, hive and amphibious plans, the
+  Colossal class (stages, climbing), and the burrow, leap, summon and spore
+  abilities, which need AI sub-states. A part type's weak point is a
+  damage-type weakness on the whole part, not a new hit zone. Small
+  monsters "dodge" by sidestepping across the line of fire every few
+  seconds, not by reacting to shots. Until the node map (M18) the size
+  class is rolled from the region's weights, not the node's difficulty.
+  Generated monsters are not saved: a run regenerates the mission's monster
+  from hash(run seed, mission). Quick fight and the scenarios keep KORVAN,
+  the hand-made 4-phase monster (the apex template). Scout Intel is a
+  hangar tab (Briefing) until the briefing screen of M18.
+
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 
 1. **Controls additions.** The controls table has no bindings for repair, the

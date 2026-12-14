@@ -25,6 +25,9 @@ var build_city: bool = true
 var weather: WeatherView = null
 ## Play the intro before the fight (scenarios start straight in).
 var play_intro: bool = true
+## The monster's stats; null = the run's generated monster for this
+## mission (MonsterGenerator) during a run, else the hand-made one.
+var monster_stats: MonsterStats = null
 var flow: FightFlow = null
 var _loading: LoadingScreen = null
 var _loading_frames: int = 0
@@ -68,6 +71,11 @@ func _ready() -> void:
 	else:
 		monster = Monster.new()
 		monster.name = "Monster"
+		var gen: String = DebugOverlay.setup_value("monster")  # capture: "monster:<seed>[,size:<0-2>]"
+		if gen != "":
+			var size: String = DebugOverlay.setup_value("size")
+			monster_stats = MonsterGenerator.generate(gen.to_int(), size.to_int() if size != "" else -1)
+		monster.stats = monster_stats if monster_stats or not RunState.active else MonsterGenerator.for_mission()
 		monster.position = MONSTER_START
 		monster.rotation.y = PI
 		add_child(monster)

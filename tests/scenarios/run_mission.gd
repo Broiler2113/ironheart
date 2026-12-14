@@ -26,11 +26,12 @@ func run() -> void:
 	var monster: Monster = arena.monster
 	monster.ai.frozen = true
 	check(arena.flow.run, "the fight is a run's mission")
+	check(monster.stats.display_name != "" and monster.stats.final_phase() == 3, "the run's monster is generated (%s)" % monster.stats.display_name)
 	check(mech.weapons.right.stats.id == &"gauss", "the mech carries the installed gauss rifle")
 	var base: MechStats = load(Mech.STATS_PATH) as MechStats
 	check(mech.stats.reactor_output == base.reactor_output + 25.0, "the power cell adds 25 output")
 	await wait(0.5)
-	monster.model.phase = 4
+	monster.model.phase = monster.stats.final_phase()
 	monster.force_core_open()
 	monster.kill_part(&"core")
 	var flow: FightFlow = arena.flow

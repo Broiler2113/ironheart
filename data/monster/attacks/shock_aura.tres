@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/attack_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shock_aura"
+shape = 2
+pose = &"aura"
+min_phase = 1
+max_phase = 4
+weight = 0.9
+bands = 3
+requires = &""
+windup = 1.2
+active = 0.6
+recovery = 1.1
+cooldown = 9.0
+tracking_deg = 10.0
+combo_hits = 0
+combo_min_phase = 0
+damage = 95.0
+damage_type = 3
+reach = 80.0
+speed = 55.0
+knockback = 4.0
+mech_stagger = 0.5
+emp_time = 0.0
+building_damage = 300.0
+dodge_by_boost = true
+telegraph_fx = &"electric_arcs"
+telegraph_sfx = &"aura_hum"

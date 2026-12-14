@@ -170,6 +170,35 @@ extends Resource
 @export var death_pool_size: float
 
 
+# Set by MonsterGenerator (spec v2 M17); the hand-made monster keeps these.
+# Not saved: a run regenerates its monster from the seed.
+var display_name: String = ""
+var plan: BodyPlan.Style = BodyPlan.Style.BIPED
+var size_class: StringName = &""
+## Uniform scale of the body (1 = 60 m) and the radius the AI keeps to.
+var body_scale: float = 1.0
+var body_radius: float = 9.0
+## Hide hue (0 = the hand-made colours).
+var skin_hue: float = 0.0
+## Part id -> shown name; part slot -> model scale (PartVariant.look_scale).
+var part_names: Dictionary = {}
+var part_scale: Dictionary = {}
+var abilities: Array[StringName] = []
+var traits: Array[StringName] = []
+## Part variant names, weaknesses and behaviour, for the scouting intel.
+var part_types: PackedStringArray = []
+var weak_points: PackedStringArray = []
+var profile: String = ""
+## SizeClass sidestep (0 = never).
+var evade_interval: float = 0.0
+var evade_speed: float = 0.0
+var evade_time: float = 0.0
+
+
+func part_name(id: StringName) -> String:
+	return String(part_names.get(id, String(id).replace("_", " "))).to_upper()
+
+
 ## The last phase: the core opens and only the finisher kills.
 func final_phase() -> int:
 	return phase_thresholds.size() + 1

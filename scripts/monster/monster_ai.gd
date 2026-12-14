@@ -7,7 +7,6 @@ extends Node3D
 ## transitions. Monster calls tick() every physics frame before moving.
 
 const MECH_RADIUS: float = 6.0
-const BODY_RADIUS: float = 9.0
 const ACID_GRAVITY: float = 30.0
 const MAX_POOLS: int = 10
 ## Sideways spread (m) of blows on the mech, so they reach the arms.
@@ -47,6 +46,8 @@ var _roar: AttackStats = null
 var _beam: MeshInstance3D = null
 var _spark_cd: float = 0.0
 var _crush_wait: float = 0.0
+var _evade_t: float = 0.0
+var _evade_side: float = 1.0
 var _ray := PhysicsRayQueryParameters3D.new()
 
 
@@ -123,7 +124,7 @@ func _sense() -> void:
 	sense.distance = to.length()
 	sense.band = MonsterBrain.band_for(sense.distance, s.band_close, s.band_mid)
 	if sense.perched:  # blows and stomps start at the wall; from further, charge or spit
-		sense.band = AttackStats.Band.CLOSE if sense.distance < BODY_RADIUS + 8.0 else AttackStats.Band.FAR
+		sense.band = AttackStats.Band.CLOSE if sense.distance < monster.stats.body_radius + 8.0 else AttackStats.Band.FAR
 	sense.flank = sense.distance > 1.0 and absf(_forward().signed_angle_to(to, Vector3.UP)) > deg_to_rad(s.flank_angle_deg)
 	sense.mech_stunned = _mech.stunned()
 	sense.health = model.overall_health()
@@ -250,6 +251,9 @@ func _transition_smash() -> void:
 func _steer(delta: float) -> Vector3:
 	var s: MonsterStats = monster.stats
 	var to: Vector3 = _to_mech()
+	if _evading(delta):
+		_turn_toward(to, s.turn_rate_deg, delta)
+		return to.cross(Vector3.UP).normalized() * _evade_side * s.evade_speed
 	var err: float = sense.distance - _preferred_distance(brain.planned)
 	if absf(err) < 5.0:
 		_turn_toward(to, s.turn_rate_deg, delta)
@@ -260,6 +264,21 @@ func _steer(delta: float) -> Vector3:
 	var dir: Vector3 = _avoid(to)
 	_turn_toward(dir, s.turn_rate_deg, delta)
 	return dir * _walk_speed() * clampf(_forward().dot(dir), 0.0, 1.0)
+
+
+## Size class sidestep (small monsters): every evade_interval, evade_time
+## seconds across the mech's line of fire, mostly switching sides.
+func _evading(delta: float) -> bool:
+	var s: MonsterStats = monster.stats
+	if s.evade_interval <= 0.0:
+		return false
+	_evade_t += delta
+	if _evade_t < s.evade_interval + s.evade_time:
+		return _evade_t >= s.evade_interval
+	_evade_t = 0.0
+	if brain.rng.randf() < 0.7:
+		_evade_side = -_evade_side
+	return false
 
 
 func _walk_in(delta: float) -> Vector3:
@@ -279,7 +298,7 @@ func _walk_in(delta: float) -> Vector3:
 func _preferred_distance(a: AttackStats) -> float:
 	var s: MonsterStats = monster.stats
 	if sense.perched and a and (_is_contact(a) or a.shape == AttackStats.Shape.RING):
-		return BODY_RADIUS
+		return monster.stats.body_radius
 	if a == null or _is_contact(a):
 		return s.band_close * 0.6
 	if (a.bands & sense.band) != 0:
@@ -295,7 +314,7 @@ func _preferred_distance(a: AttackStats) -> float:
 
 ## Raycasts ahead at body height and veers round tall buildings.
 func _avoid(dir: Vector3) -> Vector3:
-	var origin: Vector3 = monster.global_position + Vector3(0.0, 20.0, 0.0)
+	var origin: Vector3 = monster.global_position + Vector3(0.0, 20.0 * monster.stats.body_scale, 0.0)
 	# Stops short of the target, so the building a mech stands on is not avoided.
 	var reach: float = minf(monster.stats.avoid_distance, sense.distance - 1.0)
 	if reach <= 0.0:
@@ -361,7 +380,7 @@ func _on_attack(a: AttackStats) -> void:
 		AttackStats.Shape.ARC, AttackStats.Shape.SWEEP:
 			var rear: bool = a.shape == AttackStats.Shape.SWEEP
 			var mid: Vector3 = monster.global_position + (-_ref_fwd if rear else _ref_fwd) * a.reach * 0.6
-			_smash(mid + Vector3(0.0, 10.0 if rear else 22.0, 0.0), a.reach * 0.5, a.damage_type, a.building_damage)
+			_smash(mid + Vector3(0.0, (10.0 if rear else 22.0) * monster.stats.body_scale, 0.0), a.reach * 0.5, a.damage_type, a.building_damage)
 
 
 func _attack(a: AttackStats, t: float, delta: float) -> Vector3:
@@ -394,7 +413,7 @@ func _swept_over_mech(a: AttackStats, from_ang: float, to_ang: float) -> bool:
 	var tol: float = atan2(MECH_RADIUS, maxf(dist, 1.0))
 	if bearing < minf(from_ang, to_ang) - tol or bearing > maxf(from_ang, to_ang) + tol:
 		return false
-	return a.shape != AttackStats.Shape.BEAM or _beam_blocked().is_empty()
+	return a.shape != AttackStats.Shape.BEAM or _beam_blocked(a).is_empty()
 
 
 ## Hits the mech component nearest to `point` (boost dodges ground hits).
@@ -511,8 +530,8 @@ func _charge(a: AttackStats, delta: float) -> Vector3:
 	var spd: float = a.speed * ramp
 	_charged += spd * delta
 	_turn_toward(_charge_dir, 120.0, delta)
-	var origin: Vector3 = monster.global_position + Vector3(0.0, 22.0, 0.0)
-	var wall: Dictionary = _cast(origin, origin + _charge_dir * (BODY_RADIUS + 8.0), Layers.BUILDINGS) if ramp >= 1.0 else {}
+	var origin: Vector3 = monster.global_position + Vector3(0.0, 22.0 * monster.stats.body_scale, 0.0)
+	var wall: Dictionary = _cast(origin, origin + _charge_dir * (monster.stats.body_radius + 8.0), Layers.BUILDINGS) if ramp >= 1.0 else {}
 	if not wall.is_empty():
 		var at: Vector3 = wall["position"]
 		_smash(at, 20.0, a.damage_type, a.building_damage)
@@ -524,7 +543,7 @@ func _charge(a: AttackStats, delta: float) -> Vector3:
 		return Vector3.ZERO
 	if not _hit_done:
 		var to: Vector3 = _flat(_mech.global_position - monster.global_position)
-		if to.length() < BODY_RADIUS + MECH_RADIUS + 6.0 and to.dot(_charge_dir) > -2.0 and _in_reach():
+		if to.length() < monster.stats.body_radius + MECH_RADIUS + 6.0 and to.dot(_charge_dir) > -2.0 and _in_reach():
 			_hit_done = true
 			_deliver(a, _hit_point(a))
 	if _charged >= a.reach or (brain.state_time > 0.6 and monster.is_on_wall()):
@@ -533,8 +552,13 @@ func _charge(a: AttackStats, delta: float) -> Vector3:
 	return _charge_dir * spd
 
 
+## The core beam comes from the chest, breath from the jaw.
+func _beam_from(a: AttackStats) -> Vector3:
+	return (monster.body.aim_nodes[&"jaw" if a.pose == &"breath" else &"core"] as Node3D).global_position
+
+
 func _update_beam(a: AttackStats, ang: float, delta: float) -> void:
-	var from: Vector3 = (monster.body.aim_nodes[&"core"] as Node3D).global_position
+	var from: Vector3 = _beam_from(a)
 	var dir: Vector3 = _beam_dir(from, ang)
 	var hit: Dictionary = _cast(from + dir * 6.0, from + dir * a.reach,
 		Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.MECH_HITBOX, true)
@@ -560,9 +584,9 @@ func _beam_dir(from: Vector3, ang: float) -> Vector3:
 	return (_ref_fwd.rotated(Vector3.UP, ang) * flat_len + Vector3(0.0, to.y, 0.0)).normalized()
 
 
-## A tall building between the core and the mech (cover from the beam).
-func _beam_blocked() -> Dictionary:
-	var from: Vector3 = (monster.body.aim_nodes[&"core"] as Node3D).global_position
+## A tall building between the beam's source and the mech (cover).
+func _beam_blocked(a: AttackStats) -> Dictionary:
+	var from: Vector3 = _beam_from(a)
 	return _cast(from, _mech.global_position + Vector3(0.0, 14.0, 0.0), Layers.BUILDINGS)
 
 
@@ -629,7 +653,7 @@ func _slam(a: AttackStats) -> void:
 
 
 func _drop_point() -> Vector3:
-	return monster.global_position + _forward() * (BODY_RADIUS + MECH_RADIUS + 10.0)
+	return monster.global_position + _forward() * (monster.stats.body_radius + MECH_RADIUS + 10.0)
 
 
 # --- poses -------------------------------------------------------------------
@@ -669,6 +693,13 @@ func _pose(a: AttackStats, active: bool, t: float) -> void:
 			b.act_target[MonsterBody.Act.LUNGE] = 0.5 if active else 0.0
 		&"beam":
 			b.act_target[MonsterBody.Act.REAR] = 0.3 if active else 0.5
+		&"breath":
+			b.act_target[MonsterBody.Act.REAR] = 0.0 if active else 0.5
+			b.act_target[MonsterBody.Act.LUNGE] = 0.6 if active else 0.0
+			b.jaw_open = 1.0 if active else 0.2
+		&"aura":
+			b.act_target[MonsterBody.Act.REAR] = 0.2 if active else 0.7
+			b.eye_flare = 1.0
 
 
 func _telegraph_node(a: AttackStats) -> Node3D:

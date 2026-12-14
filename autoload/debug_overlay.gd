@@ -46,6 +46,14 @@ func _ready() -> void:
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), visible)
 
 
+## The value of a "key:value" token in --capture-setup ("" if absent).
+func setup_value(key: String) -> String:
+	for tok: String in _capture_setup.split(","):
+		if tok.begins_with(key + ":"):
+			return tok.get_slice(":", 1)
+	return ""
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_overlay"):
 		visible = not visible

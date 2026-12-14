@@ -35,3 +35,5 @@ pity_max = 4
 repair_hp_price = 0.6
 repair_depth = 0.06
 full_repair_discount = 0.8
+scout_price = 60.0
+scout_depth = 0.15

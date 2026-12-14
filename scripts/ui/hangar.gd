@@ -40,6 +40,8 @@ var _owned: RichTextLabel = null
 var _repairs: VBoxContainer = null
 var _supports: ItemList = null
 var _support_info: RichTextLabel = null
+var _intel: RichTextLabel = null
+var _scout: Button = null
 var _launch: Button = null
 
 
@@ -74,6 +76,7 @@ func _ready() -> void:
 	_build_shop()
 	_build_repair()
 	_build_supports()
+	_build_briefing()
 	_tabs.tab_changed.connect(func(_t: int) -> void: _refresh())
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override(&"separation", 12)
@@ -207,6 +210,28 @@ func _build_supports() -> void:
 			_changed())
 
 
+## The next monster's intel (spec v2 5.5); Scout Intel reveals all of it.
+func _build_briefing() -> void:
+	var col := VBoxContainer.new()
+	col.name = "Briefing"
+	col.add_theme_constant_override(&"separation", 12)
+	_tabs.add_child(col)
+	_intel = RichTextLabel.new()
+	_intel.bbcode_enabled = true
+	_intel.fit_content = true
+	col.add_child(_intel)
+	_scout = _button(col, "", func() -> void:
+		if RunState.buy_intel():
+			_changed())
+	_scout.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+
+
+func _refresh_briefing() -> void:
+	_intel.text = "[b]Next contact[/b]\n" + "\n".join(MonsterGenerator.intel(MonsterGenerator.for_mission(), RunState.scouted))
+	_scout.text = "Scout intel: bought" if RunState.scouted else "Buy Scout Intel (%d cr)" % RunState.scout_price()
+	_scout.disabled = RunState.scouted or RunState.money < RunState.scout_price()
+
+
 func _refresh_supports() -> void:
 	_supports.clear()
 	_support_info.text = ""
@@ -225,7 +250,7 @@ func open() -> void:
 	_launch.grab_focus.call_deferred()
 
 
-## 0 Loadout, 1 Shop, 2 Repair Bay, 3 Supports.
+## 0 Loadout, 1 Shop, 2 Repair Bay, 3 Supports, 4 Briefing.
 func show_tab(i: int) -> void:
 	_tabs.current_tab = i
 
@@ -272,6 +297,8 @@ func _refresh() -> void:
 			_refresh_repair()
 		3:
 			_refresh_supports()
+		4:
+			_refresh_briefing()
 
 
 func _refresh_loadout() -> void:

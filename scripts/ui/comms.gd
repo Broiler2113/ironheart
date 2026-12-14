@@ -50,7 +50,7 @@ func say(key: StringName) -> bool:
 	_cool[key] = lines.cooldown
 	var pick: int = _rng.randi() % options.size()
 	var text: String = options[pick] % WeatherManager.forecast() if key == &"forecast" else options[pick]
-	Events.comms.emit(text, lines.line_time)
+	Events.comms.emit(text.replace("{monster}", GameInfo.monster_name().capitalize()), lines.line_time)
 	var vo := StringName("vo_%s_%d" % [key, pick])  # recorded line slot: a SoundEvent with this id
 	if AudioManager.has_event(vo):
 		AudioManager.play(vo)

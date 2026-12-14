@@ -101,13 +101,15 @@ func _start_fight(scene: String) -> void:
 	get_tree().change_scene_to_file(scene)
 
 
-## Capture tool hook: "hangar", "shop" or "repair" opens a new run's hangar
-## on that tab (the repair tab with a damaged mech).
+## Capture tool hook: "hangar", "shop", "repair", "supports" or "briefing"
+## opens a new run's hangar on that tab (the repair tab with a damaged mech;
+## "briefing,scouted" with Scout Intel bought).
 func debug_capture_setup(setup: String) -> void:
-	var tab: int = ["hangar", "shop", "repair", "supports"].find(setup.split(",")[0])
+	var tab: int = ["hangar", "shop", "repair", "supports", "briefing"].find(setup.split(",")[0])
 	if tab < 0:
 		return
 	RunState.new_run(7)
+	RunState.scouted = setup.contains("scouted")
 	if tab == 2:
 		var integrity := MechIntegrity.new(load(Mech.STATS_PATH) as MechStats, 3)
 		integrity.apply(&"torso", 700.0, DamageInfo.Type.KINETIC)

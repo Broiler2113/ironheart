@@ -8,7 +8,7 @@ lines = {
 &"blackout": PackedStringArray("CONTROL: Substation's gone, the district is dark. Lean on your thermals.", "CONTROL: Grid failure in your sector."),
 &"collapse": PackedStringArray("CONTROL: Structure coming down, watch your head.", "CONTROL: Building collapse in your area.", "CONTROL: That tower's going!"),
 &"emp": PackedStringArray("IRONHEART: EMP! Screens are down!", "CONTROL: Electromagnetic pulse. Systems will come back."),
-&"fight_start": PackedStringArray("CONTROL: Ironheart, target is in the district. You are cleared to engage.", "CONTROL: Contact. It's Korvan. Weapons free, Ironheart."),
+&"fight_start": PackedStringArray("CONTROL: Ironheart, target is in the district. You are cleared to engage.", "CONTROL: Contact. It's {monster}. Weapons free, Ironheart."),
 &"hazard": PackedStringArray("CONTROL: Secondary explosions! Keep it near the fuel.", "CONTROL: Good, it felt that.", "CONTROL: Hazard detonation, check your distance."),
 &"intro_1": PackedStringArray("CONTROL: Ironheart, this is Control. Reactor ignition confirmed, bring her up."),
 &"intro_2": PackedStringArray("IRONHEART: Systems check complete. All green, weapons hot."),

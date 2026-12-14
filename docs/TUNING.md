@@ -368,7 +368,10 @@ Listed in `MonsterStats.attacks`. Difficulty `telegraph_mult` scales every
 windup, `monster_damage_mult` every hit on the mech (acid pools included).
 Moveset: claw_swipe (3-hit combo from phase 3), tail_sweep, stomp (phase 1+);
 acid_spit, charge, roar (2+); grab (3+); core_beam (4); wounded_rage (an arm
-lost) and thrash (jaw broken).
+lost) and thrash (jaw broken). Generated monsters' abilities add
+fire_breath (a beam from the jaw, pose breath, fire) and shock_aura (a ring
+from the head, pose aura, shock); their phases are clamped to the 3-phase
+template.
 
 | Field | Purpose |
 |---|---|
@@ -385,6 +388,77 @@ lost) and thrash (jaw broken).
 | struggle_time, struggle_step, struggle_drain, escape_damage | Grab: hold time, progress per boost press, decay per second, arm damage on escape |
 | pool_radius, pool_time, pool_dps, pool_building_dps | Acid pools left by the spit; damage per second to cells and props in them |
 | telegraph_fx, telegraph_sfx | Windup effect and sound slots |
+
+## Monster generator — `data/monster/monster_gen.tres` (`MonsterGenConfig`, `BodyPlan`, `SizeClass`, `PartVariant`, `AbilityDef`, `TraitDef`)
+
+Spec v2 11.1-11.2 (M17). A run's mission fields
+`MonsterGenerator.generate(hash(run seed, mission), -1, region)`; Quick
+fight keeps the hand-made monster. Steps: size class (by region weights),
+body plan, one part type per slot, abilities, traits, behaviour profile,
+then every attack through `AttackValidator` at the hardest telegraph
+(unfair ones are slowed by `repair_step` up to `repair_tries` times, then
+dropped). Abilities unlock one per phase (the first from phase 1; ones
+whose attacks need the core open come last). Every plan keeps the twelve
+part ids; a body of scale 1 is the 60 m hand-made monster.
+
+| MonsterGenConfig field | Purpose | Safe range |
+|---|---|---|
+| base | The `MonsterStats` every monster starts from (parts, AI, gore) | monster_stats.tres |
+| moveset | Attacks any monster may have (plans and sizes ban some) | — |
+| plans, sizes, parts, abilities, traits | The libraries below | — |
+| ability_count, trait_count | How many of each (inclusive) | 1 – 3, 1 – 2 |
+| phase_thresholds | The 3-phase template (overall health at which phases 2 and 3 start) | 0.65, 0.3 |
+| aggression | Range rolled; divides the attack interval, multiplies pressure_rise | 0.7 – 1.4 |
+| patience | Range rolled; multiplies replan_time | 0.6 – 1.6 |
+| preferred_band_weight | Weight multiplier for attacks from the rolled favourite range band | 1 – 2 |
+| min_reach_margin | Shortest melee reach past body_radius + mech radius (m) | 4 – 10 |
+| repair_step, repair_tries | Windup and recovery growth per repair, and how many before an attack is dropped | 1.05 – 1.25, 4 – 12 |
+| name_first, name_last | Name syllables | — |
+
+| BodyPlan field | Purpose | Safe range |
+|---|---|---|
+| id, display_name | Name in the briefing | — |
+| style | BIPED, QUADRUPED (torso level, arms as forelegs), SERPENTINE (upright torso on two ground coils that are its legs, nine tail segments) | — |
+| part_names | Part id -> name on the HUD and status screen | — |
+| banned | Attack ids it cannot make (quadruped: grab; serpent: stomp) | — |
+| hp_mult, walk_speed_mult | Part HP and pace against the size class | 0.8 – 1.3 |
+| weight | Roll weight | 0 – 2 |
+
+| SizeClass field | Purpose | Safe range |
+|---|---|---|
+| id, display_name | Name in the briefing | — |
+| scale_min, scale_max | Body scale range (60 m × scale tall: Small 6-12 m, Medium 20-35 m, Large 50-90 m) | spec 11.2 |
+| reach_scale | Range bands, melee and ring reach, charge length, reach_height, avoid_distance | 0.4 – 1.3 |
+| walk_speed, turn_rate_deg | Pace (spec: small ~35, medium ~22, large ~12 m/s) and turning | 10 – 40, 40 – 180 |
+| hp_mult, damage_mult, building_damage_mult | Part HP, attack damage, damage to buildings (attacks and crush) | 0.2 – 1.5 |
+| attack_interval_mult | Pause between attacks | 0.6 – 1.2 |
+| evade_interval, evade_speed, evade_time | Sidestep across the line of fire while repositioning (0 = never) | 0 – 5, 25 – 50, 0.3 – 0.8 |
+| banned | Attack ids it cannot make (small: grab) | — |
+| region_weights | Roll weight per region (`RunState.region()`, the last repeats) | 0 – 1 |
+
+| PartVariant field | Purpose | Safe range |
+|---|---|---|
+| id, display_name, slot | Name in the intel; slot head, jaw, arm, tail, plate or leg | — |
+| hp_mult, armor_add | Part HP multiplier and armor_pct added (capped at 0.75) | 0.7 – 1.3, 0 – 0.15 |
+| weak_type, weak_mult | A `DamageInfo.Type` it is weak to (-1 none) and that type's multiplier (listed as a weak point) | —, 1.2 – 1.5 |
+| look_scale | Model size of the slot (legs and a quadruped's forelegs keep theirs) | 0.8 – 1.25 |
+| weight | Roll weight within its slot | 0 – 2 |
+
+| AbilityDef field | Purpose | Safe range |
+|---|---|---|
+| id, display_name | Name in the intel | — |
+| element | `DamageInfo.Type` hint shown in the partial intel | — |
+| attacks | Attacks it adds (fire_breath and shock_aura exist only as abilities) | — |
+| weight | Roll weight | 0 – 2 |
+
+| TraitDef field | Purpose | Safe range |
+|---|---|---|
+| id, display_name, description | Name in the intel | — |
+| stat_mult | `MonsterStats` field -> multiplier (float arrays: every entry) | 0.7 – 3 |
+| attack_weight | Attack id -> selection weight multiplier | 1 – 3 |
+| attacks | Attacks it adds (unless banned) | — |
+| part_hp_mult, part_armor_add | Every part's HP multiplier and armor_pct added | 1 – 1.3, 0 – 0.15 |
+| weight | Roll weight | 0 – 2 |
 
 ## Attack fairness — `data/monster/attack_rules.tres` (`AttackRules`)
 
@@ -632,6 +706,7 @@ prices repairs. Until the node map (M18) each won mission is one depth and
 | pity_max | Shops without a Rare+ module before the next is certain to have one | 3 – 8 |
 | repair_hp_price, repair_depth | Repair Bay credits per HP restored, and its growth per depth | 0.3 – 1, 0 – 0.1 |
 | full_repair_discount | A full repair costs this share of repairing each part | 0.7 – 0.9 |
+| scout_price, scout_depth | Scout Intel (the full monster summary in the hangar's Briefing tab) and its growth per depth | 40 – 120, 0 – 0.3 |
 
 Relic effects (`RelicDef.effects`, summed; `*_mult` ones multiply):
 price_mult (shop prices), reroll_mult (reroll cost), luck (share of the

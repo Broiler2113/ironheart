@@ -6,6 +6,8 @@ extends CharacterBody3D
 
 const STATS_PATH: String = "res://data/monster/monster_stats.tres"
 
+## Set before adding to the tree for a generated monster (MonsterGenerator);
+## null loads the hand-made one.
 var stats: MonsterStats = null
 var model := MonsterDamageModel.new()
 var body: MonsterBody = null
@@ -32,16 +34,18 @@ const DEATH_LEAN: float = 1.25  ## rad the body tips over when it falls
 
 
 func _ready() -> void:
-	stats = load(STATS_PATH) as MonsterStats
+	if stats == null:
+		stats = load(STATS_PATH) as MonsterStats
+	var k: float = stats.body_scale
 	model.configure(stats, GameState.difficulty.monster_hp_mult)
 	collision_layer = Layers.MONSTER_BODY
 	collision_mask = Layers.WORLD
 	var cs := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
-	cap.radius = 9.0
-	cap.height = 46.0
+	cap.radius = stats.body_radius
+	cap.height = 46.0 * k
 	cs.shape = cap
-	cs.position = Vector3(0.0, 23.0, 0.0)
+	cs.position = Vector3(0.0, 23.0 * k, 0.0)
 	add_child(cs)
 	body = MonsterBody.new()
 	body.name = "Body"
@@ -300,7 +304,7 @@ func _fall_side_toward_city() -> float:
 		if b.destroyed:
 			continue
 		for k: int in 2:
-			if b.global_position.distance_to(global_position + global_basis.x * (-30.0 if k == 0 else 30.0)) < 35.0:
+			if b.global_position.distance_to(global_position + global_basis.x * (-30.0 if k == 0 else 30.0) * stats.body_scale) < 35.0 * stats.body_scale:
 				count[k] += 1
 	return 1.0 if count[1] >= count[0] else -1.0
 
@@ -308,7 +312,7 @@ func _fall_side_toward_city() -> float:
 ## The body hits the ground: crush damage to buildings and props along the
 ## fall line, dust, and a large pool.
 func _land() -> void:
-	var side: Vector3 = global_basis.x * _fall_side
+	var side: Vector3 = global_basis.x * _fall_side * stats.body_scale
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	for k: int in 4:
 		var p: Vector3 = global_position + side * (10.0 + k * 10.0) + Vector3.UP * 6.0
@@ -379,7 +383,7 @@ func debug_kill_targeted_part() -> void:
 
 ## DebugOverlay --capture-setup hook: "severed" breaks an arm, the jaw and
 ## two plates; "collapsed" takes a leg out; "marks": wounds and burns on
-## every part's hitboxes.
+## every part's hitboxes; "still" freezes it in view of the cockpit.
 func debug_capture_setup(setup: String) -> void:
 	var names: PackedStringArray = setup.split(",")
 	if names.has("marks"):
@@ -396,6 +400,11 @@ func debug_capture_setup(setup: String) -> void:
 			kill_part(id)
 	if names.has("collapsed"):
 		kill_part(&"left_leg")
+	if names.has("still"):  # frozen ahead of the cockpit, three-quarter view, once the skipped intro has placed it
+		ai.frozen = true
+		await get_tree().create_timer(0.2).timeout
+		global_position = GameState.mech.global_position + Vector3(20.0, 0.0, -130.0) * maxf(stats.body_scale, 0.4)
+		rotation.y = PI + 0.7
 	if names.has("away"):  # out of the way of a city shot
 		ai.frozen = true
 		global_position += Vector3(0.0, 0.0, -500.0)

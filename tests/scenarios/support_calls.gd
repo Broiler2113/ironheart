@@ -14,7 +14,8 @@ func _init() -> void:
 	in_run = true
 
 
-func configure_arena(_a: Arena) -> void:
+func configure_arena(a: Arena) -> void:
+	a.monster_stats = load(Monster.STATS_PATH) as MonsterStats  # the hand-made monster's known layout
 	RunState.supports.assign([&"carpet_bomb", &"precision_strike", &"hail_mary", &"repair_drone"])
 	RunState.relics.append(&"extra_support_slot")
 

@@ -111,7 +111,18 @@ top of the v1 code one v2 milestone at a time (progress below);
   (`Cockpit.tactical_point`, `CockpitScreen.radar_world`); HUD deck row;
   `RunState.supports` / `used_once` (save version 5); hangar Supports
   tab; shop SUPPORT items; `support_calls` scenario.
-- M17-M21: not started.
+- M17 procedural monsters: done. `MonsterGenerator.generate(seed, size,
+  region)` (static: size class, `BodyPlan`, `PartVariant` per slot,
+  `AbilityDef`s unlocking one per phase, `TraitDef`s, behaviour profile,
+  then `AttackValidator` on each attack, slowing or dropping unfair ones)
+  from `data/monster/monster_gen.tres` (`MonsterGenConfig`); a run's
+  mission fields `for_mission()` (`Arena.monster_stats`, else KORVAN);
+  `MonsterStats` plain vars (body_scale, body_radius, plan, names, intel)
+  replace `MonsterAI.BODY_RADIUS`; `MonsterBody` lays out biped, quadruped
+  and serpentine and scales; small monsters sidestep (`MonsterAI._evading`);
+  `MonsterGenerator.intel`, hangar Briefing tab, `RunState.scouted` (save
+  version 6); `generated_*` scenarios; capture "monster:<seed>,size:<i>,still".
+- M18-M21: not started.
 
 ## Run / test
 
@@ -278,6 +289,7 @@ script, scene and resource so they all get parsed.
 - `scripts/items/`, `data/items/` — modules, affixes, sets, relics, consumables, loadout (`ItemCatalog`, `ModuleInstance`, `Loadout`)
 - `scripts/run/`, `data/game/economy.tres` — shop, Repair Bay, economy (`Shop`, `RepairBay`, `EconomyConfig`)
 - `scripts/support/` — support calls (`SupportDef` entries live in the item catalog)
+- `scripts/monster/gen/`, `data/monster/monster_gen.tres` — the monster generator and its library
 - `data/weather/` — weather states, seasons, times of day (`scripts/world/weather_*.gd`, `WeatherManager`, `WeatherView`)
 - `autoload/` — Events, GameState, RunRng, RunState, MetaState, SaveManager, Settings, WeatherManager, AudioManager, VfxManager, DebugOverlay
 - `data/` — tuning resources (`mech/`, `monster/`, `city/`, `difficulty/`, `settings/`, `audio/`, `comms/`, `game/`)

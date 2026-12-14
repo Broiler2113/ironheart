@@ -64,6 +64,12 @@ const PATH: String = "res://data/game/economy.tres"
 @export var repair_depth: float
 @export var full_repair_discount: float
 
+@export_group("Intel")
+## Scout Intel (the full monster summary) costs this, growing by
+## scout_depth per depth.
+@export var scout_price: float
+@export var scout_depth: float
+
 static var _cfg: EconomyConfig = null
 
 
