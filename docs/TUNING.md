@@ -3,6 +3,17 @@
 Every gameplay number lives in a `Resource` saved under `data/`. Script
 defaults are neutral (zero), so a value missing from a `.tres` file shows up
 immediately in tests rather than silently falling back to a hidden default.
+`tests/unit/test_tuning_doc.gd` fails when a tuning resource gains a field
+this file does not name.
+
+Safe ranges are design judgement around the shipped value, which is the one
+the automated fight plays: inside them the system keeps working as intended
+(fair telegraphs, no tunnelling through walls, budgets held). Tables without
+a range column list identities, looks and layout values with no gameplay
+range, or say so per row. After changing anything that sets the fight's pace,
+rerun `playthrough_win` and `playthrough_idle`: they fail if the bot can no
+longer win with the finisher in 4 to 20 minutes, or an idle mech stops
+losing.
 
 ## Difficulty — `data/difficulty/difficulty_*.tres` (`DifficultyPreset`)
 
@@ -13,11 +24,13 @@ immediately in tests rather than silently falling back to a hidden default.
 | telegraph_mult | Scales attack windup (telegraph) durations | 0.6 – 1.6 |
 | heat_dissipation_mult | Scales mech passive and vent heat loss | 0.6 – 1.6 |
 | repair_charges | Repair charges per fight | 0 – 6 |
+| display_name | Preset name (the settings menu labels its options itself) | — |
 
 ## Quality tiers — `data/settings/quality_*.tres` (`QualityPreset`)
 
 | Field | Purpose |
 |---|---|
+| display_name | Tier name in the debug overlay |
 | sdfgi, ssao, ssr, volumetric_fog, glow, fog | Environment toggles |
 | shadow_distance, shadow_atlas_size | Directional shadow reach and resolution |
 | msaa | 0 = off, 1 = 2x, 2 = 4x |
@@ -37,6 +50,13 @@ manager):
 | High | on | on | on | on | on | on | 450 | 4096 | 1 | 1.0 | 20000 | 150 | 64 |
 | Ultra | on | on | on | on | on | on | 600 | 8192 | 2 | 1.3 | 26000 | 220 | 96 |
 
+`debris_cap` and `max_gpu_particles` are the spec's performance budgets (at
+most 150 awake rigid bodies and 20k GPU particles on High, 60 bodies on Low);
+raise them only together with the target hardware. `tests/scenarios/perf_budget.tscn`
+fights on High through three building collapses and a debris storm and fails
+if either cap, the 2 ms integrity and collider budgets, or the frame-time
+limits are broken (see the README's Performance section).
+
 ## Mech — `data/mech/mech_stats.tres` (`MechStats`)
 
 Grouped in the inspector: Movement, Torso and head, Boost, Camera, Power,
@@ -44,28 +64,43 @@ Heat, Shield, Damage, Repair, City collisions. Power multipliers follow
 `0.5 + 0.5 * share * pool_mult / (1/3)`: a balanced split gives 1.0 on every
 system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 
-| Field | Purpose |
-|---|---|
-| preset_weapons / _shield / _mobility / _balanced | Weapons, shield, mobility shares per preset (normalised) |
-| preset_transition_time | Seconds to blend between presets (spec: 0.6) |
-| fine_step | Share moved by Ctrl + 1/2/3 |
-| heat_max, heat_warning | Overheat point and warning threshold |
-| heat_dissipation, vent_dissipation_mult | Passive heat loss per second; multiplier while venting |
-| overheat_duration, heat_after_overheat | Shutdown length and heat level after it |
-| vent_move_mult | Walk/turn multiplier while venting |
-| shield_capacity, shield_regen, shield_regen_delay, shield_drain | Shield pool, regen per second (scaled by shield power), delay after use, drain while raised |
-| shield_arc_deg, shield_radius | Front arc covered and bubble radius around the torso |
-| shield_melee_absorb | Share of melee damage the shield absorbs |
-| shield_break_recharge | Seconds offline after an overload |
-| perfect_block_window | Seconds after raising during which a block is perfect |
-| rubble_move_mult, low_building_move_mult | Speed multiplier on rubble and while wading through a low building |
-| low_building_height | Buildings lower than this (m) are LOW_BUILDINGS: the mech wades through them (15 – 25) |
-| building_bump_damage, building_bump_cell_damage | Walking into a tall building: damage to the mech's nearest part, and to the cells it hits |
-| crush_radius | Wading spheres (and footsteps at 60%) that crush cells and props |
-| bump_speed, bump_cooldown | Speed into a wall (m/s) that counts as a bump; seconds between bumps |
-| grapple_range | A downed monster's targeted arm, tail, jaw or leg (and the core, for the finisher) within this distance of the cockpit can be grappled (spec: about 18 m) |
-| grapple_gain, grapple_decay, grapple_time_limit | Struggle progress per alternating F/V press, decay per second, seconds before the grip slips (0.09, 0.12, 6: about 3 to 5 s of steady presses) |
-| finisher_lock_time, finisher_charge_time, finisher_recover_time | Finisher stages: lock onto the core, bunker charge, hold after the thrust |
+| Field | Purpose | Safe range |
+|---|---|---|
+| walk_speed | Top walking speed (m/s) at full mobility power | 6 – 11 |
+| accel_time, decel_time | Seconds from standstill to top speed and back (the weight of the walk) | 0.6 – 2, 0.5 – 1.5 |
+| leg_turn_rate_deg | Leg (heading) turn rate, degrees per second | 25 – 60 |
+| gravity | Fall acceleration (m/s²); above g so the mech lands heavily | 20 – 40 |
+| stride_length | Metres per step: footstep sound, shake and crush rhythm | 5 – 10 |
+| torso_yaw_limit_deg, torso_pitch_min_deg, torso_pitch_max_deg | How far the torso aims off the legs | 90 – 150, -35 – -15, 25 – 45 |
+| torso_stiffness, torso_damping | Spring that drags the torso toward the aim (heavier below ~40) | 35 – 80, 9 – 18 |
+| mouse_deg_per_px, stick_deg_per_sec | Aim speed before the settings menu's sensitivity | 0.04 – 0.15, 70 – 160 |
+| head_yaw_limit_deg, head_pitch_limit_deg, head_return_speed | Free look (Alt) limits and how fast the head recentres | 50 – 90, 25 – 50, 3 – 10 |
+| boost_speed, boost_duration | Boost burst speed (m/s) and length (s) | 22 – 40, 0.25 – 0.5 |
+| boost_fuel_max, boost_cost, boost_regen, boost_regen_delay | Fuel, cost per boost (3 back to back at 100/34), regen per second and delay | 100, 25 – 50, 10 – 25, 0.3 – 1.2 |
+| boost_invuln_window, boost_invuln_enabled | I-frames at the start of a boost (the bot pilot's dodges rely on them) | 0.1 – 0.25 |
+| step_bob, step_roll_deg, breathing_amp, boost_fov_kick | Camera bob and roll per step, idle breathing, FOV kick on boost (all scaled by the head-bob setting where it applies) | 0 – 0.15, 0 – 1.5, 0 – 0.02, 0 – 14 |
+| shake_max_deg, shake_max_offset, trauma_decay, footstep_trauma | Screen shake at full trauma, trauma lost per second, trauma per step | 2 – 7, 0.1 – 0.3, 0.8 – 2, 0.05 – 0.2 |
+| preset_weapons, preset_shield, preset_mobility, preset_balanced | Weapons, shield, mobility shares per preset (normalised) | each share 0.15 – 0.6 |
+| preset_transition_time | Seconds to blend between presets (spec: 0.6) | 0.3 – 1 |
+| fine_step | Share moved by Ctrl + 1/2/3 | 0.05 – 0.15 |
+| heat_max, heat_warning | Overheat point and warning threshold | 100, 70 – 90 |
+| heat_dissipation, vent_dissipation_mult | Passive heat loss per second; multiplier while venting | 8 – 18, 2 – 5 |
+| overheat_duration, heat_after_overheat | Shutdown length and heat level after it | 2 – 5, 40 – 70 |
+| vent_move_mult | Walk/turn multiplier while venting | 0.25 – 0.6 |
+| shield_capacity, shield_regen, shield_regen_delay, shield_drain | Shield pool, regen per second (scaled by shield power), delay after use, drain while raised | 200 – 500, 30 – 70, 0.8 – 2, 3 – 10 |
+| shield_arc_deg, shield_radius | Front arc covered and bubble radius around the torso | 110 – 180, 12 – 18 |
+| shield_melee_absorb | Share of melee damage the shield absorbs | 0.4 – 0.8 |
+| shield_emp_mult | EMP duration multiplier when the raised shield faces the source | 0.2 – 0.7 |
+| shield_break_recharge | Seconds offline after an overload | 4 – 9 |
+| perfect_block_window | Seconds after raising during which a block is perfect | 0.12 – 0.3 |
+| rubble_move_mult, low_building_move_mult | Speed multiplier on rubble and while wading through a low building | 0.5 – 0.85, 0.4 – 0.75 |
+| low_building_height | Buildings lower than this (m) are LOW_BUILDINGS: the mech wades through them | 15 – 25 |
+| building_bump_damage, building_bump_cell_damage | Walking into a tall building: damage to the mech's nearest part, and to the cells it hits | 5 – 25, 100 – 400 |
+| crush_radius | Wading spheres (and footsteps at 60%) that crush cells and props | 4 – 8 |
+| bump_speed, bump_cooldown | Speed into a wall (m/s) that counts as a bump; seconds between bumps | 3 – 6, 0.5 – 1.5 |
+| grapple_range | A downed monster's targeted arm, tail, jaw or leg (and the core, for the finisher) within this distance of the cockpit can be grappled (spec: about 18 m) | 14 – 24 |
+| grapple_gain, grapple_decay, grapple_time_limit | Struggle progress per alternating F/V press, decay per second, seconds before the grip slips (0.09, 0.12, 6: about 3 to 5 s of steady presses) | 0.06 – 0.14, 0.05 – 0.2, 4 – 9 |
+| finisher_lock_time, finisher_charge_time, finisher_recover_time | Finisher stages: lock onto the core, bunker charge, hold after the thrust | 0.5 – 1.2, 1 – 2, 1 – 2.5 |
 
 ### Damage and repair (spec 7.3) — `MechIntegrity`
 
@@ -143,7 +178,7 @@ Difficulty `monster_hp_mult` scales every part's `max_hp`.
 |---|---|
 | max_hp | Part HP before the difficulty multiplier |
 | armor_pct, armor_flat | Percentage then flat reduction per hit |
-| mult_kinetic / _acid / _explosive / _shock | Per-damage-type multipliers |
+| mult_kinetic, mult_acid, mult_explosive, mult_shock | Per-damage-type multipliers |
 | weight | Share of the overall health bar (all parts sum to 100) |
 | severable | Detaches as a rigid body at 0 HP (arms, tail) |
 | armored | Hits read as armor (plates) |
@@ -245,6 +280,8 @@ seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
 | Field | Purpose | Safe range |
 |---|---|---|
 | layout_seed, randomise | Fixed layout seed, or a new layout every fight | — |
+| archetypes | Weighted building archetypes for regular lots | — |
+| highway, highway_x, highway_z | The elevated highway's archetype; it runs along x = highway_x from z = highway_z.x to highway_z.y | inside the arena, on a street |
 | half_size | Arena half extent; the rubble walls stand just outside it | 300 |
 | cell_size | Width of one building cell (m) | 4 – 6 |
 | block_size, street_width | Block side and street width (m); streets narrower than ~25 m pinch the mech | 50 – 80, 25 – 40 |
@@ -267,7 +304,8 @@ seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
 |---|---|
 | kind | TOWER (piers, window walls, slabs) or ELEVATED (deck on a row of pillars) |
 | weight | How often it is picked for a lot (0 = only as landmark/highway) |
-| footprint_min/max, floors_min/max, floor_height | Size in cells and floors; floor height (m) |
+| display_name | Name in debug output |
+| footprint_min, footprint_max, floors_min, floors_max, floor_height | Size in cells and floors; floor height (m) |
 | column_spacing, max_span | Columns every N cells; how many cells a floor reaches from a grounded column |
 | setback_at | Floor share above which the floors step in one cell (0 = none) |
 | facade_color, color_jitter, glass_color, windows_per_cell, lit_chance | Look |
@@ -308,6 +346,7 @@ the monster, buildings and other props, so fuel tanks and pumps chain.
 | blast_damage, blast_radius, blast_poise, blast_type | The explosion | — |
 | fire_time, fire_radius, blackout_radius | Fire it leaves; radius of the power failure it causes | — |
 | throw_damage | Area hit that throws the prop (0 = never) | — |
+| casts_shadow | Whether the prop's mesh casts shadows; off for cars, lamp posts and pumps, whose shadows cost draw calls and barely show (tree, canopy, shop, transformer and fuel tank keep theirs) | — |
 
 | Prop | HP | Break | Blast (damage / radius / poise) | Leaves |
 |---|---|---|---|---|
@@ -330,6 +369,7 @@ may play again), `loop` / `loop_len`, 3D `unit_size` (m at full volume) and
 size / `size_ref` and the pitch by (`size_ref` / size) ^ `size_pitch`;
 sizes under `min_size` stay silent. `layers` is the procedural recipe
 (keys documented in `SoundSynth`); `stream` replaces it with an asset.
+`SoundBank.events` holds them all, keyed by name.
 
 | Field | Value | Purpose |
 |---|---|---|

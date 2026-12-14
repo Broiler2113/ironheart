@@ -39,6 +39,7 @@ func setup(p_cap: int, p_layout: CityLayout) -> void:
 		b.add_child(cs)
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # up to debris_cap casters per cascade
 		b.add_child(mi)
 		add_child(b)
 		_bodies.append(b)

@@ -31,6 +31,7 @@ var screens: Array[CockpitScreen] = []
 var alert: int = MechIntegrity.Alert.NORMAL
 
 var _glass_mat: ShaderMaterial = null
+var _cracks_hash: int = 0
 var _lamps: Array[StandardMaterial3D] = []
 var _hangers: Array[Node3D] = []
 var _swing: Array[Vector2] = []  ## per hanger: tilt about x, z (rad)
@@ -182,10 +183,12 @@ func _process(delta: float) -> void:
 	_update_lamps()
 	_update_hangers(delta)
 	var g := glass_state
-	var packed: Array[Vector4] = g.cracks.duplicate()
-	packed.resize(GlassState.MAX_CRACKS)
-	_glass_mat.set_shader_parameter(&"cracks", packed)
-	_glass_mat.set_shader_parameter(&"crack_count", g.cracks.size())
+	if g.cracks.hash() != _cracks_hash:  # cracks only change on impacts and repairs
+		_cracks_hash = g.cracks.hash()
+		var packed: Array[Vector4] = g.cracks.duplicate()
+		packed.resize(GlassState.MAX_CRACKS)
+		_glass_mat.set_shader_parameter(&"cracks", packed)
+		_glass_mat.set_shader_parameter(&"crack_count", g.cracks.size())
 	_glass_mat.set_shader_parameter(&"blood", g.blood)
 	_glass_mat.set_shader_parameter(&"acid", g.acid)
 	_glass_mat.set_shader_parameter(&"dirt", g.dirt)

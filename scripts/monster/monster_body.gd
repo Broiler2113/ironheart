@@ -350,8 +350,9 @@ func sever(id: StringName, container: Node, push: Vector3) -> RigidBody3D:
 
 
 ## Copies every visible mesh under `root` into a new RigidBody3D (debris
-## layer; one convex hull per primitive mesh, so the compound collider
-## hugs the shape) at the same place, hides `root`, and pushes it.
+## layer; one convex hull per primitive mesh, unsimplified so it is cheap
+## to build mid-fight, so the compound collider hugs the shape) at the same
+## place, hides `root`, and pushes it.
 func detach(root: Node3D, container: Node, mass: float, push: Vector3) -> RigidBody3D:
 	var xf: Transform3D = root.global_transform.orthonormalized()
 	var rb := RigidBody3D.new()
@@ -371,7 +372,7 @@ func detach(root: Node3D, container: Node, mass: float, push: Vector3) -> RigidB
 		copy.transform = xf.affine_inverse() * mi.global_transform
 		rb.add_child(copy)
 		var cs := CollisionShape3D.new()
-		cs.shape = mi.mesh.create_convex_shape(true, true)
+		cs.shape = mi.mesh.create_convex_shape(true, false)
 		cs.transform = copy.transform
 		rb.add_child(cs)
 	container.add_child(rb)

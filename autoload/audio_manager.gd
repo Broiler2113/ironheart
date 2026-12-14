@@ -246,7 +246,8 @@ func _start(p: Variant, ev: SoundEvent, size: float) -> void:
 
 
 func _update_loops(dt: float) -> void:
-	for p: AudioStreamPlayer in _loops.values():
+	for id: StringName in _loops:
+		var p: AudioStreamPlayer = _loops[id]
 		if not p.playing:
 			continue
 		var level: float = move_toward(float(p.get_meta(&"level")), float(p.get_meta(&"target")), dt * LOOP_FADE)

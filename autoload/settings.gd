@@ -43,6 +43,11 @@ func _ready() -> void:
 	for p: String in QUALITY_PATHS:
 		_quality_cache.append(load(p) as QualityPreset)
 	load_settings()
+	# `-- --quality=low|medium|high|ultra` overrides the saved tier for one
+	# run (performance captures); it is not saved.
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--quality=") and Quality.has(arg.get_slice("=", 1).to_upper()):
+			quality = Quality[arg.get_slice("=", 1).to_upper()]
 	apply()
 
 

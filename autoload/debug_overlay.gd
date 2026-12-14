@@ -77,7 +77,7 @@ func lines() -> PackedStringArray:
 			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)],
 		"rigid bodies active %d  particles ~%d  time scale %.2f%s" % [
-			Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS), _particle_count(),
+			awake_rigid_bodies(), _particle_count(),
 			Engine.time_scale, "  GOD" if GameState.god_mode else ""],
 		"flow %s  phase %d  fight time %.0fs" % [GameState.Flow.keys()[GameState.flow], GameState.phase, GameState.fight_time],
 	])
@@ -90,11 +90,21 @@ func lines() -> PackedStringArray:
 func _tick_capture() -> void:
 	_capture_frames -= 1
 	if _capture_frames == 30 and _capture_setup != "":
+		var skip := InputEventAction.new()  # a staged shot starts the fight
+		skip.action = &"skip_intro"
+		skip.pressed = true
+		Input.parse_input_event(skip)
 		for n: Node in [GameState.mech, GameState.monster, GameState.city]:
 			if n and n.has_method(&"debug_capture_setup"):
 				n.call(&"debug_capture_setup", _capture_setup)
 	if _capture_frames > 0:
 		return
+	var vp: RID = get_viewport().get_viewport_rid()
+	print("capture: %s, %d draw calls in the frame (main view %d + its shadows %d), %d objects, %d primitives" % [
+		Settings.quality_preset().display_name, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+		RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+		Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
 	var img: Image = get_viewport().get_texture().get_image()
 	var path: String = _capture_path
 	_capture_path = ""
@@ -106,6 +116,18 @@ func _tick_capture() -> void:
 	var err: Error = img.save_png(path)
 	print("capture saved: ", path, " err=", err)
 	get_tree().quit(0 if err == OK else 1)
+
+
+## Rigid bodies simulating right now (not asleep, frozen or paused): the
+## spec's "active rigid bodies" budget. Jolt reports 0 for the physics
+## server's active-object count, so they are counted in the tree.
+func awake_rigid_bodies() -> int:
+	var n: int = 0
+	for node: Node in get_tree().root.find_children("*", "RigidBody3D", true, false):
+		var body := node as RigidBody3D
+		if body.can_process() and not body.freeze and not body.sleeping:
+			n += 1
+	return n
 
 
 func _particle_count() -> int:

@@ -195,3 +195,33 @@ Each entry: what the spec asked for, what was built instead, and why.
     post-process one needs per-object velocities (a camera-only blur would
     smear the cockpit that moves with the pilot), so the optional setting
     was left out.
+47. **Performance measured without a GPU.** The build machine has no GPU
+    (the real renderer runs on lavapipe, a software Vulkan, at a few frames
+    a second), so the 60 FPS targets at 1080p Medium and 1440p High could
+    not be measured. What was measured instead (README, Performance): draw
+    calls of real frames on High, the CPU time of a headless High-tier fight
+    with collapses and a debris storm (`perf_budget`), awake rigid bodies,
+    emitting particles, and the integrity and collider budgets. GPU frame
+    time on the target cards is unverified.
+48. **Shadows off for small props and debris.** Cars, lamp posts, fuel
+    pumps and debris chunks cast no shadows (`PropStats.casts_shadow`):
+    every caster is drawn again in each directional shadow cascade, and a
+    heavy battle view needed 1540 draw calls on High. Now 1388.
+49. **Small per-event allocations remain.** The paths that run every frame
+    (HUD, cockpit glass, comms, audio loops, integrity effects) no longer
+    allocate; events that happen a few times a second (a strike's sphere
+    query, a decal's ray, an effect spawn) still build their query objects
+    and dictionaries each time.
+50. **Severed limbs use unsimplified convex hulls.** Simplifying the hulls
+    took about 230 ms per arm and hitched the frame; one plain hull per
+    primitive mesh takes about 1 ms and collides the same at that size.
+51. **Exports.** Linux, Windows and macOS presets embed the game data. The
+    Linux build was run: the main menu, and a 15-minute (game time) soak with
+    `-- --start` that ended without an error or warning. That soak's mech is
+    idle, so it loses after about 5 minutes and the rest is the defeat
+    screen; the full fight is covered by `playthrough_win` in `check.sh`,
+    which fails on any error or warning. The Windows and macOS builds were
+    exported but not run (no such machine here). The Windows exe keeps
+    Godot's icon and version info (rcedit not set up); the macOS app is
+    signed ad hoc and not notarized. Release builds refuse a scene path on
+    the command line, so `-- --start` skips the main menu instead.

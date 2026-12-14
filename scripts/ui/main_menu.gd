@@ -1,5 +1,7 @@
 extends Control
-## Main menu: start the fight, settings, quit.
+## Main menu: start the fight, settings, quit. `-- --start` on the command
+## line goes straight to the fight (smoke-testing exported builds, which
+## cannot be given a scene path).
 
 const ARENA: String = "res://scenes/arena/arena.tscn"
 
@@ -8,6 +10,9 @@ var _start: Button = null
 
 
 func _ready() -> void:
+	if OS.get_cmdline_user_args().has("--start"):
+		get_tree().change_scene_to_file.call_deferred(ARENA)
+		return
 	var bg := ColorRect.new()
 	bg.color = Color(0.05, 0.05, 0.06)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

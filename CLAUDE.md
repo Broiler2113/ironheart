@@ -13,7 +13,16 @@ godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.j
 godot --headless --path . --fixed-fps 60 res://tests/scenarios/<name>.tscn             # one scenario
 godot --headless --path . --script res://tools/gen_input_map.gd                       # regenerate [input] in project.godot
 tools/capture.sh res://scenes/arena/arena.tscn res://tests/screens/x.png 120 [setup]   # real-renderer screenshot (Xvfb + lavapipe, ~1 min)
+godot --headless --path . --export-release "Linux" build/linux/ironheart.x86_64        # also "Windows Desktop" (.exe), "macOS" (.zip)
 ```
+
+Game arguments go after `--`: `--start` skips the main menu (release builds
+refuse a scene path), `--quality=low|medium|high|ultra` sets the tier for one
+run. `QUALITY=high tools/capture.sh ...` passes it to a capture, which also
+prints the frame's draw calls (main view and shadows). Export templates live
+in `~/.local/share/godot/export_templates/4.8.stable/`, outside the repo.
+Never pipe Godot's output into `head`: SIGPIPE kills it (an export then
+leaves an `.tmp` file and fails).
 
 `check.sh` fails on any non-zero exit or any `ERROR`/`WARNING`/`SCRIPT ERROR`
 line in Godot's output. GDScript warnings never print in headless runs, so
@@ -25,7 +34,8 @@ script, scene and resource so they all get parsed.
 - `snake_case` files/functions/variables, `PascalCase` classes and nodes,
   `class_name` for reusable classes. Static types everywhere (enforced).
 - All gameplay numbers live in `.tres` resources under `data/`; resource class
-  defaults are neutral (0) on purpose.
+  defaults are neutral (0) on purpose. Every exported field of a tuning
+  resource is named in `docs/TUNING.md` (`test_tuning_doc` checks).
 - Cross-system communication goes through the `Events` autoload (signals only).
 - All input through InputMap actions. Defaults are defined in
   `tools/gen_input_map.gd`; regenerate rather than hand-edit `[input]`.
@@ -94,6 +104,13 @@ script, scene and resource so they all get parsed.
   that runs the AI but isn't about the mech dying sets `GameState.god_mode`.
   `Scenario` turns the intro off (`arena.play_intro = false`), so the fight
   starts at once.
+- Performance: `perf_budget` (scenario) holds the spec budgets on High:
+  awake rigid bodies (`DebugOverlay.awake_rigid_bodies()`; Jolt's monitor
+  reads 0), emitting particles, integrity slice and collider rebuilds
+  (`Building.rebuild_usec_peak`), CPU frame time from wall-clock deltas
+  (the `Performance.TIME_*` monitors are not per-frame times headless).
+  It calls `AudioManager.wait_ready()` first: a sound needed before the
+  startup bake finishes is baked on the spot (~170 ms stall).
 - Unit tests that step a `CharacterBody3D` by hand await a physics frame
   first: outside one, `move_and_slide()` uses the idle frame's delta.
 

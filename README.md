@@ -11,9 +11,13 @@ dropped in later.
 ## Run
 
 ```bash
-godot --path .            # play
-godot --path . -e         # open in the editor
+godot --path .                   # play
+godot --path . -e                # open in the editor
+godot --path . -- --start        # skip the main menu, straight into the fight
+godot --path . -- --quality=low  # this run on another quality tier (low/medium/high/ultra; not saved)
 ```
+
+The same `-- --start` and `-- --quality=` arguments work on an exported build.
 
 ## Controls (defaults, all remappable in Settings)
 
@@ -152,6 +156,48 @@ effects, gore (Off/Reduced/Full), difficulty, master/music/SFX/voice volume
 and key remapping (click a binding, then press the new key, mouse button or
 pad button; Reset controls restores the defaults). Saved to
 `user://settings.cfg`. The same settings open from the pause menu.
+
+## Export
+
+`export_presets.cfg` has Linux, Windows and macOS presets that embed the game
+data in the binary and leave out tests, tools, GUT and docs. Install the
+Godot 4.8 export templates first (editor: Editor > Manage Export Templates),
+then:
+
+```bash
+godot --headless --path . --export-release "Linux" build/linux/ironheart.x86_64
+```
+
+```bash
+godot --headless --path . --export-release "Windows Desktop" build/windows/ironheart.exe
+```
+
+```bash
+godot --headless --path . --export-release "macOS" build/macos/ironheart.zip
+```
+
+The Windows exe keeps Godot's icon and version info (`modify_resources` is
+off: it needs rcedit). The macOS app is signed ad hoc and not notarized, so
+Gatekeeper asks the player to allow it (right-click > Open the first time).
+
+## Performance
+
+Budgets from the spec, and what was measured on this project's build machine,
+which has no GPU (see `docs/DEVIATIONS.md` 47):
+
+| Budget | Measured |
+|---|---|
+| Fewer than about 1500 draw calls in the main view on High | 1277 at the start of the fight, 1388 in a heavy battle (main pass plus shadow cascades, real renderer at 1080p) |
+| At most 150 awake rigid bodies on High, 60 on Low | Capped by the tier's `debris_cap`; the stress test peaks at the cap |
+| At most 20k GPU particles on High | 2472 at the stress test's peak |
+| Structural passes and collider rebuilds under 2 ms a frame | 1.25 ms and 0.36 ms at peak |
+| 60 FPS at 1080p Medium and 1440p High | GPU frame time not measured; the CPU side of a frame takes 2.45 ms on average (p99 4.84 ms, worst 12.9 ms) on High |
+| No script errors or warnings in a 15-minute soak | The exported Linux build ran 15 minutes of game time clean; `check.sh` fails on any error or warning in every test and the full-fight playthrough |
+
+The stress test is `tests/scenarios/perf_budget.tscn`: a High-tier fight with
+the bot pilot, three building collapses and a debris storm. The debug overlay
+(F3) shows draw calls, awake bodies and particles live; `tools/capture.sh`
+prints the draw calls of a captured frame (`QUALITY=high` picks the tier).
 
 ## Development
 

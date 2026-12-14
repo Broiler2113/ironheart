@@ -11,6 +11,9 @@ enum Break { FLATTEN, TOPPLE, EXPLODE }
 @export var kind: Kind
 @export var hp: float
 @export var size: Vector3
+## Casts a sun shadow. Off for small, numerous props (cars, lamp posts,
+## pumps): their shadows barely show and cost a draw call per cascade each.
+@export var casts_shadow: bool
 @export var break_mode: Break
 ## Chance a broken (flattened or thrown) prop also explodes.
 @export var explode_chance: float

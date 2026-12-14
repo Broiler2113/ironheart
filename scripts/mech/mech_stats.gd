@@ -47,7 +47,6 @@ extends Resource
 @export var footstep_trauma: float
 
 @export_group("Power")
-@export var power_pool: float
 @export var preset_transition_time: float
 @export var preset_weapons: Vector3
 @export var preset_shield: Vector3

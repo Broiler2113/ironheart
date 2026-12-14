@@ -25,6 +25,11 @@ static var _hidden := Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
 static var _concrete_mat: StandardMaterial3D = null
 static var _facade_mat: ShaderMaterial = null
 static var _rubble_mat: StandardMaterial3D = null
+## Collider rebuild time in the current physics frame, all buildings (µs),
+## and the highest seen: spec budget 2 ms per frame (perf_budget scenario).
+static var rebuild_usec: int = 0
+static var rebuild_usec_peak: int = 0
+static var _rebuild_frame: int = -1
 
 var grid: BuildingGrid = null
 var archetype: BuildingArchetype = null
@@ -307,6 +312,7 @@ func _settle() -> void:
 # --- collision and rubble ---------------------------------------------------------
 
 func _rebuild_collision() -> void:
+	var start: int = Time.get_ticks_usec()
 	_collision_dirty = false
 	_collision_wait = layout.collision_interval
 	for owner_id: int in get_shape_owners():
@@ -317,6 +323,12 @@ func _rebuild_collision() -> void:
 		var owner_id: int = create_shape_owner(self)
 		shape_owner_add_shape(owner_id, shape)
 		shape_owner_set_transform(owner_id, Transform3D(Basis.IDENTITY, box.get_center()))
+	var frame: int = Engine.get_physics_frames()
+	if frame != _rebuild_frame:
+		_rebuild_frame = frame
+		rebuild_usec = 0
+	rebuild_usec += Time.get_ticks_usec() - start
+	rebuild_usec_peak = maxi(rebuild_usec_peak, rebuild_usec)
 
 
 ## The rubble pile: a frustum over the footprint whose sides stay walkable

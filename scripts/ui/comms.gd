@@ -31,6 +31,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _cool.is_empty():
+		return
 	for k: StringName in _cool.keys():
 		_cool[k] = float(_cool[k]) - delta
 		if float(_cool[k]) <= 0.0:

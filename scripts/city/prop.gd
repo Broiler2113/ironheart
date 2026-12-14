@@ -44,6 +44,7 @@ func setup(p_stats: PropStats, p_city: City, p_color: Color, p_seed: int) -> voi
 	add_child(cs)
 	_visual = MeshInstance3D.new()
 	_visual.mesh = _mesh(stats.kind)
+	_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if stats.casts_shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_visual.set_surface_override_material(0, _paint(color))
 	add_child(_visual)
 	set_lit(true)

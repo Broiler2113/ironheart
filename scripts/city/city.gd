@@ -271,6 +271,12 @@ func debug_debris_storm() -> void:
 		debris.spawn(p, Vector3.ONE * randf_range(1.0, 4.0), Vector3(0.0, -8.0, 0.0))
 
 
+## DebugOverlay --capture-setup hook: "storm" drops an F8 debris storm.
+func debug_capture_setup(setup: String) -> void:
+	if setup.split(",").has("storm"):
+		debug_debris_storm()
+
+
 func debug_lines() -> PackedStringArray:
 	var out := PackedStringArray([
 		"city seed %d  buildings %d/%d standing  debris %d/%d  fires %d  integrity %.2f ms  queue %d" % [

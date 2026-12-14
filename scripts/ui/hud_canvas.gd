@@ -91,14 +91,16 @@ func _on_hit_confirmed(kind: StringName, _pos: Vector3, damage: float) -> void:
 func _process(delta: float) -> void:
 	_hit_left = maxf(_hit_left - delta, 0.0)
 	_blink = fmod(_blink + delta, 1.0)
-	for k: StringName in _feed.keys():
-		var e: Array = _feed[k]
-		e[1] = float(e[1]) - delta
-		if float(e[1]) <= 0.0:
-			_feed.erase(k)
-	for t: Array in threats:
-		t[2] = float(t[2]) - delta
-	threats = threats.filter(func(t: Array) -> bool: return float(t[2]) > 0.0)
+	if not _feed.is_empty():
+		for k: StringName in _feed.keys():
+			var e: Array = _feed[k]
+			e[1] = float(e[1]) - delta
+			if float(e[1]) <= 0.0:
+				_feed.erase(k)
+	for i: int in range(threats.size() - 1, -1, -1):
+		threats[i][2] = float(threats[i][2]) - delta
+		if float(threats[i][2]) <= 0.0:
+			threats.remove_at(i)
 	if not _comms.is_empty():
 		_comms[0][1] = float(_comms[0][1]) - delta
 		if float(_comms[0][1]) <= 0.0:
