@@ -27,7 +27,7 @@ func setup(mech_stats: MechStats, eye_pos: Vector3) -> void:
 	camera.name = "Camera"
 	camera.near = 0.05
 	camera.far = 4000.0
-	camera.fov = Settings.fov
+	camera.fov = Settings.vertical_fov(Settings.fov)
 	add_child(camera)
 	camera.make_current()
 	_noise.seed = 1337
@@ -78,7 +78,7 @@ func update_rig(delta: float, look_input: Vector2, free_look_active: bool, idle:
 	var kick_scale: float = Settings.camera_shake
 	rotation = Vector3(look.y + _kick.x * kick_scale + shake_rot.x, look.x + shake_rot.y, _kick.z * Settings.head_bob + shake_rot.z)
 	_fov_kick = move_toward(_fov_kick, 0.0, delta * 22.0)
-	camera.fov = Settings.fov + _fov_kick
+	camera.fov = Settings.vertical_fov(Settings.fov + _fov_kick)
 
 
 func _on_camera_trauma(amount: float, world_pos: Vector3) -> void:

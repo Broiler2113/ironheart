@@ -14,6 +14,7 @@ var input := MechInput.new()
 var controller: Node = null
 var torso := TorsoAim.new()
 var boost := BoostSystem.new()
+var jets := JumpJets.new()
 var power := PowerSystem.new()
 var heat := HeatSystem.new()
 var shield := ShieldSystem.new()
@@ -46,12 +47,21 @@ var struggle_presses: int = 0
 var struggle: float = 0.0
 ## Reactor or cockpit gone, or no structure left: the fight is lost.
 var destroyed: bool = false
+## Diving into an air slam (the shockwave goes off on landing).
+var slamming: bool = false
 
 var _stride: float = 0.0
 var _stride_phase: float = 0.0
 var _foot_side: int = 1
 var _was_on_floor: bool = true
 var _fall_speed: float = 0.0
+var _air_time: float = 0.0
+var _takeoff_y: float = 0.0
+var _slide_left: float = 0.0
+var _slide_wait: float = 0.0
+var _slam_wait: float = 0.0
+var _crouch: float = 0.0
+var _thrusters: Array[GPUParticles3D] = []
 var _was_overheated: bool = false
 var _coolant: Array[GPUParticles3D] = []  ## back vents, spraying while venting or overheated
 var _missiles_held: bool = false
@@ -77,6 +87,7 @@ func _ready() -> void:
 	grapple = MechGrapple.new(stats)
 	torso.configure(stats)
 	boost.configure(stats)
+	jets.configure(stats)
 	power.configure(stats)
 	heat.configure(stats)
 	shield.configure(stats)
@@ -102,6 +113,10 @@ func _ready() -> void:
 		var vent: GPUParticles3D = VfxManager.attach(&"coolant_spray", body.upper_pivot, Vector3(3.2 * side, 2.0, 5.2), Vector3(0.3 * side, 0.6, 1.0).normalized())
 		vent.emitting = false
 		_coolant.append(vent)
+	for t: Node3D in body.thrusters:
+		var flame: GPUParticles3D = VfxManager.attach(&"thruster", t, Vector3.ZERO, Vector3(0.0, -0.8, 0.6).normalized())
+		flame.emitting = false
+		_thrusters.append(flame)
 	cockpit = Cockpit.new()
 	cockpit.name = "Cockpit"
 	cockpit.mech = self
@@ -199,11 +214,12 @@ func _update_aim(delta: float) -> void:
 
 # --- movement ----------------------------------------------------------------
 
-## Combined multiplier for walk speed and turn rate.
+## Combined multiplier for travel speed and turn rate.
 func mobility_mult() -> float:
 	return terrain_mult * power.mult(PowerSystem.System.MOBILITY) * (stats.vent_move_mult if venting else 1.0) * integrity.move_mult()
 
 
+## Dashes, jump jets and the air slam: not while venting or legless.
 func boost_enabled() -> bool:
 	return not venting and integrity.boost_allowed()
 
@@ -216,16 +232,55 @@ func boost_strength() -> float:
 	return sqrt(power.mult(PowerSystem.System.MOBILITY))
 
 
+func sliding() -> bool:
+	return _slide_left > 0.0
+
+
+## Ground speed as the HUD readout shows it (m/s): the real horizontal
+## velocity, dashes included, zero against a wall.
+func ground_speed() -> float:
+	var v: Vector3 = get_real_velocity()
+	return Vector2(v.x, v.z).length()
+
+
+## Spec v2 7.1: legs speed along the legs heading (cruise, sprint, slide),
+## dash bursts, jump jets, the air slam, gravity; then city contacts and
+## footsteps.
 func _update_movement(delta: float) -> void:
+	var grounded: bool = _was_on_floor
 	var mob: float = mobility_mult()
 	var d_heading: float = -input.turn * deg_to_rad(stats.leg_turn_rate_deg) * mob * delta
 	legs_heading = wrapf(legs_heading + d_heading, -PI, PI)
 	torso.on_legs_turned(d_heading)
 
-	var target_speed: float = input.move * stats.walk_speed * mob
-	var accelerating: bool = absf(target_speed) > absf(speed) and (signf(target_speed) == signf(speed) or absf(speed) < 0.05)
-	var rate: float = stats.walk_speed / (stats.accel_time if accelerating else stats.decel_time)
-	speed = move_toward(speed, target_speed, rate * delta)
+	_slide_wait -= delta
+	_slam_wait -= delta
+	if input.slide_pressed:
+		if grounded and _slide_wait <= 0.0:
+			_slide_left = stats.slide_time
+			_slide_wait = stats.slide_time + stats.slide_cooldown
+			rig.kick(deg_to_rad(1.5), 0.0)
+			rig.add_trauma(0.12)
+			AudioManager.play(&"mech_slide")
+		elif not grounded and _air_time > 0.2 and not slamming and _slam_wait <= 0.0 and boost_enabled():
+			slamming = true
+			rig.kick(deg_to_rad(-2.5), 0.0)
+
+	var top: float = stats.sprint_speed if input.sprint and input.move > 0.0 else stats.cruise_speed
+	var target_speed: float = input.move * top * mob
+	if sliding():
+		speed = move_toward(speed, 0.0, stats.slide_friction * delta)
+		_slide_left = maxf(_slide_left - delta, 0.0)
+	else:
+		var accelerating: bool = absf(target_speed) > absf(speed) and (signf(target_speed) == signf(speed) or absf(speed) < 0.05)
+		var rate: float = stats.cruise_speed / stats.decel_time
+		if accelerating:
+			rate = stats.cruise_speed / stats.accel_time
+			if absf(speed) >= stats.cruise_speed * mob:
+				rate = (stats.sprint_speed - stats.cruise_speed) / stats.sprint_accel_time
+		if not grounded:
+			rate *= stats.air_control
+		speed = move_toward(speed, target_speed, rate * delta)
 	var fwd := Vector3(-sin(legs_heading), 0.0, -cos(legs_heading))
 	var hv: Vector3 = fwd * speed
 
@@ -244,7 +299,14 @@ func _update_movement(delta: float) -> void:
 
 	velocity.x = hv.x
 	velocity.z = hv.z
-	if is_on_floor():
+	if grounded:
+		_takeoff_y = global_position.y
+	if jets.update(delta, input.jets and boost_enabled() and not slamming, grounded):
+		_slide_left = 0.0
+		velocity.y = jets.climb(velocity.y, global_position.y - _takeoff_y, delta)
+	elif slamming:
+		velocity.y = minf(velocity.y - stats.gravity * delta, -stats.slam_dive_speed)
+	elif grounded:
 		velocity.y = -1.0
 	else:
 		velocity.y -= stats.gravity * delta
@@ -253,6 +315,7 @@ func _update_movement(delta: float) -> void:
 	move_and_slide()
 
 	var on_floor: bool = is_on_floor()
+	_air_time = 0.0 if on_floor else _air_time + delta
 	terrain_mult = 1.0
 	_bump_wait -= delta
 	for k: int in get_slide_collision_count():
@@ -267,18 +330,41 @@ func _update_movement(delta: float) -> void:
 	_wade(delta)
 	if _wading:
 		terrain_mult = minf(terrain_mult, stats.low_building_move_mult)
-	if on_floor and not _was_on_floor and _fall_speed > 6.0:
+	if on_floor and slamming:
+		_air_slam()
+	elif on_floor and not _was_on_floor and _fall_speed > 6.0:
 		rig.kick(deg_to_rad(clampf(_fall_speed * 0.15, 0.5, 3.0)), 0.0)
 		rig.add_trauma(clampf(_fall_speed * 0.02, 0.0, 0.4))
 	_was_on_floor = on_floor
+	var flames: bool = (jets.active or boost.is_active()) and not destroyed
+	for f: GPUParticles3D in _thrusters:
+		if f.emitting != flames:
+			f.emitting = flames
 
 	var moved: float = Vector2(get_real_velocity().x, get_real_velocity().z).length() * delta
-	if on_floor and not boost.is_active() and moved > 0.0:
+	if on_floor and not boost.is_active() and not sliding() and moved > 0.0:
 		_stride += moved
 		_stride_phase += moved / stats.stride_length * PI
 		if _stride >= stats.stride_length:
 			_stride -= stats.stride_length
 			_footstep()
+
+
+## Landing from an air slam (spec v2 7.1): a shockwave through the monster,
+## buildings and props around the impact.
+func _air_slam() -> void:
+	slamming = false
+	_slam_wait = stats.slam_cooldown
+	var at: Vector3 = global_position
+	var info := DamageInfo.make(stats.slam_damage, DamageInfo.Type.KINETIC, at, Vector3.DOWN, self)
+	info.radius = stats.slam_radius
+	Combat.explode(get_world_3d().direct_space_state, at, stats.slam_radius, info,
+		Layers.MONSTER_HITBOX | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.PROPS, false)
+	VfxManager.spawn(&"dust_cloud", at, Vector3.UP, 2.5)
+	VfxManager.spawn(&"rubble_puff", at, Vector3.UP, 2.0)
+	rig.kick(deg_to_rad(4.0), 0.0)
+	rig.add_trauma(0.7)
+	AudioManager.play(&"air_slam")
 
 
 ## Walking into a tall building at speed: the facade gives a little, the
@@ -333,7 +419,7 @@ func _footstep() -> void:
 	_foot_side = -_foot_side
 	var right := Vector3(cos(legs_heading), 0.0, -sin(legs_heading))
 	var foot: Vector3 = global_position + right * 3.8 * float(_foot_side)
-	var strength: float = clampf(absf(speed) / stats.walk_speed, 0.3, 1.0)
+	var strength: float = clampf(absf(speed) / stats.cruise_speed, 0.3, 1.0)
 	rig.footstep(_foot_side, strength)
 	rig.add_trauma(stats.footstep_trauma * strength * integrity.shake_mult())
 	Events.mech_footstep.emit(foot, _foot_side)
@@ -342,9 +428,10 @@ func _footstep() -> void:
 	Combat.explode(get_world_3d().direct_space_state, foot, info.radius, info, Layers.PROPS, false)
 
 
-func _pose(_delta: float) -> void:
-	var moving: float = clampf(absf(speed) / maxf(stats.walk_speed, 0.01), 0.0, 1.0)
-	body.pose(legs_heading, torso_world_yaw(), torso.pitch, _stride_phase, moving)
+func _pose(delta: float) -> void:
+	_crouch = move_toward(_crouch, 1.0 if sliding() else 0.0, delta * 5.0)
+	var moving: float = clampf(absf(speed) / maxf(stats.cruise_speed, 0.01), 0.0, 1.0)
+	body.pose(legs_heading, torso_world_yaw(), torso.pitch, _stride_phase, moving, smoothstep(0.0, 1.0, _crouch) * stats.slide_drop)
 
 
 # --- power, heat, weapons, targeting --------------------------------------
@@ -793,10 +880,25 @@ func debug_capture_setup(setup: String) -> void:
 		input.fire_primary = true
 
 
-## F5: back to full health and charges.
+## F5: back to full health, repair and dash charges, full jets.
 func debug_heal() -> void:
 	integrity = MechIntegrity.new(stats, GameState.difficulty.repair_charges)
 	_down.clear()
+	boost.charges = boost.max_charges
+	jets.fuel = 1.0
+
+
+## F4: jump to the ground under the crosshair (at most 400 m out, stopping
+## 10 m short of what it hits).
+func debug_teleport() -> void:
+	var from: Vector3 = aim_origin()
+	var to: Vector3 = weapons.aim_point
+	if not to.is_finite() or from.distance_to(to) > 400.0:
+		to = from + aim_direction() * 400.0
+	to -= (to - from).normalized() * 10.0
+	global_position = Vector3(to.x, maxf(to.y - 20.0, 0.0), to.z)
+	velocity = Vector3.ZERO
+	speed = 0.0
 
 
 func debug_lines() -> PackedStringArray:
@@ -804,8 +906,11 @@ func debug_lines() -> PackedStringArray:
 	for c: StringName in integrity.ids:
 		parts.append("%s %d%%" % [c, int(integrity.fraction(c) * 100.0)])
 	return PackedStringArray([
-		"MECH speed %.1f m/s  heading %.0f°  torso yaw %.0f° pitch %.0f°" % [speed, rad_to_deg(legs_heading), rad_to_deg(torso.yaw), rad_to_deg(torso.pitch)],
-		"boost fuel %.0f/%.0f%s" % [boost.fuel, boost.fuel_max, "  BOOSTING" if boost.is_active() else ""],
+		"MECH ground %.1f m/s (legs %.1f)  heading %.0f°  torso yaw %.0f° pitch %.0f°" % [ground_speed(), speed, rad_to_deg(legs_heading),
+			rad_to_deg(torso.yaw), rad_to_deg(torso.pitch)],
+		"dash %d/%d (%.0f%%)%s  jets %.0f%%%s  %s%s" % [boost.charges, boost.max_charges, boost.recharge * 100.0,
+			"  DASHING" if boost.is_active() else "", jets.fuel * 100.0, " FIRING" if jets.active else "",
+			"SLIDE" if sliding() else "", "  SLAM" if slamming else ""],
 		"power W %.2f S %.2f M %.2f  heat %.0f%%%s%s" % [power.allocation.x, power.allocation.y, power.allocation.z, heat.fraction() * 100.0,
 			"  OVERHEAT" if heat.is_overheated() else "", "  VENT" if venting else ""],
 		"shield %.0f/%.0f%s  ammo %d  charge %.2f  target %s %s" % [shield.capacity, shield.effective_max(), " UP" if shield.raised else "",

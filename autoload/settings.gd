@@ -27,7 +27,11 @@ var resolution: Vector2i = Vector2i(1600, 900)
 var mouse_sensitivity: float = 1.0
 var stick_sensitivity: float = 1.0
 var invert_y: bool = false
-var fov: float = 75.0
+## Horizontal field of view (degrees) on a 16:9 screen; wider screens see
+## more at the sides (see vertical_fov).
+var fov: float = 100.0
+## Windshield speed lines at high speed (spec v2 7.1).
+var speed_lines: bool = true
 var head_bob: float = 1.0
 var camera_shake: float = 1.0
 var weather: bool = true
@@ -101,7 +105,8 @@ func save_settings() -> void:
 	cfg.set_value("video", "quality", quality)
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("video", "resolution", resolution)
-	cfg.set_value("video", "fov", fov)
+	cfg.set_value("video", "fov_h", fov)
+	cfg.set_value("video", "speed_lines", speed_lines)
 	cfg.set_value("video", "weather", weather)
 	cfg.set_value("game", "gore", gore)
 	cfg.set_value("game", "difficulty", difficulty)
@@ -122,7 +127,8 @@ func load_settings() -> void:
 	quality = int(cfg.get_value("video", "quality", quality))
 	fullscreen = bool(cfg.get_value("video", "fullscreen", fullscreen))
 	resolution = cfg.get_value("video", "resolution", resolution) as Vector2i
-	fov = float(cfg.get_value("video", "fov", fov))
+	fov = float(cfg.get_value("video", "fov_h", fov))  # v1 saved a vertical "fov"
+	speed_lines = bool(cfg.get_value("video", "speed_lines", speed_lines))
 	weather = bool(cfg.get_value("video", "weather", weather))
 	gore = int(cfg.get_value("game", "gore", gore))
 	difficulty = int(cfg.get_value("game", "difficulty", difficulty))
@@ -137,3 +143,9 @@ func load_settings() -> void:
 	var overrides: Variant = cfg.get_value("input", "overrides", {})
 	if overrides is Dictionary:
 		input_overrides = overrides as Dictionary
+
+
+## Camera3D.fov (vertical, the camera keeps its height) for a horizontal
+## field of view as the setting gives it, measured on a 16:9 screen.
+func vertical_fov(horizontal_deg: float) -> float:
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(horizontal_deg) * 0.5) * 9.0 / 16.0))

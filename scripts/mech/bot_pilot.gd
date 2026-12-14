@@ -177,10 +177,9 @@ func _move(c: MechInput, mon: Monster, brain: MonsterBrain, threat: AttackStats,
 		range_want = flank_range
 	if threat and _is_contact(threat) and dist < threat.reach + 14.0:
 		want = -dir
-	elif dist > range_want + 5.0:
-		want = dir
-	elif dist < range_want - 5.0:
-		want = -dir
+	else:
+		# Ease into the range: full speed 25 m out, slowing to a stop on it.
+		want = dir * clampf((dist - range_want) / 25.0, -1.0, 1.0)
 	# Flank while it cannot turn: down, mid-attack or recovering.
 	var busy: bool = m.is_down() or brain.state == MonsterBrain.State.ATTACK or brain.state == MonsterBrain.State.RECOVER
 	if busy and not rush and _plates_left(m) and _off_axis(mon) < 110.0:
@@ -196,13 +195,14 @@ func _move(c: MechInput, mon: Monster, brain: MonsterBrain, threat: AttackStats,
 		c.move = 0.0
 		c.turn = _turn_to(dir)
 		return
+	var pace: float = minf(want.length(), 1.0)
 	want = want.normalized()
 	var fwd := Vector3(-sin(mech.legs_heading), 0.0, -cos(mech.legs_heading))
 	var back: bool = fwd.dot(want) < -0.2
 	c.turn = _turn_to(-want if back else want)
-	c.move = (-1.0 if back else 1.0) * clampf(absf(fwd.dot(want)) * 1.6 - 0.4, 0.0, 1.0)
-	# Rush a downed monster on boosts while nothing is coming.
-	if rush and dist > range_want + 15.0 and threat == null and mech.boost.fuel > 80.0:
+	c.move = (-1.0 if back else 1.0) * clampf(absf(fwd.dot(want)) * 1.6 - 0.4, 0.0, 1.0) * pace
+	# Rush a downed monster on dashes while nothing is coming.
+	if rush and dist > range_want + 40.0 and threat == null and mech.boost.charges >= 2:
 		_boost(c, want, -1)
 	# Stuck on a building: swing round it for a while.
 	if absf(c.move) > 0.5 and absf(mech.speed) < 1.0 and not mech.boost.is_active():
@@ -266,7 +266,7 @@ func _defend(c: MechInput, mon: Monster, brain: MonsterBrain, threat: AttackStat
 ## Boosts along a world direction (the mech boosts relative to its torso).
 ## `attack` marks the attack dodged (brain.transitions), -1 for none.
 func _boost(c: MechInput, world_dir: Vector3, attack: int) -> void:
-	if mech.boost.fuel < mech.stats.boost_cost or not mech.boost_enabled() or mech.boost.is_active():
+	if not mech.boost.can_boost() or not mech.boost_enabled():
 		return
 	if attack >= 0:
 		_dodged = attack

@@ -24,6 +24,36 @@ Each entry: what the spec asked for, what was built instead, and why.
 - **v2.4 Folder layout.** `data/`, `scenes/` and `scripts/` keep their v1
   layout (for example `data/city/`, not `data/world/`) until the
   milestone that reworks a system moves its files.
+- **v2.5 Movement stats file.** Section 7.1's `MechBaseStats.tres` is still
+  `data/mech/mech_stats.tres` (`MechStats`); the module stat resolver
+  (M14) will read it as the base.
+- **v2.6 Dash on release.** Space (pad A) is a tap-dash or a held jump jet;
+  the dash fires as a tap is released (under 0.2 s), so a press that turns
+  into a hold never dashes first. This adds the length of the tap (about
+  0.1 s) to the dash. Sprint is held (pad: hold the left stick click).
+- **v2.7 Movement details the spec leaves open.** Dash charges rebuild one at
+  a time (4 s each, slower with damaged legs or low mobility power). Jets
+  climb at 22 m/s, easing into a hover over the last 10 m below 40 m above
+  the takeoff point; they need fuel, refill on the ground only and share
+  the dash's limits (not while venting or with the legs destroyed). The
+  air slam needs a quarter second in the air, so stepping off a kerb does
+  not slam. Air control is 30% of the ground acceleration. Weight classes
+  (which modify acceleration, turn rate and charges) come with weight in
+  M2 and the leg modules in M14; plowing with the 7.1 rules in M6.
+- **v2.8 Field of view.** The setting is the horizontal field of view on a
+  16:9 screen (100 by default, 60 to 120); the camera keeps its height,
+  so wider screens see more at the sides. It is saved under a new key, so
+  v1's vertical value is not read as horizontal.
+- **v2.9 Motion blur.** Still none (v1 entry 46): the speed lines, the dash
+  FOV kick, the wind that rises with speed and camera sway carry the sense
+  of speed instead.
+- **v2.10 Greybox arena.** M1's flat arena is the v1 arena without the city
+  (`Arena.build_city = false`) with the target dummy; `mech_movement` runs
+  there.
+- **v2.11 Rigid-body budget.** The quality preset's `debris_cap` now caps
+  every awake rigid body, not just the debris pool: the pool gets the cap
+  minus `DebrisPool.PART_RESERVE` (8), the most the monster can shed (two
+  arms, the tail, four back plates). v1 let these go over the cap by a few.
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 

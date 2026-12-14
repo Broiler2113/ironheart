@@ -15,7 +15,10 @@ var fire_heavy: bool = false
 var melee_held: bool = false
 var melee_pressed: bool = false
 var bunker_pressed: bool = false
-var boost_pressed: bool = false
+var boost_pressed: bool = false  ## boost dash (a tap of the boost button)
+var jets: bool = false  ## jump jets (the boost button held)
+var sprint: bool = false
+var slide_pressed: bool = false  ## slide; in the air, the air slam
 var shield: bool = false
 var vent: bool = false
 var preset_pressed: int = -1  ## PowerSystem.Preset or -1
@@ -31,6 +34,7 @@ func clear_impulses() -> void:
 	melee_pressed = false
 	bunker_pressed = false
 	boost_pressed = false
+	slide_pressed = false
 	preset_pressed = -1
 	fine_pressed = -1
 	cycle_target = 0
@@ -48,5 +52,7 @@ func clear_all() -> void:
 	fire_missiles = false
 	fire_heavy = false
 	melee_held = false
+	jets = false
+	sprint = false
 	shield = false
 	vent = false

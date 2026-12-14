@@ -14,7 +14,12 @@ top of the v1 code one v2 milestone at a time (progress below);
   no time scaling anywhere; rule tests.
 - Carried forward: pad vent (hold Y) with the shoulder weapons in M2; pad
   repair and wipers through panel mode in M8.
-- M1-M21: not started.
+- M1 fast mech: done. Cruise 28 / sprint 45 m/s, dash charges
+  (`BoostSystem`), `JumpJets`, slide (drops the body, hitboxes and cockpit),
+  air slam, speed lines on the windshield, horizontal FOV 100, HUD speed
+  readout, wind loop, F4 teleport, frame-time split in the overlay; flat
+  greybox arena (`Arena.build_city = false`) for `mech_movement`.
+- M2-M21: not started.
 
 ## Run / test
 
@@ -114,6 +119,10 @@ script, scene and resource so they all get parsed.
   finisher stages; `Mech._update_grapple` offers the prompt (`mech.prompt`,
   drawn by the HUD), holds the monster down and applies the result
   (`Monster.kill_part`, `Monster.finish`).
+- Mech movement (spec v2 7.1): `Mech._update_movement` reads `MechInput`
+  (`sprint`, `jets` held, `boost_pressed` and `slide_pressed` impulses;
+  `PlayerInput` turns a tap of boost into the dash and a hold into jets).
+  `ground_speed()` is what the HUD readout shows.
 - `BotPilot` (`scripts/mech/bot_pilot.gd`) is a mech controller that plays the
   whole fight (dodges, plates, grapples, finisher) for the playthrough
   scenarios; it reads the fight state directly. Each playthrough takes

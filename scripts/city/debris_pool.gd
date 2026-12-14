@@ -7,6 +7,10 @@ extends Node3D
 ## mech or monster they hit.
 
 const SHRINK_TIME: float = 0.6
+## Rigid bodies the monster can shed outside the pool (two arms, the tail,
+## four back plates): the pool takes the quality cap minus these, so the
+## total stays within the spec's budget.
+const PART_RESERVE: int = 8
 
 var cap: int = 0
 var layout: CityLayout = null

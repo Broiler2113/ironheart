@@ -11,7 +11,7 @@ const PAD_ONLY: Array[String] = ["aim_left", "aim_right", "aim_up", "aim_down"]
 ## On the pad these are chords or tap/hold splits handled by PlayerInput.
 const KBM_ONLY: Array[String] = [
 	"shield", "vent", "preset_weapons", "preset_shield", "preset_mobility", "preset_balanced",
-	"cycle_target", "cycle_target_prev", "repair", "wipe", "debug_overlay", "debug_heal", "debug_kill_part",
+	"cycle_target", "cycle_target_prev", "repair", "wipe", "debug_overlay", "debug_teleport", "debug_heal", "debug_kill_part",
 	"debug_next_phase", "debug_debris_storm", "debug_god_mode", "debug_pause", "debug_step",
 ]
 
@@ -74,14 +74,45 @@ func test_input_reaches_mech_input() -> void:
 	add_child_autofree(p)
 	Input.action_press(&"move_forward")
 	Input.action_press(&"shield")
+	Input.action_press(&"sprint")
+	Input.action_press(&"slide")
 	p.poll(1.0 / 60.0)
 	assert_eq(p.target.move, 1.0)
 	assert_true(p.target.shield)
-	Input.action_release(&"move_forward")
-	Input.action_release(&"shield")
+	assert_true(p.target.sprint)
+	assert_true(p.target.slide_pressed)
+	await get_tree().process_frame  # "just pressed" lasts the whole frame
+	for a: StringName in [&"move_forward", &"shield", &"sprint", &"slide"]:
+		Input.action_release(a)
 	p.poll(1.0 / 60.0)
 	assert_eq(p.target.move, 0.0)
-	assert_false(p.target.shield)
+	assert_false(p.target.shield or p.target.sprint or p.target.slide_pressed)
+
+
+func test_boost_tap_dashes_and_hold_fires_jets() -> void:
+	var p := PlayerInput.new()
+	p.stats = load("res://data/mech/mech_stats.tres") as MechStats
+	p.target = MechInput.new()
+	add_child_autofree(p)
+	Input.action_press(&"boost")
+	p.poll(1.0 / 60.0)
+	assert_false(p.target.boost_pressed or p.target.jets, "nothing yet while the button is down")
+	await get_tree().process_frame
+	Input.action_release(&"boost")
+	p.poll(1.0 / 60.0)
+	assert_true(p.target.boost_pressed, "a tap dashes as it is released")
+	assert_false(p.target.jets)
+	await get_tree().process_frame
+	Input.action_press(&"boost")
+	p.poll(1.0 / 60.0)
+	await get_tree().process_frame
+	p.poll(PlayerInput.TAP_TIME)
+	assert_true(p.target.jets, "a hold fires the jets")
+	assert_false(p.target.boost_pressed)
+	await get_tree().process_frame
+	Input.action_release(&"boost")
+	p.poll(1.0 / 60.0)
+	assert_false(p.target.jets or p.target.boost_pressed, "letting go of a hold does not dash")
 
 
 func _pad(p: PlayerInput, button: JoyButton, pressed: bool) -> void:

@@ -17,6 +17,8 @@ var monster: Monster = null
 var city: City = null
 ## Weapons-range mode: a static target dummy instead of the monster.
 var use_target_dummy: bool = false
+## False for the flat greybox arena (spec v2 M1): no city.
+var build_city: bool = true
 ## Falling ash around the mech (the weather setting).
 var ash: GPUParticles3D = null
 ## Play the intro before the fight (scenarios start straight in).
@@ -32,11 +34,12 @@ func _ready() -> void:
 	_build_bounds()
 	GameState.reset_fight()
 	VfxManager.clear()
-	city = City.new()
-	city.name = "City"
-	add_child(city)
-	city.build()
-	GameState.city = city
+	if build_city:
+		city = City.new()
+		city.name = "City"
+		add_child(city)
+		city.build()
+		GameState.city = city
 	projectiles = ProjectileManager.new()
 	projectiles.name = "Projectiles"
 	add_child(projectiles)

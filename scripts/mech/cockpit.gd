@@ -29,6 +29,8 @@ var interior_light: OmniLight3D
 var console_top: Node3D
 var screens: Array[CockpitScreen] = []
 var alert: int = MechIntegrity.Alert.NORMAL
+## Windshield speed-line strength this frame (0..1).
+var speed_lines: float = 0.0
 
 var _glass_mat: ShaderMaterial = null
 var _cracks_hash: int = 0
@@ -198,6 +200,10 @@ func _process(delta: float) -> void:
 	_glass_mat.set_shader_parameter(&"heat", 1.0 if mech.heat.is_overheated() else clampf((mech.heat.fraction() - 0.75) * 2.0, 0.0, 0.5))
 	_glass_mat.set_shader_parameter(&"light_color", interior_light.light_color)
 	_glass_mat.set_shader_parameter(&"light_energy", interior_light.light_energy)
+	var st: MechStats = mech.stats
+	speed_lines = clampf((mech.ground_speed() - st.speed_lines_from) / maxf(st.speed_lines_full - st.speed_lines_from, 0.01), 0.0, 1.0) \
+		if Settings.speed_lines else 0.0
+	_glass_mat.set_shader_parameter(&"speed_lines", speed_lines)
 
 
 ## Normal cool white, warning amber pulse, critical red flash, reactor leak

@@ -1,11 +1,13 @@
 class_name PlayerInput
 extends Node
 ## Reads InputMap actions and mouse motion into a MechInput once per physics
-## frame (controls: spec v2 section 6). Shared pad buttons: a tap of the right
-## stick click cycles the target part, a hold (TAP_TIME or longer) free-looks;
-## LB + RB raises the shield; LB + D-pad up/right/down/left picks the weapons,
-## shield, mobility or balanced preset. A pad alt-fire (LB, RB) fires when the
-## button is released without having been part of a chord.
+## frame (controls: spec v2 section 6). A tap of boost (shorter than
+## TAP_TIME) dashes as it is released; holding it fires the jump jets.
+## Shared pad buttons: a tap of the right stick click cycles the target
+## part, a hold free-looks; LB + RB raises the shield; LB + D-pad
+## up/right/down/left picks the weapons, shield, mobility or balanced
+## preset. A pad alt-fire (LB, RB) fires when the button is released
+## without having been part of a chord.
 ## Until the arm weapon framework (v2 M2) the V1 weapons sit on the new
 ## buttons: left arm plasma with the pile bunker as its alt-fire, right arm
 ## rotary, shoulder missiles.
@@ -22,6 +24,7 @@ var enabled: bool = true
 var _mouse_delta: Vector2 = Vector2.ZERO
 var _free_look_time: float = -1.0
 var _free_look_from_joy: bool = false
+var _boost_time: float = -1.0
 var _cycle: int = 0
 var _lb: bool = false
 var _rb: bool = false
@@ -98,7 +101,17 @@ func poll(delta: float) -> void:
 	c.melee_pressed = Input.is_action_just_pressed(&"melee")
 	c.bunker_pressed = (Input.is_action_just_pressed(&"alt_fire_left") and not _lb) or (_pad_alt & 1) != 0
 	_pad_alt = 0
-	c.boost_pressed = Input.is_action_just_pressed(&"boost")
+	var boost_down: bool = Input.is_action_pressed(&"boost")
+	if Input.is_action_just_pressed(&"boost"):
+		_boost_time = 0.0
+	elif boost_down and _boost_time >= 0.0:
+		_boost_time += delta
+	c.jets = boost_down and _boost_time >= TAP_TIME
+	if not boost_down and _boost_time >= 0.0:
+		c.boost_pressed = _boost_time < TAP_TIME
+		_boost_time = -1.0
+	c.sprint = Input.is_action_pressed(&"sprint")
+	c.slide_pressed = Input.is_action_just_pressed(&"slide")
 	c.shield = Input.is_action_pressed(&"shield") or (_lb and _rb)
 	c.vent = Input.is_action_pressed(&"vent")
 	c.repair_pressed = Input.is_action_just_pressed(&"repair")

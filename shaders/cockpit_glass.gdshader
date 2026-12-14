@@ -3,8 +3,9 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabl
 
 // Windshield layer (spec 7.2), driven by GlassState through the Cockpit:
 // star cracks, blood / acid / dirt / dust films, blood streaks left by the
-// wiper, the wiper blade while it sweeps, heat shimmer when overheated and
-// a reflection of the interior light. UV (0,0) is the top left as seen
+// wiper, the wiper blade while it sweeps, heat shimmer when overheated, a
+// reflection of the interior light and speed lines at high speed (spec v2
+// 7.1: streaks rushing out from the screen centre). UV (0,0) is the top left as seen
 // from the seat.
 
 uniform vec4 cracks[8];  // uv.x, uv.y, size, seed
@@ -17,6 +18,7 @@ uniform float streaks = 0.0;
 uniform float residue = 0.35;
 uniform float wipe = -1.0;
 uniform float heat = 0.0;
+uniform float speed_lines = 0.0;
 uniform vec3 light_color = vec3(0.75, 0.85, 1.0);
 uniform float light_energy = 0.6;
 uniform float aspect = 2.5;
@@ -114,6 +116,17 @@ void fragment() {
 	}
 	over(c, vec3(0.9, 0.95, 1.0), k * 0.75);
 	over(c, vec3(0.03, 0.03, 0.035), blade * 0.95);
+	if (speed_lines > 0.001) {
+		vec2 s = (SCREEN_UV - 0.5) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
+		float r = length(s);
+		float lanes = atan(s.y, s.x) / 6.28318 * 140.0;
+		float h = hash(vec2(floor(lanes), 3.7));
+		float thin = 1.0 - smoothstep(0.08, 0.3, abs(fract(lanes) - 0.5) * 2.0);
+		float run = fract(r * 1.3 - TIME * (1.6 + 1.6 * h) + h * 9.0);
+		float dash = smoothstep(0.0, 0.06, run) * (1.0 - smoothstep(0.18, 0.32, run));
+		float lit = step(1.0 - 0.15 - 0.5 * speed_lines, h);
+		over(c, vec3(0.92, 0.96, 1.0), thin * dash * lit * smoothstep(0.2, 0.6, r) * speed_lines * 0.4);
+	}
 	// Interior light reflected near the top of the glass.
 	float refl = exp(-dot((uv - vec2(0.5, 0.1)) * vec2(aspect * 0.6, 2.4), (uv - vec2(0.5, 0.1)) * vec2(aspect * 0.6, 2.4))) * light_energy * 0.16;
 	c.rgb += light_color * refl;

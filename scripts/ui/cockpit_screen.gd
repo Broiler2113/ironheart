@@ -135,7 +135,7 @@ func _power() -> Dictionary:
 	var w: MechWeapons = mech.weapons
 	return {"alloc": mech.power.allocation, "mult": Vector3(mech.power.mult(0), mech.power.mult(1), mech.power.mult(2)),
 		"heat": mech.heat.fraction(), "overheated": mech.heat.is_overheated(), "warning": mech.heat.is_warning(),
-		"boost": mech.boost.fuel / maxf(mech.boost.fuel_max, 1.0), "ammo": int(w.ammo), "ammo_max": w.missiles.ammo_max,
+		"boost": mech.boost.level() / maxf(float(mech.boost.max_charges), 1.0), "ammo": int(w.ammo), "ammo_max": w.missiles.ammo_max,
 		"plasma": w.charge if w.plasma_cooldown <= 0.0 else -w.plasma_cooldown}
 
 
@@ -249,7 +249,7 @@ func _draw_power() -> void:
 	_bar(Rect2(150, 40, 26, 120), heat, hc, true)
 	_text(Vector2(146, 176), "HEAT", hc, 12)
 	_bar(Rect2(200, 40, 16, 120), data["boost"], FG, true)
-	_text(Vector2(192, 176), "BST", DIM, 12)
+	_text(Vector2(192, 176), "DSH", DIM, 12)
 	var ammo: int = data["ammo"]
 	_text(Vector2(232, 60), "MSL", DIM, 12)
 	_text(Vector2(232, 80), "%d/%d" % [ammo, int(data["ammo_max"])], FG if ammo > 0 else CRIT, 16)

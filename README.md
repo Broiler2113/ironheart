@@ -27,6 +27,7 @@ The same `-- --start` and `-- --quality=` arguments work on an exported build.
 | Action | Keyboard + Mouse | Gamepad |
 |---|---|---|
 | Move legs forward/back, turn legs | W/S, A/D | Left stick |
+| Sprint (hold, forward) | Shift | Hold left stick click |
 | Aim torso and weapons | Mouse | Right stick |
 | Free-look head (hold) | Alt + mouse | Hold right stick click |
 | Left arm: plasma cannon (hold to charge) | LMB | LT |
@@ -35,7 +36,8 @@ The same `-- --start` and `-- --quality=` arguments work on an exported build.
 | Right arm alt-fire | Mouse 5 | Tap RB |
 | Shoulder missiles (hold to lock, release to fire) | E | Y |
 | Punch (left-right-left combo), grapple | F | X |
-| Boost dodge | Space | A |
+| Boost dash (tap; 3 charges) / jump jets (hold) | Space | A |
+| Slide; in the air, air slam | C | B |
 | Shield (hold) | Q | LB + RB |
 | Vent coolant (hold) | R | n/a yet |
 | Power preset Weapons / Shield / Mobility / Balanced | 1 / 2 / 3 / 4 | LB + D-pad up / right / down / left |
@@ -46,10 +48,19 @@ The same `-- --start` and `-- --quality=` arguments work on an exported build.
 | Skip intro | Enter | A |
 | Pause | Esc | Start |
 | Debug overlay | F3 | n/a |
+| Debug: teleport to the crosshair, heal, kill targeted part, next phase, debris storm, god mode, pause, step one frame | F4, F5, F6, F7, F8, F9, F10, F11 | n/a |
 
-Sprint (Shift / L3), slide (C / B), overdrive (V / D-pad up), support calls
-(Z, X, G / D-pad left, right, down) and panel mode (Ctrl / Back) are bound
-already; their systems arrive in later milestones.
+Overdrive (V / D-pad up), support calls (Z, X, G / D-pad left, right, down)
+and panel mode (Ctrl / Back) are bound already; their systems arrive in later
+milestones.
+
+The mech is fast (spec v2): it cruises at 28 m/s (about 100 km/h on the speed
+readout under the compass) and sprints at 45; a dash bursts at 100 m/s and
+spends one of three charges, each back in 4 s. Holding Space fires the jump
+jets up to 40 m (the tank refills on the ground). A slide keeps your speed
+and drops the cockpit; pressed in the air it dives into an air slam whose
+landing shockwave hits everything around it. Settings has the field of view
+(horizontal, 100 by default) and a speed lines switch.
 
 ## The fight
 
@@ -68,10 +79,10 @@ falls (the boss bar).
   onto it: locked missiles climb over the body and dive on it.
 - Grapple: when the monster is staggered or down, target an arm, the tail,
   the jaw or a leg within about 18 m and press F at the prompt, then
-  alternate F and V to tear it off before your grip slips (6 s).
+  alternate F and Mouse 4 to tear it off before your grip slips (6 s).
 - Finisher: in phase 4, take the core down to its last hit point and the
-  monster collapses. Close in and press V at the FINISHER prompt to drive
-  the pile bunker into the core.
+  monster collapses. Close in and press Mouse 4 at the FINISHER prompt to
+  drive the pile bunker into the core.
 - You lose when the reactor, the cockpit or the mech's total structure is
   destroyed.
 

@@ -3,9 +3,16 @@ extends Resource
 ## Mech tuning (data/mech/mech_stats.tres). See docs/TUNING.md.
 
 @export_group("Movement")
-@export var walk_speed: float
+## Top speed on the legs (cruise) and holding sprint (forward only), m/s.
+@export var cruise_speed: float
+@export var sprint_speed: float
+## Seconds from a standstill to cruise, from cruise to sprint (slower), and
+## from cruise to a stop.
 @export var accel_time: float
+@export var sprint_accel_time: float
 @export var decel_time: float
+## Share of the ground acceleration left in the air.
+@export var air_control: float
 @export var leg_turn_rate_deg: float
 @export var gravity: float
 @export var stride_length: float
@@ -26,21 +33,49 @@ extends Resource
 @export var head_return_speed: float
 
 @export_group("Boost")
+## Dash: burst speed and seconds; charges, each rebuilt in boost_recharge
+## seconds (one at a time), slower with damaged legs.
 @export var boost_speed: float
 @export var boost_duration: float
-@export var boost_fuel_max: float
-@export var boost_cost: float
-@export var boost_regen: float
-@export var boost_regen_delay: float
+@export var boost_charges: int
+@export var boost_recharge: float
 @export var boost_damaged_regen_mult: float
 @export var boost_invuln_window: float
 @export var boost_invuln_enabled: bool
+
+@export_group("Jump jets")
+## Climb speed and how fast thrust reaches it, the most height gained over
+## the takeoff point, seconds of thrust in a full tank and seconds to refill
+## it on the ground.
+@export var jet_climb_speed: float
+@export var jet_accel: float
+@export var jet_max_height: float
+@export var jet_burn_time: float
+@export var jet_refill_time: float
+
+@export_group("Slide and air slam")
+## Slide: seconds, speed lost per second, how far the torso drops (the
+## upper hitboxes and the cockpit go with it), cooldown after it.
+@export var slide_time: float
+@export var slide_friction: float
+@export var slide_drop: float
+@export var slide_cooldown: float
+## Air slam (slide in the air): dive speed, shockwave radius and damage on
+## landing, cooldown.
+@export var slam_dive_speed: float
+@export var slam_radius: float
+@export var slam_damage: float
+@export var slam_cooldown: float
 
 @export_group("Camera")
 @export var step_bob: float
 @export var step_roll_deg: float
 @export var breathing_amp: float
 @export var boost_fov_kick: float
+## Speed lines on the windshield start at this ground speed (m/s) and are
+## full at speed_lines_full.
+@export var speed_lines_from: float
+@export var speed_lines_full: float
 @export var shake_max_deg: float
 @export var shake_max_offset: float
 @export var trauma_decay: float

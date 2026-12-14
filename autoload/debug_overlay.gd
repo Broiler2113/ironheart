@@ -1,8 +1,9 @@
 extends CanvasLayer
-## F3 debug overlay (FPS, physics bodies, particles, mech, monster, city,
-## phase, run seed, weather) and debug hotkeys: F5 heal, F6 kill targeted
-## part, F7 next phase, F8 debris storm, F9 god mode, F10 pause, F11 step one
-## physics frame while paused (spec v2: no slow motion).
+## F3 debug overlay (FPS and the frame time split into process, physics and
+## render, physics bodies, particles, mech, monster, city, phase, run seed,
+## weather) and debug hotkeys: F4 teleport to the crosshair, F5 heal, F6
+## kill targeted part, F7 next phase, F8 debris storm, F9 god mode, F10
+## pause, F11 step one physics frame while paused (spec v2: no slow motion).
 
 const REFRESH: float = 0.25
 
@@ -40,12 +41,16 @@ func _ready() -> void:
 			_capture_setup = arg.get_slice("=", 1)
 		elif arg == "--debug-overlay":
 			visible = true
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), visible)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_overlay"):
 		visible = not visible
 		_timer = 0.0
+		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), visible)
+	elif event.is_action_pressed(&"debug_teleport"):
+		_call(GameState.mech, &"debug_teleport")
 	elif event.is_action_pressed(&"debug_god_mode"):
 		GameState.god_mode = not GameState.god_mode
 	elif event.is_action_pressed(&"debug_pause"):
@@ -84,10 +89,13 @@ func _process(delta: float) -> void:
 
 
 func lines() -> PackedStringArray:
+	var vp: RID = get_viewport().get_viewport_rid()
 	var out := PackedStringArray([
-		"%s  FPS %d  frame %.1f ms  draw calls %d" % [GameInfo.TITLE, Engine.get_frames_per_second(),
-			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+		"%s  FPS %d  draw calls %d" % [GameInfo.TITLE, Engine.get_frames_per_second(),
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)],
+		"frame ms: process %.2f  physics %.2f  render cpu %.2f gpu %.2f" % [Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+			RenderingServer.viewport_get_measured_render_time_cpu(vp), RenderingServer.viewport_get_measured_render_time_gpu(vp)],
 		"rigid bodies active %d  particles ~%d%s%s" % [awake_rigid_bodies(), _particle_count(),
 			"  PAUSED" if get_tree().paused else "", "  GOD" if GameState.god_mode else ""],
 		"flow %s  phase %d  fight time %.0fs" % [GameState.Flow.keys()[GameState.flow], GameState.phase, GameState.fight_time],

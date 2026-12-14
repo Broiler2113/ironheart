@@ -2,9 +2,10 @@ class_name HudCanvas
 extends Control
 ## Draws the combat HUD: head dot, weapon convergence reticle (sized by
 ## spread), lead indicator, target brackets with lock progress, hit markers,
-## the power / heat / boost / shield / ammo gauges, component damage, the
-## repair menu, damage warnings, the compass strip, incoming-attack arrows,
-## the objective and comms subtitles.
+## the power / heat / jets / dash / shield / ammo gauges, component damage,
+## the repair menu, damage warnings, the compass strip with the speed
+## readout under it, incoming-attack arrows, the objective and comms
+## subtitles.
 
 const HUD_COLOR := Color(0.55, 1.0, 0.75, 0.9)
 const WARN_COLOR := Color(1.0, 0.7, 0.2, 0.95)
@@ -156,6 +157,7 @@ func _draw() -> void:
 	_draw_boss()
 	_draw_feed()
 	_draw_compass()
+	_draw_speed()
 	_drawthreats(cam)
 	_draw_grapple(cam)
 	_draw_comms()
@@ -246,7 +248,16 @@ func _draw_gauges() -> void:
 	var sh: ShieldSystem = mech.shield
 	var sh_text: String = "BROKEN" if sh.is_broken() else ("UP" if sh.raised else "")
 	_bar(base + Vector2(0.0, 26.0), "SHIELD", sh.capacity / maxf(sh.capacity_max, 1.0), CRIT_COLOR if sh.is_broken() else HUD_COLOR, sh_text)
-	_bar(base + Vector2(0.0, 52.0), "BOOST", mech.boost.fuel / maxf(mech.boost.fuel_max, 1.0), HUD_COLOR, "")
+	_bar(base + Vector2(0.0, 52.0), "JETS", mech.jets.fuel, HUD_COLOR if mech.jets.fuel > 0.2 else WARN_COLOR, "", 100.0)
+	var b: BoostSystem = mech.boost
+	var dash: Vector2 = base + Vector2(180.0, 52.0)
+	_text(dash + Vector2(0.0, 12.0), "DASH", HUD_COLOR, 13)
+	for i: int in b.max_charges:
+		var r := Rect2(dash + Vector2(44.0 + 22.0 * float(i), 0.0), Vector2(18.0, 14.0))
+		var f: float = clampf(b.level() - float(i), 0.0, 1.0)
+		draw_rect(r, Color(0.0, 0.0, 0.0, 0.35))
+		draw_rect(Rect2(r.position, Vector2(r.size.x * f, r.size.y)), Color(HUD_COLOR, 0.8 if f >= 1.0 else 0.3))
+		draw_rect(r, HUD_COLOR, false, 1.0)
 	var al: Vector3 = mech.power.allocation
 	var names: Array[String] = ["WPN", "SHD", "MOB"]
 	for i: int in 3:
@@ -296,7 +307,7 @@ func _draw_integrity() -> void:
 	if it.menu_open:
 		var cancel_sel: bool = it.menu_index >= n
 		_text(base + Vector2(0.0, 32.0 + 18.0 * float(n)), ("> " if cancel_sel else "") + "CANCEL", HUD_COLOR, 12)
-		_text(base + Vector2(0.0, -10.0), "REPAIR: TAB SELECT, G CONFIRM", WARN_COLOR, 13)
+		_text(base + Vector2(0.0, -10.0), "REPAIR: %s SELECT, %s CONFIRM" % [Bindings.key(&"cycle_target"), Bindings.key(&"repair")], WARN_COLOR, 13)
 	elif it.repairing != &"":
 		var t: float = 1.0 - it.repair_left / maxf(mech.stats.repair_duration, 0.01)
 		_bar(base + Vector2(0.0, -24.0), "REPAIR", t, WARN_COLOR, _pretty(it.repairing), 160.0, 10.0)
@@ -395,6 +406,30 @@ func _draw_feed() -> void:
 
 ## Heading strip under the boss bar (0 = north = -z), with the monster's
 ## bearing.
+## Speed readout (spec v2 7.2): the mech's real ground speed.
+func speed_kmh() -> int:
+	return roundi(mech.ground_speed() * 3.6)
+
+
+func _draw_speed() -> void:
+	var mode: String = ""
+	if mech.boost.is_active():
+		mode = "DASH"
+	elif mech.slamming:
+		mode = "SLAM"
+	elif mech.jets.active:
+		mode = "JETS"
+	elif mech.sliding():
+		mode = "SLIDE"
+	elif mech.input.sprint and mech.input.move > 0.0:
+		mode = "SPRINT"
+	var line: String = "%d KM/H" % speed_kmh()
+	var w: float = _font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	_text(Vector2(size.x * 0.5 - w * 0.5, 126.0), line, HUD_COLOR, 20)
+	if mode != "":
+		_text(Vector2(size.x * 0.5 + w * 0.5 + 10.0, 126.0), mode, WARN_COLOR, 13)
+
+
 func _draw_compass() -> void:
 	var w: float = 420.0
 	var cx: float = size.x * 0.5

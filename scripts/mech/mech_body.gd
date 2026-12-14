@@ -22,6 +22,7 @@ const PUNCH_REACH: float = 5.5
 ## Forearms tilt up a little at guard so the fists show in the side windows.
 const GUARD_TILT: float = 0.08
 const SPIKE_REST_Z: float = -6.0
+const TORSO_Y: float = 15.5
 
 var legs_pivot: Node3D
 var torso_pivot: Node3D
@@ -63,7 +64,7 @@ func build() -> void:
 		_hips.append(hip)
 		_knees.append(knee)
 
-	torso_pivot = MeshUtil.pivot("Torso", self, Vector3(0.0, 15.5, 0.0))
+	torso_pivot = MeshUtil.pivot("Torso", self, Vector3(0.0, TORSO_Y, 0.0))
 	MeshUtil.cylinder(2.6, 3.0, 3.0, dark, torso_pivot, Vector3(0.0, 1.5, 0.0))
 	upper_pivot = MeshUtil.pivot("Upper", torso_pivot, Vector3(0.0, 7.0, 0.0))
 	MeshUtil.box(Vector3(10.0, 6.6, 7.6), hull, upper_pivot, Vector3(0.0, -0.2, 1.2))
@@ -149,15 +150,20 @@ func build() -> void:
 		hitboxes[comp] = area
 
 
-## Pose the rig. stride_phase in radians (0..TAU per two steps), moving 0..1.
-func pose(legs_heading: float, torso_world_yaw: float, pitch: float, stride_phase: float, moving: float) -> void:
+## Pose the rig. stride_phase in radians (0..TAU per two steps), moving
+## 0..1; drop (m) lowers the whole body, hitboxes and cockpit included, into
+## the slide pose (left leg thrown forward, right leg trailing).
+func pose(legs_heading: float, torso_world_yaw: float, pitch: float, stride_phase: float, moving: float, drop: float = 0.0) -> void:
 	legs_pivot.rotation.y = legs_heading
+	legs_pivot.position.y = -drop
 	torso_pivot.rotation.y = torso_world_yaw
+	torso_pivot.position.y = TORSO_Y - drop
 	upper_pivot.rotation.x = pitch
+	var k: float = clampf(drop / 6.0, 0.0, 1.0)
 	for i: int in 2:
 		var s: float = sin(stride_phase + PI * float(i))
-		_hips[i].rotation.x = s * 0.32 * moving
-		_knees[i].rotation.x = maxf(0.0, -cos(stride_phase + PI * float(i))) * 0.5 * moving
+		_hips[i].rotation.x = lerpf(s * 0.32 * moving, 1.0 if i == 0 else -0.5, k)
+		_knees[i].rotation.x = lerpf(maxf(0.0, -cos(stride_phase + PI * float(i))) * 0.5 * moving, 0.1 if i == 0 else 0.9, k)
 
 
 ## Arm extension per arm (-1 drawn back, 0 guard, 1 punch thrown) and the

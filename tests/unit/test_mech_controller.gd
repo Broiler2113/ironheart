@@ -48,9 +48,10 @@ func test_walks_forward_with_inertia() -> void:
 	var start: Vector3 = mech.global_position
 	mech.input.move = 1.0
 	_run(0.5)
-	assert_lt(mech.speed, mech.stats.walk_speed * 0.6, "accelerates slowly")
+	assert_lt(mech.speed, mech.stats.cruise_speed * 0.6, "accelerates over accel_time")
 	_run(1.5)
-	assert_almost_eq(mech.speed, mech.stats.walk_speed, 0.05)
+	assert_almost_eq(mech.speed, mech.stats.cruise_speed, 0.2)
+	assert_almost_eq(mech.ground_speed(), mech.stats.cruise_speed, 0.3, "ground speed is the cruise speed")
 	var moved: Vector3 = mech.global_position - start
 	assert_gt(-moved.z, 10.0, "moved forward (-Z)")
 	assert_lt(absf(moved.x), 0.5)
@@ -61,22 +62,129 @@ func test_walks_forward_with_inertia() -> void:
 	assert_almost_eq(mech.speed, 0.0, 0.01)
 
 
+func test_sprint_is_faster_and_builds_more_slowly() -> void:
+	mech.input.move = 1.0
+	mech.input.sprint = true
+	_run(mech.stats.accel_time)
+	assert_almost_eq(mech.speed, mech.stats.cruise_speed, 1.5, "cruise first")
+	_run(mech.stats.sprint_accel_time * 0.5)
+	assert_lt(mech.speed, mech.stats.sprint_speed - 3.0, "then builds to sprint over sprint_accel_time")
+	_run(mech.stats.sprint_accel_time)
+	assert_almost_eq(mech.speed, mech.stats.sprint_speed, 0.3)
+	assert_almost_eq(mech.ground_speed(), mech.stats.sprint_speed, 0.5)
+	mech.input.move = -1.0
+	_run(4.0)
+	assert_almost_eq(mech.speed, -mech.stats.cruise_speed, 0.2, "no sprinting backwards")
+
+
 func test_legs_turn_at_rate() -> void:
 	mech.input.turn = 1.0
 	_run(1.0)
 	assert_almost_eq(rad_to_deg(mech.legs_heading), -mech.stats.leg_turn_rate_deg, 1.0)
 
 
-func test_boost_bursts_and_costs_fuel() -> void:
+func test_dash_bursts_and_spends_a_charge() -> void:
 	var start: Vector3 = mech.global_position
 	mech.input.turn = 1.0
 	mech.input.boost_pressed = true
 	mech._physics_process(DT)
+	assert_gt(mech.ground_speed(), mech.stats.boost_speed * 0.9, "bursts at boost_speed")
 	mech.input.turn = 0.0
 	_run(mech.stats.boost_duration)
 	var moved: float = (mech.global_position - start).length()
-	assert_gt(moved, 6.0, "boost covers ground fast")
-	assert_almost_eq(mech.boost.fuel, mech.stats.boost_fuel_max - mech.stats.boost_cost, 0.5)
+	assert_gt(moved, mech.stats.boost_speed * mech.stats.boost_duration * 0.6, "a dash covers ground fast")
+	assert_eq(mech.boost.charges, mech.stats.boost_charges - 1)
+
+
+func test_jets_climb_to_the_cap_then_fall_and_refill() -> void:
+	var ground_y: float = mech.global_position.y
+	var top: float = ground_y
+	mech.input.jets = true
+	for i: int in int((mech.stats.jet_burn_time + 0.2) / DT):
+		mech._physics_process(DT)
+		top = maxf(top, mech.global_position.y)
+	assert_almost_eq(mech.jets.fuel, 0.0, 0.001, "the tank ran dry")
+	mech.input.jets = false
+	for i: int in int(4.0 / DT):
+		mech._physics_process(DT)
+		top = maxf(top, mech.global_position.y)
+	assert_between(top - ground_y, mech.stats.jet_max_height - 4.0, mech.stats.jet_max_height + 0.5, "climbs to max height")
+	assert_true(mech.is_on_floor(), "falls back down")
+	_run(mech.stats.jet_refill_time)
+	assert_almost_eq(mech.jets.fuel, 1.0, 0.001, "refills on the ground")
+
+
+func test_slide_keeps_speed_and_lowers_the_cockpit() -> void:
+	mech.input.move = 1.0
+	_run(2.0)
+	var eye: float = mech.rig.global_position.y
+	var cockpit_box: float = (mech.body.hitboxes[&"cockpit"] as Node3D).global_position.y
+	var v: float = mech.speed
+	mech.input.slide_pressed = true
+	_run(0.5)
+	assert_true(mech.sliding())
+	assert_gt(mech.speed, v - mech.stats.slide_friction * 0.5 - 0.5, "keeps its speed")
+	assert_lt(mech.rig.global_position.y, eye - mech.stats.slide_drop * 0.8, "the cockpit drops")
+	assert_lt((mech.body.hitboxes[&"cockpit"] as Node3D).global_position.y, cockpit_box - mech.stats.slide_drop * 0.8, "so do the hitboxes")
+	_run(mech.stats.slide_time)
+	assert_false(mech.sliding())
+	mech.input.slide_pressed = true
+	_run(0.1)
+	assert_false(mech.sliding(), "cooldown")
+	_run(mech.stats.slide_cooldown)
+	assert_almost_eq(mech.rig.global_position.y, eye, 0.5, "back up")
+	mech.input.slide_pressed = true
+	_run(0.1)
+	assert_true(mech.sliding(), "slides again after the cooldown")
+
+
+func test_air_slam_hits_on_landing() -> void:
+	var target := SlamTarget.new()
+	add_child_autofree(target)
+	target.global_position = mech.global_position + Vector3(12.0, 4.0, 0.0)
+	await get_tree().physics_frame
+	mech.input.slide_pressed = true
+	_run(DT)
+	assert_true(mech.sliding(), "on the ground the button slides")
+	_run(mech.stats.slide_time + mech.stats.slide_cooldown)
+	mech.input.jets = true
+	_run(1.0)
+	mech.input.jets = false
+	mech.input.slide_pressed = true
+	_run(DT)
+	assert_true(mech.slamming, "in the air it slams")
+	assert_lt(mech.velocity.y, -mech.stats.slam_dive_speed + 0.1, "diving")
+	for i: int in 300:
+		_run(DT)
+		if not mech.slamming:
+			break
+	assert_false(mech.slamming)
+	assert_true(mech.is_on_floor())
+	assert_gt(target.damage, mech.stats.slam_damage * 0.5, "the shockwave hits")
+	mech.input.jets = true
+	_run(0.6)
+	mech.input.jets = false
+	mech.input.slide_pressed = true
+	_run(DT)
+	assert_false(mech.slamming, "cooldown")
+
+
+class SlamTarget extends Area3D:
+	var damage: float = 0.0
+
+	func _ready() -> void:
+		collision_layer = Layers.MONSTER_HITBOX
+		collision_mask = 0
+		set_meta(&"damage_target", self)
+		var cs := CollisionShape3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = 3.0
+		cs.shape = sphere
+		add_child(cs)
+
+	func take_hit(info: DamageInfo, _collider: Object) -> int:
+		damage += info.amount
+		return DamageInfo.Hit.ARMOR
 
 
 func test_aim_target_points_torso() -> void:
@@ -98,12 +206,14 @@ func test_damaged_legs_slow_the_walk() -> void:
 	_cripple(&"legs", 0.1)
 	mech.input.move = 1.0
 	_run(3.0)
-	assert_almost_eq(mech.speed, mech.stats.walk_speed * mech.integrity.move_mult(), 0.05)
-	assert_lt(mech.speed, mech.stats.walk_speed * 0.8, "speed penalty")
+	assert_almost_eq(mech.speed, mech.stats.cruise_speed * mech.integrity.move_mult(), 0.1)
+	assert_lt(mech.speed, mech.stats.cruise_speed * 0.8, "speed penalty")
 	_cripple(&"legs", 0.0)
 	mech.input.boost_pressed = true
+	mech.input.jets = true
 	_run(0.2)
 	assert_false(mech.boost.is_active(), "no boost without legs")
+	assert_false(mech.jets.active, "no jets either")
 
 
 func test_destroyed_arm_disables_its_weapon() -> void:

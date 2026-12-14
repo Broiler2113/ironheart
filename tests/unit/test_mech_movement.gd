@@ -1,5 +1,6 @@
 extends GutTest
 
+const DT: float = 1.0 / 60.0
 var stats: MechStats
 
 
@@ -44,40 +45,96 @@ func test_torso_compensates_leg_turn_within_limit() -> void:
 	assert_almost_eq(t.target_yaw, -t.yaw_limit, 0.0001)
 
 
-func test_boost_consumes_fuel_and_blocks_when_empty() -> void:
+func _step(b: BoostSystem, seconds: float, mult: float = 1.0) -> void:
+	for i: int in int(round(seconds / DT)):
+		b.update(DT, mult)
+
+
+func test_movement_parameters_are_ordered() -> void:
+	assert_gt(stats.sprint_speed, stats.cruise_speed, "sprint is faster than cruise")
+	assert_gt(stats.boost_speed, stats.sprint_speed, "a dash is faster than a sprint")
+	assert_gt(stats.sprint_accel_time, stats.accel_time, "sprint builds more slowly")
+	assert_gt(stats.boost_charges, 1)
+	assert_true(stats.air_control > 0.0 and stats.air_control < 1.0)
+	assert_lt(stats.slide_friction * stats.slide_time, stats.cruise_speed * 0.5, "a slide keeps most of its speed")
+
+
+func test_boost_spends_charges_and_blocks_when_empty() -> void:
 	var b := BoostSystem.new()
 	b.configure(stats)
-	var boosts: int = 0
+	assert_eq(b.charges, stats.boost_charges)
+	var dashes: int = 0
 	while b.try_start(Vector3.FORWARD):
-		boosts += 1
-		for i: int in 30:
-			b.update(1.0 / 60.0, 0.0)
-	assert_eq(boosts, int(stats.boost_fuel_max / stats.boost_cost))
-	assert_lt(b.fuel, stats.boost_cost)
+		dashes += 1
+		_step(b, stats.boost_duration + 0.05)
+	assert_eq(dashes, stats.boost_charges)
+	assert_eq(b.charges, 0)
 	assert_false(b.can_boost())
 
 
-func test_boost_duration_and_regen() -> void:
+func test_boost_charges_come_back_one_at_a_time() -> void:
+	var b := BoostSystem.new()
+	b.configure(stats)
+	b.charges = 0
+	_step(b, stats.boost_recharge - 0.1)
+	assert_eq(b.charges, 0, "not before boost_recharge")
+	_step(b, 0.2)
+	assert_eq(b.charges, 1)
+	_step(b, stats.boost_recharge)
+	assert_eq(b.charges, 2, "the next one takes another boost_recharge")
+	_step(b, stats.boost_recharge * 3.0)
+	assert_eq(b.charges, stats.boost_charges, "stops at the maximum")
+	assert_eq(b.level(), float(stats.boost_charges))
+	var hurt := BoostSystem.new()
+	hurt.configure(stats)
+	hurt.charges = 0
+	_step(hurt, stats.boost_recharge, stats.boost_damaged_regen_mult)
+	assert_eq(hurt.charges, 0, "damaged legs recharge more slowly")
+	assert_almost_eq(hurt.level(), stats.boost_damaged_regen_mult, 0.02)
+
+
+func test_boost_duration_and_no_retrigger() -> void:
 	var b := BoostSystem.new()
 	b.configure(stats)
 	assert_true(b.try_start(Vector3.LEFT))
 	assert_true(b.is_active())
-	assert_false(b.try_start(Vector3.LEFT), "no re-trigger mid-boost")
-	for i: int in int(ceil(stats.boost_duration * 60.0)) + 1:
-		b.update(1.0 / 60.0, 1.0)
+	assert_false(b.try_start(Vector3.LEFT), "no re-trigger mid-dash")
+	_step(b, stats.boost_duration + DT)
 	assert_false(b.is_active())
-	var after: float = b.fuel
-	for i: int in 120:
-		b.update(1.0 / 60.0, 1.0)
-	assert_gt(b.fuel, after, "regenerates after the delay")
-	var b2 := BoostSystem.new()
-	b2.configure(stats)
-	b.fuel = 0.0
-	b2.fuel = 0.0
-	for i: int in 120:
-		b.update(1.0 / 60.0, 1.0)
-		b2.update(1.0 / 60.0, stats.boost_damaged_regen_mult)
-	assert_almost_eq(b2.fuel, b.fuel * stats.boost_damaged_regen_mult, 0.01, "damaged regen is slower")
+	assert_eq(b.charges, stats.boost_charges - 1)
+
+
+func test_jets_burn_fuel_and_refill_on_the_ground_only() -> void:
+	var j := JumpJets.new()
+	j.configure(stats)
+	var t: float = 0.0
+	while j.update(DT, true, false):
+		t += DT
+	assert_almost_eq(t, stats.jet_burn_time, 0.05, "a full tank lasts jet_burn_time")
+	assert_eq(j.fuel, 0.0)
+	assert_false(j.update(DT, true, true), "no thrust on an empty tank")
+	j.fuel = 0.0
+	j.update(1.0, false, false)
+	assert_eq(j.fuel, 0.0, "no refill in the air")
+	for i: int in int(stats.jet_refill_time / DT) + 1:
+		j.update(DT, false, true)
+	assert_eq(j.fuel, 1.0, "full after jet_refill_time on the ground")
+
+
+func test_jets_climb_eases_into_a_hover_at_max_height() -> void:
+	var j := JumpJets.new()
+	j.configure(stats)
+	assert_almost_eq(j.climb(stats.jet_climb_speed, 0.0, DT), stats.jet_climb_speed, 0.001)
+	assert_almost_eq(j.climb(0.0, stats.jet_max_height, DT), 0.0, 0.001, "hovers at the cap")
+	var h: float = 0.0
+	var vy: float = 0.0
+	var top: float = 0.0
+	for i: int in 900:
+		vy = j.climb(vy, h, DT)
+		h += vy * DT
+		top = maxf(top, h)
+	assert_lt(top, stats.jet_max_height + 0.5, "never climbs past max height")
+	assert_almost_eq(h, stats.jet_max_height, 0.5)
 
 
 func test_boost_invulnerability_first_hit_only() -> void:

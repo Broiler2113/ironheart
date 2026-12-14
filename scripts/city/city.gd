@@ -44,7 +44,7 @@ func build(p_layout: CityLayout = null) -> void:
 	debris = DebrisPool.new()
 	debris.name = "Debris"
 	add_child(debris)
-	debris.setup(Settings.quality_preset().debris_cap, layout)
+	debris.setup(Settings.quality_preset().debris_cap - DebrisPool.PART_RESERVE, layout)
 	_rng.seed = city_seed + 2
 	plan = CityGenerator.plan(layout, city_seed)
 	_build_ground_cover()

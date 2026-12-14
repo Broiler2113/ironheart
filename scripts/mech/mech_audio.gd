@@ -3,10 +3,11 @@ extends Node
 ## The mech's continuous sounds, driven from its state every frame (spec
 ## 10.3): reactor hum (pitch with power and heat), servos (with walking and
 ## torso turning), the rotary's spin-up and fire, the plasma charge whine,
-## the vents, and the heat, critical and lock-on alarms.
+## the vents, the jump jets, wind rising with ground speed (spec v2 7.1),
+## and the heat, critical and lock-on alarms.
 
 const LOOPS: Array[StringName] = [&"reactor_hum", &"servo_whine", &"rotary_spin", &"rotary_fire", &"plasma_whine",
-	&"vent_hiss", &"alarm_heat", &"alarm_critical", &"lock_tone", &"lock_solid"]
+	&"vent_hiss", &"jets_roar", &"speed_wind", &"alarm_heat", &"alarm_critical", &"lock_tone", &"lock_solid"]
 
 var mech: Mech = null
 
@@ -20,13 +21,16 @@ func _process(_delta: float) -> void:
 	var overheated: bool = mech.heat.is_overheated()
 	var down: bool = overheated or mech.emp_left > 0.0
 	var critical: bool = mech.cockpit.alert == MechIntegrity.Alert.CRITICAL
-	var servo: float = clampf(absf(mech.speed) / mech.stats.walk_speed + absf(mech.torso.yaw_vel) * 0.5, 0.0, 1.5)
+	var servo: float = clampf(absf(mech.speed) / mech.stats.cruise_speed + absf(mech.torso.yaw_vel) * 0.5, 0.0, 1.5)
+	var wind: float = clampf((mech.ground_speed() - 12.0) / 60.0, 0.0, 1.0)
 	AudioManager.loop(&"reactor_hum", 0.6 + 0.4 * hot, (0.55 if down else 0.8 + 0.2 * mech.power.pool_mult) + 0.35 * hot)
 	AudioManager.loop(&"servo_whine", minf(servo, 1.0), 0.8 + 0.4 * servo)
 	AudioManager.loop(&"rotary_spin", w.spin, 0.5 + 0.9 * w.spin)
 	AudioManager.loop(&"rotary_fire", 1.0 if w.firing_rotary else 0.0)
 	AudioManager.loop(&"plasma_whine", 1.0 if w.charge > 0.0 else 0.0, 0.6 + 1.2 * w.charge)
 	AudioManager.loop(&"vent_hiss", 1.0 if mech.venting or overheated else 0.0)
+	AudioManager.loop(&"jets_roar", 1.0 if mech.jets.active else 0.0)
+	AudioManager.loop(&"speed_wind", wind, 0.8 + 0.6 * wind)
 	AudioManager.loop(&"alarm_heat", 1.0 if mech.heat.is_warning() and not critical else 0.0)
 	AudioManager.loop(&"alarm_critical", 1.0 if critical else 0.0)
 	AudioManager.loop(&"lock_tone", 1.0 if w.lock.state == LockOn.State.LOCKING else 0.0)

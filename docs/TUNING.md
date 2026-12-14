@@ -36,7 +36,7 @@ losing.
 | msaa | 0 = off, 1 = 2x, 2 = 4x |
 | particle_mult | Scales particle amounts of every pooled effect |
 | max_gpu_particles | Budget of simultaneously emitting particles |
-| debris_cap | Hard cap of pooled debris rigid bodies |
+| debris_cap | Hard cap of awake rigid bodies; the debris pool gets this minus `DebrisPool.PART_RESERVE` (8) for severed monster parts and plates |
 | decal_cap | Size of the blood/crack decal pool |
 
 Shipped values (checked against the `.tres` files by `tests/unit/test_vfx.gd`,
@@ -59,26 +59,38 @@ limits are broken (see the README's Performance section).
 
 ## Mech — `data/mech/mech_stats.tres` (`MechStats`)
 
-Grouped in the inspector: Movement, Torso and head, Boost, Camera, Power,
-Heat, Shield, Damage, Repair, City collisions. Power multipliers follow
+Grouped in the inspector: Movement, Torso and head, Boost, Jump jets, Slide
+and air slam, Camera, Power, Heat, Shield, Damage, Repair, City collisions,
+Grapple and finisher. The movement numbers are spec v2 7.1's starting
+values (cruise 28, sprint 45, dash 100 m/s for 0.35 s with 3 charges and 4 s
+recharge, jets to 40 m, legs 120°/s); `mech_movement` checks the HUD
+readout against them. Power multipliers follow
 `0.5 + 0.5 * share * pool_mult / (1/3)`: a balanced split gives 1.0 on every
 system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 
 | Field | Purpose | Safe range |
 |---|---|---|
-| walk_speed | Top walking speed (m/s) at full mobility power | 6 – 11 |
-| accel_time, decel_time | Seconds from standstill to top speed and back (the weight of the walk) | 0.6 – 2, 0.5 – 1.5 |
-| leg_turn_rate_deg | Leg (heading) turn rate, degrees per second | 25 – 60 |
+| cruise_speed, sprint_speed | Top speed on the legs and holding sprint (forward only), m/s at balanced mobility power | 20 – 35, 35 – 55 |
+| accel_time, sprint_accel_time, decel_time | Seconds from standstill to cruise, from cruise to sprint (slower, spec), and from cruise to a stop: the mech's weight | 0.6 – 1.4, 1 – 2.5, 0.6 – 1.4 |
+| air_control | Share of that acceleration left in the air | 0.15 – 0.6 |
+| leg_turn_rate_deg | Leg (heading) turn rate, degrees per second | 80 – 150 |
 | gravity | Fall acceleration (m/s²); above g so the mech lands heavily | 20 – 40 |
-| stride_length | Metres per step: footstep sound, shake and crush rhythm | 5 – 10 |
+| stride_length | Metres per step: footstep sound, shake and crush rhythm, leg swing | 10 – 18 |
 | torso_yaw_limit_deg, torso_pitch_min_deg, torso_pitch_max_deg | How far the torso aims off the legs | 90 – 150, -35 – -15, 25 – 45 |
 | torso_stiffness, torso_damping | Spring that drags the torso toward the aim (heavier below ~40) | 35 – 80, 9 – 18 |
 | mouse_deg_per_px, stick_deg_per_sec | Aim speed before the settings menu's sensitivity | 0.04 – 0.15, 70 – 160 |
 | head_yaw_limit_deg, head_pitch_limit_deg, head_return_speed | Free look (Alt) limits and how fast the head recentres | 50 – 90, 25 – 50, 3 – 10 |
-| boost_speed, boost_duration | Boost burst speed (m/s) and length (s) | 22 – 40, 0.25 – 0.5 |
-| boost_fuel_max, boost_cost, boost_regen, boost_regen_delay | Fuel, cost per boost (3 back to back at 100/34), regen per second and delay | 100, 25 – 50, 10 – 25, 0.3 – 1.2 |
-| boost_invuln_window, boost_invuln_enabled | I-frames at the start of a boost (the bot pilot's dodges rely on them) | 0.1 – 0.25 |
-| step_bob, step_roll_deg, breathing_amp, boost_fov_kick | Camera bob and roll per step, idle breathing, FOV kick on boost (all scaled by the head-bob setting where it applies) | 0 – 0.15, 0 – 1.5, 0 – 0.02, 0 – 14 |
+| boost_speed, boost_duration | Dash burst speed (m/s, easing to 55% by the end) and length (s) | 70 – 120, 0.25 – 0.5 |
+| boost_charges, boost_recharge, boost_damaged_regen_mult | Dash charges, seconds to rebuild one (one at a time, scaled by mobility power), the rebuild rate with damaged legs | 2 – 4, 2.5 – 6, 0.3 – 0.8 |
+| boost_invuln_window, boost_invuln_enabled | I-frames at the start of a dash (the bot pilot's dodges rely on them) | 0.1 – 0.25 |
+| jet_climb_speed, jet_accel | Jump-jet climb speed (m/s) and how fast thrust reaches it (no gravity while firing) | 15 – 30, 30 – 70 |
+| jet_max_height | Most height gained over the takeoff point; the climb eases into a hover over its last 10 m | 25 – 60 |
+| jet_burn_time, jet_refill_time | Seconds of thrust in a full tank; seconds to refill it, on the ground only | 1.5 – 4, 2 – 5 |
+| slide_time, slide_friction, slide_cooldown | Slide length (s), speed it loses per second (m/s²; it keeps the rest), seconds before the next | 0.6 – 1.4, 3 – 12, 0.6 – 2 |
+| slide_drop | How far the body drops in a slide (m): the hitboxes and the cockpit go with it | 4 – 8 |
+| slam_dive_speed, slam_radius, slam_damage, slam_cooldown | Air slam (slide in the air): dive speed, landing shockwave radius and damage (Combat.explode falloff), cooldown | 40 – 70, 20 – 40, 150 – 400, 3 – 8 |
+| step_bob, step_roll_deg, breathing_amp, boost_fov_kick | Camera bob and roll per step, idle breathing, FOV kick on a dash in horizontal degrees (all scaled by the head-bob setting where it applies) | 0 – 0.15, 0 – 1.5, 0 – 0.02, 0 – 14 |
+| speed_lines_from, speed_lines_full | Ground speeds (m/s) where the windshield speed lines start and reach full strength (the speed lines setting turns them off) | 25 – 40, 60 – 100 |
 | shake_max_deg, shake_max_offset, trauma_decay, footstep_trauma | Screen shake at full trauma, trauma lost per second, trauma per step | 2 – 7, 0.1 – 0.3, 0.8 – 2, 0.05 – 0.2 |
 | preset_weapons, preset_shield, preset_mobility, preset_balanced | Weapons, shield, mobility shares per preset (normalised) | each share 0.15 – 0.6 |
 | preset_transition_time | Seconds to blend between presets (spec: 0.6) | 0.3 – 1 |
@@ -99,7 +111,7 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 | crush_radius | Wading spheres (and footsteps at 60%) that crush cells and props | 4 – 8 |
 | bump_speed, bump_cooldown | Speed into a wall (m/s) that counts as a bump; seconds between bumps | 3 – 6, 0.5 – 1.5 |
 | grapple_range | A downed monster's targeted arm, tail, jaw or leg (and the core, for the finisher) within this distance of the cockpit can be grappled (spec: about 18 m) | 14 – 24 |
-| grapple_gain, grapple_decay, grapple_time_limit | Struggle progress per alternating F/V press, decay per second, seconds before the grip slips (0.09, 0.12, 6: about 3 to 5 s of steady presses) | 0.06 – 0.14, 0.05 – 0.2, 4 – 9 |
+| grapple_gain, grapple_decay, grapple_time_limit | Struggle progress per alternating melee / left alt-fire press, decay per second, seconds before the grip slips (0.09, 0.12, 6: about 3 to 5 s of steady presses) | 0.06 – 0.14, 0.05 – 0.2, 4 – 9 |
 | finisher_lock_time, finisher_charge_time, finisher_recover_time | Finisher stages: lock onto the core, bunker charge, hold after the thrust | 0.5 – 1.2, 1 – 2, 1 – 2.5 |
 
 ### Damage and repair (spec 7.3) — `MechIntegrity`
@@ -117,7 +129,7 @@ through drains the component and the total structure. Effects start below
 | torso | 1200 | 0.3 | 10 | Glass cracks, sparks in the cockpit | Hits go to the exposed reactor |
 | reactor | 800 | 0.35 | 10 | Smaller power pool, slower cooling | Fight lost |
 | left_arm / right_arm | 650 | 0.2 | 6 | Weapon spread | Weapon unusable |
-| legs | 1000 | 0.25 | 8 | Slower walk and turn, slower boost regen, more shake | Crawl, no boost |
+| legs | 1000 | 0.25 | 8 | Slower travel and turn, slower dash recharge, more shake | Crawl, no dash or jets |
 
 Hits on a destroyed arm, leg or sensor go to the torso. SHOCK damage always
 lands on the sensors.
