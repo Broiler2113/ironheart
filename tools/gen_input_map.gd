@@ -34,6 +34,7 @@ const DEFAULTS: Dictionary = {
 	"support_1": ["key:Z", "joy:13"],
 	"support_2": ["key:X", "joy:14"],
 	"support_3": ["key:G", "joy:12"],
+	"support_4": ["key:T"],
 	"preset_weapons": ["key:1"],
 	"preset_shield": ["key:2"],
 	"preset_mobility": ["key:3"],

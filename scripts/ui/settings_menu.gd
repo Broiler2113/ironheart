@@ -11,7 +11,7 @@ signal closed
 const REMAP_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"strafe_left", &"strafe_right", &"fire_left", &"fire_right",
 	&"alt_fire_left", &"alt_fire_right", &"fire_shoulder", &"sprint", &"boost", &"slide", &"shield",
-	&"melee", &"vent", &"overdrive", &"support_1", &"support_2", &"support_3", &"cycle_target",
+	&"melee", &"vent", &"overdrive", &"support_1", &"support_2", &"support_3", &"support_4", &"cycle_target",
 	&"panel_mode", &"repair", &"wipe", &"free_look", &"preset_weapons", &"preset_shield",
 	&"preset_mobility", &"preset_balanced", &"pause",
 ]

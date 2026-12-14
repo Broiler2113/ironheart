@@ -621,7 +621,7 @@ prices repairs. Until the node map (M18) each won mission is one depth and
 | price_inflation | Prices grow by this share per depth | 0 – 0.08 |
 | sell_share | Share of an item's price paid when selling | 0.3 – 0.6 |
 | shop_slots | Slots per shop | 5 |
-| relic_chance, consumable_chance | Chance a slot holds a relic or a consumable (one slot always holds one of them) | 0 – 0.15, 0.05 – 0.3 |
+| relic_chance, support_chance, consumable_chance | Chance a slot holds a relic, a support or a consumable (one slot always holds one of them) | 0 – 0.15, 0.05 – 0.3, 0.05 – 0.3 |
 | max_same_slot, max_legendary | Variety: modules of one slot type, and legendaries, per shop | 2, 1 |
 | base_reroll, reroll_growth, reroll_depth | reroll_cost(n) = round(base × growth^n × (1 + reroll_depth × depth)); n counts paid rerolls since the last automatic refresh | 75, 1.4, 0.08 |
 | missions_per_region | Missions per region (each new region refreshes the shop unless locked) | 2 – 5 |
@@ -705,7 +705,8 @@ the rarity quality, the affixes, and the ammo type on ballistic arm weapons.
 
 | ItemCatalog field | Purpose | Safe range |
 |---|---|---|
-| modules, affixes, sets, relics, consumables | Everything that can drop, roll or be bought | — |
+| modules, affixes, sets, relics, consumables, supports | Everything that can drop, roll or be bought | — |
+| starter_deck | A new run's supports, and the deck in a Quick fight | 1 – 3 ids |
 | affix_count | Affixes rolled per rarity, Common to Legendary | 0 – 3 each |
 | quality_per_rarity | Weapon damage added per rarity step above Common | 0.03 – 0.1 |
 | quality_jitter | Seeded spread on that (±) | 0 – 0.04 |
@@ -748,11 +749,53 @@ the rarity quality, the affixes, and the ammo type on ballistic arm weapons.
 | stat_add, stat_mult | Mech stat changes for the whole run |
 | effects | Run effects read by name: price_mult, reroll_mult, luck, heal_after_mission, interest, scrap (the economy, M15) |
 
+Extra Support Slot is a relic with `stat_add` `support_slots` 1.
+
 | ConsumableDef field | Purpose |
 |---|---|
 | id, display_name, description | Name and shop text |
 | price | Shop price before inflation |
 | stat_add | Mech stat adds for the next mission (then used up) |
+
+## Supports — `data/items/item_catalog.tres` (`SupportDef`), `MechStats` "Support", `MonsterStats` "Interception"
+
+Spec v2 10. A call (hotkey or cockpit switch) spends a deck slot and
+sends a `SupportUnit`: an aircraft that flies over the target along the
+line of sight, a shell that falls on it, or a drone that flies out from
+the mech. After `call_delay` the payload goes off in `count` pulses over
+its window (the line's length at 140 m/s, or `duration`). Blasts are
+`Combat.explode` at the ground under each point and hurt the mech only
+when `danger_close`.
+
+| SupportDef field | Purpose | Safe range |
+|---|---|---|
+| id, display_name, description | Name in saves, the HUD and the hangar | — |
+| rarity, price | Shop rarity (display and card colour) and price before inflation | 150 – 3000 |
+| effect | `SupportDef.Effect`: LINE (bombs or napalm along a line), STRIKE (the targeted part), BARRAGE (shells over a zone), SMOKE, EMP (staggers the monster), FLARE (light), DRONES (shots at the target part), REPAIR, SUPPLY | — |
+| target_mode | RETICLE, MAP (the tactical table's mark, else the reticle) or SELF | — |
+| carrier | AIRCRAFT, SHELL or DRONE: how it gets there | — |
+| cooldown | Seconds before the slot can call again | 30 – 120 |
+| charges | Calls per mission, 0 = no limit | 0 – 3 |
+| call_delay | Seconds from the call to the payload | 2 – 8 |
+| interceptable | The monster can shoot its carrier down (aircraft, drones) | — |
+| danger_close | Its blasts hurt the mech too | — |
+| once_per_run | Once a run, and it spends the whole deck for the mission (Hail Mary) | — |
+| damage, damage_type, radius | Each blast or shot | 60 – 4000, —, 4 – 90 |
+| spread | Line length (LINE), zone radius (BARRAGE, EMP, SMOKE), light range (FLARE) | 0 – 200 |
+| count | Bombs, shells or drone shots | 1 – 20 |
+| duration | BARRAGE and DRONES window, EMP stagger, FLARE light, napalm fire | 0 – 40 |
+| amount | HP repaired (REPAIR), repair charges (SUPPLY), smoke (SMOKE) | 1 – 400 |
+
+| MechStats field | Purpose | Safe range |
+|---|---|---|
+| support_slots | Supports carried into a fight (the first owned ones) | 3 – 4 |
+| support_cdr_sever, support_cdr_stagger, support_cdr_perfect_block | Share of every running cooldown cut by a sever, a stagger, a perfect block | 0.03 – 0.2 |
+
+| MonsterStats field | Purpose | Safe range |
+|---|---|---|
+| intercept_range | An interceptable carrier this close (m) gets one roll | 150 – 400 |
+| intercept_chance | Chance that roll shoots it down | 0 – 0.6 |
+| intercept_time | Seconds until the spit lands (the carrier keeps going until then) | 0.4 – 1.5 |
 
 Ammo types (`Loadout.Ammo`, `StatResolver` constants) change bullet and
 shell arm weapons only: armor-piercing adds `AP_PIERCE` pierce;

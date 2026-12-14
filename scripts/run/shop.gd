@@ -1,16 +1,16 @@
 class_name Shop
 extends RefCounted
-## The shop (spec v2 8): five slots of modules, relics and consumables. The
+## The shop (spec v2 8): five slots of modules, relics, supports and consumables. The
 ## stock stays until a refresh (a paid reroll, or entering a new region)
 ## and a bought slot stays empty until then. The lock blocks every refresh.
 ## Stock comes from hash(run seed, generation index), so a reload never
 ## rerolls it. Module rarity is weighted by depth, shifted by Luck and by
 ## a pity bonus that makes a Rare+ module certain after pity_max dry
 ## generations. Variety: at most max_same_slot modules of one slot type,
-## at least one relic or consumable, at most max_legendary legendaries. A
+## at least one relic, support or consumable, at most max_legendary legendaries. A
 ## Black Market shop adds a sixth, cursed slot at a discount.
 
-enum Kind { MODULE, RELIC, CONSUMABLE }
+enum Kind { MODULE, RELIC, CONSUMABLE, SUPPORT }
 
 
 ## One slot's item; `price` is before relic discounts.
@@ -18,7 +18,7 @@ class Item:
 	extends RefCounted
 	var kind: int = Kind.MODULE
 	var module: ModuleInstance = null
-	var id: StringName = &""  ## relic or consumable
+	var id: StringName = &""  ## relic, consumable or support
 	var price: int = 0
 	var cursed: bool = false
 
@@ -28,6 +28,8 @@ class Item:
 				return module.label()
 			Kind.RELIC:
 				return ItemCatalog.get_catalog().relic(id).display_name
+			Kind.SUPPORT:
+				return "Support: " + ItemCatalog.get_catalog().support(id).display_name
 		return ItemCatalog.get_catalog().consumable(id).display_name
 
 	func description() -> String:
@@ -36,12 +38,16 @@ class Item:
 				return module.def().description
 			Kind.RELIC:
 				return ItemCatalog.get_catalog().relic(id).description
+			Kind.SUPPORT:
+				return ItemCatalog.get_catalog().support(id).description
 		return ItemCatalog.get_catalog().consumable(id).description
 
-	## Modules their own; relics count as Rare, consumables as Common.
+	## Modules and supports their own; relics count as Rare, consumables as Common.
 	func rarity() -> int:
 		if module:
 			return module.rarity
+		if kind == Kind.SUPPORT:
+			return ItemCatalog.get_catalog().support(id).rarity
 		return ItemCatalog.Rarity.RARE if kind == Kind.RELIC else ItemCatalog.Rarity.COMMON
 
 	func to_dict() -> Dictionary:
@@ -142,16 +148,23 @@ static func generate(run_seed: int, p_index: int, depth: int, luck: float, p_pit
 	var legendaries: int = 0
 	var need_rare: bool = p_pity >= c.pity_max
 	var other_slot: int = r.randi_range(0, c.shop_slots - 1)
-	var other_chance: float = c.relic_chance + c.consumable_chance
+	var other_chance: float = c.relic_chance + c.support_chance + c.consumable_chance
 	var out: Array[Item] = []
 	for i: int in c.shop_slots:
 		var it: Item = null
-		if i == other_slot or r.randf() < other_chance:
-			if not relics.is_empty() and r.randf() * other_chance < c.relic_chance:
+		if i == other_slot or (not need_rare and r.randf() < other_chance):
+			var x: float = r.randf() * other_chance
+			if not relics.is_empty() and x < c.relic_chance:
 				it = Item.new()
 				it.kind = Kind.RELIC
 				it.id = relics.pop_at(r.randi_range(0, relics.size() - 1)).id
 				it.price = roundi(c.relic_price * inflation(depth))
+			elif x < c.relic_chance + c.support_chance:
+				var sd: SupportDef = cat.supports[r.randi_range(0, cat.supports.size() - 1)]
+				it = Item.new()
+				it.kind = Kind.SUPPORT
+				it.id = sd.id
+				it.price = roundi(sd.price * inflation(depth))
 		else:
 			var rarity: int = _pick(r, rare_w if need_rare else w)
 			need_rare = false

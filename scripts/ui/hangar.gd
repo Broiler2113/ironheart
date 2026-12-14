@@ -6,7 +6,9 @@ extends Control
 ## read the result (weight against capacity and class, power draw against
 ## output, heat, warnings). Shop: the run's five slots with prices and a
 ## comparison against the equipped module, buy, reroll, lock. Repair Bay:
-## restore the damage the mech carries. Launch starts the next mission.
+## restore the damage the mech carries. Supports: the owned supports, the
+## first support_slots of them the deck; move one into it or sell it.
+## Launch starts the next mission.
 ## Every change saves the run.
 
 signal closed
@@ -36,6 +38,8 @@ var _reroll: Button = null
 var _lock: CheckButton = null
 var _owned: RichTextLabel = null
 var _repairs: VBoxContainer = null
+var _supports: ItemList = null
+var _support_info: RichTextLabel = null
 var _launch: Button = null
 
 
@@ -69,6 +73,7 @@ func _ready() -> void:
 	_build_loadout()
 	_build_shop()
 	_build_repair()
+	_build_supports()
 	_tabs.tab_changed.connect(func(_t: int) -> void: _refresh())
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override(&"separation", 12)
@@ -173,6 +178,46 @@ func _build_repair() -> void:
 	col.add_child(_repairs)
 
 
+func _build_supports() -> void:
+	var col := VBoxContainer.new()
+	col.name = "Supports"
+	col.add_theme_constant_override(&"separation", 12)
+	_tabs.add_child(col)
+	_supports = ItemList.new()
+	_supports.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_supports.item_selected.connect(func(i: int) -> void:
+		var d: SupportDef = ItemCatalog.get_catalog().support(RunState.supports[i])
+		_support_info.text = "[b]%s[/b]\n%s\nCooldown %ds%s   Sells for %d cr" % [d.display_name, d.description, roundi(d.cooldown),
+			"   %d per mission" % d.charges if d.charges > 0 else "", RunState.support_sell_value(d.id)])
+	col.add_child(_supports)
+	_support_info = RichTextLabel.new()
+	_support_info.bbcode_enabled = true
+	_support_info.fit_content = true
+	col.add_child(_support_info)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 12)
+	col.add_child(row)
+	_button(row, "Move to deck", func() -> void:
+		if not _supports.get_selected_items().is_empty():
+			RunState.deck_first(_supports.get_selected_items()[0])
+			_changed())
+	_button(row, "Sell", func() -> void:
+		if not _supports.get_selected_items().is_empty():
+			RunState.sell_support(_supports.get_selected_items()[0])
+			_changed())
+
+
+func _refresh_supports() -> void:
+	_supports.clear()
+	_support_info.text = ""
+	var n: int = _resolved().support_slots
+	for i: int in RunState.supports.size():
+		var d: SupportDef = ItemCatalog.get_catalog().support(RunState.supports[i])
+		var key: String = "Deck %d" % (i + 1) if i < n else "Reserve"
+		_supports.add_item("%s:  %s" % [key, d.display_name])
+		_supports.set_item_custom_fg_color(i, ItemCatalog.RARITY_COLORS[d.rarity])
+
+
 func open() -> void:
 	visible = true
 	_ammo.select(RunState.loadout.ammo)
@@ -180,7 +225,7 @@ func open() -> void:
 	_launch.grab_focus.call_deferred()
 
 
-## 0 Loadout, 1 Shop, 2 Repair Bay.
+## 0 Loadout, 1 Shop, 2 Repair Bay, 3 Supports.
 func show_tab(i: int) -> void:
 	_tabs.current_tab = i
 
@@ -225,6 +270,8 @@ func _refresh() -> void:
 			_refresh_shop()
 		2:
 			_refresh_repair()
+		3:
+			_refresh_supports()
 
 
 func _refresh_loadout() -> void:

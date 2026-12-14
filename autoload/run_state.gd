@@ -14,11 +14,15 @@ var missions: int = 0
 ## MechIntegrity.to_dict() after the last won mission; {} = undamaged.
 var mech: Dictionary = {}
 ## Installed modules (spec v2 9.2), the modules owned but not installed,
-## the relics picked up and the consumables for the next mission.
+## the relics picked up and the consumables for the next mission. The
+## supports owned: the first MechStats.support_slots are the deck.
+## `used_once` lists the once-per-run supports already called (Hail Mary).
 var loadout: Loadout = Loadout.new()
 var inventory: Array[ModuleInstance] = []
 var relics: Array[StringName] = []
 var consumables: Array[StringName] = []
+var supports: Array[StringName] = []
+var used_once: Array[StringName] = []
 var shop: Shop = Shop.new()
 
 
@@ -33,6 +37,8 @@ func new_run(p_seed: int) -> void:
 	inventory = []
 	relics = []
 	consumables = []
+	supports = ItemCatalog.get_catalog().starter_deck.duplicate()
+	used_once = []
 	shop = Shop.new()
 	refresh_shop(false)
 
@@ -99,6 +105,8 @@ func buy(i: int, from: Shop = shop) -> bool:
 			relics.append(it.id)
 		Shop.Kind.CONSUMABLE:
 			consumables.append(it.id)
+		Shop.Kind.SUPPORT:
+			supports.append(it.id)
 	from.stock[i] = null
 	return true
 
@@ -111,6 +119,20 @@ func sell(m: ModuleInstance) -> void:
 	if inventory.has(m):
 		inventory.erase(m)
 		money += sell_value(m)
+
+
+func support_sell_value(id: StringName) -> int:
+	return roundi(ItemCatalog.get_catalog().support(id).price * Shop.inflation(depth) * EconomyConfig.get_config().sell_share)
+
+
+func sell_support(i: int) -> void:
+	money += support_sell_value(supports[i])
+	supports.remove_at(i)
+
+
+## Moves owned support `i` to the front of the list, into the deck.
+func deck_first(i: int) -> void:
+	supports.push_front(supports.pop_at(i))
 
 
 # --- missions -----------------------------------------------------------------
@@ -148,7 +170,9 @@ func to_dict() -> Dictionary:
 	return {"rng": RunRng.save_state(), "depth": depth, "money": money, "missions": missions, "mech": mech,
 		"loadout": loadout.to_dict(), "inventory": inventory.map(func(m: ModuleInstance) -> Dictionary: return m.to_dict()),
 		"relics": relics.map(func(r: StringName) -> String: return String(r)),
-		"consumables": consumables.map(func(x: StringName) -> String: return String(x)), "shop": shop.to_dict()}
+		"consumables": consumables.map(func(x: StringName) -> String: return String(x)), "shop": shop.to_dict(),
+		"supports": supports.map(func(x: StringName) -> String: return String(x)),
+		"used_once": used_once.map(func(x: StringName) -> String: return String(x))}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -167,5 +191,11 @@ func from_dict(d: Dictionary) -> void:
 	consumables = []
 	for x: Variant in d["consumables"] as Array:
 		consumables.append(StringName(str(x)))
+	supports = []
+	for x: Variant in d["supports"] as Array:
+		supports.append(StringName(str(x)))
+	used_once = []
+	for x: Variant in d["used_once"] as Array:
+		used_once.append(StringName(str(x)))
 	shop = Shop.from_dict(d["shop"] as Dictionary)
 	active = true

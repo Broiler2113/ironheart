@@ -32,6 +32,7 @@ const PATH: String = "res://data/game/economy.tres"
 ## slot always does).
 @export var relic_chance: float
 @export var consumable_chance: float
+@export var support_chance: float
 @export var max_same_slot: int
 @export var max_legendary: int
 ## reroll_cost(n) = round(base_reroll * reroll_growth^n * (1 + reroll_depth * depth)).

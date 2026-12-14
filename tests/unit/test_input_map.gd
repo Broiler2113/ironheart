@@ -11,7 +11,7 @@ const PAD_ONLY: Array[String] = ["aim_left", "aim_right", "aim_up", "aim_down"]
 ## On the pad these are chords or tap/hold splits handled by PlayerInput.
 const KBM_ONLY: Array[String] = [
 	"shield", "vent", "preset_weapons", "preset_shield", "preset_mobility", "preset_balanced",
-	"cycle_target", "cycle_target_prev", "repair", "wipe", "debug_cycle_left", "debug_cycle_right", "debug_overlay",
+	"support_4", "cycle_target", "cycle_target_prev", "repair", "wipe", "debug_cycle_left", "debug_cycle_right", "debug_overlay",
 	"debug_teleport", "debug_heal", "debug_kill_part",
 	"debug_next_phase", "debug_debris_storm", "debug_god_mode", "debug_pause", "debug_step",
 ]
@@ -41,7 +41,7 @@ func test_every_action_exists_with_bindings() -> void:
 func test_spec_default_keys() -> void:
 	var keys: Dictionary = {"move_forward": KEY_W, "strafe_left": KEY_A, "free_look": KEY_ALT, "fire_shoulder": KEY_E,
 		"sprint": KEY_SHIFT, "boost": KEY_SPACE, "slide": KEY_C, "shield": KEY_Q, "melee": KEY_F, "vent": KEY_R,
-		"overdrive": KEY_V, "support_1": KEY_Z, "support_2": KEY_X, "support_3": KEY_G, "preset_weapons": KEY_1,
+		"overdrive": KEY_V, "support_1": KEY_Z, "support_2": KEY_X, "support_3": KEY_G, "support_4": KEY_T, "preset_weapons": KEY_1,
 		"preset_balanced": KEY_4, "cycle_target": KEY_TAB, "panel_mode": KEY_CTRL, "pause": KEY_ESCAPE,
 		"debug_overlay": KEY_F3}
 	for a: String in keys:

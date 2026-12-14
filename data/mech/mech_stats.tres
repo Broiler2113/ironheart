@@ -54,6 +54,10 @@ armor_flat = 8.0
 
 [resource]
 script = ExtResource("1")
+support_slots = 3
+support_cdr_sever = 0.15
+support_cdr_stagger = 0.08
+support_cdr_perfect_block = 0.05
 cruise_speed = 28.0
 sprint_speed = 45.0
 accel_time = 1.0

@@ -18,6 +18,7 @@ sell_share = 0.5
 shop_slots = 5
 relic_chance = 0.06
 consumable_chance = 0.12
+support_chance = 0.12
 max_same_slot = 2
 max_legendary = 1
 base_reroll = 75.0

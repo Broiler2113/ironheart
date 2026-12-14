@@ -26,6 +26,8 @@ func _ready() -> void:
 	Events.power_failure.connect(func(_p: Vector3, _r: float) -> void: say(&"blackout"))
 	Events.building_collapse_started.connect(func(_b: Node, _p: Vector3, _m: float) -> void: say(&"collapse"))
 	Events.grapple_started.connect(func(part: StringName) -> void: say(&"finisher" if part == &"core" else &"grapple"))
+	Events.support_called.connect(func(_id: StringName, _p: Vector3) -> void: say(&"support_called"))
+	Events.support_intercepted.connect(func(_id: StringName) -> void: say(&"support_lost"))
 	Events.fight_won.connect(func() -> void: say(&"won"))
 	Events.fight_lost.connect(func(_r: StringName) -> void: say(&"lost"))
 	Events.weather_warning.connect(func(next: StringName, _s: float) -> void: say(StringName("weather_%s" % next)))

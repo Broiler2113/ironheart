@@ -28,6 +28,10 @@ const PANEL: Array = [
 	[&"wipe", "WIPERS", PanelControl.Kind.SWITCH, Color(0.6, 0.8, 1.0)],
 	[&"vent", "VENT", PanelControl.Kind.LEVER, Color(0.3, 0.8, 1.0)],
 	[&"overdrive", "OVERDRIVE", PanelControl.Kind.SWITCH, Color(1.0, 0.2, 0.1)],
+	[&"support_1", "SUP 1", PanelControl.Kind.SWITCH, Color(1.0, 0.55, 0.1)],
+	[&"support_2", "SUP 2", PanelControl.Kind.SWITCH, Color(1.0, 0.55, 0.1)],
+	[&"support_3", "SUP 3", PanelControl.Kind.SWITCH, Color(1.0, 0.55, 0.1)],
+	[&"support_4", "SUP 4", PanelControl.Kind.SWITCH, Color(1.0, 0.55, 0.1)],
 ]
 ## The hand cursor picks a control within this share of the screen height.
 const PICK_RADIUS: float = 0.06
@@ -42,6 +46,7 @@ var glass_state := GlassState.new()
 var interior_light: OmniLight3D
 var console_top: Node3D
 var screens: Array[CockpitScreen] = []
+var screen_quads: Array[MeshInstance3D] = []
 var alert: int = MechIntegrity.Alert.NORMAL
 ## Windshield speed-line strength this frame (0..1).
 var speed_lines: float = 0.0
@@ -196,6 +201,7 @@ func _add_screen(kind: int, at: Vector3, bezel: Material) -> void:
 	quad.position = at
 	quad.rotation_degrees.x = -90.0
 	console_top.add_child(quad)
+	screen_quads.append(quad)
 	MeshUtil.box(Vector3(SCREEN_SIZE.x + 0.04, 0.02, SCREEN_SIZE.y + 0.04), bezel, console_top, at - Vector3(0.0, 0.012, 0.0))
 
 
@@ -212,6 +218,8 @@ func update_panel(input: MechInput, cam: Camera3D) -> void:
 		hover = pick(cam, cursor * view)
 		if input.panel_click and hover:
 			click(hover, input)
+		elif input.panel_click and cam and mech:
+			input.mark = tactical_point(cam, cursor * view)
 	for c: PanelControl in controls:
 		if c.on:
 			input.press(c.action)
@@ -220,6 +228,21 @@ func update_panel(input: MechInput, cam: Camera3D) -> void:
 func click(c: PanelControl, input: MechInput) -> void:
 	if c.activate() and c.kind != PanelControl.Kind.LEVER:
 		input.press(c.action)
+
+
+## The tactical table (spec v2 7.3): the world point under `at` (viewport
+## pixels) on the TACTICAL screen, which MAP supports land on; INF off it.
+func tactical_point(cam: Camera3D, at: Vector2) -> Vector3:
+	var quad: MeshInstance3D = screen_quads[CockpitScreen.Kind.RADAR]
+	var hit: Variant = Plane(quad.global_basis.z.normalized(), quad.global_position) \
+		.intersects_ray(cam.project_ray_origin(at), cam.project_ray_normal(at))
+	if hit == null:
+		return Vector3.INF
+	var local: Vector3 = quad.global_transform.affine_inverse() * (hit as Vector3)
+	var uv := Vector2(local.x / SCREEN_SIZE.x + 0.5, 0.5 - local.y / SCREEN_SIZE.y)
+	if uv.x < 0.0 or uv.x > 1.0 or uv.y < 0.0 or uv.y > 1.0:
+		return Vector3.INF
+	return CockpitScreen.radar_world(uv * Vector2(CockpitScreen.SIZE), mech.global_position, mech.torso_world_yaw())
 
 
 ## The control nearest `at` (viewport pixels) within PICK_RADIUS.

@@ -213,6 +213,12 @@ func smoke_between(a: Vector3, b: Vector3) -> float:
 	return smoke.along(_xz(a), _xz(b)) if _smoke_live else 0.0
 
 
+## Raises smoke at `pos` (smoke shells).
+func add_smoke(pos: Vector3, amount: float) -> void:
+	smoke.add(_xz(pos), amount)
+	_smoke_live = true
+
+
 ## Starts a fire (the oldest goes out when max_fires burn already); the
 ## ground under it catches in the fire automaton, which spreads it on.
 func start_fire(pos: Vector3, radius: float, time: float) -> void:

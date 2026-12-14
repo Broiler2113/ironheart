@@ -146,6 +146,9 @@ func poll(delta: float) -> void:
 	c.vent = Input.is_action_pressed(&"vent") or pad_vent
 	c.repair_pressed = Input.is_action_just_pressed(&"repair")
 	c.wipe_pressed = Input.is_action_just_pressed(&"wipe")
+	for i: int in 4:
+		if Input.is_action_just_pressed(StringName("support_%d" % (i + 1))) and not _lb:
+			c.support_pressed = i
 	for i: int in PRESET_ACTIONS.size():
 		if Input.is_action_just_pressed(PRESET_ACTIONS[i]):
 			if Input.is_action_pressed(&"panel_mode") and i < 3:

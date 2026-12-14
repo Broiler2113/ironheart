@@ -102,7 +102,16 @@ top of the v1 code one v2 milestone at a time (progress below);
   hangar tabs Loadout / Shop / Repair Bay; main menu New run / Continue /
   Quick fight; `FightFlow.run` (payout or run over, no restart);
   `run_mission` scenario.
-- M16-M21: not started.
+- M16 supports: done. `SupportDef` (12 in the catalog, `starter_deck`),
+  `SupportDeck` (RefCounted: cooldowns, charges, cooldown cuts, once per
+  run), `SupportManager` (the mech's child: deck from `RunState.supports`,
+  targets, `call_in`), `SupportUnit` (aircraft / shell / drone, payload
+  pulses, interception by `MonsterStats` "Interception"); hotkeys
+  support_1-4 and SUP switches; the TACTICAL screen marks map points
+  (`Cockpit.tactical_point`, `CockpitScreen.radar_world`); HUD deck row;
+  `RunState.supports` / `used_once` (save version 5); hangar Supports
+  tab; shop SUPPORT items; `support_calls` scenario.
+- M17-M21: not started.
 
 ## Run / test
 
@@ -151,6 +160,8 @@ script, scene and resource so they all get parsed.
   `tools/gen_input_map.gd`; regenerate rather than hand-edit `[input]`.
 - Scenes are tiny `.tscn` roots with a script; content is built in code.
   Never hand-write `uid://` references.
+- In a `.tres`, fields go after its `script = ` line: Godot drops the ones
+  above it without a warning.
 - Pure logic (damage, heat, power, integrity, AI selection...) lives in
   `RefCounted` classes so it can be unit tested without a scene.
 - Damage goes through colliders: a hitbox carries meta `damage_target` (the
@@ -266,6 +277,7 @@ script, scene and resource so they all get parsed.
 - `scripts/world/`, `data/world/` — the large streamed city (WorldGen, ChunkStreamer, WorldOrigin, StreamWorld)
 - `scripts/items/`, `data/items/` — modules, affixes, sets, relics, consumables, loadout (`ItemCatalog`, `ModuleInstance`, `Loadout`)
 - `scripts/run/`, `data/game/economy.tres` — shop, Repair Bay, economy (`Shop`, `RepairBay`, `EconomyConfig`)
+- `scripts/support/` — support calls (`SupportDef` entries live in the item catalog)
 - `data/weather/` — weather states, seasons, times of day (`scripts/world/weather_*.gd`, `WeatherManager`, `WeatherView`)
 - `autoload/` — Events, GameState, RunRng, RunState, MetaState, SaveManager, Settings, WeatherManager, AudioManager, VfxManager, DebugOverlay
 - `data/` — tuning resources (`mech/`, `monster/`, `city/`, `difficulty/`, `settings/`, `audio/`, `comms/`, `game/`)

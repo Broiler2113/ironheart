@@ -232,6 +232,15 @@ extends Resource
 @export var finisher_charge_time: float
 @export var finisher_recover_time: float
 
+@export_group("Support")
+## Supports carried into a fight (spec v2 10.1; relics add more).
+@export var support_slots: int
+## Share of every running support cooldown cut by a sever, a stagger or a
+## perfect block.
+@export var support_cdr_sever: float
+@export var support_cdr_stagger: float
+@export var support_cdr_perfect_block: float
+
 @export_group("Module effects")
 ## Set by modules, affixes, sets and relics (spec v2 9; 0 on the chassis).
 ## Damage dealt: + damage_bonus, + fire_damage_bonus on fire hits, +

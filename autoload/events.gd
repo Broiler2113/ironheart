@@ -46,6 +46,8 @@ signal monster_landed(world_pos: Vector3)  ## the dead body hits the ground at t
 
 # --- fight flow ---
 signal phase_changed(old_phase: int, new_phase: int)
+signal support_called(id: StringName, target: Vector3)
+signal support_intercepted(id: StringName)
 signal fight_started
 signal fight_won
 signal fight_lost(reason: StringName)

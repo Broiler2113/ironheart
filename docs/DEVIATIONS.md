@@ -326,6 +326,24 @@ Each entry: what the spec asked for, what was built instead, and why.
   resistance build gradually up to 40%. Now the meter still fills and
   drains the same way, but a category takes full damage until its meter is
   full, then 50% (`adapt_cap` 0.5), and back to full damage once it drains.
+- **v2.37 M16 supports.** The twelve vertical-slice supports are Carpet
+  Bomb, Napalm Pass, Precision Strike, Artillery Barrage, Smoke Shells, EMP
+  Shell, Flare Shells, Attack Drone Swarm, Repair Drone, Supply Drop, Danger
+  Close and Hail Mary. Not built yet: the ground/trap category (harpoon
+  helicopters, demolition charges, missile trucks, tanks, mines,
+  barricades), the orbital laser, kinetic rod, scout, shield, sniper and
+  decoy drones, the lure, jammer, seismic scan, fire-fighting aircraft and
+  the Evacuation call (no evacuation missions before M18). Support mods
+  (affix-like upgrades) are not built; a support's rarity is fixed in the
+  catalog, not rolled. `cockpit_control` is not a field: every slot is a
+  guarded switch (SUP 1-4) mirroring its hotkey. The monster damages
+  supports only by intercepting (spitting down) aircraft and drones; ground
+  units would be its other targets once there are any. A fourth slot (the
+  Extra Support Slot relic) gets a fourth action, support_4 (T), with no pad
+  binding (the D-pad holds three). The deck is the first support_slots of
+  the supports owned, so the hangar's Supports tab reorders rather than
+  equips. Map placement marks a point on the TACTICAL screen at the
+  mech's height; MAP supports fall back to the reticle without a mark.
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 

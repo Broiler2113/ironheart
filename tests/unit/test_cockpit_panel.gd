@@ -19,7 +19,7 @@ func after_each() -> void:
 
 
 func _snap(c: MechInput) -> Array:
-	return [c.overdrive_pressed, c.repair_pressed, c.wipe_pressed, c.vent, c.preset_pressed]
+	return [c.overdrive_pressed, c.repair_pressed, c.wipe_pressed, c.vent, c.preset_pressed, c.support_pressed]
 
 
 func _player() -> PlayerInput:

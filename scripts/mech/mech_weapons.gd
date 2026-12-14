@@ -29,6 +29,7 @@ var punch: WeaponStats
 var arms: MechMelee
 var lock := LockOn.new()
 var aim_point: Vector3 = Vector3.ZERO
+var aim_hit: bool = false  ## the aim ray found something within 1500 m
 ## Monster part under the crosshair (from the aim ray), or &"".
 var aim_part: StringName = &""
 var ammo: float = 0.0
@@ -130,7 +131,8 @@ func _update_aim_point() -> void:
 	_ray.from = origin + dir * 6.0
 	_ray.to = origin + dir * 1500.0
 	var hit: Dictionary = mech.get_world_3d().direct_space_state.intersect_ray(_ray)
-	aim_point = hit["position"] as Vector3 if not hit.is_empty() else _ray.to
+	aim_hit = not hit.is_empty()
+	aim_point = hit["position"] as Vector3 if aim_hit else _ray.to
 	var col: Object = hit.get("collider", null) as Object
 	aim_part = col.get_meta(&"part_id", &"") as StringName if col else &""
 

@@ -104,7 +104,7 @@ func _start_fight(scene: String) -> void:
 ## Capture tool hook: "hangar", "shop" or "repair" opens a new run's hangar
 ## on that tab (the repair tab with a damaged mech).
 func debug_capture_setup(setup: String) -> void:
-	var tab: int = ["hangar", "shop", "repair"].find(setup.split(",")[0])
+	var tab: int = ["hangar", "shop", "repair", "supports"].find(setup.split(",")[0])
 	if tab < 0:
 		return
 	RunState.new_run(7)

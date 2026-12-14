@@ -55,6 +55,13 @@ extends Resource
 ## opens the core for the finisher.
 @export var phase_thresholds: PackedFloat32Array
 
+@export_group("Interception")
+## Supports' aircraft and drones within this range (m) get one roll of
+## intercept_chance to be spat down; the spit lands intercept_time later.
+@export var intercept_range: float
+@export var intercept_chance: float
+@export var intercept_time: float
+
 @export_group("Adaptation")
 ## Seconds of damage history the adaptation looks at.
 @export var adapt_window: float

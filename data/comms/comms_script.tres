@@ -42,6 +42,8 @@ lines = {
 &"weather_storm": PackedStringArray("CONTROL: Storm cell inbound. Expect lightning on the high ground, and on you."),
 &"weather_ash": PackedStringArray("CONTROL: Ash fall incoming. Your vents will clog."),
 &"weather_sandstorm": PackedStringArray("CONTROL: Sandstorm inbound. Sensors will be half blind."),
+&"support_called": PackedStringArray("CONTROL: Copy, support inbound.", "CONTROL: Request received, on the way.", "CONTROL: Fire mission confirmed."),
+&"support_lost": PackedStringArray("CONTROL: We lost the bird! It shot it down.", "CONTROL: Support's down, the kaiju swatted it."),
 &"won": PackedStringArray("CONTROL: Target is down. Good work, Ironheart.")
 }
 objectives = PackedStringArray("Engage the kaiju. Break its armor and limbs.", "Survive the rampage. Use the city: drop buildings, hit the gas station.", "Sever its limbs and keep it off balance.", "Core exposed: put it down and finish it with the pile bunker.")

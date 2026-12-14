@@ -35,6 +35,8 @@ var fine_pressed: int = -1  ## system index for fine power adjustment or -1
 var cycle_target: int = 0  ## +1 / -1 this frame
 var repair_pressed: bool = false
 var wipe_pressed: bool = false
+var support_pressed: int = -1  ## deck slot called this frame or -1
+var mark: Vector3 = Vector3.INF  ## tactical table: support map mark this frame
 ## Panel mode (held): the hand cursor moves (viewport pixels) instead of
 ## the aim, and a click works the control under it.
 var panel: bool = false
@@ -57,6 +59,8 @@ func clear_impulses() -> void:
 	cycle_target = 0
 	repair_pressed = false
 	wipe_pressed = false
+	support_pressed = -1
+	mark = Vector3.INF
 	cursor_delta = Vector2.ZERO
 	panel_click = false
 
@@ -92,6 +96,8 @@ func press(action: StringName) -> bool:
 			wipe_pressed = true
 		&"vent":
 			vent = true
+		&"support_1", &"support_2", &"support_3", &"support_4":
+			support_pressed = int(String(action).right(1)) - 1
 		_:
 			var i: int = PlayerInput.PRESET_ACTIONS.find(action)
 			if i < 0:

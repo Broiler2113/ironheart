@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/items/set_def.gd" id="set"]
 [ext_resource type="Script" path="res://scripts/items/relic_def.gd" id="rel"]
 [ext_resource type="Script" path="res://scripts/items/consumable_def.gd" id="con"]
+[ext_resource type="Script" path="res://scripts/support/support_def.gd" id="sup"]
 [ext_resource type="Resource" path="res://data/mech/weapon_stats_rotary.tres" id="w_rotary"]
 [ext_resource type="Resource" path="res://data/mech/weapon_stats_plasma.tres" id="w_plasma"]
 [ext_resource type="Resource" path="res://data/mech/weapon_stats_burst_rifle.tres" id="w_burst_rifle"]
@@ -1285,13 +1286,312 @@ description = "+120 HP on every component next mission."
 price = 200.0
 stat_add = Dictionary[StringName, float]({&"hp_all": 120.0})
 
+[sub_resource type="Resource" id="r_extra_support_slot"]
+script = ExtResource("rel")
+id = &"extra_support_slot"
+display_name = "Extra Support Slot"
+description = "Carry a fourth support into each mission."
+stat_add = Dictionary[StringName, float]({&"support_slots": 1.0})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="sp_carpet_bomb"]
+script = ExtResource("sup")
+id = &"carpet_bomb"
+display_name = "Carpet Bomb"
+description = "A bomber lays eight bombs along a 140 m line through the reticle, along your line of sight."
+rarity = 2
+price = 750.0
+effect = 0
+target_mode = 0
+carrier = 0
+cooldown = 75.0
+charges = 0
+call_delay = 6.0
+interceptable = true
+danger_close = false
+once_per_run = false
+damage = 260.0
+damage_type = 2
+radius = 14.0
+spread = 140.0
+count = 8
+duration = 0.0
+amount = 0.0
+
+[sub_resource type="Resource" id="sp_napalm"]
+script = ExtResource("sup")
+id = &"napalm"
+display_name = "Napalm Pass"
+description = "A low pass drops a 120 m strip of burning fuel through the reticle."
+rarity = 1
+price = 450.0
+effect = 0
+target_mode = 0
+carrier = 0
+cooldown = 70.0
+charges = 0
+call_delay = 6.0
+interceptable = true
+danger_close = false
+once_per_run = false
+damage = 120.0
+damage_type = 5
+radius = 12.0
+spread = 120.0
+count = 6
+duration = 20.0
+amount = 0.0
+
+[sub_resource type="Resource" id="sp_precision_strike"]
+script = ExtResource("sup")
+id = &"precision_strike"
+display_name = "Precision Strike"
+description = "A guided shell hits the part you have targeted (or the reticle) for 700."
+rarity = 2
+price = 700.0
+effect = 1
+target_mode = 0
+carrier = 1
+cooldown = 45.0
+charges = 0
+call_delay = 4.0
+interceptable = false
+danger_close = false
+once_per_run = false
+damage = 700.0
+damage_type = 2
+radius = 6.0
+spread = 0.0
+count = 1
+duration = 0.0
+amount = 0.0
+
+[sub_resource type="Resource" id="sp_artillery"]
+script = ExtResource("sup")
+id = &"artillery"
+display_name = "Artillery Barrage"
+description = "Twelve shells over 8 s within 40 m of the marked point (or the reticle)."
+rarity = 0
+price = 200.0
+effect = 2
+target_mode = 1
+carrier = 1
+cooldown = 60.0
+charges = 0
+call_delay = 5.0
+interceptable = false
+danger_close = false
+once_per_run = false
+damage = 180.0
+damage_type = 2
+radius = 10.0
+spread = 40.0
+count = 12
+duration = 8.0
+amount = 0.0
+
+[sub_resource type="Resource" id="sp_smoke_shells"]
+script = ExtResource("sup")
+id = &"smoke_shells"
+display_name = "Smoke Shells"
+description = "A smoke screen at the marked point (or the reticle): it blocks lock-on through it."
+rarity = 0
+price = 150.0
+effect = 3
+target_mode = 1
+carrier = 1
+cooldown = 40.0
+charges = 0
+call_delay = 3.0
+interceptable = false
+danger_close = false
+once_per_run = false
+damage = 0.0
+damage_type = 0
+radius = 0.0
+spread = 30.0
+count = 1
+duration = 0.0
+amount = 3.0
+
+[sub_resource type="Resource" id="sp_emp_shell"]
+script = ExtResource("sup")
+id = &"emp_shell"
+display_name = "EMP Shell"
+description = "Staggers the monster for 2.5 s if it is within 40 m of the blast."
+rarity = 1
+price = 400.0
+effect = 4
+target_mode = 0
+carrier = 1
+cooldown = 70.0
+charges = 0
+call_delay = 3.0
+interceptable = false
+danger_close = false
+once_per_run = false
+damage = 0.0
+damage_type = 3
+radius = 0.0
+spread = 40.0
+count = 1
+duration = 2.5
+amount = 0.0
+
+[sub_resource type="Resource" id="sp_flare_shells"]
+script = ExtResource("sup")
+id = &"flare_shells"
+display_name = "Flare Shells"
+description = "A flare over the marked point (or the reticle) lights 180 m for 40 s: night and fog."
+rarity = 0
+price = 150.0
+effect = 5
+target_mode = 1
+carrier = 1
+cooldown = 45.0
+charges = 0
+call_delay = 2.5
+interceptable = false
+danger_close = false
+once_per_run = false
+damage = 0.0
+damage_type = 0
+radius = 0.0
+spread = 180.0
+count = 1
+duration = 40.0
+amount = 0.0
+
+[sub_resource type="Resource" id="sp_attack_drones"]
+script = ExtResource("sup")
+id = &"attack_drones"
+display_name = "Attack Drone Swarm"
+description = "Drones hover off the monster's flank for 15 s and fire 20 shots at your target part."
+rarity = 1
+price = 400.0
+effect = 6
+target_mode = 0
+carrier = 2
+cooldown = 80.0
+charges = 0
+call_delay = 5.0
+interceptable = true
+danger_close = false
+once_per_run = false
+damage = 60.0
+damage_type = 0
+radius = 4.0
+spread = 0.0
+count = 20
+duration = 15.0
+amount = 0.0
+
+[sub_resource type="Resource" id="sp_repair_drone"]
+script = ExtResource("sup")
+id = &"repair_drone"
+display_name = "Repair Drone"
+description = "Flies to you and repairs 250 HP on the most damaged component. Two per mission."
+rarity = 0
+price = 200.0
+effect = 7
+target_mode = 2
+carrier = 2
+cooldown = 60.0
+charges = 2
+call_delay = 4.0
+interceptable = true
+danger_close = false
+once_per_run = false
+damage = 0.0
+damage_type = 0
+radius = 0.0
+spread = 0.0
+count = 1
+duration = 0.0
+amount = 250.0
+
+[sub_resource type="Resource" id="sp_supply_drop"]
+script = ExtResource("sup")
+id = &"supply_drop"
+display_name = "Supply Drop"
+description = "Missiles refilled, heat dumped and one more repair charge. Once per mission."
+rarity = 1
+price = 350.0
+effect = 8
+target_mode = 2
+carrier = 2
+cooldown = 90.0
+charges = 1
+call_delay = 6.0
+interceptable = true
+danger_close = false
+once_per_run = false
+damage = 0.0
+damage_type = 0
+radius = 0.0
+spread = 0.0
+count = 1
+duration = 0.0
+amount = 1.0
+
+[sub_resource type="Resource" id="sp_danger_close"]
+script = ExtResource("sup")
+id = &"danger_close"
+display_name = "Danger Close"
+description = "Three 900-damage shells within 15 m of the reticle. They hurt you too if you are close."
+rarity = 3
+price = 1400.0
+effect = 2
+target_mode = 0
+carrier = 1
+cooldown = 120.0
+charges = 0
+call_delay = 4.0
+interceptable = false
+danger_close = true
+once_per_run = false
+damage = 900.0
+damage_type = 2
+radius = 30.0
+spread = 15.0
+count = 3
+duration = 1.5
+amount = 0.0
+
+[sub_resource type="Resource" id="sp_hail_mary"]
+script = ExtResource("sup")
+id = &"hail_mary"
+display_name = "Hail Mary"
+description = "Once per run: one enormous blast at the reticle. Uses up the whole deck for the mission."
+rarity = 4
+price = 2800.0
+effect = 2
+target_mode = 0
+carrier = 1
+cooldown = 0.0
+charges = 1
+call_delay = 8.0
+interceptable = false
+danger_close = true
+once_per_run = true
+damage = 4000.0
+damage_type = 2
+radius = 90.0
+spread = 0.0
+count = 1
+duration = 0.0
+amount = 0.0
+
 [resource]
 script = ExtResource("cat")
 modules = Array[ExtResource("mod")]([SubResource("m_rotary"), SubResource("m_plasma"), SubResource("m_burst_rifle"), SubResource("m_marksman"), SubResource("m_autocannon"), SubResource("m_shotgun"), SubResource("m_minigun"), SubResource("m_gauss"), SubResource("m_hand_cannon"), SubResource("m_grenade_launcher"), SubResource("m_flamethrower"), SubResource("m_acid_sprayer"), SubResource("m_siege_cannon"), SubResource("m_missiles"), SubResource("m_swarm_rack"), SubResource("m_cluster_rack"), SubResource("m_tesla_coil"), SubResource("m_jump_pack"), SubResource("m_afterburner"), SubResource("m_heat_sink_fins"), SubResource("m_nanite_cloud"), SubResource("m_sprinter_legs"), SubResource("m_tracked_legs"), SubResource("m_seismic_stompers"), SubResource("m_overclocked_reactor"), SubResource("m_battery_core"), SubResource("m_ablative_plating"), SubResource("m_thermal_vision"), SubResource("m_long_range_radar"), SubResource("m_weak_point_scanner"), SubResource("m_overdrive_switch"), SubResource("m_phoenix_protocol"), SubResource("m_extinguisher"), SubResource("m_repair_kit"), SubResource("m_coolant_reservoir"), SubResource("m_glass_cannon"), SubResource("m_equalizer"), SubResource("m_perpetual_motion"), SubResource("m_last_stand"), SubResource("m_siege_legs"), SubResource("m_colossus_heart")])
 affixes = Array[ExtResource("aff")]([SubResource("a_incendiary"), SubResource("a_corrosive"), SubResource("a_shocking"), SubResource("a_explosive"), SubResource("a_armor_piercing"), SubResource("a_lightweight"), SubResource("a_reinforced"), SubResource("a_gyro"), SubResource("a_overclocked"), SubResource("a_efficient"), SubResource("a_long_range"), SubResource("a_rapid_reload"), SubResource("a_unstable"), SubResource("a_overheating"), SubResource("a_dead_weight")])
 sets = Array[ExtResource("set")]([SubResource("s_pyro"), SubResource("s_siege"), SubResource("s_stormcaller")])
-relics = Array[ExtResource("rel")]([SubResource("r_haggler"), SubResource("r_cheap_reroll"), SubResource("r_lucky_charm"), SubResource("r_second_wind"), SubResource("r_extra_repair"), SubResource("r_overcharger"), SubResource("r_lightning_rod"), SubResource("r_pyromaniac"), SubResource("r_deep_pockets"), SubResource("r_scrap_collector")])
+relics = Array[ExtResource("rel")]([SubResource("r_haggler"), SubResource("r_cheap_reroll"), SubResource("r_lucky_charm"), SubResource("r_second_wind"), SubResource("r_extra_repair"), SubResource("r_overcharger"), SubResource("r_lightning_rod"), SubResource("r_pyromaniac"), SubResource("r_deep_pockets"), SubResource("r_scrap_collector"), SubResource("r_extra_support_slot")])
 consumables = Array[ExtResource("con")]([SubResource("c_field_repair_kit"), SubResource("c_coolant_canister"), SubResource("c_ammo_pack"), SubResource("c_power_cell"), SubResource("c_armor_patch")])
+supports = Array[ExtResource("sup")]([SubResource("sp_carpet_bomb"), SubResource("sp_napalm"), SubResource("sp_precision_strike"), SubResource("sp_artillery"), SubResource("sp_smoke_shells"), SubResource("sp_emp_shell"), SubResource("sp_flare_shells"), SubResource("sp_attack_drones"), SubResource("sp_repair_drone"), SubResource("sp_supply_drop"), SubResource("sp_danger_close"), SubResource("sp_hail_mary")])
+starter_deck = Array[StringName]([&"artillery", &"repair_drone"])
 affix_count = PackedInt32Array(0, 1, 2, 3, 1)
 quality_per_rarity = 0.06
 quality_jitter = 0.02

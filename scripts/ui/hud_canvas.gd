@@ -165,7 +165,21 @@ func _draw() -> void:
 	_drawthreats(cam)
 	_draw_grapple(cam)
 	_draw_comms()
+	_draw_supports()
 	_draw_panel()
+
+
+## The support deck (spec v2 10) above the weapon list: key, name, state.
+func _draw_supports() -> void:
+	if mech.support == null:
+		return
+	var deck: SupportDeck = mech.support.deck
+	var n: int = deck.slots.size()
+	for i: int in n:
+		var key: String = Bindings.key(StringName("support_%d" % (i + 1))) if i < 4 else "-"
+		_text(Vector2(size.x - 300.0, size.y - 204.0 - 24.0 * float(n - 1 - i)),
+			"%s  %s  %s" % [key, deck.slots[i].def.display_name.to_upper(), deck.status(i)],
+			HUD_COLOR if deck.ready(i) else Color(HUD_COLOR, 0.45), 14)
 
 
 ## Panel mode: the hand cursor over the console and the control under it

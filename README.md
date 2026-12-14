@@ -109,7 +109,7 @@ deeper you are) and returns you to the hangar with the mech's damage
 intact; losing the mech ends the run. Quick fight is a single fight outside
 any run.
 
-The hangar has three tabs. Loadout shows the mech's nine slots (head,
+The hangar has four tabs. Loadout shows the mech's nine slots (head,
 torso, both arms, both shoulders, back, legs, utility). Pick a slot, then
 install a module that fits it from the inventory; what comes out goes back.
 Modules come in five rarities (Common to Legendary: better weapon damage
@@ -122,7 +122,7 @@ every system runs slower). Pick the ammo (standard, armor-piercing,
 high-explosive, incendiary) for bullet and shell weapons, then Launch.
 Sell spare modules for half their price.
 
-Shop: five items (modules, relics, consumables for the next mission) with
+Shop: five items (modules, relics, supports, consumables for the next mission) with
 prices and what each would change against what you have installed. The
 stock stays until it is refreshed: a paid reroll (each one dearer until the
 next region), or entering a new region (every three missions). Lock the
@@ -133,6 +133,25 @@ after a few shops without one.
 Repair Bay: pay per HP to repair each component and the structure (a
 repaired component gets its armor plate back), or repair everything at a
 discount. Prices rise with depth.
+
+Supports: the support calls you own. The first three are your deck
+(four with the Extra Support Slot relic); Move to deck swaps one in.
+
+### Support calls
+
+In a fight, Z, X, G (and T for a fourth slot) call your deck's supports;
+the bottom of the HUD shows each one's key, name and cooldown. In panel
+mode the guarded SUP switches on the console do the same, and a click on
+the TACTICAL screen marks a point on the map for the supports that use
+one (artillery, smoke and flares; without a mark they land at the
+reticle). Bombers and napalm runs fly over the reticle along your line of
+sight, shells fall on it, drones fly out from your mech. The monster can
+spit aircraft and drones out of the sky; shells always arrive. Severing a
+part, staggering the monster and perfect blocks cut every cooldown.
+Danger Close and the Hail Mary hurt you too if you stand in the blast, and
+the Hail Mary works once per run and spends your whole deck for that
+mission. A new run starts with Artillery Barrage and Repair Drone; the
+other ten are bought in the shop.
 
 Esc pauses (Resume, Settings, Restart, Quit to menu). The end screen shows
 the fight time, damage taken, buildings destroyed, parts severed and

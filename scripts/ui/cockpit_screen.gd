@@ -86,7 +86,9 @@ func _radar() -> Dictionary:
 	var yaw: float = mech.torso_world_yaw()
 	var origin: Vector3 = mech.global_position
 	var d: Dictionary = {"noise": mech.integrity.hud_degradation(), "blank": not mech.integrity.lock_enabled(),
-		"monster": null, "buildings": [], "hazards": [], "fires": []}
+		"monster": null, "buildings": [], "hazards": [], "fires": [], "mark": null}
+	if mech.support and mech.support.mark.is_finite():
+		d["mark"] = _local(mech.support.mark, origin, yaw)
 	var mon: Node3D = GameState.monster
 	if mon and is_instance_valid(mon):
 		d["monster"] = _local(mon.global_position, origin, yaw)
@@ -107,6 +109,13 @@ func _radar() -> Dictionary:
 		for f: Fire in city.fires():
 			d["fires"].append(_local(f.global_position, origin, yaw))
 	return d
+
+
+## The inverse of the radar's drawing: a screen pixel back to the world.
+static func radar_world(px: Vector2, origin: Vector3, yaw: float) -> Vector3:
+	var s := Vector2(SIZE)
+	var v: Vector2 = (px - Vector2(s.x * 0.5, s.y * 0.55)) / (s.y * 0.5 / RADAR_RANGE)
+	return origin + Vector3(v.x * cos(yaw) + v.y * sin(yaw), 0.0, -v.x * sin(yaw) + v.y * cos(yaw))
 
 
 static func _local(world: Vector3, origin: Vector3, yaw: float) -> Vector2:
@@ -221,6 +230,10 @@ func _draw_radar() -> void:
 	for f: Vector2 in data["fires"]:
 		draw_circle(c + f * k, 2.5, Color(1.0, 0.45, 0.1))
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -7), c + Vector2(5, 5), c + Vector2(-5, 5)]), FG)
+	if data["mark"] != null:
+		var mk: Vector2 = c + (data["mark"] as Vector2) * k
+		draw_line(mk - Vector2(5, 5), mk + Vector2(5, 5), WARN, 2.0)
+		draw_line(mk - Vector2(5, -5), mk + Vector2(5, -5), WARN, 2.0)
 	if data["monster"] != null:
 		var jitter := Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * noise * 30.0
 		var mp: Vector2 = c + ((data["monster"] as Vector2) + jitter) * k

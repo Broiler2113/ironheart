@@ -38,6 +38,7 @@ var weapons := MechWeapons.new()
 var overdrive := Overdrive.new()
 var integrity: MechIntegrity = null
 var grapple: MechGrapple = null
+var support: SupportManager = null
 ## Grapple / finisher prompt for the HUD: {action, text}, or empty.
 var prompt: Dictionary = {}
 var body: MechBody = null
@@ -167,6 +168,10 @@ func _ready() -> void:
 	cockpit.add_child(rig)
 	rig.setup(stats, cockpit.eye_position)
 	weapons.setup(self)
+	support = SupportManager.new()
+	support.name = "Support"
+	add_child(support)
+	support.setup(self)
 	_build_shield()
 	var audio := MechAudio.new()
 	audio.name = "Audio"
@@ -207,6 +212,10 @@ func _physics_process(delta: float) -> void:
 		input.clear_all()  # stunned, or signal lost to an EMP: no control at all
 	if input.wipe_pressed and not destroyed:
 		cockpit.wipe()
+	if input.mark.is_finite():
+		support.mark = input.mark
+	if input.support_pressed >= 0 and not destroyed and GameState.in_fight():
+		support.call_in(input.support_pressed)
 	stun_left = maxf(stun_left - delta, 0.0)
 	emp_left = maxf(emp_left - delta, 0.0)
 	_update_grapple(delta)
@@ -1048,6 +1057,10 @@ func debug_capture_setup(setup: String) -> void:
 		integrity.hp[&"sensors"] = integrity.max_hp(&"sensors") * 0.1
 	if names.has("thermal"):
 		stats.thermal = 1.0
+	if names.has("support"):  # artillery on the monster half a second in
+		get_tree().create_timer(0.5).timeout.connect(func() -> void:
+			support.mark = GameState.monster.global_position if GameState.monster else global_position
+			support.call_in(0))
 	if names.has("glass"):
 		Events.glass_impact.emit(Vector2(0.66, 0.32), 0.7)
 		Events.glass_impact.emit(Vector2(0.18, 0.62), 0.35)
