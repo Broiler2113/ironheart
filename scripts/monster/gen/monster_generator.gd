@@ -18,9 +18,36 @@ const SLOTS: Dictionary = {
 }
 
 
-## The run's monster for its next mission.
+## The run's monster for the pending node (without one, by mission count).
 static func for_mission() -> MonsterStats:
+	var n: RunMap.MapNode = RunState.current()
+	if n and n.combat():
+		return for_node(n)
 	return generate(hash([RunRng.run_seed, &"monster", RunState.missions]), -1, RunState.region())
+
+
+## A map node's monster (spec v2 11.1): its size class and region; Elite
+## and Apex tougher; a Survive contract's relentless.
+static func for_node(n: RunMap.MapNode) -> MonsterStats:
+	var cfg := RunMapConfig.get_config()
+	var s: MonsterStats = generate(n.node_seed, n.size, n.region)
+	if n.type == RunMap.Type.ELITE:
+		toughen(s, cfg.elite_hp_mult, cfg.elite_damage_mult)
+	elif n.type == RunMap.Type.APEX:
+		toughen(s, cfg.apex_hp_mult, cfg.apex_damage_mult)
+	var m: MissionDef = cfg.mission(n.mission)
+	if m.aggression > 0.0:
+		_mul(s, &"attack_interval", 1.0 / m.aggression)
+	return s
+
+
+## Part HP and attack damage times `hp` and `damage` (attacks and parts
+## are the generated monster's own copies).
+static func toughen(s: MonsterStats, hp: float, damage: float) -> void:
+	for p: MonsterPartStats in s.parts:
+		p.max_hp *= hp
+	for a: AttackStats in s.attacks:
+		a.damage *= damage
 
 
 ## `size` indexes MonsterGenConfig.sizes; -1 rolls it from the region's weights.
@@ -32,9 +59,9 @@ static func generate(p_seed: int, size: int = -1, region: int = 0) -> MonsterSta
 		var w: Array[float] = []
 		for c: SizeClass in cfg.sizes:
 			w.append(c.region_weights[mini(region, c.region_weights.size() - 1)])
-		size = _pick(r, w)
+		size = pick(r, w)
 	var sc: SizeClass = cfg.sizes[size]
-	var plan: BodyPlan = cfg.plans[_pick(r, _weights(cfg.plans))]
+	var plan: BodyPlan = cfg.plans[pick(r, weights(cfg.plans))]
 	var s := cfg.base.duplicate() as MonsterStats
 	s.display_name = cfg.name_first[r.randi() % cfg.name_first.size()] + cfg.name_last[r.randi() % cfg.name_last.size()]
 	s.plan = plan.style
@@ -97,7 +124,7 @@ static func _parts(s: MonsterStats, cfg: MonsterGenConfig, sc: SizeClass, plan: 
 				opts.append(v)
 		if opts.is_empty():
 			continue
-		var v: PartVariant = opts[_pick(r, _weights(opts))]
+		var v: PartVariant = opts[pick(r, weights(opts))]
 		s.part_scale[slot] = v.look_scale
 		s.part_types.append(v.display_name)
 		for id: StringName in SLOTS[slot]:
@@ -131,10 +158,7 @@ static func _scale(s: MonsterStats, sc: SizeClass) -> void:
 	s.avoid_distance *= k
 	s.crush_radius *= b
 	s.crush_ahead *= b
-	var h: PackedFloat32Array = s.crush_heights
-	for i: int in h.size():
-		h[i] *= b
-	s.crush_heights = h
+	_mul(s, &"crush_heights", b)
 	s.walk_crush_damage *= sc.building_damage_mult
 	s.charge_crush_damage *= sc.building_damage_mult
 	s.transition_smash_damage *= sc.building_damage_mult
@@ -245,25 +269,28 @@ static func _find(list: Array, id: StringName) -> Resource:
 
 
 ## Multiplies a float or every entry of a float array field.
+## Scales a float field, or every entry of a float array field. The array
+## is built anew: one read out of a duplicate() still shares its data with
+## the original resource, and writing into it changed the library's base.
 static func _mul(s: Resource, field: StringName, m: float) -> void:
 	var v: Variant = s.get(field)
 	if v is PackedFloat32Array:
-		var arr: PackedFloat32Array = v
-		for i: int in arr.size():
-			arr[i] *= m
+		var arr := PackedFloat32Array()
+		for x: float in v as PackedFloat32Array:
+			arr.append(x * m)
 		s.set(field, arr)
 	else:
 		s.set(field, float(v) * m)
 
 
-static func _weights(list: Array) -> Array[float]:
+static func weights(list: Array) -> Array[float]:
 	var w: Array[float] = []
 	for x: Resource in list:
 		w.append(float(x.get(&"weight")))
 	return w
 
 
-static func _pick(r: RandomNumberGenerator, w: Array[float]) -> int:
+static func pick(r: RandomNumberGenerator, w: Array) -> int:
 	var total: float = 0.0
 	for x: float in w:
 		total += x
@@ -280,5 +307,5 @@ static func _choose(r: RandomNumberGenerator, list: Array, n: int) -> Array:
 	var left: Array = list.duplicate()
 	var out: Array = []
 	while out.size() < n and not left.is_empty():
-		out.append(left.pop_at(_pick(r, _weights(left))))
+		out.append(left.pop_at(pick(r, weights(left))))
 	return out

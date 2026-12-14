@@ -24,7 +24,6 @@ max_legendary = 1
 base_reroll = 75.0
 reroll_growth = 1.4
 reroll_depth = 0.08
-missions_per_region = 3
 auto_refresh_regions = 1
 black_market_discount = 0.6
 weights_start = PackedFloat32Array(60, 28, 10, 2, 0)

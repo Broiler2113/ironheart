@@ -41,8 +41,8 @@ func test_reroll_cost_formula() -> void:
 	assert_true(RunState.reroll())
 	assert_true(RunState.reroll())
 	assert_eq(before - RunState.money, 75 + 105, "each paid reroll costs more")
-	RunState.missions = cfg.missions_per_region - 1
-	RunState.win_mission(load(Mech.STATS_PATH) as MechStats, 0)
+	while RunState.region() == 0:
+		_step(load(Mech.STATS_PATH) as MechStats)
 	assert_eq(RunState.shop.rerolls, 0, "an automatic refresh starts a new cycle")
 	assert_eq(RunState.reroll_cost(), Shop.reroll_cost(0, RunState.depth))
 
@@ -54,9 +54,9 @@ func test_lock_blocks_paid_and_automatic_refresh() -> void:
 	RunState.shop.locked = true
 	assert_false(RunState.reroll(), "no paid reroll while locked")
 	assert_eq(RunState.money, 10000, "and nothing is charged")
-	for i: int in cfg.missions_per_region * 3:
-		RunState.win_mission(stats, 0)
-	assert_gt(RunState.region(), 2)
+	while not RunState.complete:
+		_step(stats)
+	assert_eq(RunState.region(), 2)
 	assert_eq(_ids(RunState.shop.stock), stock, "region changes skip the refresh while locked")
 	RunState.shop.locked = false
 	assert_true(RunState.reroll(), "unlocking allows it again")
@@ -69,12 +69,13 @@ func test_unbought_stock_persists_and_bought_slots_stay_empty() -> void:
 	var stock: Array = _ids(RunState.shop.stock)
 	assert_true(RunState.buy(0))
 	assert_false(RunState.buy(0), "a bought slot is empty")
-	RunState.win_mission(stats, 0)
+	_step(stats)
+	_step(stats)
 	assert_eq(RunState.region(), 0)
 	assert_null(RunState.shop.stock[0], "not refilled within the region")
 	assert_eq(_ids(RunState.shop.stock).slice(1), stock.slice(1), "the rest stays")
-	for i: int in cfg.missions_per_region:
-		RunState.win_mission(stats, 0)
+	while RunState.region() == 0:
+		_step(stats)
 	assert_not_null(RunState.shop.stock[0], "a new region refreshes the stock")
 
 
@@ -245,3 +246,12 @@ func test_losing_ends_the_run() -> void:
 	RunState.end_run()
 	assert_false(RunState.active)
 	assert_false(SaveManager.has_run(), "a destroyed mech ends the run and its save")
+
+
+## Travels to the first next node and clears it (a mission won).
+func _step(stats: MechStats) -> void:
+	RunState.choose(RunState.choices()[0])
+	if RunState.current().combat():
+		RunState.win_mission(stats, 0)
+	else:
+		RunState.clear_node()

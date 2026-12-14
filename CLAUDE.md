@@ -61,7 +61,7 @@ top of the v1 code one v2 milestone at a time (progress below);
   `WeatherManager.rain` / `storm`, and cockpit damage opening the External
   low-pass).
 - M11 vertical slice: done. Monster part HP at 0.7 of v1's, so the bot
-  wins in 5 to 8 minutes (`playthrough_win` checks 4:30 to 9:00);
+  wins in 5 to 8 minutes (`playthrough_win` checks 4:00 to 9:00);
   `playthrough_idle` loses; `soak` runs 15 minutes of fight.
 - User fixes after M11: the monster handles a mech above `reach_height`
   (ranged only, or topples the building it stands on: `MonsterBrain.reaches`,
@@ -122,7 +122,20 @@ top of the v1 code one v2 milestone at a time (progress below);
   and serpentine and scales; small monsters sidestep (`MonsterAI._evading`);
   `MonsterGenerator.intel`, hangar Briefing tab, `RunState.scouted` (save
   version 6); `generated_*` scenarios; capture "monster:<seed>,size:<i>,still".
-- M18-M21: not started.
+- M18 node map and missions: done. `RunMap` (RefCounted: regions of
+  rows of nodes in lanes, links, node type, mission, bonus, size class,
+  seed; rebuilt from hash(run seed, "map"), saves keep `RunState.path`),
+  `RunMapConfig` (`data/run/run_map.tres`: shape, node weights, payouts,
+  Elite/Apex, depot, `MissionDef` contracts, bonus objectives,
+  `EventDef`/`EventChoice`), `RunState` `choices` / `choose` / `current`
+  (the pending node) / `clear_node` / `use_depot` / `resolve_event` /
+  `market` (save version 7), `MonsterGenerator.for_node`,
+  `MissionObjective` (RefCounted: Defend, Evacuation, Intercept, Survive,
+  bonus checks), `MissionTracker` (the arena's: beacon, `MonsterAI.goal`,
+  win via `GameState.win()` or `fight_lost`), hangar Map tab (`MapView`),
+  HUD objective line; `run_full` (the bot plays a short run to the apex),
+  `mission_defend` scenarios.
+- M19-M21: not started.
 
 ## Run / test
 
@@ -287,7 +300,7 @@ script, scene and resource so they all get parsed.
 
 - `scripts/world/`, `data/world/` — the large streamed city (WorldGen, ChunkStreamer, WorldOrigin, StreamWorld)
 - `scripts/items/`, `data/items/` — modules, affixes, sets, relics, consumables, loadout (`ItemCatalog`, `ModuleInstance`, `Loadout`)
-- `scripts/run/`, `data/game/economy.tres` — shop, Repair Bay, economy (`Shop`, `RepairBay`, `EconomyConfig`)
+- `scripts/run/`, `data/game/economy.tres`, `data/run/` — shop, Repair Bay, economy, run map, missions, events (`Shop`, `RepairBay`, `EconomyConfig`, `RunMap`, `MissionObjective`)
 - `scripts/support/` — support calls (`SupportDef` entries live in the item catalog)
 - `scripts/monster/gen/`, `data/monster/monster_gen.tres` — the monster generator and its library
 - `data/weather/` — weather states, seasons, times of day (`scripts/world/weather_*.gd`, `WeatherManager`, `WeatherView`)

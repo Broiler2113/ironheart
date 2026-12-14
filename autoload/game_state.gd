@@ -23,6 +23,8 @@ var mech: Node3D = null
 var monster: Node3D = null
 var city: Node3D = null
 var projectiles: ProjectileManager = null
+## A run mission's objective (null outside a run).
+var mission: MissionTracker = null
 
 
 func _ready() -> void:
@@ -35,7 +37,7 @@ func _ready() -> void:
 	Events.phase_changed.connect(_on_phase_changed)
 	Events.hit_confirmed.connect(_on_hit_confirmed)
 	Events.fight_lost.connect(_on_fight_lost)
-	Events.monster_died.connect(_on_monster_died)
+	Events.monster_died.connect(win)
 
 
 func set_difficulty(index: int) -> void:
@@ -89,8 +91,9 @@ func _on_fight_lost(_reason: StringName) -> void:
 		set_flow(Flow.LOST)
 
 
-## The monster dying (the finisher, or a debug kill) wins the fight.
-func _on_monster_died() -> void:
+## The monster dying (the finisher, or a debug kill) wins the fight, and so
+## does a contract's objective met.
+func win() -> void:
 	if in_fight():
 		set_flow(Flow.WON)
 		Events.fight_won.emit()

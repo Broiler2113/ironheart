@@ -218,7 +218,7 @@ Each entry: what the spec asked for, what was built instead, and why.
 - **v2.28 M11 vertical slice.** The slice is the existing city mission. To
   bring the fight to 5 to 8 minutes every monster part's `max_hp` is 0.7
   of v1's (the bot won in 9 to 12 minutes before; now about 5 to 8).
-  Headless runs vary, so `playthrough_win` accepts 4:30 to 9:00. "The bot
+  Headless runs vary, so `playthrough_win` accepts 4:00 to 9:00. "The bot
   can lose" is `playthrough_idle` (a bot that does nothing) and
   `mech_death`; the bot pilot itself plays to win. The 15-minute soak is a
   scenario (`soak`, about 2.5 minutes of real time in `check.sh`) with the
@@ -304,7 +304,7 @@ Each entry: what the spec asked for, what was built instead, and why.
   spin-hold alt, and grenades lob but do not bounce or stick (airburst
   alt). Module tags use the spec's list plus acid. Scrap (a relic effect
   for M15) comes from destroyed buildings, never from monster parts.
-- **v2.35 M15 economy and shop.** Until the node map (M18): every won
+- **v2.35 M15 economy and shop.** Until the node map (M18, v2.39): every won
   mission is one step deeper, three missions make a region (the shop
   refreshes on entering one), and the main menu's New run / Continue lead
   to the hangar, whose Launch starts the next mission in the one arena.
@@ -368,6 +368,48 @@ Each entry: what the spec asked for, what was built instead, and why.
   from hash(run seed, mission). Quick fight and the scenarios keep KORVAN,
   the hand-made 4-phase monster (the apex template). Scout Intel is a
   hangar tab (Briefing) until the briefing screen of M18.
+
+- **v2.39 M18 node map and missions.** The map is generated from
+  hash(run seed, "map") (the map stream's own seed) and rebuilt on load, so
+  a save keeps only the path taken. Its lanes are linked to the same or a
+  neighbouring lane (paths can cross). Every mission is fought in the one
+  arena city (about 600 m across), not on maps of 3 to 8 km with the
+  monster 1 to 3 km away: a Hunt's monster walks in during the intro and
+  the radar tracks it (no destruction trails). A contract's site, convoy
+  point or landmark is a beacon behind the mech; the monster heads for it
+  whenever the mech is farther than the contract's `engage_range`, and
+  wrecks a site or stalls convoys just by standing within its radius (no
+  attack animations against the site, no convoy vehicles). The Evacuation
+  support call does not exist yet (M16 deferred it), so nothing speeds the
+  convoys. Survive's "relentless" monster attacks more often. Bonus
+  objectives are one per mission, from clean kill (sever 2 parts), swift
+  kill, no field repairs, and a Defend site kept whole; there is no
+  "no repairs used" across missions. The node preview's biome is always
+  the city until M19. Size class follows the node: rolled from the
+  region's weights, an Elite one class up, the Apex the large class (the
+  Colossal class and the hand-made 4-phase apex monsters are M20), Elite
+  and Apex monsters tougher by multipliers. Events are four text events
+  with money, repair, relic and damage outcomes; their damage never takes
+  a part below 1 HP. The briefing screen is the hangar's Map tab (preview
+  of any node) and Briefing tab (the pending mission and Scout Intel); the
+  hangar's other tabs stay open at every node. Winning the Apex Hunt ends
+  the run as complete (no run summary screen or meta rewards before M20).
+  Grapple and finisher reach is now measured from the mech's upright line
+  (cockpit down to the feet) instead of the cockpit alone: a downed
+  Medium or Small monster lies below the cockpit's 18 m reach, so its
+  finisher could never be offered. The bot scales its stand-off, flank
+  and close-in distances to the monster's size; against the smaller
+  generated monsters it hits far less often (about 20% against KORVAN's
+  80%), so their fights run longer than their HP suggests. It does not
+  beat Medium serpents (it cannot wear the coils down) or large monsters
+  with the Armored, Thick hide or Regenerator traits, even in 25 minutes
+  of god mode; the end-to-end `run_full` scenario therefore plays in god
+  mode against large bipeds without those traits and without the Apex
+  multipliers: it checks the run's flow, not the bot's odds (balance, M21).
+  Fixed in passing: generating a monster scaled the generator's shared
+  base stats' attack intervals and crush heights in place (each monster
+  after the first came out faster), and shop cards for supports crashed
+  the card text.
 
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 

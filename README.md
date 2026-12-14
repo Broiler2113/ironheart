@@ -104,13 +104,39 @@ are against generated monsters with three phases (see Monsters below).
 ### Runs, the hangar and the shop
 
 New run starts a roguelike run with 500 credits and the starter mech;
-Continue picks up the saved run (it saves after every mission and every
-hangar change). Each mission won pays about 800 to 1,200 credits (more the
-deeper you are) and returns you to the hangar with the mech's damage
-intact; losing the mech ends the run. Quick fight is a single fight outside
-any run.
+Continue picks up the saved run (it saves after every mission, node and
+hangar change). The run crosses a map of three regions (Outer districts,
+Industrial belt, Old city), each four or five rows of branching nodes,
+to the Apex Hunt at the top. Each mission won pays about 800 to 1,200
+credits (more the deeper you are, more for Elite, Contract and Apex
+missions, plus a bonus objective) and returns you to the hangar with the
+mech's damage intact; losing the mech, or a contract, ends the run.
+Killing the apex monster completes it. Quick fight is a single fight
+outside any run.
 
-The hangar has five tabs. Loadout shows the mech's nine slots (head,
+The hangar has six tabs. Map: the run map, lit where you can go next.
+Pick a node to preview it (region, objective, forecast, the monster's size
+class with partial intel, the bonus objective and the payout) and Travel
+there. The nodes:
+
+- Hunt: kill the monster. Elite Hunt: a bigger, tougher one, better paid,
+  with a chance of a relic. Apex Hunt: the last, toughest monster.
+- Contract: Defend Site (the monster heads for a plant behind you and
+  wears it down while it stands there; lose the plant, lose the mission),
+  Evacuation (convoys leave while the monster is kept away from them; if
+  it stalls them too long the evacuation fails), Intercept (stop it before
+  it reaches the landmark) and Survive (hold out until extraction against
+  a monster that attacks more often). In a contract the monster goes for
+  the objective whenever you are not close, so stay on it. The HUD shows
+  the objective and the bonus at the top left.
+- Repair Depot: free repairs to every part. Black Market: a shop with a
+  sixth, cursed slot at a discount. Event: a short story with a choice,
+  some risky (credits, repairs or a relic, or damage).
+
+Bonus objectives pay extra: sever two parts, kill it fast, use no field
+repairs, or keep a defended site untouched.
+
+Loadout shows the mech's nine slots (head,
 torso, both arms, both shoulders, back, legs, utility). Pick a slot, then
 install a module that fits it from the inventory; what comes out goes back.
 Modules come in five rarities (Common to Legendary: better weapon damage
@@ -126,7 +152,7 @@ Sell spare modules for half their price.
 Shop: five items (modules, relics, supports, consumables for the next mission) with
 prices and what each would change against what you have installed. The
 stock stays until it is refreshed: a paid reroll (each one dearer until the
-next region), or entering a new region (every three missions). Lock the
+next region), or entering a new region on the map. Lock the
 shop to keep it as it is: no refresh of either kind while locked. Rarer
 items appear deeper into the run, and a Rare or better module is certain
 after a few shops without one.
@@ -138,9 +164,10 @@ discount. Prices rise with depth.
 Supports: the support calls you own. The first three are your deck
 (four with the Extra Support Slot relic); Move to deck swaps one in.
 
-Briefing: what is known about the next mission's monster: its name, size
-class, an element hint and one trait. Buy Scout Intel to see the rest:
-body plan, abilities, traits, part types, weak points and behaviour.
+Briefing: the mission you travelled to and what is known about its
+monster: its name, size class, an element hint and one trait. Buy Scout
+Intel to see the rest: body plan, abilities, traits, part types, weak
+points and behaviour. Launch starts the mission.
 
 ### Monsters
 
@@ -151,7 +178,9 @@ come deeper into the run), a body plan (biped, quadruped, serpent), a type
 for each part (some weak to one damage type), one to three abilities (acid
 spit, fire breath, electric aura, EMP screech, rampage charge, plasma core
 beam; each phase unlocks one), one or two traits (charger, regenerator,
-spitter, armored, frenzied, ambusher, thick hide) and a temperament. Every
+spitter, armored, frenzied, ambusher, thick hide) and a temperament. The
+node sets the size class: rolled by region, an Elite one class up, the
+apex the large class. Every
 attack it gets is checked for fairness (telegraph, recovery, a dodge that
 works) before the fight.
 

@@ -9,7 +9,7 @@ func test_every_tunable_is_documented() -> void:
 		SoundEvent, FlowStats, CommsScript, MechLoadout, AttackRules, WorldLayout, ZoneDef,
 		WeatherTable, WeatherDef, SeasonDef, TimeOfDayDef, ItemCatalog, ModuleDef, AffixDef, SetDef, RelicDef,
 		ConsumableDef, EconomyConfig, SupportDef, MonsterGenConfig, BodyPlan, SizeClass, PartVariant, AbilityDef,
-		TraitDef]
+		TraitDef, RunMapConfig, MissionDef, EventDef, EventChoice]
 	var doc: String = FileAccess.get_file_as_string("res://docs/TUNING.md")
 	var missing: Array[String] = []
 	for s: Script in classes:

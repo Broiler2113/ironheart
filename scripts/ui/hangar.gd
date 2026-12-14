@@ -1,6 +1,10 @@
 class_name Hangar
 extends Control
-## Between missions (spec v2 5.5, 8.10, 9.2), over the main menu. Loadout:
+## Between missions (spec v2 5.2, 5.5, 8.10, 9.2), over the main menu. Map:
+## the run map and a node's preview (biome, forecast, monster size and
+## intel, objective, bonus, payout); travel to a next node, then use a
+## Repair Depot, shop a Black Market, resolve an Event, or launch a
+## mission. Loadout:
 ## pick a slot, install a module from the inventory that fits it (what
 ## comes out goes back), sell spare modules, pick the mission's ammo, and
 ## read the result (weight against capacity and class, power draw against
@@ -8,7 +12,7 @@ extends Control
 ## comparison against the equipped module, buy, reroll, lock. Repair Bay:
 ## restore the damage the mech carries. Supports: the owned supports, the
 ## first support_slots of them the deck; move one into it or sell it.
-## Launch starts the next mission.
+## Briefing: the pending mission and Scout Intel. Launch starts it.
 ## Every change saves the run.
 
 signal closed
@@ -43,6 +47,11 @@ var _support_info: RichTextLabel = null
 var _intel: RichTextLabel = null
 var _scout: Button = null
 var _launch: Button = null
+var _map: MapView = null
+var _node_info: RichTextLabel = null
+var _node_actions: VBoxContainer = null
+## What the last Event or depot visit did, shown until the next choice.
+var _outcome: String = ""
 
 
 func _ready() -> void:
@@ -72,6 +81,7 @@ func _ready() -> void:
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(_tabs)
+	_build_map()
 	_build_loadout()
 	_build_shop()
 	_build_repair()
@@ -85,6 +95,111 @@ func _ready() -> void:
 	_launch = _button(bar, "Launch", func() -> void:
 		SaveManager.save_run()
 		launch.emit())
+	_launch.custom_minimum_size.x = 320.0
+
+
+func _build_map() -> void:
+	var cols := HBoxContainer.new()
+	cols.name = "Map"
+	cols.add_theme_constant_override(&"separation", 24)
+	_tabs.add_child(cols)
+	_map = MapView.new()
+	_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_map.picked.connect(func(_i: int) -> void: _refresh())
+	cols.add_child(_map)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(560.0, 0.0)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cols.add_child(scroll)
+	var side := VBoxContainer.new()
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side.add_theme_constant_override(&"separation", 12)
+	scroll.add_child(side)
+	_node_info = RichTextLabel.new()
+	_node_info.bbcode_enabled = true
+	_node_info.fit_content = true
+	side.add_child(_node_info)
+	_node_actions = VBoxContainer.new()
+	_node_actions.add_theme_constant_override(&"separation", 8)
+	side.add_child(_node_actions)
+
+
+## A node's preview (spec v2 5.2): its type and region, then for a mission
+## the objective, forecast, monster (partial intel unless scouted), bonus
+## and payout estimate.
+func node_text(i: int) -> String:
+	var m: RunMap = RunState.map
+	var n: RunMap.MapNode = m.nodes[i]
+	var cfg := RunMapConfig.get_config()
+	var lines: PackedStringArray = ["[b]%s[/b]" % m.label(i).to_upper(), "Region %d: %s" % [n.region + 1, cfg.region_names[n.region]]]
+	match n.type:
+		RunMap.Type.DEPOT:
+			lines.append("Free repairs: every part gets back %d%% of its HP." % roundi(cfg.depot_heal * 100.0))
+		RunMap.Type.MARKET:
+			lines.append("A shop with a sixth, cursed slot at a discount. No rerolls.")
+		RunMap.Type.EVENT:
+			lines.append(cfg.event(n.event).title + ".")
+	if not n.combat():
+		return "\n".join(lines)
+	lines.append(cfg.mission(n.mission).description)
+	WeatherManager.roll(RunState.node_rng(n, &"weather"))
+	lines.append("Biome: city.   Forecast: %s." % WeatherManager.forecast())
+	lines.append("")
+	lines.append_array(MonsterGenerator.intel(MonsterGenerator.for_node(n), RunState.scouted and RunState.current() == n))
+	lines.append("")
+	if n.bonus != &"":
+		lines.append("Bonus: %s (+%d cr)" % [MissionObjective.bonus_text(n.bonus), RunState.bonus_pay()])
+	lines.append("Payout: about %d cr" % RunState.payout_estimate(i))
+	return "\n".join(lines)
+
+
+func _refresh_map() -> void:
+	if RunState.pending:
+		_map.selected = RunState.path.back()
+	elif not RunState.choices().has(_map.selected):
+		_map.selected = RunState.choices()[0] if not RunState.choices().is_empty() else -1
+	_map.refresh()
+	for c: Node in _node_actions.get_children():
+		c.queue_free()
+	var i: int = _map.selected
+	_node_info.text = (_outcome + "\n\n" if _outcome != "" else "") + (node_text(i) if i >= 0 else "")
+	var n: RunMap.MapNode = RunState.current()
+	if n == null:
+		if RunState.choices().has(i):
+			_button(_node_actions, "Travel here", func() -> void:
+				_outcome = ""
+				RunState.choose(i)
+				_changed())
+		return
+	match n.type:
+		RunMap.Type.DEPOT:
+			_button(_node_actions, "Repair and move on", func() -> void:
+				RunState.use_depot()
+				_outcome = "[i]The depot crews patch the mech up.[/i]"
+				_changed())
+		RunMap.Type.MARKET:
+			for k: int in RunState.market.stock.size():
+				_node_actions.add_child(_card(k, RunState.market.stock[k], RunState.market))
+			_button(_node_actions, "Leave the market", func() -> void:
+				RunState.clear_node()
+				_changed())
+		RunMap.Type.EVENT:
+			var e: EventDef = RunMapConfig.get_config().event(n.event)
+			_node_info.text += "\n\n" + e.text
+			for k: int in e.choices.size():
+				var ch: EventChoice = e.choices[k]
+				var b := _button(_node_actions, ch.label, func() -> void:
+					_outcome = "[b]%s[/b]: %s" % [e.title, RunState.resolve_event(k)]
+					_changed())
+				b.disabled = RunState.money < ch.cost
+		_:
+			_node_actions.add_child(_note("Get ready, then launch."))
+
+
+func _note(text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	return l
 
 
 func _build_loadout() -> void:
@@ -227,9 +342,11 @@ func _build_briefing() -> void:
 
 
 func _refresh_briefing() -> void:
-	_intel.text = "[b]Next contact[/b]\n" + "\n".join(MonsterGenerator.intel(MonsterGenerator.for_mission(), RunState.scouted))
+	var n: RunMap.MapNode = RunState.current()
+	var mission: bool = n != null and n.combat()
+	_intel.text = node_text(RunState.path.back()) if mission else "[i]Choose a mission on the map.[/i]"
 	_scout.text = "Scout intel: bought" if RunState.scouted else "Buy Scout Intel (%d cr)" % RunState.scout_price()
-	_scout.disabled = RunState.scouted or RunState.money < RunState.scout_price()
+	_scout.disabled = not mission or RunState.scouted or RunState.money < RunState.scout_price()
 
 
 func _refresh_supports() -> void:
@@ -246,13 +363,15 @@ func _refresh_supports() -> void:
 func open() -> void:
 	visible = true
 	_ammo.select(RunState.loadout.ammo)
+	_tabs.current_tab = 0
 	_refresh()
 	_launch.grab_focus.call_deferred()
 
 
-## 0 Loadout, 1 Shop, 2 Repair Bay, 3 Supports, 4 Briefing.
+## 0 Map, 1 Loadout, 2 Shop, 3 Repair Bay, 4 Supports, 5 Briefing.
 func show_tab(i: int) -> void:
 	_tabs.current_tab = i
+	_refresh()
 
 
 func close() -> void:
@@ -287,17 +406,22 @@ func _resolved(l: Loadout = RunState.loadout) -> MechStats:
 
 
 func _refresh() -> void:
-	_header.text = "%d cr     Mission %d     Region %d" % [RunState.money, RunState.missions + 1, RunState.region() + 1]
+	_header.text = "%d cr     Depth %d     Region %d" % [RunState.money, RunState.depth, RunState.region() + 1]
+	var n: RunMap.MapNode = RunState.current()
+	_launch.disabled = n == null or not n.combat()
+	_launch.text = "Launch: %s" % RunState.map.label(RunState.path.back()) if not _launch.disabled else "Launch"
 	match _tabs.current_tab:
 		0:
-			_refresh_loadout()
+			_refresh_map()
 		1:
-			_refresh_shop()
+			_refresh_loadout()
 		2:
-			_refresh_repair()
+			_refresh_shop()
 		3:
-			_refresh_supports()
+			_refresh_repair()
 		4:
+			_refresh_supports()
+		5:
 			_refresh_briefing()
 
 
@@ -406,7 +530,7 @@ func _refresh_shop() -> void:
 	_owned.text = "Relics and consumables: " + (", ".join(owned) if not owned.is_empty() else "none")
 
 
-func _card(i: int, it: Shop.Item) -> Control:
+func _card(i: int, it: Shop.Item, from: Shop = RunState.shop) -> Control:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var col := VBoxContainer.new()
@@ -414,6 +538,7 @@ func _card(i: int, it: Shop.Item) -> Control:
 	var text := RichTextLabel.new()
 	text.bbcode_enabled = true
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	text.fit_content = from != RunState.shop
 	col.add_child(text)
 	if it == null:
 		text.text = "[i]Sold[/i]"
@@ -421,7 +546,7 @@ func _card(i: int, it: Shop.Item) -> Control:
 	text.text = card_text(it)
 	var cost: int = RunState.price(it)
 	var buy := _button(col, "Buy (%d cr)" % cost, func() -> void:
-		if RunState.buy(i):
+		if RunState.buy(i, from):
 			_changed())
 	buy.disabled = RunState.money < cost
 	return panel
@@ -431,7 +556,7 @@ func _card(i: int, it: Shop.Item) -> Control:
 ## installed in its slot (the right arm for arm weapons), with a warning
 ## when it would overweight or over-draw the mech.
 func card_text(it: Shop.Item) -> String:
-	var kinds: PackedStringArray = ["Module", "Relic", "Consumable"]
+	var kinds: PackedStringArray = ["Module", "Relic", "Consumable", "Support"]
 	if it.kind != Shop.Kind.MODULE:
 		return "[b]%s[/b]\n%s\n\n%s" % [it.label(), kinds[it.kind], it.description()]
 	var m: ModuleInstance = it.module

@@ -4,7 +4,8 @@ extends Node
 ## coroutine, prints PASS/FAIL per check and quits with exit code 0 when
 ## every check passed (1 otherwise, or on timeout). Every scenario starts its
 ## run from the same seed (`run_seed`); the fight is a run's mission only
-## when `in_run` (set in _init), and saves go to a test file.
+## when `in_run` (set in _init), and saves go to a test file. An empty
+## scene_path loads nothing: run() builds its own scenes.
 
 var timeout_sec: float = 180.0
 var run_seed: int = 1
@@ -23,12 +24,13 @@ func _ready() -> void:
 	RunState.new_run(run_seed)
 	RunState.active = in_run
 	WeatherManager.set_plan(&"clear", &"summer", &"day")  # configure_arena may set another
-	scene = (load(scene_path) as PackedScene).instantiate()
-	arena = scene as Arena
-	if arena:
-		arena.play_intro = false
-		configure_arena(arena)
-	add_child(scene)
+	if scene_path != "":
+		scene = (load(scene_path) as PackedScene).instantiate()
+		arena = scene as Arena
+		if arena:
+			arena.play_intro = false
+			configure_arena(arena)
+		add_child(scene)
 	await get_tree().physics_frame
 	await run()
 	_finish()

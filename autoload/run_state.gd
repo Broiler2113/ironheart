@@ -3,9 +3,10 @@ extends Node
 ## loadout, owned modules, relics and consumables, the shop, plus the
 ## random streams in RunRng. SaveManager writes it after each mission, shop
 ## action and node choice. The mech's damage (MechIntegrity.to_dict)
-## carries from a won mission to the next. Until the node map (M18) every
-## won mission is one step deeper and missions_per_region missions make a
-## region.
+## carries from a won mission to the next. The run travels a RunMap (5.2):
+## each node chosen is pending until cleared (a mission won, the depot
+## used, the market left, the event resolved), and each cleared node is
+## one step deeper; the Apex Hunt won completes the run.
 
 var active: bool = false
 var depth: int = 0
@@ -26,6 +27,16 @@ var used_once: Array[StringName] = []
 var shop: Shop = Shop.new()
 ## Scout Intel bought for the next mission's monster (spec v2 5.5).
 var scouted: bool = false
+## The node map, rebuilt from the run seed (seeded like the map stream);
+## the nodes chosen in order, the last one not cleared yet while pending;
+## a Black Market node's shop while there; the Apex Hunt won.
+var map: RunMap = null
+var path: Array[int] = []
+var pending: bool = false
+var market: Shop = null
+var complete: bool = false
+## The relic an Elite Hunt or an Event just gave (not saved).
+var last_relic: StringName = &""
 
 
 func new_run(p_seed: int) -> void:
@@ -42,12 +53,130 @@ func new_run(p_seed: int) -> void:
 	supports = ItemCatalog.get_catalog().starter_deck.duplicate()
 	used_once = []
 	scouted = false
+	map = RunMap.generate(hash([p_seed, &"map"]))
+	path = []
+	pending = false
+	market = null
+	complete = false
 	shop = Shop.new()
 	refresh_shop(false)
 
 
+## The region of the node reached last (0 before the first).
 func region() -> int:
-	return floori(float(missions) / EconomyConfig.get_config().missions_per_region)
+	return map.nodes[path.back()].region if not path.is_empty() else 0
+
+
+## The nodes the run can go to next: none while a node is pending.
+func choices() -> PackedInt32Array:
+	if pending or complete:
+		return PackedInt32Array()
+	return map.rows[0] if path.is_empty() else map.nodes[path.back()].next
+
+
+## The pending node, null when there is none.
+func current() -> RunMap.MapNode:
+	return map.nodes[path.back()] if pending else null
+
+
+## Goes to node `i` (one of choices()). Entering a new region refreshes the
+## shop (skipped while locked); a Black Market stocks its own shop.
+func choose(i: int) -> bool:
+	if not choices().has(i):
+		return false
+	var before: int = region()
+	path.append(i)
+	pending = true
+	var c := EconomyConfig.get_config()
+	if region() != before and region() % maxi(c.auto_refresh_regions, 1) == 0:
+		refresh_shop(false)
+	if map.nodes[i].type == RunMap.Type.MARKET:
+		market = Shop.new()
+		market.black_market = true
+		market.refresh(hash([RunRng.run_seed, &"market", i]), depth, effect(&"luck"), relics, false)
+	return true
+
+
+## A generator for node `n`'s `what` (its weather): the briefing's
+## forecast and the mission draw the same.
+func node_rng(n: RunMap.MapNode, what: StringName) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([n.node_seed, what])
+	return r
+
+
+## The pending node is done: one step deeper.
+func clear_node() -> void:
+	pending = false
+	market = null
+	scouted = false
+	depth += 1
+
+
+## Repair Depot: a free share of every part's HP back.
+func use_depot() -> void:
+	RepairBay.heal(mech_stats(), mech, RunMapConfig.get_config().depot_heal)
+	clear_node()
+
+
+## Resolves choice `k` of the pending Event (draws from the loot stream)
+## and returns what happened; "" when its cost cannot be paid.
+func resolve_event(k: int) -> String:
+	var ch: EventChoice = RunMapConfig.get_config().event(current().event).choices[k]
+	if money < ch.cost:
+		return ""
+	money -= ch.cost
+	var text: String = ch.lose_text
+	if RunRng.stream(&"loot").randf() < ch.chance:
+		text = ch.win_text
+		money += ch.money
+		if ch.heal > 0.0:
+			RepairBay.heal(mech_stats(), mech, ch.heal)
+		if ch.relic and _give_relic():
+			text += " (%s)" % ItemCatalog.get_catalog().relic(last_relic).display_name
+	else:
+		money = maxi(money - ch.lose_money, 0)
+		if ch.lose_damage > 0.0:
+			damage_mech(ch.lose_damage)
+	clear_node()
+	return text
+
+
+## A relic the run does not hold yet, from the loot stream.
+func _give_relic() -> bool:
+	var pool: Array = ItemCatalog.get_catalog().relics.filter(func(r: RelicDef) -> bool: return not relics.has(r.id))
+	if pool.is_empty():
+		return false
+	last_relic = (pool[RunRng.stream(&"loot").randi_range(0, pool.size() - 1)] as RelicDef).id
+	relics.append(last_relic)
+	return true
+
+
+## Every part (and the structure) loses `share` of its max HP, never all.
+func damage_mech(share: float) -> void:
+	var s: MechStats = mech_stats()
+	var m := MechIntegrity.new(s, GameState.difficulty.repair_charges + int(s.extra_repair_charges))
+	m.load_dict(mech)
+	for c: StringName in m.ids:
+		m.hp[c] = maxf(float(m.hp[c]) - share * m.max_hp(c), 1.0)
+	m.structure = maxf(m.structure - share * s.structure_max, 1.0)
+	mech = m.to_dict()
+
+
+## The mech's stats with the run's loadout, relics and consumables.
+func mech_stats() -> MechStats:
+	return StatResolver.resolve(load(Mech.STATS_PATH) as MechStats, loadout, relics, consumables)
+
+
+## A mission's base payout at this depth for node `i` (no roll, no bonus).
+func payout_estimate(i: int) -> int:
+	var c := EconomyConfig.get_config()
+	return roundi((c.payout_base + c.payout_per_depth * depth) * RunMapConfig.get_config().payout_mult[map.nodes[i].type])
+
+
+func bonus_pay() -> int:
+	var m := RunMapConfig.get_config()
+	return roundi(m.bonus_pay * (1.0 + m.bonus_depth * depth))
 
 
 ## A relic effect over every relic held: `*_mult` effects multiply (1 with
@@ -140,27 +269,32 @@ func deck_first(i: int) -> void:
 
 # --- missions -----------------------------------------------------------------
 
-## A won mission (spec v2 5.6): the payout (with relic scrap and interest),
-## Second Wind, the consumables used up, one step deeper, and the shop's
-## automatic refresh on entering a new region (skipped while locked).
-## `stats` is the mech's resolved stats, `buildings` the buildings
-## destroyed. Returns the credits earned.
-func win_mission(stats: MechStats, buildings: int) -> int:
+## A won mission (spec v2 5.6): the payout by node type and depth (with
+## the bonus objective, relic scrap and interest), an Elite's relic
+## chance, Second Wind, the consumables used up, and the node cleared (the
+## Apex Hunt completes the run). `stats` is the mech's resolved stats,
+## `buildings` the buildings destroyed, `bonus` a met bonus objective's
+## credits (bonus_pay()). Returns the credits earned.
+func win_mission(stats: MechStats, buildings: int, bonus: int = 0) -> int:
 	var c := EconomyConfig.get_config()
+	var m := RunMapConfig.get_config()
+	var n: RunMap.MapNode = current()
 	var r: RandomNumberGenerator = RunRng.stream(&"loot")
-	var pay: int = roundi((c.payout_base + c.payout_per_depth * depth) * r.randf_range(1.0 - c.payout_jitter, 1.0 + c.payout_jitter))
+	var pay: int = roundi((c.payout_base + c.payout_per_depth * depth) * r.randf_range(1.0 - c.payout_jitter, 1.0 + c.payout_jitter)
+		* (m.payout_mult[n.type] if n else 1.0))
+	pay += bonus
 	pay += roundi(buildings * c.scrap_per_building * effect(&"scrap"))
 	pay += roundi(minf(money * effect(&"interest"), c.interest_cap))
 	money += pay
 	if effect(&"heal_after_mission") > 0.0:
 		RepairBay.heal(stats, mech, effect(&"heal_after_mission"))
 	consumables.clear()
-	scouted = false
-	var before: int = region()
+	last_relic = &""
+	if n and n.type == RunMap.Type.ELITE and r.randf() < m.elite_relic_chance:
+		_give_relic()
 	missions += 1
-	depth += 1
-	if region() != before and region() % maxi(c.auto_refresh_regions, 1) == 0:
-		refresh_shop(false)
+	complete = n != null and n.type == RunMap.Type.APEX
+	clear_node()
 	return pay
 
 
@@ -190,7 +324,8 @@ func to_dict() -> Dictionary:
 		"relics": relics.map(func(r: StringName) -> String: return String(r)),
 		"consumables": consumables.map(func(x: StringName) -> String: return String(x)), "shop": shop.to_dict(),
 		"supports": supports.map(func(x: StringName) -> String: return String(x)),
-		"used_once": used_once.map(func(x: StringName) -> String: return String(x)), "scouted": scouted}
+		"used_once": used_once.map(func(x: StringName) -> String: return String(x)), "scouted": scouted,
+		"path": path, "pending": pending, "market": market.to_dict() if market else {}, "complete": complete}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -217,4 +352,9 @@ func from_dict(d: Dictionary) -> void:
 		used_once.append(StringName(str(x)))
 	shop = Shop.from_dict(d["shop"] as Dictionary)
 	scouted = bool(d["scouted"])
+	map = RunMap.generate(hash([RunRng.run_seed, &"map"]))
+	path.assign((d["path"] as Array).map(func(x: Variant) -> int: return int(x)))
+	pending = bool(d["pending"])
+	market = Shop.from_dict(d["market"] as Dictionary) if not (d["market"] as Dictionary).is_empty() else null
+	complete = bool(d["complete"])
 	active = true

@@ -4,7 +4,8 @@ extends CanvasLayer
 ## victory / defeat screens with the fight stats (in a run: the payout, or
 ## the run's end). FightFlow drives it.
 
-const LOSS_TEXT: Dictionary = {&"reactor": "REACTOR BREACH", &"cockpit": "COCKPIT BREACH", &"structure": "STRUCTURAL FAILURE"}
+const LOSS_TEXT: Dictionary = {&"reactor": "REACTOR BREACH", &"cockpit": "COCKPIT BREACH", &"structure": "STRUCTURAL FAILURE",
+	&"site_destroyed": "THE SITE IS DESTROYED", &"evac_overrun": "THE EVACUATION IS OVERRUN", &"landmark_reached": "THE MONSTER BROKE THROUGH"}
 
 var flow: FightFlow = null
 var showing_end: bool = false
@@ -66,11 +67,24 @@ func show_end(won: bool) -> void:
 	_root.visible = true
 	_settings.visible = false
 	var title: String = "%s DESTROYED" % GameInfo.monster_name() if won else "IRONHEART LOST"
+	if won and GameState.monster and not (GameState.monster as Monster).dead:
+		title = "MISSION COMPLETE"
+	elif not won and LOSS_TEXT.has(flow.loss_reason) and not (GameState.mech as Mech).destroyed:
+		title = "MISSION FAILED"
 	var reason: String = "" if won else str(LOSS_TEXT.get(flow.loss_reason, "")) + "\n\n"
 	if not flow.run:
 		_fill(title, reason + stats_text(), [["Fight again" if won else "Retry", flow.restart], ["Quit to menu", flow.quit_to_menu]])
 	elif won:
-		_fill(title, stats_text() + "\n\nPAYOUT  +%d cr\nCREDITS  %d" % [flow.payout, RunState.money],
+		var extra: String = ""
+		if flow.bonus > 0:
+			extra += "\nBONUS: %s  +%d cr" % [MissionObjective.bonus_text(flow.arena.mission.bonus).to_upper(), flow.bonus]
+		if RunState.last_relic != &"":
+			extra += "\nRELIC  %s" % ItemCatalog.get_catalog().relic(RunState.last_relic).display_name
+		if RunState.complete:
+			_fill("RUN COMPLETE", stats_text() + "\n\nPAYOUT  +%d cr%s\n\nTHE APEX IS DEAD: %d missions won" % [flow.payout, extra,
+				RunState.missions], [["Quit to menu", flow.quit_to_menu]])
+			return
+		_fill(title, stats_text() + "\n\nPAYOUT  +%d cr%s\nCREDITS  %d" % [flow.payout, extra, RunState.money],
 			[["Return to hangar", flow.quit_to_menu]])
 	else:
 		_fill(title, reason + stats_text() + "\n\nRUN OVER: %d missions won" % RunState.missions, [["Quit to menu", flow.quit_to_menu]])

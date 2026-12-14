@@ -165,6 +165,7 @@ func _draw() -> void:
 	_draw_integrity()
 	_draw_warnings()
 	_draw_boss()
+	_draw_objective()
 	_draw_feed()
 	_draw_compass()
 	_draw_speed()
@@ -447,6 +448,19 @@ func _draw_boss() -> void:
 	if mon.model.is_down():
 		var state: String = "COLLAPSED" if mon.model.is_collapsed() else "STAGGERED"
 		_text(Vector2(size.x * 0.5 - 40.0, r.end.y + 20.0), state, WARN_COLOR, 15)
+
+
+## A run mission's objective and bonus (spec v2 5.4), top left under the
+## phase objective.
+func _draw_objective() -> void:
+	var m: MissionTracker = GameState.mission
+	if m == null:
+		return
+	var o: MissionObjective = m.objective
+	var danger: bool = o.distance < o.def.radius or (o.def.kind == MissionDef.Kind.DEFEND and o.site_hp < o.def.site_hp)
+	_text(Vector2(40.0, 86.0), o.status(), WARN_COLOR if danger and _blink < 0.6 else HUD_COLOR, 18)
+	if m.bonus != &"":
+		_text(Vector2(40.0, 106.0), "BONUS: " + MissionObjective.bonus_text(m.bonus).to_upper(), Color(HUD_COLOR, 0.7), 13)
 
 
 ## The adaptation meter (spec v2 11.7): the most-resisted category and its

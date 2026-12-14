@@ -18,6 +18,10 @@ var monster: Monster = null
 var frozen: bool = false
 ## Before the fight (the intro) the idle monster walks here; INF = stand.
 var walk_target: Vector3 = Vector3.INF
+## A contract's site (spec v2 5.4): the monster heads for it while the mech
+## is farther than goal_engage, and fights the mech once it comes close.
+var goal: Vector3 = Vector3.INF
+var goal_engage: float = 0.0
 var brain := MonsterBrain.new()
 var sense := MonsterBrain.Sense.new()
 
@@ -85,7 +89,7 @@ func tick(delta: float) -> void:
 		return
 	if brain.state == MonsterBrain.State.IDLE and GameState.in_fight():
 		brain.start()
-	elif GameState.flow == GameState.Flow.LOST:
+	elif GameState.flow == GameState.Flow.LOST or GameState.flow == GameState.Flow.WON:
 		brain.stand_down()
 	_sense()
 	brain.update(delta, sense)
@@ -254,6 +258,14 @@ func _steer(delta: float) -> Vector3:
 	if _evading(delta):
 		_turn_toward(to, s.turn_rate_deg, delta)
 		return to.cross(Vector3.UP).normalized() * _evade_side * s.evade_speed
+	if goal.is_finite() and sense.distance > goal_engage:
+		var g: Vector3 = _flat(goal - monster.global_position)
+		if g.length() < 4.0:
+			_turn_toward(to, s.turn_rate_deg, delta)
+			return Vector3.ZERO
+		var gd: Vector3 = _avoid(g.normalized())
+		_turn_toward(gd, s.turn_rate_deg, delta)
+		return gd * _walk_speed() * clampf(_forward().dot(gd), 0.0, 1.0)
 	var err: float = sense.distance - _preferred_distance(brain.planned)
 	if absf(err) < 5.0:
 		_turn_toward(to, s.turn_rate_deg, delta)

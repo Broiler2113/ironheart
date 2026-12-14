@@ -39,9 +39,7 @@ const PATH: String = "res://data/game/economy.tres"
 @export var base_reroll: float
 @export var reroll_growth: float
 @export var reroll_depth: float
-## Missions per region (until the node map) and region changes per
-## automatic refresh.
-@export var missions_per_region: int
+## Region changes per automatic refresh.
 @export var auto_refresh_regions: int
 ## Black Market: price multiplier of its risky slot.
 @export var black_market_discount: float

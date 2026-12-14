@@ -70,7 +70,10 @@ func test_a_thousand_seeds_generate_valid_monsters() -> void:
 
 
 func test_same_seed_same_monster() -> void:
-	assert_eq(_signature(MonsterGenerator.generate(4242)), _signature(MonsterGenerator.generate(4242)))
+	var base: String = var_to_str([cfg.base.attack_interval, cfg.base.crush_heights])
+	var first: String = _signature(MonsterGenerator.generate(4242, 0))
+	assert_eq(_signature(MonsterGenerator.generate(4242, 0)), first)
+	assert_eq(var_to_str([cfg.base.attack_interval, cfg.base.crush_heights]), base, "the library's base is left as it was")
 	var differ: int = 0
 	for i: int in 10:
 		differ += int(_signature(MonsterGenerator.generate(i)) != _signature(MonsterGenerator.generate(i + 100)))

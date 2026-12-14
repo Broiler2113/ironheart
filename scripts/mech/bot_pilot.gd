@@ -20,7 +20,8 @@ var target: MechInput = null
 var stats: MechStats = null
 var idle: bool = false
 ## Stand-off distance, how close it goes to grapple or finish, and the
-## radius it circles a downed monster at to reach the plates.
+## radius it circles a downed monster at to reach the plates (for the 60 m
+## monster; poll() scales them to the monster's size).
 var standoff: float = 62.0
 var close_in: float = 22.0
 var flank_range: float = 45.0
@@ -38,6 +39,13 @@ var _stuck: float = 0.0
 var _side: float = 1.0
 var _detour: float = 0.0
 var _dodged: int = -1  ## brain.transitions of the attack already dodged
+## A part it has fired at for STALE_TIME without taking a tenth of its HP
+## off (out of sight, too small, regrowing) is skipped for SKIP_TIME.
+const STALE_TIME: float = 12.0
+const SKIP_TIME: float = 30.0
+var _skip: Dictionary = {}  ## part -> time it may be aimed at again
+var _aim_hp: float = 0.0
+var _aim_since: float = 0.0
 
 
 func poll(delta: float) -> void:
@@ -65,6 +73,10 @@ func poll(delta: float) -> void:
 		_press_melee = false
 		_next_press = _t + 0.2
 		return
+	var k: float = mon.stats.body_scale
+	standoff = clampf(62.0 * k, 38.0, 62.0)
+	flank_range = clampf(45.0 * k, 30.0, 45.0)
+	close_in = mon.stats.body_radius + 13.0
 	var brain: MonsterBrain = mon.ai.brain
 	var to: Vector3 = _flat(mon.global_position - mech.global_position)
 	var dist: float = to.length()
@@ -107,9 +119,9 @@ func _choose_target(mon: Monster, dist: float) -> void:
 				break
 	if want == &"" and _plates_left(m) and _off_axis(mon) >= (40.0 if m.is_collapsed() else 60.0):
 		want = _nearest(mon, PLATES)
-	if want == &"" and m.alive(&"head"):
+	if want == &"" and m.alive(&"head") and _ok(&"head"):
 		want = &"head"
-	if want == &"" and not m.is_down() and (_plates_left(m) or _grapple_worth(mon)):
+	if want == &"" and not m.is_down() and (_plates_left(m) or _grapple_worth(mon)) and _ok(_weaker_leg(m)):
 		want = _weaker_leg(m)
 	if want == &"" and float(m.hp[&"core"]) > 1.0 and m.core_mult() >= 0.6:
 		want = &"core"
@@ -119,7 +131,16 @@ func _choose_target(mon: Monster, dist: float) -> void:
 		want = &"core"
 	if want == &"":
 		want = _weaker_leg(m)
+	if want != aim_part or float(m.hp[want]) < _aim_hp - 0.1 * float(m.max_hp[want]):
+		_aim_hp = float(m.hp[want])
+		_aim_since = _t
+	elif _t - _aim_since > STALE_TIME and want != &"core":
+		_skip[want] = _t + SKIP_TIME
 	aim_part = want
+
+
+func _ok(id: StringName) -> bool:
+	return _t >= float(_skip.get(id, 0.0))
 
 
 func _plates_left(m: MonsterDamageModel) -> bool:

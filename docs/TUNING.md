@@ -391,9 +391,9 @@ template.
 
 ## Monster generator — `data/monster/monster_gen.tres` (`MonsterGenConfig`, `BodyPlan`, `SizeClass`, `PartVariant`, `AbilityDef`, `TraitDef`)
 
-Spec v2 11.1-11.2 (M17). A run's mission fields
-`MonsterGenerator.generate(hash(run seed, mission), -1, region)`; Quick
-fight keeps the hand-made monster. Steps: size class (by region weights),
+Spec v2 11.1-11.2 (M17). A run's mission fields its map node's monster
+(`MonsterGenerator.for_node`, see Run map); Quick fight keeps the
+hand-made monster. Steps: size class (by region weights),
 body plan, one part type per slot, abilities, traits, behaviour profile,
 then every attack through `AttackValidator` at the hardest telegraph
 (unfair ones are slowed by `repair_step` up to `repair_tries` times, then
@@ -681,8 +681,8 @@ stream (same seed, same plan); the weather may change part-way through.
 ## Economy and shop — `data/game/economy.tres` (`EconomyConfig`)
 
 Spec v2 5.6 and 8. `RunState` holds the money and the `Shop`; `RepairBay`
-prices repairs. Until the node map (M18) each won mission is one depth and
-`missions_per_region` missions make a region.
+prices repairs. Each node cleared on the run map (`RunMapConfig`) is one
+depth; regions come from the map.
 
 | Field | Purpose | Safe range |
 |---|---|---|
@@ -698,8 +698,7 @@ prices repairs. Until the node map (M18) each won mission is one depth and
 | relic_chance, support_chance, consumable_chance | Chance a slot holds a relic, a support or a consumable (one slot always holds one of them) | 0 – 0.15, 0.05 – 0.3, 0.05 – 0.3 |
 | max_same_slot, max_legendary | Variety: modules of one slot type, and legendaries, per shop | 2, 1 |
 | base_reroll, reroll_growth, reroll_depth | reroll_cost(n) = round(base × growth^n × (1 + reroll_depth × depth)); n counts paid rerolls since the last automatic refresh | 75, 1.4, 0.08 |
-| missions_per_region | Missions per region (each new region refreshes the shop unless locked) | 2 – 5 |
-| auto_refresh_regions | Region changes per automatic refresh | 1 – 2 |
+| auto_refresh_regions | Region changes per automatic refresh (entering a region refreshes the shop unless locked) | 1 – 2 |
 | black_market_discount | Price multiplier of the Black Market's cursed slot | 0.4 – 0.8 |
 | weights_start, weights_end, weights_depth | Module rarity weights at depth 0 and from weights_depth on (lerped) | spec 8.7 |
 | pity_bonus | Weight added to Rare+ (in proportion) per shop without a Rare+ module | 2 – 8 |
@@ -713,6 +712,63 @@ price_mult (shop prices), reroll_mult (reroll cost), luck (share of the
 Common weight moved to Rare+), heal_after_mission (HP share back after a
 win), interest (share of unspent credits paid after a win), scrap (scrap
 from destroyed buildings).
+
+## Run map and missions — `data/run/run_map.tres` (`RunMapConfig`, `MissionDef`, `EventDef`, `EventChoice`)
+
+Spec v2 5.2 to 5.4 (M18). `RunMap.generate(hash(run seed, "map"))` builds
+the map: `regions` of `rows` rows, each row `width` nodes in `lanes`
+lanes, each node linked to the next row's nodes in its own or a
+neighbouring lane (else the nearest; a node nothing reaches gets the
+nearest way in), then one Apex Hunt row. Saves keep only the path taken.
+A mission's monster is `MonsterGenerator.for_node`: the node's size class
+(rolled by region weights; an Elite one class up), Elite and Apex tougher,
+Survive relentless. The weather is rolled from the node's seed, so the
+briefing's forecast is the mission's.
+
+| RunMapConfig field | Purpose | Safe range |
+|---|---|---|
+| regions, rows | Regions, and rows per region (inclusive range; the Apex Hunt row comes after) | 3, 4 – 5 |
+| lanes, width | Lanes across the map; nodes per row (inclusive) | 3 – 4, 2 – 3 |
+| region_names | Region names on the map and in the preview | — |
+| type_weights | Node type weights: Hunt, Elite, Contract, Repair Depot, Black Market, Event (the first row is all Hunts) | 45, 12, 25, 7, 5, 10 |
+| elite_row, service_row | First row with Elite Hunts, and with depots, markets and events | 2 – 4, 1 – 2 |
+| payout_mult | Mission payout multiplier by node type (same order, then Apex) | 1, 1.5, 1.25, -, -, -, 2.5 |
+| elite_hp_mult, elite_damage_mult, elite_relic_chance | Elite monster part HP and attack damage, and the chance of a relic on a win | 1.2 – 1.5, 1 – 1.3, 0.2 – 0.6 |
+| apex_size, apex_hp_mult, apex_damage_mult | Apex monster size class (index into the generator's sizes) and toughness | 2, 1.5 – 2.2, 1.1 – 1.4 |
+| depot_heal | Repair Depot: share of every part's max HP restored, free | 0.3 – 0.6 |
+| missions | The Hunt first, then the contracts | — |
+| bonus_pay, bonus_depth | A met bonus objective pays bonus_pay × (1 + bonus_depth × depth) | 150 – 400, 0 – 0.2 |
+| sever_count | Clean kill bonus: parts severed | 2 – 4 |
+| fast_time | Swift kill bonus: fight seconds | 240 – 420 |
+| events | The Event library | — |
+
+| MissionDef field | Purpose | Safe range |
+|---|---|---|
+| id, kind, display_name, description | HUNT, DEFEND, EVACUATION, INTERCEPT or SURVIVE; name and briefing text | — |
+| weight | Weight among the contracts | 0 – 2 |
+| site | The site, convoy point or landmark in the arena (the mech starts at z 170, the monster at z -60) | behind the mech |
+| radius | Within this of the site the monster wrecks it, stalls the convoys, or has reached the landmark (m) | 30 – 80 |
+| site_hp, site_dps | Defend: the site's HP and what the monster within radius takes off it per second | 100, 3 – 8 |
+| engage_range | The monster heads for the site while the mech is farther than this (m) | 80 – 150 |
+| duration | Evacuation: seconds of convoys; Survive: seconds to extraction | 180 – 420 |
+| overrun_time | Evacuation: seconds the monster may stall the convoys before it fails | 15 – 40 |
+| aggression | Survive: divides the monster's attack interval (0 = 1) | 1 – 1.5 |
+| bonuses | Bonus objectives it can roll: sever, fast, no_repair (no field repairs), site_full (Defend only) | — |
+
+| EventDef field | Purpose | Safe range |
+|---|---|---|
+| id, title, text | Name and story text | — |
+| weight | Pick weight | 0.5 – 2 |
+| choices | Its choices (`EventChoice`) | 2 – 3 |
+
+| EventChoice field | Purpose | Safe range |
+|---|---|---|
+| label | Button text | — |
+| cost | Credits paid up front (refused if short) | 0 – 500 |
+| chance | Success chance (drawn from the loot stream) | 0.4 – 1 |
+| money, heal, relic | On success: credits, share of every part's HP back, a relic not yet held | 0 – 600, 0 – 0.4, — |
+| win_text, lose_text | The outcome shown | — |
+| lose_money, lose_damage | On failure: credits lost, share of every part's max HP lost (never below 1 HP) | 0 – 300, 0 – 0.2 |
 
 ## Audio — `data/audio/sound_bank.tres` (`SoundBank`, `SoundEvent`)
 

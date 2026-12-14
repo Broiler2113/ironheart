@@ -18,6 +18,8 @@ var loss_reason: StringName = &""
 ## and returns to the hangar, a loss ends the run.
 var run: bool = false
 var payout: int = 0
+## Credits for the mission's bonus objective (0: not met).
+var bonus: int = 0
 
 var _end_left: float = -1.0
 var _cues: Dictionary = {}
@@ -83,8 +85,12 @@ func _process(delta: float) -> void:
 		if _end_left <= 0.0:
 			var won: bool = GameState.flow == GameState.Flow.WON
 			if run and won:
-				payout = RunState.win_mission(arena.mech.stats, int(GameState.stats["buildings_destroyed"]))
-				SaveManager.save_run()
+				bonus = RunState.bonus_pay() if arena.mission and arena.mission.bonus_met() else 0
+				payout = RunState.win_mission(arena.mech.stats, int(GameState.stats["buildings_destroyed"]), bonus)
+				if RunState.complete:
+					RunState.end_run()
+				else:
+					SaveManager.save_run()
 			elif run:
 				RunState.end_run()
 			menu.show_end(won)

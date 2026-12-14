@@ -101,16 +101,28 @@ func _start_fight(scene: String) -> void:
 	get_tree().change_scene_to_file(scene)
 
 
-## Capture tool hook: "hangar", "shop", "repair", "supports" or "briefing"
-## opens a new run's hangar on that tab (the repair tab with a damaged mech;
-## "briefing,scouted" with Scout Intel bought).
+## Capture tool hook: "map", "hangar", "shop", "repair", "supports" or
+## "briefing" opens a new run's hangar on that tab (the map a few nodes in,
+## with "node:<type>" the next node of that RunMap.Type pending; the repair
+## tab with a damaged mech; "briefing,scouted" with Scout Intel bought).
 func debug_capture_setup(setup: String) -> void:
-	var tab: int = ["hangar", "shop", "repair", "supports", "briefing"].find(setup.split(",")[0])
+	var tab: int = ["map", "hangar", "shop", "repair", "supports", "briefing"].find(setup.split(",")[0])
 	if tab < 0:
 		return
 	RunState.new_run(7)
+	RunState.money = 2000
+	for k: int in 4 if tab == 0 else 0:
+		RunState.choose(RunState.choices()[k % RunState.choices().size()])
+		RunState.clear_node()
+	var want: String = DebugOverlay.setup_value("node")
+	for i: int in RunState.map.nodes.size():
+		if want != "" and RunState.map.nodes[i].type == want.to_int() and not RunState.pending:
+			RunState.map.nodes[RunState.path.back()].next = PackedInt32Array([i])
+			RunState.choose(i)
+	if tab == 5:
+		RunState.choose(RunState.choices()[0])
 	RunState.scouted = setup.contains("scouted")
-	if tab == 2:
+	if tab == 3:
 		var integrity := MechIntegrity.new(load(Mech.STATS_PATH) as MechStats, 3)
 		integrity.apply(&"torso", 700.0, DamageInfo.Type.KINETIC)
 		integrity.apply(&"left_arm", 450.0, DamageInfo.Type.ACID)

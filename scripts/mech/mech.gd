@@ -98,7 +98,7 @@ var _wading: bool = false
 var _query := PhysicsShapeQueryParameters3D.new()
 var _query_sphere := SphereShape3D.new()
 var _reach_query := PhysicsShapeQueryParameters3D.new()
-var _reach_sphere := SphereShape3D.new()
+var _reach_capsule := CapsuleShape3D.new()
 
 
 func _ready() -> void:
@@ -753,11 +753,15 @@ func _grapple_begin(part: StringName) -> void:
 
 
 ## True if a hitbox of monster part `id` is within grapple_range of the
-## cockpit.
+## mech's upright line from the cockpit down to its feet: the arms reach
+## down to a monster smaller than the mech (or one lying down).
 func part_in_reach(id: StringName) -> bool:
-	_reach_sphere.radius = stats.grapple_range
-	_reach_query.shape = _reach_sphere
-	_reach_query.transform = Transform3D(Basis.IDENTITY, aim_origin())
+	var top: Vector3 = aim_origin()
+	var h: float = maxf(top.y - global_position.y, 0.0)
+	_reach_capsule.radius = stats.grapple_range
+	_reach_capsule.height = h + 2.0 * stats.grapple_range
+	_reach_query.shape = _reach_capsule
+	_reach_query.transform = Transform3D(Basis.IDENTITY, Vector3(top.x, top.y - h * 0.5, top.z))
 	_reach_query.collision_mask = Layers.MONSTER_HITBOX
 	_reach_query.collide_with_areas = true
 	_reach_query.collide_with_bodies = false

@@ -28,13 +28,16 @@ var play_intro: bool = true
 ## The monster's stats; null = the run's generated monster for this
 ## mission (MonsterGenerator) during a run, else the hand-made one.
 var monster_stats: MonsterStats = null
+## A run's mission: its objective (null outside a run).
+var mission: MissionTracker = null
 var flow: FightFlow = null
 var _loading: LoadingScreen = null
 var _loading_frames: int = 0
 
 
 func _ready() -> void:
-	WeatherManager.roll(RunRng.stream(&"weather"))
+	var node: RunMap.MapNode = RunState.current() if RunState.active else null
+	WeatherManager.roll(RunState.node_rng(node, &"weather") if node else RunRng.stream(&"weather"))
 	env_nodes = EnvironmentBuilder.build(self)
 	_apply_quality()
 	Settings.changed.connect(_apply_quality)
@@ -80,6 +83,11 @@ func _ready() -> void:
 		monster.rotation.y = PI
 		add_child(monster)
 		GameState.monster = monster
+	if node and node.combat() and monster:
+		mission = MissionTracker.new()
+		mission.name = "Mission"
+		add_child(mission)
+		mission.setup(self, RunMapConfig.get_config().mission(node.mission), node.bonus)
 	hud = Hud.new()
 	hud.name = "Hud"
 	add_child(hud)
