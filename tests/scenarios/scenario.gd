@@ -2,9 +2,11 @@ class_name Scenario
 extends Node
 ## Base for headless scripted scenarios: loads the arena, runs the `run()`
 ## coroutine, prints PASS/FAIL per check and quits with exit code 0 when
-## every check passed (1 otherwise, or on timeout).
+## every check passed (1 otherwise, or on timeout). Every scenario starts its
+## run from the same seed (`run_seed`).
 
 var timeout_sec: float = 180.0
+var run_seed: int = 1
 var arena: Arena = null
 var failures: PackedStringArray = []
 var _elapsed: float = 0.0
@@ -12,6 +14,7 @@ var _done: bool = false
 
 
 func _ready() -> void:
+	RunState.new_run(run_seed)
 	arena = (load("res://scenes/arena/arena.tscn") as PackedScene).instantiate() as Arena
 	arena.play_intro = false
 	configure_arena(arena)
@@ -42,7 +45,7 @@ func wait(seconds: float) -> void:
 
 
 func _process(delta: float) -> void:
-	_elapsed += delta / maxf(Engine.time_scale, 0.001)
+	_elapsed += delta
 	if _elapsed > timeout_sec and not _done:
 		check(false, "timed out after %.0f s" % timeout_sec)
 		_finish()

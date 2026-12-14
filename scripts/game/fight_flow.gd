@@ -74,7 +74,7 @@ func _process(delta: float) -> void:
 		if intro_time >= stats.intro_time:
 			end_intro(false)
 	if _end_left > 0.0:
-		_end_left -= minf(delta / maxf(Engine.time_scale, 0.001), 0.1)
+		_end_left -= delta
 		if _end_left <= 0.0:
 			menu.show_end(GameState.flow == GameState.Flow.WON)
 			_show_mouse(true)

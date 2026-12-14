@@ -1,11 +1,19 @@
 class_name PlayerInput
 extends Node
 ## Reads InputMap actions and mouse motion into a MechInput once per physics
-## frame. On gamepad the right stick click is shared: a tap cycles the target
-## part, a hold (TAP_TIME or longer) free-looks.
+## frame (controls: spec v2 section 6). Shared pad buttons: a tap of the right
+## stick click cycles the target part, a hold (TAP_TIME or longer) free-looks;
+## LB + RB raises the shield; LB + D-pad up/right/down/left picks the weapons,
+## shield, mobility or balanced preset. A pad alt-fire (LB, RB) fires when the
+## button is released without having been part of a chord.
+## Until the arm weapon framework (v2 M2) the V1 weapons sit on the new
+## buttons: left arm plasma with the pile bunker as its alt-fire, right arm
+## rotary, shoulder missiles.
 
 const TAP_TIME: float = 0.2
 const PRESET_ACTIONS: Array[StringName] = [&"preset_weapons", &"preset_shield", &"preset_mobility", &"preset_balanced"]
+## The D-pad actions that pick presets while LB is held, in preset order.
+const PAD_PRESET_ACTIONS: Array[StringName] = [&"overdrive", &"support_2", &"support_3", &"support_1"]
 
 var target: MechInput = null
 var stats: MechStats = null
@@ -15,6 +23,10 @@ var _mouse_delta: Vector2 = Vector2.ZERO
 var _free_look_time: float = -1.0
 var _free_look_from_joy: bool = false
 var _cycle: int = 0
+var _lb: bool = false
+var _rb: bool = false
+var _chord: bool = false  ## the held shoulder buttons were used in a chord
+var _pad_alt: int = 0  ## pad alt-fires released this frame: 1 left, 2 right
 
 
 func _ready() -> void:
@@ -29,6 +41,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		_mouse_delta += motion.screen_relative
 	if event.is_action_pressed(&"free_look"):
 		_free_look_from_joy = event is InputEventJoypadButton
+	var jb := event as InputEventJoypadButton
+	if jb and (jb.button_index == JOY_BUTTON_LEFT_SHOULDER or jb.button_index == JOY_BUTTON_RIGHT_SHOULDER):
+		var left: bool = jb.button_index == JOY_BUTTON_LEFT_SHOULDER
+		if jb.pressed and (_rb if left else _lb):
+			_chord = true
+		elif not jb.pressed and not _chord:
+			_pad_alt |= 1 if left else 2
+		if left:
+			_lb = jb.pressed
+		else:
+			_rb = jb.pressed
+		if not _lb and not _rb:
+			_chord = false
 	if event.is_action_pressed(&"cycle_target"):
 		_cycle = 1
 	elif event.is_action_pressed(&"cycle_target_prev"):
@@ -66,22 +91,26 @@ func poll(delta: float) -> void:
 	else:
 		c.aim_delta = look
 
-	c.fire_primary = Input.is_action_pressed(&"fire_primary")
-	c.fire_missiles = Input.is_action_pressed(&"fire_missiles")
-	c.fire_heavy = Input.is_action_pressed(&"fire_heavy")
+	c.fire_heavy = Input.is_action_pressed(&"fire_left")
+	c.fire_primary = Input.is_action_pressed(&"fire_right")
+	c.fire_missiles = Input.is_action_pressed(&"fire_shoulder")
 	c.melee_held = Input.is_action_pressed(&"melee")
 	c.melee_pressed = Input.is_action_just_pressed(&"melee")
-	c.bunker_pressed = Input.is_action_just_pressed(&"bunker")
+	c.bunker_pressed = (Input.is_action_just_pressed(&"alt_fire_left") and not _lb) or (_pad_alt & 1) != 0
+	_pad_alt = 0
 	c.boost_pressed = Input.is_action_just_pressed(&"boost")
-	c.shield = Input.is_action_pressed(&"shield")
+	c.shield = Input.is_action_pressed(&"shield") or (_lb and _rb)
 	c.vent = Input.is_action_pressed(&"vent")
 	c.repair_pressed = Input.is_action_just_pressed(&"repair")
 	c.wipe_pressed = Input.is_action_just_pressed(&"wipe")
 	for i: int in PRESET_ACTIONS.size():
 		if Input.is_action_just_pressed(PRESET_ACTIONS[i]):
-			if Input.is_action_pressed(&"power_fine") and i < 3:
+			if Input.is_action_pressed(&"panel_mode") and i < 3:
 				c.fine_pressed = i
 			else:
 				c.preset_pressed = i
+		elif _lb and Input.is_action_just_pressed(PAD_PRESET_ACTIONS[i]):
+			c.preset_pressed = i
+			_chord = true
 	c.cycle_target = _cycle
 	_cycle = 0

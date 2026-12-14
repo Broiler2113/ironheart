@@ -39,7 +39,7 @@ var _rng := RandomNumberGenerator.new()
 
 func build(p_layout: CityLayout = null) -> void:
 	layout = p_layout if p_layout else load(LAYOUT_PATH) as CityLayout
-	city_seed = randi() if layout.randomise else layout.layout_seed
+	city_seed = RunRng.stream(&"map").randi() if layout.randomise else layout.layout_seed
 	low_height = (load(Mech.STATS_PATH) as MechStats).low_building_height
 	debris = DebrisPool.new()
 	debris.name = "Debris"
@@ -267,8 +267,8 @@ func _build_edge() -> void:
 func debug_debris_storm() -> void:
 	var c: Vector3 = GameState.mech.global_position if GameState.mech else Vector3.ZERO
 	for i: int in debris.cap * 2:
-		var p: Vector3 = c + Vector3(randf_range(-50.0, 50.0), randf_range(35.0, 80.0), randf_range(-70.0, -20.0))
-		debris.spawn(p, Vector3.ONE * randf_range(1.0, 4.0), Vector3(0.0, -8.0, 0.0))
+		var p: Vector3 = c + Vector3(_rng.randf_range(-50.0, 50.0), _rng.randf_range(35.0, 80.0), _rng.randf_range(-70.0, -20.0))
+		debris.spawn(p, Vector3.ONE * _rng.randf_range(1.0, 4.0), Vector3(0.0, -8.0, 0.0))
 
 
 ## DebugOverlay --capture-setup hook: "storm" drops an F8 debris storm.

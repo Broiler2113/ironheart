@@ -131,7 +131,7 @@ func _fire_round(wmult: float) -> void:
 	mech.heat.add(rotary.heat_per_shot * sqrt(wmult))
 	mech.rig.add_trauma(0.01)
 	GameState.stats["shots_fired"] = int(GameState.stats["shots_fired"]) + 1
-	if randf() < 0.5:
+	if RunRng.stream(&"fx").randf() < 0.5:
 		VfxManager.spawn(&"muzzle_flash", muzzle, dir, 0.8)
 	Events.weapon_fired.emit(&"rotary")
 
@@ -142,8 +142,9 @@ static func spread_dir(dir: Vector3, cone: float) -> Vector3:
 	var perp: Vector3 = dir.cross(Vector3.UP)
 	if perp.length_squared() < 0.001:
 		perp = dir.cross(Vector3.RIGHT)
-	perp = perp.normalized().rotated(dir, randf() * TAU)
-	return dir.rotated(perp, sqrt(randf()) * cone)
+	var rng: RandomNumberGenerator = RunRng.stream(&"combat")
+	perp = perp.normalized().rotated(dir, rng.randf() * TAU)
+	return dir.rotated(perp, sqrt(rng.randf()) * cone)
 
 
 # --- missiles ------------------------------------------------------------
@@ -189,7 +190,7 @@ func _launch_one(wmult: float) -> void:
 	var from: Vector3 = port.global_position
 	var aim: Vector3 = mech.aim_direction()
 	var up: Vector3 = mech.body.upper_pivot.global_basis.y
-	var side: Vector3 = mech.body.upper_pivot.global_basis.x * (randf_range(-0.6, 0.6))
+	var side: Vector3 = mech.body.upper_pivot.global_basis.x * RunRng.stream(&"combat").randf_range(-0.6, 0.6)
 	var info := DamageInfo.make(missiles.damage, missiles.damage_type, from, aim, mech)
 	info.poise = missiles.poise
 	info.radius = missiles.blast_radius
@@ -298,7 +299,5 @@ func strike(stats: WeaponStats, origin: Vector3, damage_mult: float) -> int:
 	mech.heat.add(stats.heat_per_shot)
 	mech.rig.kick(deg_to_rad(-3.0 if heavy else -1.2), deg_to_rad(2.0 if heavy else 0.8))
 	mech.rig.add_trauma(0.45 if heavy else 0.22)
-	if hit_kind != DamageInfo.Hit.NONE:
-		GameState.hit_stop(0.07 if heavy else 0.04)
 	Events.weapon_fired.emit(stats.id)
 	return hit_kind

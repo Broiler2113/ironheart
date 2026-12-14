@@ -452,7 +452,7 @@ func _update_grapple(delta: float) -> void:
 		if offer == &"":
 			return
 		var finisher: bool = offer == &"core"
-		prompt = {"action": &"bunker" if finisher else &"melee",
+		prompt = {"action": &"alt_fire_left" if finisher else &"melee",
 			"text": "FINISHER" if finisher else "GRAPPLE " + String(offer).to_upper().replace("_", " ")}
 		if input.bunker_pressed if finisher else input.melee_pressed:
 			input.clear_all()
@@ -482,8 +482,6 @@ func _update_grapple(delta: float) -> void:
 			rig.fov_kick()
 			rig.kick(deg_to_rad(-4.0), deg_to_rad(1.5))
 			rig.add_trauma(0.8)
-			GameState.hit_stop(0.08)
-			GameState.slow_motion(0.35, 1.0)
 			AudioManager.play(&"grapple_rip")
 			Events.glass_splatter.emit(&"blood", 0.5)
 			Events.grapple_finished.emit(part, true)
@@ -495,7 +493,6 @@ func _update_grapple(delta: float) -> void:
 			rig.fov_kick()
 			rig.kick(deg_to_rad(-6.0), deg_to_rad(2.0))
 			rig.add_trauma(1.0)
-			GameState.slow_motion(0.25, 3.0)
 			AudioManager.play(&"finisher_thrust")
 			Events.glass_splatter.emit(&"blood", 1.0)
 			Events.grapple_finished.emit(&"core", true)
@@ -609,8 +606,9 @@ func _update_integrity(delta: float) -> void:
 	if sev > 0.0:
 		_spark_wait -= delta * sev
 		if _spark_wait <= 0.0:
-			_spark_wait = randf_range(0.5, 1.6)
-			var p: Vector3 = cockpit.global_transform * Vector3(randf_range(-1.6, 1.6), randf_range(0.3, 1.4), randf_range(-1.0, 0.3))
+			var r: RandomNumberGenerator = RunRng.stream(&"fx")
+			_spark_wait = r.randf_range(0.5, 1.6)
+			var p: Vector3 = cockpit.global_transform * Vector3(r.randf_range(-1.6, 1.6), r.randf_range(0.3, 1.4), r.randf_range(-1.0, 0.3))
 			VfxManager.spawn(&"cockpit_sparks", p, Vector3.UP, 0.6 + sev)
 	if not burned.is_empty():
 		_check_integrity()
@@ -645,7 +643,6 @@ func _die(reason: StringName) -> void:
 	VfxManager.attach(&"fire", body.upper_pivot, Vector3(0.0, 1.0, 3.0), Vector3.UP, 0.0)
 	rig.add_trauma(1.0)
 	rig.kick(deg_to_rad(6.0), deg_to_rad(4.0))
-	GameState.hit_stop(0.1)
 	Events.fight_lost.emit(reason)
 
 

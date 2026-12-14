@@ -156,7 +156,6 @@ func _on_part_broken(id: StringName, severed: bool, dir: Vector3) -> void:
 		VfxManager.blood_pool(Vector3(cut.x, global_position.y + 0.1, cut.z), stats.sever_pool_size, stats.pool_grow_time)
 		Events.monster_part_severed.emit(id, cut)
 		Events.camera_trauma.emit(0.6, cut)
-		GameState.hit_stop(0.08)
 	elif MonsterDamageModel.PLATES.has(id):
 		body.detach(body.plates[id] as Node3D, debris_parent if debris_parent else get_parent(), 12000.0,
 			global_basis.z * 5.0 + Vector3.UP * 6.0 + dir * 4.0)

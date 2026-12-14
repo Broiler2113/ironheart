@@ -380,7 +380,7 @@ func detach(root: Node3D, container: Node, mass: float, push: Vector3) -> RigidB
 	rb.linear_velocity = push
 	var tip: Vector3 = -push.cross(Vector3.UP)
 	tip = tip.normalized() if tip.length_squared() > 0.01 else Vector3.RIGHT
-	rb.angular_velocity = tip * 0.6 + Vector3(0.0, randf_range(-0.3, 0.3), 0.0)
+	rb.angular_velocity = tip * 0.6 + Vector3(0.0, RunRng.stream(&"fx").randf_range(-0.3, 0.3), 0.0)
 	root.visible = false
 	return rb
 

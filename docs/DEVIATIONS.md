@@ -2,6 +2,31 @@
 
 Each entry: what the spec asked for, what was built instead, and why.
 
+## Spec v2
+
+- **v2.1 Built on the v1 game.** Spec v2 is written for an empty folder; it
+  is being built on top of the finished v1 fight (same title and
+  systems), changing what v2 changes, milestone by milestone. The v1
+  entries below still describe the parts v2 has not reworked yet.
+- **v2.2 Controls additions.** Section 6 names no key for repair, or for the
+  wipers (a panel switch, whose hotkey mirror it leaves open): repair = H
+  and wipers = B on the keyboard; on the pad both wait for panel mode
+  (M8). The pad's vent (hold Y) comes with the shoulder weapon rework
+  (M2), because Y also fires the shoulder weapon. Free look and target
+  cycling share the right stick click: a tap cycles, a hold free-looks.
+  A pad alt-fire (LB, RB) fires when the button is released, unless it
+  was part of the LB + RB shield chord or an LB + D-pad preset chord.
+  Fine power adjustment is Ctrl (panel mode) + 1/2/3.
+- **v2.3 One more random stream.** RunRng has the spec's six named streams
+  plus `combat` (weapon spread, missile offsets, damage rolls), so firing
+  never shifts the monster's or the map's numbers. Debris spin draws from
+  `fx`, because how much debris spawns depends on the quality tier.
+- **v2.4 Folder layout.** `data/`, `scenes/` and `scripts/` keep their v1
+  layout (for example `data/city/`, not `data/world/`) until the
+  milestone that reworks a system moves its files.
+
+## Spec v1 (IRONHEART v1.0, commit ffe0582)
+
 1. **Controls additions.** The controls table has no bindings for repair, the
    windshield wipers, intro skip or fine power adjustment, so these were added:
    repair = G / Back, wipe = C / B, skip intro = Enter / A, fine power = Ctrl +

@@ -1,10 +1,14 @@
 extends SceneTree
-## Regenerates the [input] section of project.godot from DEFAULTS.
+## Regenerates the [input] section of project.godot from DEFAULTS (actions
+## not listed are removed; the engine's ui_* actions are left alone).
 ## Run: godot --headless --path . --script res://tools/gen_input_map.gd
 ## Event specs: "key:<name>" (physical key), "mouse:<button index>",
 ## "joy:<JoyButton index>", "axis:<JoyAxis index>:<-1|1>".
 
 const DEADZONE: float = 0.25
+## Spec v2 section 6. Pad chords and tap/hold splits live in PlayerInput:
+## LB + RB raises the shield, LB + D-pad picks a power preset, a tap of the
+## right stick click cycles the target part (a hold free-looks).
 const DEFAULTS: Dictionary = {
 	"move_forward": ["key:W", "axis:1:-1"],
 	"move_back": ["key:S", "axis:1:1"],
@@ -15,23 +19,30 @@ const DEFAULTS: Dictionary = {
 	"aim_up": ["axis:3:-1"],
 	"aim_down": ["axis:3:1"],
 	"free_look": ["key:Alt", "joy:8"],
-	"fire_primary": ["mouse:1", "axis:5:1"],
-	"fire_missiles": ["mouse:2", "axis:4:1"],
-	"fire_heavy": ["key:E", "joy:10"],
-	"melee": ["key:F", "joy:2"],
-	"bunker": ["key:V", "joy:7"],
+	"fire_left": ["mouse:1", "axis:4:1"],
+	"fire_right": ["mouse:2", "axis:5:1"],
+	"alt_fire_left": ["mouse:8", "joy:9"],
+	"alt_fire_right": ["mouse:9", "joy:10"],
+	"fire_shoulder": ["key:E", "joy:3"],
+	"sprint": ["key:Shift", "joy:7"],
 	"boost": ["key:Space", "joy:0"],
-	"shield": ["key:Q", "joy:9"],
-	"vent": ["key:R", "joy:3"],
-	"preset_weapons": ["key:1", "joy:11"],
-	"preset_shield": ["key:2", "joy:12"],
-	"preset_mobility": ["key:3", "joy:13"],
-	"preset_balanced": ["key:4", "joy:14"],
-	"power_fine": ["key:Ctrl"],
+	"slide": ["key:C", "joy:1"],
+	"shield": ["key:Q"],
+	"melee": ["key:F", "joy:2"],
+	"vent": ["key:R"],
+	"overdrive": ["key:V", "joy:11"],
+	"support_1": ["key:Z", "joy:13"],
+	"support_2": ["key:X", "joy:14"],
+	"support_3": ["key:G", "joy:12"],
+	"preset_weapons": ["key:1"],
+	"preset_shield": ["key:2"],
+	"preset_mobility": ["key:3"],
+	"preset_balanced": ["key:4"],
 	"cycle_target": ["key:Tab", "mouse:5"],
 	"cycle_target_prev": ["mouse:4"],
-	"repair": ["key:G", "joy:4"],
-	"wipe": ["key:C", "joy:1"],
+	"panel_mode": ["key:Ctrl", "joy:4"],
+	"repair": ["key:H"],
+	"wipe": ["key:B"],
 	"pause": ["key:Escape", "joy:6"],
 	"skip_intro": ["key:Enter", "joy:0"],
 	"debug_overlay": ["key:F3"],
@@ -40,11 +51,16 @@ const DEFAULTS: Dictionary = {
 	"debug_next_phase": ["key:F7"],
 	"debug_debris_storm": ["key:F8"],
 	"debug_god_mode": ["key:F9"],
-	"debug_slowmo": ["key:F10"],
+	"debug_pause": ["key:F10"],
+	"debug_step": ["key:F11"],
 }
 
 
 func _init() -> void:
+	for prop: Dictionary in ProjectSettings.get_property_list():  # drop actions no longer in DEFAULTS
+		var key: String = prop["name"]
+		if key.begins_with("input/") and not key.begins_with("input/ui_") and not DEFAULTS.has(key.trim_prefix("input/")):
+			ProjectSettings.set_setting(key, null)
 	for action: String in DEFAULTS:
 		var events: Array[InputEvent] = []
 		for spec: String in DEFAULTS[action]:

@@ -179,7 +179,7 @@ func _draw_grapple(cam: Camera3D) -> void:
 	var col: Color = WARN_COLOR
 	var bar := Vector2(size.x * 0.5 - 150.0, y + 14.0)
 	if g.state == MechGrapple.State.GRAPPLE:
-		line = "ALTERNATE [%s] [%s]  TEAR %s" % [Bindings.key(&"melee"), Bindings.key(&"bunker"), _pretty(g.part)]
+		line = "ALTERNATE [%s] [%s]  TEAR %s" % [Bindings.key(&"melee"), Bindings.key(&"alt_fire_left"), _pretty(g.part)]
 		_bar(bar, "TEAR", g.progress, CRIT_COLOR, "%.1f s" % g.time_left(), 240.0, 18.0)
 	elif g.state == MechGrapple.State.FINISHER:
 		col = CRIT_COLOR

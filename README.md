@@ -2,6 +2,9 @@
 
 A single, multi-phase boss fight: you pilot a 30 m mech, seen entirely from
 inside the cockpit, against a 60 m monster in a city the two of you tear apart.
+That fight is finished (v1, commit ffe0582) and is now growing into a
+roguelike run of missions against procedurally assembled monsters (spec v2),
+one milestone at a time; `CLAUDE.md` tracks the progress.
 
 Built with **Godot 4.8** (`godot --version` → `4.8.stable.official.6b1d9928d`),
 GDScript only, no external runtime dependencies. All art and audio are
@@ -26,22 +29,27 @@ The same `-- --start` and `-- --quality=` arguments work on an exported build.
 | Move legs forward/back, turn legs | W/S, A/D | Left stick |
 | Aim torso and weapons | Mouse | Right stick |
 | Free-look head (hold) | Alt + mouse | Hold right stick click |
-| Rotary cannon | LMB | RT |
-| Missiles (hold to lock, release to fire) | RMB | LT |
-| Plasma cannon (hold to charge) | E | RB |
+| Left arm: plasma cannon (hold to charge) | LMB | LT |
+| Left arm alt-fire: pile bunker, finisher | Mouse 4 | Tap LB |
+| Right arm: rotary cannon | RMB | RT |
+| Right arm alt-fire | Mouse 5 | Tap RB |
+| Shoulder missiles (hold to lock, release to fire) | E | Y |
 | Punch (left-right-left combo), grapple | F | X |
-| Pile bunker, finisher | V | Left stick click |
 | Boost dodge | Space | A |
-| Shield (hold) | Q | LB |
-| Vent coolant (hold) | R | Y |
-| Power preset Weapons / Shield / Mobility / Balanced | 1 / 2 / 3 / 4 | D-pad up / down / left / right |
+| Shield (hold) | Q | LB + RB |
+| Vent coolant (hold) | R | n/a yet |
+| Power preset Weapons / Shield / Mobility / Balanced | 1 / 2 / 3 / 4 | LB + D-pad up / right / down / left |
 | Fine power adjustment | Ctrl + 1/2/3 | n/a |
 | Cycle target part | Tab, mouse wheel | Tap right stick click |
-| Repair (press to open, Tab to choose a part, press again to confirm; last row cancels) | G | Back |
-| Windshield wipers | C | B |
+| Repair (press to open, Tab to choose a part, press again to confirm; last row cancels) | H | n/a yet |
+| Windshield wipers | B | n/a |
 | Skip intro | Enter | A |
 | Pause | Esc | Start |
 | Debug overlay | F3 | n/a |
+
+Sprint (Shift / L3), slide (C / B), overdrive (V / D-pad up), support calls
+(Z, X, G / D-pad left, right, down) and panel mode (Ctrl / Back) are bound
+already; their systems arrive in later milestones.
 
 ## The fight
 
@@ -113,8 +121,7 @@ Hits sound different on armor, flesh and weak points. The outside world
 the cockpit and comes through clearer as the windshield cracks. The music
 builds in layers with the phases, from an ambient pad to percussion to the
 full arrangement, with stingers for the start, each phase change, the win
-and the loss. Comms lines play radio static. Slow motion lowers the pitch
-of the game sounds.
+and the loss. Comms lines play radio static.
 
 Every sound is a named event in `data/audio/sound_bank.tres`. To use a real
 recording, set the event's `stream`; its procedural recipe is then ignored.

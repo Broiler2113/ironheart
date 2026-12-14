@@ -1,8 +1,5 @@
 [gd_resource type="AudioBusLayout" format=3]
 
-[sub_resource type="AudioEffectPitchShift" id="slowmo_pitch"]
-resource_name = "PitchShift"
-
 [sub_resource type="AudioEffectLowPassFilter" id="glass_lowpass"]
 resource_name = "LowPassFilter"
 cutoff_hz = 1200.0
@@ -28,8 +25,6 @@ bus/2/mute = false
 bus/2/bypass_fx = false
 bus/2/volume_db = 0.0
 bus/2/send = &"Master"
-bus/2/effect/0/effect = SubResource("slowmo_pitch")
-bus/2/effect/0/enabled = false
 bus/3/name = &"Cockpit"
 bus/3/solo = false
 bus/3/mute = false

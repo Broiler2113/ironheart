@@ -375,7 +375,6 @@ sizes under `min_size` stay silent. `layers` is the procedural recipe
 |---|---|---|
 | muffled_cutoff_hz | 1200 | External bus low-pass with the windshield intact |
 | open_cutoff_hz | 16000 | ... with it fully cracked (`GlassState.damage()` 1); exponential in between |
-| slowmo_pitch_drop | 0.2 | SFX pitch at full slow motion is 0.8 (Music, Voice and UI keep theirs) |
 | proximity_alarm_range | 90 m | A telegraph closer than this sounds `alarm_proximity` |
 | music_levels | calm (1, 0, 0); phase 1 (1, 0.7, 0); 2 (0.8, 1, 0.45); 3 (0.6, 1, 0.85); 4 (0.5, 1, 1) | Ambient, percussion and full layer levels |
 | music_fade_time | 4 s | Time for a layer to fade fully in or out |
@@ -398,7 +397,7 @@ under 120), monster footsteps (gait), glass cracks (strength).
 | intro_monster_from | Where the monster starts its walk in (it walks to `Arena.MONSTER_START`) |
 | boot_time | Seconds of the cockpit boot-up text at the start of the intro |
 | intro_cues | Comms key -> second of the intro it plays at |
-| victory_delay, defeat_delay | Seconds of slow-motion aftermath before the end screen |
+| victory_delay, defeat_delay | Seconds of aftermath (time keeps its normal speed) before the end screen |
 
 ## Comms — `data/comms/comms_script.tres` (`CommsScript`)
 

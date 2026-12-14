@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## F3 debug overlay (FPS, physics bodies, particles, mech, monster, city,
-## phase) and debug hotkeys: F5 heal, F6 kill targeted part, F7 next phase,
-## F8 debris storm, F9 god mode, F10 slow-mo.
+## phase, run seed, weather) and debug hotkeys: F5 heal, F6 kill targeted
+## part, F7 next phase, F8 debris storm, F9 god mode, F10 pause, F11 step one
+## physics frame while paused (spec v2: no slow motion).
 
 const REFRESH: float = 0.25
 
@@ -47,8 +48,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_timer = 0.0
 	elif event.is_action_pressed(&"debug_god_mode"):
 		GameState.god_mode = not GameState.god_mode
-	elif event.is_action_pressed(&"debug_slowmo"):
-		GameState.toggle_debug_slowmo()
+	elif event.is_action_pressed(&"debug_pause"):
+		get_tree().paused = not get_tree().paused
+	elif event.is_action_pressed(&"debug_step") and get_tree().paused:
+		_step()
 	elif event.is_action_pressed(&"debug_heal"):
 		_call(GameState.mech, &"debug_heal")
 	elif event.is_action_pressed(&"debug_kill_part"):
@@ -59,12 +62,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		_call(GameState.city, &"debug_debris_storm")
 
 
+## Runs one physics frame, then pauses again: the first await resumes as that
+## frame starts, the second once it has run.
+func _step() -> void:
+	get_tree().paused = false
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	get_tree().paused = true
+
+
 func _process(delta: float) -> void:
 	if _capture_path != "":
 		_tick_capture()
 	if not visible:
 		return
-	_timer -= delta / maxf(Engine.time_scale, 0.001)
+	_timer -= delta
 	if _timer > 0.0:
 		return
 	_timer = REFRESH
@@ -76,10 +88,11 @@ func lines() -> PackedStringArray:
 		"%s  FPS %d  frame %.1f ms  draw calls %d" % [GameInfo.TITLE, Engine.get_frames_per_second(),
 			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)],
-		"rigid bodies active %d  particles ~%d  time scale %.2f%s" % [
-			awake_rigid_bodies(), _particle_count(),
-			Engine.time_scale, "  GOD" if GameState.god_mode else ""],
+		"rigid bodies active %d  particles ~%d%s%s" % [awake_rigid_bodies(), _particle_count(),
+			"  PAUSED" if get_tree().paused else "", "  GOD" if GameState.god_mode else ""],
 		"flow %s  phase %d  fight time %.0fs" % [GameState.Flow.keys()[GameState.flow], GameState.phase, GameState.fight_time],
+		"run seed %d  depth %d  weather %s, %s, %s" % [RunRng.run_seed, RunState.depth, WeatherManager.weather,
+			WeatherManager.season, WeatherManager.time_of_day],
 	])
 	for n: Node in [GameState.mech, GameState.monster, GameState.city]:
 		if n and n.has_method(&"debug_lines"):

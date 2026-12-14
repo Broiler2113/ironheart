@@ -158,7 +158,7 @@ func decal(kind: StringName, pos: Vector3, normal: Vector3, size: float) -> Deca
 	d.texture_albedo = _decal_texture(kind)
 	d.size = Vector3(size, minf(size * 0.6, DECAL_DEPTH), size)
 	d.modulate = DECAL_COLORS.get(kind, Color.WHITE) as Color
-	d.global_transform = Transform3D(_basis_from_dir(normal).rotated(normal.normalized(), randf() * TAU), pos)
+	d.global_transform = Transform3D(_basis_from_dir(normal).rotated(normal.normalized(), RunRng.stream(&"fx").randf() * TAU), pos)
 	d.set_meta(&"kind", kind)
 	d.visible = true
 	spawned[StringName("decal_" + String(kind))] = int(spawned.get(StringName("decal_" + String(kind)), 0)) + 1

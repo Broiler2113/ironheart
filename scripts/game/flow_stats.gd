@@ -10,6 +10,6 @@ extends Resource
 @export var boot_time: float
 ## Comms keys (comms_script.tres) spoken during the intro -> seconds in.
 @export var intro_cues: Dictionary = {}
-## Unscaled seconds from the win / loss to its end screen.
+## Seconds from the win / loss to its end screen.
 @export var victory_delay: float
 @export var defeat_delay: float

@@ -60,7 +60,7 @@ func poll(delta: float) -> void:
 		_struggle(c)
 		return
 	if not mech.prompt.is_empty():
-		if mech.prompt["action"] == &"bunker":
+		if mech.prompt["action"] == &"alt_fire_left":
 			c.bunker_pressed = true
 		else:
 			c.melee_pressed = true

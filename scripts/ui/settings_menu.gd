@@ -9,10 +9,11 @@ extends Control
 signal closed
 
 const REMAP_ACTIONS: Array[StringName] = [
-	&"move_forward", &"move_back", &"turn_left", &"turn_right", &"fire_primary", &"fire_missiles",
-	&"fire_heavy", &"melee", &"bunker", &"boost", &"shield", &"vent", &"cycle_target", &"repair",
-	&"wipe", &"free_look", &"preset_weapons", &"preset_shield", &"preset_mobility", &"preset_balanced",
-	&"power_fine", &"pause",
+	&"move_forward", &"move_back", &"turn_left", &"turn_right", &"fire_left", &"fire_right",
+	&"alt_fire_left", &"alt_fire_right", &"fire_shoulder", &"sprint", &"boost", &"slide", &"shield",
+	&"melee", &"vent", &"overdrive", &"support_1", &"support_2", &"support_3", &"cycle_target",
+	&"panel_mode", &"repair", &"wipe", &"free_look", &"preset_weapons", &"preset_shield",
+	&"preset_mobility", &"preset_balanced", &"pause",
 ]
 
 var _grid: GridContainer = null

@@ -1,8 +1,20 @@
 # CLAUDE.md — IRONHEART
 
 Godot 4.8, GDScript with static typing everywhere, Forward+, Jolt physics.
-1 unit = 1 meter. The game is built from the spec in the original brief:
-one arena, one mech, one monster, a 4-phase fight.
+1 unit = 1 meter. Spec v1 (one arena, one mech, one monster, a 4-phase
+fight) was built as M0-M12 and finished at commit ffe0582. The game now
+follows spec v2, a roguelike run of missions that supersedes v1, built on
+top of the v1 code one v2 milestone at a time (progress below);
+`docs/DEVIATIONS.md` has a section per spec.
+
+## Spec v2 progress
+
+- M0 skeleton: done. Autoloads RunRng, RunState, MetaState, SaveManager,
+  WeatherManager (stubs where their milestone is later); section 6 InputMap;
+  no time scaling anywhere; rule tests.
+- Carried forward: pad vent (hold Y) with the shoulder weapons in M2; pad
+  repair and wipers through panel mode in M8.
+- M1-M21: not started.
 
 ## Run / test
 
@@ -37,6 +49,16 @@ script, scene and resource so they all get parsed.
   defaults are neutral (0) on purpose. Every exported field of a tuning
   resource is named in `docs/TUNING.md` (`test_tuning_doc` checks).
 - Cross-system communication goes through the `Events` autoload (signals only).
+- Time always runs at normal speed: `time_scale` must not appear anywhere
+  under `scripts/` or `autoload/` (`test_rules`). Impact feedback is camera
+  kick and trauma, sound, particles and screen effects.
+- Randomness: gameplay draws from `RunRng.stream(&"<name>")` (map, monster,
+  shop, loot, weather, fx, combat) or seeds a generator it keeps with
+  `RunRng.derive(&"<name>")`; never the global random functions
+  (`test_rules`). Every scenario starts its run from seed 1.
+- Saves: `SaveManager` writes `RunState` and `MetaState` as versioned JSON
+  (`migrate()` upgrades old versions); stream states go in as strings
+  because JSON numbers round 64-bit ints.
 - All input through InputMap actions. Defaults are defined in
   `tools/gen_input_map.gd`; regenerate rather than hand-edit `[input]`.
 - Scenes are tiny `.tscn` roots with a script; content is built in code.
@@ -116,7 +138,7 @@ script, scene and resource so they all get parsed.
 
 ## Folder map
 
-- `autoload/` — Events, GameState, Settings, AudioManager, VfxManager, DebugOverlay
+- `autoload/` — Events, GameState, RunRng, RunState, MetaState, SaveManager, Settings, WeatherManager, AudioManager, VfxManager, DebugOverlay
 - `data/` — tuning resources (`mech/`, `monster/`, `city/`, `difficulty/`, `settings/`, `audio/`, `comms/`, `game/`)
 - `scenes/` — scene roots; `scripts/` — code by system; `shaders/`
 - `tests/unit/` — GUT tests (`test_*.gd`); `tests/scenarios/` — headless scripted scenes that quit with an exit code

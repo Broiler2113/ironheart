@@ -19,7 +19,12 @@ config/icon="res://icon.svg"
 
 Events="*res://autoload/events.gd"
 GameState="*res://autoload/game_state.gd"
+RunRng="*res://autoload/run_rng.gd"
+RunState="*res://autoload/run_state.gd"
+MetaState="*res://autoload/meta_state.gd"
+SaveManager="*res://autoload/save_manager.gd"
 Settings="*res://autoload/settings.gd"
+WeatherManager="*res://autoload/weather_manager.gd"
 AudioManager="*res://autoload/audio_manager.gd"
 VfxManager="*res://autoload/vfx_manager.gd"
 DebugOverlay="*res://autoload/debug_overlay.gd"
@@ -262,93 +267,6 @@ free_look={
 "script": null
 )])
 }
-fire_primary={
-"deadzone": 0.25,
-"events": Array[InputEvent]([Object(InputEventMouseButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"button_mask": 0,
-"position": Vector2(0, 0),
-"global_position": Vector2(0, 0),
-"factor": 1.0,
-"button_index": 1,
-"canceled": false,
-"pressed": false,
-"double_click": false,
-"script": null
-), Object(InputEventJoypadMotion,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"axis": 5,
-"axis_value": 1.0,
-"script": null
-)])
-}
-fire_missiles={
-"deadzone": 0.25,
-"events": Array[InputEvent]([Object(InputEventMouseButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"button_mask": 0,
-"position": Vector2(0, 0),
-"global_position": Vector2(0, 0),
-"factor": 1.0,
-"button_index": 2,
-"canceled": false,
-"pressed": false,
-"double_click": false,
-"script": null
-), Object(InputEventJoypadMotion,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"axis": 4,
-"axis_value": 1.0,
-"script": null
-)])
-}
-fire_heavy={
-"deadzone": 0.25,
-"events": Array[InputEvent]([Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 69,
-"key_label": 0,
-"unicode": 0,
-"location": 0,
-"echo": false,
-"script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 10,
-"pressure": 0.0,
-"pressed": false,
-"script": null
-)])
-}
 melee={
 "deadzone": 0.25,
 "events": Array[InputEvent]([Object(InputEventKey,
@@ -426,14 +344,6 @@ shield={
 "location": 0,
 "echo": false,
 "script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 9,
-"pressure": 0.0,
-"pressed": false,
-"script": null
 )])
 }
 vent={
@@ -454,14 +364,6 @@ vent={
 "unicode": 0,
 "location": 0,
 "echo": false,
-"script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 3,
-"pressure": 0.0,
-"pressed": false,
 "script": null
 )])
 }
@@ -484,14 +386,6 @@ preset_weapons={
 "location": 0,
 "echo": false,
 "script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 11,
-"pressure": 0.0,
-"pressed": false,
-"script": null
 )])
 }
 preset_shield={
@@ -512,14 +406,6 @@ preset_shield={
 "unicode": 0,
 "location": 0,
 "echo": false,
-"script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 12,
-"pressure": 0.0,
-"pressed": false,
 "script": null
 )])
 }
@@ -542,14 +428,6 @@ preset_mobility={
 "location": 0,
 "echo": false,
 "script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 13,
-"pressure": 0.0,
-"pressed": false,
-"script": null
 )])
 }
 preset_balanced={
@@ -566,35 +444,6 @@ preset_balanced={
 "pressed": false,
 "keycode": 0,
 "physical_keycode": 52,
-"key_label": 0,
-"unicode": 0,
-"location": 0,
-"echo": false,
-"script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 14,
-"pressure": 0.0,
-"pressed": false,
-"script": null
-)])
-}
-power_fine={
-"deadzone": 0.25,
-"events": Array[InputEvent]([Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 4194326,
 "key_label": 0,
 "unicode": 0,
 "location": 0,
@@ -676,19 +525,11 @@ repair={
 "meta_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 71,
+"physical_keycode": 72,
 "key_label": 0,
 "unicode": 0,
 "location": 0,
 "echo": false,
-"script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 4,
-"pressure": 0.0,
-"pressed": false,
 "script": null
 )])
 }
@@ -705,19 +546,11 @@ wipe={
 "meta_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 67,
+"physical_keycode": 66,
 "key_label": 0,
 "unicode": 0,
 "location": 0,
 "echo": false,
-"script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 1,
-"pressure": 0.0,
-"pressed": false,
 "script": null
 )])
 }
@@ -905,7 +738,125 @@ debug_god_mode={
 "script": null
 )])
 }
-debug_slowmo={
+fire_left={
+"deadzone": 0.25,
+"events": Array[InputEvent]([Object(InputEventMouseButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"button_mask": 0,
+"position": Vector2(0, 0),
+"global_position": Vector2(0, 0),
+"factor": 1.0,
+"button_index": 1,
+"canceled": false,
+"pressed": false,
+"double_click": false,
+"script": null
+), Object(InputEventJoypadMotion,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"axis": 4,
+"axis_value": 1.0,
+"script": null
+)])
+}
+fire_right={
+"deadzone": 0.25,
+"events": Array[InputEvent]([Object(InputEventMouseButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"button_mask": 0,
+"position": Vector2(0, 0),
+"global_position": Vector2(0, 0),
+"factor": 1.0,
+"button_index": 2,
+"canceled": false,
+"pressed": false,
+"double_click": false,
+"script": null
+), Object(InputEventJoypadMotion,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"axis": 5,
+"axis_value": 1.0,
+"script": null
+)])
+}
+alt_fire_left={
+"deadzone": 0.25,
+"events": Array[InputEvent]([Object(InputEventMouseButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"button_mask": 0,
+"position": Vector2(0, 0),
+"global_position": Vector2(0, 0),
+"factor": 1.0,
+"button_index": 8,
+"canceled": false,
+"pressed": false,
+"double_click": false,
+"script": null
+), Object(InputEventJoypadButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"button_index": 9,
+"pressure": 0.0,
+"pressed": false,
+"script": null
+)])
+}
+alt_fire_right={
+"deadzone": 0.25,
+"events": Array[InputEvent]([Object(InputEventMouseButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"button_mask": 0,
+"position": Vector2(0, 0),
+"global_position": Vector2(0, 0),
+"factor": 1.0,
+"button_index": 9,
+"canceled": false,
+"pressed": false,
+"double_click": false,
+"script": null
+), Object(InputEventJoypadButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"button_index": 10,
+"pressure": 0.0,
+"pressed": false,
+"script": null
+)])
+}
+fire_shoulder={
 "deadzone": 0.25,
 "events": Array[InputEvent]([Object(InputEventKey,
 "resource_local_to_scene": false,
@@ -918,15 +869,81 @@ debug_slowmo={
 "meta_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 4194341,
+"physical_keycode": 69,
 "key_label": 0,
 "unicode": 0,
 "location": 0,
 "echo": false,
 "script": null
+), Object(InputEventJoypadButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"button_index": 3,
+"pressure": 0.0,
+"pressed": false,
+"script": null
 )])
 }
-bunker={
+sprint={
+"deadzone": 0.25,
+"events": Array[InputEvent]([Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": false,
+"keycode": 0,
+"physical_keycode": 4194325,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+), Object(InputEventJoypadButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"button_index": 7,
+"pressure": 0.0,
+"pressed": false,
+"script": null
+)])
+}
+slide={
+"deadzone": 0.25,
+"events": Array[InputEvent]([Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": false,
+"keycode": 0,
+"physical_keycode": 67,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+), Object(InputEventJoypadButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"button_index": 1,
+"pressure": 0.0,
+"pressed": false,
+"script": null
+)])
+}
+overdrive={
 "deadzone": 0.25,
 "events": Array[InputEvent]([Object(InputEventKey,
 "resource_local_to_scene": false,
@@ -949,9 +966,167 @@ bunker={
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
-"button_index": 7,
+"button_index": 11,
 "pressure": 0.0,
 "pressed": false,
+"script": null
+)])
+}
+support_1={
+"deadzone": 0.25,
+"events": Array[InputEvent]([Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": false,
+"keycode": 0,
+"physical_keycode": 90,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+), Object(InputEventJoypadButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"button_index": 13,
+"pressure": 0.0,
+"pressed": false,
+"script": null
+)])
+}
+support_2={
+"deadzone": 0.25,
+"events": Array[InputEvent]([Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": false,
+"keycode": 0,
+"physical_keycode": 88,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+), Object(InputEventJoypadButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"button_index": 14,
+"pressure": 0.0,
+"pressed": false,
+"script": null
+)])
+}
+support_3={
+"deadzone": 0.25,
+"events": Array[InputEvent]([Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": false,
+"keycode": 0,
+"physical_keycode": 71,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+), Object(InputEventJoypadButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"button_index": 12,
+"pressure": 0.0,
+"pressed": false,
+"script": null
+)])
+}
+panel_mode={
+"deadzone": 0.25,
+"events": Array[InputEvent]([Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": false,
+"keycode": 0,
+"physical_keycode": 4194326,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+), Object(InputEventJoypadButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"button_index": 4,
+"pressure": 0.0,
+"pressed": false,
+"script": null
+)])
+}
+debug_pause={
+"deadzone": 0.25,
+"events": Array[InputEvent]([Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": false,
+"keycode": 0,
+"physical_keycode": 4194341,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+)])
+}
+debug_step={
+"deadzone": 0.25,
+"events": Array[InputEvent]([Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": false,
+"keycode": 0,
+"physical_keycode": 4194342,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
 "script": null
 )])
 }

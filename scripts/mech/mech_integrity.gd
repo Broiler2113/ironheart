@@ -44,7 +44,7 @@ func _init(p_stats: MechStats, p_charges: int) -> void:
 		hp[c.id] = c.max_hp
 		armor[c.id] = 1.0
 	structure = stats.structure_max
-	rng.randomize()
+	rng.seed = RunRng.derive(&"combat")
 
 
 func max_hp(c: StringName) -> float:

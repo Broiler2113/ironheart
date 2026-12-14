@@ -1,0 +1,66 @@
+extends Node
+## Run and meta saves (spec v2 section 5.8): versioned JSON, one active run
+## at `run_path`, the meta save at `meta_path`. migrate() brings a save
+## written by an older version up to VERSION before it is read.
+
+const VERSION: int = 1
+
+var run_path: String = "user://runs/current.json"
+var meta_path: String = "user://meta.json"
+
+
+func save_run() -> Error:
+	return _write(run_path, RunState.to_dict())
+
+
+## False when there is no run to continue (or the file is unreadable).
+func load_run() -> bool:
+	var d: Dictionary = _read(run_path)
+	if d.is_empty():
+		return false
+	RunState.from_dict(d)
+	return true
+
+
+func has_run() -> bool:
+	return FileAccess.file_exists(run_path)
+
+
+func clear_run() -> void:
+	if has_run():
+		DirAccess.remove_absolute(run_path)
+
+
+func save_meta() -> Error:
+	return _write(meta_path, MetaState.to_dict())
+
+
+func load_meta() -> bool:
+	var d: Dictionary = _read(meta_path)
+	if d.is_empty():
+		return false
+	MetaState.from_dict(d)
+	return true
+
+
+## Upgrades an older save one version at a time (none older than 1 yet).
+static func migrate(save: Dictionary) -> Dictionary:
+	return save
+
+
+func _write(path: String, data: Dictionary) -> Error:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return FileAccess.get_open_error()
+	f.store_string(JSON.stringify({"version": VERSION, "data": data}, "\t"))
+	return OK
+
+
+func _read(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var save: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not save is Dictionary or not (save as Dictionary).has("data"):
+		return {}
+	return migrate(save as Dictionary)["data"] as Dictionary

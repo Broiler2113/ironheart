@@ -66,9 +66,10 @@ func spawn(pos: Vector3, size: Vector3, vel: Vector3, color: Color = Color(0.5, 
 	b.freeze = false
 	b.sleeping = false
 	b.mass = maxf(size.x * size.y * size.z * 0.4, 0.5)
-	b.global_transform = Transform3D(Basis.from_euler(Vector3(randf() * TAU, randf() * TAU, randf() * TAU)), pos)
+	var r: RandomNumberGenerator = RunRng.stream(&"fx")  # the debris count depends on the quality tier
+	b.global_transform = Transform3D(Basis.from_euler(Vector3(r.randf() * TAU, r.randf() * TAU, r.randf() * TAU)), pos)
 	b.linear_velocity = vel
-	b.angular_velocity = Vector3(randf_range(-3.0, 3.0), randf_range(-3.0, 3.0), randf_range(-3.0, 3.0))
+	b.angular_velocity = Vector3(r.randf_range(-3.0, 3.0), r.randf_range(-3.0, 3.0), r.randf_range(-3.0, 3.0))
 	_vel[i] = vel
 	b.visible = true
 	set_physics_process(true)

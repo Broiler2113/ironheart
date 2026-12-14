@@ -3,8 +3,8 @@ extends Scenario
 ## the avenue, mech held) and skipping it; a grapple on a staggered monster
 ## that tears an arm off with alternating presses; the pile bunker
 ## finisher on the downed phase 4 monster (lock, charge, thrust, blood on
-## the glass, slow motion, death); the victory screen with the stats; and
-## pause.
+## the glass, cockpit shake, death; time never slows); the victory screen
+## with the stats; and pause.
 
 var lines: Array[String] = []
 var grapples: Array = []
@@ -89,17 +89,18 @@ func run() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	check(GameState.flow == GameState.Flow.FINISHER and mech.grapple.state == MechGrapple.State.FINISHER, "the bunker starts the finisher")
-	var slowest: float = 1.0
+	var shake: float = 0.0
 	t = 0.0
 	while not mon.dead and t < 6.0:
 		await get_tree().physics_frame
-		t += get_physics_process_delta_time() / maxf(Engine.time_scale, 0.001)
+		t += get_physics_process_delta_time()
+		shake = maxf(shake, mech.rig.trauma)
 	check(mon.dead and won and GameState.flow == GameState.Flow.WON, "the thrust kills the monster and wins (%.1f s)" % t)
 	check(glass_blood - blood_before >= 1.0, "blood spatters the glass")
 	for i: int in 30:
 		await get_tree().physics_frame
-		slowest = minf(slowest, Engine.time_scale)
-	check(slowest < 0.5, "slow motion (%.2f)" % slowest)
+		shake = maxf(shake, mech.rig.trauma)
+	check(shake >= 0.9 and is_equal_approx(Engine.time_scale, 1.0), "the thrust shakes the cockpit, time keeps its speed (%.2f)" % shake)
 	check(grapples.has([&"core", true]), "the finisher reports success")
 	await wait(arena.flow.stats.victory_delay + 1.0)
 	check(arena.flow.menu.showing_end and arena.flow.menu._title.text.contains("DESTROYED"), "the victory screen shows")

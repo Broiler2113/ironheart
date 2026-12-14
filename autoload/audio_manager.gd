@@ -3,8 +3,8 @@ extends Node
 ## asset slots and the mix numbers are in data/audio/sound_bank.tres; an
 ## event without a stream gets a SoundSynth placeholder, baked on worker
 ## threads at startup (or on first use if the workers are not there yet).
-## Buses come from default_bus_layout.tres: Cockpit and External feed SFX
-## (slow-motion pitch), External is muffled by a low-pass the glass damage
+## Buses come from default_bus_layout.tres: Cockpit and External feed SFX,
+## External is muffled by a low-pass the glass damage
 ## opens up. Also runs the looping sounds, the music layers and the city
 ## ambience, and turns Events into sounds.
 
@@ -33,10 +33,7 @@ var _music_level: Vector3 = Vector3.ZERO
 var _last: Dictionary = {}  ## id -> msec it last played
 var _warned: Dictionary = {}
 var _timers: Dictionary = {}  ## ambient id -> seconds left
-var _slow: float = 0.0
 var _lowpass: AudioEffectLowPassFilter = null
-var _pitch: AudioEffectPitchShift = null
-var _sfx_bus: int = 0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -51,8 +48,6 @@ func _ready() -> void:
 		else:
 			_to_bake.append(ev)
 	_task = WorkerThreadPool.add_group_task(_bake, _to_bake.size(), -1, false, "sound bank")
-	_sfx_bus = AudioServer.get_bus_index(&"SFX")
-	_pitch = AudioServer.get_bus_effect(_sfx_bus, 0) as AudioEffectPitchShift
 	_lowpass = AudioServer.get_bus_effect(AudioServer.get_bus_index(&"External"), 0) as AudioEffectLowPassFilter
 	for i: int in POOL_2D:
 		var p := AudioStreamPlayer.new()
@@ -84,10 +79,7 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	if _task >= 0 and WorkerThreadPool.is_group_task_completed(_task):
 		wait_ready()
-	var dt: float = minf(delta / maxf(Engine.time_scale, 0.001), 0.1)  # unscaled
-	_slow = move_toward(_slow, GameState.slowness(), dt * 4.0)
-	_pitch.pitch_scale = 1.0 - bank.slowmo_pitch_drop * _slow
-	AudioServer.set_bus_effect_enabled(_sfx_bus, 0, _slow > 0.01)
+	var dt: float = minf(delta, 0.1)
 	_update_loops(dt)
 	_update_music(dt)
 	_update_ambience(dt)

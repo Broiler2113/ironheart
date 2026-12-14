@@ -50,7 +50,7 @@ var _ray := PhysicsRayQueryParameters3D.new()
 func setup(m: Monster) -> void:
 	monster = m
 	brain.configure(m.stats, GameState.difficulty.telegraph_mult)
-	brain.rng.randomize()
+	brain.rng.seed = RunRng.derive(&"monster")
 	for a: AttackStats in m.stats.attacks:
 		if a.shape == AttackStats.Shape.PROJECTILE:
 			_acid = a
@@ -399,8 +399,6 @@ func _deliver(a: AttackStats, point: Vector3, mult: float = 1.0) -> void:
 		_mech.emp(a.emp_time, monster.global_position)
 	if info.is_melee:
 		VfxManager.spawn(&"sparks", point, -dir, 1.5)
-	if a.damage >= 200.0:
-		GameState.hit_stop(0.06)
 
 
 ## Where a blow lands on the mech: low for sweeps and ground rings, else
@@ -614,7 +612,6 @@ func _slam(a: AttackStats) -> void:
 	VfxManager.spawn(&"dust_cloud", p, Vector3.UP, 2.5)
 	VfxManager.spawn(&"debris_dust", p, Vector3.UP, 2.0)
 	Events.camera_trauma.emit(1.0, p)
-	GameState.hit_stop(0.08)
 	brain.end_grab()
 
 

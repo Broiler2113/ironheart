@@ -2,8 +2,7 @@ extends GutTest
 ## AudioManager (spec 10.3, M10): the buses exist and route as specified,
 ## every named event has a non-silent sound and plays without errors, the
 ## names the game asks for exist, glass damage opens the External low-pass,
-## the music layers follow the phases, size scales volume and pitch, and
-## slow motion lowers the SFX pitch.
+## the music layers follow the phases, and size scales volume and pitch.
 
 const BUSES: Dictionary = {"Music": "Master", "SFX": "Master", "Cockpit": "SFX", "External": "SFX", "Voice": "Master", "UI": "Master"}
 
@@ -21,7 +20,6 @@ func test_buses_route_as_specified() -> void:
 		assert_eq(String(AudioServer.get_bus_send(idx)), BUSES[bus], "%s sends to %s" % [bus, BUSES[bus]])
 	assert_true(AudioServer.get_bus_effect(AudioServer.get_bus_index(&"External"), 0) is AudioEffectLowPassFilter)
 	assert_true(AudioServer.get_bus_effect(AudioServer.get_bus_index(&"External"), 1) is AudioEffectReverb)
-	assert_true(AudioServer.get_bus_effect(AudioServer.get_bus_index(&"SFX"), 0) is AudioEffectPitchShift)
 
 
 func test_every_event_plays() -> void:
@@ -112,17 +110,6 @@ func test_size_scales_volume_and_pitch() -> void:
 	assert_gt(big.volume_db, small.volume_db)
 	assert_lt(big.pitch_scale, small.pitch_scale)
 	assert_null(AudioManager.play_3d(&"monster_pain", Vector3.ZERO, 5.0), "chip damage stays silent")
-
-
-func test_slow_motion_lowers_sfx_pitch() -> void:
-	var sfx: int = AudioServer.get_bus_index(&"SFX")
-	assert_false(AudioServer.is_bus_effect_enabled(sfx, 0))
-	GameState.slow_motion(0.3, 5.0)
-	await wait_seconds(0.4)
-	assert_true(AudioServer.is_bus_effect_enabled(sfx, 0))
-	assert_lt((AudioServer.get_bus_effect(sfx, 0) as AudioEffectPitchShift).pitch_scale, 1.0)
-	GameState.reset_fight()
-	await wait_physics_frames(3)  # the tree's physics delta is time-scaled; later tests read it
 
 
 func _event(id: StringName) -> SoundEvent:

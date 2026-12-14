@@ -1,14 +1,18 @@
 extends GutTest
+## The InputMap matches spec v2 section 6, and PlayerInput turns it (and the
+## pad chords) into MechInput.
 
 const KBM_AND_PAD: Array[String] = [
-	"move_forward", "move_back", "turn_left", "turn_right", "free_look", "fire_primary",
-	"fire_missiles", "fire_heavy", "melee", "bunker", "boost", "shield", "vent", "preset_weapons",
-	"preset_shield", "preset_mobility", "preset_balanced", "repair", "wipe", "pause", "skip_intro",
+	"move_forward", "move_back", "turn_left", "turn_right", "free_look", "fire_left", "fire_right",
+	"alt_fire_left", "alt_fire_right", "fire_shoulder", "sprint", "boost", "slide", "melee", "overdrive",
+	"support_1", "support_2", "support_3", "panel_mode", "pause", "skip_intro",
 ]
 const PAD_ONLY: Array[String] = ["aim_left", "aim_right", "aim_up", "aim_down"]
+## On the pad these are chords or tap/hold splits handled by PlayerInput.
 const KBM_ONLY: Array[String] = [
-	"cycle_target", "cycle_target_prev", "power_fine", "debug_overlay", "debug_heal",
-	"debug_kill_part", "debug_next_phase", "debug_debris_storm", "debug_god_mode", "debug_slowmo",
+	"shield", "vent", "preset_weapons", "preset_shield", "preset_mobility", "preset_balanced",
+	"cycle_target", "cycle_target_prev", "repair", "wipe", "debug_overlay", "debug_heal", "debug_kill_part",
+	"debug_next_phase", "debug_debris_storm", "debug_god_mode", "debug_pause", "debug_step",
 ]
 
 
@@ -34,13 +38,25 @@ func test_every_action_exists_with_bindings() -> void:
 
 
 func test_spec_default_keys() -> void:
-	var expect: Dictionary = {"move_forward": KEY_W, "turn_left": KEY_A, "fire_heavy": KEY_E, "melee": KEY_F, "bunker": KEY_V,
-		"boost": KEY_SPACE, "shield": KEY_Q, "vent": KEY_R, "preset_weapons": KEY_1, "pause": KEY_ESCAPE, "debug_overlay": KEY_F3}
-	for a: String in expect:
+	var keys: Dictionary = {"move_forward": KEY_W, "turn_left": KEY_A, "free_look": KEY_ALT, "fire_shoulder": KEY_E,
+		"sprint": KEY_SHIFT, "boost": KEY_SPACE, "slide": KEY_C, "shield": KEY_Q, "melee": KEY_F, "vent": KEY_R,
+		"overdrive": KEY_V, "support_1": KEY_Z, "support_2": KEY_X, "support_3": KEY_G, "preset_weapons": KEY_1,
+		"preset_balanced": KEY_4, "cycle_target": KEY_TAB, "panel_mode": KEY_CTRL, "pause": KEY_ESCAPE,
+		"debug_overlay": KEY_F3}
+	for a: String in keys:
 		var found: bool = false
 		for ev: InputEvent in InputMap.action_get_events(a):
 			var key := ev as InputEventKey
-			if key and key.physical_keycode == expect[a]:
+			if key and key.physical_keycode == keys[a]:
+				found = true
+		assert_true(found, a)
+	var buttons: Dictionary = {"fire_left": MOUSE_BUTTON_LEFT, "fire_right": MOUSE_BUTTON_RIGHT,
+		"alt_fire_left": MOUSE_BUTTON_XBUTTON1, "alt_fire_right": MOUSE_BUTTON_XBUTTON2}
+	for a: String in buttons:
+		var found: bool = false
+		for ev: InputEvent in InputMap.action_get_events(a):
+			var mb := ev as InputEventMouseButton
+			if mb and mb.button_index == buttons[a]:
 				found = true
 		assert_true(found, a)
 
@@ -66,3 +82,39 @@ func test_input_reaches_mech_input() -> void:
 	p.poll(1.0 / 60.0)
 	assert_eq(p.target.move, 0.0)
 	assert_false(p.target.shield)
+
+
+func _pad(p: PlayerInput, button: JoyButton, pressed: bool) -> void:
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = button
+	ev.pressed = pressed
+	p._unhandled_input(ev)
+
+
+func test_pad_chords() -> void:
+	var p := PlayerInput.new()
+	p.stats = load("res://data/mech/mech_stats.tres") as MechStats
+	p.target = MechInput.new()
+	add_child_autofree(p)
+	_pad(p, JOY_BUTTON_LEFT_SHOULDER, true)
+	p.poll(1.0 / 60.0)
+	assert_false(p.target.shield or p.target.bunker_pressed, "LB alone does nothing until released")
+	_pad(p, JOY_BUTTON_RIGHT_SHOULDER, true)
+	p.poll(1.0 / 60.0)
+	assert_true(p.target.shield, "LB + RB raises the shield")
+	_pad(p, JOY_BUTTON_RIGHT_SHOULDER, false)
+	_pad(p, JOY_BUTTON_LEFT_SHOULDER, false)
+	p.poll(1.0 / 60.0)
+	assert_false(p.target.shield or p.target.bunker_pressed, "a chord fires no alt-fire")
+	_pad(p, JOY_BUTTON_LEFT_SHOULDER, true)
+	_pad(p, JOY_BUTTON_LEFT_SHOULDER, false)
+	p.poll(1.0 / 60.0)
+	assert_true(p.target.bunker_pressed, "a tap of LB is the left alt-fire")
+	_pad(p, JOY_BUTTON_LEFT_SHOULDER, true)
+	Input.action_press(&"support_3")
+	p.poll(1.0 / 60.0)
+	Input.action_release(&"support_3")
+	assert_eq(p.target.preset_pressed, PowerSystem.Preset.MOBILITY, "LB + D-pad down picks the mobility preset")
+	_pad(p, JOY_BUTTON_LEFT_SHOULDER, false)
+	p.poll(1.0 / 60.0)
+	assert_false(p.target.bunker_pressed, "the preset chord fires no alt-fire")
