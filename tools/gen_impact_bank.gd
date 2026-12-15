@@ -83,7 +83,7 @@ func _initialize() -> void:
 		p.cockpit_sparks = 0
 		p.cockpit_hud_glitch = 0.06 if p.tier >= 3 else 0.0
 		p.audio_layers = []
-		p.audio_rumble = &"distant_boom" if p.tier >= 3 else &""
+		p.audio_rumble = &"impact_rumble" if p.tier >= 3 else &""
 		p.audio_duck_db = -3.0 if p.tier >= 3 else 0.0
 		p.audio_duck_duration = 0.25 if p.tier >= 3 else 0.0
 		p.vfx_scale = clampf(0.5 + float(p.tier) * 0.3, 0.5, 1.5)
@@ -116,7 +116,7 @@ func _initialize() -> void:
 		p.cockpit_rattle = float(a[4])
 		p.cockpit_sparks = int(a[5])
 		p.cockpit_hud_glitch = float(a[6])
-		p.audio_rumble = &"distant_boom"
+		p.audio_rumble = &"impact_rumble"
 		p.audio_duck_db = float(a[7])
 		p.audio_duck_duration = 0.4
 		p.audio_concussion_radius = float(a[8])
@@ -184,7 +184,7 @@ func _make_env(p_id: StringName, cat: StringName, tier: int, energy: float, trau
 	p.cockpit_rattle = rattle
 	p.cockpit_sparks = sparks
 	p.cockpit_hud_glitch = glitch
-	p.audio_rumble = &"distant_boom" if tier >= 2 else &""
+	p.audio_rumble = &"impact_rumble" if tier >= 2 else &""
 	p.audio_duck_db = duck_db
 	p.audio_duck_duration = duck_dur
 	p.audio_concussion_radius = conc_r
@@ -236,7 +236,7 @@ func _make_player_hit(p_id: StringName, tier: int, energy: float, trauma: float,
 	p.cockpit_rattle = rattle
 	p.cockpit_sparks = sparks
 	p.cockpit_hud_glitch = glitch
-	p.audio_rumble = &"distant_boom" if tier >= 2 else &""
+	p.audio_rumble = &"impact_rumble" if tier >= 2 else &""
 	p.audio_duck_db = duck_db
 	p.audio_duck_duration = 0.4 if duck_db < 0.0 else 0.0
 	p.audio_concussion_radius = 120.0 if conc_dur > 0.0 else 0.0

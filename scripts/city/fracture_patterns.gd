@@ -11,17 +11,37 @@ const SAMPLES: int = 10  ## voxel samples per axis when baking
 @export var patterns: Array[PackedVector3Array] = []
 
 
-## Bakes `count` patterns of `shards` shards each: random seed points, every
-## sample of the box goes to its nearest seed, and each shard is its
-## samples' bounding box. Deterministic for a given seed.
+## Bakes `count` patterns of `shards` shards each: weighted Voronoi regions so
+## at least 50% of mass stays in large chunks while producing many small shards
+## (spec v2.1 4.5). Deterministic for a given seed.
 static func generate(count: int, shards: int, p_seed: int) -> FracturePatterns:
 	var out := FracturePatterns.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = p_seed
+	var large_n: int = maxi(2, mini(3, floori(float(shards) / 3.0)))
 	for k: int in count:
 		var seeds: PackedVector3Array = []
-		for s: int in shards:
-			seeds.append(Vector3(rng.randf(), rng.randf(), rng.randf()) - Vector3.ONE * 0.5)
+		var weights: PackedFloat32Array = []
+		# Anchor large chunks near opposite core octants with larger Voronoi weight.
+		for s: int in large_n:
+			var side: float = -0.22 if (s % 2 == 0) else 0.22
+			var y_off: float = 0.16 if s == 2 else (-0.14 if s == 0 else 0.12)
+			seeds.append(Vector3(
+				clampf(side + rng.randf_range(-0.1, 0.1), -0.4, 0.4),
+				clampf(y_off + rng.randf_range(-0.1, 0.1), -0.4, 0.4),
+				clampf(rng.randf_range(-0.22, 0.22), -0.4, 0.4)))
+			weights.append(0.0)
+		# Place smaller shard seeds clustered around the outer fracture rim.
+		for s: int in range(large_n, shards):
+			var corner := Vector3(
+				1.0 if (s & 1) != 0 else -1.0,
+				1.0 if (s & 2) != 0 else -1.0,
+				1.0 if (s & 4) != 0 else -1.0)
+			seeds.append((corner * Vector3(
+				rng.randf_range(0.32, 0.48),
+				rng.randf_range(0.32, 0.48),
+				rng.randf_range(0.32, 0.48))).clamp(Vector3.ONE * -0.48, Vector3.ONE * 0.48))
+			weights.append(0.11)
 		var lo: PackedVector3Array = []
 		var hi: PackedVector3Array = []
 		lo.resize(shards)
@@ -33,8 +53,11 @@ static func generate(count: int, shards: int, p_seed: int) -> FracturePatterns:
 				for z: int in SAMPLES:
 					var p: Vector3 = (Vector3(x, y, z) + Vector3.ONE * 0.5) / float(SAMPLES) - Vector3.ONE * 0.5
 					var best: int = 0
-					for s: int in shards:
-						if p.distance_squared_to(seeds[s]) < p.distance_squared_to(seeds[best]):
+					var best_d: float = p.distance_squared_to(seeds[0]) + weights[0]
+					for s: int in range(1, shards):
+						var d: float = p.distance_squared_to(seeds[s]) + weights[s]
+						if d < best_d:
+							best_d = d
 							best = s
 					lo[best] = lo[best].min(p)
 					hi[best] = hi[best].max(p)
@@ -59,3 +82,51 @@ func center(pattern: int, shard: int) -> Vector3:
 
 func half_size(pattern: int, shard: int) -> Vector3:
 	return patterns[pattern][shard * 2 + 1]
+
+
+func shard_volume(pattern: int, shard: int) -> float:
+	var h: Vector3 = half_size(pattern, shard)
+	return (h.x * 2.0) * (h.y * 2.0) * (h.z * 2.0)
+
+
+## Fraction of total shard volume carried by the largest `top_fraction` chunks
+## (spec v2.1 4.5 requires >= 0.50 in large chunks).
+func large_chunk_mass_share(pattern: int, top_fraction: float = 0.35) -> float:
+	var n: int = shard_count(pattern)
+	if n == 0:
+		return 0.0
+	var vols: Array[float] = []
+	var total: float = 0.0
+	for s: int in n:
+		var v: float = shard_volume(pattern, s)
+		vols.append(v)
+		total += v
+	if total <= 0.0:
+		return 0.0
+	vols.sort()
+	vols.reverse()
+	var k: int = clampi(ceili(float(n) * top_fraction), 1, n)
+	var large_sum: float = 0.0
+	for i: int in k:
+		large_sum += vols[i]
+	return large_sum / total
+
+
+## Count of small shards (volume <= threshold_ratio of the largest chunk).
+func small_shard_count(pattern: int, threshold_ratio: float = 0.45) -> int:
+	var n: int = shard_count(pattern)
+	if n == 0:
+		return 0
+	var max_v: float = 0.0
+	var vols: Array[float] = []
+	for s: int in n:
+		var v: float = shard_volume(pattern, s)
+		vols.append(v)
+		max_v = maxf(max_v, v)
+	if max_v <= 0.0:
+		return 0
+	var small: int = 0
+	for v: float in vols:
+		if v <= max_v * threshold_ratio:
+			small += 1
+	return small

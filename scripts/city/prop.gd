@@ -21,11 +21,19 @@ var hp: float = 0.0
 var broken: bool = false
 var lit: bool = true
 var color: Color = Color.WHITE
+var hop_count: int = 0
+var sway_count: int = 0
 
 var _visual: MeshInstance3D = null
 var _fuse: float = -1.0
 var _fall: float = -1.0
 var _fall_axis: Vector3 = Vector3.RIGHT
+var _hop_y: float = 0.0
+var _hop_vy: float = 0.0
+var _hop_tilt_axis: Vector3 = Vector3.RIGHT
+var _sway_ang: float = 0.0
+var _sway_vel: float = 0.0
+var _sway_axis: Vector3 = Vector3.RIGHT
 var _rng := RandomNumberGenerator.new()
 
 
@@ -122,6 +130,37 @@ func _arm() -> void:
 	set_physics_process(true)
 
 
+## Passing shockwave lifts parked cars briefly off the asphalt (spec v2.1 4.5).
+func apply_shockwave_hop(away_dir: Vector3, strength: float) -> bool:
+	if broken or stats == null or stats.kind != PropStats.Kind.CAR or _visual == null:
+		return false
+	var flat := Vector3(away_dir.x, 0.0, away_dir.z)
+	if flat.length_squared() < 0.001:
+		flat = Vector3.FORWARD
+	_hop_tilt_axis = Vector3.UP.cross(flat.normalized()).normalized()
+	_hop_vy = maxf(_hop_vy, clampf(strength * 6.5, 2.5, 11.0))
+	hop_count += 1
+	VfxManager.spawn(&"footstep_dust", global_position, Vector3.UP, 0.45)
+	set_physics_process(true)
+	return true
+
+
+## Passing shockwave makes lamp posts and trees sway away from the blast (spec v2.1 4.5).
+func apply_shockwave_sway(away_dir: Vector3, strength: float) -> bool:
+	if broken or stats == null or _visual == null:
+		return false
+	if stats.kind != PropStats.Kind.LAMP and stats.kind != PropStats.Kind.TREE:
+		return false
+	var flat := Vector3(away_dir.x, 0.0, away_dir.z)
+	if flat.length_squared() < 0.001:
+		flat = Vector3.FORWARD
+	_sway_axis = Vector3.UP.cross(flat.normalized()).normalized()
+	_sway_vel += clampf(strength * 2.2, 0.55, 3.0)
+	sway_count += 1
+	set_physics_process(true)
+	return true
+
+
 func _physics_process(delta: float) -> void:
 	if _fall >= 0.0:
 		_fall = minf(_fall + delta / FALL_TIME, 1.0)
@@ -129,11 +168,33 @@ func _physics_process(delta: float) -> void:
 		if _fall >= 1.0:
 			_fall = -1.0
 			VfxManager.spawn(&"rubble_puff", global_position + _fall_axis.cross(Vector3.UP) * stats.size.y * 0.6, Vector3.UP, 0.7)
+	elif _hop_y > 0.0 or _hop_vy > 0.0:
+		_hop_vy -= 24.0 * delta
+		_hop_y += _hop_vy * delta
+		if _hop_y <= 0.0:
+			_hop_y = 0.0
+			_hop_vy = 0.0
+			_visual.position.y = 0.0
+			_visual.basis = Basis.IDENTITY
+		else:
+			_visual.position.y = _hop_y
+			_visual.basis = Basis(_hop_tilt_axis, clampf(_hop_y * 0.16, 0.0, 0.35))
+	elif absf(_sway_ang) > 0.002 or absf(_sway_vel) > 0.002:
+		var accel: float = -18.0 * _sway_ang - 3.2 * _sway_vel
+		_sway_vel += accel * delta
+		_sway_ang = clampf(_sway_ang + _sway_vel * delta, -0.45, 0.45)
+		_visual.basis = Basis(_sway_axis, _sway_ang)
+		if absf(_sway_ang) <= 0.002 and absf(_sway_vel) <= 0.002:
+			_sway_ang = 0.0
+			_sway_vel = 0.0
+			_visual.basis = Basis.IDENTITY
 	if _fuse >= 0.0:
 		_fuse -= delta
 		if _fuse < 0.0:
 			_explode()
-	if _fall < 0.0 and _fuse < 0.0:
+	var hopping: bool = _hop_y > 0.0 or _hop_vy > 0.0
+	var swaying: bool = absf(_sway_ang) > 0.002 or absf(_sway_vel) > 0.002
+	if _fall < 0.0 and _fuse < 0.0 and not hopping and not swaying:
 		set_physics_process(false)
 
 
@@ -146,9 +207,12 @@ func _explode() -> void:
 	else:
 		VfxManager.spawn(&"explosion_large" if big else &"explosion", at, Vector3.UP, clampf(stats.blast_radius / 12.0, 0.6, 2.5))
 	VfxManager.decal(&"scorch", global_position, Vector3.UP, stats.blast_radius * 0.7)
+	if ImpactDirector:
+		ImpactDirector.trigger(&"explosion", &"gas_blast" if big else &"explosion_medium", at, Vector3.UP,
+			maxf(stats.blast_damage, 400.0), &"building", self)
 	Events.camera_trauma.emit(clampf(stats.blast_radius / 30.0, 0.2, 0.9), at)
 	Events.hazard_triggered.emit(StringName((PropStats.Kind.keys()[stats.kind] as String).to_lower()), at)
-	AudioManager.play_3d(&"hazard_explosion", at)
+	AudioManager.play_world_delayed(&"hazard_explosion", at)
 	if stats.break_mode == PropStats.Break.EXPLODE:
 		visible = false
 		for i: int in 2:

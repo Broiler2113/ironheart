@@ -41,6 +41,7 @@ var integrity_ms: float = 0.0
 var fire: FireGrid = null
 var smoke: SmokeGrid = null
 var utilities: UtilityGraph = null
+var shockwaves: ShockwaveManager = null
 
 var _pending: Array[Building] = []
 var _sim_clock: float = 0.0
@@ -94,6 +95,10 @@ func _base(p_layout: CityLayout) -> void:
 	debris.name = "Debris"
 	add_child(debris)
 	debris.setup(Settings.quality_preset().debris_cap - DebrisPool.PART_RESERVE, layout)
+	shockwaves = ShockwaveManager.new()
+	shockwaves.name = "Shockwaves"
+	add_child(shockwaves)
+	shockwaves.setup(self)
 
 
 func _build_props() -> void:

@@ -15,6 +15,11 @@ const POOL_3D: int = 32
 const LOOP_FADE: float = 12.0  ## loop volume change per second (0..1 scale)
 const MUSIC: Array[StringName] = [&"music_ambient", &"music_percussion", &"music_full"]
 const AMBIENT: Array[StringName] = [&"siren", &"distant_boom", &"monster_growl", &"thunder"]
+const AMBIENT_LOOPS: Array[StringName] = [&"wind_loop", &"rain_hull"]
+const HEAVY_TELEGRAPHS: Array[StringName] = [
+	&"charge", &"stomp", &"core_beam", &"fire_breath", &"roar",
+	&"tail_sweep", &"grab", &"thrash", &"wounded_rage",
+]
 
 var bank: SoundBank = null
 var glass_damage: float = 0.0
@@ -259,7 +264,8 @@ func _update_loops(dt: float) -> void:
 		if level <= 0.0:
 			p.stop()
 			continue
-		p.volume_db = (_events[p.get_meta(&"id")] as SoundEvent).volume_db + linear_to_db(level)
+		var dip: float = _contrast_db if AMBIENT_LOOPS.has(id) else 0.0
+		p.volume_db = (_events[p.get_meta(&"id")] as SoundEvent).volume_db + linear_to_db(level) + dip
 
 
 ## Plays an event in 3D after `delay_sec` (spec v2.1 4.6 distance delay).
@@ -268,6 +274,23 @@ func play_delayed_3d(id: StringName, pos: Vector3, size: float = 0.0, delay_sec:
 		play_3d(id, pos, size)
 		return
 	_delayed.append({"id": id, "pos": pos, "size": size, "left": delay_sec})
+
+
+## Plays a world 3D sound using ImpactDirector's acoustic distance delay from the active camera/mech.
+func play_world_delayed(id: StringName, pos: Vector3, size: float = 0.0) -> float:
+	var listener: Vector3 = Vector3.ZERO
+	var has_l: bool = false
+	var cam: Camera3D = get_viewport().get_camera_3d() if get_viewport() else null
+	if cam != null:
+		listener = cam.global_position
+		has_l = true
+	elif is_instance_valid(GameState.mech):
+		listener = GameState.mech.global_position
+		has_l = true
+	var dist: float = listener.distance_to(pos) if has_l else 0.0
+	var delay: float = ImpactDirector.compute_distance_delay(dist) if ImpactDirector else 0.0
+	play_delayed_3d(id, pos, size, delay)
+	return delay
 
 
 func pending_delayed_count() -> int:
@@ -291,14 +314,24 @@ func apply_contrast_dip(db: float, duration: float) -> void:
 func trigger_concussion(duration: float) -> void:
 	if duration <= 0.0:
 		return
-	_concussion_dur = maxf(duration, 0.1)
-	_concussion_left = maxf(_concussion_left, duration)
+	var scale: float = clampf(Settings.concussion_audio, 0.0, 1.0) if Settings else 1.0
+	if Settings and Settings.reduced_effects:
+		scale *= 0.25
+	if scale <= 0.05:
+		return
+	var eff_dur: float = duration * scale
+	_concussion_dur = maxf(eff_dur, 0.1)
+	_concussion_left = maxf(_concussion_left, eff_dur)
 	if _events.has(&"concussion_ring"):
-		play(&"concussion_ring")
+		play(&"concussion_ring", scale)
 
 
 func current_music_duck_db() -> float:
 	return _duck_db + _contrast_db
+
+
+func current_ambient_dip_db() -> float:
+	return _contrast_db
 
 
 func concussion_strength() -> float:
@@ -500,10 +533,14 @@ func _on_mech_damaged(_c: StringName, amount: float, type: int, _p: Vector3) -> 
 		play(&"shock_zap")
 
 
-func _on_telegraph(_id: StringName, at: Vector3) -> void:
+func _on_telegraph(id: StringName, at: Vector3) -> void:
 	var mech: Node3D = GameState.mech
 	if is_instance_valid(mech) and mech.global_position.distance_to(at) < bank.proximity_alarm_range:
 		play(&"alarm_proximity")
+	if HEAVY_TELEGRAPHS.has(id) or String(id).contains("beam") or String(id).contains("stomp") or String(id).contains("charge"):
+		var dip_db: float = ImpactDirector.config.contrast_dip_db if ImpactDirector and ImpactDirector.config else -6.0
+		var dip_dur: float = ImpactDirector.config.contrast_dip_duration if ImpactDirector and ImpactDirector.config else 0.7
+		apply_contrast_dip(dip_db, dip_dur)
 
 
 func _on_phase(_old: int, phase: int) -> void:

@@ -21,6 +21,8 @@ const STAGE_TINT: Array[Color] = [Color(1.0, 1.0, 1.0), Color(0.72, 0.7, 0.68), 
 const RUBBLE_COLOR := Color(0.36, 0.34, 0.31)
 ## Effects spawned per hit at most (a big blast kills many cells at once).
 const FX_PER_HIT: int = 4
+## Ordered staged collapse timeline (spec v2.1 4.5).
+const COLLAPSE_STAGES: Array[StringName] = [&"crack", &"groan", &"shed", &"fall", &"dust_pulse", &"settle"]
 
 static var _meshes: Dictionary = {}  ## "part:w:h" -> ArrayMesh
 static var _hidden := Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
@@ -42,6 +44,9 @@ var destroyed: bool = false
 var lights: bool = true
 var rubble_height: float = 0.0
 var base_color: Color = Color.WHITE
+## Current collapse stage and ordered history of stages reached during collapse.
+var collapse_stage: StringName = &""
+var collapse_history: Array[StringName] = []
 
 var _mmi: Array[MultiMeshInstance3D] = []  ## per Part (null when unused)
 var _part: PackedByteArray = PackedByteArray()  ## per cell: Part of its main instance
@@ -61,6 +66,12 @@ var _rng := RandomNumberGenerator.new()
 var _bufs: Array[PackedFloat32Array] = []  ## per Part: instance data from prepare(), until drawn
 var _boxes: Array[AABB] = []  ## first collision boxes from prepare()
 var _hurt := PackedInt32Array()  ## damaged cells of a restored record
+var _burst_windows: Dictionary = {}  ## cell index -> true once shattered by shockwave
+var _timeline_active: bool = false
+var _timeline_t: float = 0.0
+var _collapse_origin: Vector3 = Vector3.ZERO
+var _collapse_mass: float = 0.0
+var _dust_pulsed: bool = false
 
 
 ## spec: {archetype, pos, nx, ny, nz, seed, rot} from CityGenerator.plan.
@@ -211,9 +222,38 @@ func run_integrity() -> void:
 		collapse(lost)
 
 
-## Breaks `cells` off in bands of section_floors floors, bottom first. They
-## count as gone at once (support, collision, damage); one band leaves per
-## frame and the bands start to fall section_stagger apart.
+## Shatters intact perimeter window cells whose horizontal distance from `origin`
+## lies inside [r_inner, r_outer] (spec v2.1 4.5 shockwave window cascade).
+func burst_windows_in_band(origin: Vector3, r_inner: float, r_outer: float, max_bursts: int = 6) -> int:
+	if destroyed or grid == null or archetype == null or archetype.windows_per_cell <= 0:
+		return 0
+	var count: int = 0
+	var r0_sq: float = r_inner * r_inner
+	var r1_sq: float = r_outer * r_outer
+	var sound_pos := Vector3.ZERO
+	for i: int in grid.size():
+		if count >= max_bursts:
+			break
+		if not grid.is_alive(i) or grid.type[i] != BuildingGrid.Cell.WALL or _burst_windows.has(i):
+			continue
+		var wp: Vector3 = to_global(grid.center(i))
+		var dx: float = wp.x - origin.x
+		var dz: float = wp.z - origin.z
+		var d_sq: float = dx * dx + dz * dz
+		if d_sq < r0_sq or d_sq > r1_sq:
+			continue
+		_burst_windows[i] = true
+		count += 1
+		sound_pos = wp
+		var away := Vector3(dx, 0.25, dz).normalized()
+		VfxManager.spawn(&"glass_shards", wp + away * 1.2, away, 1.0)
+	if count > 0:
+		AudioManager.play_world_delayed(&"glass_burst", sound_pos, float(count))
+	return count
+
+
+## Breaks `cells` off in bands of section_floors floors, bottom first, driving
+## the staged collapse timeline: crack -> groan -> shed -> fall -> dust_pulse -> settle.
 func collapse(cells: PackedInt32Array) -> void:
 	var bands: Dictionary = {}
 	var lowest: int = grid.ny
@@ -234,13 +274,70 @@ func collapse(cells: PackedInt32Array) -> void:
 	for k: int in keys:
 		_queue.append(PackedInt32Array(bands[k] as Array))
 	var mass: float = float(cells.size()) * grid.cell.x * grid.cell.y * grid.cell.z
-	Events.building_collapse_started.emit(self, to_global(Vector3(0.0, float(lowest) * grid.cell.y, 0.0)), mass)
-	AudioManager.play_3d(&"building_collapse", to_global(Vector3(0.0, float(lowest) * grid.cell.y, 0.0)), mass)
+	var origin: Vector3 = to_global(Vector3(0.0, float(lowest) * grid.cell.y, 0.0))
+	_collapse_origin = origin
+	_collapse_mass += mass
+	if not _timeline_active:
+		_timeline_active = true
+		_timeline_t = 0.0
+		_dust_pulsed = false
+		_enter_collapse_stage(&"crack")
+	Events.building_collapse_started.emit(self, origin, mass)
+	AudioManager.play_world_delayed(&"building_collapse", origin, mass)
 	_collision_dirty = true
 	set_physics_process(true)
 
 
+func _pre_fall_duration() -> float:
+	if archetype == null:
+		return 0.8
+	return maxf(archetype.crack_time, 0.05) + maxf(archetype.groan_time, 0.05) + maxf(archetype.shed_time, 0.05)
+
+
+func _enter_collapse_stage(stage: StringName) -> void:
+	if collapse_stage == stage:
+		return
+	collapse_stage = stage
+	if not collapse_history.has(stage):
+		collapse_history.append(stage)
+	match stage:
+		&"crack":
+			VfxManager.spawn(&"rubble_puff", _collapse_origin, Vector3.UP, 1.4)
+			AudioManager.play_world_delayed(&"building_crack", _collapse_origin, _collapse_mass)
+		&"groan":
+			AudioManager.play_world_delayed(&"building_groan", _collapse_origin, _collapse_mass)
+		&"shed":
+			var fp: Vector2 = footprint_size() * 0.5
+			VfxManager.spawn(&"glass_shards", _collapse_origin + Vector3(fp.x, 4.0, 0.0), Vector3.RIGHT, 1.4)
+			VfxManager.spawn(&"glass_shards", _collapse_origin + Vector3(-fp.x, 4.0, 0.0), Vector3.LEFT, 1.4)
+			VfxManager.spawn(&"debris_dust", _collapse_origin, Vector3.UP, 1.6)
+			AudioManager.play_world_delayed(&"glass_burst", _collapse_origin, 6.0)
+		&"dust_pulse":
+			_dust_pulsed = true
+			var plume_scale: float = clampf(sqrt(maxf(_collapse_mass, 200.0)) / 24.0, 1.0, 2.8)
+			if city and city.shockwaves:
+				city.shockwaves.spawn_dust_column(_collapse_origin, plume_scale)
+			else:
+				VfxManager.spawn(&"dust_column", _collapse_origin, Vector3.UP, plume_scale)
+
+
+func _step_timeline(delta: float) -> void:
+	if not _timeline_active:
+		return
+	_timeline_t += delta
+	var t_crack: float = maxf(archetype.crack_time, 0.05) if archetype else 0.2
+	var t_groan: float = t_crack + (maxf(archetype.groan_time, 0.05) if archetype else 0.35)
+	var t_shed: float = t_groan + (maxf(archetype.shed_time, 0.05) if archetype else 0.25)
+	if collapse_stage == &"crack" and _timeline_t >= t_crack:
+		_enter_collapse_stage(&"groan")
+	if collapse_stage == &"groan" and _timeline_t >= t_groan:
+		_enter_collapse_stage(&"shed")
+	if collapse_stage == &"shed" and _timeline_t >= t_shed:
+		_enter_collapse_stage(&"fall")
+
+
 func _physics_process(delta: float) -> void:
+	_step_timeline(delta)
 	if not _queue.is_empty():
 		_detach(_queue.pop_front(), _queued_bands)
 		_queued_bands += 1
@@ -302,10 +399,12 @@ func _detach(cells: PackedInt32Array, order: int) -> void:
 		_style(mmi, p)
 		node.add_child(mmi)
 	var ang: float = _rng.randf_range(0.0, TAU)
+	var pre_left: float = maxf(_pre_fall_duration() - _timeline_t, 0.0)
 	_sections.append({
 		"node": node,
 		"vel": 0.0,
-		"delay": float(order) * layout.section_stagger,
+		"delay": pre_left + float(order) * layout.section_stagger,
+		"start_y": lowest,
 		"cells": cells.size(),
 		"axis": Vector3(cos(ang), 0.0, sin(ang)),
 		"spin": _rng.randf_range(0.04, 0.22),
@@ -319,8 +418,12 @@ func _update_sections(delta: float) -> void:
 		var node: Node3D = s["node"]
 		if float(s["delay"]) > 0.0:
 			s["delay"] = float(s["delay"]) - delta
+			# Subtle structural sway during groan/shed stages before dropping.
+			if collapse_stage == &"groan" or collapse_stage == &"shed":
+				node.rotate(s["axis"] as Vector3, sin(_timeline_t * 14.0) * 0.008 * delta)
 			if float(s["delay"]) <= 0.0:
-				AudioManager.play_3d(&"debris_whistle", node.global_position)
+				_enter_collapse_stage(&"fall")
+				AudioManager.play_world_delayed(&"debris_whistle", node.global_position)
 			continue
 		var vel: float = float(s["vel"]) + layout.collapse_gravity * delta
 		s["vel"] = vel
@@ -332,14 +435,16 @@ func _update_sections(delta: float) -> void:
 			_sections.remove_at(k)
 
 
-## A section hits the ground: dust, debris chunks, shake, damage to whatever
-## is underneath, and more rubble.
+## A section hits the ground: dust, debris chunks, ImpactDirector event from
+## mass and drop height, shockwave pulse, debris shower near mech, and rubble.
 func _land(s: Dictionary) -> void:
 	var node: Node3D = s["node"]
 	var at: Vector3 = node.global_position
 	var cells: int = s["cells"]
 	var half: Vector2 = s["half"]
 	var size: float = maxf(half.x, half.y)
+	var drop_h: float = maxf(float(s.get("start_y", 8.0)) - rubble_height, 4.0)
+	var sec_mass: float = float(cells) * grid.cell.x * grid.cell.y * grid.cell.z
 	VfxManager.spawn(&"dust_cloud", at, Vector3.UP, clampf(size / 12.0, 0.8, 3.0))
 	VfxManager.spawn(&"debris_dust", at + Vector3(half.x, 0.0, 0.0), Vector3.UP, 1.5)
 	VfxManager.spawn(&"debris_dust", at - Vector3(half.x, 0.0, 0.0), Vector3.UP, 1.5)
@@ -354,21 +459,42 @@ func _land(s: Dictionary) -> void:
 		var out: Vector3 = (p - at).normalized() * _rng.randf_range(3.0, 10.0)
 		var chunk: Vector3 = (f.half_size(pat, k) * 2.0 * box).clamp(Vector3(1.5, 1.2, 1.5), Vector3(5.0, 3.0, 5.0))
 		city.debris.spawn(p, chunk, out + Vector3.UP * _rng.randf_range(2.0, 6.0), base_color)
+	# Feed ImpactDirector with physical energy derived from mass and drop height (spec v2.1 4.5).
+	var impact_energy: float = clampf(sec_mass * drop_h * 0.04, 450.0, 4500.0)
+	var prof_id: StringName = &"collapse_large" if (cells >= 16 or impact_energy >= 1400.0) else &"collapse_small"
+	if ImpactDirector:
+		ImpactDirector.trigger(&"collapse", prof_id, at, Vector3.DOWN, impact_energy, &"building", self)
 	Events.camera_trauma.emit(clampf(float(cells) * 0.004, 0.15, 0.9), at)
-	AudioManager.play_3d(&"debris_impact", at, float(cells))
+	AudioManager.play_world_delayed(&"debris_impact", at, float(cells))
+	# Debris shower near player mech: hull ping + tremor + local dust (spec v2.1 4.5).
+	var mech: Node3D = GameState.mech
+	if mech != null and is_instance_valid(mech) and mech.global_position.distance_to(at) < size + 50.0:
+		AudioManager.play(&"debris_ping")
+		Events.camera_trauma.emit(0.14, at)
+		VfxManager.spawn(&"debris_dust", mech.global_position + Vector3(0.0, 2.0, 0.0), Vector3.UP, 0.8)
+	if not _dust_pulsed:
+		_enter_collapse_stage(&"dust_pulse")
 	var info := DamageInfo.make(float(cells) * layout.collapse_damage_per_cell, DamageInfo.Type.EXPLOSIVE, at, Vector3.DOWN, self)
 	info.poise = float(cells) * layout.collapse_poise_per_cell
 	Combat.explode(get_world_3d().direct_space_state, at + Vector3(0.0, 6.0, 0.0), size + 6.0, info, Layers.MECH_HITBOX | Layers.MONSTER_HITBOX, false)
-	_rubble_volume += float(cells) * grid.cell.x * grid.cell.y * grid.cell.z * layout.rubble_fill
+	_rubble_volume += sec_mass * layout.rubble_fill
 	var area: float = footprint_size().x * footprint_size().y
 	var cap: float = minf(footprint_size().x, footprint_size().y) * layout.rubble_max_ratio
 	rubble_height = minf(_rubble_volume / maxf(area, 1.0), cap)
 	_rebuild_rubble()
 
 
-## Once nothing is falling: destroyed at destroyed_ratio, visuals freed when
-## nothing is left.
+## Once nothing is falling: enter settle stage, schedule aftershocks, mark
+## destroyed at destroyed_ratio, free visuals when nothing is left.
 func _settle() -> void:
+	if _timeline_active:
+		if not _dust_pulsed:
+			_enter_collapse_stage(&"dust_pulse")
+		_enter_collapse_stage(&"settle")
+		if city and city.shockwaves and _collapse_mass >= 200.0:
+			city.shockwaves.schedule_aftershocks(_collapse_origin, _collapse_mass)
+		_timeline_active = false
+		_collapse_mass = 0.0
 	if not destroyed and float(grid.alive_count) <= float(_initial) * layout.destroyed_ratio:
 		destroyed = true
 		Events.building_destroyed.emit(self)

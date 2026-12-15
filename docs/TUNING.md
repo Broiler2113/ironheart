@@ -524,6 +524,7 @@ seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
 | roof | FLAT, WATER_TOWER or ANTENNA |
 | weakness | Damage multiplier for its cells |
 | column_hp, wall_hp, slab_hp | Cell HP (±15% seeded jitter) |
+| crack_time, groan_time, shed_time, fall_time, settle_time | Staged collapse timeline durations (s) from initial crack to rubble settle (v2.1 X8) |
 
 | Archetype | Footprint | Floors × height | Columns / span | Cell HP (column/wall/slab) | Weakness |
 |---|---|---|---|---|---|

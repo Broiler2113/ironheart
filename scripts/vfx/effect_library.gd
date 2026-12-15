@@ -73,6 +73,11 @@ const SPECS: Dictionary = {
 		{"amount": 12, "life": 3.0, "vel": [2.0, 8.0], "spread": 90.0, "gravity": 0.5, "scale": [6.0, 14.0], "curve": "grow", "colors": [Color(0.52, 0.48, 0.44, 0.6), Color(0.45, 0.42, 0.38, 0.0)], "blend": "mix", "sphere": 5.0, "damping": 1.5}]},
 	&"wound_ooze": {"pool": 16, "layers": [
 		{"amount": 6, "life": 1.4, "vel": [1.0, 4.0], "spread": 40.0, "gravity": 14.0, "scale": [0.5, 1.2], "curve": "none", "colors": [Color(0.5, 0.03, 0.02, 0.9), Color(0.3, 0.0, 0.0, 0.0)], "blend": "mix"}]},
+	&"dust_column": {"pool": 8, "layers": [
+		{"amount": 48, "life": 14.0, "vel": [10.0, 24.0], "spread": 24.0, "gravity": -1.4, "scale": [18.0, 46.0], "curve": "grow", "colors": [Color(0.56, 0.52, 0.48, 0.8), Color(0.45, 0.42, 0.39, 0.45), Color(0.38, 0.36, 0.34, 0.0)], "blend": "mix", "sphere": 12.0, "damping": 0.45}],
+		"ring": 45.0},
+	&"bird_scatter": {"pool": 8, "layers": [
+		{"amount": 18, "life": 4.2, "vel": [12.0, 26.0], "spread": 55.0, "gravity": -1.2, "scale": [0.45, 0.9], "curve": "none", "colors": [Color(0.14, 0.14, 0.16, 0.95), Color(0.18, 0.18, 0.2, 0.0)], "blend": "mix", "sphere": 5.0}]},
 }
 
 ## Continuous emitters (attached to things, toggled with `emitting`).
