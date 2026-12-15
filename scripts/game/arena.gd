@@ -74,12 +74,20 @@ func _ready() -> void:
 	weather.name = "Weather"
 	add_child(weather)
 	weather.setup(env_nodes, mech)
+	var mdef: MissionDef = RunMapConfig.get_config().mission(node.mission) if node and node.combat() else null
+	var node_idx: int = RunState.path.back() if RunState.active and not RunState.path.is_empty() else -1
+	var is_rival_node: bool = RunState.active and RunState.rival != null and node_idx >= 0 and RunState.rival.is_node(node_idx)
+	var is_mech_mission: bool = mdef != null and mdef.is_mech_mission() and not use_target_dummy and monster_stats == null
 	if use_target_dummy:
 		var dummy := TargetDummy.new()
 		dummy.name = "TargetDummy"
 		dummy.position = DUMMY_POS
 		add_child(dummy)
 		GameState.monster = dummy
+	elif is_mech_mission:
+		var specs: Array[Dictionary] = SquadBuilder.plan_mission(node.node_seed, node.region, mdef.kind,
+			RunState.rival, is_rival_node, false)
+		SquadBuilder.spawn_squad(self, specs, MONSTER_START, RunState.depth, mech, RunState.rival)
 	else:
 		monster = Monster.new()
 		monster.name = "Monster"
@@ -97,11 +105,15 @@ func _ready() -> void:
 			director.name = "Apex"
 			add_child(director)
 			director.setup(ApexDef.get_def(monster.stats.apex), monster, city)
-	if node and node.combat() and monster:
+		if is_rival_node and monster_stats == null:
+			var r_specs: Array[Dictionary] = SquadBuilder.plan_mission(node.node_seed, node.region,
+				MissionDef.Kind.DUEL, RunState.rival, true, false)
+			SquadBuilder.spawn_squad(self, r_specs, Vector3(85.0, 0.0, -30.0), RunState.depth, mech, RunState.rival)
+	if node and node.combat() and (monster != null or is_mech_mission):
 		mission = MissionTracker.new()
 		mission.name = "Mission"
 		add_child(mission)
-		mission.setup(self, RunMapConfig.get_config().mission(node.mission), node.bonus)
+		mission.setup(self, mdef, node.bonus, node)
 	hud = Hud.new()
 	hud.name = "Hud"
 	add_child(hud)

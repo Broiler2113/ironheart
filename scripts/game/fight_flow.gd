@@ -22,9 +22,16 @@ var payout: int = 0
 var bonus: int = 0
 ## The run just ended: MetaState.finish_run's summary ({} otherwise).
 var meta: Dictionary = {}
+## Defeated enemy mechs during this fight (spec v2.1 3.7; monsters never drop).
+var defeated_mechs: Array[Mech] = []
+## Post-fight rare module salvage candidates from defeated enemy mechs.
+var salvage: SalvageOffer = null
+var rival_defeated: bool = false
+var rival_escaped: bool = false
 
 var _end_left: float = -1.0
 var _cues: Dictionary = {}
+var _defeat_depth: int = 0
 
 
 func setup(a: Arena, intro: bool) -> void:
@@ -36,6 +43,7 @@ func setup(a: Arena, intro: bool) -> void:
 	menu.name = "FightMenu"
 	menu.flow = self
 	add_child(menu)
+	Events.enemy_mech_defeated.connect(_on_enemy_mech_defeated)
 	Events.fight_won.connect(_on_fight_over.bind(stats.victory_delay))
 	Events.fight_lost.connect(func(reason: StringName) -> void:
 		loss_reason = reason
@@ -44,6 +52,11 @@ func setup(a: Arena, intro: bool) -> void:
 		_start_intro()
 	else:
 		GameState.set_flow(GameState.Flow.FIGHT)
+
+
+func _on_enemy_mech_defeated(m: Node, _ejected: bool) -> void:
+	if m is Mech and (m as Mech).is_enemy and not defeated_mechs.has(m as Mech):
+		defeated_mechs.append(m as Mech)
 
 
 func _start_intro() -> void:
@@ -86,7 +99,10 @@ func _process(delta: float) -> void:
 		_end_left -= delta
 		if _end_left <= 0.0:
 			var won: bool = GameState.flow == GameState.Flow.WON
+			if won:
+				_resolve_mech_outcomes()
 			if run and won:
+				_defeat_depth = RunState.depth
 				bonus = RunState.bonus_pay() if arena.mission and arena.mission.bonus_met() else 0
 				payout = RunState.win_mission(arena.mech.stats, int(GameState.stats["buildings_destroyed"]), bonus)
 				if RunState.complete:
@@ -99,6 +115,36 @@ func _process(delta: float) -> void:
 				RunState.end_run()
 			menu.show_end(won)
 			_show_mouse(true)
+
+
+func _resolve_mech_outcomes() -> void:
+	var drop_rng: RandomNumberGenerator = RunRng.stream(&"loot")
+	var depth_now: int = RunState.depth if run else 0
+	salvage = DropResolver.resolve_fight(defeated_mechs, depth_now, drop_rng)
+	if run and RunState.rival != null:
+		var saw_rival: bool = false
+		var killed_rival: bool = false
+		for em: Node3D in GameState.enemy_mechs:
+			if is_instance_valid(em) and em.get_meta(&"is_rival", false):
+				saw_rival = true
+				if (em as Mech).destroyed:
+					killed_rival = true
+		if killed_rival:
+			rival_defeated = true
+			RunState.rival.record_defeat()
+		elif saw_rival:
+			rival_escaped = true
+			RunState.rival.record_escape()
+
+
+## Claims candidate `index` from the post-fight salvage selection (spec v2.1 3.7).
+func claim_salvage(index: int) -> Dictionary:
+	if salvage == null or salvage.resolved:
+		return {}
+	var res: Dictionary = salvage.claim(index, _defeat_depth, run)
+	if run and RunState.active and not RunState.complete:
+		SaveManager.save_run()
+	return res
 
 
 func _unhandled_input(event: InputEvent) -> void:

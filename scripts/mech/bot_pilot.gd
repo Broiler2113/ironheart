@@ -57,8 +57,11 @@ func poll(delta: float) -> void:
 	_t += delta
 	mech = get_parent() as Mech
 	var mon: Monster = GameState.monster as Monster
-	if idle or mech == null or mon == null or mon.dead or not GameState.in_fight():
+	if idle or mech == null or not GameState.in_fight():
 		c.clear_all()
+		return
+	if mon == null or mon.dead:
+		_poll_enemy_mechs(c, delta)
 		return
 	if mech.held_by:
 		if _t >= _next_press:
@@ -91,6 +94,62 @@ func poll(delta: float) -> void:
 	_heat_and_repair(c, threat, dist)
 	_weapons(c, mon, dist)
 	_close(c, mon, dist, delta)
+
+
+## V2.1 X7: no living monster — engage the nearest living enemy mech
+## through the same MechInput (stand-off ~90 m, strafe, fire on target,
+## shield up close, vent when hot).
+func _poll_enemy_mechs(c: MechInput, delta: float) -> void:
+	var foe: Mech = null
+	var best: float = INF
+	for n: Node3D in GameState.enemy_mechs:
+		var m: Mech = n as Mech
+		if m == null or not is_instance_valid(m) or m.destroyed or m.ejected:
+			continue
+		var d: float = mech.global_position.distance_squared_to(m.global_position)
+		if d < best:
+			best = d
+			foe = m
+	if foe == null:
+		c.clear_all()
+		return
+	if mech.held_by or mech.grapple.active():
+		c.clear_all()
+		return
+	var to: Vector3 = _flat(foe.global_position - mech.global_position)
+	var dist: float = to.length()
+	var dir: Vector3 = to / maxf(dist, 0.01)
+	var lead: float = dist / maxf(mech.weapons.lead_speed(), 60.0)
+	_aim_point = foe.global_position + Vector3(0.0, 14.0, 0.0) + foe.velocity * lead
+	c.aim_target = _aim_point
+	# Movement: hold ~90 m, circle the foe, flip side periodically.
+	_detour -= delta
+	if _detour <= 0.0:
+		_detour = 3.0
+		_side = -_side
+	var tangent: Vector3 = dir.cross(Vector3.UP) * _side
+	var want: Vector3 = dir * clampf((dist - 90.0) / 30.0, -1.0, 1.0) + tangent * 0.6
+	c.strafe_mode = false
+	c.turn = _turn_to(want if want.length_squared() > 0.01 else dir)
+	c.move = clampf(want.length(), 0.0, 1.0)
+	c.sprint = dist > 180.0
+	# Heat.
+	var h: float = mech.heat.fraction()
+	if _venting:
+		_venting = h > 0.2
+	elif h > 0.75:
+		_venting = true
+	c.vent = _venting
+	c.shield = not _venting and dist < 70.0
+	# Weapons.
+	if _rotary_hot:
+		_rotary_hot = h > 0.45
+	elif h > 0.78:
+		_rotary_hot = true
+	var on_target: bool = mech.aim_direction().angle_to(_aim_point - mech.aim_origin()) < deg_to_rad(5.0)
+	c.fire_right = on_target and not _rotary_hot and not _venting and dist < 600.0
+	var pl: ArmWeapon = mech.weapons.left
+	c.fire_left = on_target and not _venting and h < 0.7 and pl != null and pl.cooldown <= 0.0 and pl.charge < 1.0
 
 
 ## Alternates melee and bunker presses during a grapple.

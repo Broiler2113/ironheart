@@ -1262,3 +1262,21 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 | arm_pool, shoulder_pool, head_pool, torso_pool, back_pool, legs_pool, utility_pool | Module id pools sampled from player `ItemCatalog` respecting weight & power | — |
 | is_sniper, is_jammer, is_repair_support, is_siege, uses_shield | Archetype special role flags | `false` / `true` |
 | weapon_class_tag | Weapon-class tag shown on diegetic target frames | — |
+
+### `DropConfig` (`data/enemy_mech/drop_config.tres`)
+
+Enemy-mech module drops, the run Rival's adaptation, and mid-mission ambushes (v2.1 X7). Monsters never drop anything; only enemy mechs drop modules.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| clean_removal_overkill_limit | A weapon-bearing component destroyed with post-armor overkill ≤ this multiple of its remaining HP guarantees its module as a salvage candidate | 1.0 – 2.5 (1.5) |
+| max_candidates | Salvage candidates offered after a fight (the player keeps one, the rest sell for credits) | 1 – 5 (3) |
+| defeat_drop_rates | Defeat drop chance per `PilotProfile.Tier` (Rookie, Regular, Veteran, Ace, Rival) | 0.0 – 1.0 (Rival 1.0) |
+| ace_legendary_chance | Chance an Ace drop is upgraded to Legendary | 0.0 – 0.2 (0.08) |
+| rival_legendary_chance | Chance a Rival drop is upgraded to Legendary | 0.0 – 0.5 (0.25) |
+| rival_max_resist | Hard cap on any Rival damage-category resistance | 0.1 – 0.5 (0.35) |
+| rival_resist_step | Resistance gained per encounter against the player's top damage category | 0.05 – 0.2 (0.12) |
+| rival_escape_bonus | Strength (HP) multiplier added each time the Rival escapes | 0.05 – 0.3 (0.15) |
+| rival_max_escape_bonus | Cap on the cumulative escape strength bonus | 0.2 – 0.6 (0.45) |
+| ambush_chance | Chance a non-mech combat node past row 0 schedules a mid-mission lance ambush | 0.0 – 0.4 (0.22) |
+| ambush_delay_s | Seconds into the fight before the ambush lance arrives | 10 – 60 (22) |

@@ -46,6 +46,8 @@ var paint: StringName = DEFAULT_PAINT
 ## Installed cockpit layout and owned cockpits (spec v2.1 2.1).
 var cockpit_id: StringName = CockpitBank.DEFAULT_ID
 var owned_cockpits: Array[StringName] = [CockpitBank.DEFAULT_ID]
+## Persistent run rival pilot (spec v2.1 3.6, 5).
+var rival: RivalState = null
 
 const DEFAULT_CHASSIS: StringName = &"chassis_standard"
 const DEFAULT_PAINT: StringName = &"paint_gunmetal"
@@ -73,12 +75,18 @@ func new_run(p_seed: int, p_chassis: StringName = DEFAULT_CHASSIS, p_perks: Arra
 	used_once = []
 	scouted = false
 	map = RunMap.generate(hash([p_seed, &"map"]))
+	rival = RivalState.create(p_seed, map)
 	path = []
 	pending = false
 	market = null
 	complete = false
 	shop = Shop.new()
 	refresh_shop(false)
+
+
+func record_player_damage(dmg_type: int, amount: float) -> void:
+	if rival != null and amount > 0.0:
+		rival.record_player_damage(dmg_type, amount)
 
 
 ## The region of the node reached last (0 before the first).
@@ -405,7 +413,8 @@ func to_dict() -> Dictionary:
 		"path": path, "pending": pending, "market": market.to_dict() if market else {}, "complete": complete,
 		"chassis": String(chassis), "perks": perks.map(func(x: StringName) -> String: return String(x)), "heat": heat,
 		"paint": String(paint), "cockpit_id": String(cockpit_id),
-		"owned_cockpits": owned_cockpits.map(func(x: StringName) -> String: return String(x))}
+		"owned_cockpits": owned_cockpits.map(func(x: StringName) -> String: return String(x)),
+		"rival": rival.to_dict() if rival else {}}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -433,6 +442,7 @@ func from_dict(d: Dictionary) -> void:
 	shop = Shop.from_dict(d["shop"] as Dictionary)
 	scouted = bool(d["scouted"])
 	map = RunMap.generate(hash([RunRng.run_seed, &"map"]))
+	rival = RivalState.from_dict(d.get("rival", {}) as Dictionary, RunRng.run_seed, map)
 	path.assign((d["path"] as Array).map(func(x: Variant) -> int: return int(x)))
 	pending = bool(d["pending"])
 	market = Shop.from_dict(d["market"] as Dictionary) if not (d["market"] as Dictionary).is_empty() else null

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ConditionEventBank" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="ConditionEventBank" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/condition_event_bank.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/condition_event.gd" id="2"]
@@ -124,6 +124,17 @@ priority = 7
 cooldown = 2.0
 duration = 3.2
 
+[sub_resource type="Resource" id="ev_ambush_inbound"]
+script = ExtResource("2")
+id = &"AMBUSH_INBOUND"
+banner_text = "AMBUSH INBOUND"
+secondary_label = "HOSTILE MECHS ON SCOPE"
+color = Color(1, 0.55, 0.1, 1)
+audio_cue = &"stinger_phase"
+priority = 7
+cooldown = 10.0
+duration = 3.4
+
 [resource]
 script = ExtResource("1")
-events = Array[ExtResource("2")]([SubResource("ev_armor_breach"), SubResource("ev_plate_lost"), SubResource("ev_part_severed"), SubResource("ev_weapon_disabled"), SubResource("ev_leg_disabled"), SubResource("ev_core_exposed"), SubResource("ev_staggered"), SubResource("ev_collapsed"), SubResource("ev_regenerating"), SubResource("ev_enraged"), SubResource("ev_phase_shift")])
+events = Array[ExtResource("2")]([SubResource("ev_armor_breach"), SubResource("ev_plate_lost"), SubResource("ev_part_severed"), SubResource("ev_weapon_disabled"), SubResource("ev_leg_disabled"), SubResource("ev_core_exposed"), SubResource("ev_staggered"), SubResource("ev_collapsed"), SubResource("ev_regenerating"), SubResource("ev_enraged"), SubResource("ev_phase_shift"), SubResource("ev_ambush_inbound")])

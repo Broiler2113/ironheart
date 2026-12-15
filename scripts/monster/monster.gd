@@ -115,6 +115,8 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 		kind = part_hit_kind(id)
 	var zone: float = float(collider.get_meta(&"zone_mult", 1.0)) * (info.weak_mult if kind == DamageInfo.Hit.WEAK else 1.0)
 	var r: Dictionary = model.apply_hit(id, info, zone)
+	if info.source == GameState.mech and RunState.active:
+		RunState.record_player_damage(info.type, float(r["damage"]))
 	_hit_gore(kind, info, float(r["damage"]))
 	_mark(collider as Node3D, info, float(r["damage"]))
 	var t_kind: StringName = &"weakpoint" if kind == DamageInfo.Hit.WEAK else (&"armor" if kind == DamageInfo.Hit.ARMOR else &"flesh")

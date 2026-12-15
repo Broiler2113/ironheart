@@ -27,6 +27,8 @@ class MapNode:
 	var event: StringName = &""
 	## The biome (BiomeDef id) the node's mission is fought in.
 	var biome: StringName = &"city"
+	## Mid-mission enemy mech lance ambush event (spec v2.1 3.6).
+	var ambush: bool = false
 
 	func combat() -> bool:
 		return type == Type.HUNT or type == Type.ELITE or type == Type.CONTRACT or type == Type.APEX
@@ -102,6 +104,10 @@ func _node(r: RandomNumberGenerator, cfg: RunMapConfig, region: int, type: Type,
 			n.size = mini(n.size + 1, sizes.size() - 1)
 		elif type == Type.APEX:
 			n.size = mini(cfg.apex_size, sizes.size() - 1)
+		if n.row > 0 and type != Type.APEX and not mission.is_mech_mission():
+			var ar := RandomNumberGenerator.new()
+			ar.seed = hash([n.node_seed, &"ambush"])
+			n.ambush = ar.randf() < DropConfig.get_config().ambush_chance
 	elif type == Type.EVENT:
 		n.event = cfg.events[MonsterGenerator.pick(r, MonsterGenerator.weights(cfg.events))].id
 	return n

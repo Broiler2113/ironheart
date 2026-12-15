@@ -85,6 +85,8 @@ var chassis_scale: Vector3 = Vector3.ONE
 var shot_mask_override: int = 0
 ## Records weapon-bearing component destructions while alive for X7 clean-disarm drops.
 var clean_disarms: Array[Dictionary] = []
+## Bounded damage-type resistances (DamageInfo.Type -> float 0..0.5), used by Rival adaptation.
+var damage_resistances: Dictionary = {}
 ## Diving into an air slam (the shockwave goes off on landing).
 var slamming: bool = false
 
@@ -902,6 +904,8 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 		return DamageInfo.Hit.SHIELD
 	if info.type == DamageInfo.Type.FIRE:
 		amount *= 1.0 - clampf(stats.fire_resist, 0.0, 1.0)
+	if damage_resistances.has(info.type):
+		amount *= 1.0 - clampf(float(damage_resistances[info.type]), 0.0, 0.5)
 	var comp: StringName = collider.get_meta(&"component", &"torso") as StringName if collider else &"torso"
 	if comp == &"cockpit" and cockpit:
 		amount *= cockpit.exposure_multiplier
@@ -914,6 +918,8 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	sync.on_damage(amount)
 	_mark_plate(comp, info, raw)
 	if is_enemy:
+		if info.source == GameState.mech and RunState.active:
+			RunState.record_player_damage(info.type, amount)
 		var hkind: StringName = &"weak" if (comp == &"cockpit" or comp == &"reactor" or integrity.last_crit) else &"armor"
 		Events.hit_confirmed.emit(hkind, info.position, amount)
 		ImpactDirector.trigger(&"hit", &"hit_weakpoint" if hkind == &"weak" else &"hit_armor", info.position, info.direction, amount, hkind, info.source)

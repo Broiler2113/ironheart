@@ -65,6 +65,38 @@ duration = 300.0
 aggression = 1.25
 bonuses = Array[StringName]([&"sever", &"no_repair"])
 
+[sub_resource type="Resource" id="m_duel"]
+script = ExtResource("s_mission")
+id = &"duel"
+kind = 5
+display_name = "Mech Duel"
+description = "One-on-one mech duel in a contested district. Neutralize the hostile ace."
+weight = 0.85
+bonuses = Array[StringName]([&"fast", &"no_repair"])
+
+[sub_resource type="Resource" id="m_skirmish"]
+script = ExtResource("s_mission")
+id = &"skirmish"
+kind = 6
+display_name = "Mech Skirmish"
+description = "An enemy mech lance is sweeping the district. Destroy every hostile unit."
+weight = 1.0
+bonuses = Array[StringName]([&"fast", &"no_repair"])
+
+[sub_resource type="Resource" id="m_raid_defence"]
+script = ExtResource("s_mission")
+id = &"raid_defence"
+kind = 7
+display_name = "Raid Defence"
+description = "Hostile mechs are raiding a strategic site. Keep it standing and eliminate the lance."
+weight = 0.9
+site = Vector3(0, 0, 250)
+radius = 55.0
+site_hp = 100.0
+site_dps = 3.5
+engage_range = 120.0
+bonuses = Array[StringName]([&"fast", &"no_repair"])
+
 [sub_resource type="Resource" id="c_wreck_0"]
 script = ExtResource("s_choice")
 label = "Salvage the pods"
@@ -175,7 +207,7 @@ elite_damage_mult = 1.15
 elite_relic_chance = 0.4
 apex_size = 2
 depot_heal = 0.4
-missions = Array[ExtResource("s_mission")]([SubResource("m_hunt"), SubResource("m_defend"), SubResource("m_evacuation"), SubResource("m_intercept"), SubResource("m_survive")])
+missions = Array[ExtResource("s_mission")]([SubResource("m_hunt"), SubResource("m_defend"), SubResource("m_evacuation"), SubResource("m_intercept"), SubResource("m_survive"), SubResource("m_duel"), SubResource("m_skirmish"), SubResource("m_raid_defence")])
 bonus_pay = 250.0
 bonus_depth = 0.12
 sever_count = 2

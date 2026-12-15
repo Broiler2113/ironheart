@@ -46,6 +46,9 @@ var telegraph_left: float = 0.0
 var telegraph_kind: StringName = &""
 var support_used: bool = false
 var is_rival: bool = false
+## Optional mission site objective (Raid Defence): advance toward goal when player is beyond goal_engage.
+var goal: Vector3 = Vector3.INF
+var goal_engage: float = 0.0
 var last_aim_error_deg: float = 0.0
 var reaction_timer: float = 0.0
 
@@ -248,11 +251,20 @@ func _execute_state(delta: float, opp: Node3D, flat_dist: float) -> void:
 	target.aim_target = aim_pos
 	target.strafe_mode = true
 
-	# Movement by state.
-	var to_opp := Vector3(opp.global_position.x - mech.global_position.x, 0.0, opp.global_position.z - mech.global_position.z)
-	var desired_yaw: float = atan2(-to_opp.x, -to_opp.z) if to_opp.length_squared() > 0.1 else mech.legs_heading
+	# Movement by state (Raid Defence raiders advance on the site if player is outside goal_engage).
+	var raiding_site: bool = goal.is_finite() and goal_engage > 0.0 and flat_dist > goal_engage and state != State.DISABLED
+	var move_target: Vector3 = goal if raiding_site else opp.global_position
+	var to_move := Vector3(move_target.x - mech.global_position.x, 0.0, move_target.z - mech.global_position.z)
+	var desired_yaw: float = atan2(-to_move.x, -to_move.z) if to_move.length_squared() > 0.1 else mech.legs_heading
 	var yaw_err: float = wrapf(desired_yaw - mech.legs_heading, -PI, PI)
 	target.turn = clampf(-yaw_err * 2.0, -1.0, 1.0)
+	if raiding_site:
+		target.move = 1.0
+		target.sprint = to_move.length() > 60.0
+		target.strafe = _strafe_dir * 0.2
+		if has_los and flat_dist < 240.0:
+			_update_firing(delta, opp, flat_dist)
+		return
 
 	match state:
 		State.APPROACH:

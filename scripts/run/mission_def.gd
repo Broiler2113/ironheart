@@ -4,7 +4,7 @@ extends Resource
 ## numbers. The site (the plant to defend, the convoys' gathering point, the
 ## landmark) is a point in the arena. See docs/TUNING.md.
 
-enum Kind { HUNT, DEFEND, EVACUATION, INTERCEPT, SURVIVE }
+enum Kind { HUNT, DEFEND, EVACUATION, INTERCEPT, SURVIVE, DUEL, SKIRMISH, RAID_DEFENCE }
 
 @export var id: StringName
 @export var kind: Kind
@@ -16,12 +16,12 @@ enum Kind { HUNT, DEFEND, EVACUATION, INTERCEPT, SURVIVE }
 ## The monster within this of the site wrecks it (Defend), stalls the
 ## convoys (Evacuation) or has reached the landmark (Intercept).
 @export var radius: float
-## Defend: the site's HP, and what the monster within radius takes off it
-## each second.
+## Defend / Raid Defence: the site's HP, and what hostiles within radius take
+## off it each second.
 @export var site_hp: float
 @export var site_dps: float
-## The monster heads for the site while the mech is farther than this (0:
-## it only fights the mech).
+## Hostiles head for the site while the mech is farther than this (0:
+## only fight the mech).
 @export var engage_range: float
 ## Evacuation: seconds of convoys; Survive: seconds to extraction.
 @export var duration: float
@@ -31,3 +31,7 @@ enum Kind { HUNT, DEFEND, EVACUATION, INTERCEPT, SURVIVE }
 @export var aggression: float
 ## Bonus objectives this mission can roll (MissionObjective.BONUS_TEXT).
 @export var bonuses: Array[StringName]
+
+
+func is_mech_mission() -> bool:
+	return kind == Kind.DUEL or kind == Kind.SKIRMISH or kind == Kind.RAID_DEFENCE

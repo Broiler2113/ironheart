@@ -154,18 +154,33 @@ func node_text(i: int) -> String:
 			lines.append(cfg.event(n.event).title + ".")
 	if not n.combat():
 		return "\n".join(lines)
-	lines.append(cfg.mission(n.mission).description)
+	var mdef: MissionDef = cfg.mission(n.mission)
+	lines.append(mdef.description)
 	var biome := BiomeDef.get_def(n.biome)
 	WeatherManager.roll(RunState.node_rng(n, &"weather"), biome)
 	lines.append("Biome: %s. %s" % [biome.display_name, biome.description])
 	lines.append("Forecast: %s." % WeatherManager.forecast())
 	lines.append("")
-	var mon_stats: MonsterStats = MonsterGenerator.for_node(n)
 	var is_scouted: bool = RunState.scouted and RunState.current() == n
-	lines.append_array(MonsterGenerator.intel(mon_stats, is_scouted))
-	lines.append("")
-	var consensus: Dictionary = BriefingConsensus.evaluate(n.node_seed, mon_stats, is_scouted)
-	lines.append_array(consensus["summary_lines"] as PackedStringArray)
+	var is_rival: bool = RunState.rival != null and RunState.rival.is_node(i)
+	if mdef.is_mech_mission():
+		var specs: Array[Dictionary] = SquadBuilder.plan_mission(n.node_seed, n.region, mdef.kind,
+			RunState.rival, is_rival, false)
+		lines.append_array(SquadBuilder.intel_lines(specs, is_scouted, RunState.rival))
+		lines.append("")
+		var m_cons: Dictionary = BriefingConsensus.evaluate(n.node_seed, null, is_scouted)
+		lines.append_array(m_cons["summary_lines"] as PackedStringArray)
+	else:
+		var mon_stats: MonsterStats = MonsterGenerator.for_node(n)
+		lines.append_array(MonsterGenerator.intel(mon_stats, is_scouted))
+		if is_rival:
+			lines.append("")
+			lines.append_array(RunState.rival.intel_lines(is_scouted))
+		elif n.ambush and is_scouted:
+			lines.append("[color=%s]SCOUT WARNING: Hostile mech lance ambush staging in sector.[/color]" % WARN)
+		lines.append("")
+		var consensus: Dictionary = BriefingConsensus.evaluate(n.node_seed, mon_stats, is_scouted)
+		lines.append_array(consensus["summary_lines"] as PackedStringArray)
 	lines.append("")
 	if n.bonus != &"":
 		lines.append("Bonus: %s (+%d cr)" % [MissionObjective.bonus_text(n.bonus), RunState.bonus_pay()])

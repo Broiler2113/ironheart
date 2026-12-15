@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DropConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_mech/drop_config.gd" id="s_drop"]
+
+[resource]
+script = ExtResource("s_drop")
+clean_removal_overkill_limit = 1.5
+max_candidates = 3
+defeat_drop_rates = PackedFloat32Array(0.08, 0.12, 0.2, 0.35, 1)
+ace_legendary_chance = 0.08
+rival_legendary_chance = 0.25
+rival_max_resist = 0.35
+rival_resist_step = 0.12
+rival_escape_bonus = 0.15
+rival_max_escape_bonus = 0.45
+ambush_chance = 0.22
+ambush_delay_s = 22.0
