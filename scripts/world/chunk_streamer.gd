@@ -112,25 +112,39 @@ func _process(_delta: float) -> void:
 	var start: int = Time.get_ticks_usec()
 	_poll()
 	var budget: int = int(world.commit_budget_ms * 1000.0)
-	var todo: Array = chunks.values().filter(func(c: Chunk) -> bool: return c.dirty and c.task < 0 and not c.data.is_empty())
-	todo.sort_custom(func(a: Chunk, b: Chunk) -> bool:
-		return _distance(gen.chunk_rect(a.key), _focus) < _distance(gen.chunk_rect(b.key), _focus))
-	for c: Chunk in todo:
-		while Time.get_ticks_usec() - start < budget:
+	var cs: float = world.chunk_size
+	var half_cs: float = cs * 0.5
+	var fx: float = _focus.x
+	var fz: float = _focus.y
+	var steps: int = 0
+	while steps == 0 or Time.get_ticks_usec() - start < budget:
+		var best_c: Chunk = null
+		var best_d: float = INF
+		for c: Chunk in chunks.values():
+			if not c.dirty or c.task >= 0 or c.data.is_empty():
+				continue
+			var dx: float = float(c.key.x) * cs + half_cs - fx
+			var dz: float = float(c.key.y) * cs + half_cs - fz
+			var d: float = dx * dx + dz * dz
+			if d < best_d:
+				best_d = d
+				best_c = c
+		if best_c == null:
+			break
+		while steps == 0 or Time.get_ticks_usec() - start < budget:
 			var t: int = Time.get_ticks_usec()
-			var built: int = c.built
-			var more: bool = _step(c)
+			var built: int = best_c.built
+			var more: bool = _step(best_c)
+			steps += 1
 			if Time.get_ticks_usec() - t > step_usec_peak:
 				step_usec_peak = Time.get_ticks_usec() - t
-				step_peak_what = "%s want %d built %d/%d" % [c.key, c.want, built, c.buildings.size()]
-			if c.task >= 0:
+				step_peak_what = "%s want %d built %d/%d" % [best_c.key, best_c.want, built, best_c.buildings.size()]
+			if best_c.task >= 0:
 				break  # waiting on its buildings' prep
 			if not more:
-				c.dirty = false
-				c.ring = c.want
+				best_c.dirty = false
+				best_c.ring = best_c.want
 				break
-		if Time.get_ticks_usec() - start >= budget:
-			break
 	commit_usec = Time.get_ticks_usec() - start
 	commit_usec_peak = maxi(commit_usec_peak, commit_usec)
 

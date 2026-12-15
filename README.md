@@ -435,3 +435,30 @@ god mode, then prints a table of results, clear times and survival per
 region, flagging wins outside 5 to 8 minutes and regions under 50%
 survival (also written to `user://balance_report.md`; the last report is in
 `docs/BALANCE.md`).
+
+## Spec v2.1 Features
+
+- **Diegetic Glass HUD & Six Cockpits:** All mission telemetry renders onto
+  cockpit windshield `GlassRegion` viewports and seven interior CRT screens
+  (`S1`–`S7`), with physical strut occlusion, crack/EMP/ECM degradation, and
+  zero enemy health bars or floating damage numbers. Six purchasable cockpit
+  variants trade field of view and HUD glass space against cockpit exposure.
+- **Vision Assist & Gameplay Hooks:** Three sensor tiers unlock target/part
+  frames, exact attack-shape danger zones, structural integrity overlays, and
+  smoke/fog wireframe vision; Sync Ratio, Emergency Power countdown, Analysis
+  Scan, Attack Pattern Readout, and Briefing Consensus tie cockpit feel into
+  combat decisions.
+- **Enemy Mechs, Rival & Module Salvage:** Seven hostile archetypes across nine
+  chassis silhouettes and five fair pilot tiers (reaction floor >= 0.25 s,
+  telegraphed heavy attacks) fight in Duel, Skirmish, Raid Defence, and Ambush
+  encounters alongside a persistent adaptive run Rival. Only enemy mechs drop
+  rare modules (monsters never drop modules), with a clean-disarm guarantee
+  (<= 1.5x overkill) and keep-one post-fight salvage selection.
+- **Impact System & Destruction Feel:** `ImpactDirector` drives camera kick,
+  cockpit flashes/rattle/sparks, distance-delayed audio, LF rumble, music
+  ducking, concussion audio, contrast beats, staged six-phase building
+  collapses, and expanding shockwaves (hopping cars, cascading window bursts,
+  swaying trees/lamps, scattering birds, dust columns, aftershocks) — with zero
+  time scaling or hit-stop, a <= 3 flashes/s photosensitivity cap, and full
+  accessibility sliders plus a Reduced Effects preset. Live tuning is available
+  in `scenes/dev/impact_lab.tscn`.

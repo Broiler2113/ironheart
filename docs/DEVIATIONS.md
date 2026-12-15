@@ -732,3 +732,26 @@ Each entry: what the spec asked for, what was built instead, and why.
     Godot's icon and version info (rcedit not set up); the macOS app is
     signed ad hoc and not notarized. Release builds refuse a scene path on
     the command line, so `-- --start` skips the main menu instead.
+
+## Spec v2.1 Addendum (X1–X9)
+
+- **v2.1.1 Default HUD density is Full Analysis.** Per spec v2.1 Section 8,
+  `Settings.hud_density` defaults to `FULL_ANALYSIS`, with `STANDARD` and
+  `MINIMAL` selectable in Settings.
+- **v2.1.2 Six purchasable cockpits (save v9).** All six window layouts
+  (`split_dual_pane`, `panoramic_canopy`, `wide_visor`, `quad_pane`, `dome`,
+  `narrow_slit`) share S1–S7 screens and panel hotspots and differ solely in
+  view coverage, HUD glass space, and `exposure_multiplier`.
+- **v2.1.3 Persistent Rival and enemy-mech drops (save v10).** `RivalState`
+  is persisted per run (save v10 migrates older saves cleanly); monsters never
+  drop modules, while defeated enemy mechs drop from the unlocked `ItemCatalog`
+  pool via `DropResolver` and keep-one `SalvageOffer`.
+- **v2.1.4 Staged collapse timing within existing 10 s tower budget.** Pre-fall
+  stages (`crack` 0.2 s, `groan` 0.35 s, `shed` 0.25 s) total 0.8 s before
+  gravity drop so tall towers visibly execute all six stages (`crack -> groan
+  -> shed -> fall -> dust_pulse -> settle`) while still completing well under
+  the 10 s collapse scenario threshold.
+- **v2.1.5 Prop shockwave impulses without extra RigidBody3D pools.** Parked
+  cars hop and lamp posts/trees sway via damped visual spring/ballistic motion
+  in `Prop._physics_process` so shockwaves never break the strict `debris_cap`
+  active RigidBody3D budget.
