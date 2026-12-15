@@ -42,6 +42,11 @@ var active_phase_card: Dictionary = {}  ## {title, subtitle, left, dur}
 var lock_warning_active: bool = false
 var lock_warning_pos: Vector3 = Vector3.ZERO
 var shield_ripple: float = 0.0
+## External ECM jamming and smoke obscuration levels (0..1; decay over time when not refreshed).
+var ecm_level: float = 0.0
+var smoke_level: float = 0.0
+## Active enemy mechs registered in the arena (populated in X6/X7).
+var enemy_mechs: Array[Node3D] = []
 
 var _font: Font = null
 var _hit_left: float = 0.0
@@ -49,19 +54,31 @@ var _hit_color: Color = Color.WHITE
 var _hit_heavy: bool = false
 var _target_prev: Vector3 = Vector3.INF
 var _target_vel: Vector3 = Vector3.ZERO
+var _mon_prev: Vector3 = Vector3.INF
+var _mon_vel: Vector3 = Vector3.ZERO
 var _blink: float = 0.0
 var _comms: Array = []  ## queue of [text, seconds left]
 var _banner_cooldowns: Dictionary = {}  ## event_id -> seconds left
 var _target_pool: Array[Dictionary] = []
+var _frame_snap: Dictionary = {}  ## target_id -> 0..1 snap-on animation
+var _lag_pos: Dictionary = {}  ## target_id -> delayed world pos under degradation
+var _vision: Dictionary = {}
 var _last_reticle_obstructed: bool = false
+var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	_font = ThemeDB.fallback_font
+	_rng.seed = RunRng.derive(&"fx")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	size = Vector2(VIEWPORT_SIZE)
 	for _i: int in MAX_TRACKED_TARGETS:
-		_target_pool.append({"id": &"", "pos": Vector3.ZERO, "label": "", "threat": 0, "dist": 0.0, "uv": Vector2.ZERO, "occluded": false, "edge_dir": Vector2.ZERO})
+		_target_pool.append({
+			"id": &"", "kind": &"kaiju", "pos": Vector3.ZERO, "label": "",
+			"type_tag": "", "size_tag": "", "threat": 0, "threat_tag": "T1",
+			"dist": 0.0, "uv": Vector2.ZERO, "occluded": false, "edge_dir": Vector2.ZERO,
+			"is_part": false, "is_weak": false, "priority_rank": 0,
+		})
 	Events.hit_confirmed.connect(_on_hit_confirmed)
 	Events.mech_shield_blocked.connect(func(_p: bool) -> void: shield_ripple = 1.0)
 	Events.condition_event.connect(push_condition_event)
@@ -92,6 +109,28 @@ func speed_kmh() -> int:
 
 func reticle_obstructed() -> bool:
 	return _last_reticle_obstructed
+
+
+func sensor_tier_def() -> SensorTierDef:
+	var bank: SensorTierBank = SensorTierBank.get_bank()
+	if bank == null:
+		return SensorTierDef.new()
+	var idx: int = bank.tier_for_stats(mech.stats) if mech and mech.stats else SensorTierDef.Tier.BASIC
+	return bank.get_tier(idx)
+
+
+func vision_state() -> Dictionary:
+	if _vision.is_empty():
+		_refresh_vision_state()
+	return _vision
+
+
+func _refresh_vision_state() -> void:
+	var tier: SensorTierDef = sensor_tier_def()
+	var sensor_deg: float = mech.integrity.hud_degradation() if mech and mech.integrity else 0.0
+	var weather_obs: float = clampf(1.0 - WeatherManager.lock_range() / 700.0, 0.0, 1.0) if WeatherManager.table else 0.0
+	var has_thermal: bool = mech != null and mech.stats != null and mech.stats.thermal > 0.0
+	_vision = VisionDegradation.compute(sensor_deg, weather_obs, smoke_level, ecm_level, tier, has_thermal)
 
 
 ## The adaptation meter (spec v2 11.7 & v2.1 1.5: resistance intel, not health).
@@ -158,6 +197,8 @@ func _on_hit_confirmed(kind: StringName, _pos: Vector3, damage: float) -> void:
 func _process(delta: float) -> void:
 	_hit_left = maxf(_hit_left - delta, 0.0)
 	shield_ripple = move_toward(shield_ripple, 0.0, delta * 2.5)
+	ecm_level = move_toward(ecm_level, 0.0, delta * 0.45)
+	smoke_level = move_toward(smoke_level, 0.0, delta * 0.35)
 	_blink = fmod(_blink + delta, 1.0)
 	for k: StringName in _banner_cooldowns.keys():
 		var left: float = float(_banner_cooldowns[k]) - delta
@@ -189,41 +230,144 @@ func _process(delta: float) -> void:
 	else:
 		_target_prev = Vector3.INF
 		_target_vel = Vector3.ZERO
-	_gather_tracked_targets()
+	var mon: Node3D = GameState.monster
+	if mon and is_instance_valid(mon):
+		var mp: Vector3 = mon.global_position
+		if _mon_prev.is_finite() and delta > 0.0:
+			_mon_vel = _mon_vel.lerp((mp - _mon_prev) / delta, 0.2)
+		_mon_prev = mp
+	else:
+		_mon_prev = Vector3.INF
+		_mon_vel = Vector3.ZERO
+	_refresh_vision_state()
+	if bool(_vision.get("lock_broken", false)) and mech and mech.weapons and mech.weapons.lock:
+		mech.weapons.lock.reset()
+	_gather_tracked_targets(delta)
 	queue_redraw()
 
 
-## Populates the pooled tracked_targets array capped at MAX_TRACKED_TARGETS (16),
-## prioritised by threat and distance.
-func _gather_tracked_targets() -> void:
+## Populates the pre-allocated pooled tracked_targets array capped at MAX_TRACKED_TARGETS (16),
+## prioritised by threat and distance without heap-allocating new target dictionaries.
+func populate_targets(raw: Array[Dictionary], delta: float = 0.016) -> void:
 	tracked_targets.clear()
-	if mech == null or not is_instance_valid(mech):
-		return
-	var raw: Array[Dictionary] = []
-	var mon: Node3D = GameState.monster
-	if mon and is_instance_valid(mon):
-		var d: float = mech.global_position.distance_to(mon.global_position)
-		raw.append({"id": &"monster", "pos": mon.global_position + Vector3(0.0, 22.0, 0.0), "label": GameInfo.monster_name(), "threat": 100, "dist": d})
-		if mech.target_node and is_instance_valid(mech.target_node):
-			var td: float = mech.global_position.distance_to(mech.target_node.global_position)
-			raw.append({"id": mech.target_id, "pos": mech.target_node.global_position, "label": _part_label(mech.target_id), "threat": 120, "dist": td})
 	raw.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if int(a["threat"]) != int(b["threat"]):
 			return int(a["threat"]) > int(b["threat"])
 		return float(a["dist"]) < float(b["dist"]))
+	var latency: float = float(_vision.get("latency", 0.0))
+	var lag_alpha: float = 1.0 if latency <= 0.005 else clampf(delta / maxf(latency, 0.02), 0.05, 1.0)
 	var n: int = mini(raw.size(), MAX_TRACKED_TARGETS)
+	var seen: Dictionary = {}
 	for i: int in n:
+		var src: Dictionary = raw[i]
 		var slot: Dictionary = _target_pool[i]
-		slot["id"] = raw[i]["id"]
-		slot["pos"] = raw[i]["pos"]
-		slot["label"] = raw[i]["label"]
-		slot["threat"] = raw[i]["threat"]
-		slot["dist"] = raw[i]["dist"]
-		var proj: Dictionary = _project(slot["pos"] as Vector3)
+		var tid: StringName = src["id"] as StringName
+		seen[tid] = true
+		var snap: float = clampf(float(_frame_snap.get(tid, 0.0)) + delta / 0.22, 0.0, 1.0)
+		_frame_snap[tid] = snap
+		var true_pos: Vector3 = src["pos"] as Vector3
+		var prev_pos: Vector3 = _lag_pos.get(tid, true_pos) as Vector3
+		var shown_pos: Vector3 = prev_pos.lerp(true_pos, lag_alpha)
+		_lag_pos[tid] = shown_pos
+		slot["id"] = tid
+		slot["kind"] = src.get("kind", &"kaiju")
+		slot["pos"] = shown_pos
+		slot["label"] = src.get("label", "")
+		slot["type_tag"] = src.get("type_tag", "KAIJU")
+		slot["size_tag"] = src.get("size_tag", "")
+		slot["threat"] = int(src["threat"])
+		slot["threat_tag"] = src.get("threat_tag", "T3")
+		slot["dist"] = float(src["dist"])
+		slot["is_part"] = bool(src.get("is_part", false))
+		slot["is_weak"] = bool(src.get("is_weak", false))
+		slot["priority_rank"] = i + 1
+		var proj: Dictionary = _project(shown_pos)
 		slot["uv"] = proj["uv"]
 		slot["occluded"] = not bool(proj["visible"])
 		slot["edge_dir"] = proj["edge_dir"]
 		tracked_targets.append(slot)
+	for k: StringName in _frame_snap.keys():
+		if not seen.has(k):
+			_frame_snap.erase(k)
+			_lag_pos.erase(k)
+
+
+func _gather_tracked_targets(delta: float = 0.016) -> void:
+	if mech == null or not is_instance_valid(mech):
+		tracked_targets.clear()
+		return
+	var tier: SensorTierDef = sensor_tier_def()
+	var max_range: float = tier.scan_range + (mech.stats.lock_range_bonus if mech.stats else 0.0)
+	var raw: Array[Dictionary] = []
+	var mon_node: Node3D = GameState.monster
+	var mon: Monster = mon_node as Monster
+	if mon_node and is_instance_valid(mon_node) and (mon == null or not mon.dead):
+		var d: float = mech.global_position.distance_to(mon_node.global_position)
+		if d <= max_range:
+			var sz_tag: String = String(mon.stats.size_class).to_upper() if mon and mon.stats and mon.stats.size_class != &"" else "APEX"
+			var phase_n: int = mon.model.phase if mon and mon.model else 1
+			var threat_t: String = "T%d" % clampi(phase_n + 2, 1, 5)
+			raw.append({
+				"id": &"monster", "kind": &"kaiju",
+				"pos": mon_node.global_position + Vector3(0.0, 22.0, 0.0),
+				"label": GameInfo.monster_name(), "type_tag": "KAIJU", "size_tag": sz_tag,
+				"threat": 100 + phase_n * 10, "threat_tag": threat_t, "dist": d,
+				"is_part": false, "is_weak": false,
+			})
+		# Advanced+ unlocks live monster part frames (head, limbs, tail, plates, weak points).
+		if tier.part_frames and Settings.hud_density >= Settings.HudDensity.FULL_ANALYSIS and mon and mon.body and mon.model:
+			for part_id: StringName in mon.body.aim_nodes:
+				if not mon.model.alive(part_id):
+					continue
+				var pnode: Node3D = mon.body.aim_nodes[part_id] as Node3D
+				if pnode == null or not is_instance_valid(pnode):
+					continue
+				var pd: float = mech.global_position.distance_to(pnode.global_position)
+				if pd > max_range:
+					continue
+				var is_wp: bool = mon.stats.weak_points.has(part_id) or (part_id == &"core" and mon.model.core_exposed())
+				var is_locked_p: bool = part_id == mech.target_id
+				raw.append({
+					"id": part_id, "kind": &"part",
+					"pos": pnode.global_position,
+					"label": _part_label(part_id),
+					"type_tag": "WEAK" if is_wp else "PART",
+					"size_tag": "",
+					"threat": 140 if is_locked_p else (95 if is_wp else 65),
+					"threat_tag": "WP" if is_wp else "PT",
+					"dist": pd, "is_part": true, "is_weak": is_wp,
+				})
+		elif mech.target_node and is_instance_valid(mech.target_node):
+			var td: float = mech.global_position.distance_to(mech.target_node.global_position)
+			if td <= max_range:
+				raw.append({
+					"id": mech.target_id, "kind": &"part",
+					"pos": mech.target_node.global_position,
+					"label": _part_label(mech.target_id), "type_tag": "TGT", "size_tag": "",
+					"threat": 120, "threat_tag": "TGT", "dist": td, "is_part": true, "is_weak": false,
+				})
+	# Enemy mechs (X6/X7) registered in enemy_mechs.
+	for idx: int in range(enemy_mechs.size() - 1, -1, -1):
+		var em: Node3D = enemy_mechs[idx]
+		if not is_instance_valid(em):
+			enemy_mechs.remove_at(idx)
+			continue
+		if em.get("destroyed"):
+			continue
+		var ed: float = mech.global_position.distance_to(em.global_position)
+		if ed > max_range:
+			continue
+		var arch: String = str(em.get_meta(&"archetype", "MECH")).to_upper()
+		var thr: int = int(em.get_meta(&"threat_rating", 3))
+		raw.append({
+			"id": StringName("mech_%d" % em.get_instance_id()), "kind": &"mech",
+			"pos": em.global_position + Vector3(0.0, 14.0, 0.0),
+			"label": str(em.get_meta(&"callsign", arch)),
+			"type_tag": arch, "size_tag": str(em.get_meta(&"weapon_class", "")),
+			"threat": 85 + thr * 8, "threat_tag": "T%d" % clampi(thr, 1, 5), "dist": ed,
+			"is_part": false, "is_weak": false,
+		})
+	populate_targets(raw, delta)
 
 
 func _project(world_pos: Vector3) -> Dictionary:
@@ -247,6 +391,8 @@ func _draw() -> void:
 	var crit_c: Color = pal["danger"] as Color
 	var friendly_c: Color = pal["friendly"] as Color
 	var density: int = Settings.hud_density
+	var tier: SensorTierDef = sensor_tier_def()
+	var deg: Dictionary = vision_state()
 
 	if GameState.flow == GameState.Flow.INTRO:
 		var skip: String = "[%s] SKIP" % Bindings.key(&"skip_intro")
@@ -255,12 +401,29 @@ func _draw() -> void:
 		_draw_boot(pri)
 		return
 
+	# Ground & world-space vision assist overlays render beneath reticle and banners.
+	if density >= Settings.HudDensity.STANDARD and not bool(deg.get("hide_frames", false)):
+		if tier.danger_zones:
+			_draw_danger_zones(alert_c, crit_c)
+	if density >= Settings.HudDensity.FULL_ANALYSIS and not bool(deg.get("hide_frames", false)):
+		if tier.structural_analysis:
+			_draw_structural_analysis(sec, alert_c, crit_c)
+		if bool(deg.get("wireframe_active", false)):
+			_draw_wireframe_vision(friendly_c, sec)
+		if tier.predicted_path:
+			_draw_predicted_path(pri, alert_c)
+		if tier.projectile_arcs:
+			_draw_projectile_arcs(alert_c, crit_c)
+
 	_draw_reticle(pri, sec, crit_c)
 	if density >= Settings.HudDensity.STANDARD:
 		_draw_compass(pri, crit_c)
 		_draw_speed(pri, alert_c)
-		_draw_targets(pri, alert_c, crit_c)
-	_draw_threats(alert_c, crit_c)
+		if not bool(deg.get("hide_frames", false)):
+			_draw_targets(pri, alert_c, crit_c, tier, deg)
+		elif _blink < 0.6:
+			_text(Vector2(size.x * 0.5 - 110.0, 162.0), "SENSORS JAMMED // NO TRACK", crit_c, 16)
+	_draw_threats(alert_c, crit_c, tier)
 	_draw_objective_markers(friendly_c)
 	if shield_ripple > 0.01:
 		_draw_shield_hex(friendly_c, shield_ripple)
@@ -308,17 +471,27 @@ func _draw_reticle(pri: Color, sec: Color, crit_c: Color) -> void:
 			draw_line(reticle + d * 6.0, reticle + d * (6.0 + s), hc, 3.0 if _hit_heavy else 2.0)
 
 
-## Target tracking brackets + lead indicator + off-glass edge indicators.
-## NEVER draws any health bar or HP percentage (spec v2.1 1.5).
-func _draw_targets(pri: Color, alert_c: Color, crit_c: Color) -> void:
+## Target tracking brackets + part frames + scan-line snap-on + lead indicator + edge indicators.
+## NEVER draws any health bar or HP percentage (spec v2.1 1.5, 1.6).
+func _draw_targets(pri: Color, alert_c: Color, crit_c: Color, tier: SensorTierDef, deg: Dictionary) -> void:
 	var lock: LockOn = mech.weapons.lock
 	var lw: float = 2.0 * Settings.hud_outline
+	var dashed: bool = bool(deg.get("dashed", false))
+	var estimated: bool = bool(deg.get("estimated", false))
+	var jitter: float = float(deg.get("jitter", 0.0))
+	var full_mode: bool = Settings.hud_density >= Settings.HudDensity.FULL_ANALYSIS
 	for slot: Dictionary in tracked_targets:
 		var p: Vector2 = (slot["uv"] as Vector2) * size
+		if jitter > 0.2:
+			p += Vector2(_rng.randf_range(-jitter, jitter), _rng.randf_range(-jitter, jitter))
 		var occluded: bool = bool(slot["occluded"])
+		var is_part: bool = bool(slot["is_part"])
+		var is_weak: bool = bool(slot["is_weak"])
 		var is_primary: bool = slot["id"] == mech.target_id and mech.target_id != &""
-		var col: Color = crit_c if (is_primary and lock.is_locked()) else (alert_c if is_primary else pri)
+		var col: Color = crit_c if (is_primary and lock.is_locked()) else (alert_c if (is_primary or is_weak) else pri)
 		if occluded:
+			if is_part and not is_primary:
+				continue
 			var dir: Vector2 = (slot["edge_dir"] as Vector2).normalized()
 			if dir.length_squared() < 0.01:
 				dir = Vector2.RIGHT
@@ -327,30 +500,186 @@ func _draw_targets(pri: Color, alert_c: Color, crit_c: Color) -> void:
 			_text(p - dir * 32.0 + Vector2(-24.0, 4.0), "%dm" % int(slot["dist"]), col, 13)
 			continue
 		var dist: float = maxf(float(slot["dist"]), 1.0)
-		var half: float = clampf(2200.0 / dist, 18.0, 74.0)
-		if dist < 45.0:
-			half *= clampf(dist / 45.0, 0.35, 1.0)  # shrink close up so weak points stay unobstructed (spec 1.6)
+		var base_half: float = 1500.0 if is_part else 2400.0
+		var half: float = clampf(base_half / dist, 16.0 if is_part else 24.0, 56.0 if is_part else 82.0)
+		var alpha: float = 1.0
+		# Part frames shrink and fade close up and never cover weak-point centers (spec v2.1 1.6).
+		if dist < 55.0:
+			var close_k: float = clampf(dist / 55.0, 0.35, 1.0)
+			half *= close_k
+			if is_part:
+				alpha = clampf(0.35 + close_k * 0.65, 0.35, 1.0)
+		if estimated:
+			half *= 1.25  # wider uncertainty frame for estimated targets
+		var snap: float = float(_frame_snap.get(slot["id"], 1.0))
+		var snap_half: float = half * (1.0 + (1.0 - snap) * 0.45)
+		var draw_col := Color(col, alpha * (0.72 if dashed and _blink > 0.7 else 1.0))
 		for k: int in 4:
 			var sx: float = -1.0 if k % 2 == 0 else 1.0
 			var sy: float = -1.0 if k < 2 else 1.0
-			var corner := p + Vector2(sx, sy) * half
-			draw_line(corner, corner - Vector2(sx * half * 0.38, 0.0), col, lw)
-			draw_line(corner, corner - Vector2(0.0, sy * half * 0.38), col, lw)
-		if is_primary and lock.progress > 0.0:
-			draw_arc(p, half * 0.68, -PI * 0.5, -PI * 0.5 + TAU * lock.progress, 32, col, 2.5, true)
+			var corner := p + Vector2(sx, sy) * snap_half
+			var leg: float = snap_half * (0.34 if is_part else 0.4)
+			if dashed:
+				draw_dashed_line(corner, corner - Vector2(sx * leg, 0.0), draw_col, lw, 6.0)
+				draw_dashed_line(corner, corner - Vector2(0.0, sy * leg), draw_col, lw, 6.0)
+			else:
+				draw_line(corner, corner - Vector2(sx * leg, 0.0), draw_col, lw)
+				draw_line(corner, corner - Vector2(0.0, sy * leg), draw_col, lw)
+		# Scan-line snap-on sweep during acquisition animation.
+		if snap < 0.99:
+			var sy_scan: float = lerpf(p.y - snap_half, p.y + snap_half, snap)
+			draw_line(Vector2(p.x - snap_half, sy_scan), Vector2(p.x + snap_half, sy_scan), Color(draw_col, 0.7), 1.5)
+		if is_primary and lock.progress > 0.0 and not bool(deg.get("lock_broken", false)):
+			draw_arc(p, snap_half * 0.74, -PI * 0.5, -PI * 0.5 + TAU * lock.progress, 32, draw_col, 2.5, true)
+		var top_tag: String = "%s %s %s" % [str(slot["type_tag"]), str(slot["size_tag"]), str(slot["threat_tag"])]
+		if estimated:
+			top_tag = "EST // " + top_tag
+		if tier.multi_priority and full_mode and not is_part:
+			var rank: int = int(slot["priority_rank"])
+			if rank <= 3:
+				top_tag = "P%d %s" % [rank, top_tag]
+		_text(p + Vector2(-snap_half, -snap_half - 6.0), "%s  %dm" % [top_tag.strip_edges(), int(dist)], draw_col, 11 if is_part else 12)
 		var lbl: String = str(slot["label"])
-		if is_primary and lock.is_locked():
+		if is_primary and lock.is_locked() and not bool(deg.get("lock_broken", false)):
 			lbl += "  LOCK x%d" % mech.weapons.salvo
-		_text(p + Vector2(-half, half + 18.0), lbl, col, 14)
-		_text(p + Vector2(-half, -half - 6.0), "%dm" % int(dist), col, 12)
+		_text(p + Vector2(-snap_half, snap_half + 16.0), lbl, draw_col, 12 if is_part else 14)
+	# Reticle lead indicator (Basic+).
 	var t: Node3D = mech.target_node
 	var speed: float = mech.weapons.lead_speed()
-	if t and is_instance_valid(t) and _target_vel.length() > 0.5 and speed > 0.0:
+	if t and is_instance_valid(t) and _target_vel.length() > 0.5 and speed > 0.0 and not bool(deg.get("lock_broken", false)):
 		var dist: float = mech.aim_origin().distance_to(t.global_position)
 		var lead_proj: Dictionary = _project(t.global_position + _target_vel * (dist / speed))
 		if bool(lead_proj["visible"]):
 			var lp: Vector2 = (lead_proj["uv"] as Vector2) * size
 			draw_polyline(PackedVector2Array([lp + Vector2(0, -8), lp + Vector2(8, 0), lp + Vector2(0, 8), lp + Vector2(-8, 0), lp + Vector2(0, -8)]), pri, 1.8, true)
+
+
+## Projects hex-patterned ground danger zones driven by MonsterAI telegraph timer
+## and active acid pools (spec v2.1 1.6; Advanced+).
+func _draw_danger_zones(alert_c: Color, crit_c: Color) -> void:
+	var mon: Monster = GameState.monster as Monster
+	if mon == null or not is_instance_valid(mon) or mon.ai == null:
+		return
+	var zones: Array[DangerZone] = []
+	var active_z: DangerZone = mon.ai.active_danger_zone()
+	if active_z:
+		zones.append(active_z)
+	for pool: AcidPool in mon.ai.active_pools():
+		zones.append(DangerZone.from_pool(pool.global_position, pool.radius))
+	for z: DangerZone in zones:
+		var col: Color = alert_c if z.is_hazard_pool else crit_c
+		_draw_world_polyline(z.outline_points(20), Color(col, 0.78), 2.2)
+		if not z.is_hazard_pool:
+			_draw_world_polyline(z.fill_points(z.progress, 20), Color(col, 0.95), 2.8)
+		for hex: PackedVector3Array in z.hex_cells(16.0, 10):
+			_draw_world_polyline(hex, Color(col, 0.42), 1.3)
+
+
+## Projects predicted enemy ground path (Advanced+, Full Analysis).
+func _draw_predicted_path(pri: Color, alert_c: Color) -> void:
+	var mon: Node3D = GameState.monster
+	if mon == null or not is_instance_valid(mon):
+		return
+	var flat_v := Vector3(_mon_vel.x, 0.0, _mon_vel.z)
+	if flat_v.length() < 1.5:
+		return
+	var pts := PackedVector3Array()
+	var base := Vector3(mon.global_position.x, 1.5, mon.global_position.z)
+	for k: int in 5:
+		pts.append(base + flat_v * (float(k) * 0.5))
+	_draw_world_polyline(pts, Color(alert_c if flat_v.length() > 14.0 else pri, 0.7), 2.0, true)
+
+
+## Projects incoming hostile projectile ballistic arcs (Advanced+, Full Analysis).
+func _draw_projectile_arcs(alert_c: Color, crit_c: Color) -> void:
+	var pm: ProjectileManager = GameState.projectiles
+	if pm == null or not is_instance_valid(pm):
+		return
+	var incoming: Array[Dictionary] = pm.hostile_projectiles(mech, 6)
+	for pr: Dictionary in incoming:
+		var pos: Vector3 = pr["pos"] as Vector3
+		var vel: Vector3 = pr["vel"] as Vector3
+		var grav: float = float(pr["gravity"])
+		var pts := PackedVector3Array()
+		for step: int in 7:
+			var t: float = float(step) * 0.25
+			var pt: Vector3 = pos + vel * t + Vector3(0.0, -0.5 * grav * t * t, 0.0)
+			if pt.y < 0.2:
+				pt.y = 0.2
+				pts.append(pt)
+				break
+			pts.append(pt)
+		var col: Color = crit_c if int(pr["kind"]) == ProjectileManager.Kind.MISSILE else alert_c
+		_draw_world_polyline(pts, Color(col, 0.85), 2.0, true)
+
+
+## Structural integrity overlay for nearby standing buildings (Elite, Full Analysis).
+func _draw_structural_analysis(sec: Color, alert_c: Color, crit_c: Color) -> void:
+	var city: City = GameState.city as City
+	if city == null or not is_instance_valid(city):
+		return
+	var drawn: int = 0
+	for b: Building in city.buildings:
+		if drawn >= 8:
+			break
+		if not is_instance_valid(b) or b.destroyed:
+			continue
+		var d: float = mech.global_position.distance_to(b.global_position)
+		if d > 220.0:
+			continue
+		var frac: float = b.intact_fraction()
+		var col: Color = sec if frac > 0.7 else (alert_c if frac > 0.35 else crit_c)
+		var top_pos: Vector3 = b.global_position + Vector3(0.0, b.height() * 0.65, 0.0)
+		var proj: Dictionary = _project(top_pos)
+		if not bool(proj["visible"]):
+			continue
+		var p: Vector2 = (proj["uv"] as Vector2) * size
+		var sz_px: float = clampf(1100.0 / maxf(d, 20.0), 10.0, 32.0)
+		draw_rect(Rect2(p - Vector2(sz_px, sz_px), Vector2(sz_px * 2.0, sz_px * 2.0)), Color(col, 0.55), false, 1.5)
+		var tag: String = "COLLAPSE" if frac <= 0.35 else "INTACT %d%%" % roundi(frac * 100.0)
+		_text(p + Vector2(-sz_px, -sz_px - 4.0), tag, Color(col, 0.8), 10)
+		drawn += 1
+
+
+## Wireframe vision through smoke, fog, and rubble (Elite, Full Analysis).
+func _draw_wireframe_vision(friendly_c: Color, sec: Color) -> void:
+	var mon: Monster = GameState.monster as Monster
+	if mon == null or not is_instance_valid(mon) or mon.dead:
+		return
+	var c: Vector3 = mon.global_position + Vector3(0.0, 22.0, 0.0)
+	var half := Vector3(14.0, 22.0, 14.0) * mon.stats.body_scale
+	var corners: Array[Vector3] = []
+	for sx: float in [-1.0, 1.0]:
+		for sy: float in [-1.0, 1.0]:
+			for sz: float in [-1.0, 1.0]:
+				corners.append(c + Vector3(sx * half.x, sy * half.y, sz * half.z))
+	var edges: Array[Vector2i] = [
+		Vector2i(0, 1), Vector2i(2, 3), Vector2i(4, 5), Vector2i(6, 7),
+		Vector2i(0, 2), Vector2i(1, 3), Vector2i(4, 6), Vector2i(5, 7),
+		Vector2i(0, 4), Vector2i(1, 5), Vector2i(2, 6), Vector2i(3, 7),
+	]
+	var col := Color(friendly_c.lerp(sec, 0.5), 0.72)
+	for e: Vector2i in edges:
+		var p0: Dictionary = _project(corners[e.x])
+		var p1: Dictionary = _project(corners[e.y])
+		if bool(p0["visible"]) and bool(p1["visible"]):
+			draw_line((p0["uv"] as Vector2) * size, (p1["uv"] as Vector2) * size, col, 1.4)
+
+
+func _draw_world_polyline(pts: PackedVector3Array, col: Color, width: float, dashed: bool = false) -> void:
+	if pts.size() < 2:
+		return
+	for i: int in pts.size() - 1:
+		var p0: Dictionary = _project(pts[i])
+		var p1: Dictionary = _project(pts[i + 1])
+		if not bool(p0["visible"]) or not bool(p1["visible"]):
+			continue
+		var a: Vector2 = (p0["uv"] as Vector2) * size
+		var b: Vector2 = (p1["uv"] as Vector2) * size
+		if dashed:
+			draw_dashed_line(a, b, col, width, 8.0)
+		else:
+			draw_line(a, b, col, width)
 
 
 func _draw_compass(pri: Color, crit_c: Color) -> void:
@@ -399,7 +728,7 @@ func _draw_speed(pri: Color, alert_c: Color) -> void:
 		_text(Vector2(size.x * 0.5 + w * 0.5 + 12.0, 130.0), mode, alert_c, 14)
 
 
-func _draw_threats(alert_c: Color, crit_c: Color) -> void:
+func _draw_threats(alert_c: Color, crit_c: Color, tier: SensorTierDef = null) -> void:
 	var c: Vector2 = size * 0.5
 	var fwd: Vector3 = mech.aim_direction()
 	fwd.y = 0.0
@@ -420,6 +749,13 @@ func _draw_threats(alert_c: Color, crit_c: Color) -> void:
 	if lock_warning_active:
 		var col: Color = crit_c if _blink < 0.5 else alert_c
 		_text(Vector2(size.x * 0.5 - 92.0, 180.0), "LOCK WARNING", col, 24)
+		if tier and tier.lock_warnings and lock_warning_pos != Vector3.ZERO:
+			var lrel: Vector3 = lock_warning_pos - mech.global_position
+			lrel.y = 0.0
+			if lrel.length_squared() > 1.0 and fwd.length_squared() > 0.0001:
+				var lang: float = -fwd.signed_angle_to(lrel, Vector3.UP)
+				var ldir := Vector2(sin(lang), -cos(lang))
+				draw_line(c + ldir * 120.0, c + ldir * 175.0, col, 3.0)
 
 
 func _draw_objective_markers(friendly_c: Color) -> void:

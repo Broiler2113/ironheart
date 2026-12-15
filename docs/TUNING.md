@@ -1160,3 +1160,33 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 | light_positions | Positions for `Light_Interior` and `Light_ImpactFlash` | 2 positions |
 | cosmetic_style | Style identifier for cockpit trim and finish | — |
 | reference_area | Reference glass area (m²) where derived `exposure_multiplier` equals `1.0` | 5.0 – 8.0 |
+
+## Vision Assist Sensor Tiers (`data/mech/sensor_tiers.tres`)
+
+### `SensorTierBank` (`scripts/mech/sensor_tier_bank.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| tiers | Array of `SensorTierDef` resources for Basic (0), Advanced (1), and Elite (2) | 3 entries |
+| advanced_head_ids | Head module ids granting Advanced vision assist | — |
+| elite_head_ids | Head module ids granting Elite vision assist | — |
+
+### `SensorTierDef` (`scripts/mech/sensor_tier_def.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| tier | Tier index (`0` Basic, `1` Advanced, `2` Elite) | 0 – 2 |
+| id | Tier identifier (`basic`, `advanced`, `elite`) | — |
+| display_name | Human-readable optics tier label | — |
+| scan_time | Reticle hold time (s) required to complete an Analysis Scan onto S3 | 0.5 – 3.0 |
+| scan_range | Maximum target tracking and scan range (m) | 300 – 1500 |
+| part_frames | Enables individual monster part tracking frames | `false` / `true` |
+| predicted_path | Enables predicted target movement path overlay | `false` / `true` |
+| projectile_arcs | Enables incoming hostile projectile arc trajectories | `false` / `true` |
+| danger_zones | Enables hex-patterned ground danger zones matched to attack hit shapes | `false` / `true` |
+| lock_warnings | Enables directional incoming lock-on vector indicators | `false` / `true` |
+| pattern_readout | Enables attack pattern display near target frames during telegraphs | `false` / `true` |
+| structural_analysis | Enables Elite building integrity overlay and collapse warnings | `false` / `true` |
+| wireframe_vision | Enables Elite wireframe enemy silhouette through smoke/fog/rubble | `false` / `true` |
+| multi_priority | Enables Elite multi-target priority (`P1`..`P3`) tagging | `false` / `true` |
+| ecm_resistance | Fractional reduction applied to incoming ECM jamming strength | 0.0 – 0.75 |

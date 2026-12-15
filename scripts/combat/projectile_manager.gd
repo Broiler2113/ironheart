@@ -106,6 +106,27 @@ func active_count() -> int:
 	return _active_count
 
 
+## Returns active hostile projectiles targeting the player's mech for vision assist arcs (spec v2.1 1.6).
+func hostile_projectiles(exclude_source: Object, max_count: int = 6) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for r: int in _active_count:
+		if out.size() >= max_count:
+			break
+		var i: int = _active[r]
+		if (_mask[i] & Layers.MECH_HITBOX) == 0:
+			continue
+		if _info[i] != null and _info[i].source == exclude_source:
+			continue
+		out.append({
+			"pos": _pos[i],
+			"vel": _vel[i],
+			"gravity": _gravity[i],
+			"kind": int(_kind[i]),
+			"life": _life[i],
+		})
+	return out
+
+
 func clear() -> void:
 	for r: int in _active_count:
 		_release(_active[r])

@@ -287,3 +287,5 @@ var power_draw: float = 0.0
 var weight_class: int = 1  ## StatResolver.WeightClass
 var stagger_mult: float = 1.0
 var power_supply: float = 1.0
+## Vision assist tier resolved from equipped head module (-1 = derive from stats).
+var sensor_tier: int = -1

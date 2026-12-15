@@ -81,6 +81,8 @@ static func resolve(base: MechStats, loadout: Loadout, relics: Array[StringName]
 		s.sprint_accel_time /= keep
 		s.boost_recharge /= keep
 	s.power_supply = minf(s.reactor_output / s.power_draw, 1.0) if s.power_draw > 0.0 else 1.0
+	var sbank: SensorTierBank = SensorTierBank.get_bank()
+	s.sensor_tier = sbank.tier_for_head(loadout.get_module(&"head")) if sbank else SensorTierDef.Tier.BASIC
 	return s
 
 
