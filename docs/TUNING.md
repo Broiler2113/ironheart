@@ -1131,3 +1131,32 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 | priority | Higher priority sorts ahead in the 2-banner visible queue | 1 – 10 |
 | cooldown | Anti-spam cooldown before the same event may re-trigger (s) | 0.5 – 10.0 |
 | duration | Banner display duration (s) | 1.0 – 5.0 |
+
+## Cockpit Variants (`data/mech/cockpit_bank.tres`)
+
+### `CockpitBank` (`scripts/mech/cockpit_bank.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| cockpits | Array of purchasable `CockpitDef` layouts (all 6 variants: `split_dual_pane`, `panoramic_canopy`, `wide_visor`, `quad_pane`, `dome`, `narrow_slit`) | 6 entries |
+
+### `CockpitDef` (`scripts/mech/cockpit_def.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| id | Unique cockpit identifier | — |
+| display_name | Display name shown in shop and hangar | — |
+| description | Short cockpit trade-off summary | — |
+| price_tier | Cosmetic/price tier (no stat bonuses or affixes) | 1 – 3 |
+| price | Base credit cost before depth inflation and relic discounts | 300 – 1200 |
+| scene_path | Optional exterior/interior mesh scene path (empty uses procedural placeholder interior) | — |
+| eye_position | Default pilot eye offset inside cockpit local space (m) | `Vector3(0, 0.35..0.55, -0.4..-0.2)` |
+| glass_panes | Array of pane dictionaries (`id`, `center`, `size`, `rot_deg`, `uv_rect`, `hp`, `seed`) | 1 – 4 panes |
+| struts | Array of physical strut bounding boxes (`center`, `size`, `rot_deg`) creating genuine blind spots | 1 – 6 struts |
+| screen_layout | Mapping of all 7 required screens (`S1`..`S7`) to `{pos, size, rot_deg, look_at_eye}` | S1 – S7 |
+| panel_origin | Console deck origin for the 12 physical `Panel_*` controls (m) | `Vector3(0, -0.7..-0.4, -1.8..-1.3)` |
+| panel_rot_deg | Console deck tilt in degrees | `Vector3(15..40, 0, 0)` |
+| panel_spacing | Spacing between adjacent panel controls (m) | 0.16 – 0.24 |
+| light_positions | Positions for `Light_Interior` and `Light_ImpactFlash` | 2 positions |
+| cosmetic_style | Style identifier for cockpit trim and finish | — |
+| reference_area | Reference glass area (m²) where derived `exposure_multiplier` equals `1.0` | 5.0 – 8.0 |

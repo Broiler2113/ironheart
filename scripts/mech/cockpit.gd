@@ -43,7 +43,9 @@ const CLOSE_GORE_RANGE: float = 35.0
 const HANGERS: Array[Vector4] = [Vector4(1.25, 1.33, -2.0, 0.2), Vector4(-1.6, 1.33, -2.0, 0.28)]
 
 var mech: Mech = null
+var def: CockpitDef = null
 var eye_position: Vector3 = EYE
+var view_coverage: Vector2 = Vector2.ZERO
 var camera_eye: Marker3D = null
 var glass: MeshInstance3D = null
 var glass_state := GlassState.new()
@@ -90,8 +92,19 @@ var _rng := RandomNumberGenerator.new()
 var _signals_connected: bool = false
 
 
-func build() -> void:
+func build(p_def: CockpitDef = null) -> void:
 	_clear_interior()
+	var bank: CockpitBank = CockpitBank.get_bank()
+	def = p_def if p_def != null else (bank.get_def(CockpitBank.DEFAULT_ID) if bank else null)
+	if def:
+		eye_position = def.eye_position
+		exposure_multiplier = def.exposure_multiplier()
+		view_coverage = def.view_coverage()
+	else:
+		eye_position = EYE
+		exposure_multiplier = 1.0
+		view_coverage = Vector2(95.0, 50.0)
+
 	var shell := MeshUtil.mat(Color(0.12, 0.12, 0.13), 0.85, 0.3)
 	var frame := MeshUtil.mat(Color(0.2, 0.2, 0.21), 0.6, 0.7)
 	var trim := MeshUtil.mat(Color(0.55, 0.3, 0.1), 0.6, 0.3)
@@ -105,44 +118,67 @@ func build() -> void:
 	var half_w: float = 2.7
 	var wy0: float = WINDOW_CENTER_Y - WINDOW_SIZE.y * 0.5
 	var wy1: float = WINDOW_CENTER_Y + WINDOW_SIZE.y * 0.5
-	# Shell: floor, ceiling, back, sides, wall below and above the window.
+	# Shell: floor, ceiling, back, sides, lower bulkhead.
 	MeshUtil.box(Vector3(half_w * 2.0, 0.15, 4.6), shell, self, Vector3(0.0, -1.55, -0.1))
-	MeshUtil.box(Vector3(half_w * 2.0, 0.15, 4.6), shell, self, Vector3(0.0, 1.8, -0.1))
+	MeshUtil.box(Vector3(half_w * 2.0, 0.15, 4.6), shell, self, Vector3(0.0, 1.85, -0.1))
 	MeshUtil.box(Vector3(half_w * 2.0, 3.4, 0.15), shell, self, Vector3(0.0, 0.1, 2.2))
 	for side: int in [-1, 1]:
 		MeshUtil.box(Vector3(0.15, 3.4, 4.6), shell, self, Vector3(half_w * side, 0.1, -0.1))
-	MeshUtil.box(Vector3(half_w * 2.0, wy0 + 1.55, 0.15), shell, self, Vector3(0.0, (wy0 - 1.55) * 0.5, WINDOW_Z))
-	MeshUtil.box(Vector3(half_w * 2.0, 1.8 - wy1, 0.15), shell, self, Vector3(0.0, (wy1 + 1.8) * 0.5, WINDOW_Z))
+	MeshUtil.box(Vector3(half_w * 2.0, wy0 + 1.55, 0.15), shell, self, Vector3(0.0, (wy0 - 1.55) * 0.5, WINDOW_Z - 0.04))
 
-	# Window frame and physical struts (recorded in strut_boxes for glass ray occlusion).
-	MeshUtil.box(Vector3(WINDOW_SIZE.x + 0.3, 0.14, 0.25), frame, self, Vector3(0.0, wy0, WINDOW_Z + 0.05))
-	MeshUtil.box(Vector3(WINDOW_SIZE.x + 0.3, 0.14, 0.25), frame, self, Vector3(0.0, wy1, WINDOW_Z + 0.05))
-	var strut_xs: Array[float] = [-WINDOW_SIZE.x * 0.5, -0.85, 0.85, WINDOW_SIZE.x * 0.5]
-	for idx: int in strut_xs.size():
-		var sx: float = strut_xs[idx]
-		var strut_pos := Vector3(sx, WINDOW_CENTER_Y, WINDOW_Z + 0.06)
-		var strut_sz := Vector3(0.12, WINDOW_SIZE.y, 0.22)
-		var sb: MeshInstance3D = MeshUtil.box(strut_sz, frame, self, strut_pos)
-		sb.name = "Strut_%d" % idx
-		strut_boxes.append(AABB(strut_pos - strut_sz * 0.5, strut_sz))
+	# Window struts from CockpitDef (recorded in strut_boxes for ray occlusion).
+	var kept_nodes: Array[Node] = []
+	if def and not def.struts.is_empty():
+		for idx: int in def.struts.size():
+			var st: Dictionary = def.struts[idx]
+			var s_pos: Vector3 = st.get("center", Vector3.ZERO) as Vector3
+			var s_sz: Vector3 = st.get("size", Vector3(0.12, 1.5, 0.2)) as Vector3
+			var s_rot: Vector3 = st.get("rot_deg", Vector3.ZERO) as Vector3
+			var sb: MeshInstance3D = MeshUtil.box(s_sz, frame, self, s_pos, s_rot)
+			sb.name = "Strut_%d" % idx
+			kept_nodes.append(sb)
+			strut_boxes.append(AABB(s_pos - s_sz * 0.5, s_sz))
+	else:
+		MeshUtil.box(Vector3(WINDOW_SIZE.x + 0.3, 0.14, 0.25), frame, self, Vector3(0.0, wy0, WINDOW_Z + 0.05))
+		MeshUtil.box(Vector3(WINDOW_SIZE.x + 0.3, 0.14, 0.25), frame, self, Vector3(0.0, wy1, WINDOW_Z + 0.05))
+		var strut_xs: Array[float] = [-WINDOW_SIZE.x * 0.5, -0.85, 0.85, WINDOW_SIZE.x * 0.5]
+		for idx: int in strut_xs.size():
+			var sx: float = strut_xs[idx]
+			var strut_pos := Vector3(sx, WINDOW_CENTER_Y, WINDOW_Z + 0.06)
+			var strut_sz := Vector3(0.12, WINDOW_SIZE.y, 0.22)
+			var sb: MeshInstance3D = MeshUtil.box(strut_sz, frame, self, strut_pos)
+			sb.name = "Strut_%d" % idx
+			kept_nodes.append(sb)
+			strut_boxes.append(AABB(strut_pos - strut_sz * 0.5, strut_sz))
 
-	# Console below the window carrying S1..S4 (lower-view zone) and panel controls.
-	console_top = MeshUtil.pivot("ConsoleTop", self, Vector3(0.0, -0.55, -1.6))
-	console_top.rotation_degrees.x = 28.0
+	# Shared modular console & panel deck below the window.
+	var p_origin: Vector3 = def.panel_origin if def and def.panel_origin != Vector3.ZERO else Vector3(0.0, -0.55, -1.6)
+	var p_rot: Vector3 = def.panel_rot_deg if def else Vector3(28.0, 0.0, 0.0)
+	var p_space: float = def.panel_spacing if def and def.panel_spacing > 0.05 else 0.20
+	console_top = MeshUtil.pivot("ConsoleTop", self, p_origin)
+	console_top.rotation_degrees = p_rot
 	MeshUtil.box(Vector3(4.6, 0.12, 1.0), shell, console_top)
 	MeshUtil.box(Vector3(4.6, 1.0, 0.9), shell, self, Vector3(0.0, -1.05, -1.65))
 	MeshUtil.box(Vector3(4.7, 0.06, 0.06), trim, console_top, Vector3(0.0, 0.07, 0.48))
 
-	# Required screens S1..S4 across the front console top (lower-view zone).
-	for i: int in 4:
-		var pos := Vector3((float(i) - 1.5) * (SCREEN_SIZE.x + 0.08), 0.08, -0.24)
-		_add_screen(i, console_top, pos, Vector3(-90.0, 0.0, 0.0), SCREEN_SIZE, frame)
-
-	# Side wings carrying required screens S5 (Comms), S6 (Support), S7 (Feed),
-	# angled directly toward Camera_Eye for clean visibility and readability.
-	_add_angled_screen(CockpitScreen.Kind.COMMS, Vector3(-1.45, -0.18, -1.35), SIDE_SCREEN_SIZE, frame)
-	_add_angled_screen(CockpitScreen.Kind.SUPPORT, Vector3(1.45, -0.18, -1.35), SIDE_SCREEN_SIZE, frame)
-	_add_angled_screen(CockpitScreen.Kind.FEED, Vector3(1.55, 0.42, -1.25), SIDE_SCREEN_SIZE, frame)
+	# Build all 7 required screens S1..S7 from CockpitDef.screen_layout (or default).
+	if def and not def.screen_layout.is_empty():
+		for kind: int in CockpitScreen.SCREEN_IDS.size():
+			var sid: StringName = CockpitScreen.SCREEN_IDS[kind]
+			var entry: Dictionary = def.screen_layout.get(sid, {}) as Dictionary
+			var sp: Vector3 = entry.get("pos", Vector3((float(kind) - 3.0) * 0.55, -0.32, -1.7)) as Vector3
+			var ssz: Vector2 = entry.get("size", SCREEN_SIZE) as Vector2
+			if bool(entry.get("look_at_eye", true)):
+				_add_angled_screen(kind, sp, ssz, frame)
+			else:
+				_add_screen(kind, self, sp, entry.get("rot_deg", Vector3.ZERO) as Vector3, ssz, frame)
+	else:
+		for i: int in 4:
+			var pos := Vector3((float(i) - 1.5) * (SCREEN_SIZE.x + 0.08), 0.08, -0.24)
+			_add_screen(i, console_top, pos, Vector3(-90.0, 0.0, 0.0), SCREEN_SIZE, frame)
+		_add_angled_screen(CockpitScreen.Kind.COMMS, Vector3(-1.45, -0.18, -1.35), SIDE_SCREEN_SIZE, frame)
+		_add_angled_screen(CockpitScreen.Kind.SUPPORT, Vector3(1.45, -0.18, -1.35), SIDE_SCREEN_SIZE, frame)
+		_add_angled_screen(CockpitScreen.Kind.FEED, Vector3(1.55, 0.42, -1.25), SIDE_SCREEN_SIZE, frame)
 
 	# Side switch banks (decorative switches).
 	var switch_on := MeshUtil.mat(Color(0.2, 1.0, 0.4), 0.5, 0.0, Color(0.2, 1.0, 0.4), 2.0)
@@ -162,6 +198,7 @@ func build() -> void:
 		_lamps.append(m)
 		var lamp: MeshInstance3D = MeshUtil.box(Vector3(0.2, 0.07, 0.04), m, self, Vector3((float(i) - 1.5) * 0.28, wy1 + 0.13, WINDOW_Z + 0.12))
 		lamp.name = "Light_Lamp_%d" % i
+		kept_nodes.append(lamp)
 
 	# Seat and harness behind the pilot.
 	MeshUtil.box(Vector3(1.0, 0.25, 1.0), seat_mat, self, Vector3(0.0, -0.75, 0.35))
@@ -184,13 +221,13 @@ func build() -> void:
 		_swing.append(Vector2.ZERO)
 		_swing_vel.append(Vector2.ZERO)
 
-	# GlassHudViewport + diegetic Glass HUD + default 3-pane GlassRegions.
+	# GlassHudViewport + diegetic Glass HUD + GlassRegions from CockpitDef.
 	_build_glass_hud_viewport()
-	_build_default_glass_regions()
+	_build_glass_regions_from_def()
 
 	interior_light = OmniLight3D.new()
 	interior_light.name = "Light_Interior"
-	interior_light.position = Vector3(0.0, 1.5, 0.2)
+	interior_light.position = def.light_positions[0] if def and def.light_positions.size() > 0 else Vector3(0.0, 1.5, 0.2)
 	interior_light.omni_range = 4.5
 	interior_light.light_color = LIGHT_NORMAL
 	interior_light.light_energy = 0.6
@@ -198,14 +235,14 @@ func build() -> void:
 	add_child(interior_light)
 	flash_light = OmniLight3D.new()
 	flash_light.name = "Light_ImpactFlash"
-	flash_light.position = Vector3(0.0, 0.8, -1.6)
+	flash_light.position = def.light_positions[1] if def and def.light_positions.size() > 1 else Vector3(0.0, 0.8, -1.6)
 	flash_light.omni_range = 6.0
 	flash_light.light_color = Color(1.0, 0.85, 0.55)
 	flash_light.light_energy = 0.0
 	flash_light.shadow_enabled = false
 	add_child(flash_light)
 
-	var keep: Array[Node] = []
+	var keep: Array[Node] = kept_nodes.duplicate()
 	for gr: GlassRegion in glass_regions:
 		if gr.glass_mesh:
 			keep.append(gr.glass_mesh)
@@ -221,7 +258,7 @@ func build() -> void:
 		c.name = "Panel_%s" % String(PANEL[i][0])
 		console_top.add_child(c)
 		c.build(PANEL[i][0] as StringName, PANEL[i][1] as String, int(PANEL[i][2]), PANEL[i][3] as Color)
-		c.position = Vector3((float(i) - float(PANEL.size() - 1) * 0.5) * 0.36, 0.06, 0.18)
+		c.position = Vector3((float(i) - float(PANEL.size() - 1) * 0.5) * p_space, 0.06, 0.18)
 		controls.append(c)
 
 	if not _signals_connected:
@@ -276,32 +313,58 @@ func _build_glass_hud_viewport() -> void:
 	glass_hud_viewport.add_child(glass_hud)
 
 
-func _build_default_glass_regions() -> void:
+func _build_glass_regions_from_def() -> void:
 	_glass_mat = ShaderMaterial.new()
 	_glass_mat.shader = load("res://shaders/cockpit_glass.gdshader") as Shader
 	_glass_mat.set_shader_parameter(&"aspect", WINDOW_SIZE.x / WINDOW_SIZE.y)
 	_glass_mat.set_shader_parameter(&"residue", GlassState.BLOOD_RESIDUE)
 
-	# Three panes separated by the struts at x = -0.85 and +0.85.
-	var spans: Array = [
-		[&"left", -2.34, -0.91],
-		[&"center", -0.79, 0.79],
-		[&"right", 0.91, 2.34],
-	]
-	var total_w: float = WINDOW_SIZE.x
-	for idx: int in spans.size():
-		var rid: StringName = spans[idx][0] as StringName
-		var x0: float = float(spans[idx][1])
-		var x1: float = float(spans[idx][2])
-		var w: float = x1 - x0
-		var cx: float = (x0 + x1) * 0.5
-		var u0: float = clampf((x0 + total_w * 0.5) / total_w, 0.0, 1.0)
-		var uw: float = clampf(w / total_w, 0.01, 1.0 - u0)
-		var region := GlassRegion.make(rid, Vector3(cx, WINDOW_CENTER_Y, WINDOW_Z),
-			Vector2(w, WINDOW_SIZE.y), Rect2(u0, 0.0, uw, 1.0), Basis.IDENTITY, 100.0, idx + 1)
+	if def and not def.glass_panes.is_empty():
+		for pane: Dictionary in def.glass_panes:
+			var rot_d: Vector3 = pane.get("rot_deg", Vector3.ZERO) as Vector3
+			var b := Basis.from_euler(Vector3(deg_to_rad(rot_d.x), deg_to_rad(rot_d.y), deg_to_rad(rot_d.z)))
+			var region := GlassRegion.make(
+				pane.get("id", &"pane") as StringName,
+				pane.get("center", Vector3(0.0, WINDOW_CENTER_Y, WINDOW_Z)) as Vector3,
+				pane.get("size", Vector2(2.0, 1.4)) as Vector2,
+				pane.get("uv_rect", Rect2(0.0, 0.0, 1.0, 1.0)) as Rect2,
+				b,
+				float(pane.get("hp", 100.0)),
+				int(pane.get("seed", 1))
+			)
+			_attach_glass_region(region)
+	else:
+		var region := GlassRegion.make(&"main", Vector3(0.0, WINDOW_CENTER_Y, WINDOW_Z),
+			WINDOW_SIZE, Rect2(0.0, 0.0, 1.0, 1.0), Basis.IDENTITY, 100.0, 1)
 		_attach_glass_region(region)
 	if not glass_regions.is_empty():
-		glass = glass_regions[mini(1, glass_regions.size() - 1)].glass_mesh
+		glass = glass_regions[0].glass_mesh
+
+
+## Damages the glass pane nearest to `hit_world` (shattering removes HUD on that pane).
+func damage_glass_region(hit_world: Vector3, amount: float) -> GlassRegion:
+	if glass_regions.is_empty() or amount <= 0.0:
+		return null
+	var hit_local: Vector3 = to_local(hit_world) if is_inside_tree() else hit_world
+	var best: GlassRegion = null
+	var best_d: float = INF
+	for r: GlassRegion in glass_regions:
+		if r.shattered:
+			continue
+		var d: float = r.local_center.distance_squared_to(hit_local)
+		if d < best_d:
+			best_d = d
+			best = r
+	if best:
+		best.apply_damage(amount)
+		_sync_glass_hud_uniforms()
+	return best
+
+
+func swap_cockpit(new_def: CockpitDef) -> void:
+	build(new_def)
+	if mech and mech.rig:
+		mech.rig.position = eye_position
 
 
 func _attach_glass_region(region: GlassRegion) -> void:

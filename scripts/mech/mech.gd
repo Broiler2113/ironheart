@@ -164,7 +164,9 @@ func _ready() -> void:
 	cockpit.name = "Cockpit"
 	cockpit.mech = self
 	body.cockpit_anchor.add_child(cockpit)
-	cockpit.build()
+	var cid: StringName = RunState.cockpit_id if RunState.active else CockpitBank.DEFAULT_ID
+	var cdef: CockpitDef = CockpitBank.get_bank().get_def(cid) if CockpitBank.get_bank() else null
+	cockpit.build(cdef)
 	rig = CameraRig.new()
 	rig.name = "Head"
 	cockpit.add_child(rig)
@@ -800,6 +802,8 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	if info.type == DamageInfo.Type.FIRE:
 		amount *= 1.0 - clampf(stats.fire_resist, 0.0, 1.0)
 	var comp: StringName = collider.get_meta(&"component", &"torso") as StringName if collider else &"torso"
+	if comp == &"cockpit" and cockpit:
+		amount *= cockpit.exposure_multiplier
 	var raw: float = amount
 	if not GameState.god_mode:
 		amount = integrity.apply(comp, amount, info.type)
@@ -816,6 +820,8 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	ImpactDirector.trigger(&"player_hit", hit_profile, info.position, info.direction, amount, &"armor", info.source)
 	if comp == &"cockpit" or (comp == &"torso" and integrity.damaged(&"torso")):
 		_crack_glass(info.position, amount)
+		if cockpit and comp == &"cockpit":
+			cockpit.damage_glass_region(info.position, amount * 0.4)
 	if comp == &"cockpit" and amount >= stats.panel_break_damage:
 		cockpit.break_random()
 	if integrity.last_crit:

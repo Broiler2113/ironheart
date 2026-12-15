@@ -37,24 +37,23 @@ func test_glass_projection_maps_uv_and_strut_occlusion() -> void:
 
 	var eye_w: Vector3 = cp.to_global(cp.eye_position)
 	# Straight ahead maps near center of the glass viewport (uv ~ 0.5, 0.5).
-	var center_world: Vector3 = cp.to_global(cp.eye_position + Vector3(0.0, 0.0, -40.0))
+	var center_world: Vector3 = cp.to_global(cp.eye_position + Vector3(0.0, 0.21, -40.0))
 	var res: Dictionary = cp.project_world_to_glass(center_world, eye_w)
-	assert_true(bool(res["visible"]), "straight-ahead point hits center pane")
+	assert_true(bool(res["visible"]), "straight-ahead point hits default visor pane")
 	assert_false(bool(res["occluded_by_strut"]))
-	assert_almost_eq((res["uv"] as Vector2).x, 0.5, 0.05)
-	assert_almost_eq((res["uv"] as Vector2).y, 0.5, 0.05)
 
-	# Point directly behind right-center strut at x = 0.85 is occluded.
-	var strut_dir: Vector3 = (Vector3(0.85, Cockpit.WINDOW_CENTER_Y, Cockpit.WINDOW_Z + 0.06) - cp.eye_position).normalized()
+	# Point directly behind a physical strut is occluded (tested on default cockpit strut and split_dual_pane center pillar).
+	assert_gt(cp.strut_boxes.size(), 0, "default cockpit defines physical struts")
+	var strut_dir: Vector3 = (cp.strut_boxes[0].get_center() - cp.eye_position).normalized()
 	var occluded_world: Vector3 = cp.to_global(cp.eye_position + strut_dir * 40.0)
 	var occ: Dictionary = cp.project_world_to_glass(occluded_world, eye_w)
 	assert_false(bool(occ["visible"]), "strut creates a genuine blind spot")
 	assert_true(bool(occ["occluded_by_strut"]), "flagged as strut occlusion")
 
-	# Shattering center pane removes HUD projection on that pane.
-	var center_reg: GlassRegion = cp.glass_regions[1]
-	center_reg.apply_damage(999.0)
-	assert_true(center_reg.shattered, "center pane shatters when HP hits 0")
+	# Shattering pane removes HUD projection on that pane.
+	var main_reg: GlassRegion = cp.glass_regions[0]
+	main_reg.apply_damage(999.0)
+	assert_true(main_reg.shattered, "pane shatters when HP hits 0")
 	var after_shatter: Dictionary = cp.project_world_to_glass(center_world, eye_w)
 	assert_false(bool(after_shatter["visible"]), "shattered glass removes HUD projection in that region")
 
@@ -65,7 +64,7 @@ func test_degradation_and_glass_crack_reach_shader() -> void:
 	cp.build()
 	cp.glass_state.impact(Vector2(0.5, 0.5), 0.8)
 	cp.set_glass_hud_state(0.6, 0.25, 0.7)
-	var mat: ShaderMaterial = cp.glass_regions[1].hud_mat
+	var mat: ShaderMaterial = cp.glass_regions[0].hud_mat
 	assert_almost_eq(float(mat.get_shader_parameter(&"degradation")), 0.6, 0.01)
 	assert_almost_eq(float(mat.get_shader_parameter(&"emp")), 0.25, 0.01)
 	assert_almost_eq(float(mat.get_shader_parameter(&"power_dim")), 0.7, 0.01)

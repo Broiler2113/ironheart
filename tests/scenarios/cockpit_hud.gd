@@ -64,11 +64,12 @@ func run() -> void:
 	check(s6.data.has("slots"), "S6 support: shows deck status")
 	check(int(s7.data["bpm"]) >= 58, "S7 feed: live pilot vitals BPM (%d)" % int(s7.data["bpm"]))
 
-	# Glass projection test: center ahead hits center pane; point behind strut x=0.85 is occluded.
-	var ahead_world: Vector3 = cp.to_global(cp.eye_position + Vector3(0.0, 0.0, -50.0))
+	# Glass projection test: pane center hits glass; point behind physical strut is occluded.
+	var pane_dir: Vector3 = (cp.glass_regions[0].local_center - cp.eye_position).normalized()
+	var ahead_world: Vector3 = cp.to_global(cp.eye_position + pane_dir * 50.0)
 	var p_ahead: Dictionary = cp.project_world_to_glass(ahead_world, cp.to_global(cp.eye_position))
 	check(bool(p_ahead["visible"]) and not bool(p_ahead["occluded_by_strut"]), "glass projection: center target visible on glass")
-	var strut_dir: Vector3 = (Vector3(0.85, Cockpit.WINDOW_CENTER_Y, Cockpit.WINDOW_Z + 0.06) - cp.eye_position).normalized()
+	var strut_dir: Vector3 = (cp.strut_boxes[0].get_center() - cp.eye_position).normalized()
 	var behind_strut: Vector3 = cp.to_global(cp.eye_position + strut_dir * 50.0)
 	var p_strut: Dictionary = cp.project_world_to_glass(behind_strut, cp.to_global(cp.eye_position))
 	check(not bool(p_strut["visible"]) and bool(p_strut["occluded_by_strut"]), "glass projection: physical strut occludes target behind it")

@@ -43,6 +43,9 @@ var chassis: StringName = DEFAULT_CHASSIS
 var perks: Array[StringName] = []
 var heat: int = 0
 var paint: StringName = DEFAULT_PAINT
+## Installed cockpit layout and owned cockpits (spec v2.1 2.1).
+var cockpit_id: StringName = CockpitBank.DEFAULT_ID
+var owned_cockpits: Array[StringName] = [CockpitBank.DEFAULT_ID]
 
 const DEFAULT_CHASSIS: StringName = &"chassis_standard"
 const DEFAULT_PAINT: StringName = &"paint_gunmetal"
@@ -59,6 +62,8 @@ func new_run(p_seed: int, p_chassis: StringName = DEFAULT_CHASSIS, p_perks: Arra
 	perks = p_perks.duplicate()
 	heat = p_heat
 	paint = p_paint
+	cockpit_id = CockpitBank.DEFAULT_ID
+	owned_cockpits = [CockpitBank.DEFAULT_ID]
 	money = roundi(EconomyConfig.get_config().starting_money * effect(&"start_money_mult"))
 	mech = {}
 	loadout = Loadout.starter()
@@ -107,7 +112,7 @@ func choose(i: int) -> bool:
 	if map.nodes[i].type == RunMap.Type.MARKET:
 		market = Shop.new()
 		market.black_market = true
-		market.refresh(hash([RunRng.run_seed, &"market", i]), depth, effect(&"luck"), relics, false)
+		market.refresh(hash([RunRng.run_seed, &"market", i]), depth, effect(&"luck"), relics, false, owned_cockpits)
 	return true
 
 
@@ -242,7 +247,7 @@ func install(slot: StringName, m: ModuleInstance) -> void:
 # --- shop (spec v2 8) ---------------------------------------------------------
 
 func refresh_shop(paid: bool) -> bool:
-	return shop.refresh(RunRng.run_seed, depth, effect(&"luck"), relics, paid)
+	return shop.refresh(RunRng.run_seed, depth, effect(&"luck"), relics, paid, owned_cockpits)
 
 
 func price(it: Shop.Item) -> int:
@@ -279,7 +284,31 @@ func buy(i: int, from: Shop = shop) -> bool:
 			consumables.append(it.id)
 		Shop.Kind.SUPPORT:
 			supports.append(it.id)
+		Shop.Kind.COCKPIT:
+			if not owned_cockpits.has(it.id):
+				owned_cockpits.append(it.id)
 	from.stock[i] = null
+	return true
+
+
+func install_cockpit(id: StringName) -> bool:
+	if not owned_cockpits.has(id):
+		return false
+	cockpit_id = id
+	return true
+
+
+func cockpit_sell_value(id: StringName) -> int:
+	var cdef: CockpitDef = CockpitBank.get_bank().get_def(id)
+	var base: int = cdef.price if cdef else 400
+	return roundi(float(base) * EconomyConfig.get_config().sell_share)
+
+
+func sell_cockpit(id: StringName) -> bool:
+	if id == cockpit_id or not owned_cockpits.has(id) or owned_cockpits.size() <= 1:
+		return false
+	owned_cockpits.erase(id)
+	money += cockpit_sell_value(id)
 	return true
 
 
@@ -375,7 +404,8 @@ func to_dict() -> Dictionary:
 		"used_once": used_once.map(func(x: StringName) -> String: return String(x)), "scouted": scouted,
 		"path": path, "pending": pending, "market": market.to_dict() if market else {}, "complete": complete,
 		"chassis": String(chassis), "perks": perks.map(func(x: StringName) -> String: return String(x)), "heat": heat,
-		"paint": String(paint)}
+		"paint": String(paint), "cockpit_id": String(cockpit_id),
+		"owned_cockpits": owned_cockpits.map(func(x: StringName) -> String: return String(x))}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -411,4 +441,12 @@ func from_dict(d: Dictionary) -> void:
 	perks.assign((d["perks"] as Array).map(func(x: Variant) -> StringName: return StringName(str(x))))
 	heat = int(d["heat"])
 	paint = StringName(str(d["paint"]))
+	cockpit_id = StringName(str(d.get("cockpit_id", String(CockpitBank.DEFAULT_ID))))
+	owned_cockpits = []
+	var oc: Variant = d.get("owned_cockpits", [String(cockpit_id)])
+	if oc is Array:
+		for x: Variant in oc as Array:
+			owned_cockpits.append(StringName(str(x)))
+	if not owned_cockpits.has(cockpit_id):
+		owned_cockpits.append(cockpit_id)
 	active = true

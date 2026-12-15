@@ -10,7 +10,8 @@ func test_every_tunable_is_documented() -> void:
 		WeatherTable, WeatherDef, SeasonDef, TimeOfDayDef, ItemCatalog, ModuleDef, AffixDef, SetDef, RelicDef,
 		ConsumableDef, EconomyConfig, SupportDef, MonsterGenConfig, BodyPlan, SizeClass, PartVariant, AbilityDef,
 		TraitDef, RunMapConfig, MissionDef, EventDef, EventChoice, BiomeDef, MetaConfig, MetaUnlock, ApexDef,
-		ImpactConfig, ImpactBank, ImpactProfile, HudWidgetDef, ConditionEvent, ConditionEventBank]
+		ImpactConfig, ImpactBank, ImpactProfile, HudWidgetDef, ConditionEvent, ConditionEventBank,
+		CockpitDef, CockpitBank]
 	var doc: String = FileAccess.get_file_as_string("res://docs/TUNING.md")
 	var missing: Array[String] = []
 	for s: Script in classes:

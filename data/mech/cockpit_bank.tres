@@ -1,0 +1,546 @@
+[gd_resource type="Resource" script_class="CockpitBank" format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/cockpit_def.gd" id="1_kd13y"]
+[ext_resource type="Script" path="res://scripts/mech/cockpit_bank.gd" id="2_gajym"]
+
+[sub_resource type="Resource" id="Resource_xhco2"]
+script = ExtResource("1_kd13y")
+id = &"split_dual_pane"
+display_name = "Split Dual-Pane"
+description = "Two reinforced panes split by a central armored pillar. Balanced protection and forward view."
+price_tier = 1
+price = 450
+eye_position = Vector3(0, 0.45, -0.35)
+glass_panes = Array[Dictionary]([{
+"center": Vector3(-1.12, 0.5, -2.1),
+"hp": 110.0,
+"id": &"left",
+"rot_deg": Vector3(0, 0, 0),
+"seed": 11,
+"size": Vector2(1.9, 1.65),
+"uv_rect": Rect2(0.02, 0.05, 0.45, 0.9)
+}, {
+"center": Vector3(1.12, 0.5, -2.1),
+"hp": 110.0,
+"id": &"right",
+"rot_deg": Vector3(0, 0, 0),
+"seed": 12,
+"size": Vector2(1.9, 1.65),
+"uv_rect": Rect2(0.53, 0.05, 0.45, 0.9)
+}])
+struts = Array[Dictionary]([{
+"center": Vector3(0, 0.5, -2.04),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector3(0.24, 1.75, 0.24)
+}, {
+"center": Vector3(-2.14, 0.5, -2.04),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector3(0.16, 1.75, 0.24)
+}, {
+"center": Vector3(2.14, 0.5, -2.04),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector3(0.16, 1.75, 0.24)
+}])
+screen_layout = {
+&"S1": {
+"look_at_eye": true,
+"pos": Vector3(-0.96, -0.34, -1.78),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S2": {
+"look_at_eye": true,
+"pos": Vector3(-0.34, -0.34, -1.78),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S3": {
+"look_at_eye": true,
+"pos": Vector3(0.96, -0.34, -1.78),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S4": {
+"look_at_eye": true,
+"pos": Vector3(0.34, -0.34, -1.78),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S5": {
+"look_at_eye": true,
+"pos": Vector3(-1.5, -0.06, -1.42),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.56, 0.35)
+},
+&"S6": {
+"look_at_eye": true,
+"pos": Vector3(1.5, -0.06, -1.42),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.56, 0.35)
+},
+&"S7": {
+"look_at_eye": true,
+"pos": Vector3(1.52, 0.44, -1.28),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+}
+}
+panel_origin = Vector3(0, -0.55, -1.6)
+panel_rot_deg = Vector3(28, 0, 0)
+panel_spacing = 0.2
+light_positions = Array[Vector3]([Vector3(0, 1.5, 0.2), Vector3(0, 0.8, -1.6)])
+cosmetic_style = &"industrial_standard"
+reference_area = 6.5
+
+[sub_resource type="Resource" id="Resource_7augg"]
+script = ExtResource("1_kd13y")
+id = &"panoramic_canopy"
+display_name = "Panoramic Canopy"
+description = "Huge panoramic front and side canopy with minimal struts. Maximum glass HUD space, higher cockpit exposure."
+price_tier = 3
+price = 900
+eye_position = Vector3(0, 0.45, -0.35)
+glass_panes = Array[Dictionary]([{
+"center": Vector3(0, 0.56, -2.1),
+"hp": 85.0,
+"id": &"main",
+"rot_deg": Vector3(0, 0, 0),
+"seed": 21,
+"size": Vector2(3.4, 2.05),
+"uv_rect": Rect2(0.16, 0.02, 0.68, 0.96)
+}, {
+"center": Vector3(-2.05, 0.56, -1.65),
+"hp": 80.0,
+"id": &"side_l",
+"rot_deg": Vector3(0, 38, 0),
+"seed": 22,
+"size": Vector2(1.15, 1.9),
+"uv_rect": Rect2(0, 0.04, 0.16, 0.92)
+}, {
+"center": Vector3(2.05, 0.56, -1.65),
+"hp": 80.0,
+"id": &"side_r",
+"rot_deg": Vector3(0, -38, 0),
+"seed": 23,
+"size": Vector2(1.15, 1.9),
+"uv_rect": Rect2(0.84, 0.04, 0.16, 0.92)
+}])
+struts = Array[Dictionary]([{
+"center": Vector3(-1.74, 0.56, -2.02),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector3(0.08, 2.05, 0.14)
+}, {
+"center": Vector3(1.74, 0.56, -2.02),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector3(0.08, 2.05, 0.14)
+}])
+screen_layout = {
+&"S1": {
+"look_at_eye": true,
+"pos": Vector3(-0.98, -0.44, -1.78),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S2": {
+"look_at_eye": true,
+"pos": Vector3(-0.34, -0.44, -1.8),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S3": {
+"look_at_eye": true,
+"pos": Vector3(0.98, -0.44, -1.78),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S4": {
+"look_at_eye": true,
+"pos": Vector3(0.34, -0.44, -1.8),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S5": {
+"look_at_eye": true,
+"pos": Vector3(-1.55, -0.34, -1.42),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S6": {
+"look_at_eye": true,
+"pos": Vector3(1.55, -0.34, -1.42),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S7": {
+"look_at_eye": true,
+"pos": Vector3(1.62, -0.02, -1.16),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.52, 0.33)
+}
+}
+panel_origin = Vector3(0, -0.55, -1.6)
+panel_rot_deg = Vector3(28, 0, 0)
+panel_spacing = 0.2
+light_positions = Array[Vector3]([Vector3(0, 1.5, 0.2), Vector3(0, 0.8, -1.6)])
+cosmetic_style = &"canopy_aero"
+reference_area = 6.5
+
+[sub_resource type="Resource" id="Resource_bs0vf"]
+script = ExtResource("1_kd13y")
+id = &"wide_visor"
+display_name = "Wide Visor"
+description = "Wide, low-profile horizontal viewport with unobstructed center horizon and stacked lower displays."
+price_tier = 2
+price = 620
+eye_position = Vector3(0, 0.45, -0.35)
+glass_panes = Array[Dictionary]([{
+"center": Vector3(0, 0.66, -2.1),
+"hp": 105.0,
+"id": &"visor_center",
+"rot_deg": Vector3(0, 0, 0),
+"seed": 31,
+"size": Vector2(4.2, 1.32),
+"uv_rect": Rect2(0.04, 0.16, 0.92, 0.68)
+}])
+struts = Array[Dictionary]([{
+"center": Vector3(-2.18, 0.66, -2.04),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector3(0.16, 1.4, 0.22)
+}, {
+"center": Vector3(2.18, 0.66, -2.04),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector3(0.16, 1.4, 0.22)
+}])
+screen_layout = {
+&"S1": {
+"look_at_eye": true,
+"pos": Vector3(-0.94, -0.3, -1.76),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.56, 0.34)
+},
+&"S2": {
+"look_at_eye": true,
+"pos": Vector3(-0.32, -0.3, -1.76),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.56, 0.34)
+},
+&"S3": {
+"look_at_eye": true,
+"pos": Vector3(0.94, -0.3, -1.76),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.56, 0.34)
+},
+&"S4": {
+"look_at_eye": true,
+"pos": Vector3(0.32, -0.3, -1.76),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.56, 0.34)
+},
+&"S5": {
+"look_at_eye": true,
+"pos": Vector3(-1.48, -0.14, -1.44),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.56, 0.35)
+},
+&"S6": {
+"look_at_eye": true,
+"pos": Vector3(1.48, -0.14, -1.44),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.56, 0.35)
+},
+&"S7": {
+"look_at_eye": true,
+"pos": Vector3(1.52, 0.24, -1.32),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+}
+}
+panel_origin = Vector3(0, -0.55, -1.6)
+panel_rot_deg = Vector3(28, 0, 0)
+panel_spacing = 0.2
+light_positions = Array[Vector3]([Vector3(0, 1.5, 0.2), Vector3(0, 0.8, -1.6)])
+cosmetic_style = &"visor_tac"
+reference_area = 6.5
+
+[sub_resource type="Resource" id="Resource_7rcib"]
+script = ExtResource("1_kd13y")
+id = &"quad_pane"
+display_name = "Quad-Pane"
+description = "Four armored panes in a reinforced 2x2 grid. Resilient modular glass segments with cross framing."
+price_tier = 2
+price = 680
+eye_position = Vector3(0, 0.45, -0.35)
+glass_panes = Array[Dictionary]([{
+"center": Vector3(-1.05, 0.96, -2.1),
+"hp": 115.0,
+"id": &"top_left",
+"rot_deg": Vector3(0, 0, 0),
+"seed": 41,
+"size": Vector2(1.85, 0.78),
+"uv_rect": Rect2(0.03, 0.04, 0.44, 0.42)
+}, {
+"center": Vector3(1.05, 0.96, -2.1),
+"hp": 115.0,
+"id": &"top_right",
+"rot_deg": Vector3(0, 0, 0),
+"seed": 42,
+"size": Vector2(1.85, 0.78),
+"uv_rect": Rect2(0.53, 0.04, 0.44, 0.42)
+}, {
+"center": Vector3(-1.05, 0.06, -2.1),
+"hp": 115.0,
+"id": &"bot_left",
+"rot_deg": Vector3(0, 0, 0),
+"seed": 43,
+"size": Vector2(1.85, 0.78),
+"uv_rect": Rect2(0.03, 0.54, 0.44, 0.42)
+}, {
+"center": Vector3(1.05, 0.06, -2.1),
+"hp": 115.0,
+"id": &"bot_right",
+"rot_deg": Vector3(0, 0, 0),
+"seed": 44,
+"size": Vector2(1.85, 0.78),
+"uv_rect": Rect2(0.53, 0.54, 0.44, 0.42)
+}])
+struts = Array[Dictionary]([{
+"center": Vector3(0, 0.51, -2.04),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector3(0.2, 1.8, 0.24)
+}, {
+"center": Vector3(0, 0.51, -2.04),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector3(4.1, 0.14, 0.24)
+}])
+screen_layout = {
+&"S1": {
+"look_at_eye": true,
+"pos": Vector3(-0.96, -0.44, -1.74),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S2": {
+"look_at_eye": true,
+"pos": Vector3(-0.34, -0.44, -1.74),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S3": {
+"look_at_eye": true,
+"pos": Vector3(0.96, -0.44, -1.74),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S4": {
+"look_at_eye": true,
+"pos": Vector3(0.34, -0.44, -1.74),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S5": {
+"look_at_eye": true,
+"pos": Vector3(-1.52, -0.18, -1.36),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.56, 0.35)
+},
+&"S6": {
+"look_at_eye": true,
+"pos": Vector3(1.52, -0.18, -1.36),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.56, 0.35)
+},
+&"S7": {
+"look_at_eye": true,
+"pos": Vector3(1.54, 0.34, -1.26),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+}
+}
+panel_origin = Vector3(0, -0.55, -1.6)
+panel_rot_deg = Vector3(28, 0, 0)
+panel_spacing = 0.2
+light_positions = Array[Vector3]([Vector3(0, 1.5, 0.2), Vector3(0, 0.8, -1.6)])
+cosmetic_style = &"industrial_heavy"
+reference_area = 6.5
+
+[sub_resource type="Resource" id="Resource_vtyyu"]
+script = ExtResource("1_kd13y")
+id = &"dome"
+display_name = "Observation Dome"
+description = "Raised multi-facet bubble dome with superior upward and lateral sightlines for aerial kaiju."
+price_tier = 3
+price = 980
+eye_position = Vector3(0, 0.45, -0.35)
+glass_panes = Array[Dictionary]([{
+"center": Vector3(0, 0.62, -2.05),
+"hp": 80.0,
+"id": &"front",
+"rot_deg": Vector3(0, 0, 0),
+"seed": 51,
+"size": Vector2(2.6, 1.5),
+"uv_rect": Rect2(0.22, 0.25, 0.56, 0.7)
+}, {
+"center": Vector3(0, 1.48, -1.48),
+"hp": 75.0,
+"id": &"upper",
+"rot_deg": Vector3(42, 0, 0),
+"seed": 52,
+"size": Vector2(2.5, 1.15),
+"uv_rect": Rect2(0.22, 0, 0.56, 0.25)
+}, {
+"center": Vector3(-1.78, 0.72, -1.48),
+"hp": 80.0,
+"id": &"dome_l",
+"rot_deg": Vector3(0, 48, 0),
+"seed": 53,
+"size": Vector2(1.45, 1.45),
+"uv_rect": Rect2(0, 0.22, 0.22, 0.7)
+}, {
+"center": Vector3(1.78, 0.72, -1.48),
+"hp": 80.0,
+"id": &"dome_r",
+"rot_deg": Vector3(0, -48, 0),
+"seed": 54,
+"size": Vector2(1.45, 1.45),
+"uv_rect": Rect2(0.78, 0.22, 0.22, 0.7)
+}])
+struts = Array[Dictionary]([{
+"center": Vector3(-1.34, 0.62, -1.98),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector3(0.08, 1.55, 0.14)
+}, {
+"center": Vector3(1.34, 0.62, -1.98),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector3(0.08, 1.55, 0.14)
+}])
+screen_layout = {
+&"S1": {
+"look_at_eye": true,
+"pos": Vector3(-0.96, -0.34, -1.72),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S2": {
+"look_at_eye": true,
+"pos": Vector3(-0.34, -0.34, -1.74),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S3": {
+"look_at_eye": true,
+"pos": Vector3(0.96, -0.34, -1.72),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S4": {
+"look_at_eye": true,
+"pos": Vector3(0.34, -0.34, -1.74),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S5": {
+"look_at_eye": true,
+"pos": Vector3(-1.45, -0.26, -1.35),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S6": {
+"look_at_eye": true,
+"pos": Vector3(1.45, -0.26, -1.35),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.54, 0.34)
+},
+&"S7": {
+"look_at_eye": true,
+"pos": Vector3(-1.45, 0.18, -1.16),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.52, 0.33)
+}
+}
+panel_origin = Vector3(0, -0.55, -1.6)
+panel_rot_deg = Vector3(28, 0, 0)
+panel_spacing = 0.2
+light_positions = Array[Vector3]([Vector3(0, 1.5, 0.2), Vector3(0, 0.8, -1.6)])
+cosmetic_style = &"dome_recon"
+reference_area = 6.5
+
+[sub_resource type="Resource" id="Resource_7qlrj"]
+script = ExtResource("1_kd13y")
+id = &"narrow_slit"
+display_name = "Armored Slit"
+description = "Heavy bunker bulkhead with a narrow armored viewing slit. Lowest glass exposure; relies on full console instrumentation."
+price_tier = 2
+price = 720
+eye_position = Vector3(0, 0.45, -0.35)
+glass_panes = Array[Dictionary]([{
+"center": Vector3(0, 0.72, -2.1),
+"hp": 150.0,
+"id": &"slit",
+"rot_deg": Vector3(0, 0, 0),
+"seed": 61,
+"size": Vector2(3.1, 0.68),
+"uv_rect": Rect2(0.12, 0.32, 0.76, 0.36)
+}])
+struts = Array[Dictionary]([{
+"center": Vector3(-1.66, 0.72, -2.02),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector3(0.24, 0.84, 0.28)
+}, {
+"center": Vector3(1.66, 0.72, -2.02),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector3(0.24, 0.84, 0.28)
+}])
+screen_layout = {
+&"S1": {
+"look_at_eye": true,
+"pos": Vector3(-0.96, -0.28, -1.76),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.58, 0.36)
+},
+&"S2": {
+"look_at_eye": true,
+"pos": Vector3(-0.32, -0.28, -1.76),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.58, 0.36)
+},
+&"S3": {
+"look_at_eye": true,
+"pos": Vector3(0.96, -0.28, -1.76),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.58, 0.36)
+},
+&"S4": {
+"look_at_eye": true,
+"pos": Vector3(0.32, -0.28, -1.76),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.58, 0.36)
+},
+&"S5": {
+"look_at_eye": true,
+"pos": Vector3(-0.96, 0.12, -1.78),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.56, 0.34)
+},
+&"S6": {
+"look_at_eye": true,
+"pos": Vector3(0, 0.12, -1.78),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.56, 0.34)
+},
+&"S7": {
+"look_at_eye": true,
+"pos": Vector3(0.96, 0.12, -1.78),
+"rot_deg": Vector3(0, 0, 0),
+"size": Vector2(0.56, 0.34)
+}
+}
+panel_origin = Vector3(0, -0.55, -1.6)
+panel_rot_deg = Vector3(28, 0, 0)
+panel_spacing = 0.2
+light_positions = Array[Vector3]([Vector3(0, 1.5, 0.2), Vector3(0, 0.8, -1.6)])
+cosmetic_style = &"bunker_armor"
+reference_area = 6.5
+
+[resource]
+script = ExtResource("2_gajym")
+cockpits = Array[ExtResource("1_kd13y")]([SubResource("Resource_xhco2"), SubResource("Resource_7augg"), SubResource("Resource_bs0vf"), SubResource("Resource_7rcib"), SubResource("Resource_vtyyu"), SubResource("Resource_7qlrj")])
