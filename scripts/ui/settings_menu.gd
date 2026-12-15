@@ -105,6 +105,19 @@ func _build_rows() -> void:
 	_slider("Haptics", 0.0, 1.0, 0.05, Settings.haptics, func(v: float) -> void: Settings.haptics = v)
 	_slider("Concussion audio", 0.0, 1.0, 0.05, Settings.concussion_audio, func(v: float) -> void: Settings.concussion_audio = v)
 	_check("Reduced effects preset", Settings.reduced_effects, func(on: bool) -> void: Settings.reduced_effects = on)
+	_header("DIEGETIC HUD")
+	_option("HUD density", ["Minimal", "Standard", "Full Analysis"], Settings.hud_density, func(i: int) -> void: Settings.hud_density = i)
+	_option("HUD palette", ["Amber Phosphor", "Deuteranopia Safe", "Protanopia Safe", "Tritanopia Safe"], Settings.colorblind_palette,
+		func(i: int) -> void: Settings.colorblind_palette = i)
+	_option("S7 Feed readout", ["Pilot Vitals", "Rear Camera", "Drone Camera"], Settings.s7_feed_mode,
+		func(i: int) -> void: Settings.s7_feed_mode = i)
+	_slider("HUD brightness", 0.5, 1.6, 0.05, Settings.hud_brightness, func(v: float) -> void: Settings.hud_brightness = v)
+	_slider("HUD scale", 0.8, 1.5, 0.05, Settings.hud_scale, func(v: float) -> void: Settings.hud_scale = v)
+	_slider("HUD contrast", 0.6, 1.6, 0.05, Settings.hud_contrast, func(v: float) -> void: Settings.hud_contrast = v)
+	_slider("HUD outline thickness", 0.5, 2.0, 0.1, Settings.hud_outline, func(v: float) -> void: Settings.hud_outline = v)
+	_slider("HUD stabilisation", 0.0, 1.0, 0.05, Settings.hud_stabilisation, func(v: float) -> void: Settings.hud_stabilisation = v)
+	_check("Mirror subtitles on glass", Settings.mirror_subtitles_on_glass, func(on: bool) -> void: Settings.mirror_subtitles_on_glass = on)
+	_check("Reduced HUD flicker/glitch", Settings.reduced_flicker, func(on: bool) -> void: Settings.reduced_flicker = on)
 	_header("AUDIO")
 	for bus: String in Settings.VOLUME_BUSES:
 		_slider(bus + " volume", 0.0, 1.0, 0.05, float(Settings.volumes.get(bus, 1.0)),

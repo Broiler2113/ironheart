@@ -6,6 +6,9 @@ signal changed
 
 enum Quality { LOW, MEDIUM, HIGH, ULTRA }
 enum Gore { OFF, REDUCED, FULL }
+enum HudDensity { MINIMAL, STANDARD, FULL_ANALYSIS }
+enum ColorblindPalette { DEFAULT, DEUTERANOPIA, PROTANOPIA, TRITANOPIA }
+enum S7FeedMode { VITALS, REAR_CAM, DRONE_CAM }
 
 const PATH: String = "user://settings.cfg"
 const QUALITY_PATHS: Array[String] = [
@@ -42,6 +45,17 @@ var flicker: float = 1.0
 var haptics: float = 1.0
 var concussion_audio: float = 1.0
 var reduced_effects: bool = false
+## Spec v2.1 1.9: diegetic HUD density (default Full Analysis) and readability.
+var hud_density: int = HudDensity.FULL_ANALYSIS
+var hud_brightness: float = 1.0
+var hud_scale: float = 1.0
+var hud_contrast: float = 1.0
+var hud_outline: float = 1.0
+var colorblind_palette: int = ColorblindPalette.DEFAULT
+var mirror_subtitles_on_glass: bool = false
+var hud_stabilisation: float = 0.25
+var reduced_flicker: bool = false
+var s7_feed_mode: int = S7FeedMode.VITALS
 var weather: bool = true
 var volumes: Dictionary = {"Master": 0.9, "Music": 0.7, "SFX": 1.0, "Voice": 1.0}
 ## action name -> Array of InputEvent, only for remapped actions.
@@ -129,6 +143,16 @@ func save_settings() -> void:
 	cfg.set_value("accessibility", "haptics", haptics)
 	cfg.set_value("accessibility", "concussion_audio", concussion_audio)
 	cfg.set_value("accessibility", "reduced_effects", reduced_effects)
+	cfg.set_value("hud", "density", hud_density)
+	cfg.set_value("hud", "brightness", hud_brightness)
+	cfg.set_value("hud", "scale", hud_scale)
+	cfg.set_value("hud", "contrast", hud_contrast)
+	cfg.set_value("hud", "outline", hud_outline)
+	cfg.set_value("hud", "colorblind_palette", colorblind_palette)
+	cfg.set_value("hud", "mirror_subtitles_on_glass", mirror_subtitles_on_glass)
+	cfg.set_value("hud", "stabilisation", hud_stabilisation)
+	cfg.set_value("hud", "reduced_flicker", reduced_flicker)
+	cfg.set_value("hud", "s7_feed_mode", s7_feed_mode)
 	cfg.set_value("audio", "volumes", volumes)
 	cfg.set_value("input", "overrides", input_overrides)
 	cfg.save(PATH)
@@ -157,12 +181,65 @@ func load_settings() -> void:
 	haptics = float(cfg.get_value("accessibility", "haptics", haptics))
 	concussion_audio = float(cfg.get_value("accessibility", "concussion_audio", concussion_audio))
 	reduced_effects = bool(cfg.get_value("accessibility", "reduced_effects", reduced_effects))
+	hud_density = int(cfg.get_value("hud", "density", hud_density))
+	hud_brightness = float(cfg.get_value("hud", "brightness", hud_brightness))
+	hud_scale = float(cfg.get_value("hud", "scale", hud_scale))
+	hud_contrast = float(cfg.get_value("hud", "contrast", hud_contrast))
+	hud_outline = float(cfg.get_value("hud", "outline", hud_outline))
+	colorblind_palette = int(cfg.get_value("hud", "colorblind_palette", colorblind_palette))
+	mirror_subtitles_on_glass = bool(cfg.get_value("hud", "mirror_subtitles_on_glass", mirror_subtitles_on_glass))
+	hud_stabilisation = float(cfg.get_value("hud", "stabilisation", hud_stabilisation))
+	reduced_flicker = bool(cfg.get_value("hud", "reduced_flicker", reduced_flicker))
+	s7_feed_mode = int(cfg.get_value("hud", "s7_feed_mode", s7_feed_mode))
 	var vols: Variant = cfg.get_value("audio", "volumes", volumes)
 	if vols is Dictionary:
 		volumes.merge(vols as Dictionary, true)
 	var overrides: Variant = cfg.get_value("input", "overrides", {})
 	if overrides is Dictionary:
 		input_overrides = overrides as Dictionary
+
+
+## Active retro-phosphor HUD palette (spec v2.1 1.7, 1.9 + Asset Spec 3):
+## amber primary, green secondary, red danger, orange alert, cyan friendly,
+## with colour-blind-safe alternates.
+func hud_colors() -> Dictionary:
+	match colorblind_palette:
+		ColorblindPalette.DEUTERANOPIA:
+			return {
+				"primary": Color(1.0, 0.72, 0.12),
+				"secondary": Color(0.42, 0.78, 1.0),
+				"alert": Color(1.0, 0.56, 0.08),
+				"danger": Color(0.95, 0.25, 0.65),
+				"friendly": Color(0.32, 0.9, 1.0),
+				"bg": Color(0.025, 0.022, 0.018),
+			}
+		ColorblindPalette.PROTANOPIA:
+			return {
+				"primary": Color(1.0, 0.82, 0.2),
+				"secondary": Color(0.35, 0.85, 0.95),
+				"alert": Color(0.95, 0.65, 0.15),
+				"danger": Color(0.95, 0.2, 0.85),
+				"friendly": Color(0.25, 0.78, 1.0),
+				"bg": Color(0.025, 0.024, 0.02),
+			}
+		ColorblindPalette.TRITANOPIA:
+			return {
+				"primary": Color(1.0, 0.58, 0.32),
+				"secondary": Color(0.42, 0.95, 0.62),
+				"alert": Color(1.0, 0.42, 0.18),
+				"danger": Color(1.0, 0.16, 0.22),
+				"friendly": Color(0.55, 0.95, 0.9),
+				"bg": Color(0.028, 0.022, 0.02),
+			}
+		_:
+			return {
+				"primary": Color(1.0, 0.69, 0.08),      # phosphor amber (#FFB000-like)
+				"secondary": Color(0.45, 0.96, 0.62),   # phosphor green
+				"alert": Color(1.0, 0.48, 0.08),        # alert orange
+				"danger": Color(1.0, 0.2, 0.16),        # danger red
+				"friendly": Color(0.3, 0.88, 1.0),      # support/friendly cyan
+				"bg": Color(0.025, 0.022, 0.015),
+			}
 
 
 ## Camera3D.fov (vertical, the camera keeps its height) for a horizontal

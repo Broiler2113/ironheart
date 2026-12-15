@@ -17,6 +17,11 @@ var _capture_frames: int = 0
 var _capture_setup: String = ""
 
 
+## Spec v2.1 0 & 1.2: the F3 debug overlay is only allowed in debug builds.
+func can_show_in_build(is_debug: bool = OS.is_debug_build()) -> bool:
+	return is_debug
+
+
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -32,6 +37,10 @@ func _ready() -> void:
 	panel.add_child(_label)
 	add_child(panel)
 	visible = false
+	if not can_show_in_build():
+		set_process(false)
+		set_process_unhandled_input(false)
+		return
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture="):
 			_capture_path = arg.get_slice("=", 1)
@@ -55,6 +64,8 @@ func setup_value(key: String) -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not can_show_in_build():
+		return
 	if event.is_action_pressed(&"debug_overlay"):
 		visible = not visible
 		_timer = 0.0

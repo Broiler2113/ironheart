@@ -60,6 +60,8 @@ signal weather_warning(next: StringName, seconds: float)
 signal weather_changed(weather: StringName)
 signal lightning_strike(pos: Vector3)
 signal objective_changed(text: String)
+signal condition_event(event_id: StringName, subject: String)
+signal enemy_lock_warning(active: bool, source_pos: Vector3)
 signal grapple_started(part_id: StringName)
 signal grapple_finished(part_id: StringName, success: bool)
 

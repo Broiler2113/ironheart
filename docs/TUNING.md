@@ -1100,3 +1100,34 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 | haptics_weak | Gamepad weak motor intensity | 0.0 – 1.0 |
 | haptics_strong | Gamepad strong motor intensity | 0.0 – 1.0 |
 | haptics_duration | Gamepad rumble duration (s) | 0.0 – 1.0 |
+
+## Diegetic HUD & Condition Events (`data/ui/condition_events.tres`)
+
+### `HudWidgetDef` (`scripts/ui/hud_widget_def.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| id | Widget identifier (`glass.*` or `screen.*`) | — |
+| display_name | Human-readable widget name | — |
+| surface | Target surface (`glass` or `S1`..`S7`) | — |
+| min_density | Minimum HUD density mode (`0` Minimal, `1` Standard, `2` Full Analysis) | 0 – 2 |
+| reveals_enemy_health | Hard UI audit flag; must always be `false` for release widgets | `false` |
+
+### `ConditionEventBank` (`scripts/ui/condition_event_bank.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| events | Array of `ConditionEvent` entries | — |
+
+### `ConditionEvent` (`scripts/ui/condition_event.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| id | Condition cue key (`ARMOR_BREACH`, `PLATE_LOST`, `PART_SEVERED`, `WEAPON_DISABLED`, `LEG_DISABLED`, `CORE_EXPOSED`, `STAGGERED`, `COLLAPSED`, `REGENERATING`, `ENRAGED`, `PHASE_SHIFT`) | — |
+| banner_text | Primary non-numeric banner headline | — |
+| secondary_label | Optional secondary technical subtitle | — |
+| color | Banner highlight color | — |
+| audio_cue | SoundEvent id played when the banner triggers | — |
+| priority | Higher priority sorts ahead in the 2-banner visible queue | 1 – 10 |
+| cooldown | Anti-spam cooldown before the same event may re-trigger (s) | 0.5 – 10.0 |
+| duration | Banner display duration (s) | 1.0 – 5.0 |

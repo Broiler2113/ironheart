@@ -1,26 +1,30 @@
 class_name CockpitScreen
 extends Control
-## One diegetic console screen (spec 7.2), drawn into a SubViewport that the
-## Cockpit maps onto a quad: the damage schematic, the radar, the monster
-## status or power / heat. `data` is gathered from the live game every frame
-## and is all `_draw()` uses, so scenarios can read what is on screen. An
-## EMP turns every screen to static; the radar gets noisy with sensor
-## damage and goes blank when they are destroyed.
+## One diegetic console screen (spec v2.1 1.2, 2.3), drawn into a SubViewport
+## that the Cockpit maps onto a 3D quad. Every cockpit implements all 7
+## required screens S1..S7:
+##   S1 SCHEMATIC  - mech silhouette, per-component state, armor marks, repair
+##   S2 TACTICAL   - top-down map, footprints, objectives, blips, support table
+##   S3 ANALYSIS   - target scan intel, adaptation, qualitative part state (NO HEALTH)
+##   S4 SYSTEMS    - power, heat, weight/draw, weapons/ammo, boost/jets, sync, reserve
+##   S5 COMMS      - sound-only comms waveform + subtitles, mission objective
+##   S6 SUPPORT    - support deck cooldowns, charges, call-in readiness
+##   S7 FEED       - PiP / rear / drone telemetry, phase cut-ins, pilot vitals
+##
+## `data` is gathered from the live game and is all `_draw()` uses, so unit
+## tests and scenarios can inspect exactly what is on screen.
 
-enum Kind { SCHEMATIC, RADAR, MONSTER, POWER }
+enum Kind { SCHEMATIC, TACTICAL, ANALYSIS, SYSTEMS, COMMS, SUPPORT, FEED }
 
+## Backwards-compatible aliases for v2 test/code readability.
+const KIND_RADAR: int = Kind.TACTICAL
+const KIND_POWER: int = Kind.SYSTEMS
+
+const SCREEN_IDS: Array[StringName] = [&"S1", &"S2", &"S3", &"S4", &"S5", &"S6", &"S7"]
+const TITLES: Array[String] = ["S1 SCHEMATIC", "S2 TACTICAL", "S3 ANALYSIS", "S4 SYSTEMS", "S5 COMMS", "S6 SUPPORT", "S7 FEED"]
 const SIZE := Vector2i(320, 200)
-## Console refresh rate: the screens gather and redraw (and their viewports
-## render) this often, staggered, rather than every frame.
 const REFRESH_HZ: float = 20.0
-const BG := Color(0.015, 0.04, 0.035)
-const FG := Color(0.55, 1.0, 0.75)
-const DIM := Color(0.55, 1.0, 0.75, 0.35)
-const WARN := Color(1.0, 0.7, 0.2)
-const CRIT := Color(1.0, 0.25, 0.2)
 const RADAR_RANGE: float = 320.0
-const TITLES: Array[String] = ["STRUCTURE", "TACTICAL", "TARGET", "POWER"]
-## Schematic layout: component -> rect in a 320x200 screen.
 const BLOCKS: Dictionary = {
 	&"sensors": Rect2(146, 28, 28, 14), &"cockpit": Rect2(136, 44, 48, 24),
 	&"torso": Rect2(120, 70, 80, 52), &"reactor": Rect2(148, 86, 24, 22),
@@ -30,40 +34,96 @@ const BLOCKS: Dictionary = {
 const MONSTER_ROWS: Array[StringName] = [&"head", &"jaw", &"left_arm", &"right_arm", &"tail", &"left_leg", &"right_leg"]
 
 var kind: int = Kind.SCHEMATIC
+var screen_id: StringName = &"S1"
 var mech: Mech = null
 var data: Dictionary = {}
+var dead: bool = false
+var power_dim: float = 1.0
+
 var _emp_left: float = 0.0
 var _refresh: float = 0.0
+var _clock: float = 0.0
 var _font: Font = null
 var _rng := RandomNumberGenerator.new()
+var _comms_queue: Array = []  ## [speaker, body, time_left]
+var _objective: String = ""
+var _phase_cutin_left: float = 0.0
+var _phase_cutin_text: String = ""
 
 
 func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	size = Vector2(SIZE)
-	_refresh = float(kind) * 0.25 / REFRESH_HZ  # the four screens take turns
+	screen_id = SCREEN_IDS[clampi(kind, 0, SCREEN_IDS.size() - 1)]
+	_refresh = float(kind) * (1.0 / float(SCREEN_IDS.size())) / REFRESH_HZ
 	Events.emp_hit.connect(func(d: float) -> void: _emp_left = maxf(_emp_left, d))
+	Events.comms.connect(_on_comms)
+	Events.objective_changed.connect(func(text: String) -> void: _objective = text)
+	Events.phase_changed.connect(func(_old: int, new_p: int) -> void:
+		_phase_cutin_text = "PHASE %d" % new_p
+		_phase_cutin_left = 3.0)
+
+
+func _on_comms(text: String, duration: float) -> void:
+	var speaker: String = "CONTROL"
+	var body: String = text
+	var idx: int = text.find(":")
+	if idx > 0 and idx < 22:
+		speaker = text.substr(0, idx).strip_edges().to_upper()
+		body = text.substr(idx + 1).strip_edges()
+	if _comms_queue.size() >= 4:
+		_comms_queue.remove_at(1)
+	_comms_queue.append([speaker, body, maxf(duration, 1.0), text])
+
+
+func comms_text() -> String:
+	return str(_comms_queue[0][3]) if not _comms_queue.is_empty() else ""
+
+
+func objective_text() -> String:
+	return _objective
 
 
 func _process(delta: float) -> void:
+	_clock += delta
 	_emp_left = maxf(_emp_left - delta, 0.0)
+	_phase_cutin_left = maxf(_phase_cutin_left - delta, 0.0)
+	if not _comms_queue.is_empty():
+		_comms_queue[0][2] = float(_comms_queue[0][2]) - delta
+		if float(_comms_queue[0][2]) <= 0.0:
+			_comms_queue.pop_front()
 	_refresh -= delta
 	if mech == null or not is_instance_valid(mech) or _refresh > 0.0:
 		return
 	_refresh = maxf(_refresh, -0.05) + 1.0 / REFRESH_HZ
-	match kind:
-		Kind.SCHEMATIC:
-			data = _schematic()
-		Kind.RADAR:
-			data = _radar()
-		Kind.MONSTER:
-			data = _monster()
-		Kind.POWER:
-			data = _power()
+	power_dim = clampf(mech.power.pool_mult if mech.power else 1.0, 0.25, 1.0)
+	if mech.heat and mech.heat.is_overheated():
+		power_dim = minf(power_dim, 0.45)
+	gather_now()
 	queue_redraw()
 	var vp := get_parent() as SubViewport
 	if vp:
 		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+func gather_now() -> void:
+	if mech == null or not is_instance_valid(mech):
+		return
+	match kind:
+		Kind.SCHEMATIC:
+			data = _schematic()
+		Kind.TACTICAL:
+			data = _tactical()
+		Kind.ANALYSIS:
+			data = _analysis()
+		Kind.SYSTEMS:
+			data = _systems()
+		Kind.COMMS:
+			data = _comms()
+		Kind.SUPPORT:
+			data = _support()
+		Kind.FEED:
+			data = _feed()
 
 
 func emp_active() -> bool:
@@ -75,24 +135,52 @@ func emp_active() -> bool:
 func _schematic() -> Dictionary:
 	var it: MechIntegrity = mech.integrity
 	var parts: Dictionary = {}
+	var mark_counts: Dictionary = {}
 	for c: StringName in it.ids:
 		parts[c] = 0.0 if it.destroyed(c) else it.fraction(c)
-	return {"parts": parts, "structure": it.structure / maxf(mech.stats.structure_max, 1.0),
-		"repairing": it.repairing, "charges": it.charges, "damaged": mech.stats.damaged_threshold}
+		mark_counts[c] = (it.marks[c] as DamageMarks).size() if it.marks.has(c) else 0
+	return {
+		"parts": parts,
+		"marks": mark_counts,
+		"structure": it.structure / maxf(mech.stats.structure_max, 1.0),
+		"repairing": it.repairing,
+		"repair_left": it.repair_left,
+		"menu_open": it.menu_open,
+		"menu_index": it.menu_index,
+		"charges": it.charges,
+		"damaged": mech.stats.damaged_threshold,
+		"heat_warn": mech.heat.is_warning(),
+		"overheated": mech.heat.is_overheated(),
+	}
 
 
-## Positions in metres, mech at the origin, torso forward up the screen.
-func _radar() -> Dictionary:
+func _tactical() -> Dictionary:
 	var yaw: float = mech.torso_world_yaw()
 	var origin: Vector3 = mech.global_position
-	var d: Dictionary = {"noise": mech.integrity.hud_degradation(), "blank": not mech.integrity.lock_enabled(),
-		"monster": null, "buildings": [], "hazards": [], "fires": [], "mark": null}
+	var d: Dictionary = {
+		"noise": mech.integrity.hud_degradation(),
+		"blank": not mech.integrity.lock_enabled(),
+		"monster": null,
+		"hostiles": [],
+		"friendlies": [],
+		"objectives": [],
+		"danger_zones": [],
+		"buildings": [],
+		"hazards": [],
+		"fires": [],
+		"mark": null,
+		"weather": WeatherManager.forecast(),
+	}
 	if mech.support and mech.support.mark.is_finite():
 		d["mark"] = _local(mech.support.mark, origin, yaw)
 	var mon: Node3D = GameState.monster
 	if mon and is_instance_valid(mon):
-		d["monster"] = _local(mon.global_position, origin, yaw)
+		var m_local: Vector2 = _local(mon.global_position, origin, yaw)
+		d["monster"] = m_local
 		d["monster_fwd"] = _local(mon.global_position - mon.global_basis.z * 30.0, origin, yaw)
+		(d["hostiles"] as Array).append(m_local)
+	if GameState.mission and GameState.mission.beacon and is_instance_valid(GameState.mission.beacon):
+		(d["objectives"] as Array).append(_local(GameState.mission.beacon.global_position, origin, yaw))
 	var city := GameState.city as City
 	if city:
 		for b: Building in city.buildings:
@@ -102,16 +190,15 @@ func _radar() -> Dictionary:
 			var poly := PackedVector2Array()
 			for corner: Vector2 in [Vector2(-h.x, -h.y), Vector2(h.x, -h.y), Vector2(h.x, h.y), Vector2(-h.x, h.y)]:
 				poly.append(_local(b.to_global(Vector3(corner.x, 0.0, corner.y)), origin, yaw))
-			d["buildings"].append([poly, b.destroyed])
+			(d["buildings"] as Array).append([poly, b.destroyed])
 		for p: Prop in city.props:
 			if not p.broken and p.stats.break_mode == PropStats.Break.EXPLODE:
-				d["hazards"].append([_local(p.global_position, origin, yaw), p.stats.blast_type == DamageInfo.Type.SHOCK])
+				(d["hazards"] as Array).append([_local(p.global_position, origin, yaw), p.stats.blast_type == DamageInfo.Type.SHOCK])
 		for f: Fire in city.fires():
-			d["fires"].append(_local(f.global_position, origin, yaw))
+			(d["fires"] as Array).append(_local(f.global_position, origin, yaw))
 	return d
 
 
-## The inverse of the radar's drawing: a screen pixel back to the world.
 static func radar_world(px: Vector2, origin: Vector3, yaw: float) -> Vector3:
 	var s := Vector2(SIZE)
 	var v: Vector2 = (px - Vector2(s.x * 0.5, s.y * 0.55)) / (s.y * 0.5 / RADAR_RANGE)
@@ -123,169 +210,427 @@ static func _local(world: Vector3, origin: Vector3, yaw: float) -> Vector2:
 	return Vector2(rel.x * cos(yaw) - rel.z * sin(yaw), rel.x * sin(yaw) + rel.z * cos(yaw))
 
 
-func _monster() -> Dictionary:
+## S3 Analysis (spec v2.1 1.2, 1.5): scan intel, adaptation resistances,
+## traits, known weak points and qualitative part states. ZERO health values,
+## ZERO HP bars, ZERO percentages.
+func _analysis() -> Dictionary:
 	var mon := GameState.monster as Monster
 	if mon == null or not is_instance_valid(mon):
-		return {"rows": [], "state": "NO TARGET", "health": 0.0, "phase": GameState.phase, "adapt": ""}
+		return {
+			"target_name": "NO TARGET",
+			"size_class": "--",
+			"element": "--",
+			"traits": [],
+			"abilities": [],
+			"weak_points": [],
+			"rows": [],
+			"state": "SCANNING",
+			"phase": GameState.phase,
+			"adapt": "",
+			"scan_progress": 0.0,
+		}
 	var m: MonsterDamageModel = mon.model
 	var rows: Array = []
+	var weak_points: Array[String] = []
 	for id: StringName in MONSTER_ROWS:
 		if not m.parts.has(id):
 			continue
-		var f: float = m.fraction(id)
-		var note: String = "OK"
-		if bool(m.severed[id]):
-			note = "SEVERED"
-		elif bool(m.broken[id]):
-			note = "BROKEN"
-		elif f < 0.5:
-			note = "DAMAGED"
-		rows.append([mon.stats.part_name(id), f, note])
-	rows.append(["PLATES", 1.0 - float(m.broken_plates()) / 4.0, "%d/4 OFF" % m.broken_plates()])
-	rows.append(["CORE", m.fraction(&"core"), "EXPOSED" if m.core_exposed() else "SHIELDED"])
-	var state: String = "COLLAPSED" if m.is_collapsed() else ("STAGGERED" if m.is_staggered() else "HOSTILE")
+		var vis: Dictionary = m.part_visual_state(id)
+		rows.append([mon.stats.part_name(id), str(vis["label"]), int(vis["tier"])])
+	rows.append(["PLATES", "%d SHED" % m.broken_plates(), m.broken_plates()])
+	var core_vis: Dictionary = m.part_visual_state(&"core")
+	rows.append(["CORE", str(core_vis["label"]), int(core_vis["tier"])])
+	if m.core_exposed():
+		weak_points.append("CORE")
+	if not bool(m.broken.get(&"head", false)):
+		weak_points.append("EYES / HEAD")
+	var state: String = "COLLAPSED" if m.is_collapsed() else ("STAGGERED" if m.is_staggered() else "ACTIVE")
 	var brain: MonsterBrain = mon.ai.brain
-	if brain.current and (brain.state == MonsterBrain.State.TELEGRAPH or brain.state == MonsterBrain.State.ATTACK):
-		state = String(brain.current.id).to_upper().replace("_", " ") + "!"
-	return {"rows": rows, "state": state, "health": mon.overall_health(), "phase": GameState.phase,
-		"adapt": HudCanvas.adapt_text(m.adaptation)}
+	if brain and brain.current and (brain.state == MonsterBrain.State.TELEGRAPH or brain.state == MonsterBrain.State.ATTACK):
+		state = String(brain.current.id).to_upper().replace("_", " ")
+	var size_lbl: String = String(mon.stats.size_class).to_upper() if mon.stats and mon.stats.size_class != &"" else ("TITAN" if mon.stats.body_scale >= 1.1 else ("COLOSSAL" if mon.stats.body_scale >= 0.85 else "LARGE"))
+	var traits: Array[String] = []
+	var abilities: Array[String] = []
+	if mon.stats:
+		for trait_id: StringName in mon.stats.traits:
+			if traits.size() < 3:
+				traits.append(String(trait_id).to_upper().replace("_", " "))
+		for wp: String in mon.stats.weak_points:
+			if not weak_points.has(wp.to_upper()):
+				weak_points.append(wp.to_upper())
+		for atk: AttackStats in mon.stats.attacks:
+			if atk and abilities.size() < 4:
+				abilities.append(String(atk.id).to_upper().replace("_", " "))
+	return {
+		"target_name": GameInfo.monster_name(),
+		"size_class": size_lbl,
+		"element": "BIO-THERMAL" if mon.stats.skin_hue > 0.0 else "KINETIC",
+		"traits": traits,
+		"abilities": abilities,
+		"weak_points": weak_points,
+		"rows": rows,
+		"state": state,
+		"phase": GameState.phase,
+		"adapt": HudCanvas.adapt_text(m.adaptation),
+		"scan_progress": 1.0,
+	}
 
 
-func _power() -> Dictionary:
+func _systems() -> Dictionary:
 	var w: MechWeapons = mech.weapons
-	return {"alloc": mech.power.allocation, "mult": Vector3(mech.power.mult(0), mech.power.mult(1), mech.power.mult(2)),
-		"heat": mech.heat.fraction(), "overheated": mech.heat.is_overheated(), "warning": mech.heat.is_warning(),
-		"boost": mech.boost.level() / maxf(float(mech.boost.max_charges), 1.0), "ammo": int(w.ammo), "ammo_max": w.missiles.ammo_max,
-		"weight": mech.stats.loadout_weight, "capacity": mech.stats.weight_capacity,
-		"class": StatResolver.WeightClass.keys()[mech.stats.weight_class], "draw": mech.stats.power_draw, "output": mech.stats.reactor_output}
+	var left_str: String = "%s %s" % [String(w.left.stats.id).to_upper().left(8), w.left.status()] if w and w.left else "--"
+	var right_str: String = "%s %s" % [String(w.right.stats.id).to_upper().left(8), w.right.status()] if w and w.right else "--"
+	var od_text: String = "READY"
+	if mech.overdrive:
+		match mech.overdrive.state:
+			Overdrive.State.ACTIVE:
+				od_text = "ACT %.1fs" % mech.overdrive.left
+			Overdrive.State.MELTDOWN:
+				od_text = "MELTDOWN"
+			Overdrive.State.COOLDOWN:
+				od_text = "CD %d%%" % int(mech.overdrive.gauge() * 100.0)
+	return {
+		"alloc": mech.power.allocation,
+		"mult": Vector3(mech.power.mult(0), mech.power.mult(1), mech.power.mult(2)),
+		"heat": mech.heat.fraction(),
+		"overheated": mech.heat.is_overheated(),
+		"warning": mech.heat.is_warning(),
+		"boost": mech.boost.level() / maxf(float(mech.boost.max_charges), 1.0),
+		"jets": mech.jets.fuel,
+		"shield": mech.shield.capacity / maxf(mech.shield.capacity_max, 1.0),
+		"shield_broken": mech.shield.is_broken(),
+		"ammo": int(w.ammo) if w else 0,
+		"ammo_max": w.missiles.ammo_max if w and w.missiles else 0,
+		"left_arm": left_str,
+		"right_arm": right_str,
+		"overdrive": od_text,
+		"sync": mech.get(&"sync_ratio") if mech.get(&"sync_ratio") != null else 80.0,
+		"emergency_left": mech.get(&"emergency_power_left") if mech.get(&"emergency_power_left") != null else -1.0,
+		"weight": mech.stats.loadout_weight,
+		"capacity": mech.stats.weight_capacity,
+		"class": StatResolver.WeightClass.keys()[mech.stats.weight_class],
+		"draw": mech.stats.power_draw,
+		"output": mech.stats.reactor_output,
+	}
+
+
+func _comms() -> Dictionary:
+	var speaker: String = "STANDBY"
+	var body: String = ""
+	var active: bool = not _comms_queue.is_empty()
+	if active:
+		speaker = str(_comms_queue[0][0])
+		body = str(_comms_queue[0][1])
+	var mission_status: String = ""
+	var bonus_line: String = ""
+	if GameState.mission and GameState.mission.objective:
+		mission_status = GameState.mission.objective.status()
+		if GameState.mission.bonus != &"":
+			bonus_line = MissionObjective.bonus_text(GameState.mission.bonus).to_upper()
+	return {
+		"active": active,
+		"speaker": speaker,
+		"body": body,
+		"full_line": comms_text(),
+		"objective": _objective,
+		"mission_status": mission_status,
+		"bonus": bonus_line,
+	}
+
+
+func _support() -> Dictionary:
+	var items: Array = []
+	if mech.support and mech.support.deck:
+		var deck: SupportDeck = mech.support.deck
+		for i: int in deck.slots.size():
+			var key: String = Bindings.key(StringName("support_%d" % (i + 1))) if i < 4 else "-"
+			items.append({
+				"key": key,
+				"name": deck.slots[i].def.display_name.to_upper(),
+				"status": deck.status(i),
+				"ready": deck.ready(i),
+			})
+	return {"slots": items, "mark_set": mech.support != null and mech.support.mark.is_finite()}
+
+
+func _feed() -> Dictionary:
+	var mode: int = Settings.s7_feed_mode
+	var dmg_frac: float = 1.0 - clampf(mech.integrity.structure / maxf(mech.stats.structure_max, 1.0), 0.0, 1.0)
+	var sync_val: float = float(mech.get(&"sync_ratio")) if mech.get(&"sync_ratio") != null else 80.0
+	var bpm: int = clampi(roundi(72.0 + dmg_frac * 65.0 + maxf(sync_val - 80.0, 0.0) * 0.4 + mech.heat.fraction() * 28.0), 58, 195)
+	var stress: float = clampf(dmg_frac * 0.7 + mech.heat.fraction() * 0.3 + (0.2 if mech.cockpit and mech.cockpit.alert != MechIntegrity.Alert.NORMAL else 0.0), 0.0, 1.0)
+	var rear_threat: bool = false
+	if GameState.monster and is_instance_valid(GameState.monster):
+		var to_m: Vector3 = (GameState.monster.global_position - mech.global_position).normalized()
+		rear_threat = mech.aim_direction().dot(to_m) < -0.2
+	return {
+		"mode": mode,
+		"bpm": bpm,
+		"stress": stress,
+		"sync": sync_val,
+		"rear_threat": rear_threat,
+		"cutin": _phase_cutin_text if _phase_cutin_left > 0.0 else "",
+	}
 
 
 # --- draw ---------------------------------------------------------------------------
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), BG)
-	if _emp_left > 0.0:
-		_static(1.0)
-		_text(Vector2(96, 108), "SIGNAL LOST", CRIT, 22)
+	var pal: Dictionary = Settings.hud_colors()
+	var bg: Color = pal["bg"] as Color
+	var fg: Color = (pal["primary"] as Color) * Settings.hud_brightness * power_dim
+	var sec: Color = (pal["secondary"] as Color) * Settings.hud_brightness * power_dim
+	var dim := Color(fg.r, fg.g, fg.b, 0.42)
+	var warn: Color = (pal["alert"] as Color) * Settings.hud_brightness * power_dim
+	var crit: Color = (pal["danger"] as Color) * Settings.hud_brightness * power_dim
+	var friendly: Color = (pal["friendly"] as Color) * Settings.hud_brightness * power_dim
+
+	draw_rect(Rect2(Vector2.ZERO, size), bg)
+	if dead:
+		_text(Vector2(104, 106), "NO SIGNAL", crit, 18)
 		return
-	_text(Vector2(8, 18), TITLES[kind], DIM, 14)
+	if _emp_left > 0.0:
+		_static(1.0, fg)
+		_text(Vector2(92, 108), "SIGNAL LOST", crit, 22)
+		return
+	_text(Vector2(8, 16), TITLES[kind], dim, 12)
 	if data.is_empty():
+		draw_rect(Rect2(Vector2.ZERO, size), dim, false, 2.0)
 		return
 	match kind:
 		Kind.SCHEMATIC:
-			_draw_schematic()
-		Kind.RADAR:
-			_draw_radar()
-		Kind.MONSTER:
-			_draw_monster()
-		Kind.POWER:
-			_draw_power()
-	draw_rect(Rect2(Vector2.ZERO, size), DIM, false, 2.0)
+			_draw_schematic(fg, sec, dim, warn, crit)
+		Kind.TACTICAL:
+			_draw_tactical(fg, sec, dim, warn, crit, friendly)
+		Kind.ANALYSIS:
+			_draw_analysis(fg, sec, dim, warn, crit)
+		Kind.SYSTEMS:
+			_draw_systems(fg, sec, dim, warn, crit, friendly)
+		Kind.COMMS:
+			_draw_comms(fg, sec, dim, warn, friendly)
+		Kind.SUPPORT:
+			_draw_support(fg, sec, dim, warn, friendly)
+		Kind.FEED:
+			_draw_feed(fg, sec, dim, warn, crit, friendly)
+	draw_rect(Rect2(Vector2.ZERO, size), dim, false, 2.0)
 
 
-func _col(f: float, threshold: float = 0.5) -> Color:
+func _col(f: float, threshold: float, fg: Color, warn: Color, crit: Color) -> Color:
 	if f <= 0.0:
-		return CRIT
-	return WARN if f < threshold else FG
+		return crit
+	return warn if f < threshold else fg
 
 
-func _draw_schematic() -> void:
+func _draw_schematic(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color) -> void:
 	var parts: Dictionary = data["parts"]
+	var marks: Dictionary = data.get("marks", {})
 	for c: StringName in BLOCKS:
 		if not parts.has(c):
 			continue
-		var f: float = parts[c]
+		var f: float = float(parts[c])
 		var r: Rect2 = BLOCKS[c]
-		var col: Color = _col(f, float(data["damaged"]))
+		var col: Color = _col(f, float(data["damaged"]), sec, warn, crit)
 		draw_rect(r, Color(col, 0.25 + 0.5 * f))
 		draw_rect(r, col, false, 2.0)
+		var mc: int = int(marks.get(c, 0))
+		if mc > 0:
+			_text(r.position + Vector2(3, 12), "x%d" % mc, warn, 10)
 		if data["repairing"] == c:
-			draw_rect(r.grow(3.0), WARN, false, 1.5)
-	var s: float = data["structure"]
-	_bar(Rect2(250, 40, 14, 140), s, _col(s, 0.25), true)
-	_text(Vector2(240, 194), "STR", DIM, 12)
-	_text(Vector2(8, 192), "REPAIR x%d" % int(data["charges"]), FG if int(data["charges"]) > 0 else CRIT, 14)
+			draw_rect(r.grow(3.0), warn, false, 1.5)
+	var s: float = float(data["structure"])
+	_bar(Rect2(256, 36, 14, 140), s, _col(s, 0.25, fg, warn, crit), true)
+	_text(Vector2(246, 192), "STR", dim, 11)
+	_text(Vector2(8, 190), "REPAIR x%d" % int(data["charges"]), fg if int(data["charges"]) > 0 else crit, 13)
+	if bool(data.get("overheated", false)):
+		_text(Vector2(105, 190), "OVERHEAT", crit, 12)
+	elif bool(data.get("heat_warn", false)):
+		_text(Vector2(105, 190), "HEAT WARN", warn, 12)
 
 
-func _draw_radar() -> void:
+func _draw_tactical(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color, friendly: Color) -> void:
 	if bool(data["blank"]):
-		_static(0.35)
-		_text(Vector2(100, 108), "NO RADAR", CRIT, 20)
+		_static(0.35, fg)
+		_text(Vector2(96, 108), "NO RADAR", crit, 20)
 		return
 	var c := Vector2(size.x * 0.5, size.y * 0.55)
 	var k: float = (size.y * 0.5) / RADAR_RANGE
-	var noise: float = data["noise"]
+	var noise: float = float(data["noise"])
 	for r: float in [0.33, 0.66, 1.0]:
-		draw_arc(c, RADAR_RANGE * r * k, 0.0, TAU, 40, DIM, 1.0)
+		draw_arc(c, RADAR_RANGE * r * k, 0.0, TAU, 40, dim, 1.0)
 	for b: Array in data["buildings"]:
 		var poly := PackedVector2Array()
 		for p: Vector2 in b[0] as PackedVector2Array:
 			poly.append(c + p * k)
 		poly.append(poly[0])
-		draw_polyline(poly, Color(FG, 0.2) if bool(b[1]) else Color(FG, 0.55), 1.0)
+		draw_polyline(poly, Color(fg, 0.18) if bool(b[1]) else Color(fg, 0.45), 1.0)
 	for h: Array in data["hazards"]:
 		var hp: Vector2 = c + (h[0] as Vector2) * k
 		draw_colored_polygon(PackedVector2Array([hp + Vector2(0, -4), hp + Vector2(4, 3), hp + Vector2(-4, 3)]),
-			Color(0.4, 0.7, 1.0) if bool(h[1]) else WARN)
+			friendly if bool(h[1]) else warn)
 	for f: Vector2 in data["fires"]:
-		draw_circle(c + f * k, 2.5, Color(1.0, 0.45, 0.1))
-	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -7), c + Vector2(5, 5), c + Vector2(-5, 5)]), FG)
+		draw_circle(c + f * k, 2.5, warn)
+	for obj: Vector2 in data.get("objectives", []):
+		var op: Vector2 = c + obj * k
+		draw_rect(Rect2(op - Vector2(4, 4), Vector2(8, 8)), friendly, false, 1.5)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -7), c + Vector2(5, 5), c + Vector2(-5, 5)]), sec)
 	if data["mark"] != null:
 		var mk: Vector2 = c + (data["mark"] as Vector2) * k
-		draw_line(mk - Vector2(5, 5), mk + Vector2(5, 5), WARN, 2.0)
-		draw_line(mk - Vector2(5, -5), mk + Vector2(5, -5), WARN, 2.0)
+		draw_line(mk - Vector2(5, 5), mk + Vector2(5, 5), friendly, 2.0)
+		draw_line(mk - Vector2(5, -5), mk + Vector2(5, -5), friendly, 2.0)
 	if data["monster"] != null:
 		var jitter := Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * noise * 30.0
 		var mp: Vector2 = c + ((data["monster"] as Vector2) + jitter) * k
 		var edge: float = minf(size.x, size.y) * 0.5 - 6.0
 		if mp.distance_to(c) > edge:
 			mp = c + (mp - c).normalized() * edge
-		draw_circle(mp, 6.0, CRIT)
-		draw_line(mp, c + (data["monster_fwd"] as Vector2) * k, CRIT, 2.0)
+		draw_circle(mp, 6.0, crit)
+		draw_line(mp, c + (data["monster_fwd"] as Vector2) * k, crit, 2.0)
+	_text(Vector2(8, 194), str(data.get("weather", "")).to_upper().left(24), dim, 10)
 	if noise > 0.0:
-		_static(noise * 0.5)
+		_static(noise * 0.5, fg)
 
 
-func _draw_monster() -> void:
-	_text(Vector2(110, 18), "PHASE %d" % int(data["phase"]), CRIT, 14)
-	_text(Vector2(200, 18), str(data["state"]), WARN if str(data["state"]) != "HOSTILE" else DIM, 14)
-	var y: float = 34.0
+## S3 Analysis drawing: qualitative condition tags, weak points, adaptation,
+## size class and element. NEVER draws any enemy health bar or number.
+func _draw_analysis(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color) -> void:
+	_text(Vector2(108, 16), "PH %d  %s" % [int(data["phase"]), str(data["size_class"])], warn, 11)
+	_text(Vector2(8, 32), "%s  [%s]" % [str(data["target_name"]), str(data["state"])], fg, 12)
+	var y: float = 48.0
 	for row: Array in data["rows"]:
-		var f: float = row[1]
-		var note: String = row[2]
-		var col: Color = CRIT if note == "SEVERED" or note == "EXPOSED" else (WARN if note != "OK" and note != "SHIELDED" else FG)
-		_text(Vector2(8, y + 11.0), row[0] as String, col, 13)
-		_bar(Rect2(88, y + 2.0, 120, 9), f, col, false)
-		_text(Vector2(216, y + 11.0), note, col, 13)
-		y += 16.0
-	_text(Vector2(8, 194), str(data["adapt"]), WARN, 13)
+		var note: String = str(row[1])
+		var tier: int = int(row[2])
+		var col: Color = crit if (note == "SEVERED" or note == "EXPOSED" or tier >= 3) else (warn if tier >= 1 else sec)
+		_text(Vector2(8, y), str(row[0]), dim, 11)
+		_text(Vector2(128, y), note, col, 11)
+		y += 14.0
+		if y > 162.0:
+			break
+	var wp: Array = data.get("weak_points", [])
+	if not wp.is_empty():
+		_text(Vector2(8, 178), "WEAK: " + ", ".join(wp), warn, 11)
+	var adapt: String = str(data.get("adapt", ""))
+	if adapt != "":
+		_text(Vector2(8, 193), adapt, crit, 11)
 
 
-func _draw_power() -> void:
+func _draw_systems(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color, friendly: Color) -> void:
 	var al: Vector3 = data["alloc"]
-	var mult: Vector3 = data["mult"]
 	var names: Array[String] = ["WPN", "SHD", "MOB"]
 	for i: int in 3:
-		var x: float = 16.0 + 40.0 * float(i)
-		_bar(Rect2(x, 40, 22, 120), al[i], Color(0.6, 0.8, 1.0), true)
-		_text(Vector2(x - 2.0, 176), names[i], DIM, 12)
-		_text(Vector2(x - 4.0, 192), "%.1f" % mult[i], FG, 12)
-	var heat: float = data["heat"]
-	var hc: Color = CRIT if bool(data["overheated"]) else (WARN if bool(data["warning"]) else FG)
-	_bar(Rect2(150, 40, 26, 120), heat, hc, true)
-	_text(Vector2(146, 176), "HEAT", hc, 12)
-	_bar(Rect2(200, 40, 16, 120), data["boost"], FG, true)
-	_text(Vector2(192, 176), "DSH", DIM, 12)
-	var ammo: int = data["ammo"]
-	_text(Vector2(232, 60), "MSL", DIM, 12)
-	_text(Vector2(232, 80), "%d/%d" % [ammo, int(data["ammo_max"])], FG if ammo > 0 else CRIT, 16)
-	var weight: float = data["weight"]
+		var x: float = 12.0 + 30.0 * float(i)
+		_bar(Rect2(x, 32, 18, 86), al[i], friendly, true)
+		_text(Vector2(x - 1.0, 132), names[i], dim, 10)
+	var heat: float = float(data["heat"])
+	var hc: Color = crit if bool(data["overheated"]) else (warn if bool(data["warning"]) else fg)
+	_bar(Rect2(108, 32, 20, 86), heat, hc, true)
+	_text(Vector2(105, 132), "HT", hc, 10)
+	_bar(Rect2(136, 32, 14, 86), float(data["shield"]), crit if bool(data["shield_broken"]) else friendly, true)
+	_text(Vector2(134, 132), "SH", dim, 10)
+	_bar(Rect2(158, 32, 14, 86), float(data["boost"]), sec, true)
+	_text(Vector2(156, 132), "BS", dim, 10)
+	_bar(Rect2(180, 32, 14, 86), float(data["jets"]), fg, true)
+	_text(Vector2(178, 132), "JT", dim, 10)
+	_text(Vector2(204, 44), "L:%s" % str(data["left_arm"]), fg, 10)
+	_text(Vector2(204, 58), "R:%s" % str(data["right_arm"]), fg, 10)
+	_text(Vector2(204, 74), "MSL %d/%d" % [int(data["ammo"]), int(data["ammo_max"])], fg if int(data["ammo"]) > 0 else crit, 11)
+	_text(Vector2(204, 90), "OD %s" % str(data["overdrive"]), warn, 10)
+	_text(Vector2(204, 106), "SYNC %d%%" % roundi(float(data["sync"])), sec, 11)
+	var em: float = float(data.get("emergency_left", -1.0))
+	if em >= 0.0:
+		_text(Vector2(204, 122), "RES %02d:%02d" % [int(em / 60.0), int(em) % 60], crit, 11)
+	var weight: float = float(data["weight"])
 	var over: bool = weight > float(data["capacity"])
-	_text(Vector2(232, 112), "WT " + String(data["class"]).left(1), DIM, 12)
-	_text(Vector2(232, 130), "%d/%dt" % [int(weight), int(data["capacity"])], CRIT if over else FG, 14)
-	var used: float = data["draw"]
-	_text(Vector2(232, 156), "DRAW", DIM, 12)
-	_text(Vector2(232, 174), "%d/%d" % [int(used), int(data["output"])], CRIT if used > float(data["output"]) else FG, 14)
+	_text(Vector2(12, 156), "WT %s %d/%dt" % [String(data["class"]).left(1), int(weight), int(data["capacity"])], crit if over else fg, 11)
+	var used: float = float(data["draw"])
+	_text(Vector2(12, 174), "PWR %d/%d" % [int(used), int(data["output"])], crit if used > float(data["output"]) else fg, 11)
+
+
+func _draw_comms(fg: Color, sec: Color, dim: Color, warn: Color, friendly: Color) -> void:
+	# Sound-only comms window: black box, speaker name, animated waveform, no portraits (spec 1.7).
+	draw_rect(Rect2(8, 24, 304, 62), Color(0.0, 0.0, 0.0, 0.92))
+	draw_rect(Rect2(8, 24, 304, 62), friendly if bool(data["active"]) else dim, false, 1.5)
+	_text(Vector2(14, 40), "SOUND ONLY // " + str(data["speaker"]), friendly if bool(data["active"]) else dim, 11)
+	var mid_y: float = 64.0
+	var amp: float = 14.0 if bool(data["active"]) else 1.5
+	var pts := PackedVector2Array()
+	for i: int in 44:
+		var x: float = 16.0 + float(i) * 6.6
+		var wave: float = sin(_clock * 14.0 + float(i) * 0.7) * cos(_clock * 5.0 + float(i) * 0.3) * amp
+		pts.append(Vector2(x, mid_y + wave))
+	draw_polyline(pts, sec if bool(data["active"]) else dim, 1.5)
+	var body: String = str(data["body"])
+	if body != "":
+		_text(Vector2(10, 108), body.left(38), fg, 12)
+		if body.length() > 38:
+			_text(Vector2(10, 124), body.substr(38, 38), fg, 12)
+	var obj: String = str(data["objective"])
+	if obj != "":
+		_text(Vector2(10, 152), "OBJ: " + obj.left(34), warn, 11)
+	var ms: String = str(data["mission_status"])
+	if ms != "":
+		_text(Vector2(10, 170), ms.left(38), friendly, 11)
+	var bon: String = str(data["bonus"])
+	if bon != "":
+		_text(Vector2(10, 188), "BONUS: " + bon.left(30), dim, 10)
+
+
+func _draw_support(_fg: Color, sec: Color, dim: Color, warn: Color, friendly: Color) -> void:
+	var slots: Array = data.get("slots", [])
+	var y: float = 38.0
+	if slots.is_empty():
+		_text(Vector2(12, 60), "NO SUPPORTS ASSIGNED", dim, 12)
+	for entry: Dictionary in slots:
+		var is_ready: bool = bool(entry["ready"])
+		var col: Color = friendly if is_ready else dim
+		_text(Vector2(10, y), "[%s] %s" % [str(entry["key"]), str(entry["name"]).left(18)], col, 12)
+		_text(Vector2(226, y), str(entry["status"]), sec if is_ready else warn, 12)
+		y += 30.0
+	_text(Vector2(10, 186), "MAP MARK: %s" % ("SET" if bool(data.get("mark_set", false)) else "RETICLE"), friendly if bool(data.get("mark_set", false)) else dim, 11)
+
+
+func _draw_feed(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color, friendly: Color) -> void:
+	var cutin: String = str(data.get("cutin", ""))
+	if cutin != "":
+		draw_rect(Rect2(8, 30, 304, 150), Color(crit, 0.25))
+		draw_rect(Rect2(8, 30, 304, 150), crit, false, 2.0)
+		_text(Vector2(86, 112), cutin, crit, 28)
+		return
+	var mode: int = int(data.get("mode", 0))
+	if mode == Settings.S7FeedMode.REAR_CAM:
+		_text(Vector2(12, 36), "REAR OPTIC FEED", friendly, 12)
+		draw_rect(Rect2(14, 46, 292, 118), Color(fg, 0.08))
+		draw_rect(Rect2(14, 46, 292, 118), dim, false, 1.0)
+		var warn_txt: String = "HOSTILE BEHIND" if bool(data["rear_threat"]) else "REAR SECTOR CLEAR"
+		_text(Vector2(76, 110), warn_txt, crit if bool(data["rear_threat"]) else sec, 15)
+	elif mode == Settings.S7FeedMode.DRONE_CAM:
+		_text(Vector2(12, 36), "OVERWATCH DRONE FEED", friendly, 12)
+		draw_rect(Rect2(14, 46, 292, 118), Color(friendly, 0.08))
+		draw_rect(Rect2(14, 46, 292, 118), friendly, false, 1.0)
+		_text(Vector2(66, 110), "TELEMETRY ACTIVE", sec, 14)
+	else:
+		# Pilot Vitals (spec v2.1 1.8): cosmetic HR + stress + ECG trace.
+		var bpm: int = int(data["bpm"])
+		var stress: float = float(data["stress"])
+		var col: Color = crit if stress > 0.7 else (warn if stress > 0.4 else sec)
+		_text(Vector2(12, 38), "PILOT VITALS", dim, 11)
+		_text(Vector2(12, 62), "HR %d BPM" % bpm, col, 18)
+		_text(Vector2(170, 62), "SYNC %d%%" % roundi(float(data["sync"])), fg, 16)
+		var ecg := PackedVector2Array()
+		var freq: float = float(bpm) / 60.0
+		for i: int in 48:
+			var x: float = 12.0 + float(i) * 6.2
+			var ph: float = fposmod(_clock * freq + float(i) * 0.08, 1.0)
+			var spike: float = 0.0
+			if ph > 0.44 and ph < 0.48:
+				spike = -24.0
+			elif ph >= 0.48 and ph < 0.52:
+				spike = 12.0
+			elif ph > 0.56 and ph < 0.64:
+				spike = -6.0
+			ecg.append(Vector2(x, 116.0 + spike))
+		draw_polyline(ecg, col, 2.0)
+		_text(Vector2(12, 160), "STRESS", dim, 11)
+		_bar(Rect2(72, 149, 226, 12), stress, col, false)
 
 
 func _bar(r: Rect2, f: float, col: Color, vertical: bool) -> void:
@@ -298,11 +643,12 @@ func _bar(r: Rect2, f: float, col: Color, vertical: bool) -> void:
 	draw_rect(r, col, false, 1.0)
 
 
-func _static(amount: float) -> void:
-	for i: int in int(amount * 500.0):
+func _static(amount: float, fg: Color) -> void:
+	for _i: int in int(amount * 260.0):
 		var p := Vector2(_rng.randf() * size.x, _rng.randf() * size.y)
-		draw_rect(Rect2(p, Vector2(2.0 + _rng.randf() * 6.0, 2.0)), Color(FG, _rng.randf() * 0.6))
+		draw_rect(Rect2(p, Vector2(2.0 + _rng.randf() * 6.0, 2.0)), Color(fg, _rng.randf() * 0.6))
 
 
 func _text(pos: Vector2, s: String, col: Color, fs: int) -> void:
-	draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+	var scaled_fs: int = maxi(roundi(float(fs) * clampf(Settings.hud_scale, 0.8, 1.35)), 8)
+	draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, scaled_fs, col)

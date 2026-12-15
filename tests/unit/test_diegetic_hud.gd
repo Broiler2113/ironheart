@@ -1,0 +1,125 @@
+extends GutTest
+## Spec v2.1 X2 acceptance tests:
+## - UI audit test: zero release HUD widgets reveal enemy health.
+## - Flat screen-space CanvasLayer mission HUD is removed.
+## - F3 DebugOverlay is disabled in non-debug (release) builds.
+## - Glass projection maps world points to expected glass UV and occludes behind struts.
+## - All 7 required screens S1..S7 exist with live data, and S3 has NO enemy health.
+## - Every monster part damage tier has distinct visual state flags.
+## - ConditionEvent bank has all 11 events, priority ordering, anti-spam cooldowns.
+## - Degradation (sensor damage, glass crack, shatter) updates glass HUD state.
+
+
+func test_ui_audit_no_release_widget_reveals_enemy_health() -> void:
+	var widgets: Array[HudWidgetDef] = HudWidgetRegistry.release_widgets()
+	assert_gt(widgets.size(), 15, "release widget registry lists glass and S1..S7 widgets")
+	for w: HudWidgetDef in widgets:
+		assert_false(w.reveals_enemy_health, "HARD RULE (spec v2.1 1.5): release widget '%s' must not reveal enemy health" % w.id)
+	assert_false(HudWidgetRegistry.has_enemy_health_widget())
+
+
+func test_no_flat_overlay_hud_and_debug_overlay_release_gate() -> void:
+	var hud: Node = Hud.new()
+	add_child_autofree(hud)
+	assert_false(hud is CanvasLayer, "Hud must not be a flat screen-space CanvasLayer overlay")
+	assert_true(DebugOverlay.can_show_in_build(true), "debug overlay allowed in debug builds")
+	assert_false(DebugOverlay.can_show_in_build(false), "debug overlay blocked in release builds")
+
+
+func test_glass_projection_maps_uv_and_strut_occlusion() -> void:
+	var cp := Cockpit.new()
+	add_child_autofree(cp)
+	cp.build()
+	assert_eq(cp.screens.size(), 7, "all 7 required screens S1..S7 built")
+	for sid: StringName in CockpitScreen.SCREEN_IDS:
+		assert_not_null(cp.screen_by_id(sid), "screen %s exists" % sid)
+		assert_not_null(cp.screen_quad_by_id(sid), "screen quad %s exists" % sid)
+
+	var eye_w: Vector3 = cp.to_global(cp.eye_position)
+	# Straight ahead maps near center of the glass viewport (uv ~ 0.5, 0.5).
+	var center_world: Vector3 = cp.to_global(cp.eye_position + Vector3(0.0, 0.0, -40.0))
+	var res: Dictionary = cp.project_world_to_glass(center_world, eye_w)
+	assert_true(bool(res["visible"]), "straight-ahead point hits center pane")
+	assert_false(bool(res["occluded_by_strut"]))
+	assert_almost_eq((res["uv"] as Vector2).x, 0.5, 0.05)
+	assert_almost_eq((res["uv"] as Vector2).y, 0.5, 0.05)
+
+	# Point directly behind right-center strut at x = 0.85 is occluded.
+	var strut_dir: Vector3 = (Vector3(0.85, Cockpit.WINDOW_CENTER_Y, Cockpit.WINDOW_Z + 0.06) - cp.eye_position).normalized()
+	var occluded_world: Vector3 = cp.to_global(cp.eye_position + strut_dir * 40.0)
+	var occ: Dictionary = cp.project_world_to_glass(occluded_world, eye_w)
+	assert_false(bool(occ["visible"]), "strut creates a genuine blind spot")
+	assert_true(bool(occ["occluded_by_strut"]), "flagged as strut occlusion")
+
+	# Shattering center pane removes HUD projection on that pane.
+	var center_reg: GlassRegion = cp.glass_regions[1]
+	center_reg.apply_damage(999.0)
+	assert_true(center_reg.shattered, "center pane shatters when HP hits 0")
+	var after_shatter: Dictionary = cp.project_world_to_glass(center_world, eye_w)
+	assert_false(bool(after_shatter["visible"]), "shattered glass removes HUD projection in that region")
+
+
+func test_degradation_and_glass_crack_reach_shader() -> void:
+	var cp := Cockpit.new()
+	add_child_autofree(cp)
+	cp.build()
+	cp.glass_state.impact(Vector2(0.5, 0.5), 0.8)
+	cp.set_glass_hud_state(0.6, 0.25, 0.7)
+	var mat: ShaderMaterial = cp.glass_regions[1].hud_mat
+	assert_almost_eq(float(mat.get_shader_parameter(&"degradation")), 0.6, 0.01)
+	assert_almost_eq(float(mat.get_shader_parameter(&"emp")), 0.25, 0.01)
+	assert_almost_eq(float(mat.get_shader_parameter(&"power_dim")), 0.7, 0.01)
+	assert_gt(float(mat.get_shader_parameter(&"crack_amount")), 0.1, "cracks feed HUD distortion")
+
+
+func test_monster_part_damage_tiers_have_distinct_visual_flags() -> void:
+	var stats: MonsterStats = load("res://data/monster/monster_stats.tres") as MonsterStats
+	var m := MonsterDamageModel.new()
+	m.configure(stats)
+	var s0: Dictionary = m.part_visual_state(&"left_arm")
+	m.hp[&"left_arm"] = m.max_hp[&"left_arm"] * 0.6
+	var s1: Dictionary = m.part_visual_state(&"left_arm")
+	m.hp[&"left_arm"] = m.max_hp[&"left_arm"] * 0.2
+	var s2: Dictionary = m.part_visual_state(&"left_arm")
+	m.hp[&"left_arm"] = 0.0
+	m.broken[&"left_arm"] = true
+	m.severed[&"left_arm"] = true
+	var s3: Dictionary = m.part_visual_state(&"left_arm")
+	assert_eq(int(s0["tier"]), MonsterDamageModel.VisualTier.INTACT)
+	assert_eq(int(s1["tier"]), MonsterDamageModel.VisualTier.WOUNDED)
+	assert_eq(int(s2["tier"]), MonsterDamageModel.VisualTier.CRITICAL)
+	assert_eq(int(s3["tier"]), MonsterDamageModel.VisualTier.DESTROYED)
+	assert_false(bool(s0["scarred"]))
+	assert_true(bool(s1["scarred"]) and not bool(s1["cracked_or_bleeding"]))
+	assert_true(bool(s2["cracked_or_bleeding"]) and bool(s2["steam_ooze"]) and not bool(s2["missing_or_severed"]))
+	assert_true(bool(s3["missing_or_severed"]) and bool(s3["severed"]))
+
+
+func test_condition_event_bank_and_banner_anti_spam() -> void:
+	var bank: ConditionEventBank = ConditionEventBank.get_bank()
+	assert_not_null(bank)
+	for ev_id: StringName in [&"ARMOR_BREACH", &"PLATE_LOST", &"PART_SEVERED", &"WEAPON_DISABLED",
+			&"LEG_DISABLED", &"CORE_EXPOSED", &"STAGGERED", &"COLLAPSED", &"REGENERATING", &"ENRAGED", &"PHASE_SHIFT"]:
+		var ev: ConditionEvent = bank.get_event(ev_id)
+		assert_not_null(ev, "ConditionEvent '%s' present" % ev_id)
+		assert_ne(ev.banner_text, "")
+		assert_gt(ev.cooldown, 0.0)
+	var hud_c := HudCanvas.new()
+	add_child_autofree(hud_c)
+	assert_true(hud_c.push_condition_event(&"PLATE_LOST", "PLATE 1"))
+	assert_false(hud_c.push_condition_event(&"PLATE_LOST", "PLATE 1"), "cooldown prevents duplicate banner spam")
+	assert_true(hud_c.push_condition_event(&"CORE_EXPOSED", "KORVAN"))
+	assert_true(hud_c.push_condition_event(&"PHASE_SHIFT", "PHASE 2"))
+	assert_lte(hud_c.active_banners.size(), HudCanvas.MAX_VISIBLE_BANNERS, "at most 2 banners visible at once")
+	assert_eq(hud_c.active_banners[0]["key"], &"PHASE_SHIFT", "highest priority banner sorts first")
+
+
+func test_readability_palettes_are_distinct() -> void:
+	var orig: int = Settings.colorblind_palette
+	var primaries: Array[Color] = []
+	for i: int in 4:
+		Settings.colorblind_palette = i
+		primaries.append(Settings.hud_colors()["danger"] as Color)
+	Settings.colorblind_palette = orig
+	assert_ne(primaries[0], primaries[1], "deuteranopia danger colour differs from default")
+	assert_ne(primaries[0], primaries[2], "protanopia danger colour differs from default")

@@ -108,6 +108,55 @@ func limp() -> float:
 	return l
 
 
+## Distinct visual damage tiers per part (spec v2.1 1.5: at least 3 visible
+## damage states replacing health bars).
+enum VisualTier { INTACT, WOUNDED, CRITICAL, DESTROYED }
+
+
+func part_visual_tier(id: StringName) -> int:
+	if bool(severed.get(id, false)) or bool(broken.get(id, false)) or not alive(id):
+		return VisualTier.DESTROYED
+	var f: float = fraction(id)
+	if f <= 0.35:
+		return VisualTier.CRITICAL
+	if f <= 0.72:
+		return VisualTier.WOUNDED
+	return VisualTier.INTACT
+
+
+## Visual state descriptor for a part (tested: every damage tier has distinct visual flags).
+func part_visual_state(id: StringName) -> Dictionary:
+	var tier: int = part_visual_tier(id)
+	var is_plate: bool = PLATES.has(id)
+	var is_leg: bool = LEGS.has(id)
+	var is_core: bool = id == &"core"
+	var sev: bool = bool(severed.get(id, false))
+	var brk: bool = bool(broken.get(id, false))
+	var label: String = "INTACT"
+	match tier:
+		VisualTier.WOUNDED:
+			label = "SCARRED" if not is_plate else "CRACKED"
+		VisualTier.CRITICAL:
+			label = "HEAVY WOUNDS" if not is_plate else "FRACTURED"
+		VisualTier.DESTROYED:
+			label = "SEVERED" if sev else ("SHED" if is_plate else "BROKEN")
+	if is_core:
+		label = "EXPOSED" if core_exposed() else "SHIELDED"
+	return {
+		"tier": tier,
+		"label": label,
+		"wound_shader": float(tier) / 3.0,
+		"scarred": tier >= VisualTier.WOUNDED,
+		"cracked_or_bleeding": tier >= VisualTier.CRITICAL,
+		"steam_ooze": tier >= VisualTier.CRITICAL,
+		"missing_or_severed": tier == VisualTier.DESTROYED,
+		"severed": sev,
+		"broken": brk,
+		"limping": is_leg and tier >= VisualTier.CRITICAL,
+		"core_exposed": is_core and core_exposed(),
+	}
+
+
 func has_part(id: StringName) -> bool:
 	return not bool(severed.get(id, true))
 
