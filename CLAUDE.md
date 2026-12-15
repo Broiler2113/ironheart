@@ -160,7 +160,11 @@ top of the v1 code one v2 milestone at a time (progress below);
   weapons are `weapon_stats_<id>.tres` plus a `mount_weapon` pattern);
   biome comms; `apex_fight`, `generated_flyer` / `generated_hive`
   scenarios; captures "newrun", "pilot" (main menu) and "flying".
-- M21: not started.
+- M21 release: done. `tests/balance/balance_runs` (not in check.sh: the
+  bot fights four Hunt monsters per region and reports clear time and
+  survival, `docs/BALANCE.md`), `soak -- --soak=1800` (the 30-minute soak),
+  `BotPilot` leads for the torso spring and punches / air-slams a monster
+  under its guns, torso pitch down to -35 degrees, version 1.0.0.
 
 ## Run / test
 
@@ -169,6 +173,7 @@ tools/check.sh          # import + lint + headless load + unit tests + scenarios
 tools/check.sh --fast   # same without the scenario scenes
 godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json   # unit tests only
 godot --headless --path . --fixed-fps 60 res://tests/scenarios/<name>.tscn             # one scenario
+godot --headless --path . --fixed-fps 60 res://tests/balance/balance_runs.tscn        # balance report (~25 min)
 godot --headless --path . --script res://tools/gen_input_map.gd                       # regenerate [input] in project.godot
 tools/capture.sh res://scenes/arena/arena.tscn res://tests/screens/x.png 120 [setup]   # real-renderer screenshot (Xvfb + lavapipe, ~1 min; setup "weather:fog,time:night,season:winter" pins the weather)
 godot --headless --path . --export-release "Linux" build/linux/ironheart.x86_64        # also "Windows Desktop" (.exe), "macOS" (.zip)
@@ -333,7 +338,7 @@ script, scene and resource so they all get parsed.
 - `autoload/` — Events, GameState, RunRng, RunState, MetaState, SaveManager, Settings, WeatherManager, AudioManager, VfxManager, DebugOverlay
 - `data/` — tuning resources (`mech/`, `monster/`, `city/`, `difficulty/`, `settings/`, `audio/`, `comms/`, `game/`)
 - `scenes/` — scene roots; `scripts/` — code by system; `shaders/`
-- `tests/unit/` — GUT tests (`test_*.gd`); `tests/scenarios/` — headless scripted scenes that quit with an exit code
+- `tests/unit/` — GUT tests (`test_*.gd`); `tests/scenarios/` — headless scripted scenes that quit with an exit code; `tests/balance/` — balance bot runs (by hand)
 - `tools/` — check script, lint, input map generator
 - `docs/` — `DEVIATIONS.md`, `TUNING.md`
 

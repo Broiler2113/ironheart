@@ -39,7 +39,7 @@ func test_torso_yaw_and_pitch_limits() -> void:
 	for i: int in 600:
 		t.update(1.0 / 60.0)
 	assert_almost_eq(t.yaw, -deg_to_rad(120.0), 0.01)
-	assert_almost_eq(t.pitch, deg_to_rad(-25.0), 0.01)
+	assert_almost_eq(t.pitch, deg_to_rad(stats.torso_pitch_min_deg), 0.01)
 
 
 func test_torso_has_inertia() -> void:

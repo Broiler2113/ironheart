@@ -46,6 +46,9 @@ const SKIP_TIME: float = 30.0
 var _skip: Dictionary = {}  ## part -> time it may be aimed at again
 var _aim_hp: float = 0.0
 var _aim_since: float = 0.0
+var _aim_point: Vector3 = Vector3.ZERO  ## where _aim pointed the guns (the part plus lead)
+var _jet_t: float = 0.0  ## seconds of jets left before the air slam dive
+var _next_slam: float = 0.0
 
 
 func poll(delta: float) -> void:
@@ -74,7 +77,7 @@ func poll(delta: float) -> void:
 		_next_press = _t + 0.2
 		return
 	var k: float = mon.stats.body_scale
-	standoff = clampf(62.0 * k, 38.0, 62.0)
+	standoff = clampf(62.0 * k, 50.0, 62.0)  # nearer, a small monster is under the guns' lowest pitch
 	flank_range = clampf(45.0 * k, 30.0, 45.0)
 	close_in = mon.stats.body_radius + 13.0
 	var brain: MonsterBrain = mon.ai.brain
@@ -87,6 +90,7 @@ func poll(delta: float) -> void:
 	_defend(c, mon, brain, threat, dist)
 	_heat_and_repair(c, threat, dist)
 	_weapons(c, mon, dist)
+	_close(c, mon, dist, delta)
 
 
 ## Alternates melee and bunker presses during a grapple.
@@ -174,8 +178,12 @@ func _aim(c: MechInput, mon: Monster) -> void:
 	var node: Node3D = mon.part_node(aim_part)
 	if node == null:
 		return
-	var lead: float = node.global_position.distance_to(mech.aim_origin()) / mech.weapons.lead_speed()
-	c.aim_target = node.global_position + mon.velocity * lead
+	# Lead the shot's flight time plus the torso spring's lag (damping /
+	# stiffness seconds behind a target moving across the view).
+	var lead: float = node.global_position.distance_to(mech.aim_origin()) / mech.weapons.lead_speed() \
+		+ mech.stats.torso_damping / mech.stats.torso_stiffness
+	_aim_point = node.global_position + mon.velocity * lead
+	c.aim_target = _aim_point
 	# Steer the mech's own target selection (missile lock, grapple prompt).
 	if mech.target_id != aim_part and not mech.integrity.menu_open and int(_t * 10.0) % 2 == 0:
 		c.cycle_target = 1
@@ -330,7 +338,7 @@ func _weapons(c: MechInput, mon: Monster, dist: float) -> void:
 	var w: MechWeapons = mech.weapons
 	var h: float = mech.heat.fraction()
 	var node: Node3D = mon.part_node(aim_part)
-	var on_target: bool = node != null and mech.aim_direction().angle_to(node.global_position - mech.aim_origin()) < deg_to_rad(4.0)
+	var on_target: bool = node != null and mech.aim_direction().angle_to(_aim_point - mech.aim_origin()) < deg_to_rad(4.0)
 	if _rotary_hot:
 		_rotary_hot = h > 0.45
 	elif h > 0.78:
@@ -344,6 +352,30 @@ func _weapons(c: MechInput, mon: Monster, dist: float) -> void:
 		and mech.target_id == aim_part and not _venting and h < 0.85
 	# Fists on a downed monster in reach.
 	if mon.model.is_down() and dist < 32.0 and _t >= _next_press:
+		_next_press = _t + 0.35
+		c.melee_pressed = true
+
+
+## A monster under the guns' lowest pitch (a small one up close): fists in
+## reach and an air slam (jets up, then the slide button dives) near it.
+func _close(c: MechInput, mon: Monster, dist: float, delta: float) -> void:
+	c.jets = false
+	if _jet_t > 0.0:
+		_jet_t -= delta
+		c.jets = _jet_t > 0.0
+		c.slide_pressed = _jet_t <= 0.0
+		return
+	var node: Node3D = mon.part_node(aim_part)
+	if node == null or mon.model.is_down():
+		return
+	var to: Vector3 = node.global_position - mech.aim_origin()
+	if atan2(to.y, Vector2(to.x, to.z).length()) > mech.torso.pitch_min + deg_to_rad(3.0):
+		return
+	if dist < mech.stats.slam_radius * 0.7 and _t >= _next_slam and mech.is_on_floor() and mech.boost_enabled():
+		_next_slam = _t + mech.stats.slam_cooldown + 1.0
+		_jet_t = 0.5
+		c.jets = true
+	elif dist < 20.0 and _t >= _next_press:
 		_next_press = _t + 0.35
 		c.melee_pressed = true
 

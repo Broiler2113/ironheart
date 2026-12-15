@@ -393,12 +393,12 @@ which has no GPU (see `docs/DEVIATIONS.md` 47):
 
 | Budget | Measured |
 |---|---|
-| Fewer than about 1500 draw calls in the main view on High | 1030 at the start of the fight (main pass plus shadow cascades, real renderer); 706 on Medium. A heavy battle measured 1388 before mesh batching |
+| Fewer than about 1500 draw calls in the main view on High | 1030 at the start of the fight (main pass plus shadow cascades, real renderer); 706 on Medium; 1205 for a Large flyer fight in 1.0 (main view 322, shadows 575, the rest the cockpit screens). A heavy battle measured 1388 before mesh batching |
 | At most 150 awake rigid bodies on High, 60 on Low | Capped by the tier's `debris_cap`; the stress test peaks at the cap |
 | At most 20k GPU particles on High | 2472 at the stress test's peak |
 | Structural passes and collider rebuilds under 2 ms a frame | 1.25 ms and 0.36 ms at peak |
 | 60 FPS at 1080p Medium and 1440p High | GPU frame time not measured; the CPU side of a frame takes 2.45 ms on average (p99 4.84 ms, worst 12.9 ms) on High |
-| No script errors or warnings in a 15-minute soak | The `soak` scenario (in `check.sh`) runs 15 minutes of the full fight, the bot in god mode against a monster with six times the HP, and fails on any error or warning, on a growing node count or an AI that stops attacking; the exported Linux build also ran 15 minutes clean |
+| No script errors or warnings in a 30-minute soak | The `soak` scenario (in `check.sh`, 15 minutes) ran 30 minutes for 1.0 (`-- --soak=1800`): the bot in god mode against a monster with twelve times the HP, no error or warning, 275 attacks, the node count steady (2826 then 2768); the exported Linux build also ran 30 minutes clean |
 
 On the build machine's software renderer (lavapipe, 960x540) the performance
 pass took a steady frame from 463 ms to 174 ms on the default tier (High
@@ -420,6 +420,18 @@ See `CLAUDE.md` for the folder map, conventions and how to run the checks.
 The `playthrough_win` scenario has a bot pilot (`BotPilot`) fight the
 whole battle at default tuning and win with the finisher in 5 to 8
 minutes of fight time; `playthrough_idle` checks that a mech that does
-nothing loses, and `soak` runs the fight for 15 minutes. `stream_traverse`
-sprints the mech 5 km across the free-roam city and holds the loading
-budget.
+nothing loses, and `soak` runs the fight for 15 minutes (`-- --soak=1800`
+for the release's 30). `stream_traverse` sprints the mech 5 km across the
+free-roam city and holds the loading budget.
+
+Balance runs (spec v2 19) are not part of `check.sh` (about 25 minutes):
+
+```bash
+godot --headless --path . --fixed-fps 60 res://tests/balance/balance_runs.tscn
+```
+
+The bot fights four Hunt monsters per region with the starter build and no
+god mode, then prints a table of results, clear times and survival per
+region, flagging wins outside 5 to 8 minutes and regions under 50%
+survival (also written to `user://balance_report.md`; the last report is in
+`docs/BALANCE.md`).

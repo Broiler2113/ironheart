@@ -485,6 +485,28 @@ Each entry: what the spec asked for, what was built instead, and why.
   fight start. The pilot's level and unlocks show on RUN COMPLETE / RUN
   OVER and on the main menu's Pilot screen.
 
+- **v2.42 M21 polish, balance and release (1.0.0).** Balance runs
+  (`tests/balance/balance_runs`, report in `docs/BALANCE.md`) use the
+  starter build at every depth (no shop purchases between fights, so deeper
+  regions test an under-built mech) and a bot tuned on the v1 large biped:
+  it beats every large monster, in 3 to 7 minutes (once under the 5 to 8
+  minute target; no HP was retuned on that basis, since a bot's clear time
+  against a generated monster is not a player's), and fails against small
+  and medium ones. The runs found small monsters fighting under the mech's
+  guns (the torso could only pitch 25 degrees down, and a 6 to 12 m monster
+  at 30 m sits 35 degrees below the cockpit): the pitch limit is now -35
+  degrees, and the bot keeps a longer stand-off, leads for the torso
+  spring's lag and punches or air-slams a monster below its guns, but it
+  still rarely beats small monsters. Spec 19's depth scaling is the size
+  class roll per region (bigger monsters deeper), Elite and Apex nodes and
+  Heat; there are no per-depth HP, damage or speed multipliers and no extra
+  traits or abilities with depth. The 30-minute soak runs the existing
+  `soak` scenario with `-- --soak=1800` by hand (`check.sh` keeps 15
+  minutes). Profiling found the spec budgets still met on High (CPU frame
+  about 3 ms mean, 1205 draw calls in a Large flyer fight), so there was no
+  further optimisation pass. The exports are the three existing presets;
+  only the Linux build was run.
+
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 
 1. **Controls additions.** The controls table has no bindings for repair, the
