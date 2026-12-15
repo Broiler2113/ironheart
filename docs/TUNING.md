@@ -1190,3 +1190,39 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 | wireframe_vision | Enables Elite wireframe enemy silhouette through smoke/fog/rubble | `false` / `true` |
 | multi_priority | Enables Elite multi-target priority (`P1`..`P3`) tagging | `false` / `true` |
 | ecm_resistance | Fractional reduction applied to incoming ECM jamming strength | 0.0 – 0.75 |
+
+## Gameplay Hooks (`data/mech/sync_config.tres`, `data/mech/emergency_power_config.tres`)
+
+### `AttackStats` addition (`scripts/monster/attack_stats.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| display_name | Human-readable attack name shown by the diegetic Pattern Readout during telegraphs (falls back to formatted `id`) | — |
+
+### `SyncConfig` (`scripts/mech/sync_config.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| min_ratio, max_ratio, start_ratio | Sync bounds and mission start ratio (%) | 0, 150, 80 |
+| gain_perfect_block | Sync gained on a perfect shield block | 2 – 8 |
+| gain_perfect_dodge | Sync gained on a boost i-frame dodge | 2 – 6 |
+| gain_weak_hit, gain_weak_streak_cap, weak_streak_window | Weak-point streak sync per hit, cap per streak, and decay window (s) | 1, 5, 3 – 6 |
+| gain_sever, gain_kill | Sync gained on severing a monster part or landing a killing blow | 4 – 10, 6 – 12 |
+| undamaged_interval, gain_undamaged | Interval (s) without damage and sync gained | 8 – 15, 1 – 4 |
+| damage_loss_per_100, damage_loss_cap | Sync lost per 100 damage taken and per-hit cap | 0.5 – 3.0, 6 – 20 |
+| loss_overheat, loss_system_failure | Sync lost on overheat or component destruction | 5 – 15, 3 – 10 |
+| idle_range_m, idle_interval, loss_idle | Long-range idle distance (m), interval (s), and sync lost | 180 – 300, 4 – 8, 0.5 – 2.0 |
+| low_threshold, max_aim_latency_sec | Sync ratio below which aim smoothing latency ramps up (max 80 ms) | 50 – 70, 0.04 – 0.10 |
+| high_threshold, peak_threshold | Sync thresholds for +5% and +10% combat bonuses & HUD glow | 95 – 105, 115 – 130 |
+| high_damage_bonus, high_cooldown_bonus | Damage and cooldown recovery bonus at `high_threshold` | 0.03 – 0.10 |
+| peak_damage_bonus, peak_boost_bonus | Damage and boost recharge bonus above `peak_threshold` | 0.08 – 0.15 |
+
+### `EmergencyPowerConfig` (`scripts/mech/emergency_power_config.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| reactor_threshold | Reactor HP fraction below which emergency battery reserve activates | 0.2 – 0.4 |
+| reactor_reserve_sec | Battery countdown on reactor damage (s; default 300 s = 5:00) | 120 – 600 |
+| overdrive_reserve_sec | Overdrive reserve countdown (s; default 8 s) | 5 – 12 |
+| reduced_output_mult | Power output multiplier while running on reactor emergency reserve | 0.5 – 0.85 |
+| shutdown_duration | Full shutdown duration (s) when emergency reserve hits 0 | 3 – 8 |

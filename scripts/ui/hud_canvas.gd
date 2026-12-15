@@ -459,9 +459,13 @@ func _draw_reticle(pri: Color, sec: Color, crit_c: Color) -> void:
 		var d := Vector2.from_angle(float(k) * PI * 0.5)
 		draw_line(reticle + d * (r + 4.0), reticle + d * (r + 14.0), col, lw)
 	if _last_reticle_obstructed:
-		_text(reticle + Vector2(-46.0, r + 24.0), "OBSTRUCTED", crit_c, 14)
+		_text(reticle + Vector2(-46.0, r + 24.0), HudStrings.primary(&"HUD_OBSTRUCTED"), crit_c, 14)
 	if w.charge() > 0.0:
 		draw_arc(reticle, r + 18.0, -PI * 0.5, -PI * 0.5 + TAU * w.charge(), 40, sec, 3.0 * Settings.hud_outline, true)
+	if mech.scan and mech.scan.progress > 0.01 and mech.scan.progress < 1.0:
+		draw_arc(reticle, r + 25.0, -PI * 0.5, -PI * 0.5 + TAU * mech.scan.progress, 36, sec, 2.2 * Settings.hud_outline, true)
+		var stxt: String = "SCAN %d%%" % roundi(mech.scan.progress * 100.0)
+		_text(reticle + Vector2(r + 30.0, 4.0), stxt, sec, 12)
 	if _hit_left > 0.0:
 		var a: float = _hit_left / HIT_TIME
 		var s: float = 18.0 if _hit_heavy else 12.0
@@ -480,6 +484,8 @@ func _draw_targets(pri: Color, alert_c: Color, crit_c: Color, tier: SensorTierDe
 	var estimated: bool = bool(deg.get("estimated", false))
 	var jitter: float = float(deg.get("jitter", 0.0))
 	var full_mode: bool = Settings.hud_density >= Settings.HudDensity.FULL_ANALYSIS
+	var mon: Monster = GameState.monster as Monster
+	var telegraph_atk: AttackStats = mon.ai.telegraph_attack() if mon and is_instance_valid(mon) and mon.ai else null
 	for slot: Dictionary in tracked_targets:
 		var p: Vector2 = (slot["uv"] as Vector2) * size
 		if jitter > 0.2:
@@ -543,6 +549,10 @@ func _draw_targets(pri: Color, alert_c: Color, crit_c: Color, tier: SensorTierDe
 		if is_primary and lock.is_locked() and not bool(deg.get("lock_broken", false)):
 			lbl += "  LOCK x%d" % mech.weapons.salvo
 		_text(p + Vector2(-snap_half, snap_half + 16.0), lbl, draw_col, 12 if is_part else 14)
+		# Pattern readout during monster telegraph (spec v2.1 1.8: Advanced/Elite + Full density).
+		if slot["id"] == &"monster" and telegraph_atk and tier.pattern_readout and full_mode:
+			var pat: String = "%s: %s" % [HudStrings.primary(&"HUD_PATTERN"), telegraph_atk.label()]
+			_text(p + Vector2(snap_half + 10.0, -4.0), pat, crit_c, 13)
 	# Reticle lead indicator (Basic+).
 	var t: Node3D = mech.target_node
 	var speed: float = mech.weapons.lead_speed()
@@ -863,6 +873,19 @@ func _draw_warnings(pri: Color, alert_c: Color, crit_c: Color) -> void:
 	if dmg != "" and _blink < 0.7:
 		var dw: float = _font.get_string_size(dmg, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 		_text(Vector2((size.x - dw) * 0.5, 298.0), dmg, crit_c, 18)
+	if mech.emergency_power and mech.emergency_power.is_active():
+		var ep_key: StringName = &"HUD_SHUTDOWN" if mech.emergency_power.is_shutdown() else &"HUD_EMERGENCY_POWER"
+		var ep_txt: String = "%s  %s" % [HudStrings.primary(ep_key), mech.emergency_power.formatted_countdown()]
+		var ew: float = _font.get_string_size(ep_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		var ep_col: Color = crit_c if (mech.emergency_power.is_shutdown() or _blink < 0.6) else alert_c
+		draw_rect(Rect2((size.x - ew) * 0.5 - 14.0, 336.0, ew + 28.0, 34.0), Color(0.0, 0.0, 0.0, 0.65))
+		draw_rect(Rect2((size.x - ew) * 0.5 - 14.0, 336.0, ew + 28.0, 34.0), ep_col, false, 2.0)
+		_text(Vector2((size.x - ew) * 0.5, 361.0), ep_txt, ep_col, 24)
+	if mech.sync and mech.sync.hud_glow():
+		draw_rect(Rect2(14.0, 14.0, size.x - 28.0, size.y - 28.0), Color(alert_c, 0.28), false, 4.0)
+		_text(Vector2(28.0, 46.0), "%s  %d%%" % [HudStrings.primary(&"HUD_SYNC_PEAK"), roundi(mech.sync.ratio)], alert_c, 14)
+	elif mech.sync and mech.sync.aim_latency_sec() > 0.001 and _blink < 0.65:
+		_text(Vector2(28.0, 46.0), "%s  %d%%" % [HudStrings.primary(&"HUD_SYNC_LOW"), roundi(mech.sync.ratio)], crit_c, 14)
 	if mech.venting:
 		_text(Vector2(size.x * 0.5 - 48.0, 324.0), "VENTING", alert_c, 18)
 	elif mech.heat.is_warning() and _blink < 0.6:

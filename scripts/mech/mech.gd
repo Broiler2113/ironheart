@@ -36,6 +36,12 @@ var heat := HeatSystem.new()
 var shield := ShieldSystem.new()
 var weapons := MechWeapons.new()
 var overdrive := Overdrive.new()
+var sync := SyncSystem.new()
+var emergency_power := EmergencyPower.new()
+var scan := AnalysisScan.new()
+var sync_ratio: float = 80.0
+var emergency_power_left: float = -1.0
+var _aim_smooth: Vector2 = Vector2.ZERO
 var integrity: MechIntegrity = null
 var grapple: MechGrapple = null
 var support: SupportManager = null
@@ -127,6 +133,19 @@ func _ready() -> void:
 	heat.configure(stats)
 	shield.configure(stats)
 	overdrive.configure(stats)
+	sync.configure()
+	emergency_power.configure()
+	scan.reset()
+	sync_ratio = sync.ratio
+	emergency_power_left = -1.0
+	Events.hit_confirmed.connect(func(kind: StringName, _p: Vector3, _d: float) -> void:
+		if kind == &"weak" or kind == &"weakpoint":
+			sync.on_weak_point_hit())
+	Events.monster_part_severed.connect(func(_id: StringName, _p: Vector3) -> void: sync.on_sever())
+	Events.mech_shield_blocked.connect(func(perfect: bool) -> void:
+		if perfect:
+			sync.on_perfect_block())
+	Events.fight_won.connect(func() -> void: sync.on_kill())
 	power.supply = stats.power_supply
 	collision_layer = Layers.MECH_BODY
 	collision_mask = Layers.WORLD | Layers.BUILDINGS | Layers.MONSTER_BODY
@@ -212,8 +231,8 @@ func _physics_process(delta: float) -> void:
 		if input.boost_pressed:
 			struggle_presses += 1
 		input.clear_all()
-	elif stun_left > 0.0 or emp_left > 0.0:
-		input.clear_all()  # stunned, or signal lost to an EMP: no control at all
+	elif stun_left > 0.0 or emp_left > 0.0 or emergency_power.is_shutdown():
+		input.clear_all()  # stunned, EMP blackout, or emergency power shutdown: no control
 	if input.wipe_pressed and not destroyed:
 		cockpit.wipe()
 	if input.mark.is_finite():
@@ -265,7 +284,14 @@ func _update_aim(delta: float) -> void:
 		var pitch: float = atan2(to.y, Vector2(to.x, to.z).length())
 		torso.set_target(wrapf(world_yaw - legs_heading, -PI, PI), pitch)
 	else:
-		torso.add_input(input.aim_delta.x, input.aim_delta.y)
+		var lag: float = sync.aim_latency_sec()
+		if lag > 0.001 and delta > 0.0:
+			var alpha: float = clampf(delta / maxf(lag, delta), 0.1, 1.0)
+			_aim_smooth = _aim_smooth.lerp(input.aim_delta, alpha)
+			torso.add_input(_aim_smooth.x, _aim_smooth.y)
+		else:
+			_aim_smooth = input.aim_delta
+			torso.add_input(input.aim_delta.x, input.aim_delta.y)
 	torso.update(delta)
 
 
@@ -283,7 +309,7 @@ func boost_enabled() -> bool:
 
 
 func boost_regen_mult() -> float:
-	return power.mult(PowerSystem.System.MOBILITY) * integrity.boost_regen_mult()
+	return power.mult(PowerSystem.System.MOBILITY) * integrity.boost_regen_mult() * sync.boost_recharge_mult()
 
 
 func boost_strength() -> float:
@@ -545,8 +571,6 @@ func _update_systems(delta: float) -> void:
 		power.select(input.preset_pressed)
 	if input.fine_pressed >= 0:
 		power.nudge(input.fine_pressed)
-	power.pool_mult = integrity.power_pool_mult()
-	power.update(delta)
 	if input.overdrive_pressed and not destroyed and overdrive.try_start():
 		rig.fov_kick()
 		rig.add_trauma(0.3)
@@ -555,12 +579,17 @@ func _update_systems(delta: float) -> void:
 		heat.add(heat.max_heat * stats.meltdown_heat)
 		rig.add_trauma(0.4)
 		AudioManager.play(&"meltdown")
+	emergency_power.update(delta, integrity.fraction(&"reactor"), overdrive.state == Overdrive.State.ACTIVE, overdrive.left)
+	emergency_power_left = emergency_power.display_left()
+	power.pool_mult = integrity.power_pool_mult() * emergency_power.output_mult()
+	power.update(delta)
 	heat.dissipation_mult = GameState.difficulty.heat_dissipation_mult * integrity.heat_dissipation_mult() * overdrive.dissipation_mult() \
 		* WeatherManager.heat_dissipation_mult()
 	venting = input.vent and not heat.is_overheated()
 	heat.update(delta, venting)
 	if heat.is_overheated() and not _was_overheated:
 		Events.mech_overheated.emit()
+		sync.on_overheat()
 		rig.add_trauma(0.3)
 	_was_overheated = heat.is_overheated()
 	var spray: bool = (venting or heat.is_overheated()) and not destroyed
@@ -571,12 +600,28 @@ func _update_systems(delta: float) -> void:
 	shield.update(delta, input.shield and not venting, not heat.is_overheated(), power.mult(PowerSystem.System.SHIELD))
 	if shield.is_broken() and not was_broken:
 		Events.mech_shield_broken.emit()
+	# Sync ratio update (per-mission only, zero time effects).
+	var t_dist: float = global_position.distance_to(GameState.monster.global_position) if GameState.monster and is_instance_valid(GameState.monster) else 999.0
+	var firing: bool = input.fire_left or input.fire_right or input.melee_pressed or input.shoulder_pressed
+	sync.update(delta, GameState.in_fight() and not destroyed, t_dist, firing)
+	sync_ratio = sync.ratio
+	if cockpit and sync.hud_glitch_strength() > 0.01:
+		cockpit.hud_glitch_pulse = maxf(cockpit.hud_glitch_pulse, sync.hud_glitch_strength())
+	# Analysis scan update (never slows time or blocks firing).
+	var tier: SensorTierDef = cockpit.glass_hud.sensor_tier_def() if cockpit and cockpit.glass_hud else SensorTierDef.new()
+	var disrupted: bool = cockpit != null and cockpit.glass_hud != null and bool(cockpit.glass_hud.vision_state().get("lock_broken", false))
+	var on_target: bool = weapons.aim_part != &"" and t_dist <= tier.scan_range + stats.lock_range_bonus
+	var scan_id: StringName = &"monster" if GameState.monster and is_instance_valid(GameState.monster) else &""
+	if scan.update(delta, scan_id, on_target, tier, disrupted):
+		if cockpit and cockpit.glass_hud:
+			cockpit.glass_hud.push_banner(&"scan_done", HudStrings.primary(&"HUD_SCAN_COMPLETE"),
+				HudStrings.secondary(&"HUD_SCAN_COMPLETE"), Settings.hud_colors()["secondary"] as Color, 4, 2.2)
 
 
-## No firing while overheated, venting, blacked out by an EMP, repairing or
-## destroyed.
+## No firing while overheated, venting, blacked out by an EMP, repairing,
+## emergency shutdown, or destroyed.
 func weapons_locked() -> bool:
-	return heat.is_overheated() or venting or emp_left > 0.0 or integrity.repairing != &"" or destroyed
+	return heat.is_overheated() or venting or emp_left > 0.0 or integrity.repairing != &"" or emergency_power.is_shutdown() or destroyed
 
 
 func arm_usable(arm: StringName) -> bool:
@@ -788,6 +833,7 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 		return DamageInfo.Hit.NONE
 	if boost.is_invulnerable():
 		boost.consume_invulnerability()
+		sync.on_perfect_dodge()
 		return DamageInfo.Hit.NONE
 	var amount: float = info.amount
 	var src: Node3D = info.source as Node3D
@@ -808,6 +854,7 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	if not GameState.god_mode:
 		amount = integrity.apply(comp, amount, info.type)
 		comp = integrity.last_hit
+	sync.on_damage(amount)
 	_mark_plate(comp, info, raw)
 	Events.mech_damaged.emit(comp, amount, info.type, info.position)
 	var hit_profile: StringName = &"player_hit_light"
@@ -907,6 +954,7 @@ func _check_integrity() -> void:
 		var down: bool = integrity.destroyed(c)
 		if down and not bool(_down.get(c, false)):
 			Events.mech_component_destroyed.emit(c)
+			sync.on_system_failure()
 			var at: Vector3 = (body.hitboxes[c] as Node3D).global_position
 			VfxManager.spawn(&"explosion", at, Vector3.UP, 0.8)
 			VfxManager.attach(&"smoke_column", body.hitboxes[c] as Node3D, Vector3.ZERO, Vector3.UP, 30.0)
@@ -1133,7 +1181,7 @@ func damage_mult(type: int) -> float:
 		m += stats.last_stand * (1.0 - integrity.structure / maxf(stats.structure_max, 1.0))
 	if stats.reactor_rage > 0.0:
 		m += stats.reactor_rage * (1.0 - integrity.fraction(&"reactor"))
-	return m
+	return m * sync.damage_mult()
 
 
 ## Module effects carried by a round: weak-point bonus and ignition.

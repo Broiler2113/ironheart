@@ -249,9 +249,12 @@ func _analysis() -> Dictionary:
 	if brain and brain.current and (brain.state == MonsterBrain.State.TELEGRAPH or brain.state == MonsterBrain.State.ATTACK):
 		state = String(brain.current.id).to_upper().replace("_", " ")
 	var size_lbl: String = String(mon.stats.size_class).to_upper() if mon.stats and mon.stats.size_class != &"" else ("TITAN" if mon.stats.body_scale >= 1.1 else ("COLOSSAL" if mon.stats.body_scale >= 0.85 else "LARGE"))
+	var scan_prog: float = 1.0 if RunState.scouted else 0.0
+	if mech and mech.scan:
+		scan_prog = maxf(scan_prog, 1.0 if mech.scan.is_scanned(&"monster") else mech.scan.progress)
 	var traits: Array[String] = []
 	var abilities: Array[String] = []
-	if mon.stats:
+	if mon.stats and scan_prog >= 0.99:
 		for trait_id: StringName in mon.stats.traits:
 			if traits.size() < 3:
 				traits.append(String(trait_id).to_upper().replace("_", " "))
@@ -260,11 +263,11 @@ func _analysis() -> Dictionary:
 				weak_points.append(wp.to_upper())
 		for atk: AttackStats in mon.stats.attacks:
 			if atk and abilities.size() < 4:
-				abilities.append(String(atk.id).to_upper().replace("_", " "))
+				abilities.append(atk.label())
 	return {
 		"target_name": GameInfo.monster_name(),
-		"size_class": size_lbl,
-		"element": "BIO-THERMAL" if mon.stats.skin_hue > 0.0 else "KINETIC",
+		"size_class": size_lbl if scan_prog >= 0.5 else "SCANNING %d%%" % roundi(scan_prog * 100.0),
+		"element": ("BIO-THERMAL" if mon.stats.skin_hue > 0.0 else "KINETIC") if scan_prog >= 0.99 else "ANALYSING",
 		"traits": traits,
 		"abilities": abilities,
 		"weak_points": weak_points,
@@ -272,7 +275,7 @@ func _analysis() -> Dictionary:
 		"state": state,
 		"phase": GameState.phase,
 		"adapt": HudCanvas.adapt_text(m.adaptation),
-		"scan_progress": 1.0,
+		"scan_progress": scan_prog,
 	}
 
 

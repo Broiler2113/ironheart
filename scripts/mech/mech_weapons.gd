@@ -93,7 +93,7 @@ func update(delta: float, can_fire: bool) -> void:
 	var inp: MechInput = mech.input
 	_update_aim_point()
 	var wmult: float = mech.power.mult(PowerSystem.System.WEAPONS)
-	var rate: float = wmult * mech.overdrive.fire_rate_mult()
+	var rate: float = wmult * mech.overdrive.fire_rate_mult() * mech.sync.cooldown_mult()
 	var left_ok: bool = can_fire and mech.arm_usable(&"left_arm")
 	var right_ok: bool = can_fire and mech.arm_usable(&"right_arm")
 	_casing_timer -= delta

@@ -160,7 +160,12 @@ func node_text(i: int) -> String:
 	lines.append("Biome: %s. %s" % [biome.display_name, biome.description])
 	lines.append("Forecast: %s." % WeatherManager.forecast())
 	lines.append("")
-	lines.append_array(MonsterGenerator.intel(MonsterGenerator.for_node(n), RunState.scouted and RunState.current() == n))
+	var mon_stats: MonsterStats = MonsterGenerator.for_node(n)
+	var is_scouted: bool = RunState.scouted and RunState.current() == n
+	lines.append_array(MonsterGenerator.intel(mon_stats, is_scouted))
+	lines.append("")
+	var consensus: Dictionary = BriefingConsensus.evaluate(n.node_seed, mon_stats, is_scouted)
+	lines.append_array(consensus["summary_lines"] as PackedStringArray)
 	lines.append("")
 	if n.bonus != &"":
 		lines.append("Bonus: %s (+%d cr)" % [MissionObjective.bonus_text(n.bonus), RunState.bonus_pay()])
