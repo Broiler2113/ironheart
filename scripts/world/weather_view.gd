@@ -76,7 +76,7 @@ func _apply() -> void:
 		_sun.light_color = t.sun_color
 		_sun.light_energy = t.sun_energy * light
 		_env.fog_light_color = w.color(&"fog_color") * clampf(t.ambient_energy * 1.4, 0.08, 1.0)
-		_env.fog_density = w.value(&"fog_density")
+		_env.fog_density = w.value(&"fog_density") + (w.biome.fog_add if w.biome else 0.0)
 		# Thick weather fog is gameplay (it hides the monster), so it shows on
 		# every quality tier.
 		_env.fog_enabled = Settings.quality_preset().fog or _env.fog_density > 0.002

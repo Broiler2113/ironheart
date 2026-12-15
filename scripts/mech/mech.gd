@@ -401,6 +401,8 @@ func _update_movement(delta: float) -> void:
 	_wade(delta)
 	if _wading:
 		terrain_mult = minf(terrain_mult, stats.low_building_move_mult)
+	if GameState.biome and on_floor:
+		terrain_mult = minf(terrain_mult, GameState.biome.move_mult(global_position))
 	if on_floor and slamming:
 		_air_slam()
 	elif on_floor and not _was_on_floor and _fall_speed > 6.0:

@@ -135,7 +135,18 @@ top of the v1 code one v2 milestone at a time (progress below);
   win via `GameState.win()` or `fight_lost`), hangar Map tab (`MapView`),
   HUD objective line; `run_full` (the bot plays a short run to the apex),
   `mission_defend` scenarios.
-- M19-M21: not started.
+- M19 biomes: done. `BiomeDef` (`data/world/biomes/<id>.tres`: run map
+  regions and weight, `CityLayout` overrides, archetypes, colours, fog,
+  season and weather weights, trait weights, then one group per mechanic),
+  `RunMap.biome_for` (`MapNode.biome`), `BiomeGen` (static: `layout`,
+  `plan` turns blocks into peaks, slabs, lakes, vents, mud, pipelines and
+  the dam), `BiomeSim` (RefCounted: ice HP, slab triggers, eruption timers,
+  lava, flood level, `move_mult`), `BiomeWorld` (the arena's node: builds
+  the features, listens to blasts, footsteps and the dam's damage, runs
+  eruptions and the flood; `GameState.biome`); the mech and monster AI
+  read `move_mult`; `WeatherManager.roll(r, biome)`; `biome_mechanics`
+  and `biome_perf` scenarios; capture "biome:<id>,aerial".
+- M20-M21: not started.
 
 ## Run / test
 
@@ -298,7 +309,7 @@ script, scene and resource so they all get parsed.
 
 ## Folder map
 
-- `scripts/world/`, `data/world/` — the large streamed city (WorldGen, ChunkStreamer, WorldOrigin, StreamWorld)
+- `scripts/world/`, `data/world/` — the large streamed city (WorldGen, ChunkStreamer, WorldOrigin, StreamWorld) and biomes (`BiomeDef`, `BiomeGen`, `BiomeSim`, `BiomeWorld`, `data/world/biomes/`)
 - `scripts/items/`, `data/items/` — modules, affixes, sets, relics, consumables, loadout (`ItemCatalog`, `ModuleInstance`, `Loadout`)
 - `scripts/run/`, `data/game/economy.tres`, `data/run/` — shop, Repair Bay, economy, run map, missions, events (`Shop`, `RepairBay`, `EconomyConfig`, `RunMap`, `MissionObjective`)
 - `scripts/support/` — support calls (`SupportDef` entries live in the item catalog)

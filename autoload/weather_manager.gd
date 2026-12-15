@@ -28,6 +28,9 @@ var rng := RandomNumberGenerator.new()
 ## smoke drift read them.
 var wind := Vector2(3.0, 1.0)
 var moisture: float = 0.1
+## The biome the plan was rolled for (roll()): its seasons and weathers,
+## extra moisture and fog. Null is the plain city.
+var biome: BiomeDef = null
 ## Rain drumming on the hull and how stormy it is (both 0..1; thunder rolls
 ## at storm > 0). AudioManager's ambience follows them.
 var rain: float = 0.0
@@ -43,18 +46,25 @@ func _ready() -> void:
 
 ## Draws a mission's plan from `r` (RunRng.stream(&"weather")); same seed,
 ## same plan. Does nothing while a fixed plan is set.
-func roll(r: RandomNumberGenerator) -> void:
+func roll(r: RandomNumberGenerator, p_biome: BiomeDef = null) -> void:
+	biome = p_biome
 	if fixed:
+		_refresh()
 		return
-	var s: SeasonDef = table.seasons[_pick(r, table.seasons.map(func(x: SeasonDef) -> float: return x.weight))]
+	var seasons: Dictionary = biome.seasons if biome and not biome.seasons.is_empty() else {}
+	var s: SeasonDef = table.seasons[_pick(r, table.seasons.map(func(x: SeasonDef) -> float:
+		return float(seasons.get(x.id, 0.0)) if not seasons.is_empty() else x.weight))]
 	var t: TimeOfDayDef = table.times[_pick(r, table.times.map(func(x: TimeOfDayDef) -> float: return x.weight))]
-	var ids: Array = s.weathers.keys()
-	var first: StringName = ids[_pick(r, s.weathers.values())]
+	var w: Dictionary = s.weathers.duplicate()
+	if biome:
+		w.merge(biome.weathers, true)
+	var ids: Array = w.keys()
+	var first: StringName = ids[_pick(r, w.values())]
 	var next: StringName = &""
 	var at: float = 0.0
 	if r.randf() < table.change_chance:
 		var rest: Array = ids.filter(func(id: StringName) -> bool: return id != first)
-		next = rest[_pick(r, rest.map(func(id: StringName) -> float: return s.weathers[id]))]
+		next = rest[_pick(r, rest.map(func(id: StringName) -> float: return w[id]))]
 		at = r.randf_range(table.change_window.x, table.change_window.y)
 	var a: float = r.randf() * TAU
 	_wind_dir = Vector2(cos(a), sin(a))
@@ -107,7 +117,7 @@ func update(delta: float) -> void:
 
 func _refresh() -> void:
 	wind = _wind_dir * value(&"wind")
-	moisture = clampf(value(&"moisture") + season_def().moisture_add, 0.0, 1.0)
+	moisture = clampf(value(&"moisture") + season_def().moisture_add + (biome.moisture_add if biome else 0.0), 0.0, 1.0)
 	rain = value(&"rain")
 	storm = value(&"storm")
 

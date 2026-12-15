@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="BiomeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/biome_def.gd" id="s_biome"]
+[ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="s_arch"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_dam.tres" id="dam"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_house.tres" id="house"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_residential.tres" id="residential"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_warehouse.tres" id="warehouse"]
+
+[resource]
+script = ExtResource("s_biome")
+id = &"dam"
+display_name = "Dam and canyon"
+description = "A canyon town below a great dam. Shoot enough of the dam away and the valley floods: the water slows and batters both of you and puts the fires out."
+regions = PackedInt32Array(2)
+weight = 1.0
+layout = Dictionary[StringName, Variant]({&"buildings_min": 10, &"buildings_max": 16, &"park_chance": 0.2, &"trees_min": 1, &"trees_max": 3, &"cars": 12, &"landmark": null, &"highway": null})
+archetypes = Array[ExtResource("s_arch")]([ExtResource("house"), ExtResource("warehouse"), ExtResource("residential")])
+ground = Color(0.24, 0.22, 0.19, 1)
+edge = Color(0.3, 0.26, 0.22, 1)
+fog_add = 0.0
+park_tint = 0.6
+seasons = Dictionary[StringName, float]({})
+weathers = Dictionary[StringName, float]({})
+moisture_add = 0.0
+trait_weights = Dictionary[StringName, float]({})
+step_force = 0.0
+peaks = 12
+peak_height = Vector2(45, 80)
+peak_top = 0.4
+slabs = 0
+slab_size = Vector3(0, 0, 0)
+avalanche_reach = 0.0
+avalanche_force = 0.0
+avalanche_chunks = 0
+avalanche_speed = 0.0
+lakes = 0
+ice_cell = 0.0
+ice_hp = 0.0
+ice_force = 0.0
+water_move_mult = 0.0
+vents = 0
+eruption_interval = Vector2(0, 0)
+eruption_warning = 0.0
+eruption_radius = 0.0
+eruption_damage = 0.0
+eruption_rocks = 0
+lava_radius = 0.0
+lava_grow = 0.0
+lava_max = 0.0
+lava_dps = 0.0
+mud = 0
+mud_radius = Vector2(0, 0)
+mud_move_mult = 0.0
+pipelines = 0
+pipe_spacing = 0.0
+dam = ExtResource("dam")
+dam_breach = 0.08
+flood_depth = 5.0
+flood_rise = 40.0
+flood_dps = 30.0
+flood_move_mult = 0.4

@@ -28,7 +28,7 @@ func _ready() -> void:
 	WorldOrigin.offset = Vector3(start.x, 0.0, start.z)
 	GameState.reset_fight()
 	VfxManager.clear()
-	WeatherManager.roll(RunRng.stream(&"weather"))
+	WeatherManager.roll(RunRng.stream(&"weather"))  # the streamed city: no biome
 	env_nodes = EnvironmentBuilder.build(self)
 	EnvironmentBuilder.apply_quality(env_nodes["environment"] as Environment, env_nodes["sun"] as DirectionalLight3D, get_viewport(), Settings.quality_preset(),
 		(env_nodes["world_environment"] as WorldEnvironment).camera_attributes as CameraAttributesPractical)

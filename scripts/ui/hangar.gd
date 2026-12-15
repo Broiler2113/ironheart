@@ -142,8 +142,10 @@ func node_text(i: int) -> String:
 	if not n.combat():
 		return "\n".join(lines)
 	lines.append(cfg.mission(n.mission).description)
-	WeatherManager.roll(RunState.node_rng(n, &"weather"))
-	lines.append("Biome: city.   Forecast: %s." % WeatherManager.forecast())
+	var biome := BiomeDef.get_def(n.biome)
+	WeatherManager.roll(RunState.node_rng(n, &"weather"), biome)
+	lines.append("Biome: %s. %s" % [biome.display_name, biome.description])
+	lines.append("Forecast: %s." % WeatherManager.forecast())
 	lines.append("")
 	lines.append_array(MonsterGenerator.intel(MonsterGenerator.for_node(n), RunState.scouted and RunState.current() == n))
 	lines.append("")

@@ -25,6 +25,8 @@ class MapNode:
 	var size: int = 0
 	var node_seed: int = 0
 	var event: StringName = &""
+	## The biome (BiomeDef id) the node's mission is fought in.
+	var biome: StringName = &"city"
 
 	func combat() -> bool:
 		return type == Type.HUNT or type == Type.ELITE or type == Type.CONTRACT or type == Type.APEX
@@ -84,6 +86,7 @@ func _node(r: RandomNumberGenerator, cfg: RunMapConfig, region: int, type: Type,
 	n.row = rows.size()
 	n.lane = lane
 	n.node_seed = r.randi()
+	n.biome = biome_for(n)
 	nodes.append(n)
 	if n.combat():
 		var mission: MissionDef = cfg.missions[0]
@@ -102,6 +105,17 @@ func _node(r: RandomNumberGenerator, cfg: RunMapConfig, region: int, type: Type,
 	elif type == Type.EVENT:
 		n.event = cfg.events[MonsterGenerator.pick(r, MonsterGenerator.weights(cfg.events))].id
 	return n
+
+
+## A biome from those the node's region allows, by weight, from the
+## node's own seed.
+static func biome_for(n: MapNode) -> StringName:
+	var pool: Array = BiomeDef.all().filter(func(b: BiomeDef) -> bool: return b.regions.has(n.region))
+	if pool.is_empty():
+		return &"city"
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([n.node_seed, &"biome"])
+	return (pool[MonsterGenerator.pick(r, MonsterGenerator.weights(pool))] as BiomeDef).id
 
 
 ## Each node goes on to the next row's nodes in its own or a neighbouring

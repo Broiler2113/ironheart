@@ -678,6 +678,45 @@ stream (same seed, same plan); the weather may change part-way through.
 | ambient_energy | Ambient light | 0.1 – 1 |
 | window_glow | Lit window brightness (2.2 reads as dusk) | 0 – 4 |
 
+## Biomes — `data/world/biomes/*.tres` (`BiomeDef`)
+
+Spec v2 12.2 (M19). Each run map node rolls a biome from those listing its
+region, by weight (`RunMap.biome_for`, seeded by the node). The arena city
+is built from the district layout with the biome's overrides
+(`BiomeGen.layout`), then `BiomeGen.plan` turns blocks into its features
+and `BiomeWorld` runs them. A feature whose count is 0 is absent; the
+numbers below are the shipped biomes'.
+
+| BiomeDef field | Purpose | Safe range |
+|---|---|---|
+| id, display_name, description | File name, and the briefing's name and text | — |
+| regions, weight | Run map regions (0-based) that can roll it, and its weight there | city 3, others 1 – 2 |
+| layout | `CityLayout` fields set over the district's (null drops the landmark or highway) | — |
+| archetypes | Building archetypes instead of the district's (empty keeps them) | — |
+| ground, edge | Ground and edge rubble colour | — |
+| fog_add | Fog density added to the weather's | 0 – 0.004 |
+| park_tint | Share of `ground` mixed into park grass | 0 – 1 |
+| seasons | Season weights instead of the table's (empty keeps them) | — |
+| weathers | Weather weights set over the season's; sandstorm and ash only come this way | 0 – 4 |
+| moisture_add | Added to ground moisture (fire spread) | -0.1 – 0.4 |
+| trait_weights | Monster trait weight multipliers | 1 – 4 |
+| step_force | Impact force of a full monster footstep (times body scale) on ice and slabs | 45 – 70 |
+| peaks, peak_height, peak_top | Rock peaks (outermost blocks first), height range (m), top's share of the base | 10 – 12, 30 – 80, 0.3 – 0.4 |
+| slabs, slab_size | Snow slabs per peak, their size (m) | 2, 12 × 2.5 × 9 |
+| avalanche_reach, avalanche_force | A blast within reach dealing this much (or a footstep this strong) releases a slab | 30, 80 – 120 |
+| avalanche_chunks, avalanche_speed | Debris chunks a slab breaks into and their speed down the slope (m/s) | 4 – 8, 18 – 26 |
+| lakes, ice_cell | Frozen lakes, their ice cell size (m) | 6, 8 |
+| ice_hp, ice_force | HP per ice cell (cracked below half); hits under ice_force do nothing | 150, 40 |
+| water_move_mult | Movement in broken ice water | 0.5 – 0.7 |
+| vents, eruption_interval, eruption_warning | Vents, seconds between eruptions, warning seconds (comms, smoke) | 4, 50 – 90, 6 – 10 |
+| eruption_radius, eruption_damage, eruption_rocks | Eruption blast (fire damage, hits buildings) and rocks thrown | 30, 100 – 150, 8 |
+| lava_radius, lava_grow, lava_max, lava_dps | Lava pool start radius, growth per eruption, cap (m), damage per second | 18, 3, 30, 20 – 30 |
+| mud, mud_radius, mud_move_mult | Mud patches, radius range (m), movement in them | 14, 14 – 28, 0.5 – 0.6 |
+| pipelines, pipe_spacing | Fuel tank lines along streets, the tank spacing (m) | 2, 22 – 30 |
+| dam, dam_breach | Dam archetype across the north end; share of its cells lost that breaches it | 0.05 – 0.12 |
+| flood_depth, flood_rise | Flood depth (m) and seconds to reach it | 4 – 6, 30 – 50 |
+| flood_dps, flood_move_mult | Damage per second while it rises (armor takes its share), movement at full depth | 20 – 40, 0.4 |
+
 ## Economy and shop — `data/game/economy.tres` (`EconomyConfig`)
 
 Spec v2 5.6 and 8. `RunState` holds the money and the `Shop`; `RepairBay`

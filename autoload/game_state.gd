@@ -25,6 +25,8 @@ var city: Node3D = null
 var projectiles: ProjectileManager = null
 ## A run mission's objective (null outside a run).
 var mission: MissionTracker = null
+## The arena's biome features and mechanics (null without a city).
+var biome: BiomeWorld = null
 
 
 func _ready() -> void:

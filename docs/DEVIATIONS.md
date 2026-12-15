@@ -411,6 +411,43 @@ Each entry: what the spec asked for, what was built instead, and why.
   after the first came out faster), and shop cards for supports crashed
   the card text.
 
+- **v2.40 M19 biomes.** All seven biomes of 12.2 exist (`BiomeDef` per
+  biome in `data/world/biomes/`), but every one is fought in the arena
+  city (about 600 m across) rebuilt with the biome's layout overrides,
+  not on a heightfield terrain: there are no hills, dunes, cliffs, rivers
+  or canyon corridors. Mountain and canyon peaks are rock frustums
+  standing on city blocks (the outermost blocks first, so the canyon's
+  walls flank the map), and the mining town, village and oil town are the
+  same street grid with fewer, smaller buildings. The streamed free-roam
+  world stays a city. Forest is houses, dense park trees, a little fog and
+  drier ground (fire spread through `FireGrid`); its trees break like any
+  prop (no felled physics trunks), and villages carry whatever mission the
+  node rolled (no forest-only evacuations). Mountains: snow slabs on the
+  peaks' slopes slide as debris chunks when a blast or a heavy footstep
+  reaches `avalanche_force` (no avalanche path left in the terrain).
+  Monster AI does not plan routes around peaks; it walks around them like
+  buildings. Tundra: frozen lakes are grids of ice cells that crack and
+  break under impacts; broken ice is water that slows (nothing falls
+  through). Cold heat dissipation and blizzards come from the winter
+  weather it always rolls. Volcanic: eruptions are timed per vent, warned
+  over comms, throw rocks and burn; lava pools are discs that grow with
+  each eruption (no flowing lava); ash fall is a weather the biome rolls.
+  Desert oil fields: pipelines are rows of fuel tanks along streets, so a
+  blast chains along them; no derricks, refinery or dunes; sandstorms and
+  heat waves through its weather weights. Swamp: mud patches slow both
+  sides; denser fog and wet ground stand for the canopy and fire
+  resistance; ambusher monsters are four times as likely. Dam and canyon:
+  the dam is a building across the north end; losing `dam_breach` of its
+  cells floods everything south of it to `flood_depth` over `flood_rise`
+  seconds, a flat level rather than a shallow-water sim. The rising water
+  slows both sides, damages them while it rises (armor takes its share, so
+  it is a surge, not a steady drain) and puts out fires; debris does not
+  float. Region pools: city everywhere; forest and swamp in regions 1 to 2;
+  mountains and tundra in 2 to 3; desert in 2; volcanic and dam in 3.
+  Captures got an "aerial" setup token. Fixed in passing: the shared
+  frustum mesh (rubble piles, the map edge rubble, now the peaks and vent
+  cones) was wound inside out, so its faces were culled from outside.
+
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 
 1. **Controls additions.** The controls table has no bindings for repair, the

@@ -439,8 +439,9 @@ static func frustum_points(base: Vector2, top: Vector2, h: float) -> PackedVecto
 static func frustum_mesh(pts: PackedVector3Array) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
 	for quad: Array in [[4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]:
-		for k: int in [0, 2, 1, 0, 3, 2]:
+		for k: int in [0, 1, 2, 0, 2, 3]:  # clockwise seen from outside: Godot's front faces
 			st.add_vertex(pts[quad[k] as int])
 	st.generate_normals()
 	return st.commit()

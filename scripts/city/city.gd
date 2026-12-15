@@ -25,6 +25,9 @@ const PROP_COLORS: Dictionary = {
 	PropStats.Kind.TRANSFORMER: Color(0.38, 0.42, 0.38)}
 
 var layout: CityLayout = null
+## The biome (null: the plain city) and what BiomeGen placed for it.
+var biome: BiomeDef = null
+var features: Dictionary = {}
 var debris: DebrisPool = null
 var buildings: Array[Building] = []
 var props: Array[Prop] = []
@@ -49,11 +52,14 @@ var _fires: Array[Fire] = []
 var _rng := RandomNumberGenerator.new()
 
 
-func build(p_layout: CityLayout = null) -> void:
-	_base(p_layout)
+func build(p_layout: CityLayout = null, p_biome: BiomeDef = null) -> void:
+	biome = p_biome
+	_base(BiomeGen.layout(biome, p_layout if p_layout else load(LAYOUT_PATH) as CityLayout) if biome else p_layout)
 	city_seed = RunRng.stream(&"map").randi() if layout.randomise else layout.layout_seed
 	_rng.seed = city_seed + 2
 	plan = CityGenerator.plan(layout, city_seed)
+	if biome:
+		features = BiomeGen.plan(biome, layout, plan, city_seed)
 	_build_ground_cover()
 	_build_edge()
 	for spec: Dictionary in plan["buildings"]:
@@ -376,7 +382,8 @@ func _build_ground_cover() -> void:
 	for r: Rect2 in plan["blocks"]:
 		rects.append([r, 0.25, snowed(SIDEWALK)])
 	for r: Rect2 in plan["parks"]:
-		rects.append([r.grow(-4.0), 0.4, snowed(WeatherManager.season_def().foliage.darkened(0.3))])
+		var grass: Color = WeatherManager.season_def().foliage.darkened(0.3)
+		rects.append([r.grow(-4.0), 0.4, snowed(grass.lerp(biome.ground, biome.park_tint) if biome else grass)])
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -422,7 +429,7 @@ func _build_edge() -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "EdgeRubble"
 	mmi.multimesh = mm
-	mmi.material_override = MeshUtil.mat(EDGE_ROCK, 1.0)
+	mmi.material_override = MeshUtil.mat(snowed(biome.edge if biome else EDGE_ROCK, 0.5), 1.0)
 	add_child(mmi)
 
 

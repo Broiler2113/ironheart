@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="BiomeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/biome_def.gd" id="s_biome"]
+[ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="s_arch"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_house.tres" id="house"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_warehouse.tres" id="warehouse"]
+
+[resource]
+script = ExtResource("s_biome")
+id = &"mountains"
+display_name = "Mountains"
+description = "Peaks around a mining town: high ground, narrow passes, and snow slabs that slide when a blast or a heavy step shakes them."
+regions = PackedInt32Array(1, 2)
+weight = 2.0
+layout = Dictionary[StringName, Variant]({&"buildings_min": 10, &"buildings_max": 16, &"park_chance": 0.3, &"trees_min": 2, &"trees_max": 4, &"cars": 12, &"landmark": null, &"highway": null})
+archetypes = Array[ExtResource("s_arch")]([ExtResource("house"), ExtResource("warehouse")])
+ground = Color(0.27, 0.25, 0.22, 1)
+edge = Color(0.34, 0.32, 0.3, 1)
+fog_add = 0.0
+park_tint = 0.5
+seasons = Dictionary[StringName, float]({&"spring": 1.0, &"summer": 0.5, &"autumn": 1.0, &"winter": 3.0})
+weathers = Dictionary[StringName, float]({})
+moisture_add = 0.0
+trait_weights = Dictionary[StringName, float]({})
+step_force = 70.0
+peaks = 10
+peak_height = Vector2(30, 70)
+peak_top = 0.3
+slabs = 2
+slab_size = Vector3(12, 2.5, 9)
+avalanche_reach = 30.0
+avalanche_force = 100.0
+avalanche_chunks = 6
+avalanche_speed = 22.0
+lakes = 0
+ice_cell = 0.0
+ice_hp = 0.0
+ice_force = 0.0
+water_move_mult = 0.0
+vents = 0
+eruption_interval = Vector2(0, 0)
+eruption_warning = 0.0
+eruption_radius = 0.0
+eruption_damage = 0.0
+eruption_rocks = 0
+lava_radius = 0.0
+lava_grow = 0.0
+lava_max = 0.0
+lava_dps = 0.0
+mud = 0
+mud_radius = Vector2(0, 0)
+mud_move_mult = 0.0
+pipelines = 0
+pipe_spacing = 0.0
+dam_breach = 0.0
+flood_depth = 0.0
+flood_rise = 0.0
+flood_dps = 0.0
+flood_move_mult = 0.0

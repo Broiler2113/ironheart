@@ -744,7 +744,8 @@ func _is_contact(a: AttackStats) -> bool:
 
 
 func _walk_speed() -> float:
-	return monster.stats.walk_speed * lerpf(1.0, monster.stats.limp_speed_mult, monster.model.limp())
+	var ground: float = GameState.biome.move_mult(monster.global_position) if GameState.biome else 1.0
+	return monster.stats.walk_speed * lerpf(1.0, monster.stats.limp_speed_mult, monster.model.limp()) * ground
 
 
 func _turn_toward(dir: Vector3, rate_deg: float, delta: float) -> void:

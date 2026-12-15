@@ -30,7 +30,7 @@ static func for_mission() -> MonsterStats:
 ## and Apex tougher; a Survive contract's relentless.
 static func for_node(n: RunMap.MapNode) -> MonsterStats:
 	var cfg := RunMapConfig.get_config()
-	var s: MonsterStats = generate(n.node_seed, n.size, n.region)
+	var s: MonsterStats = generate(n.node_seed, n.size, n.region, n.biome)
 	if n.type == RunMap.Type.ELITE:
 		toughen(s, cfg.elite_hp_mult, cfg.elite_damage_mult)
 	elif n.type == RunMap.Type.APEX:
@@ -50,8 +50,9 @@ static func toughen(s: MonsterStats, hp: float, damage: float) -> void:
 		a.damage *= damage
 
 
-## `size` indexes MonsterGenConfig.sizes; -1 rolls it from the region's weights.
-static func generate(p_seed: int, size: int = -1, region: int = 0) -> MonsterStats:
+## `size` indexes MonsterGenConfig.sizes; -1 rolls it from the region's
+## weights. A biome weighs the traits (BiomeDef.trait_weights).
+static func generate(p_seed: int, size: int = -1, region: int = 0, biome: StringName = &"city") -> MonsterStats:
 	var cfg: MonsterGenConfig = MonsterGenConfig.get_config()
 	var r := RandomNumberGenerator.new()
 	r.seed = p_seed
@@ -86,7 +87,7 @@ static func generate(p_seed: int, size: int = -1, region: int = 0) -> MonsterSta
 			unlock[a.id] = s.abilities.size() + 1
 		s.abilities.append(ab.id)
 		pool.append_array(ab.attacks)
-	var traits: Array = _choose(r, cfg.traits, r.randi_range(cfg.trait_count.x, cfg.trait_count.y))
+	var traits: Array = _choose(r, cfg.traits, r.randi_range(cfg.trait_count.x, cfg.trait_count.y), BiomeDef.get_def(biome).trait_weights)
 	for t: TraitDef in traits:
 		s.traits.append(t.id)
 		pool.append_array(t.attacks)
@@ -302,10 +303,13 @@ static func pick(r: RandomNumberGenerator, w: Array) -> int:
 	return w.size() - 1
 
 
-## `n` distinct entries by weight.
-static func _choose(r: RandomNumberGenerator, list: Array, n: int) -> Array:
+## `n` distinct entries by weight, times `bias` by id.
+static func _choose(r: RandomNumberGenerator, list: Array, n: int, bias: Dictionary = {}) -> Array:
 	var left: Array = list.duplicate()
 	var out: Array = []
 	while out.size() < n and not left.is_empty():
-		out.append(left.pop_at(pick(r, weights(left))))
+		var w: Array[float] = weights(left)
+		for i: int in left.size():
+			w[i] *= float(bias.get(left[i].get(&"id"), 1.0))
+		out.append(left.pop_at(pick(r, w)))
 	return out

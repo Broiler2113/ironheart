@@ -30,6 +30,7 @@ func run() -> void:
 		n.event = &"wreck"
 		n.mission = &"survive" if n.type == RunMap.Type.CONTRACT else &"hunt"
 		n.size = 2
+		n.biome = &"city"
 		while n.combat() and not _bot_can_win(MonsterGenerator.generate(n.node_seed, n.size, n.region)):
 			n.node_seed += 1
 	var base: RunMapConfig = RunMapConfig.get_config()  # in memory: a short extraction, an apex the bot can beat

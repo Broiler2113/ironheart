@@ -28,6 +28,8 @@ var play_intro: bool = true
 ## The monster's stats; null = the run's generated monster for this
 ## mission (MonsterGenerator) during a run, else the hand-made one.
 var monster_stats: MonsterStats = null
+## The biome; null: a capture's "biome:<id>", else the run node's, else the city.
+var biome: BiomeDef = null
 ## A run's mission: its objective (null outside a run).
 var mission: MissionTracker = null
 var flow: FightFlow = null
@@ -37,7 +39,10 @@ var _loading_frames: int = 0
 
 func _ready() -> void:
 	var node: RunMap.MapNode = RunState.current() if RunState.active else null
-	WeatherManager.roll(RunState.node_rng(node, &"weather") if node else RunRng.stream(&"weather"))
+	if biome == null:
+		var b: String = DebugOverlay.setup_value("biome")
+		biome = BiomeDef.get_def(StringName(b) if b != "" else (node.biome if node else &"city"))
+	WeatherManager.roll(RunState.node_rng(node, &"weather") if node else RunRng.stream(&"weather"), biome)
 	env_nodes = EnvironmentBuilder.build(self)
 	_apply_quality()
 	Settings.changed.connect(_apply_quality)
@@ -49,8 +54,12 @@ func _ready() -> void:
 		city = City.new()
 		city.name = "City"
 		add_child(city)
-		city.build()
+		city.build(null, biome)
 		GameState.city = city
+		var world := BiomeWorld.new()
+		world.name = "Biome"
+		add_child(world)
+		world.setup(city, biome, city.features)
 	projectiles = ProjectileManager.new()
 	projectiles.name = "Projectiles"
 	add_child(projectiles)
@@ -128,6 +137,17 @@ func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## DebugOverlay --capture-setup hook: "aerial" looks over the map from high
+## above its south edge.
+func debug_capture_setup(setup: String) -> void:
+	if setup.split(",").has("aerial"):
+		var cam := Camera3D.new()
+		cam.far = 4000.0
+		add_child(cam)
+		cam.look_at_from_position(Vector3(0.0, 260.0, 420.0), Vector3(0.0, 0.0, -60.0))
+		cam.make_current()
+
+
 func _apply_quality() -> void:
 	EnvironmentBuilder.apply_quality(env_nodes["environment"] as Environment, env_nodes["sun"] as DirectionalLight3D, get_viewport(), Settings.quality_preset(),
 		(env_nodes["world_environment"] as WorldEnvironment).camera_attributes as CameraAttributesPractical)
@@ -146,7 +166,7 @@ func _build_ground() -> void:
 	ground.add_child(cs)
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(1600.0, 1600.0)
-	MeshUtil.add(plane, MeshUtil.mat(City.snowed(Color(0.2, 0.19, 0.19), 0.6), 0.95), ground)
+	MeshUtil.add(plane, MeshUtil.mat(City.snowed(biome.ground, 0.6), 0.95), ground)
 	add_child(ground)
 
 

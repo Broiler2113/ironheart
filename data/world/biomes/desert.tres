@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="BiomeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/biome_def.gd" id="s_biome"]
+[ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="s_arch"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_house.tres" id="house"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_warehouse.tres" id="warehouse"]
+
+[resource]
+script = ExtResource("s_biome")
+id = &"desert"
+display_name = "Desert oil fields"
+description = "Dunes, a refinery and pipelines along the streets: one blast travels the whole line."
+regions = PackedInt32Array(1)
+weight = 1.0
+layout = Dictionary[StringName, Variant]({&"buildings_min": 10, &"buildings_max": 16, &"park_chance": 0.25, &"trees_min": 0, &"trees_max": 0, &"cars": 14, &"landmark": null})
+archetypes = Array[ExtResource("s_arch")]([ExtResource("warehouse"), ExtResource("house")])
+ground = Color(0.62, 0.5, 0.33, 1)
+edge = Color(0.55, 0.42, 0.28, 1)
+fog_add = 0.0
+park_tint = 1.0
+seasons = Dictionary[StringName, float]({&"spring": 1.0, &"summer": 3.0, &"autumn": 1.0})
+weathers = Dictionary[StringName, float]({&"sandstorm": 3.0, &"heat_wave": 3.0, &"rain": 0.2, &"storm": 0.2, &"fog": 0.0, &"snow": 0.0, &"blizzard": 0.0})
+moisture_add = -0.1
+trait_weights = Dictionary[StringName, float]({})
+step_force = 0.0
+peaks = 0
+peak_height = Vector2(0, 0)
+peak_top = 0.0
+slabs = 0
+slab_size = Vector3(0, 0, 0)
+avalanche_reach = 0.0
+avalanche_force = 0.0
+avalanche_chunks = 0
+avalanche_speed = 0.0
+lakes = 0
+ice_cell = 0.0
+ice_hp = 0.0
+ice_force = 0.0
+water_move_mult = 0.0
+vents = 0
+eruption_interval = Vector2(0, 0)
+eruption_warning = 0.0
+eruption_radius = 0.0
+eruption_damage = 0.0
+eruption_rocks = 0
+lava_radius = 0.0
+lava_grow = 0.0
+lava_max = 0.0
+lava_dps = 0.0
+mud = 0
+mud_radius = Vector2(0, 0)
+mud_move_mult = 0.0
+pipelines = 2
+pipe_spacing = 26.0
+dam_breach = 0.0
+flood_depth = 0.0
+flood_rise = 0.0
+flood_dps = 0.0
+flood_move_mult = 0.0

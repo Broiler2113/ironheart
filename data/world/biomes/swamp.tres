@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="BiomeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/biome_def.gd" id="s_biome"]
+[ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="s_arch"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_house.tres" id="house"]
+
+[resource]
+script = ExtResource("s_biome")
+id = &"swamp"
+display_name = "Swamp"
+description = "Mud, canopy and shallow water. Mud slows everything, the wet ground barely burns, and the monsters here like to ambush."
+regions = PackedInt32Array(0, 1)
+weight = 1.0
+layout = Dictionary[StringName, Variant]({&"buildings_min": 6, &"buildings_max": 10, &"park_chance": 0.7, &"trees_min": 6, &"trees_max": 10, &"cars": 6, &"fuel_park": 0.3, &"landmark": null, &"highway": null})
+archetypes = Array[ExtResource("s_arch")]([ExtResource("house")])
+ground = Color(0.14, 0.15, 0.08, 1)
+edge = Color(0.12, 0.13, 0.07, 1)
+fog_add = 0.004
+park_tint = 0.4
+seasons = Dictionary[StringName, float]({})
+weathers = Dictionary[StringName, float]({&"fog": 4.0, &"rain": 3.0, &"snow": 0.0, &"blizzard": 0.0})
+moisture_add = 0.4
+trait_weights = Dictionary[StringName, float]({&"ambusher": 4.0})
+step_force = 0.0
+peaks = 0
+peak_height = Vector2(0, 0)
+peak_top = 0.0
+slabs = 0
+slab_size = Vector3(0, 0, 0)
+avalanche_reach = 0.0
+avalanche_force = 0.0
+avalanche_chunks = 0
+avalanche_speed = 0.0
+lakes = 0
+ice_cell = 0.0
+ice_hp = 0.0
+ice_force = 0.0
+water_move_mult = 0.0
+vents = 0
+eruption_interval = Vector2(0, 0)
+eruption_warning = 0.0
+eruption_radius = 0.0
+eruption_damage = 0.0
+eruption_rocks = 0
+lava_radius = 0.0
+lava_grow = 0.0
+lava_max = 0.0
+lava_dps = 0.0
+mud = 14
+mud_radius = Vector2(14, 28)
+mud_move_mult = 0.55
+pipelines = 0
+pipe_spacing = 0.0
+dam_breach = 0.0
+flood_depth = 0.0
+flood_rise = 0.0
+flood_dps = 0.0
+flood_move_mult = 0.0

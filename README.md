@@ -115,7 +115,7 @@ Killing the apex monster completes it. Quick fight is a single fight
 outside any run.
 
 The hangar has six tabs. Map: the run map, lit where you can go next.
-Pick a node to preview it (region, objective, forecast, the monster's size
+Pick a node to preview it (region, biome, objective, forecast, the monster's size
 class with partial intel, the bonus objective and the payout) and Travel
 there. The nodes:
 
@@ -301,8 +301,8 @@ no monster there yet. Esc returns to the menu.
 
 Each fight rolls a season (spring, summer, autumn, winter), a time of day
 (dawn, day, dusk, night) and a weather: clear, overcast, rain, storm, fog,
-snow, blizzard, heat wave (sandstorm and ash fall arrive with other
-biomes). Control reads the forecast during the intro, and about a third of
+snow, blizzard, heat wave, and in the desert and volcanic biomes
+sandstorm and ash fall. Control reads the forecast during the intro, and about a third of
 fights change weather part-way, with a warning 30 s ahead. Weather is
 gameplay: rain makes shock hits 30% stronger and fire weaker (for the
 monster too) and slows fires; storms add lightning on the tallest building
@@ -311,6 +311,27 @@ lock range to a few hundred metres; cold helps cooling, heat waves and ash
 hurt it; snow slows light mechs. Rain and frost settle on the windshield
 (the wiper clears water, not ice), and the city's lit windows go dark as the
 fight drags on. "Ash and weather" in Settings turns the particles off.
+
+### Biomes
+
+Each mission node rolls a biome from its region's pool, shown in the
+preview. The district is rebuilt to suit it, and each has a mechanic:
+
+- City: the district above (every region).
+- Forest: houses among dense trees, a little haze, dry ground that burns.
+- Mountains: rock peaks around a mining town. Snow slabs on their slopes
+  slide down as debris when a blast or a heavy step shakes them.
+- Tundra: always winter. Frozen lakes crack and break under impacts, and
+  the icy water slows whatever wades in.
+- Volcanic: vents erupt every minute or so (Control warns a few seconds
+  ahead), throwing rocks and fire; their lava pools burn and grow. Ash fall.
+- Desert oil fields: lines of fuel tanks along the streets blow in a
+  chain. Sandstorms and heat waves.
+- Swamp: mud patches slow both of you, haze and wet ground, and more
+  ambush monsters.
+- Dam and canyon: canyon walls and a dam at the north end. Shoot enough of
+  it away and the valley floods: the rising water batters and slows both
+  of you and puts the fires out.
 
 ## Settings
 
@@ -362,6 +383,10 @@ On the build machine's software renderer (lavapipe, 960x540) the performance
 pass took a steady frame from 463 ms to 174 ms on the default tier (High
 then, Medium now) and to 318 ms on High, and the first arena frame from
 10.5 s to about 3.7 s on Medium; a GPU is far faster, but the ratios hold.
+
+Every biome stays within the same CPU budget with its mechanic going (an
+eruption, the flood, an avalanche, breaking ice): 2.2 to 2.5 ms a frame on
+average, worst frame 9.4 ms (`biome_perf`).
 
 The stress test is `tests/scenarios/perf_budget.tscn`: a High-tier fight with
 the bot pilot, three building collapses and a debris storm. The debug overlay
