@@ -8,10 +8,14 @@ extends Control
 
 const ARENA: String = "res://scenes/arena/arena.tscn"
 const FREE_ROAM: String = "res://scenes/world/stream_world.tscn"
+const UI_THEME: String = "res://data/art/ui_theme.tres"
+const BANNER_FONT: String = "res://assets/ui/fonts/BarlowCondensed-ExtraBold.ttf"
+const MONO_FONT: String = "res://assets/ui/fonts/ShareTechMono-Regular.ttf"
 
 var _settings: SettingsMenu = null
 var _hangar: Hangar = null
 var _meta: MetaMenu = null
+var _credits: CreditsMenu = null
 var _start: Button = null
 
 
@@ -19,12 +23,15 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--start"):
 		get_tree().change_scene_to_file.call_deferred(ARENA)
 		return
+	if ResourceLoader.exists(UI_THEME):
+		theme = load(UI_THEME) as Theme
 	if not MetaState.loaded:
 		MetaState.loaded = true
 		SaveManager.load_meta()
 		MetaState.refresh()
+	var pal: ArtPalette = ArtPalette.get_palette()
 	var bg := ColorRect.new()
-	bg.color = Color(0.05, 0.05, 0.06)
+	bg.color = pal.ui_near_black
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var box := VBoxContainer.new()
@@ -36,12 +43,18 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = GameInfo.TITLE
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override(&"font_size", 84)
+	title.add_theme_font_size_override(&"font_size", 92)
+	title.add_theme_color_override(&"font_color", pal.ui_amber)
+	if ResourceLoader.exists(BANNER_FONT):
+		title.add_theme_font_override(&"font", load(BANNER_FONT) as Font)
 	box.add_child(title)
 	var sub := Label.new()
-	sub.text = "30 m of steel against 60 m of %s" % GameInfo.MONSTER_NAME
+	sub.text = "30 M OF STEEL AGAINST 60 M OF %s" % GameInfo.MONSTER_NAME
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.add_theme_font_size_override(&"font_size", 20)
+	sub.add_theme_font_size_override(&"font_size", 18)
+	sub.add_theme_color_override(&"font_color", pal.ui_green)
+	if ResourceLoader.exists(MONO_FONT):
+		sub.add_theme_font_override(&"font", load(MONO_FONT) as Font)
 	box.add_child(sub)
 	box.add_child(Control.new())
 	_start = _button(box, "New run", func() -> void: _meta.open_new_run())
@@ -55,6 +68,7 @@ func _ready() -> void:
 	_button(box, "Free roam (5 km city)", _start_fight.bind(FREE_ROAM))
 	_button(box, "Pilot", func() -> void: _meta.open_record())
 	_button(box, "Settings", func() -> void: _settings.open())
+	_button(box, "Credits", func() -> void: _credits.open())
 	_button(box, "Quit", func() -> void: get_tree().quit())
 	var version := Label.new()
 	version.text = "v" + GameInfo.VERSION
@@ -80,15 +94,21 @@ func _ready() -> void:
 		_meta.visible = false
 		_hangar.open())
 	add_child(_meta)
+	_credits = CreditsMenu.new()
+	_credits.visible = false
+	_credits.closed.connect(_start.grab_focus)
+	add_child(_credits)
 	_start.grab_focus.call_deferred()
 	if RunState.active:
 		_hangar.open.call_deferred()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"pause") and (_settings.visible or _hangar.visible or _meta.visible):
+	if event.is_action_pressed(&"pause") and (_settings.visible or _hangar.visible or _meta.visible or _credits.visible):
 		if _settings.visible:
 			_settings.close()
+		elif _credits.visible:
+			_credits.close()
 		elif _meta.visible:
 			_meta.close()
 		else:

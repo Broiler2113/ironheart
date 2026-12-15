@@ -129,3 +129,38 @@ func test_telegraph_cues_and_gore_off_still_intact() -> void:
 	Settings.gore = Settings.Gore.OFF
 	assert_false(Settings.gore_enabled(), "Gore Off suppresses gore assets")
 	Settings.gore = saved_gore
+
+
+func test_a1_art_direction_resources_and_style_test() -> void:
+	var pal: ArtPalette = ArtPalette.get_palette()
+	assert_not_null(pal)
+	assert_almost_eq(pal.ui_amber.r, 1.0, 0.05)
+
+	for mname: String in ["metal_painted", "metal_bare", "concrete", "brick", "asphalt", "glass", "rubber", "organic"]:
+		var mp: String = "res://data/art/materials/master_%s.tres" % mname
+		var mat: ShaderMaterial = load(mp) as ShaderMaterial
+		assert_not_null(mat, "master material loads: %s" % mp)
+		assert_not_null(mat.shader, "master material binds master_surface.gdshader")
+
+	for gname: String in ["dawn", "day", "dusk", "night", "overcast", "storm"]:
+		var g: GradingPreset = GradingPreset.load_preset(StringName(gname))
+		assert_not_null(g, "grading preset loads: %s" % gname)
+		assert_not_null(g.color_correction, "grading preset %s has LUT color_correction" % gname)
+
+	assert_not_null(load("res://data/art/ui_theme.tres") as Theme, "ui_theme.tres loads")
+	assert_true(ContentRegistry.is_real("material.master.concrete"), "A1 concrete slot marked real")
+	assert_true(ContentRegistry.is_real("ui.font.hud_mono"), "A1 HUD mono font marked real")
+	assert_true(ContentRegistry.is_real("sky.hdri.overcast"), "A1 overcast HDRI marked real")
+
+	var st_ps: PackedScene = load("res://scenes/lookdev/style_test.tscn") as PackedScene
+	assert_not_null(st_ps, "style_test.tscn loads")
+	var st: StyleTestScene = st_ps.instantiate() as StyleTestScene
+	add_child_autofree(st)
+	st.apply_grading(&"dusk")
+	assert_eq(st.active_grading, &"dusk")
+
+	var cm := CreditsMenu.new()
+	add_child_autofree(cm)
+	cm.refresh()
+	assert_true(cm._text.text.contains("Share Tech Mono"), "CreditsMenu lists SIL OFL font attribution")
+	assert_true(cm._text.text.contains("Poly Haven"), "CreditsMenu lists CC0 Poly Haven acknowledgments")

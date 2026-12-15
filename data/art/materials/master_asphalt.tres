@@ -1,0 +1,38 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/master_surface.gdshader" id="1_me27m"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/worn_asphalt_albedo.jpg" id="2_ka8k3"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/worn_asphalt_normal.jpg" id="3_agyu4"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/worn_asphalt_orm.jpg" id="4_pi2du"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_me27m")
+shader_parameter/albedo_tint = Color(0.75, 0.76, 0.78, 1)
+shader_parameter/albedo_tex = ExtResource("2_ka8k3")
+shader_parameter/normal_tex = ExtResource("3_agyu4")
+shader_parameter/orm_tex = ExtResource("4_pi2du")
+shader_parameter/has_textures = true
+shader_parameter/use_triplanar = true
+shader_parameter/uv_scale = 0.18
+shader_parameter/normal_strength = null
+shader_parameter/roughness_base = 0.88
+shader_parameter/roughness_min = 0.5
+shader_parameter/roughness_max = 0.98
+shader_parameter/metallic_base = 0.0
+shader_parameter/metallic_scale = 0.1
+shader_parameter/ao_strength = null
+shader_parameter/detail_scale = null
+shader_parameter/macro_variation = null
+shader_parameter/grime_amount = 0.3
+shader_parameter/grime_height = null
+shader_parameter/grime_color = Color(0.1, 0.095, 0.085, 1)
+shader_parameter/rust_amount = 0.05
+shader_parameter/rust_color = Color(0.38, 0.16, 0.07, 1)
+shader_parameter/edge_wear = 0.04
+shader_parameter/wetness = 0.18
+shader_parameter/emissive_color = null
+shader_parameter/emissive_energy = null
+shader_parameter/mark_count = null
+shader_parameter/marks = null
+shader_parameter/mark_info = null

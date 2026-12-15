@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="GradingPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/grading_preset.gd" id="1_6hg1x"]
+
+[sub_resource type="Gradient" id="Gradient_n85q2"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.02, 0.03, 0.06, 1, 0.4, 0.45, 0.54, 1, 0.9, 0.92, 0.98, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_jk2wh"]
+gradient = SubResource("Gradient_n85q2")
+width = 64
+
+[resource]
+script = ExtResource("1_6hg1x")
+id = &"night"
+display_name = "Sodium / Cold Night"
+tonemap_exposure = 0.95
+brightness = 0.96
+contrast = 1.16
+saturation = 0.78
+color_correction = SubResource("GradientTexture1D_jk2wh")
+fog_color = Color(0.08, 0.1, 0.14, 1)
+fog_density = 0.0018
+fog_sky_affect = 0.45
+ambient_energy = 0.28
+sky_energy = 0.32
+sun_color = Color(0.45, 0.58, 0.82, 1)
+sun_energy = 0.55
+sun_pitch_deg = -52.0
+sun_yaw_deg = 20.0

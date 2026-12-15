@@ -6,46 +6,56 @@
       "slot_id": "material.master.metal_painted",
       "category": "materials",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://shaders/armor_plate.gdshader",
+      "status": "real",
+      "path": "res://data/art/materials/master_metal_painted.tres",
       "fallback_path": "res://shaders/armor_plate.gdshader",
-      "manifest_ids": []
+      "manifest_ids": [
+        "ph_green_metal_rust"
+      ]
     },
     {
       "slot_id": "material.master.metal_bare",
       "category": "materials",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://shaders/armor_plate.gdshader",
+      "status": "real",
+      "path": "res://data/art/materials/master_metal_bare.tres",
       "fallback_path": "res://shaders/armor_plate.gdshader",
-      "manifest_ids": []
+      "manifest_ids": [
+        "ph_metal_plate_02"
+      ]
     },
     {
       "slot_id": "material.master.concrete",
       "category": "materials",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://shaders/armor_plate.gdshader",
+      "status": "real",
+      "path": "res://data/art/materials/master_concrete.tres",
       "fallback_path": "res://shaders/armor_plate.gdshader",
-      "manifest_ids": []
+      "manifest_ids": [
+        "ph_hangar_concrete_floor"
+      ]
     },
     {
       "slot_id": "material.master.brick",
       "category": "materials",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://shaders/armor_plate.gdshader",
+      "status": "real",
+      "path": "res://data/art/materials/master_brick.tres",
       "fallback_path": "res://shaders/armor_plate.gdshader",
-      "manifest_ids": []
+      "manifest_ids": [
+        "ph_factory_brick"
+      ]
     },
     {
       "slot_id": "material.master.asphalt",
       "category": "materials",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://shaders/armor_plate.gdshader",
+      "status": "real",
+      "path": "res://data/art/materials/master_asphalt.tres",
       "fallback_path": "res://shaders/armor_plate.gdshader",
-      "manifest_ids": []
+      "manifest_ids": [
+        "ph_worn_asphalt"
+      ]
     },
     {
       "slot_id": "material.master.glass",
@@ -114,10 +124,12 @@
       "slot_id": "sky.hdri.overcast",
       "category": "skies",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://data/weather/weather_table.tres",
+      "status": "real",
+      "path": "res://assets/textures/skies/overcast_industrial_courtyard_1k.hdr",
       "fallback_path": "res://data/weather/weather_table.tres",
-      "manifest_ids": []
+      "manifest_ids": [
+        "ph_overcast_industrial_courtyard"
+      ]
     },
     {
       "slot_id": "sky.hdri.storm",
@@ -132,28 +144,34 @@
       "slot_id": "ui.font.hud_mono",
       "category": "ui_fonts",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://scenes/main_menu/main_menu.tscn",
+      "status": "real",
+      "path": "res://assets/ui/fonts/ShareTechMono-Regular.ttf",
       "fallback_path": "res://scenes/main_menu/main_menu.tscn",
-      "manifest_ids": []
+      "manifest_ids": [
+        "font_share_tech_mono"
+      ]
     },
     {
       "slot_id": "ui.font.ui_heading",
       "category": "ui_fonts",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://scenes/main_menu/main_menu.tscn",
+      "status": "real",
+      "path": "res://assets/ui/fonts/ChakraPetch-Bold.ttf",
       "fallback_path": "res://scenes/main_menu/main_menu.tscn",
-      "manifest_ids": []
+      "manifest_ids": [
+        "font_chakra_petch"
+      ]
     },
     {
       "slot_id": "ui.font.banner_display",
       "category": "ui_fonts",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://scenes/main_menu/main_menu.tscn",
+      "status": "real",
+      "path": "res://assets/ui/fonts/BarlowCondensed-ExtraBold.ttf",
       "fallback_path": "res://scenes/main_menu/main_menu.tscn",
-      "manifest_ids": []
+      "manifest_ids": [
+        "font_barlow_condensed"
+      ]
     },
     {
       "slot_id": "cockpit.split_dual_pane.interior",

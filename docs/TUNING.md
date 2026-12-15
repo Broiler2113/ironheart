@@ -1281,3 +1281,33 @@ Enemy-mech module drops, the run Rival's adaptation, and mid-mission ambushes (v
 | rival_max_escape_bonus | Cap on the cumulative escape strength bonus | 0.2 – 0.6 (0.45) |
 | ambush_chance | Chance a non-mech combat node past row 0 schedules a mid-mission lance ambush | 0.0 – 0.4 (0.22) |
 | ambush_delay_s | Seconds into the fight before the ambush lance arrives | 10 – 60 (22) |
+
+## Art Direction & Look-Dev (Asset Pass A1)
+
+### `ArtPalette` (`data/art/palette.tres`)
+
+Canonical "used future" retro-industrial palette locked in Milestone A1.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| mech_olive_drab, mech_rust_orange, mech_dull_yellow, mech_off_white | Primary retro-industrial mech hull and trim paints | desaturated mid-value sRGB |
+| mech_stencil_dark, mech_stencil_light | Stencilled hull numbering and hazard markings | high-contrast dark/off-white |
+| world_concrete, world_brick, world_muted_green, world_asphalt | Gritty city base surface tones | desaturated world tones |
+| biome_snow, biome_ash, biome_ochre, biome_volcanic_red | Per-biome environmental accent tones | biome-disciplined sRGB |
+| ui_amber, ui_green, ui_danger_red, ui_support_cyan, ui_near_black | Retro phosphor HUD and UI theme palette (`#FFB000` amber primary) | phosphor accents on near-black |
+| emissive_warning, emissive_heat_glow, emissive_weakpoint | Strictly reserved emissive accent colours | warning / heat / weakpoint only |
+| grime_tint, rust_tint | Unified world-space wear/grime/rust shader tints | dark soot & iron oxide |
+
+### `GradingPreset` (`data/art/grading/{dawn,day,dusk,night,overcast,storm}.tres`)
+
+Filmic tonemapping, colour-grading 1D LUT, fog, and directional light presets per time of day / weather.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| id, display_name | Preset identifier and human label | — |
+| tonemap_exposure, tonemap_white | Filmic exposure and white-point | 0.8 – 1.3, 4.0 – 8.0 |
+| brightness, contrast, saturation | Global colour grading adjustments | 0.85 – 1.2, 0.95 – 1.25, 0.65 – 1.05 |
+| color_correction | 1D colour-correction `GradientTexture1D` LUT | 64-px gradient |
+| fog_enabled, fog_color, fog_density, fog_sky_affect | Atmospheric haze and sky blend | density 0.0004 – 0.003 |
+| ambient_energy, sky_energy | Sky/HDRI ambient and background energy multipliers | 0.2 – 1.2 |
+| sun_color, sun_energy, sun_pitch_deg, sun_yaw_deg | Key directional light hue, strength, and elevation/azimuth | energy 0.4 – 2.5 |

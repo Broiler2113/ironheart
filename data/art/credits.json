@@ -1,5 +1,106 @@
 {
   "schema_version": 1,
-  "attributed": [],
-  "cc0": []
+  "attributed": [
+    {
+      "id": "font_barlow_condensed",
+      "name": "Barlow Condensed",
+      "type": "font",
+      "author": "Jeremy Tribby",
+      "license": "OFL-1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/OFL.txt",
+      "source_name": "Google Fonts (github.com/google/fonts)",
+      "source_url": "https://github.com/google/fonts/tree/main/ofl/barlowcondensed",
+      "approval": "proposed"
+    },
+    {
+      "id": "font_chakra_petch",
+      "name": "Chakra Petch",
+      "type": "font",
+      "author": "Cadson Demak",
+      "license": "OFL-1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/chakrapetch/OFL.txt",
+      "source_name": "Google Fonts (github.com/google/fonts)",
+      "source_url": "https://github.com/google/fonts/tree/main/ofl/chakrapetch",
+      "approval": "proposed"
+    },
+    {
+      "id": "font_share_tech_mono",
+      "name": "Share Tech Mono",
+      "type": "font",
+      "author": "Ralph Oliver du Carrois",
+      "license": "OFL-1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sharetechmono/OFL.txt",
+      "source_name": "Google Fonts (github.com/google/fonts)",
+      "source_url": "https://github.com/google/fonts/tree/main/ofl/sharetechmono",
+      "approval": "proposed"
+    }
+  ],
+  "cc0": [
+    {
+      "id": "ph_overcast_industrial_courtyard",
+      "name": "Overcast Industrial Courtyard",
+      "type": "hdri",
+      "author": "Grzegorz Wronkowski",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/overcast_industrial_courtyard",
+      "approval": "proposed"
+    },
+    {
+      "id": "ph_factory_brick",
+      "name": "Factory Brick",
+      "type": "texture",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/factory_brick",
+      "approval": "proposed"
+    },
+    {
+      "id": "ph_green_metal_rust",
+      "name": "Green Metal Rust",
+      "type": "texture",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/green_metal_rust",
+      "approval": "proposed"
+    },
+    {
+      "id": "ph_hangar_concrete_floor",
+      "name": "Hangar Concrete Floor",
+      "type": "texture",
+      "author": "Dimitrios Savva",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/hangar_concrete_floor",
+      "approval": "proposed"
+    },
+    {
+      "id": "ph_metal_plate_02",
+      "name": "Metal Plate 02",
+      "type": "texture",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/metal_plate_02",
+      "approval": "proposed"
+    },
+    {
+      "id": "ph_worn_asphalt",
+      "name": "Worn Asphalt",
+      "type": "texture",
+      "author": "Amal Kumar",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/worn_asphalt",
+      "approval": "proposed"
+    }
+  ]
 }

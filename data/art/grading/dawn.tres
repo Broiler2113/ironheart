@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="GradingPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/grading_preset.gd" id="1_n65pq"]
+
+[sub_resource type="Gradient" id="Gradient_8r6wf"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.05, 0.06, 0.1, 1, 0.52, 0.48, 0.48, 1, 1, 0.92, 0.84, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_cqvtc"]
+gradient = SubResource("Gradient_8r6wf")
+width = 64
+
+[resource]
+script = ExtResource("1_n65pq")
+id = &"dawn"
+display_name = "Cold Industrial Dawn"
+tonemap_exposure = 1.02
+saturation = 0.86
+color_correction = SubResource("GradientTexture1D_cqvtc")
+fog_color = Color(0.56, 0.46, 0.44, 1)
+ambient_energy = 0.58
+sky_energy = 0.9
+sun_color = Color(1, 0.72, 0.52, 1)
+sun_energy = 1.25
+sun_pitch_deg = -14.0
+sun_yaw_deg = 58.0

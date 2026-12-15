@@ -1,5 +1,197 @@
 {
   "schema_version": 1,
   "allow_noncommercial": false,
-  "entries": []
+  "entries": [
+    {
+      "id": "font_barlow_condensed",
+      "name": "Barlow Condensed",
+      "type": "font",
+      "source_name": "Google Fonts (github.com/google/fonts)",
+      "source_url": "https://github.com/google/fonts/tree/main/ofl/barlowcondensed",
+      "author": "Jeremy Tribby",
+      "license": "OFL-1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/OFL.txt",
+      "date_downloaded": "2026-12-15",
+      "sha256": "724c9c25952d5f4a2d87185d9767aa006144c5f0d944dc05bf7d5d603551c260",
+      "local_paths": [
+        "assets/ui/fonts/BarlowCondensed-ExtraBold.ttf"
+      ],
+      "modifications": "None; unmodified SIL OFL TTF copied from _source.",
+      "used_in_slots": [
+        "ui.font.banner_display"
+      ],
+      "approval": "proposed"
+    },
+    {
+      "id": "font_chakra_petch",
+      "name": "Chakra Petch",
+      "type": "font",
+      "source_name": "Google Fonts (github.com/google/fonts)",
+      "source_url": "https://github.com/google/fonts/tree/main/ofl/chakrapetch",
+      "author": "Cadson Demak",
+      "license": "OFL-1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/chakrapetch/OFL.txt",
+      "date_downloaded": "2026-12-15",
+      "sha256": "98fcd638baa5c81ff0316b7538ce330ee3b23b1302726de3526d5933a8ecf986",
+      "local_paths": [
+        "assets/ui/fonts/ChakraPetch-Regular.ttf",
+        "assets/ui/fonts/ChakraPetch-Bold.ttf"
+      ],
+      "modifications": "None; unmodified SIL OFL TTF copied from _source.",
+      "used_in_slots": [
+        "ui.font.ui_heading"
+      ],
+      "approval": "proposed"
+    },
+    {
+      "id": "font_share_tech_mono",
+      "name": "Share Tech Mono",
+      "type": "font",
+      "source_name": "Google Fonts (github.com/google/fonts)",
+      "source_url": "https://github.com/google/fonts/tree/main/ofl/sharetechmono",
+      "author": "Ralph Oliver du Carrois",
+      "license": "OFL-1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sharetechmono/OFL.txt",
+      "date_downloaded": "2026-12-15",
+      "sha256": "9ceab1f87414829af259c0f537573ae03ef7dd3147c0b27a36a1a0beb6732677",
+      "local_paths": [
+        "assets/ui/fonts/ShareTechMono-Regular.ttf"
+      ],
+      "modifications": "None; unmodified SIL OFL TTF copied from _source.",
+      "used_in_slots": [
+        "ui.font.hud_mono"
+      ],
+      "approval": "proposed"
+    },
+    {
+      "id": "ph_factory_brick",
+      "name": "Factory Brick",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/factory_brick",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-15",
+      "sha256": "3de1dbf92a786ce7785bac87447961f496404cb4f76dc80510f6e967e6577e6a",
+      "local_paths": [
+        "assets/textures/materials/factory_brick_albedo.jpg",
+        "assets/textures/materials/factory_brick_normal.jpg",
+        "assets/textures/materials/factory_brick_orm.jpg"
+      ],
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "used_in_slots": [
+        "material.master.brick"
+      ],
+      "approval": "proposed"
+    },
+    {
+      "id": "ph_green_metal_rust",
+      "name": "Green Metal Rust",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/green_metal_rust",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-15",
+      "sha256": "4509ab0cb1cf6bf9b9f970450a41f83ebd9bff178006deae568ff34b404856fc",
+      "local_paths": [
+        "assets/textures/materials/green_metal_rust_albedo.jpg",
+        "assets/textures/materials/green_metal_rust_normal.jpg",
+        "assets/textures/materials/green_metal_rust_orm.jpg"
+      ],
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "used_in_slots": [
+        "material.master.metal_painted"
+      ],
+      "approval": "proposed"
+    },
+    {
+      "id": "ph_hangar_concrete_floor",
+      "name": "Hangar Concrete Floor",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/hangar_concrete_floor",
+      "author": "Dimitrios Savva",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-15",
+      "sha256": "8c365cc65bc3026045c4e3ecba9642cbe0bee1cf705edafe4a8fed5b78c08a4d",
+      "local_paths": [
+        "assets/textures/materials/hangar_concrete_floor_albedo.jpg",
+        "assets/textures/materials/hangar_concrete_floor_normal.jpg",
+        "assets/textures/materials/hangar_concrete_floor_orm.jpg"
+      ],
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "used_in_slots": [
+        "material.master.concrete"
+      ],
+      "approval": "proposed"
+    },
+    {
+      "id": "ph_metal_plate_02",
+      "name": "Metal Plate 02",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/metal_plate_02",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-15",
+      "sha256": "6e80877d0e9d5973d96298c6091df7ace906b0a6760afc4f3592e4855f3f1d4c",
+      "local_paths": [
+        "assets/textures/materials/metal_plate_02_albedo.jpg",
+        "assets/textures/materials/metal_plate_02_normal.jpg",
+        "assets/textures/materials/metal_plate_02_orm.jpg"
+      ],
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "used_in_slots": [
+        "material.master.metal_bare"
+      ],
+      "approval": "proposed"
+    },
+    {
+      "id": "ph_overcast_industrial_courtyard",
+      "name": "Overcast Industrial Courtyard",
+      "type": "hdri",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/overcast_industrial_courtyard",
+      "author": "Grzegorz Wronkowski",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-15",
+      "sha256": "34dafd32b607256c61113c3c757a99a6d3e6b211953da77e4417d749d001def3",
+      "local_paths": [
+        "assets/textures/skies/overcast_industrial_courtyard_1k.hdr"
+      ],
+      "modifications": "1K equirectangular HDR copied unmodified from _source.",
+      "used_in_slots": [
+        "sky.hdri.overcast"
+      ],
+      "approval": "proposed"
+    },
+    {
+      "id": "ph_worn_asphalt",
+      "name": "Worn Asphalt",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/worn_asphalt",
+      "author": "Amal Kumar",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-15",
+      "sha256": "3bf71ad290730092ad2aee85e246b2e43318bc1f32261826ba91250e815b5f72",
+      "local_paths": [
+        "assets/textures/materials/worn_asphalt_albedo.jpg",
+        "assets/textures/materials/worn_asphalt_normal.jpg",
+        "assets/textures/materials/worn_asphalt_orm.jpg"
+      ],
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "used_in_slots": [
+        "material.master.asphalt"
+      ],
+      "approval": "proposed"
+    }
+  ]
 }
