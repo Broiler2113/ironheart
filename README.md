@@ -462,3 +462,16 @@ survival (also written to `user://balance_report.md`; the last report is in
   time scaling or hit-stop, a <= 3 flashes/s photosensitivity cap, and full
   accessibility sliders plus a Reduced Effects preset. Live tuning is available
   in `scenes/dev/impact_lab.tscn`.
+
+## Asset Pipeline & Repository Size (Git LFS)
+
+Real third-party assets live under `assets/` with untouched source packs in
+`assets/_source/` tracked via **Git LFS** (`.gitattributes`). Every shipped
+asset is recorded in `assets/ASSET_MANIFEST.json` (CC0 / CC-BY / SIL OFL only;
+no Tier 3 licenses or AI-generated assets), with attributions generated into
+`CREDITS.md` and `data/art/credits.json` by `tools/gen_credits.py`.
+
+Expected repository size: under ~30 MB through A1 (look-dev lock); up to
+~1–2 GB in Git LFS once full biome, monster, and audio packs are ingested in
+A2–A12. Run `tools/check_assets.sh` to validate the manifest, licenses,
+credits freshness, coverage report, and `tests/unit/test_assets.gd`.

@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Asset pipeline validation (Asset Spec 4.3, 7.2, 10, 13 A0):
+# - Verifies ASSET_MANIFEST.json schema, license policy (no Tier 3), and file coverage
+# - Verifies CREDITS.md and data/art/credits.json are up to date with the manifest
+# - Prints the content slot coverage report
+# - Runs tests/unit/test_assets.gd under Godot headless
+set -u
+cd "$(dirname "$0")/.."
+GODOT="${GODOT:-godot}"
+FAIL=0
+
+echo "--- [assets] manifest & license audit ---"
+python3 - <<'PY' || FAIL=1
+import json, os, sys
+
+ROOT = os.getcwd()
+ASSETS = os.path.join(ROOT, "assets")
+MANIFEST = os.path.join(ASSETS, "ASSET_MANIFEST.json")
+SLOTS = os.path.join(ROOT, "data", "content_slots.json")
+
+IGNORED_DIRS = {"_inbox", "_source", "_review"}
+IGNORED_FILES = {".gitkeep", "ASSET_MANIFEST.json", "REVIEW_QUEUE.md"}
+TIER3_BLOCKED = ("CC-BY-NC", "CC-BY-ND", "CC-BY-SA", "GPL", "AGPL", "LGPL", "TIER3", "EDITORIAL", "UNKNOWN", "ALL RIGHTS RESERVED")
+VALID_APPROVALS = {"proposed", "approved", "shipping"}
+REQUIRED_FIELDS = (
+    "id", "name", "type", "source_name", "source_url", "author",
+    "license", "license_url", "date_downloaded", "sha256",
+    "local_paths", "modifications", "used_in_slots", "approval",
+)
+
+errors = []
+manifest = json.load(open(MANIFEST, "r", encoding="utf-8"))
+allow_nc = bool(manifest.get("allow_noncommercial", False))
+entries = manifest.get("entries", [])
+manifest_by_id = {}
+covered_files = set()
+
+for e in entries:
+    eid = e.get("id", "<missing>")
+    if eid in manifest_by_id:
+        errors.append(f"duplicate manifest id: {eid}")
+    manifest_by_id[eid] = e
+    for field in REQUIRED_FIELDS:
+        if field not in e:
+            errors.append(f"manifest '{eid}' missing field '{field}'")
+    if not str(e.get("source_url", "")).startswith("http"):
+        errors.append(f"manifest '{eid}' missing valid source_url")
+    if not str(e.get("license_url", "")).startswith("http"):
+        errors.append(f"manifest '{eid}' missing valid license_url")
+    if e.get("approval") not in VALID_APPROVALS:
+        errors.append(f"manifest '{eid}' invalid approval '{e.get('approval')}'")
+    lic = str(e.get("license", "")).upper()
+    if any(b in lic for b in TIER3_BLOCKED):
+        if not (allow_nc and "NC" in lic and "ND" not in lic and "SA" not in lic):
+            errors.append(f"manifest '{eid}' uses disallowed Tier 3 license '{e.get('license')}'")
+    for lp in e.get("local_paths", []):
+        norm = lp.replace("res://", "").lstrip("/")
+        covered_files.add(norm)
+        if not os.path.exists(os.path.join(ROOT, norm)):
+            errors.append(f"manifest '{eid}' local_path does not exist: {norm}")
+
+# Every non-meta file under assets/ (excluding _inbox, _source, _review) must be in the manifest.
+for base, dirs, files in os.walk(ASSETS):
+    dirs[:] = [d for d in dirs if d not in IGNORED_DIRS]
+    for fn in files:
+        if fn in IGNORED_FILES or fn.endswith(".import") or fn.endswith(".uid"):
+            continue
+        rel = os.path.relpath(os.path.join(base, fn), ROOT).replace("\\", "/")
+        if rel not in covered_files:
+            errors.append(f"asset file not covered by ASSET_MANIFEST.json: {rel}")
+
+# Content slots integrity
+slots_doc = json.load(open(SLOTS, "r", encoding="utf-8"))
+for s in slots_doc.get("slots", []):
+    sid = s.get("slot_id", "<missing>")
+    fb = s.get("fallback_path", "").replace("res://", "").lstrip("/")
+    if not fb or not os.path.exists(os.path.join(ROOT, fb)):
+        errors.append(f"slot '{sid}' missing fallback_path on disk: {fb}")
+    if s.get("status") == "real":
+        rp = s.get("path", "").replace("res://", "").lstrip("/")
+        if not rp or not os.path.exists(os.path.join(ROOT, rp)):
+            errors.append(f"real slot '{sid}' missing path on disk: {rp}")
+        mids = s.get("manifest_ids", [])
+        if not mids:
+            errors.append(f"real slot '{sid}' must reference at least one manifest_id")
+        for mid in mids:
+            if mid not in manifest_by_id:
+                errors.append(f"real slot '{sid}' references unknown manifest_id '{mid}'")
+
+if errors:
+    for err in errors:
+        print("FAIL:", err, file=sys.stderr)
+    sys.exit(1)
+print(f"ok    manifest & slots ({len(entries)} manifest entries, {len(slots_doc.get('slots', []))} slots)")
+PY
+
+echo "--- [assets] credits freshness ---"
+python3 tools/gen_credits.py --check || FAIL=1
+
+echo "--- [assets] coverage report ---"
+"$GODOT" --headless --path . --script res://tools/asset_coverage.gd || FAIL=1
+
+echo "--- [assets] Godot asset unit tests ---"
+BAD='SCRIPT ERROR|^ERROR|^WARNING|USER ERROR|USER WARNING|Parse Error|leaked at exit|still in use at exit'
+LOG="${TMPDIR:-/tmp}/ironheart-check/assets_unit.log"
+mkdir -p "$(dirname "$LOG")"
+"$GODOT" --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json -gselect=test_assets >"$LOG" 2>&1
+EC=$?
+BAD_OUT=$(grep -E "$BAD" "$LOG" | head -20)
+if [ $EC -ne 0 ] || [ -n "$BAD_OUT" ]; then
+	echo "FAIL  test_assets (exit $EC) - see $LOG"
+	[ -n "$BAD_OUT" ] && echo "$BAD_OUT"
+	tail -20 "$LOG"
+	FAIL=1
+else
+	echo "ok    test_assets"
+fi
+
+exit $FAIL

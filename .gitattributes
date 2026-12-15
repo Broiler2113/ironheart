@@ -1,0 +1,13 @@
+# Git LFS tracking for raw source packs and large binary assets (Asset Spec 5.1)
+assets/_source/** filter=lfs diff=lfs merge=lfs -text
+assets/models/**/*.glb filter=lfs diff=lfs merge=lfs -text
+assets/models/**/*.gltf filter=lfs diff=lfs merge=lfs -text
+assets/models/**/*.blend filter=lfs diff=lfs merge=lfs -text
+assets/models/**/*.fbx filter=lfs diff=lfs merge=lfs -text
+assets/textures/**/*.png filter=lfs diff=lfs merge=lfs -text
+assets/textures/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+assets/textures/**/*.exr filter=lfs diff=lfs merge=lfs -text
+assets/textures/**/*.hdr filter=lfs diff=lfs merge=lfs -text
+assets/audio/**/*.wav filter=lfs diff=lfs merge=lfs -text
+assets/audio/**/*.ogg filter=lfs diff=lfs merge=lfs -text
+assets/_review/**/*.png filter=lfs diff=lfs merge=lfs -text
