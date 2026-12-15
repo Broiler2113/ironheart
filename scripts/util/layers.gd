@@ -11,8 +11,10 @@ const MONSTER_HITBOX: int = 1 << 5
 const DEBRIS: int = 1 << 6
 const PROPS: int = 1 << 7
 const LOW_BUILDINGS: int = 1 << 8
+const ENEMY_MECH_HITBOX: int = 1 << 9
+const ENEMY_MECH_BODY: int = 1 << 10
 
 ## What player projectiles can hit.
-const PLAYER_SHOTS: int = WORLD | BUILDINGS | LOW_BUILDINGS | MONSTER_HITBOX | DEBRIS | PROPS
-## What monster projectiles can hit.
+const PLAYER_SHOTS: int = WORLD | BUILDINGS | LOW_BUILDINGS | MONSTER_HITBOX | ENEMY_MECH_HITBOX | DEBRIS | PROPS
+## What monster and enemy mech projectiles can hit.
 const MONSTER_SHOTS: int = WORLD | BUILDINGS | LOW_BUILDINGS | MECH_HITBOX

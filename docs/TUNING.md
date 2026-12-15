@@ -1226,3 +1226,39 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 | overdrive_reserve_sec | Overdrive reserve countdown (s; default 8 s) | 5 – 12 |
 | reduced_output_mult | Power output multiplier while running on reactor emergency reserve | 0.5 – 0.85 |
 | shutdown_duration | Full shutdown duration (s) when emergency reserve hits 0 | 3 – 8 |
+
+## Enemy Mechs (`data/enemy_mech/enemy_mech_bank.tres`)
+
+### `EnemyMechBank` (`scripts/enemy_mech/enemy_mech_bank.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| profiles | Array of `PilotProfile` tiers (Rookie, Regular, Veteran, Ace, Rival) | 5 entries |
+| archetypes | Array of `EnemyMechDef` archetypes (Skirmisher, Assault, Sniper, Jammer, Flamer, Siege, Repair Support) | 7 entries |
+| silhouettes | Map of 9 chassis silhouette ids (3 Light, 3 Medium, 3 Heavy) to body scale vectors | 9 entries |
+
+### `PilotProfile` (`scripts/enemy_mech/pilot_profile.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| tier, id, display_name | Pilot skill tier (`0` Rookie .. `4` Rival) and labels | 0 – 4 |
+| reaction_time | Reaction delay before dodging/evading (enforced floor `>= 0.25 s`) | 0.25 – 0.70 |
+| aim_error_deg, min_aim_error_deg | Base angular aim scatter and fairness accuracy floor (deg) | 1.5 – 6.0, 0.7 – 3.0 |
+| lead_skill | Target velocity lead compensation skill | 0.2 – 0.95 |
+| aggression, courage, evade_skill, coordination, cover_use, ability_use | Utility AI tactical personality weights | 0.1 – 0.95 |
+| can_eject, eject_structure_frac | Enables Veteran/Ace non-Rival ejection capsule below structure threshold | `false`/`true`, 0.1 – 0.3 |
+| can_use_support | Enables Veteran+ single telegraphed tactical support per fight | `false` / `true` |
+| telegraph_duration | Mandatory warning duration before sniper, heavy charge, or missile salvo (s) | 0.8 – 1.8 |
+| drop_chance | Base defeat module drop chance (Rookie 8% .. Rival 100%) | 0.08 – 1.0 |
+
+### `EnemyMechDef` (`scripts/enemy_mech/enemy_mech_def.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| id, display_name, archetype | Archetype identifier and labels | — |
+| chassis_id, weight_class, threat_rating | Chassis silhouette id, weight class (0..2), and HUD threat rating (1..5) | 0 – 2, 1 – 5 |
+| preferred_range_min, preferred_range_max | Preferred engagement distance band (m) | 25 – 350 |
+| faction_color, accent_color | Faction paint and trim colors | — |
+| arm_pool, shoulder_pool, head_pool, torso_pool, back_pool, legs_pool, utility_pool | Module id pools sampled from player `ItemCatalog` respecting weight & power | — |
+| is_sniper, is_jammer, is_repair_support, is_siege, uses_shield | Archetype special role flags | `false` / `true` |
+| weapon_class_tag | Weapon-class tag shown on diegetic target frames | — |

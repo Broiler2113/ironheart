@@ -179,6 +179,9 @@ func _tactical() -> Dictionary:
 		d["monster"] = m_local
 		d["monster_fwd"] = _local(mon.global_position - mon.global_basis.z * 30.0, origin, yaw)
 		(d["hostiles"] as Array).append(m_local)
+	for em: Node3D in GameState.enemy_mechs:
+		if is_instance_valid(em) and not bool(em.get("destroyed")):
+			(d["hostiles"] as Array).append(_local(em.global_position, origin, yaw))
 	if GameState.mission and GameState.mission.beacon and is_instance_valid(GameState.mission.beacon):
 		(d["objectives"] as Array).append(_local(GameState.mission.beacon.global_position, origin, yaw))
 	var city := GameState.city as City

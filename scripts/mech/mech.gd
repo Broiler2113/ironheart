@@ -73,6 +73,18 @@ var struggle_presses: int = 0
 var struggle: float = 0.0
 ## Reactor or cockpit gone, or no structure left: the fight is lost.
 var destroyed: bool = false
+## Enemy mech reuse flags (spec v2.1 3.1, 3.5, 3.7, 3.9).
+var is_enemy: bool = false
+var ejected: bool = false
+var enemy_def: EnemyMechDef = null
+var pilot_tier: int = 0
+var callsign: String = ""
+var faction_paint: Color = MechBody.HULL_COLOR
+var faction_accent: Color = Color(0.85, 0.42, 0.12)
+var chassis_scale: Vector3 = Vector3.ONE
+var shot_mask_override: int = 0
+## Records weapon-bearing component destructions while alive for X7 clean-disarm drops.
+var clean_disarms: Array[Dictionary] = []
 ## Diving into an air slam (the shockwave goes off on landing).
 var slamming: bool = false
 
@@ -109,22 +121,28 @@ var _reach_capsule := CapsuleShape3D.new()
 
 func _ready() -> void:
 	base_stats = load(STATS_PATH) as MechStats
-	if loadout == null:
-		loadout = RunState.loadout if RunState.active and RunState.loadout else Loadout.starter()
-	stats = StatResolver.resolve(base_stats, loadout, RunState.relics if RunState.active else ([] as Array[StringName]),
-		RunState.consumables if RunState.active else ([] as Array[StringName]), RunState.extras() if RunState.active else ([] as Array[RelicDef]))
-	integrity = MechIntegrity.new(stats, GameState.difficulty.repair_charges + int(stats.extra_repair_charges))
-	_phoenix_left = int(stats.phoenix)
-	if stats.boost_on_break > 0.0:
-		Events.monster_part_broken.connect(func(_id: StringName) -> void: boost.charges = boost.max_charges)
-	if RunState.active and not RunState.mech.is_empty():
-		integrity.load_dict(RunState.mech)
-		for c: StringName in integrity.ids:
-			_down[c] = integrity.destroyed(c)  # carried damage is not announced again
-	Events.fight_won.connect(func() -> void:
-		if RunState.active:
-			RunState.mech = integrity.to_dict()
-			RunState.mech.erase("charges"))  # charges come anew each mission
+	if is_enemy:
+		if loadout == null:
+			loadout = Loadout.starter()
+		stats = StatResolver.resolve(base_stats, loadout)
+		integrity = MechIntegrity.new(stats, 0)
+	else:
+		if loadout == null:
+			loadout = RunState.loadout if RunState.active and RunState.loadout else Loadout.starter()
+		stats = StatResolver.resolve(base_stats, loadout, RunState.relics if RunState.active else ([] as Array[StringName]),
+			RunState.consumables if RunState.active else ([] as Array[StringName]), RunState.extras() if RunState.active else ([] as Array[RelicDef]))
+		integrity = MechIntegrity.new(stats, GameState.difficulty.repair_charges + int(stats.extra_repair_charges))
+		_phoenix_left = int(stats.phoenix)
+		if stats.boost_on_break > 0.0:
+			Events.monster_part_broken.connect(func(_id: StringName) -> void: boost.charges = boost.max_charges)
+		if RunState.active and not RunState.mech.is_empty():
+			integrity.load_dict(RunState.mech)
+			for c: StringName in integrity.ids:
+				_down[c] = integrity.destroyed(c)  # carried damage is not announced again
+		Events.fight_won.connect(func() -> void:
+			if RunState.active:
+				RunState.mech = integrity.to_dict()
+				RunState.mech.erase("charges"))  # charges come anew each mission
 	grapple = MechGrapple.new(stats)
 	torso.configure(stats)
 	boost.configure(stats)
@@ -138,17 +156,18 @@ func _ready() -> void:
 	scan.reset()
 	sync_ratio = sync.ratio
 	emergency_power_left = -1.0
-	Events.hit_confirmed.connect(func(kind: StringName, _p: Vector3, _d: float) -> void:
-		if kind == &"weak" or kind == &"weakpoint":
-			sync.on_weak_point_hit())
-	Events.monster_part_severed.connect(func(_id: StringName, _p: Vector3) -> void: sync.on_sever())
-	Events.mech_shield_blocked.connect(func(perfect: bool) -> void:
-		if perfect:
-			sync.on_perfect_block())
-	Events.fight_won.connect(func() -> void: sync.on_kill())
+	if not is_enemy:
+		Events.hit_confirmed.connect(func(kind: StringName, _p: Vector3, _d: float) -> void:
+			if kind == &"weak" or kind == &"weakpoint":
+				sync.on_weak_point_hit())
+		Events.monster_part_severed.connect(func(_id: StringName, _p: Vector3) -> void: sync.on_sever())
+		Events.mech_shield_blocked.connect(func(perfect: bool) -> void:
+			if perfect:
+				sync.on_perfect_block())
+		Events.fight_won.connect(func() -> void: sync.on_kill())
 	power.supply = stats.power_supply
-	collision_layer = Layers.MECH_BODY
-	collision_mask = Layers.WORLD | Layers.BUILDINGS | Layers.MONSTER_BODY
+	collision_layer = Layers.ENEMY_MECH_BODY if is_enemy else Layers.MECH_BODY
+	collision_mask = Layers.WORLD | Layers.BUILDINGS | (Layers.MECH_BODY | Layers.MONSTER_BODY if is_enemy else Layers.MONSTER_BODY)
 	floor_snap_length = 2.5
 	floor_max_angle = deg_to_rad(50.0)
 	var cs := CollisionShape3D.new()
@@ -161,7 +180,12 @@ func _ready() -> void:
 
 	body = MechBody.new()
 	body.name = "Body"
-	if RunState.active:
+	if is_enemy:
+		body.paint = faction_paint
+		body.accent_color = faction_accent
+		body.chassis_scale = chassis_scale
+		body.hitbox_layer = Layers.ENEMY_MECH_HITBOX
+	elif RunState.active:
 		body.paint = RunState.paint_color()
 	add_child(body)
 	body.build()
@@ -179,36 +203,39 @@ func _ready() -> void:
 		var flame: GPUParticles3D = VfxManager.attach(&"thruster", t, Vector3.ZERO, Vector3(0.0, -0.8, 0.6).normalized())
 		flame.emitting = false
 		_thrusters.append(flame)
-	cockpit = Cockpit.new()
-	cockpit.name = "Cockpit"
-	cockpit.mech = self
-	body.cockpit_anchor.add_child(cockpit)
-	var cid: StringName = RunState.cockpit_id if RunState.active else CockpitBank.DEFAULT_ID
-	var cdef: CockpitDef = CockpitBank.get_bank().get_def(cid) if CockpitBank.get_bank() else null
-	cockpit.build(cdef)
-	rig = CameraRig.new()
-	rig.name = "Head"
-	cockpit.add_child(rig)
-	rig.setup(stats, cockpit.eye_position)
-	weapons.setup(self)
-	support = SupportManager.new()
-	support.name = "Support"
-	add_child(support)
-	support.setup(self)
-	_build_shield()
-	var audio := MechAudio.new()
-	audio.name = "Audio"
-	audio.mech = self
-	add_child(audio)
 
-	if controller == null:
-		var p := PlayerInput.new()
-		p.name = "PlayerInput"
-		set_controller(p)
+	if not is_enemy:
+		cockpit = Cockpit.new()
+		cockpit.name = "Cockpit"
+		cockpit.mech = self
+		body.cockpit_anchor.add_child(cockpit)
+		var cid: StringName = RunState.cockpit_id if RunState.active else CockpitBank.DEFAULT_ID
+		var cdef: CockpitDef = CockpitBank.get_bank().get_def(cid) if CockpitBank.get_bank() else null
+		cockpit.build(cdef)
+		rig = CameraRig.new()
+		rig.name = "Head"
+		cockpit.add_child(rig)
+		rig.setup(stats, cockpit.eye_position)
+	weapons.setup(self)
+	if not is_enemy:
+		support = SupportManager.new()
+		support.name = "Support"
+		add_child(support)
+		support.setup(self)
+	_build_shield()
+	if not is_enemy:
+		var audio := MechAudio.new()
+		audio.name = "Audio"
+		audio.mech = self
+		add_child(audio)
+		if controller == null:
+			var p := PlayerInput.new()
+			p.name = "PlayerInput"
+			set_controller(p)
 	_pose(0.0)
 
 
-## Replaces the input source (PlayerInput or BotPilot). The node needs
+## Replaces the input source (PlayerInput, BotPilot, or EnemyMechAI). The node needs
 ## `target`, `stats` properties and a `poll(delta)` method.
 func set_controller(node: Node) -> void:
 	if controller and controller.get_parent() == self:
@@ -225,29 +252,32 @@ func _physics_process(delta: float) -> void:
 		controller.call(&"poll", delta)
 	elif not controls_enabled:
 		input.clear_all()
-	cockpit.update_panel(input, rig.camera)
-	rig.panel_on = input.panel
+	if cockpit and rig:
+		cockpit.update_panel(input, rig.camera)
+		rig.panel_on = input.panel
 	if held_by:
 		if input.boost_pressed:
 			struggle_presses += 1
 		input.clear_all()
 	elif stun_left > 0.0 or emp_left > 0.0 or emergency_power.is_shutdown():
 		input.clear_all()  # stunned, EMP blackout, or emergency power shutdown: no control
-	if input.wipe_pressed and not destroyed:
+	if input.wipe_pressed and not destroyed and cockpit:
 		cockpit.wipe()
-	if input.mark.is_finite():
+	if input.mark.is_finite() and support:
 		support.mark = input.mark
-	if input.support_pressed >= 0 and not destroyed and GameState.in_fight():
+	if input.support_pressed >= 0 and not destroyed and GameState.in_fight() and support:
 		support.call_in(input.support_pressed)
 	stun_left = maxf(stun_left - delta, 0.0)
 	emp_left = maxf(emp_left - delta, 0.0)
-	_update_grapple(delta)
+	if not is_enemy:
+		_update_grapple(delta)
 	if not destroyed:
 		_update_integrity(delta)
 		_update_modules(delta)
 	_update_systems(delta)
 	_update_aim(delta)
-	_update_targeting()
+	if not is_enemy:
+		_update_targeting()
 	if held_by:
 		_follow_holder()
 	else:
@@ -258,8 +288,9 @@ func _physics_process(delta: float) -> void:
 		body.pose_arms(arms.x, arms.y, arms.z)
 	_pose(delta)
 	_update_shield_visual(delta)
-	rig.zoom = weapons.zoom()
-	rig.update_rig(delta, input.look_delta, input.free_look, absf(speed) + absf(strafe_speed) < 0.2)
+	if rig:
+		rig.zoom = weapons.zoom()
+		rig.update_rig(delta, input.look_delta, input.free_look, absf(speed) + absf(strafe_speed) < 0.2)
 
 
 # --- aim ---------------------------------------------------------------------
@@ -347,12 +378,15 @@ func _update_movement(delta: float) -> void:
 		if grounded and _slide_wait <= 0.0:
 			_slide_left = stats.slide_time
 			_slide_wait = stats.slide_time + stats.slide_cooldown
-			rig.kick(deg_to_rad(1.5), 0.0)
-			rig.add_trauma(0.12)
-			AudioManager.play(&"mech_slide")
+			if rig:
+				rig.kick(deg_to_rad(1.5), 0.0)
+				rig.add_trauma(0.12)
+			if not is_enemy:
+				AudioManager.play(&"mech_slide")
 		elif not grounded and _air_time > 0.2 and not slamming and _slam_wait <= 0.0 and boost_enabled():
 			slamming = true
-			rig.kick(deg_to_rad(-2.5), 0.0)
+			if rig:
+				rig.kick(deg_to_rad(-2.5), 0.0)
 
 	var top: float = stats.sprint_speed if input.sprint and input.move > 0.0 else stats.cruise_speed
 	var local := Vector2(input.strafe, input.move).limit_length(1.0)
@@ -380,10 +414,12 @@ func _update_movement(delta: float) -> void:
 	var hv: Vector3 = fwd * speed + side * strafe_speed
 
 	if input.boost_pressed and boost_enabled() and boost.try_start(_boost_direction()):
-		Events.mech_boosted.emit()
-		rig.fov_kick()
-		rig.kick(deg_to_rad(-1.5), 0.0)
-		rig.add_trauma(0.15)
+		if not is_enemy:
+			Events.mech_boosted.emit()
+		if rig:
+			rig.fov_kick()
+			rig.kick(deg_to_rad(-1.5), 0.0)
+			rig.add_trauma(0.15)
 	boost.update(delta, boost_regen_mult())
 	if boost.is_active():
 		var t: float = boost.elapsed / boost.duration
@@ -435,7 +471,7 @@ func _update_movement(delta: float) -> void:
 		terrain_mult = minf(terrain_mult, GameState.biome.move_mult(global_position))
 	if on_floor and slamming:
 		_air_slam()
-	elif on_floor and not _was_on_floor and _fall_speed > 6.0:
+	elif on_floor and not _was_on_floor and _fall_speed > 6.0 and rig:
 		rig.kick(deg_to_rad(clampf(_fall_speed * 0.15, 0.5, 3.0)), 0.0)
 		rig.add_trauma(clampf(_fall_speed * 0.02, 0.0, 0.4))
 	_was_on_floor = on_floor
@@ -461,13 +497,14 @@ func _air_slam() -> void:
 	var at: Vector3 = global_position
 	var info := DamageInfo.make(stats.slam_damage, DamageInfo.Type.KINETIC, at, Vector3.DOWN, self)
 	info.radius = stats.slam_radius
-	Combat.explode(get_world_3d().direct_space_state, at, stats.slam_radius, info,
-		Layers.MONSTER_HITBOX | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.PROPS, false)
+	var slam_mask: int = (Layers.MECH_HITBOX if is_enemy else (Layers.MONSTER_HITBOX | Layers.ENEMY_MECH_HITBOX)) | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.PROPS
+	Combat.explode(get_world_3d().direct_space_state, at, stats.slam_radius, info, slam_mask, false)
 	VfxManager.spawn(&"dust_cloud", at, Vector3.UP, 2.5)
 	VfxManager.spawn(&"rubble_puff", at, Vector3.UP, 2.0)
-	rig.kick(deg_to_rad(4.0), 0.0)
-	rig.add_trauma(0.7)
-	AudioManager.play(&"air_slam")
+	if rig:
+		rig.kick(deg_to_rad(4.0), 0.0)
+		rig.add_trauma(0.7)
+	AudioManager.play_3d(&"air_slam", at)
 
 
 ## Walking into a tall building at speed: the facade gives a little, the
@@ -482,8 +519,9 @@ func _bump(hit: KinematicCollision3D) -> void:
 	Combat.hit(hit.get_collider(), info)
 	take_hit(DamageInfo.make(stats.building_bump_damage, DamageInfo.Type.KINETIC, p, hit.get_normal(), null), body.nearest_hitbox(p))
 	VfxManager.spawn(&"rubble_puff", p, hit.get_normal(), 1.5)
-	rig.add_trauma(0.3)
-	rig.kick(deg_to_rad(1.2), 0.0)
+	if rig:
+		rig.add_trauma(0.3)
+		rig.kick(deg_to_rad(1.2), 0.0)
 
 
 ## Running into a building fast enough to plow through it (PlowRule):
@@ -503,9 +541,11 @@ func _plow(b: Building, drive: Vector3) -> bool:
 	take_hit(DamageInfo.make(PlowRule.structure_damage(stats, n), DamageInfo.Type.KINETIC, p, -dir, null), body.nearest_hitbox(p))
 	VfxManager.spawn(&"dust_cloud", global_position + dir * 8.0, Vector3.UP, 2.0)
 	AudioManager.play_3d(&"debris_impact", p, float(n))
-	rig.add_trauma(clampf(float(n) * 0.005, 0.25, 0.7))
-	rig.kick(deg_to_rad(2.0), 0.0)
-	Events.mech_plowed.emit(b, n)
+	if rig:
+		rig.add_trauma(clampf(float(n) * 0.005, 0.25, 0.7))
+		rig.kick(deg_to_rad(2.0), 0.0)
+	if not is_enemy:
+		Events.mech_plowed.emit(b, n)
 	return true
 
 
@@ -546,9 +586,11 @@ func _footstep() -> void:
 	var right := Vector3(cos(legs_heading), 0.0, -sin(legs_heading))
 	var foot: Vector3 = global_position + right * 3.8 * float(_foot_side)
 	var strength: float = clampf(absf(speed) / stats.cruise_speed, 0.3, 1.0)
-	rig.footstep(_foot_side, strength)
-	rig.add_trauma(stats.footstep_trauma * strength * integrity.shake_mult())
-	Events.mech_footstep.emit(foot, _foot_side)
+	if rig:
+		rig.footstep(_foot_side, strength)
+		rig.add_trauma(stats.footstep_trauma * strength * integrity.shake_mult())
+	if not is_enemy:
+		Events.mech_footstep.emit(foot, _foot_side)
 	var info := DamageInfo.make(stats.building_bump_cell_damage, DamageInfo.Type.KINETIC, foot, Vector3.DOWN, self)
 	info.radius = stats.crush_radius * 0.6
 	Combat.explode(get_world_3d().direct_space_state, foot, info.radius, info, Layers.PROPS, false)
@@ -572,25 +614,31 @@ func _update_systems(delta: float) -> void:
 	if input.fine_pressed >= 0:
 		power.nudge(input.fine_pressed)
 	if input.overdrive_pressed and not destroyed and overdrive.try_start():
-		rig.fov_kick()
-		rig.add_trauma(0.3)
-		AudioManager.play(&"overdrive")
+		if rig:
+			rig.fov_kick()
+			rig.add_trauma(0.3)
+		if not is_enemy:
+			AudioManager.play(&"overdrive")
 	if overdrive.update(delta):
 		heat.add(heat.max_heat * stats.meltdown_heat)
-		rig.add_trauma(0.4)
-		AudioManager.play(&"meltdown")
+		if rig:
+			rig.add_trauma(0.4)
+		if not is_enemy:
+			AudioManager.play(&"meltdown")
 	emergency_power.update(delta, integrity.fraction(&"reactor"), overdrive.state == Overdrive.State.ACTIVE, overdrive.left)
 	emergency_power_left = emergency_power.display_left()
 	power.pool_mult = integrity.power_pool_mult() * emergency_power.output_mult()
 	power.update(delta)
-	heat.dissipation_mult = GameState.difficulty.heat_dissipation_mult * integrity.heat_dissipation_mult() * overdrive.dissipation_mult() \
+	heat.dissipation_mult = (1.0 if is_enemy else GameState.difficulty.heat_dissipation_mult) * integrity.heat_dissipation_mult() * overdrive.dissipation_mult() \
 		* WeatherManager.heat_dissipation_mult()
 	venting = input.vent and not heat.is_overheated()
 	heat.update(delta, venting)
 	if heat.is_overheated() and not _was_overheated:
-		Events.mech_overheated.emit()
+		if not is_enemy:
+			Events.mech_overheated.emit()
 		sync.on_overheat()
-		rig.add_trauma(0.3)
+		if rig:
+			rig.add_trauma(0.3)
 	_was_overheated = heat.is_overheated()
 	var spray: bool = (venting or heat.is_overheated()) and not destroyed
 	for vent: GPUParticles3D in _coolant:
@@ -598,24 +646,25 @@ func _update_systems(delta: float) -> void:
 			vent.emitting = spray
 	var was_broken: bool = shield.is_broken()
 	shield.update(delta, input.shield and not venting, not heat.is_overheated(), power.mult(PowerSystem.System.SHIELD))
-	if shield.is_broken() and not was_broken:
+	if shield.is_broken() and not was_broken and not is_enemy:
 		Events.mech_shield_broken.emit()
-	# Sync ratio update (per-mission only, zero time effects).
-	var t_dist: float = global_position.distance_to(GameState.monster.global_position) if GameState.monster and is_instance_valid(GameState.monster) else 999.0
-	var firing: bool = input.fire_left or input.fire_right or input.melee_pressed or input.shoulder_pressed
-	sync.update(delta, GameState.in_fight() and not destroyed, t_dist, firing)
-	sync_ratio = sync.ratio
-	if cockpit and sync.hud_glitch_strength() > 0.01:
-		cockpit.hud_glitch_pulse = maxf(cockpit.hud_glitch_pulse, sync.hud_glitch_strength())
-	# Analysis scan update (never slows time or blocks firing).
-	var tier: SensorTierDef = cockpit.glass_hud.sensor_tier_def() if cockpit and cockpit.glass_hud else SensorTierDef.new()
-	var disrupted: bool = cockpit != null and cockpit.glass_hud != null and bool(cockpit.glass_hud.vision_state().get("lock_broken", false))
-	var on_target: bool = weapons.aim_part != &"" and t_dist <= tier.scan_range + stats.lock_range_bonus
-	var scan_id: StringName = &"monster" if GameState.monster and is_instance_valid(GameState.monster) else &""
-	if scan.update(delta, scan_id, on_target, tier, disrupted):
-		if cockpit and cockpit.glass_hud:
-			cockpit.glass_hud.push_banner(&"scan_done", HudStrings.primary(&"HUD_SCAN_COMPLETE"),
-				HudStrings.secondary(&"HUD_SCAN_COMPLETE"), Settings.hud_colors()["secondary"] as Color, 4, 2.2)
+	if not is_enemy:
+		# Sync ratio update (per-mission only, zero time effects).
+		var t_dist: float = global_position.distance_to(GameState.monster.global_position) if GameState.monster and is_instance_valid(GameState.monster) else 999.0
+		var firing: bool = input.fire_left or input.fire_right or input.melee_pressed or input.shoulder_pressed
+		sync.update(delta, GameState.in_fight() and not destroyed, t_dist, firing)
+		sync_ratio = sync.ratio
+		if cockpit and sync.hud_glitch_strength() > 0.01:
+			cockpit.hud_glitch_pulse = maxf(cockpit.hud_glitch_pulse, sync.hud_glitch_strength())
+		# Analysis scan update (never slows time or blocks firing).
+		var tier: SensorTierDef = cockpit.glass_hud.sensor_tier_def() if cockpit and cockpit.glass_hud else SensorTierDef.new()
+		var disrupted: bool = cockpit != null and cockpit.glass_hud != null and bool(cockpit.glass_hud.vision_state().get("lock_broken", false))
+		var on_target: bool = weapons.aim_part != &"" and t_dist <= tier.scan_range + stats.lock_range_bonus
+		var scan_id: StringName = &"monster" if GameState.monster and is_instance_valid(GameState.monster) else &""
+		if scan.update(delta, scan_id, on_target, tier, disrupted):
+			if cockpit and cockpit.glass_hud:
+				cockpit.glass_hud.push_banner(&"scan_done", HudStrings.primary(&"HUD_SCAN_COMPLETE"),
+					HudStrings.secondary(&"HUD_SCAN_COMPLETE"), Settings.hud_colors()["secondary"] as Color, 4, 2.2)
 
 
 ## No firing while overheated, venting, blacked out by an EMP, repairing,
@@ -835,15 +884,21 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 		boost.consume_invulnerability()
 		sync.on_perfect_dodge()
 		return DamageInfo.Hit.NONE
+	if is_enemy and controller and controller.has_method(&"notify_incoming_threat"):
+		controller.call(&"notify_incoming_threat")
 	var amount: float = info.amount
 	var src: Node3D = info.source as Node3D
 	if src and shield.raised and shield.covers(_flat(aim_direction()), _flat(src.global_position - global_position)):
 		amount = shield.absorb(amount, info.is_melee)
-		if shield.is_broken():
-			Events.mech_shield_broken.emit()
-		Events.mech_shield_blocked.emit(false)
+		if not is_enemy:
+			if shield.is_broken():
+				Events.mech_shield_broken.emit()
+			Events.mech_shield_blocked.emit(false)
 		_shield_flash = 1.0
 	if amount <= 0.0:
+		if is_enemy:
+			Events.hit_confirmed.emit(&"shield", info.position, 0.0)
+			ImpactDirector.trigger(&"hit", &"hit_shield", info.position, info.direction, info.amount, &"shield", info.source)
 		return DamageInfo.Hit.SHIELD
 	if info.type == DamageInfo.Type.FIRE:
 		amount *= 1.0 - clampf(stats.fire_resist, 0.0, 1.0)
@@ -851,31 +906,62 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	if comp == &"cockpit" and cockpit:
 		amount *= cockpit.exposure_multiplier
 	var raw: float = amount
-	if not GameState.god_mode:
+	var hp_before: float = float(integrity.hp.get(comp, 0.0))
+	var was_destroyed_comp: bool = integrity.destroyed(comp)
+	if is_enemy or not GameState.god_mode:
 		amount = integrity.apply(comp, amount, info.type)
 		comp = integrity.last_hit
 	sync.on_damage(amount)
 	_mark_plate(comp, info, raw)
-	Events.mech_damaged.emit(comp, amount, info.type, info.position)
-	var hit_profile: StringName = &"player_hit_light"
-	if amount >= 350.0:
-		hit_profile = &"player_hit_massive"
-	elif amount >= 180.0:
-		hit_profile = &"player_hit_heavy"
-	elif amount >= 75.0:
-		hit_profile = &"player_hit_medium"
-	ImpactDirector.trigger(&"player_hit", hit_profile, info.position, info.direction, amount, &"armor", info.source)
-	if comp == &"cockpit" or (comp == &"torso" and integrity.damaged(&"torso")):
-		_crack_glass(info.position, amount)
-		if cockpit and comp == &"cockpit":
-			cockpit.damage_glass_region(info.position, amount * 0.4)
-	if comp == &"cockpit" and amount >= stats.panel_break_damage:
-		cockpit.break_random()
+	if is_enemy:
+		var hkind: StringName = &"weak" if (comp == &"cockpit" or comp == &"reactor" or integrity.last_crit) else &"armor"
+		Events.hit_confirmed.emit(hkind, info.position, amount)
+		ImpactDirector.trigger(&"hit", &"hit_weakpoint" if hkind == &"weak" else &"hit_armor", info.position, info.direction, amount, hkind, info.source)
+		# Clean disarm tracking (spec v2.1 3.7): weapon-bearing component destroyed while alive.
+		if not was_destroyed_comp and integrity.destroyed(comp) and integrity.loss_reason() == &"":
+			_record_disarm(comp, amount, hp_before)
+		if info.amount >= 60.0:
+			knockback(info.direction * clampf(info.amount * 0.05, 4.0, 18.0), 0.0)
+	else:
+		Events.mech_damaged.emit(comp, amount, info.type, info.position)
+		var hit_profile: StringName = &"player_hit_light"
+		if amount >= 350.0:
+			hit_profile = &"player_hit_massive"
+		elif amount >= 180.0:
+			hit_profile = &"player_hit_heavy"
+		elif amount >= 75.0:
+			hit_profile = &"player_hit_medium"
+		ImpactDirector.trigger(&"player_hit", hit_profile, info.position, info.direction, amount, &"armor", info.source)
+		if comp == &"cockpit" or (comp == &"torso" and integrity.damaged(&"torso")):
+			_crack_glass(info.position, amount)
+			if cockpit and comp == &"cockpit":
+				cockpit.damage_glass_region(info.position, amount * 0.4)
+		if comp == &"cockpit" and amount >= stats.panel_break_damage and cockpit:
+			cockpit.break_random()
 	if integrity.last_crit:
 		VfxManager.spawn(&"electric_arcs", (body.hitboxes[&"reactor"] as Node3D).global_position, Vector3.UP, 1.5)
-		rig.add_trauma(0.5)
+		if rig:
+			rig.add_trauma(0.5)
 	_check_integrity()
 	return DamageInfo.Hit.STRUCTURE
+
+
+func _record_disarm(comp: StringName, raw_damage: float, hp_before: float) -> void:
+	var slot_map: Dictionary = {
+		&"left_arm": [&"left_arm"],
+		&"right_arm": [&"right_arm"],
+		&"torso": [&"shoulder_l", &"shoulder_r", &"back"],
+	}
+	if not slot_map.has(comp) or loadout == null:
+		return
+	var overkill: float = raw_damage / maxf(hp_before, 1.0)
+	for s: StringName in slot_map[comp] as Array:
+		var m: ModuleInstance = loadout.get_module(s)
+		if m != null:
+			var entry := {"component": comp, "slot": s, "module": m, "overkill": overkill}
+			clean_disarms.append(entry)
+			Events.enemy_component_disarmed.emit(self, comp, m, overkill <= 1.5)
+			break
 
 
 ## A damage mark where the hit lands on the part's armor plate (spec v2
@@ -912,6 +998,8 @@ func _sync_plates(fly: bool) -> void:
 ## Glass cracks spread from where the hit lands, as seen from the seat
 ## (the windshield layer listens from M8).
 func _crack_glass(at: Vector3, amount: float) -> void:
+	if rig == null or rig.camera == null:
+		return
 	var cam: Camera3D = rig.camera
 	var uv := Vector2(0.5, 0.5)
 	if not cam.is_position_behind(at):
@@ -926,18 +1014,20 @@ func _update_integrity(delta: float) -> void:
 	var started: StringName = integrity.menu_input(input.repair_pressed, input.cycle_target)
 	if menu_was_open:
 		input.cycle_target = 0
-	if started != &"":
+	if started != &"" and not is_enemy:
 		Events.mech_repair_started.emit(started)
 	var was_repairing: StringName = integrity.repairing
 	var burned: Dictionary = integrity.tick(delta)
-	for c: StringName in burned:
-		Events.mech_damaged.emit(c, float(burned[c]), DamageInfo.Type.ACID, (body.hitboxes[c] as Node3D).global_position)
+	if not is_enemy:
+		for c: StringName in burned:
+			Events.mech_damaged.emit(c, float(burned[c]), DamageInfo.Type.ACID, (body.hitboxes[c] as Node3D).global_position)
 	if was_repairing != &"" and integrity.repairing == &"":
-		Events.mech_repaired.emit(was_repairing)
+		if not is_enemy:
+			Events.mech_repaired.emit(was_repairing)
 		body.show_marks(was_repairing, integrity.marks[was_repairing])
 		_sync_plates(false)
 	var sev: float = integrity.severity(&"torso")
-	if sev > 0.0:
+	if sev > 0.0 and cockpit:
 		_spark_wait -= delta * sev
 		if _spark_wait <= 0.0:
 			var r: RandomNumberGenerator = RunRng.stream(&"fx")
@@ -953,12 +1043,21 @@ func _check_integrity() -> void:
 	for c: StringName in integrity.ids:
 		var down: bool = integrity.destroyed(c)
 		if down and not bool(_down.get(c, false)):
-			Events.mech_component_destroyed.emit(c)
-			sync.on_system_failure()
 			var at: Vector3 = (body.hitboxes[c] as Node3D).global_position
+			if is_enemy:
+				if c == &"left_arm" or c == &"right_arm":
+					Events.condition_event.emit(&"WEAPON_DISABLED", callsign)
+				elif c == &"legs":
+					Events.condition_event.emit(&"LEG_DISABLED", callsign)
+				elif c == &"torso":
+					Events.condition_event.emit(&"ARMOR_BREACH", callsign)
+			else:
+				Events.mech_component_destroyed.emit(c)
+				sync.on_system_failure()
 			VfxManager.spawn(&"explosion", at, Vector3.UP, 0.8)
 			VfxManager.attach(&"smoke_column", body.hitboxes[c] as Node3D, Vector3.ZERO, Vector3.UP, 30.0)
-			rig.add_trauma(0.6)
+			if rig:
+				rig.add_trauma(0.6)
 		_down[c] = down
 	_sync_plates(true)
 	var reason: StringName = integrity.loss_reason()
@@ -966,14 +1065,95 @@ func _check_integrity() -> void:
 		_phoenix_left -= 1
 		integrity.revive(PHOENIX_SHARE)
 		VfxManager.spawn(&"electric_arcs", aim_origin(), Vector3.UP, 3.0)
-		Events.comms.emit("IRONHEART: Phoenix Protocol engaged. Still standing.", 3.0)
+		if not is_enemy:
+			Events.comms.emit("IRONHEART: Phoenix Protocol engaged. Still standing.", 3.0)
 		reason = &""
 	if reason != &"" and not destroyed:
 		_die(reason)
 
 
+## Veteran+ non-Rival pilot ejection (spec v2.1 3.5): capsule launches, mech
+## becomes a wreck, counts as defeated.
+func eject() -> void:
+	if destroyed or ejected:
+		return
+	ejected = true
+	destroyed = true
+	controls_enabled = false
+	input.clear_all()
+	var at: Vector3 = aim_origin() + Vector3.UP * 4.0
+	VfxManager.spawn(&"thruster", at, Vector3.UP, 2.2)
+	VfxManager.attach(&"smoke_column", body.upper_pivot, Vector3.ZERO, Vector3.UP, 30.0)
+	Events.comms.emit("CONTROL: Hostile pilot %s ejected! Mech neutralized." % (callsign if callsign != "" else "UNIT"), 2.5)
+	Events.enemy_mech_defeated.emit(self, true)
+
+
+## Qualitative visual damage flags for enemy mechs (spec v2.1 1.5, 3.5; zero HP shown).
+func visual_damage_flags() -> Dictionary:
+	var missing_plates: bool = false
+	var dented: bool = false
+	var dangling: bool = false
+	for c: StringName in integrity.ids:
+		if integrity.plate_gone(c):
+			missing_plates = true
+		if integrity.marks.has(c) and (integrity.marks[c] as DamageMarks).size() > 0:
+			dented = true
+	if integrity.destroyed(&"left_arm") or integrity.destroyed(&"right_arm"):
+		dangling = true
+	var struct_frac: float = integrity.structure / maxf(stats.structure_max, 1.0)
+	return {
+		"smoke": struct_frac < 0.7 or integrity.damaged(&"torso"),
+		"sparks": struct_frac < 0.55 or integrity.damaged(&"reactor"),
+		"missing_plates": missing_plates,
+		"dented_armor": dented,
+		"dangling_parts": dangling,
+		"venting_coolant": venting or heat.is_overheated(),
+		"disabled_legs": integrity.destroyed(&"legs"),
+		"ejected": ejected,
+	}
+
+
+## Spawns a fully configured enemy Mech + EnemyMechAI using the exact same Mech
+## controller, hitboxes, weight/power/heat/ammo systems as the player (spec v2.1 3.9).
+static func spawn_enemy(parent: Node, p_def: EnemyMechDef, p_profile: PilotProfile, p_pos: Vector3,
+		p_seed: int, p_depth: int = 0, p_opponent: Node3D = null, p_rival: bool = false,
+		p_loadout: Loadout = null, p_callsign: String = "") -> Mech:
+	var bank: EnemyMechBank = EnemyMechBank.get_bank()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = p_seed
+	var m := Mech.new()
+	m.is_enemy = true
+	m.enemy_def = p_def
+	m.pilot_tier = p_profile.tier if p_profile else 0
+	m.callsign = p_callsign if p_callsign != "" else (p_def.display_name.to_upper() if p_def else "HOSTILE")
+	m.name = "EnemyMech_%s" % m.callsign.replace(" ", "_")
+	if p_def:
+		m.faction_paint = p_def.faction_color
+		m.faction_accent = p_def.accent_color
+		m.chassis_scale = bank.silhouette_scale(p_def.chassis_id) if bank else Vector3.ONE
+		m.loadout = p_loadout if p_loadout != null else p_def.build_loadout(rng, p_depth, m.pilot_tier, true)
+		m.set_meta(&"archetype", String(p_def.archetype))
+		m.set_meta(&"threat_rating", p_def.threat_rating + int(p_rival))
+		m.set_meta(&"weapon_class", p_def.weapon_class_tag)
+	else:
+		m.loadout = p_loadout if p_loadout != null else Loadout.starter()
+		m.set_meta(&"archetype", "MECH")
+		m.set_meta(&"threat_rating", 2)
+		m.set_meta(&"weapon_class", "BALLISTIC")
+	m.set_meta(&"callsign", m.callsign)
+	parent.add_child(m)
+	m.global_position = p_pos
+	var ai := EnemyMechAI.new()
+	ai.name = "EnemyMechAI"
+	m.set_controller(ai)
+	ai.setup(m, p_def, p_profile, hash([p_seed, &"ai"]), p_opponent, p_rival)
+	if not GameState.enemy_mechs.has(m):
+		GameState.enemy_mechs.append(m)
+	return m
+
+
 ## Reactor breach, cockpit breach or the frame giving out: explosion,
-## controls dead, the fight is lost (GameState and the HUD listen).
+## controls dead, the fight is lost (or enemy mech defeated).
 func _die(reason: StringName) -> void:
 	destroyed = true
 	controls_enabled = false
@@ -983,9 +1163,14 @@ func _die(reason: StringName) -> void:
 	var at: Vector3 = (body.hitboxes[&"cockpit" if reason == &"cockpit" else &"reactor"] as Node3D).global_position
 	VfxManager.spawn(&"explosion_large", at, Vector3.UP, 1.5)
 	VfxManager.attach(&"fire", body.upper_pivot, Vector3(0.0, 1.0, 3.0), Vector3.UP, 0.0)
-	rig.add_trauma(1.0)
-	rig.kick(deg_to_rad(6.0), deg_to_rad(4.0))
-	Events.fight_lost.emit(reason)
+	ImpactDirector.trigger(&"explosion", &"explosion_heavy", at, Vector3.UP, 420.0, &"armor", self)
+	if is_enemy:
+		Events.enemy_mech_defeated.emit(self, false)
+	else:
+		if rig:
+			rig.add_trauma(1.0)
+			rig.kick(deg_to_rad(6.0), deg_to_rad(4.0))
+		Events.fight_lost.emit(reason)
 
 
 ## Shove (m/s, decays quickly) and seconds without control, both scaled by
@@ -1007,8 +1192,10 @@ func emp(duration: float, from: Vector3) -> void:
 	if shield.covers(_flat(aim_direction()), _flat(from - global_position)):
 		d *= stats.shield_emp_mult
 	emp_left = maxf(emp_left, d)
-	rig.add_trauma(0.6)
-	Events.emp_hit.emit(d)
+	if rig:
+		rig.add_trauma(0.6)
+	if not is_enemy:
+		Events.emp_hit.emit(d)
 
 
 func stunned() -> bool:
@@ -1021,7 +1208,8 @@ func grab(holder: Node3D) -> void:
 	speed = 0.0
 	strafe_speed = 0.0
 	velocity = Vector3.ZERO
-	rig.add_trauma(0.5)
+	if rig:
+		rig.add_trauma(0.5)
 
 
 ## Lets go of the mech at `pos` (it falls from there).
@@ -1069,13 +1257,15 @@ func intercept_projectile(from: Vector3, to: Vector3, info: DamageInfo) -> int:
 		return 0
 	var perfect: bool = shield.is_perfect()
 	shield.absorb(info.amount, false)
-	if shield.is_broken():
-		Events.mech_shield_broken.emit()
-	Events.mech_shield_blocked.emit(perfect)
+	if not is_enemy:
+		if shield.is_broken():
+			Events.mech_shield_broken.emit()
+		Events.mech_shield_blocked.emit(perfect)
 	_shield_flash = 1.0
 	_shield_mat.set_shader_parameter(&"hit_local", body.upper_pivot.global_transform.affine_inverse() * hit[0] / stats.shield_radius)
 	VfxManager.spawn(&"shield_hit", hit[0], (hit[0] - c).normalized(), 1.0)
-	rig.add_trauma(0.08)
+	if rig:
+		rig.add_trauma(0.08)
 	if perfect and info.type == DamageInfo.Type.ACID:
 		return 2
 	return 1

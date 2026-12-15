@@ -21,6 +21,7 @@ var stats: Dictionary = {}
 
 var mech: Node3D = null
 var monster: Node3D = null
+var enemy_mechs: Array[Node3D] = []
 var city: Node3D = null
 var projectiles: ProjectileManager = null
 ## A run mission's objective (null outside a run).
@@ -50,6 +51,7 @@ func reset_fight() -> void:
 	flow = Flow.MENU
 	phase = 1
 	fight_time = 0.0
+	enemy_mechs.clear()
 	stats = {
 		"damage_taken": 0.0,
 		"buildings_destroyed": 0,

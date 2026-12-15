@@ -30,8 +30,11 @@ const SPIKE_REST_Z: float = -6.0
 const TORSO_Y: float = 15.5
 const HULL_COLOR: Color = Color(0.32, 0.34, 0.36)
 
-## Hull colour (the run's paint), set before build().
+## Hull colour (the run's paint or faction paint), set before build().
 var paint: Color = HULL_COLOR
+var accent_color: Color = Color(0.85, 0.42, 0.12)
+var chassis_scale: Vector3 = Vector3.ONE
+var hitbox_layer: int = Layers.MECH_HITBOX
 var legs_pivot: Node3D
 var torso_pivot: Node3D
 var upper_pivot: Node3D
@@ -74,9 +77,10 @@ class Mount:
 
 
 func build() -> void:
+	scale = chassis_scale
 	_hull = MeshUtil.mat(paint, 0.55, 0.6)
 	_dark = MeshUtil.mat(Color(0.14, 0.15, 0.16), 0.6, 0.7)
-	_accent = MeshUtil.mat(Color(0.85, 0.42, 0.12), 0.5, 0.3)
+	_accent = MeshUtil.mat(accent_color, 0.5, 0.3)
 	var hull: StandardMaterial3D = _hull
 	var dark: StandardMaterial3D = _dark
 	var accent: StandardMaterial3D = _accent
@@ -150,7 +154,7 @@ func build() -> void:
 		var parent: Node3D = upper_pivot if spec[0] == "upper" else legs_pivot
 		var area := Area3D.new()
 		area.name = "Hitbox_" + String(comp)
-		area.collision_layer = Layers.MECH_HITBOX
+		area.collision_layer = hitbox_layer
 		area.collision_mask = 0
 		area.monitoring = false
 		area.set_meta(&"component", comp)

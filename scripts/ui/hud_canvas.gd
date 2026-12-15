@@ -346,12 +346,18 @@ func _gather_tracked_targets(delta: float = 0.016) -> void:
 					"label": _part_label(mech.target_id), "type_tag": "TGT", "size_tag": "",
 					"threat": 120, "threat_tag": "TGT", "dist": td, "is_part": true, "is_weak": false,
 				})
-	# Enemy mechs (X6/X7) registered in enemy_mechs.
-	for idx: int in range(enemy_mechs.size() - 1, -1, -1):
-		var em: Node3D = enemy_mechs[idx]
-		if not is_instance_valid(em):
-			enemy_mechs.remove_at(idx)
-			continue
+	# Enemy mechs (X6/X7) registered in GameState.enemy_mechs or explicit enemy_mechs list.
+	var seen_em: Dictionary = {}
+	var all_em: Array[Node3D] = []
+	for em0: Node3D in GameState.enemy_mechs:
+		if is_instance_valid(em0) and not seen_em.has(em0.get_instance_id()):
+			seen_em[em0.get_instance_id()] = true
+			all_em.append(em0)
+	for em1: Node3D in enemy_mechs:
+		if is_instance_valid(em1) and not seen_em.has(em1.get_instance_id()):
+			seen_em[em1.get_instance_id()] = true
+			all_em.append(em1)
+	for em: Node3D in all_em:
 		if em.get("destroyed"):
 			continue
 		var ed: float = mech.global_position.distance_to(em.global_position)
