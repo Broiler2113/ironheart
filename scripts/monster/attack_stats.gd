@@ -55,6 +55,9 @@ enum Band { CLOSE = 1, MID = 2, FAR = 4 }
 @export var emp_time: float
 ## Damage to a building in the way (charge impact, beam per second).
 @export var building_damage: float
+## PROJECTILE: more than 1 makes it a brood swarm, homing missiles from the
+## back (turning at tracking_deg per second; no acid pools).
+@export var projectiles: int
 ## Boosting through the hit avoids it (stomp shockwave, tail sweep).
 @export var dodge_by_boost: bool
 ## Explicit armor check (spec v2 11.3): cover or the shield is the answer,

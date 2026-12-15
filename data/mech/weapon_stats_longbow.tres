@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/weapon_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"longbow"
+damage = 229.5
+damage_type = 0
+poise = 26.0
+building_mult = 1.2
+sever_mult = 1.2
+heat_per_shot = 7.0
+weight = 22.0
+power_draw = 30.0
+recoil_deg = 1.8
+behavior = 2
+projectile_kind = 0
+projectile_speed = 1400.0
+max_range = 2600.0
+fire_rate = 0.825
+spread_min_deg = 0.15
+burst_count = 1
+alt = 2
+alt_damage_mult = 1.5
+alt_spread_mult = 0.1
+zoom_fov_mult = 0.3

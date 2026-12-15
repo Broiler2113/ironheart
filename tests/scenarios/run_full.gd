@@ -31,12 +31,13 @@ func run() -> void:
 		n.mission = &"survive" if n.type == RunMap.Type.CONTRACT else &"hunt"
 		n.size = 2
 		n.biome = &"city"
-		while n.combat() and not _bot_can_win(MonsterGenerator.generate(n.node_seed, n.size, n.region)):
+		while n.combat() and not _bot_can_win(MonsterGenerator.for_node(n)):
 			n.node_seed += 1
 	var base: RunMapConfig = RunMapConfig.get_config()  # in memory: a short extraction, an apex the bot can beat
 	base.mission(&"survive").duration = 120.0
-	base.apex_hp_mult = 1.0
-	base.apex_damage_mult = 1.0
+	for a: ApexDef in ApexDef.all():
+		a.hp_mult = 1.0
+		a.damage_mult = 1.0
 	for i: int in ROWS.size():
 		check(RunState.choices() == PackedInt32Array([i]), "node %d (%s) is the way on" % [i, RunState.map.label(i)])
 		check(RunState.choose(i), "travel to it")

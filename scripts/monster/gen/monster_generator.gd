@@ -30,15 +30,23 @@ static func for_mission() -> MonsterStats:
 ## and Apex tougher; a Survive contract's relentless.
 static func for_node(n: RunMap.MapNode) -> MonsterStats:
 	var cfg := RunMapConfig.get_config()
-	var s: MonsterStats = generate(n.node_seed, n.size, n.region, n.biome)
+	var s: MonsterStats = apex(ApexDef.pick(n.node_seed), n.node_seed) if n.type == RunMap.Type.APEX \
+		else generate(n.node_seed, n.size, n.region, n.biome)
 	if n.type == RunMap.Type.ELITE:
 		toughen(s, cfg.elite_hp_mult, cfg.elite_damage_mult)
-	elif n.type == RunMap.Type.APEX:
-		toughen(s, cfg.apex_hp_mult, cfg.apex_damage_mult)
 	var m: MissionDef = cfg.mission(n.mission)
 	if m.aggression > 0.0:
 		_mul(s, &"attack_interval", 1.0 / m.aggression)
+	heat(s)
 	return s
+
+
+## The run's Heat levels (spec v2 5.7): tougher, faster, harder-hitting
+## monsters that adapt faster.
+static func heat(s: MonsterStats) -> void:
+	toughen(s, RunState.effect(&"monster_hp_mult"), RunState.effect(&"monster_damage_mult"))
+	s.walk_speed *= RunState.effect(&"monster_speed_mult")
+	s.adapt_build *= RunState.effect(&"adapt_build_mult")
 
 
 ## Part HP and attack damage times `hp` and `damage` (attacks and parts
@@ -50,9 +58,18 @@ static func toughen(s: MonsterStats, hp: float, damage: float) -> void:
 		a.damage *= damage
 
 
+## A hand-authored apex monster (spec v2 11.5): the def's fixed choices
+## on its four phases, toughened by its multipliers.
+static func apex(def: ApexDef, p_seed: int) -> MonsterStats:
+	var s: MonsterStats = generate(p_seed, def.size, 2, &"city", def)
+	toughen(s, def.hp_mult, def.damage_mult)
+	return s
+
+
 ## `size` indexes MonsterGenConfig.sizes; -1 rolls it from the region's
-## weights. A biome weighs the traits (BiomeDef.trait_weights).
-static func generate(p_seed: int, size: int = -1, region: int = 0, biome: StringName = &"city") -> MonsterStats:
+## weights. A biome weighs the traits (BiomeDef.trait_weights). An ApexDef
+## fixes the plan, parts, abilities, traits, look and phases.
+static func generate(p_seed: int, size: int = -1, region: int = 0, biome: StringName = &"city", ap: ApexDef = null) -> MonsterStats:
 	var cfg: MonsterGenConfig = MonsterGenConfig.get_config()
 	var r := RandomNumberGenerator.new()
 	r.seed = p_seed
@@ -63,6 +80,8 @@ static func generate(p_seed: int, size: int = -1, region: int = 0, biome: String
 		size = pick(r, w)
 	var sc: SizeClass = cfg.sizes[size]
 	var plan: BodyPlan = cfg.plans[pick(r, weights(cfg.plans))]
+	if ap:
+		plan = _find(cfg.plans, ap.plan) as BodyPlan
 	var s := cfg.base.duplicate() as MonsterStats
 	s.display_name = cfg.name_first[r.randi() % cfg.name_first.size()] + cfg.name_last[r.randi() % cfg.name_last.size()]
 	s.plan = plan.style
@@ -70,24 +89,33 @@ static func generate(p_seed: int, size: int = -1, region: int = 0, biome: String
 	s.part_names = plan.part_names
 	s.skin_hue = r.randf_range(0.01, 1.0)
 	s.body_scale = lerpf(sc.scale_min, sc.scale_max, r.randf())
+	if ap:
+		s.apex = ap.id
+		s.display_name = ap.display_name
+		s.skin_hue = ap.skin_hue
+		s.body_scale = ap.scale if ap.scale > 0.0 else s.body_scale
 	s.body_radius = cfg.base.body_radius * s.body_scale
-	_parts(s, cfg, sc, plan, r)
+	_parts(s, cfg, sc, plan, r, ap.parts if ap else {})
 	_scale(s, sc)
 	s.walk_speed *= plan.walk_speed_mult
-	s.phase_thresholds = cfg.phase_thresholds
+	s.fly_height = plan.fly_height * s.body_scale
+	s.phase_thresholds = ap.phase_thresholds if ap else cfg.phase_thresholds
 	var final: int = s.final_phase()
 	var pool: Array[AttackStats] = cfg.moveset.duplicate()
+	pool.append_array(plan.attacks)
 	# Each phase unlocks an ability (spec v2 11.5): the first from phase 1.
 	# Ones that wait for the core to open come last.
 	var unlock: Dictionary = {}
-	var chosen: Array = _choose(r, cfg.abilities, r.randi_range(cfg.ability_count.x, cfg.ability_count.y))
+	var chosen: Array = ap.abilities.map(func(id: StringName) -> Resource: return _find(cfg.abilities, id)) if ap \
+		else _choose(r, cfg.abilities, r.randi_range(cfg.ability_count.x, cfg.ability_count.y))
 	chosen.sort_custom(func(x: AbilityDef, y: AbilityDef) -> bool: return _core_locked(x) < _core_locked(y))
 	for ab: AbilityDef in chosen:
 		for a: AttackStats in ab.attacks:
 			unlock[a.id] = s.abilities.size() + 1
 		s.abilities.append(ab.id)
 		pool.append_array(ab.attacks)
-	var traits: Array = _choose(r, cfg.traits, r.randi_range(cfg.trait_count.x, cfg.trait_count.y), BiomeDef.get_def(biome).trait_weights)
+	var traits: Array = ap.traits.map(func(id: StringName) -> Resource: return _find(cfg.traits, id)) if ap \
+		else _choose(r, cfg.traits, r.randi_range(cfg.trait_count.x, cfg.trait_count.y), BiomeDef.get_def(biome).trait_weights)
 	for t: TraitDef in traits:
 		s.traits.append(t.id)
 		pool.append_array(t.attacks)
@@ -116,7 +144,8 @@ static func _core_locked(ab: AbilityDef) -> int:
 
 
 ## One variant per slot: HP, armor, a weakness and the model's size.
-static func _parts(s: MonsterStats, cfg: MonsterGenConfig, sc: SizeClass, plan: BodyPlan, r: RandomNumberGenerator) -> void:
+static func _parts(s: MonsterStats, cfg: MonsterGenConfig, sc: SizeClass, plan: BodyPlan, r: RandomNumberGenerator,
+		forced: Dictionary = {}) -> void:
 	var by_part: Dictionary = {}
 	for slot: StringName in SLOTS:
 		var opts: Array[PartVariant] = []
@@ -126,6 +155,8 @@ static func _parts(s: MonsterStats, cfg: MonsterGenConfig, sc: SizeClass, plan: 
 		if opts.is_empty():
 			continue
 		var v: PartVariant = opts[pick(r, weights(opts))]
+		if forced.has(slot):
+			v = _find(opts, forced[slot]) as PartVariant
 		s.part_scale[slot] = v.look_scale
 		s.part_types.append(v.display_name)
 		for id: StringName in SLOTS[slot]:
@@ -237,6 +268,8 @@ static func intel(s: MonsterStats, full: bool) -> PackedStringArray:
 	var cfg: MonsterGenConfig = MonsterGenConfig.get_config()
 	var size: SizeClass = _find(cfg.sizes, s.size_class) as SizeClass
 	var out: PackedStringArray = ["%s, %s class" % [s.display_name.to_upper(), size.display_name if size else "unknown"]]
+	if s.apex != &"":
+		out[0] = "APEX: %s, %s" % [s.display_name.to_upper(), ApexDef.get_def(s.apex).title]
 	var abilities: PackedStringArray = []
 	var element: String = ""
 	for id: StringName in s.abilities:

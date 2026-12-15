@@ -1,0 +1,411 @@
+[gd_resource type="Resource" script_class="MetaConfig" load_steps=36 format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/meta_config.gd" id="cfg"]
+[ext_resource type="Script" path="res://scripts/meta/meta_unlock.gd" id="unl"]
+
+[sub_resource type="Resource" id="chassis_standard"]
+script = ExtResource("unl")
+id = &"chassis_standard"
+display_name = "IRONHEART"
+description = "The standard frame: balanced armor, speed and load."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 0
+level = 0
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="chassis_light"]
+script = ExtResource("unl")
+id = &"chassis_light"
+display_name = "KESTREL"
+description = "A light frame: 10% faster and an extra dash charge, 15% less armor HP and load capacity."
+stat_add = Dictionary[StringName, float]({&"boost_charges": 1.0})
+stat_mult = Dictionary[StringName, float]({&"cruise_speed": 1.1, &"sprint_speed": 1.1, &"hp_all": 0.85, &"weight_capacity": 0.85})
+effects = Dictionary[StringName, float]({})
+kind = 0
+level = 3
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="chassis_heavy"]
+script = ExtResource("unl")
+id = &"chassis_heavy"
+display_name = "BASTION"
+description = "A heavy frame: 20% more armor HP and load capacity, 10% slower."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"cruise_speed": 0.9, &"sprint_speed": 0.9, &"hp_all": 1.2, &"weight_capacity": 1.2})
+effects = Dictionary[StringName, float]({})
+kind = 0
+level = 6
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="perk_seed_money"]
+script = ExtResource("unl")
+id = &"perk_seed_money"
+display_name = "Seed money"
+description = "Start each run with 20% more credits."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"start_money_mult": 1.2})
+kind = 1
+level = 1
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="perk_bargainer"]
+script = ExtResource("unl")
+id = &"perk_bargainer"
+display_name = "Bargainer"
+description = "Shop rerolls cost 25% less."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"reroll_mult": 0.75})
+kind = 1
+level = 2
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="perk_scavenger"]
+script = ExtResource("unl")
+id = &"perk_scavenger"
+display_name = "Scavenger"
+description = "Salvage credits for every building destroyed."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"scrap": 0.5})
+kind = 1
+level = 3
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="perk_medic"]
+script = ExtResource("unl")
+id = &"perk_medic"
+display_name = "Field medic"
+description = "The crew patches 10% of every part's HP after each mission."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"heal_after_mission": 0.1})
+kind = 1
+level = 4
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="perk_mechanic"]
+script = ExtResource("unl")
+id = &"perk_mechanic"
+display_name = "Mechanic"
+description = "One more field repair charge each mission."
+stat_add = Dictionary[StringName, float]({&"extra_repair_charges": 1.0})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 1
+level = 5
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="perk_lucky"]
+script = ExtResource("unl")
+id = &"perk_lucky"
+display_name = "Lucky"
+description = "Rarer shop stock."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"luck": 0.15})
+kind = 1
+level = 7
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="perk_plating"]
+script = ExtResource("unl")
+id = &"perk_plating"
+display_name = "Extra plating"
+description = "5% more HP on every part."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"hp_all": 1.05})
+effects = Dictionary[StringName, float]({})
+kind = 1
+level = 8
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="perk_broker"]
+script = ExtResource("unl")
+id = &"perk_broker"
+display_name = "Broker"
+description = "Shop prices 8% lower."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"price_mult": 0.92})
+kind = 1
+level = 10
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="paint_gunmetal"]
+script = ExtResource("unl")
+id = &"paint_gunmetal"
+display_name = "Gunmetal"
+description = "Factory grey."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 2
+level = 0
+color = Color(0.32, 0.34, 0.36, 1)
+
+[sub_resource type="Resource" id="paint_desert"]
+script = ExtResource("unl")
+id = &"paint_desert"
+display_name = "Desert"
+description = "Sand and dust."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 2
+level = 2
+color = Color(0.52, 0.45, 0.32, 1)
+
+[sub_resource type="Resource" id="paint_olive"]
+script = ExtResource("unl")
+id = &"paint_olive"
+display_name = "Olive drab"
+description = "Old army green."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 2
+level = 3
+color = Color(0.29, 0.33, 0.22, 1)
+
+[sub_resource type="Resource" id="paint_crimson"]
+script = ExtResource("unl")
+id = &"paint_crimson"
+display_name = "Crimson"
+description = "Seen from a long way off."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 2
+level = 5
+color = Color(0.46, 0.12, 0.1, 1)
+
+[sub_resource type="Resource" id="paint_arctic"]
+script = ExtResource("unl")
+id = &"paint_arctic"
+display_name = "Arctic"
+description = "White and pale blue."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 2
+level = 7
+color = Color(0.7, 0.74, 0.78, 1)
+
+[sub_resource type="Resource" id="paint_night"]
+script = ExtResource("unl")
+id = &"paint_night"
+display_name = "Night"
+description = "Near black."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 2
+level = 9
+color = Color(0.1, 0.1, 0.12, 1)
+
+[sub_resource type="Resource" id="heat_1"]
+script = ExtResource("unl")
+id = &"heat_1"
+display_name = "Heat 1: Thick hides"
+description = "Monster parts have 15% more HP."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"monster_hp_mult": 1.15})
+kind = 4
+level = 1
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="heat_2"]
+script = ExtResource("unl")
+id = &"heat_2"
+display_name = "Heat 2: Quick predators"
+description = "Monsters move 10% faster."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"monster_speed_mult": 1.1})
+kind = 4
+level = 2
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="heat_3"]
+script = ExtResource("unl")
+id = &"heat_3"
+display_name = "Heat 3: Thin markets"
+description = "A third of the shop's rare stock turns common."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"luck": -0.33})
+kind = 4
+level = 3
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="heat_4"]
+script = ExtResource("unl")
+id = &"heat_4"
+display_name = "Heat 4: Fast learners"
+description = "Monsters adapt to your damage 50% faster."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"adapt_build_mult": 1.5})
+kind = 4
+level = 4
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="heat_5"]
+script = ExtResource("unl")
+id = &"heat_5"
+display_name = "Heat 5: Scarce parts"
+description = "Repairs cost 25% more."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"repair_mult": 1.25})
+kind = 4
+level = 5
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="heat_6"]
+script = ExtResource("unl")
+id = &"heat_6"
+display_name = "Heat 6: Lean start"
+description = "Start with 30% fewer credits."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"start_money_mult": 0.7})
+kind = 4
+level = 6
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="heat_7"]
+script = ExtResource("unl")
+id = &"heat_7"
+display_name = "Heat 7: Hard hitters"
+description = "Monster attacks deal 15% more damage."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"monster_damage_mult": 1.15})
+kind = 4
+level = 7
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="heat_8"]
+script = ExtResource("unl")
+id = &"heat_8"
+display_name = "Heat 8: Apex hunger"
+description = "Monster parts have 15% more HP again."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"monster_hp_mult": 1.15})
+kind = 4
+level = 8
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="unlock_rail_driver"]
+script = ExtResource("unl")
+id = &"unlock_rail_driver"
+display_name = "Rail Driver"
+description = "Enters the shop pool."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 3
+level = 2
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="unlock_ion_lance"]
+script = ExtResource("unl")
+id = &"unlock_ion_lance"
+display_name = "Ion Lance"
+description = "Enters the shop pool."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 3
+level = 4
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="unlock_micro_swarm"]
+script = ExtResource("unl")
+id = &"unlock_micro_swarm"
+display_name = "Micro Swarm"
+description = "Enters the shop pool."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 3
+level = 3
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="unlock_command_uplink"]
+script = ExtResource("unl")
+id = &"unlock_command_uplink"
+display_name = "Command Uplink"
+description = "Enters the shop pool."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 3
+level = 5
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="unlock_fusion_core"]
+script = ExtResource("unl")
+id = &"unlock_fusion_core"
+display_name = "Fusion Core"
+description = "Enters the shop pool."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 3
+level = 6
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="unlock_repair_drone_bay"]
+script = ExtResource("unl")
+id = &"unlock_repair_drone_bay"
+display_name = "Repair Drone Bay"
+description = "Enters the shop pool."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 3
+level = 3
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="unlock_storm_heart"]
+script = ExtResource("unl")
+id = &"unlock_storm_heart"
+display_name = "Storm Heart"
+description = "Enters the shop pool."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 3
+level = 8
+color = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="unlock_oracle_eye"]
+script = ExtResource("unl")
+id = &"unlock_oracle_eye"
+display_name = "Oracle Eye"
+description = "Enters the shop pool."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+kind = 3
+level = 10
+color = Color(0, 0, 0, 1)
+
+[resource]
+script = ExtResource("cfg")
+xp_node = 10
+xp_kill = 25
+xp_region = 40
+xp_win = 200
+xp_heat = 0.25
+level_xp = 100
+perk_slots = 2
+unlocks = Array[ExtResource("unl")]([SubResource("chassis_standard"), SubResource("chassis_light"), SubResource("chassis_heavy"), SubResource("perk_seed_money"), SubResource("perk_bargainer"), SubResource("perk_scavenger"), SubResource("perk_medic"), SubResource("perk_mechanic"), SubResource("perk_lucky"), SubResource("perk_plating"), SubResource("perk_broker"), SubResource("paint_gunmetal"), SubResource("paint_desert"), SubResource("paint_olive"), SubResource("paint_crimson"), SubResource("paint_arctic"), SubResource("paint_night"), SubResource("heat_1"), SubResource("heat_2"), SubResource("heat_3"), SubResource("heat_4"), SubResource("heat_5"), SubResource("heat_6"), SubResource("heat_7"), SubResource("heat_8"), SubResource("unlock_rail_driver"), SubResource("unlock_ion_lance"), SubResource("unlock_micro_swarm"), SubResource("unlock_command_uplink"), SubResource("unlock_fusion_core"), SubResource("unlock_repair_drone_bay"), SubResource("unlock_storm_heart"), SubResource("unlock_oracle_eye")])

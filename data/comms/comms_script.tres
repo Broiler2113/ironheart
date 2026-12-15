@@ -44,6 +44,13 @@ lines = {
 &"weather_sandstorm": PackedStringArray("CONTROL: Sandstorm inbound. Sensors will be half blind."),
 &"support_called": PackedStringArray("CONTROL: Copy, support inbound.", "CONTROL: Request received, on the way.", "CONTROL: Fire mission confirmed."),
 &"support_lost": PackedStringArray("CONTROL: We lost the bird! It shot it down.", "CONTROL: Support's down, the kaiju swatted it."),
+&"biome_desert": PackedStringArray("CONTROL: Desert sector. Sand slows everything, and the storms come fast.", "CONTROL: Open dunes out there. Not much cover, Ironheart."),
+&"biome_forest": PackedStringArray("CONTROL: Forest district. Those trees will burn if it breathes fire.", "CONTROL: Heavy canopy. Watch your lock, it can hide in there."),
+&"biome_mountains": PackedStringArray("CONTROL: Mountain pass. Big blasts can bring the slopes down.", "CONTROL: High ground everywhere. Use it, and watch for rockslides."),
+&"biome_swamp": PackedStringArray("CONTROL: Swamp sector. The mud will drag at your legs.", "CONTROL: Wetlands. Gas pipelines run through it, mind your fire."),
+&"biome_tundra": PackedStringArray("CONTROL: Tundra. The lakes are frozen, but not thick. Don't stand on them long.", "CONTROL: Cold front over the sector. Your heat bleeds off faster here."),
+&"biome_volcanic": PackedStringArray("CONTROL: Volcanic sector. Vents are active, expect eruptions.", "CONTROL: Lava fields. Keep your feet off the bright stuff."),
+&"biome_dam": PackedStringArray("CONTROL: The dam is behind you. If it breaks, the valley floods.", "CONTROL: Hold it away from the dam, Ironheart. That wall goes, everything goes."),
 &"won": PackedStringArray("CONTROL: Target is down. Good work, Ironheart.")
 }
 objectives = PackedStringArray("Engage the kaiju. Break its armor and limbs.", "Survive the rampage. Use the city: drop buildings, hit the gas station.", "Sever its limbs and keep it off balance.", "Core exposed: put it down and finish it with the pile bunker.")

@@ -114,6 +114,18 @@ mech's damage intact; losing the mech, or a contract, ends the run.
 Killing the apex monster completes it. Quick fight is a single fight
 outside any run.
 
+New run first asks for the chassis (IRONHEART; KESTREL, light and fast;
+BASTION, heavy and slow), up to two pilot perks (more credits, cheaper
+rerolls, scrap pay, patching after missions, an extra field repair, luck,
+armor, prices), the Heat level and the paint. Every run, won or lost (or
+retired from the hangar: press Retire twice), pays pilot XP for nodes
+cleared, monsters killed, regions entered and a win, more at higher Heat.
+Pilot levels unlock the chassis, perks, paints and eight modules that then
+appear in shops. Winning at Heat N opens Heat N+1 (up to 8); each level
+stacks one more penalty (tougher, faster, harder-hitting monsters that
+adapt faster, rarer stock, dearer repairs, less money). The main menu's
+Pilot screen shows the level, the record and every unlock.
+
 The hangar has six tabs. Map: the run map, lit where you can go next.
 Pick a node to preview it (region, biome, objective, forecast, the monster's size
 class with partial intel, the bonus objective and the payout) and Travel
@@ -141,7 +153,7 @@ torso, both arms, both shoulders, back, legs, utility). Pick a slot, then
 install a module that fits it from the inventory; what comes out goes back.
 Modules come in five rarities (Common to Legendary: better weapon damage
 and up to three affixes such as Incendiary, Armor-Piercing or Lightweight),
-some belong to a set (Pyro, Siege, Stormcaller: bonuses at 2, 3 and 4
+some belong to a set (Pyro, Siege, Stormcaller, Vanguard, Bulwark: bonuses at 2, 3 and 4
 pieces), and each costs weight, power and sometimes heat. The stats panel
 shows weight against capacity (Light, Medium or Heavy handling; past the
 capacity the mech loses speed) and power draw against the reactor (over it,
@@ -183,6 +195,15 @@ node sets the size class: rolled by region, an Elite one class up, the
 apex the large class. Every
 attack it gets is checked for fairness (telegraph, recovery, a dodge that
 works) before the fight.
+
+Two more body plans: the flyer hovers on its wings between attacks and
+while it spits or breathes (it passes over buildings up there), and lands
+to fight up close; the hive carries glowing brood sacs that launch swarms
+of homing missiles. The Apex Hunt fields one
+of three hand-made apex monsters (Vorgath, the Last Tyrant; Skarn, the
+Coiled Storm; Gravemaw, the Hollow Mother): four phases, and at each phase
+change a set piece: a quake that drops nearby buildings, a ring of fire
+around you, a rock barrage marked by smoke, or an EMP.
 
 ### Support calls
 

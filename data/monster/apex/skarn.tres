@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ApexDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/gen/apex_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"skarn"
+display_name = "Skarn"
+title = "the Coiled Storm"
+plan = &"serpentine"
+size = 2
+scale = 1.3
+skin_hue = 0.58
+parts = Dictionary[StringName, StringName]({&"head": &"armored_crest", &"jaw": &"brittle_mandible", &"tail": &"whip_tail", &"plate": &"crystal_plates"})
+abilities = Array[StringName]([&"shock", &"screech", &"acid"])
+traits = Array[StringName]([&"spitter"])
+phase_thresholds = PackedFloat32Array(0.75, 0.5, 0.25)
+hp_mult = 1.35
+damage_mult = 1.1
+set_pieces = Array[StringName]([&"emp", &"barrage", &"quake"])
+phase_lines = PackedStringArray("Huge discharge! We're losing your signal!", "It's flinging the street at you. Watch the smoke!", "The coils are crushing the foundations. Get clear!")
+intro_line = "The Coiled Storm is in the district. Don't let it wrap you up."
+quake_range = 160.0
+quake_buildings = 3
+fire_ring = 70.0
+fires = 8
+rocks = 10
+rock_range = Vector2(30, 110)
+rock_warning = 2.5
+rock_damage = 140.0
+rock_radius = 14.0
+emp_time = 2.5

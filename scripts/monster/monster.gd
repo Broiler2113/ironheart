@@ -15,6 +15,9 @@ var ai: MonsterAI = null
 ## World point the head tracks (INF = straight ahead).
 var look_target: Vector3 = Vector3.INF
 var gait: float = 0.0
+## A flyer's height above the ground (MonsterAI._fly): the body and its
+## hitboxes rise; the ground collider is off while it flies.
+var hover: float = 0.0
 var dead: bool = false
 ## Where severed parts go (defaults to the monster's parent).
 var debris_parent: Node = null
@@ -29,6 +32,7 @@ var _fall_side: float = 1.0  ## +1 topples toward local +X
 var _ooze_t: float = 0.0
 var _pool_t: float = 0.0
 var _rng := RandomNumberGenerator.new()
+var _shape: CollisionShape3D = null
 
 const DEATH_LEAN: float = 1.25  ## rad the body tips over when it falls
 
@@ -40,7 +44,8 @@ func _ready() -> void:
 	model.configure(stats, GameState.difficulty.monster_hp_mult)
 	collision_layer = Layers.MONSTER_BODY
 	collision_mask = Layers.WORLD
-	var cs := CollisionShape3D.new()
+	_shape = CollisionShape3D.new()
+	var cs: CollisionShape3D = _shape
 	var cap := CapsuleShape3D.new()
 	cap.radius = stats.body_radius
 	cap.height = 46.0 * k
@@ -80,11 +85,17 @@ func _physics_process(delta: float) -> void:
 	# MonsterBody.pose lifts a foot while cos(phase) > 0, so one plants each
 	# time the stride passes PI/2 + k*PI (even k: leg 0, odd: leg 1).
 	var planted: int = floori((_stride_phase - PI * 0.5) / PI)
-	if planted != step and gait > 0.1:
+	if planted != step and gait > 0.1 and hover < 1.0:
 		var foot: Vector3 = body.ankles[posmod(planted, 2)].global_position
 		Events.monster_footstep.emit(Vector3(foot.x, 0.0, foot.z), gait)
 	body.pose(delta, gait, _stride_phase, look_target, _stagger_blend, _collapse_blend, model.limp())
-	if not is_on_floor():
+	body.position.y = hover
+	body.flap = clampf(hover / maxf(stats.fly_height, 1.0), 0.0, 1.0)
+	if _shape.disabled != (hover > 1.0):
+		_shape.disabled = hover > 1.0
+	if hover > 1.0:
+		velocity.y = 0.0
+	elif not is_on_floor():
 		velocity.y -= 30.0 * delta
 	else:
 		velocity.y = -1.0
@@ -383,7 +394,8 @@ func debug_kill_targeted_part() -> void:
 
 ## DebugOverlay --capture-setup hook: "severed" breaks an arm, the jaw and
 ## two plates; "collapsed" takes a leg out; "marks": wounds and burns on
-## every part's hitboxes; "still" freezes it in view of the cockpit.
+## every part's hitboxes; "still" freezes it in view of the cockpit;
+## "flying" holds a flyer at its hover height.
 func debug_capture_setup(setup: String) -> void:
 	var names: PackedStringArray = setup.split(",")
 	if names.has("marks"):
@@ -400,6 +412,8 @@ func debug_capture_setup(setup: String) -> void:
 			kill_part(id)
 	if names.has("collapsed"):
 		kill_part(&"left_leg")
+	if names.has("flying"):
+		hover = stats.fly_height
 	if names.has("still"):  # frozen ahead of the cockpit, three-quarter view, once the skipped intro has placed it
 		ai.frozen = true
 		await get_tree().create_timer(0.2).timeout

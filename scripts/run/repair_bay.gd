@@ -42,7 +42,7 @@ static func missing(stats: MechStats, mech: Dictionary, part: StringName) -> flo
 
 static func cost(stats: MechStats, mech: Dictionary, part: StringName, depth: int) -> int:
 	var c := EconomyConfig.get_config()
-	return ceili(missing(stats, mech, part) * c.repair_hp_price * (1.0 + c.repair_depth * depth))
+	return ceili(missing(stats, mech, part) * c.repair_hp_price * (1.0 + c.repair_depth * depth) * RunState.effect(&"repair_mult"))
 
 
 static func full_cost(stats: MechStats, mech: Dictionary, depth: int) -> int:

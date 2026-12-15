@@ -28,7 +28,10 @@ const PUNCH_REACH: float = 5.5
 const GUARD_TILT: float = 0.08
 const SPIKE_REST_Z: float = -6.0
 const TORSO_Y: float = 15.5
+const HULL_COLOR: Color = Color(0.32, 0.34, 0.36)
 
+## Hull colour (the run's paint), set before build().
+var paint: Color = HULL_COLOR
 var legs_pivot: Node3D
 var torso_pivot: Node3D
 var upper_pivot: Node3D
@@ -70,7 +73,7 @@ class Mount:
 
 
 func build() -> void:
-	_hull = MeshUtil.mat(Color(0.32, 0.34, 0.36), 0.55, 0.6)
+	_hull = MeshUtil.mat(paint, 0.55, 0.6)
 	_dark = MeshUtil.mat(Color(0.14, 0.15, 0.16), 0.6, 0.7)
 	_accent = MeshUtil.mat(Color(0.85, 0.42, 0.12), 0.5, 0.3)
 	var hull: StandardMaterial3D = _hull
@@ -262,30 +265,30 @@ func mount_weapon(side: int, stats: WeaponStats) -> Mount:
 				var a: float = TAU * float(k) / 6.0
 				MeshUtil.cylinder(0.26, 0.26, 5.0, _dark, m.spinner, Vector3(cos(a) * 0.65, sin(a) * 0.65, 0.0), along, 6)
 			MeshUtil.cylinder(1.05, 1.05, 1.0, _accent, m.spinner, Vector3(0.0, 0.0, 2.2), along)
-		&"plasma":
+		&"plasma", &"ion_lance":
 			MeshUtil.cylinder(1.2, 1.35, 7.0, _dark, m.root, Vector3(x, 0.6, -5.0), along)
 			m.glow = MeshUtil.mat(Color(0.3, 0.7, 1.0), 0.3, 0.0, Color(0.3, 0.7, 1.0), 0.2)
 			MeshUtil.cylinder(1.4, 1.4, 0.5, m.glow, m.root, Vector3(x, 0.6, -8.0), along)
 			MeshUtil.cylinder(1.4, 1.4, 0.5, m.glow, m.root, Vector3(x, 0.6, -2.6), along)
 			m.spike = MeshUtil.cylinder(0.05, 0.55, 5.0, _accent, m.root, Vector3(0.0, -1.9, SPIKE_REST_Z), Vector3(-90.0, 0.0, 0.0), 8)
 			muzzle_z = -8.8
-		&"burst_rifle":
+		&"burst_rifle", &"repeater", &"caustic_rifle":
 			MeshUtil.box(Vector3(1.5, 1.7, 9.0), _dark, m.root, Vector3(x, 0.6, -5.5))
 			MeshUtil.cylinder(0.35, 0.35, 4.0, _dark, m.root, Vector3(x, 0.6, -11.8), along, 8)
 			MeshUtil.box(Vector3(1.0, 2.2, 1.4), _accent, m.root, Vector3(x, -0.8, -4.0))
 			muzzle_z = -13.9
-		&"marksman":
+		&"marksman", &"longbow":
 			MeshUtil.box(Vector3(1.7, 1.9, 7.0), _dark, m.root, Vector3(x, 0.6, -4.5))
 			MeshUtil.cylinder(0.42, 0.42, 9.0, _dark, m.root, Vector3(x, 0.6, -12.5), along, 8)
 			MeshUtil.box(Vector3(0.9, 0.9, 3.2), _accent, m.root, Vector3(x, 2.0, -5.0))
 			muzzle_z = -17.1
-		&"autocannon":
+		&"autocannon", &"heavy_autocannon":
 			MeshUtil.box(Vector3(2.8, 2.8, 6.0), _hull, m.root, Vector3(x, 0.6, -4.0))
 			MeshUtil.cylinder(0.75, 0.75, 6.5, _dark, m.root, Vector3(x, 0.6, -10.0), along)
 			MeshUtil.box(Vector3(1.9, 1.9, 1.2), _accent, m.root, Vector3(x, 0.6, -13.2))
 			MeshUtil.cylinder(1.3, 1.3, 1.6, _dark, m.root, Vector3(x, -1.4, -3.0), Vector3(0.0, 0.0, 90.0))
 			muzzle_z = -13.9
-		&"shotgun":
+		&"shotgun", &"scattergun":
 			MeshUtil.box(Vector3(2.8, 2.0, 4.4), _hull, m.root, Vector3(x, 0.6, -3.2))
 			for k: float in [-0.65, 0.65]:
 				MeshUtil.cylinder(0.6, 0.6, 7.0, _dark, m.root, Vector3(x + k, 0.6, -8.6), along, 10)

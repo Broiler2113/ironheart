@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://data/monster/attacks/roar.tres" id="a_roar"]
 [ext_resource type="Resource" path="res://data/monster/attacks/charge.tres" id="a_charge"]
 [ext_resource type="Resource" path="res://data/monster/attacks/core_beam.tres" id="a_core_beam"]
+[ext_resource type="Resource" path="res://data/monster/attacks/brood_swarm.tres" id="a_brood_swarm"]
 
 [sub_resource type="Resource" id="plan_biped"]
 script = ExtResource("s_plan")
@@ -53,6 +54,32 @@ banned = Array[StringName]([&"stomp"])
 hp_mult = 0.95
 walk_speed_mult = 1.0
 weight = 1.0
+
+[sub_resource type="Resource" id="plan_flyer"]
+script = ExtResource("s_plan")
+id = &"flyer"
+display_name = "Flyer"
+style = 3
+part_names = Dictionary[StringName, String]({&"left_arm": "L wing claw", &"right_arm": "R wing claw", &"left_leg": "L talon", &"right_leg": "R talon"})
+banned = Array[StringName]([&"stomp"])
+hp_mult = 0.85
+walk_speed_mult = 1.25
+weight = 0.6
+fly_height = 30.0
+attacks = Array[ExtResource("s_atk")]([])
+
+[sub_resource type="Resource" id="plan_hive"]
+script = ExtResource("s_plan")
+id = &"hive"
+display_name = "Hive"
+style = 4
+part_names = Dictionary[StringName, String]({&"left_arm": "L foreleg", &"right_arm": "R foreleg", &"left_leg": "L hind leg", &"right_leg": "R hind leg", &"plate_1": "brood sac 1", &"plate_2": "brood sac 2", &"plate_3": "brood sac 3", &"plate_4": "brood sac 4"})
+banned = Array[StringName]([&"grab"])
+hp_mult = 1.2
+walk_speed_mult = 0.8
+weight = 0.6
+fly_height = 0.0
+attacks = Array[ExtResource("s_atk")]([ExtResource("a_brood_swarm")])
 
 [sub_resource type="Resource" id="size_small"]
 script = ExtResource("s_size")
@@ -439,7 +466,7 @@ weight = 1.0
 script = ExtResource("s_cfg")
 base = ExtResource("base")
 moveset = Array[ExtResource("s_atk")]([ExtResource("a_claw_swipe"), ExtResource("a_stomp"), ExtResource("a_tail_sweep"), ExtResource("a_grab"), ExtResource("a_thrash"), ExtResource("a_wounded_rage")])
-plans = Array[ExtResource("s_plan")]([SubResource("plan_biped"), SubResource("plan_quadruped"), SubResource("plan_serpentine")])
+plans = Array[ExtResource("s_plan")]([SubResource("plan_biped"), SubResource("plan_quadruped"), SubResource("plan_serpentine"), SubResource("plan_flyer"), SubResource("plan_hive")])
 sizes = Array[ExtResource("s_size")]([SubResource("size_small"), SubResource("size_medium"), SubResource("size_large")])
 parts = Array[ExtResource("s_part")]([SubResource("part_horned_skull"), SubResource("part_bulging_eyes"), SubResource("part_armored_crest"), SubResource("part_tusked_jaw"), SubResource("part_brittle_mandible"), SubResource("part_talons"), SubResource("part_crusher_limbs"), SubResource("part_whip_limbs"), SubResource("part_spiked_tail"), SubResource("part_club_tail"), SubResource("part_whip_tail"), SubResource("part_bone_plates"), SubResource("part_chitin_plates"), SubResource("part_crystal_plates"), SubResource("part_pillar_legs"), SubResource("part_sinewy_legs")])
 abilities = Array[ExtResource("s_ab")]([SubResource("ab_acid"), SubResource("ab_fire"), SubResource("ab_shock"), SubResource("ab_screech"), SubResource("ab_rampage"), SubResource("ab_plasma_core")])

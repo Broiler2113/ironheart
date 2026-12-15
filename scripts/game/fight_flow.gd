@@ -20,6 +20,8 @@ var run: bool = false
 var payout: int = 0
 ## Credits for the mission's bonus objective (0: not met).
 var bonus: int = 0
+## The run just ended: MetaState.finish_run's summary ({} otherwise).
+var meta: Dictionary = {}
 
 var _end_left: float = -1.0
 var _cues: Dictionary = {}
@@ -88,10 +90,12 @@ func _process(delta: float) -> void:
 				bonus = RunState.bonus_pay() if arena.mission and arena.mission.bonus_met() else 0
 				payout = RunState.win_mission(arena.mech.stats, int(GameState.stats["buildings_destroyed"]), bonus)
 				if RunState.complete:
+					meta = RunState.record()
 					RunState.end_run()
 				else:
 					SaveManager.save_run()
 			elif run:
+				meta = RunState.record()
 				RunState.end_run()
 			menu.show_end(won)
 			_show_mouse(true)

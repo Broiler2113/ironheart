@@ -37,18 +37,32 @@ var market: Shop = null
 var complete: bool = false
 ## The relic an Elite Hunt or an Event just gave (not saved).
 var last_relic: StringName = &""
+## Picked on the New Run screen (spec v2 5.7, MetaUnlock ids): the chassis,
+## the pilot perks, the Heat level (0 = none) and the paint.
+var chassis: StringName = DEFAULT_CHASSIS
+var perks: Array[StringName] = []
+var heat: int = 0
+var paint: StringName = DEFAULT_PAINT
+
+const DEFAULT_CHASSIS: StringName = &"chassis_standard"
+const DEFAULT_PAINT: StringName = &"paint_gunmetal"
 
 
-func new_run(p_seed: int) -> void:
+func new_run(p_seed: int, p_chassis: StringName = DEFAULT_CHASSIS, p_perks: Array[StringName] = [], p_heat: int = 0,
+		p_paint: StringName = DEFAULT_PAINT) -> void:
 	RunRng.start(p_seed)
 	active = true
 	depth = 0
 	missions = 0
-	money = EconomyConfig.get_config().starting_money
+	relics = []
+	chassis = p_chassis
+	perks = p_perks.duplicate()
+	heat = p_heat
+	paint = p_paint
+	money = roundi(EconomyConfig.get_config().starting_money * effect(&"start_money_mult"))
 	mech = {}
 	loadout = Loadout.starter()
 	inventory = []
-	relics = []
 	consumables = []
 	supports = ItemCatalog.get_catalog().starter_deck.duplicate()
 	used_once = []
@@ -163,9 +177,32 @@ func damage_mech(share: float) -> void:
 	mech = m.to_dict()
 
 
-## The mech's stats with the run's loadout, relics and consumables.
+## The mech's stats with the run's loadout, relics, consumables, chassis
+## and perks.
 func mech_stats() -> MechStats:
-	return StatResolver.resolve(load(Mech.STATS_PATH) as MechStats, loadout, relics, consumables)
+	return StatResolver.resolve(load(Mech.STATS_PATH) as MechStats, loadout, relics, consumables, extras())
+
+
+## The chassis and perks (their stat changes count like a relic's).
+func extras() -> Array[RelicDef]:
+	var cfg := MetaConfig.get_config()
+	var out: Array[RelicDef] = []
+	for id: StringName in [chassis] + perks:
+		var u: MetaUnlock = cfg.find(id)
+		if u:
+			out.append(u)
+	return out
+
+
+## Heat levels 1 to `heat`.
+func heat_levels() -> Array[MetaUnlock]:
+	var out: Array[MetaUnlock] = MetaConfig.get_config().of(MetaUnlock.Kind.HEAT)
+	return out.slice(0, heat)
+
+
+func paint_color() -> Color:
+	var u: MetaUnlock = MetaConfig.get_config().find(paint)
+	return u.color if u else MechBody.HULL_COLOR
 
 
 ## A mission's base payout at this depth for node `i` (no roll, no bonus).
@@ -179,15 +216,18 @@ func bonus_pay() -> int:
 	return roundi(m.bonus_pay * (1.0 + m.bonus_depth * depth))
 
 
-## A relic effect over every relic held: `*_mult` effects multiply (1 with
-## none), the rest add up.
+## An effect over every relic held, the chassis, the perks and the Heat
+## levels: `*_mult` effects multiply (1 with none), the rest add up.
 func effect(id: StringName) -> float:
 	var mult: bool = String(id).ends_with("_mult")
 	var v: float = 1.0 if mult else 0.0
+	var defs: Array[RelicDef] = extras()
+	defs.append_array(heat_levels())
 	for r: StringName in relics:
-		var e: Dictionary = ItemCatalog.get_catalog().relic(r).effects
-		if e.has(id):
-			v = v * e[id] if mult else v + e[id]
+		defs.append(ItemCatalog.get_catalog().relic(r))
+	for d: RelicDef in defs:
+		if d.effects.has(id):
+			v = v * d.effects[id] if mult else v + d.effects[id]
 	return v
 
 
@@ -312,6 +352,14 @@ func buy_intel() -> bool:
 	return true
 
 
+## Pilot XP for the run that just ended (MetaState.finish_run), saved.
+## Returns the summary.
+func record() -> Dictionary:
+	var s: Dictionary = MetaState.finish_run(complete, heat, path.size() - (1 if pending else 0), missions, region())
+	SaveManager.save_meta()
+	return s
+
+
 ## The mech was destroyed (or the run retired): the run and its save end.
 func end_run() -> void:
 	active = false
@@ -325,7 +373,9 @@ func to_dict() -> Dictionary:
 		"consumables": consumables.map(func(x: StringName) -> String: return String(x)), "shop": shop.to_dict(),
 		"supports": supports.map(func(x: StringName) -> String: return String(x)),
 		"used_once": used_once.map(func(x: StringName) -> String: return String(x)), "scouted": scouted,
-		"path": path, "pending": pending, "market": market.to_dict() if market else {}, "complete": complete}
+		"path": path, "pending": pending, "market": market.to_dict() if market else {}, "complete": complete,
+		"chassis": String(chassis), "perks": perks.map(func(x: StringName) -> String: return String(x)), "heat": heat,
+		"paint": String(paint)}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -357,4 +407,8 @@ func from_dict(d: Dictionary) -> void:
 	pending = bool(d["pending"])
 	market = Shop.from_dict(d["market"] as Dictionary) if not (d["market"] as Dictionary).is_empty() else null
 	complete = bool(d["complete"])
+	chassis = StringName(str(d["chassis"]))
+	perks.assign((d["perks"] as Array).map(func(x: Variant) -> StringName: return StringName(str(x))))
+	heat = int(d["heat"])
+	paint = StringName(str(d["paint"]))
 	active = true

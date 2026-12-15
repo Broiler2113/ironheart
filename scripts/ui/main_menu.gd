@@ -1,6 +1,8 @@
 extends Control
-## Main menu: a new run or the saved one (both open the hangar), a quick
-## fight outside any run, roaming the large streamed city, settings, quit.
+## Main menu: a new run (set up on the New Run screen) or the saved one
+## (both open the hangar), the pilot record, a quick fight outside any run,
+## roaming the large streamed city, settings, quit. It reads the meta save
+## once per session.
 ## Back from a mission of a run still going, it opens the hangar. `-- --start` on the command line goes straight to the fight
 ## (smoke-testing exported builds, which cannot be given a scene path).
 
@@ -9,6 +11,7 @@ const FREE_ROAM: String = "res://scenes/world/stream_world.tscn"
 
 var _settings: SettingsMenu = null
 var _hangar: Hangar = null
+var _meta: MetaMenu = null
 var _start: Button = null
 
 
@@ -16,6 +19,10 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--start"):
 		get_tree().change_scene_to_file.call_deferred(ARENA)
 		return
+	if not MetaState.loaded:
+		MetaState.loaded = true
+		SaveManager.load_meta()
+		MetaState.refresh()
 	var bg := ColorRect.new()
 	bg.color = Color(0.05, 0.05, 0.06)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -37,10 +44,7 @@ func _ready() -> void:
 	sub.add_theme_font_size_override(&"font_size", 20)
 	box.add_child(sub)
 	box.add_child(Control.new())
-	_start = _button(box, "New run", func() -> void:
-		RunState.new_run(int(Time.get_unix_time_from_system() * 1000.0))
-		SaveManager.save_run()
-		_hangar.open())
+	_start = _button(box, "New run", func() -> void: _meta.open_new_run())
 	var cont := _button(box, "Continue", func() -> void:
 		if SaveManager.load_run():
 			_hangar.open())
@@ -49,6 +53,7 @@ func _ready() -> void:
 		RunState.active = false
 		_start_fight(ARENA))
 	_button(box, "Free roam (5 km city)", _start_fight.bind(FREE_ROAM))
+	_button(box, "Pilot", func() -> void: _meta.open_record())
 	_button(box, "Settings", func() -> void: _settings.open())
 	_button(box, "Quit", func() -> void: get_tree().quit())
 	var version := Label.new()
@@ -66,15 +71,26 @@ func _ready() -> void:
 	_hangar.closed.connect(_start.grab_focus)
 	_hangar.launch.connect(_start_fight.bind(ARENA))
 	add_child(_hangar)
+	_meta = MetaMenu.new()
+	_meta.visible = false
+	_meta.closed.connect(_start.grab_focus)
+	_meta.start.connect(func(chassis: StringName, perks: Array[StringName], heat: int, paint: StringName) -> void:
+		RunState.new_run(int(Time.get_unix_time_from_system() * 1000.0), chassis, perks, heat, paint)
+		SaveManager.save_run()
+		_meta.visible = false
+		_hangar.open())
+	add_child(_meta)
 	_start.grab_focus.call_deferred()
 	if RunState.active:
 		_hangar.open.call_deferred()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"pause") and (_settings.visible or _hangar.visible):
+	if event.is_action_pressed(&"pause") and (_settings.visible or _hangar.visible or _meta.visible):
 		if _settings.visible:
 			_settings.close()
+		elif _meta.visible:
+			_meta.close()
 		else:
 			_hangar.close()
 		get_viewport().set_input_as_handled()
@@ -105,7 +121,17 @@ func _start_fight(scene: String) -> void:
 ## "briefing" opens a new run's hangar on that tab (the map a few nodes in,
 ## with "node:<type>" the next node of that RunMap.Type pending; the repair
 ## tab with a damaged mech; "briefing,scouted" with Scout Intel bought).
+## "newrun" and "pilot" open those screens for a level 7 pilot.
 func debug_capture_setup(setup: String) -> void:
+	if setup.begins_with("newrun") or setup.begins_with("pilot"):
+		MetaState.pilot_xp = 3000
+		MetaState.heat_won = 2
+		MetaState.refresh()
+		if setup.begins_with("pilot"):
+			_meta.open_record()
+		else:
+			_meta.open_new_run()
+		return
 	var tab: int = ["map", "hangar", "shop", "repair", "supports", "briefing"].find(setup.split(",")[0])
 	if tab < 0:
 		return

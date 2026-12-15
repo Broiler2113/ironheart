@@ -47,6 +47,7 @@ var _support_info: RichTextLabel = null
 var _intel: RichTextLabel = null
 var _scout: Button = null
 var _launch: Button = null
+var _retire: Button = null
 var _map: MapView = null
 var _node_info: RichTextLabel = null
 var _node_actions: VBoxContainer = null
@@ -96,6 +97,15 @@ func _ready() -> void:
 		SaveManager.save_run()
 		launch.emit())
 	_launch.custom_minimum_size.x = 320.0
+	# Retiring ends the run (pilot XP still counts); the first press arms it.
+	_retire = _button(bar, "Retire run", func() -> void:
+		if _retire.text == "Retire run":
+			_retire.text = "Retire: press again"
+			return
+		RunState.record()
+		RunState.end_run()
+		visible = false
+		closed.emit())
 
 
 func _build_map() -> void:
@@ -364,6 +374,7 @@ func _refresh_supports() -> void:
 
 func open() -> void:
 	visible = true
+	_retire.text = "Retire run"
 	_ammo.select(RunState.loadout.ammo)
 	_tabs.current_tab = 0
 	_refresh()

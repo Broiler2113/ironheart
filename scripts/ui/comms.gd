@@ -14,8 +14,16 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	lines = load(SCRIPT_PATH) as CommsScript
 	_rng.randomize()
-	Events.fight_started.connect(func() -> void: say(&"fight_start"); _objective(1))
-	Events.phase_changed.connect(func(_o: int, n: int) -> void: say(StringName("phase_%d" % n)); _objective(n))
+	Events.fight_started.connect(func() -> void:
+		say(&"fight_start")
+		if GameState.biome:
+			say(StringName("biome_%s" % GameState.biome.def.id))
+		_objective(1))
+	Events.phase_changed.connect(func(_o: int, n: int) -> void:
+		var m := GameState.monster as Monster
+		if not (m and m.stats.apex != &""):  # an apex's director speaks its own
+			say(StringName("phase_%d" % n))
+		_objective(n))
 	Events.mech_component_destroyed.connect(func(c: StringName) -> void: say(StringName("lost_%s" % c)))
 	Events.mech_overheated.connect(func() -> void: say(&"overheat"))
 	Events.emp_hit.connect(func(_d: float) -> void: say(&"emp"))

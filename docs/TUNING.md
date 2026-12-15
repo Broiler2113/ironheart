@@ -386,6 +386,7 @@ template.
 | armor_check | Cover or the shield is the answer: the validator asks for no dodge (core_beam) |
 | prefers_flank, gap_closer | Selection hints |
 | struggle_time, struggle_step, struggle_drain, escape_damage | Grab: hold time, progress per boost press, decay per second, arm damage on escape |
+| projectiles | PROJECTILE: missiles per volley (above 1: homing missiles from the brood sacs, turning at tracking_deg) |
 | pool_radius, pool_time, pool_dps, pool_building_dps | Acid pools left by the spit; damage per second to cells and props in them |
 | telegraph_fx, telegraph_sfx | Windup effect and sound slots |
 
@@ -418,11 +419,13 @@ part ids; a body of scale 1 is the 60 m hand-made monster.
 | BodyPlan field | Purpose | Safe range |
 |---|---|---|
 | id, display_name | Name in the briefing | — |
-| style | BIPED, QUADRUPED (torso level, arms as forelegs), SERPENTINE (upright torso on two ground coils that are its legs, nine tail segments) | — |
+| style | BIPED, QUADRUPED (torso level, arms as forelegs), SERPENTINE (upright torso on two ground coils that are its legs, nine tail segments), FLYER (biped frame with wings; hovers between attacks), HIVE (quadruped frame; plates are brood sacs) | — |
 | part_names | Part id -> name on the HUD and status screen | — |
 | banned | Attack ids it cannot make (quadruped: grab; serpent: stomp) | — |
 | hp_mult, walk_speed_mult | Part HP and pace against the size class | 0.8 – 1.3 |
 | weight | Roll weight | 0 – 2 |
+| fly_height | FLYER: hover height in metres at body scale 1 (times the body scale); it lands to melee | 20 – 40 |
+| attacks | Attacks only this plan has (HIVE: brood_swarm) | — |
 
 | SizeClass field | Purpose | Safe range |
 |---|---|---|
@@ -773,7 +776,7 @@ briefing's forecast is the mission's.
 | elite_row, service_row | First row with Elite Hunts, and with depots, markets and events | 2 – 4, 1 – 2 |
 | payout_mult | Mission payout multiplier by node type (same order, then Apex) | 1, 1.5, 1.25, -, -, -, 2.5 |
 | elite_hp_mult, elite_damage_mult, elite_relic_chance | Elite monster part HP and attack damage, and the chance of a relic on a win | 1.2 – 1.5, 1 – 1.3, 0.2 – 0.6 |
-| apex_size, apex_hp_mult, apex_damage_mult | Apex monster size class (index into the generator's sizes) and toughness | 2, 1.5 – 2.2, 1.1 – 1.4 |
+| apex_size | Apex Hunt node's size class on the map (index into the generator's sizes; the monster is an `ApexDef`) | 2 |
 | depot_heal | Repair Depot: share of every part's max HP restored, free | 0.3 – 0.6 |
 | missions | The Hunt first, then the contracts | — |
 | bonus_pay, bonus_depth | A met bonus objective pays bonus_pay × (1 + bonus_depth × depth) | 150 – 400, 0 – 0.2 |
@@ -808,6 +811,57 @@ briefing's forecast is the mission's.
 | money, heal, relic | On success: credits, share of every part's HP back, a relic not yet held | 0 – 600, 0 – 0.4, — |
 | win_text, lose_text | The outcome shown | — |
 | lose_money, lose_damage | On failure: credits lost, share of every part's max HP lost (never below 1 HP) | 0 – 300, 0 – 0.2 |
+
+## Meta-progression — `data/game/meta.tres` (`MetaConfig`, `MetaUnlock`)
+
+Pilot XP outlives runs (`MetaState`, kept in the meta save). A run pays
+`xp_node` per node cleared, `xp_kill` per monster killed, `xp_region` per
+region entered past the first and `xp_win` for winning, all times
+1 + `xp_heat` × Heat.
+
+| MetaConfig field | Purpose | Safe range |
+|---|---|---|
+| xp_node, xp_kill, xp_region, xp_win | XP per run event | 5 – 300 |
+| xp_heat | Extra XP share per Heat level | 0 – 0.5 |
+| level_xp | XP from level n to n+1 is level_xp × (n + 1) | 50 – 300 |
+| perk_slots | Pilot perks picked per run | 1 – 3 |
+| unlocks | Every `MetaUnlock`, in display order | — |
+
+`MetaUnlock` is a `RelicDef` (id, display_name, description, stat_add,
+stat_mult and effects as for relics) plus:
+
+| MetaUnlock field | Purpose | Safe range |
+|---|---|---|
+| kind | CHASSIS (stats), PERK (stats or run effects), PAINT (armor colour), MODULE (the module whose `unlock_id` is this id enters the shop pool), HEAT (a Heat level: its effects are the penalties) | — |
+| level | Pilot level that unlocks it; for a Heat level its number, opened by winning a run at the Heat below | 0 – 12 |
+| color | PAINT: the armor colour | — |
+
+Heat effects the run reads: `monster_hp_mult`, `monster_damage_mult`,
+`monster_speed_mult`, `adapt_build_mult` (`MonsterGenerator.heat`; the
+adaptation cap stays 50%), `luck` (negative: that share of Rare+ shop stock
+turns Common), `repair_mult`, `start_money_mult`. Perk effects:
+`start_money_mult`, `reroll_mult`, `scrap`, `heal_after_mission`, `luck`,
+`price_mult`.
+
+## Apex monsters — `data/monster/apex/*.tres` (`ApexDef`)
+
+An Apex Hunt node fights a hand-authored apex (`ApexDef.pick(node seed)`)
+in four phases, with a set piece at each phase change (`ApexDirector`).
+
+| ApexDef field | Purpose | Safe range |
+|---|---|---|
+| id, display_name, title | Identity; "NAME, title" in the briefing | — |
+| plan, size, scale, skin_hue | BodyPlan id, size class index, body scale (0: rolled), hue | size 2, scale 1.2 – 1.5 |
+| parts | Part slot -> PartVariant id (a slot left out is rolled) | — |
+| abilities, traits | AbilityDef and TraitDef ids it always has | 2 – 3, 1 |
+| phase_thresholds | Overall health that starts phases 2, 3, 4 | 0.75, 0.5, 0.25 |
+| hp_mult, damage_mult | Part HP and attack damage on top of the size class | 1.2 – 1.5, 1 – 1.2 |
+| set_pieces | One per phase change: quake, firestorm, barrage, emp | — |
+| phase_lines, intro_line | Control's comms at each phase change and at the start | — |
+| quake_range, quake_buildings | quake: buildings within range of the monster (up to the count) lose their ground floors | 100 – 200, 2 – 5 |
+| fire_ring, fires | firestorm: fires on a ring this far around the mech | 50 – 90, 6 – 12 |
+| rocks, rock_range, rock_warning, rock_damage, rock_radius | barrage: rocks land between rock_range x and y metres from the mech after smoke marks the spots for rock_warning s | 6 – 14, 30 – 110, 2 – 3.5 s |
+| emp_time | emp: seconds of signal lost | 1.5 – 3 |
 
 ## Audio — `data/audio/sound_bank.tres` (`SoundBank`, `SoundEvent`)
 
@@ -906,7 +960,7 @@ the rarity quality, the affixes, and the ammo type on ballistic arm weapons.
 | weight_mult | Multiplies the module's weight (0 leaves it) |
 | rarity_weight | Relative chance to roll |
 | exclusive_with | Affixes it never rolls with (the four elements) |
-| cursed | Black Market only: never rolled on ordinary modules (Unstable, Overheating, Dead-Weight) |
+| cursed | Black Market only: never rolled on ordinary modules (Unstable, Overheating, Dead-Weight, Volatile, Sluggish, Power Hungry) |
 
 | SetDef field | Purpose |
 |---|---|
@@ -917,9 +971,16 @@ the rarity quality, the affixes, and the ammo type on ballistic arm weapons.
 |---|---|
 | id, display_name, description | Name and hangar text |
 | stat_add, stat_mult | Mech stat changes for the whole run |
-| effects | Run effects read by name: price_mult, reroll_mult, luck, heal_after_mission, interest, scrap (the economy, M15) |
+| effects | Run effects read by name: price_mult, reroll_mult, luck, heal_after_mission, interest, scrap (the economy, M15), repair_mult (Repair Bay costs) |
 
 Extra Support Slot is a relic with `stat_add` `support_slots` 1.
+
+Content (M20 pass): 84 modules (24 arm, 8 shoulder, 12 back, 11 torso,
+8 legs, 9 head, 12 utility; 10 legendaries), 28 affixes (6 cursed),
+5 sets, 33 relics, 10 consumables. New arm and shoulder weapons are
+variants of existing ones (`weapon_stats_<id>.tres`; the base weapon's
+sound and arm model). Eight modules carry an `unlock_id` (a MODULE
+`MetaUnlock`).
 
 | ConsumableDef field | Purpose |
 |---|---|

@@ -28,10 +28,8 @@ const PATH: String = "res://data/run/run_map.tres"
 @export var elite_hp_mult: float
 @export var elite_damage_mult: float
 @export var elite_relic_chance: float
-## Apex: this size class, tougher still.
+## Apex: this size class on the map (the monster itself is an ApexDef).
 @export var apex_size: int
-@export var apex_hp_mult: float
-@export var apex_damage_mult: float
 ## Repair Depot: every part regains this share of its max HP.
 @export var depot_heal: float
 

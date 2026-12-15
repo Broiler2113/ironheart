@@ -180,6 +180,10 @@ var body_scale: float = 1.0
 var body_radius: float = 9.0
 ## Hide hue (0 = the hand-made colours).
 var skin_hue: float = 0.0
+## The ApexDef id of a hand-authored apex monster ("" otherwise).
+var apex: StringName = &""
+## Flyers: hover height (m) between ground attacks (0 = walks).
+var fly_height: float = 0.0
 ## Part id -> shown name; part slot -> model scale (PartVariant.look_scale).
 var part_names: Dictionary = {}
 var part_scale: Dictionary = {}

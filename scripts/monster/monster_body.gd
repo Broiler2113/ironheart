@@ -68,6 +68,9 @@ var _core_open_target: bool = false
 var _act := PackedFloat32Array()
 var _blind: bool = false
 var _plan: BodyPlan.Style = BodyPlan.Style.BIPED
+## A flyer's wing pivots and how airborne it is (0..1, the Monster sets it).
+var wings: Array[Node3D] = []
+var flap: float = 0.0
 var _pelvis_y: float = PELVIS_Y
 ## Rest angles (rad) of the torso, neck, shoulders and elbows, and how far
 ## the torso tips when the monster collapses.
@@ -85,12 +88,15 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 	_plan = stats.plan
 	scale = Vector3.ONE * stats.body_scale
 	match _plan:
-		BodyPlan.Style.QUADRUPED:
+		BodyPlan.Style.QUADRUPED, BodyPlan.Style.HIVE:
 			_torso_rest = -1.35
 			_neck_rest = 0.45
 			_shoulder_rest = 1.35
 			_elbow_rest = 0.15
 			_collapse_tip = 0.1
+		BodyPlan.Style.FLYER:
+			_torso_rest = -0.8
+			_neck_rest = -0.2
 		BodyPlan.Style.SERPENTINE:
 			_pelvis_y = SERPENT_PELVIS_Y
 			_torso_rest = -0.15
@@ -112,6 +118,10 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 	_build_head(stats)
 	_build_arms()
 	_build_tail()
+	if _plan == BodyPlan.Style.FLYER:
+		_build_wings()
+	elif _plan == BodyPlan.Style.HIVE:
+		_build_sacs()
 	_size_parts(stats.part_scale)
 	_map_skin()
 	Settings.changed.connect(_apply_gore)
@@ -123,7 +133,7 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 ## a quadruped's forelegs, keep theirs: the feet must stay on the ground.
 func _size_parts(sizes: Dictionary) -> void:
 	var joints: Dictionary = {&"head": [head], &"tail": [tail[0]], &"plate": plates.values()}
-	if _plan != BodyPlan.Style.QUADRUPED:
+	if not _quad():
 		joints[&"arm"] = shoulders
 	for slot: StringName in joints:
 		for n: Node3D in joints[slot]:
@@ -343,6 +353,30 @@ func _build_tail() -> void:
 		pos = Vector3(0.0, 0.0, length)
 
 
+func _quad() -> bool:
+	return _plan == BodyPlan.Style.QUADRUPED or _plan == BodyPlan.Style.HIVE
+
+
+## Flyer: two membrane wings off the upper back (no hitboxes: the arms
+## below them are the parts). Folded on the ground, beating in the air.
+func _build_wings() -> void:
+	for i: int in 2:
+		var side: float = -1.0 if i == 0 else 1.0
+		var w := MeshUtil.pivot("Wing%d" % i, torso, Vector3(6.0 * side, 20.0, 3.0))
+		MeshUtil.capsule(1.4, 30.0, _bone, w, Vector3(15.0 * side, 1.5, 0.0), Vector3(0.0, 0.0, 90.0))
+		MeshUtil.box(Vector3(30.0, 0.5, 16.0), _belly, w, Vector3(15.0 * side, 0.0, 7.0))
+		MeshUtil.box(Vector3(18.0, 0.5, 10.0), _belly, w, Vector3(26.0 * side, 0.0, 12.0), Vector3(0.0, -side * 25.0, 0.0))
+		wings.append(w)
+
+
+## Hive: glowing brood sacs swell between the back plates.
+func _build_sacs() -> void:
+	var sac := MeshUtil.mat(Color(0.55, 0.62, 0.2), 0.35, 0.0, Color(0.6, 0.8, 0.1), 1.2)
+	for p: Node3D in plates.values():
+		for k: int in 2:
+			MeshUtil.sphere(3.2 - k * 0.8, sac, p, Vector3((k * 2 - 1) * 4.0, 2.6, 1.0))
+
+
 # --- animation -----------------------------------------------------------
 
 ## gait: 0..1 walk amount; stride_phase: radians; look: world point to face
@@ -376,12 +410,16 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 			knees[i].rotation.x = b
 			ankles[i].rotation.x = -(a + b) - pelvis.rotation.x
 		# Forelegs walk opposite their hind legs; arms swing a little.
-		var arm_swing: float = (sin(ph + PI) * 0.4 * gait if _plan == BodyPlan.Style.QUADRUPED else -swing * 0.5) + sin(_t * 0.7 + float(i)) * 0.04
+		var arm_swing: float = (sin(ph + PI) * 0.4 * gait if _quad() else -swing * 0.5) + sin(_t * 0.7 + float(i)) * 0.04
 		var raise: float = _act[Act.RAISE_L + i]
 		var reach: float = _act[Act.REACH_L + i]
 		shoulders[i].rotation = Vector3(_shoulder_rest + arm_swing - stagger * 1.1 + collapse * 0.6 + raise * 0.4 + reach * 1.1,
 			_act[Act.SWEEP_L + i] * 0.9, side * (0.22 + stagger * 0.35 + collapse * 0.3 + raise * 1.0))
 		elbows[i].rotation.x = _elbow_rest - stagger * 0.5 - collapse * 0.4 + raise * 0.3 - minf(reach, 1.0) * 0.7
+	for i: int in wings.size():
+		var side: float = -1.0 if i == 0 else 1.0
+		var beat: float = sin(_t * 4.5) * 0.55 * flap
+		wings[i].rotation = Vector3(0.0, side * (0.9 - flap * 0.7), side * (0.35 - flap * 0.25 + beat) + stagger * 0.4 + collapse * 0.6)
 	for i: int in tail.size():
 		var sway: float = sin(_t * 0.9 - float(i) * 0.6) * (0.08 + 0.06 * gait)
 		tail[i].rotation = Vector3((-0.12 if i == 0 else 0.07) + collapse * 0.04, sway + _act[Act.TAIL] * (0.28 + 0.03 * float(i)), 0.0)

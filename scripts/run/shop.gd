@@ -113,7 +113,7 @@ static func module_price(m: ModuleInstance, depth: int) -> int:
 
 ## Rarity weights (Common .. Legendary) at `depth`, with `luck` of the
 ## Common weight and the pity bonus moved to Rare+ (in proportion to their
-## weights).
+## weights). Negative luck (Heat) moves that share of Rare+ to Common.
 static func rarity_weights(depth: int, luck: float, p_pity: int) -> PackedFloat32Array:
 	var c := config()
 	var t: float = clampf(float(depth) / c.weights_depth, 0.0, 1.0)
@@ -123,6 +123,9 @@ static func rarity_weights(depth: int, luck: float, p_pity: int) -> PackedFloat3
 	var moved: float = w[0] * clampf(luck, 0.0, 1.0)
 	w[0] -= moved
 	_add_rare(w, moved + p_pity * c.pity_bonus)
+	for i: int in [2, 3, 4] if luck < 0.0 else []:  # Heat: rare stock turns common
+		w[0] += w[i] * minf(-luck, 1.0)
+		w[i] *= 1.0 - minf(-luck, 1.0)
 	return w
 
 

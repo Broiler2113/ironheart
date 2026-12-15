@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ApexDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/gen/apex_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"gravemaw"
+display_name = "Gravemaw"
+title = "the Hollow Mother"
+plan = &"quadruped"
+size = 2
+scale = 1.35
+skin_hue = 0.3
+parts = Dictionary[StringName, StringName]({&"head": &"bulging_eyes", &"jaw": &"tusked_jaw", &"arm": &"talons", &"tail": &"spiked_tail", &"plate": &"chitin_plates", &"leg": &"sinewy_legs"})
+abilities = Array[StringName]([&"acid", &"screech", &"plasma_core"])
+traits = Array[StringName]([&"charger"])
+phase_thresholds = PackedFloat32Array(0.75, 0.5, 0.25)
+hp_mult = 1.35
+damage_mult = 1.1
+set_pieces = Array[StringName]([&"quake", &"emp", &"firestorm"])
+phase_lines = PackedStringArray("It's digging in. The ground floors are giving way!", "Signal spike! Hold on, Ironheart!", "Its core is cooking the air. Fires all around you!")
+intro_line = "Gravemaw. The big one. Control is with you all the way, Ironheart."
+quake_range = 160.0
+quake_buildings = 3
+fire_ring = 70.0
+fires = 8
+rocks = 10
+rock_range = Vector2(30, 110)
+rock_warning = 2.5
+rock_damage = 140.0
+rock_radius = 14.0
+emp_time = 2.5

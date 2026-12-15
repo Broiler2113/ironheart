@@ -24,6 +24,19 @@
 [ext_resource type="Resource" path="res://data/mech/weapon_stats_swarm_rack.tres" id="w_swarm_rack"]
 [ext_resource type="Resource" path="res://data/mech/weapon_stats_cluster_rack.tres" id="w_cluster_rack"]
 [ext_resource type="Resource" path="res://data/mech/weapon_stats_equalizer.tres" id="w_equalizer"]
+[ext_resource type="Resource" path="res://data/mech/weapon_stats_repeater.tres" id="w_repeater"]
+[ext_resource type="Resource" path="res://data/mech/weapon_stats_longbow.tres" id="w_longbow"]
+[ext_resource type="Resource" path="res://data/mech/weapon_stats_scattergun.tres" id="w_scattergun"]
+[ext_resource type="Resource" path="res://data/mech/weapon_stats_thunder_cannon.tres" id="w_thunder_cannon"]
+[ext_resource type="Resource" path="res://data/mech/weapon_stats_napalm_lobber.tres" id="w_napalm_lobber"]
+[ext_resource type="Resource" path="res://data/mech/weapon_stats_caustic_rifle.tres" id="w_caustic_rifle"]
+[ext_resource type="Resource" path="res://data/mech/weapon_stats_heavy_autocannon.tres" id="w_heavy_autocannon"]
+[ext_resource type="Resource" path="res://data/mech/weapon_stats_chain_flamer.tres" id="w_chain_flamer"]
+[ext_resource type="Resource" path="res://data/mech/weapon_stats_rail_driver.tres" id="w_rail_driver"]
+[ext_resource type="Resource" path="res://data/mech/weapon_stats_ion_lance.tres" id="w_ion_lance"]
+[ext_resource type="Resource" path="res://data/mech/weapon_stats_heavy_missiles.tres" id="w_heavy_missiles"]
+[ext_resource type="Resource" path="res://data/mech/weapon_stats_micro_swarm.tres" id="w_micro_swarm"]
+[ext_resource type="Resource" path="res://data/mech/weapon_stats_mortar_rack.tres" id="w_mortar_rack"]
 
 [sub_resource type="Resource" id="m_rotary"]
 script = ExtResource("mod")
@@ -1583,13 +1596,1417 @@ count = 1
 duration = 0.0
 amount = 0.0
 
+[sub_resource type="Resource" id="m_repeater"]
+script = ExtResource("mod")
+id = &"repeater"
+display_name = "Repeater"
+description = "Fast bursts of light rounds."
+slot = 2
+two_handed = false
+weight = 0.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"kinetic"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon = ExtResource("w_repeater")
+rarity_min = 0
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(0.0, 0.0, 0.0)
+look_color = Color(0.0, 0.0, 0.0, 1)
+
+[sub_resource type="Resource" id="m_longbow"]
+script = ExtResource("mod")
+id = &"longbow"
+display_name = "Longbow Rifle"
+description = "Slow, long, heavy-hitting shots."
+slot = 2
+two_handed = false
+weight = 0.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"kinetic"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon = ExtResource("w_longbow")
+rarity_min = 1
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(0.0, 0.0, 0.0)
+look_color = Color(0.0, 0.0, 0.0, 1)
+
+[sub_resource type="Resource" id="m_scattergun"]
+script = ExtResource("mod")
+id = &"scattergun"
+display_name = "Scattergun"
+description = "Wide spread, short reach, quick pump."
+slot = 2
+two_handed = false
+weight = 0.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"kinetic"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon = ExtResource("w_scattergun")
+rarity_min = 0
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(0.0, 0.0, 0.0)
+look_color = Color(0.0, 0.0, 0.0, 1)
+
+[sub_resource type="Resource" id="m_thunder_cannon"]
+script = ExtResource("mod")
+id = &"thunder_cannon"
+display_name = "Thunder Cannon"
+description = "A hand cannon firing shock slugs."
+slot = 2
+two_handed = false
+weight = 0.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"shock"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon = ExtResource("w_thunder_cannon")
+rarity_min = 1
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(0.0, 0.0, 0.0)
+look_color = Color(0.0, 0.0, 0.0, 1)
+
+[sub_resource type="Resource" id="m_napalm_lobber"]
+script = ExtResource("mod")
+id = &"napalm_lobber"
+display_name = "Napalm Lobber"
+description = "Grenades that burst into fire."
+slot = 2
+two_handed = false
+weight = 0.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"fire"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon = ExtResource("w_napalm_lobber")
+rarity_min = 1
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(0.0, 0.0, 0.0)
+look_color = Color(0.0, 0.0, 0.0, 1)
+
+[sub_resource type="Resource" id="m_caustic_rifle"]
+script = ExtResource("mod")
+id = &"caustic_rifle"
+display_name = "Caustic Rifle"
+description = "Bursts of acid rounds that eat armor."
+slot = 2
+two_handed = false
+weight = 0.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"acid"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon = ExtResource("w_caustic_rifle")
+rarity_min = 1
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(0.0, 0.0, 0.0)
+look_color = Color(0.0, 0.0, 0.0, 1)
+
+[sub_resource type="Resource" id="m_heavy_autocannon"]
+script = ExtResource("mod")
+id = &"heavy_autocannon"
+display_name = "Heavy Autocannon"
+description = "Bigger shells, slower cycle, more weight."
+slot = 2
+two_handed = false
+weight = 0.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"explosive"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon = ExtResource("w_heavy_autocannon")
+rarity_min = 1
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(0.0, 0.0, 0.0)
+look_color = Color(0.0, 0.0, 0.0, 1)
+
+[sub_resource type="Resource" id="m_chain_flamer"]
+script = ExtResource("mod")
+id = &"chain_flamer"
+display_name = "Chain Flamer"
+description = "A hotter, longer jet of fire."
+slot = 2
+two_handed = false
+weight = 0.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"fire"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon = ExtResource("w_chain_flamer")
+rarity_min = 2
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(0.0, 0.0, 0.0)
+look_color = Color(0.0, 0.0, 0.0, 1)
+
+[sub_resource type="Resource" id="m_rail_driver"]
+script = ExtResource("mod")
+id = &"rail_driver"
+display_name = "Rail Driver"
+description = "A faster-charging rail gun."
+slot = 2
+two_handed = false
+weight = 0.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"kinetic"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon = ExtResource("w_rail_driver")
+rarity_min = 2
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &"unlock_rail_driver"
+look_size = Vector3(0.0, 0.0, 0.0)
+look_color = Color(0.0, 0.0, 0.0, 1)
+
+[sub_resource type="Resource" id="m_ion_lance"]
+script = ExtResource("mod")
+id = &"ion_lance"
+display_name = "Ion Lance"
+description = "Plasma tuned for shock damage."
+slot = 2
+two_handed = false
+weight = 0.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"shock"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon = ExtResource("w_ion_lance")
+rarity_min = 2
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &"unlock_ion_lance"
+look_size = Vector3(0.0, 0.0, 0.0)
+look_color = Color(0.0, 0.0, 0.0, 1)
+
+[sub_resource type="Resource" id="m_heavy_missiles"]
+script = ExtResource("mod")
+id = &"heavy_missiles"
+display_name = "Heavy Missiles"
+description = "Fewer, bigger missiles."
+slot = 3
+two_handed = false
+weight = 0.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"explosive"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon = ExtResource("w_heavy_missiles")
+rarity_min = 1
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(2.2, 1.6, 2.8)
+look_color = Color(0.3, 0.34, 0.3, 1)
+
+[sub_resource type="Resource" id="m_micro_swarm"]
+script = ExtResource("mod")
+id = &"micro_swarm"
+display_name = "Micro Swarm"
+description = "A cloud of tiny missiles."
+slot = 3
+two_handed = false
+weight = 0.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"explosive"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon = ExtResource("w_micro_swarm")
+rarity_min = 1
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &"unlock_micro_swarm"
+look_size = Vector3(2.2, 1.6, 2.8)
+look_color = Color(0.3, 0.34, 0.3, 1)
+
+[sub_resource type="Resource" id="m_mortar_rack"]
+script = ExtResource("mod")
+id = &"mortar_rack"
+display_name = "Mortar Rack"
+description = "Heavy cluster shells for buildings and hide."
+slot = 3
+two_handed = false
+weight = 0.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"explosive"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon = ExtResource("w_mortar_rack")
+rarity_min = 2
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(2.2, 1.6, 2.8)
+look_color = Color(0.3, 0.34, 0.3, 1)
+
+[sub_resource type="Resource" id="s_vanguard"]
+script = ExtResource("set")
+id = &"vanguard"
+display_name = "Vanguard"
+two = Dictionary[StringName, float]({&"weak_damage_bonus": 0.1})
+three = Dictionary[StringName, float]({&"damage_bonus": 0.15})
+four = Dictionary[StringName, float]({&"damage_bonus": 0.15, &"hp_all": 150.0})
+
+[sub_resource type="Resource" id="s_bulwark"]
+script = ExtResource("set")
+id = &"bulwark"
+display_name = "Bulwark"
+two = Dictionary[StringName, float]({&"weight_capacity": 20.0})
+three = Dictionary[StringName, float]({&"fire_resist": 0.2})
+four = Dictionary[StringName, float]({&"hp_all": 300.0})
+
+[sub_resource type="Resource" id="m_targeting_computer"]
+script = ExtResource("mod")
+id = &"targeting_computer"
+display_name = "Targeting Computer"
+description = "Finds weak points and locks from further out."
+slot = 0
+two_handed = false
+weight = 2.0
+power_draw = 8.0
+heat_cost = 0.0
+tags = Array[StringName]([&"support"])
+stat_add = Dictionary[StringName, float]({&"weak_damage_bonus": 0.2, &"lock_range_bonus": 300.0})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 0
+rarity_max = 3
+set_id = &"vanguard"
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(1.6, 1.0, 1.6)
+look_color = Color(0.35, 0.4, 0.45, 1)
+
+[sub_resource type="Resource" id="m_storm_visor"]
+script = ExtResource("mod")
+id = &"storm_visor"
+display_name = "Storm Visor"
+description = "Sees through weather; hits harder in the rain."
+slot = 0
+two_handed = false
+weight = 2.0
+power_draw = 6.0
+heat_cost = 0.0
+tags = Array[StringName]([&"support"])
+stat_add = Dictionary[StringName, float]({&"thermal": 1.0, &"rain_damage_bonus": 0.2})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 1
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(1.6, 1.0, 1.6)
+look_color = Color(0.35, 0.4, 0.45, 1)
+
+[sub_resource type="Resource" id="m_armored_cockpit"]
+script = ExtResource("mod")
+id = &"armored_cockpit"
+display_name = "Armored Cockpit"
+description = "A thicker shell around the pilot."
+slot = 0
+two_handed = false
+weight = 6.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"defense"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"hp_cockpit": 1.5})
+rarity_min = 0
+rarity_max = 3
+set_id = &"bulwark"
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(1.6, 1.0, 1.6)
+look_color = Color(0.35, 0.4, 0.45, 1)
+
+[sub_resource type="Resource" id="m_command_uplink"]
+script = ExtResource("mod")
+id = &"command_uplink"
+display_name = "Command Uplink"
+description = "One more support call in the deck."
+slot = 0
+two_handed = false
+weight = 3.0
+power_draw = 10.0
+heat_cost = 0.0
+tags = Array[StringName]([&"support"])
+stat_add = Dictionary[StringName, float]({&"support_slots": 1.0})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 2
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &"unlock_command_uplink"
+look_size = Vector3(1.6, 1.0, 1.6)
+look_color = Color(0.35, 0.4, 0.45, 1)
+
+[sub_resource type="Resource" id="m_fusion_core"]
+script = ExtResource("mod")
+id = &"fusion_core"
+display_name = "Fusion Core"
+description = "A lot more power, a little more heat."
+slot = 1
+two_handed = false
+weight = 14.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"support"])
+stat_add = Dictionary[StringName, float]({&"reactor_output": 60.0, &"heat_dissipation": -1.0})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 2
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &"unlock_fusion_core"
+look_size = Vector3(3.0, 2.0, 1.0)
+look_color = Color(0.4, 0.38, 0.33, 1)
+
+[sub_resource type="Resource" id="m_capacitor_bank"]
+script = ExtResource("mod")
+id = &"capacitor_bank"
+display_name = "Capacitor Bank"
+description = "Holds a much bigger shield charge."
+slot = 1
+two_handed = false
+weight = 10.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"defense"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"shield_capacity": 1.5})
+rarity_min = 1
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(3.0, 2.0, 1.0)
+look_color = Color(0.4, 0.38, 0.33, 1)
+
+[sub_resource type="Resource" id="m_reactive_armor"]
+script = ExtResource("mod")
+id = &"reactive_armor"
+display_name = "Reactive Armor"
+description = "Torso plates that blow hits away."
+slot = 1
+two_handed = false
+weight = 14.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"defense"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"hp_torso": 1.25, &"hp_all": 1.05})
+rarity_min = 0
+rarity_max = 3
+set_id = &"vanguard"
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(3.0, 2.0, 1.0)
+look_color = Color(0.4, 0.38, 0.33, 1)
+
+[sub_resource type="Resource" id="m_cryo_core"]
+script = ExtResource("mod")
+id = &"cryo_core"
+display_name = "Cryo Core"
+description = "Runs cold: sheds heat and holds more."
+slot = 1
+two_handed = false
+weight = 10.0
+power_draw = 5.0
+heat_cost = 0.0
+tags = Array[StringName]([&"support"])
+stat_add = Dictionary[StringName, float]({&"heat_dissipation": 6.0, &"heat_max": 20.0})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 1
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(3.0, 2.0, 1.0)
+look_color = Color(0.4, 0.38, 0.33, 1)
+
+[sub_resource type="Resource" id="m_hardened_frame"]
+script = ExtResource("mod")
+id = &"hardened_frame"
+display_name = "Hardened Frame"
+description = "Every part tougher, the whole mech heavier."
+slot = 1
+two_handed = false
+weight = 20.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"defense"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"hp_all": 1.15})
+rarity_min = 1
+rarity_max = 3
+set_id = &"bulwark"
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(3.0, 2.0, 1.0)
+look_color = Color(0.4, 0.38, 0.33, 1)
+
+[sub_resource type="Resource" id="m_cargo_frame"]
+script = ExtResource("mod")
+id = &"cargo_frame"
+display_name = "Cargo Frame"
+description = "Carries much more weight."
+slot = 1
+two_handed = false
+weight = 8.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"defense"])
+stat_add = Dictionary[StringName, float]({&"weight_capacity": 30.0})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 0
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(3.0, 2.0, 1.0)
+look_color = Color(0.4, 0.38, 0.33, 1)
+
+[sub_resource type="Resource" id="m_booster_array"]
+script = ExtResource("mod")
+id = &"booster_array"
+display_name = "Booster Array"
+description = "Two more dash charges."
+slot = 4
+two_handed = false
+weight = 10.0
+power_draw = 12.0
+heat_cost = 0.0
+tags = Array[StringName]([&"speed"])
+stat_add = Dictionary[StringName, float]({&"boost_charges": 2.0})
+stat_mult = Dictionary[StringName, float]({&"boost_recharge": 0.9})
+rarity_min = 1
+rarity_max = 3
+set_id = &"vanguard"
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(3.4, 3.0, 1.4)
+look_color = Color(0.28, 0.3, 0.34, 1)
+
+[sub_resource type="Resource" id="m_heavy_jets"]
+script = ExtResource("mod")
+id = &"heavy_jets"
+display_name = "Heavy Jets"
+description = "Climbs fast, burns short."
+slot = 4
+two_handed = false
+weight = 12.0
+power_draw = 12.0
+heat_cost = 0.0
+tags = Array[StringName]([&"speed"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"jet_climb_speed": 1.6, &"jet_burn_time": 1.2})
+rarity_min = 0
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(3.4, 3.0, 1.4)
+look_color = Color(0.28, 0.3, 0.34, 1)
+
+[sub_resource type="Resource" id="m_radiator_wings"]
+script = ExtResource("mod")
+id = &"radiator_wings"
+display_name = "Radiator Wings"
+description = "Big fins that dump heat."
+slot = 4
+two_handed = false
+weight = 8.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"support"])
+stat_add = Dictionary[StringName, float]({&"heat_dissipation": 8.0})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 1
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(3.4, 3.0, 1.4)
+look_color = Color(0.28, 0.3, 0.34, 1)
+
+[sub_resource type="Resource" id="m_repair_drone_bay"]
+script = ExtResource("mod")
+id = &"repair_drone_bay"
+display_name = "Repair Drone Bay"
+description = "Drones patch armor during the fight."
+slot = 4
+two_handed = false
+weight = 8.0
+power_draw = 18.0
+heat_cost = 0.0
+tags = Array[StringName]([&"support"])
+stat_add = Dictionary[StringName, float]({&"repair_regen": 6.0})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 2
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &"unlock_repair_drone_bay"
+look_size = Vector3(3.4, 3.0, 1.4)
+look_color = Color(0.28, 0.3, 0.34, 1)
+
+[sub_resource type="Resource" id="m_shield_projector"]
+script = ExtResource("mod")
+id = &"shield_projector"
+display_name = "Shield Projector"
+description = "A wider, stronger shield."
+slot = 4
+two_handed = false
+weight = 10.0
+power_draw = 15.0
+heat_cost = 0.0
+tags = Array[StringName]([&"defense"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"shield_capacity": 1.4})
+rarity_min = 1
+rarity_max = 3
+set_id = &"bulwark"
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(3.4, 3.0, 1.4)
+look_color = Color(0.28, 0.3, 0.34, 1)
+
+[sub_resource type="Resource" id="m_arc_projector"]
+script = ExtResource("mod")
+id = &"arc_projector"
+display_name = "Arc Projector"
+description = "A wide, weaker lightning aura."
+slot = 3
+two_handed = false
+weight = 12.0
+power_draw = 25.0
+heat_cost = 0.0
+tags = Array[StringName]([&"shock"])
+stat_add = Dictionary[StringName, float]({&"aura_dps": 80.0, &"aura_radius": 45.0})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 1
+rarity_max = 3
+set_id = &"stormcaller"
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(2.2, 1.6, 2.8)
+look_color = Color(0.3, 0.34, 0.3, 1)
+
+[sub_resource type="Resource" id="m_skirmisher_legs"]
+script = ExtResource("mod")
+id = &"skirmisher_legs"
+display_name = "Skirmisher Legs"
+description = "Light, quick legs with a spare dash."
+slot = 5
+two_handed = false
+weight = 4.0
+power_draw = 5.0
+heat_cost = 0.0
+tags = Array[StringName]([&"speed"])
+stat_add = Dictionary[StringName, float]({&"boost_charges": 1.0})
+stat_mult = Dictionary[StringName, float]({&"cruise_speed": 1.1})
+rarity_min = 0
+rarity_max = 3
+set_id = &"vanguard"
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(4.0, 1.0, 2.4)
+look_color = Color(0.33, 0.32, 0.3, 1)
+
+[sub_resource type="Resource" id="m_strider_legs"]
+script = ExtResource("mod")
+id = &"strider_legs"
+display_name = "Strider Legs"
+description = "Sturdy legs that carry more."
+slot = 5
+two_handed = false
+weight = 10.0
+power_draw = 5.0
+heat_cost = 0.0
+tags = Array[StringName]([&"defense"])
+stat_add = Dictionary[StringName, float]({&"weight_capacity": 15.0})
+stat_mult = Dictionary[StringName, float]({&"hp_legs": 1.15})
+rarity_min = 0
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(4.0, 1.0, 2.4)
+look_color = Color(0.33, 0.32, 0.3, 1)
+
+[sub_resource type="Resource" id="m_hover_legs"]
+script = ExtResource("mod")
+id = &"hover_legs"
+display_name = "Hover Legs"
+description = "Long jet burns, fragile legs."
+slot = 5
+two_handed = false
+weight = 6.0
+power_draw = 15.0
+heat_cost = 0.0
+tags = Array[StringName]([&"speed"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"jet_burn_time": 1.3, &"cruise_speed": 1.05, &"hp_legs": 0.85})
+rarity_min = 1
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(4.0, 1.0, 2.4)
+look_color = Color(0.33, 0.32, 0.3, 1)
+
+[sub_resource type="Resource" id="m_anvil_feet"]
+script = ExtResource("mod")
+id = &"anvil_feet"
+display_name = "Anvil Feet"
+description = "Stomps and slams like a building falling."
+slot = 5
+two_handed = false
+weight = 14.0
+power_draw = 5.0
+heat_cost = 0.0
+tags = Array[StringName]([&"melee"])
+stat_add = Dictionary[StringName, float]({&"stomp_damage": 500.0})
+stat_mult = Dictionary[StringName, float]({&"slam_damage": 1.3})
+rarity_min = 1
+rarity_max = 3
+set_id = &"bulwark"
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(4.0, 1.0, 2.4)
+look_color = Color(0.33, 0.32, 0.3, 1)
+
+[sub_resource type="Resource" id="m_ammo_feeder"]
+script = ExtResource("mod")
+id = &"ammo_feeder"
+display_name = "Ammo Feeder"
+description = "Half again as many missiles."
+slot = 6
+two_handed = false
+weight = 4.0
+power_draw = 5.0
+heat_cost = 0.0
+tags = Array[StringName]([&"support"])
+stat_add = Dictionary[StringName, float]({&"missile_ammo_bonus": 0.5})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 0
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(1.2, 1.2, 1.6)
+look_color = Color(0.45, 0.4, 0.2, 1)
+
+[sub_resource type="Resource" id="m_heat_exchanger"]
+script = ExtResource("mod")
+id = &"heat_exchanger"
+display_name = "Heat Exchanger"
+description = "Sheds and holds a little more heat."
+slot = 6
+two_handed = false
+weight = 4.0
+power_draw = 5.0
+heat_cost = 0.0
+tags = Array[StringName]([&"support"])
+stat_add = Dictionary[StringName, float]({&"heat_dissipation": 3.0, &"heat_max": 20.0})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 0
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(1.2, 1.2, 1.6)
+look_color = Color(0.45, 0.4, 0.2, 1)
+
+[sub_resource type="Resource" id="m_auxiliary_reactor"]
+script = ExtResource("mod")
+id = &"auxiliary_reactor"
+display_name = "Auxiliary Reactor"
+description = "A small second power source."
+slot = 6
+two_handed = false
+weight = 6.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"support"])
+stat_add = Dictionary[StringName, float]({&"reactor_output": 25.0})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 0
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(1.2, 1.2, 1.6)
+look_color = Color(0.45, 0.4, 0.2, 1)
+
+[sub_resource type="Resource" id="m_lightning_coupler"]
+script = ExtResource("mod")
+id = &"lightning_coupler"
+display_name = "Lightning Coupler"
+description = "Calls storm lightning onto the monster."
+slot = 6
+two_handed = false
+weight = 3.0
+power_draw = 5.0
+heat_cost = 0.0
+tags = Array[StringName]([&"shock"])
+stat_add = Dictionary[StringName, float]({&"lightning_assist": 0.3})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 1
+rarity_max = 3
+set_id = &"stormcaller"
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(1.2, 1.2, 1.6)
+look_color = Color(0.45, 0.4, 0.2, 1)
+
+[sub_resource type="Resource" id="m_igniter"]
+script = ExtResource("mod")
+id = &"igniter"
+display_name = "Igniter"
+description = "Shots set fires more often."
+slot = 6
+two_handed = false
+weight = 3.0
+power_draw = 5.0
+heat_cost = 0.0
+tags = Array[StringName]([&"fire"])
+stat_add = Dictionary[StringName, float]({&"ignite_chance": 0.15, &"fire_damage_bonus": 0.1})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 1
+rarity_max = 3
+set_id = &"pyro"
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(1.2, 1.2, 1.6)
+look_color = Color(0.45, 0.4, 0.2, 1)
+
+[sub_resource type="Resource" id="m_emergency_plating"]
+script = ExtResource("mod")
+id = &"emergency_plating"
+display_name = "Emergency Plating"
+description = "A little more HP everywhere."
+slot = 6
+two_handed = false
+weight = 6.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"defense"])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"hp_all": 1.08})
+rarity_min = 0
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(1.2, 1.2, 1.6)
+look_color = Color(0.45, 0.4, 0.2, 1)
+
+[sub_resource type="Resource" id="m_storm_heart"]
+script = ExtResource("mod")
+id = &"storm_heart"
+display_name = "Storm Heart"
+description = "Lightning answers every shot; rain makes it worse."
+slot = 4
+two_handed = false
+weight = 8.0
+power_draw = 10.0
+heat_cost = 0.0
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({&"lightning_assist": 1.0, &"rain_damage_bonus": 0.5})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 4
+rarity_max = 4
+set_id = &""
+shop_weight = 1.0
+unlock_id = &"unlock_storm_heart"
+look_size = Vector3(3.4, 3.0, 1.4)
+look_color = Color(0.85, 0.62, 0.15, 1)
+
+[sub_resource type="Resource" id="m_inferno_engine"]
+script = ExtResource("mod")
+id = &"inferno_engine"
+display_name = "Inferno Engine"
+description = "Everything burns, the reactor too."
+slot = 1
+two_handed = false
+weight = 14.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({&"fire_damage_bonus": 0.6, &"ignite_chance": 0.3, &"heat_dissipation": -3.0})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 4
+rarity_max = 4
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(3.0, 2.0, 1.0)
+look_color = Color(0.85, 0.62, 0.15, 1)
+
+[sub_resource type="Resource" id="m_skyfall_jets"]
+script = ExtResource("mod")
+id = &"skyfall_jets"
+display_name = "Skyfall Jets"
+description = "Long flights and crushing landings."
+slot = 4
+two_handed = false
+weight = 10.0
+power_draw = 15.0
+heat_cost = 0.0
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"jet_burn_time": 2.5, &"slam_damage": 2.0, &"slam_radius": 1.5})
+rarity_min = 4
+rarity_max = 4
+set_id = &""
+shop_weight = 1.0
+unlock_id = &""
+look_size = Vector3(3.4, 3.0, 1.4)
+look_color = Color(0.85, 0.62, 0.15, 1)
+
+[sub_resource type="Resource" id="m_oracle_eye"]
+script = ExtResource("mod")
+id = &"oracle_eye"
+display_name = "Oracle Eye"
+description = "Every weak point lit from a kilometre off."
+slot = 0
+two_handed = false
+weight = 2.0
+power_draw = 10.0
+heat_cost = 0.0
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({&"weak_damage_bonus": 0.8, &"lock_range_bonus": 600.0})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 4
+rarity_max = 4
+set_id = &""
+shop_weight = 1.0
+unlock_id = &"unlock_oracle_eye"
+look_size = Vector3(1.6, 1.0, 1.6)
+look_color = Color(0.85, 0.62, 0.15, 1)
+
+[sub_resource type="Resource" id="a_heavy_caliber"]
+script = ExtResource("aff")
+id = &"heavy_caliber"
+display_name = "Heavy Caliber"
+slots = Array[int]([2, 3])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon_mult = Dictionary[StringName, float]({&"damage": 1.25, &"fire_rate": 0.85})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 0.0
+weight_mult = 0.0
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([&"light_caliber"])
+cursed = false
+
+[sub_resource type="Resource" id="a_light_caliber"]
+script = ExtResource("aff")
+id = &"light_caliber"
+display_name = "Light Caliber"
+slots = Array[int]([2, 3])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon_mult = Dictionary[StringName, float]({&"damage": 0.85, &"fire_rate": 1.25})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 0.0
+weight_mult = 0.0
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([&"heavy_caliber"])
+cursed = false
+
+[sub_resource type="Resource" id="a_high_velocity"]
+script = ExtResource("aff")
+id = &"high_velocity"
+display_name = "High Velocity"
+slots = Array[int]([2, 3])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon_mult = Dictionary[StringName, float]({&"projectile_speed": 1.5})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 0.0
+weight_mult = 0.0
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([])
+cursed = false
+
+[sub_resource type="Resource" id="a_stabilized"]
+script = ExtResource("aff")
+id = &"stabilized"
+display_name = "Stabilized"
+slots = Array[int]([2])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon_mult = Dictionary[StringName, float]({&"spread_min_deg": 0.75, &"spread_max_deg": 0.75, &"recoil_deg": 0.7})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 0.0
+weight_mult = 0.0
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([])
+cursed = false
+
+[sub_resource type="Resource" id="a_wide_blast"]
+script = ExtResource("aff")
+id = &"wide_blast"
+display_name = "Wide Blast"
+slots = Array[int]([2, 3])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+weapon_mult = Dictionary[StringName, float]({})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 3.0
+weight_mult = 0.0
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([])
+cursed = false
+
+[sub_resource type="Resource" id="a_cooled"]
+script = ExtResource("aff")
+id = &"cooled"
+display_name = "Cooled"
+slots = Array[int]([0, 1, 2, 3, 4, 5, 6])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({&"heat_dissipation": 2.0})
+stat_mult = Dictionary[StringName, float]({})
+weapon_mult = Dictionary[StringName, float]({})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 0.0
+weight_mult = 0.0
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([])
+cursed = false
+
+[sub_resource type="Resource" id="a_insulated"]
+script = ExtResource("aff")
+id = &"insulated"
+display_name = "Insulated"
+slots = Array[int]([0, 1, 2, 3, 4, 5, 6])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({&"fire_resist": 0.1})
+stat_mult = Dictionary[StringName, float]({})
+weapon_mult = Dictionary[StringName, float]({})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 0.0
+weight_mult = 0.0
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([])
+cursed = false
+
+[sub_resource type="Resource" id="a_swift"]
+script = ExtResource("aff")
+id = &"swift"
+display_name = "Swift"
+slots = Array[int]([0, 1, 4, 5, 6])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"cruise_speed": 1.04, &"sprint_speed": 1.04})
+weapon_mult = Dictionary[StringName, float]({})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 0.0
+weight_mult = 0.0
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([])
+cursed = false
+
+[sub_resource type="Resource" id="a_powered"]
+script = ExtResource("aff")
+id = &"powered"
+display_name = "Powered"
+slots = Array[int]([0, 1, 4, 6])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({&"reactor_output": 10.0})
+stat_mult = Dictionary[StringName, float]({})
+weapon_mult = Dictionary[StringName, float]({})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 0.0
+weight_mult = 0.0
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([])
+cursed = false
+
+[sub_resource type="Resource" id="a_keen"]
+script = ExtResource("aff")
+id = &"keen"
+display_name = "Keen"
+slots = Array[int]([0, 2])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({&"weak_damage_bonus": 0.1})
+stat_mult = Dictionary[StringName, float]({})
+weapon_mult = Dictionary[StringName, float]({})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 0.0
+weight_mult = 0.0
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([])
+cursed = false
+
+[sub_resource type="Resource" id="a_volatile"]
+script = ExtResource("aff")
+id = &"volatile"
+display_name = "Volatile"
+slots = Array[int]([2, 3])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({&"heat_dissipation": -2.0})
+stat_mult = Dictionary[StringName, float]({})
+weapon_mult = Dictionary[StringName, float]({&"damage": 1.3})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 0.0
+weight_mult = 0.0
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([])
+cursed = true
+
+[sub_resource type="Resource" id="a_sluggish"]
+script = ExtResource("aff")
+id = &"sluggish"
+display_name = "Sluggish"
+slots = Array[int]([0, 1, 4, 5, 6])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({&"damage_bonus": 0.2})
+stat_mult = Dictionary[StringName, float]({&"cruise_speed": 0.9, &"sprint_speed": 0.9})
+weapon_mult = Dictionary[StringName, float]({})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 0.0
+weight_mult = 0.0
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([])
+cursed = true
+
+[sub_resource type="Resource" id="a_power_hungry"]
+script = ExtResource("aff")
+id = &"power_hungry"
+display_name = "Power Hungry"
+slots = Array[int]([0, 1, 2, 3, 4, 5, 6])
+tags = Array[StringName]([])
+stat_add = Dictionary[StringName, float]({&"damage_bonus": 0.25, &"reactor_output": -20.0})
+stat_mult = Dictionary[StringName, float]({})
+weapon_mult = Dictionary[StringName, float]({})
+sets_type = false
+damage_type = 0
+pierce = 0.0
+blast_add = 0.0
+weight_mult = 0.0
+rarity_weight = 1.0
+exclusive_with = Array[StringName]([])
+cursed = true
+
+[sub_resource type="Resource" id="r_tinkerer"]
+script = ExtResource("rel")
+id = &"tinkerer"
+display_name = "Tinkerer"
+description = "Repairs cost 20% less."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"repair_mult": 0.8})
+
+[sub_resource type="Resource" id="r_salvage_rights"]
+script = ExtResource("rel")
+id = &"salvage_rights"
+display_name = "Salvage Rights"
+description = "Half again the scrap credits."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"scrap": 0.5})
+
+[sub_resource type="Resource" id="r_loan_shark"]
+script = ExtResource("rel")
+id = &"loan_shark"
+display_name = "Loan Shark"
+description = "15% interest on banked credits."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"interest": 0.15})
+
+[sub_resource type="Resource" id="r_four_leaf"]
+script = ExtResource("rel")
+id = &"four_leaf"
+display_name = "Four-Leaf Rivet"
+description = "Much rarer shop stock."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"luck": 0.25})
+
+[sub_resource type="Resource" id="r_field_surgeon"]
+script = ExtResource("rel")
+id = &"field_surgeon"
+display_name = "Field Surgeon"
+description = "Patch 10% of every part's HP after each mission."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"heal_after_mission": 0.1})
+
+[sub_resource type="Resource" id="r_bulk_buyer"]
+script = ExtResource("rel")
+id = &"bulk_buyer"
+display_name = "Bulk Buyer"
+description = "Shop prices -8%."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({&"price_mult": 0.92})
+
+[sub_resource type="Resource" id="r_reactor_tuning"]
+script = ExtResource("rel")
+id = &"reactor_tuning"
+display_name = "Reactor Tuning"
+description = "+10% reactor output."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"reactor_output": 1.1})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="r_heavy_frame"]
+script = ExtResource("rel")
+id = &"heavy_frame"
+display_name = "Heavy Frame"
+description = "+20 t weight capacity."
+stat_add = Dictionary[StringName, float]({&"weight_capacity": 20.0})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="r_hardened_canopy"]
+script = ExtResource("rel")
+id = &"hardened_canopy"
+display_name = "Hardened Canopy"
+description = "+30% cockpit HP."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"hp_cockpit": 1.3})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="r_sprint_tuning"]
+script = ExtResource("rel")
+id = &"sprint_tuning"
+display_name = "Sprint Tuning"
+description = "+8% sprint speed."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"sprint_speed": 1.08})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="r_dash_spring"]
+script = ExtResource("rel")
+id = &"dash_spring"
+display_name = "Dash Spring"
+description = "One more dash charge."
+stat_add = Dictionary[StringName, float]({&"boost_charges": 1.0})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="r_coolant_loop"]
+script = ExtResource("rel")
+id = &"coolant_loop"
+display_name = "Coolant Loop"
+description = "+3 heat dissipation."
+stat_add = Dictionary[StringName, float]({&"heat_dissipation": 3.0})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="r_long_eyes"]
+script = ExtResource("rel")
+id = &"long_eyes"
+display_name = "Long Eyes"
+description = "+300 m lock range."
+stat_add = Dictionary[StringName, float]({&"lock_range_bonus": 300.0})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="r_hunters_mark"]
+script = ExtResource("rel")
+id = &"hunters_mark"
+display_name = "Hunter's Mark"
+description = "+15% damage to weak points."
+stat_add = Dictionary[StringName, float]({&"weak_damage_bonus": 0.15})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="r_demolisher"]
+script = ExtResource("rel")
+id = &"demolisher"
+display_name = "Demolisher"
+description = "Harder stomps and slams."
+stat_add = Dictionary[StringName, float]({&"stomp_damage": 150.0})
+stat_mult = Dictionary[StringName, float]({&"slam_damage": 1.2})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="r_shield_tuning"]
+script = ExtResource("rel")
+id = &"shield_tuning"
+display_name = "Shield Tuning"
+description = "+15% shield capacity."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"shield_capacity": 1.15})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="r_thick_skin"]
+script = ExtResource("rel")
+id = &"thick_skin"
+display_name = "Thick Skin"
+description = "+8% HP on every part."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"hp_all": 1.08})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="r_jet_fuel"]
+script = ExtResource("rel")
+id = &"jet_fuel"
+display_name = "Jet Fuel Additive"
+description = "+30% jet burn time."
+stat_add = Dictionary[StringName, float]({})
+stat_mult = Dictionary[StringName, float]({&"jet_burn_time": 1.3})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="r_missile_feed"]
+script = ExtResource("rel")
+id = &"missile_feed"
+display_name = "Missile Feed"
+description = "+30% missile ammo."
+stat_add = Dictionary[StringName, float]({&"missile_ammo_bonus": 0.3})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="r_nanite_vial"]
+script = ExtResource("rel")
+id = &"nanite_vial"
+display_name = "Nanite Vial"
+description = "Armor slowly repairs in the fight."
+stat_add = Dictionary[StringName, float]({&"repair_regen": 2.0})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="r_adrenaline"]
+script = ExtResource("rel")
+id = &"adrenaline"
+display_name = "Adrenaline"
+description = "Hits harder when nearly destroyed."
+stat_add = Dictionary[StringName, float]({&"last_stand": 0.5})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="r_rainmaker"]
+script = ExtResource("rel")
+id = &"rainmaker"
+display_name = "Rainmaker"
+description = "+20% damage in the rain."
+stat_add = Dictionary[StringName, float]({&"rain_damage_bonus": 0.2})
+stat_mult = Dictionary[StringName, float]({})
+effects = Dictionary[StringName, float]({})
+
+[sub_resource type="Resource" id="c_booster_cell"]
+script = ExtResource("con")
+id = &"booster_cell"
+display_name = "Booster Cell"
+description = "One more dash charge next mission."
+price = 150.0
+stat_add = Dictionary[StringName, float]({&"boost_charges": 1.0})
+
+[sub_resource type="Resource" id="c_coolant_flush"]
+script = ExtResource("con")
+id = &"coolant_flush"
+display_name = "Coolant Flush"
+description = "+4 heat dissipation next mission."
+price = 140.0
+stat_add = Dictionary[StringName, float]({&"heat_dissipation": 4.0})
+
+[sub_resource type="Resource" id="c_targeting_patch"]
+script = ExtResource("con")
+id = &"targeting_patch"
+display_name = "Targeting Patch"
+description = "+20% weak point damage next mission."
+price = 160.0
+stat_add = Dictionary[StringName, float]({&"weak_damage_bonus": 0.2})
+
+[sub_resource type="Resource" id="c_jet_fuel_can"]
+script = ExtResource("con")
+id = &"jet_fuel_can"
+display_name = "Jet Fuel Can"
+description = "+1 s jet burn next mission."
+price = 120.0
+stat_add = Dictionary[StringName, float]({&"jet_burn_time": 1.0})
+
+[sub_resource type="Resource" id="c_nanite_paste"]
+script = ExtResource("con")
+id = &"nanite_paste"
+display_name = "Nanite Paste"
+description = "Armor repairs during the next mission."
+price = 200.0
+stat_add = Dictionary[StringName, float]({&"repair_regen": 3.0})
+
 [resource]
 script = ExtResource("cat")
-modules = Array[ExtResource("mod")]([SubResource("m_rotary"), SubResource("m_plasma"), SubResource("m_burst_rifle"), SubResource("m_marksman"), SubResource("m_autocannon"), SubResource("m_shotgun"), SubResource("m_minigun"), SubResource("m_gauss"), SubResource("m_hand_cannon"), SubResource("m_grenade_launcher"), SubResource("m_flamethrower"), SubResource("m_acid_sprayer"), SubResource("m_siege_cannon"), SubResource("m_missiles"), SubResource("m_swarm_rack"), SubResource("m_cluster_rack"), SubResource("m_tesla_coil"), SubResource("m_jump_pack"), SubResource("m_afterburner"), SubResource("m_heat_sink_fins"), SubResource("m_nanite_cloud"), SubResource("m_sprinter_legs"), SubResource("m_tracked_legs"), SubResource("m_seismic_stompers"), SubResource("m_overclocked_reactor"), SubResource("m_battery_core"), SubResource("m_ablative_plating"), SubResource("m_thermal_vision"), SubResource("m_long_range_radar"), SubResource("m_weak_point_scanner"), SubResource("m_overdrive_switch"), SubResource("m_phoenix_protocol"), SubResource("m_extinguisher"), SubResource("m_repair_kit"), SubResource("m_coolant_reservoir"), SubResource("m_glass_cannon"), SubResource("m_equalizer"), SubResource("m_perpetual_motion"), SubResource("m_last_stand"), SubResource("m_siege_legs"), SubResource("m_colossus_heart")])
-affixes = Array[ExtResource("aff")]([SubResource("a_incendiary"), SubResource("a_corrosive"), SubResource("a_shocking"), SubResource("a_explosive"), SubResource("a_armor_piercing"), SubResource("a_lightweight"), SubResource("a_reinforced"), SubResource("a_gyro"), SubResource("a_overclocked"), SubResource("a_efficient"), SubResource("a_long_range"), SubResource("a_rapid_reload"), SubResource("a_unstable"), SubResource("a_overheating"), SubResource("a_dead_weight")])
-sets = Array[ExtResource("set")]([SubResource("s_pyro"), SubResource("s_siege"), SubResource("s_stormcaller")])
-relics = Array[ExtResource("rel")]([SubResource("r_haggler"), SubResource("r_cheap_reroll"), SubResource("r_lucky_charm"), SubResource("r_second_wind"), SubResource("r_extra_repair"), SubResource("r_overcharger"), SubResource("r_lightning_rod"), SubResource("r_pyromaniac"), SubResource("r_deep_pockets"), SubResource("r_scrap_collector"), SubResource("r_extra_support_slot")])
-consumables = Array[ExtResource("con")]([SubResource("c_field_repair_kit"), SubResource("c_coolant_canister"), SubResource("c_ammo_pack"), SubResource("c_power_cell"), SubResource("c_armor_patch")])
+modules = Array[ExtResource("mod")]([SubResource("m_rotary"), SubResource("m_plasma"), SubResource("m_burst_rifle"), SubResource("m_marksman"), SubResource("m_autocannon"), SubResource("m_shotgun"), SubResource("m_minigun"), SubResource("m_gauss"), SubResource("m_hand_cannon"), SubResource("m_grenade_launcher"), SubResource("m_flamethrower"), SubResource("m_acid_sprayer"), SubResource("m_siege_cannon"), SubResource("m_missiles"), SubResource("m_swarm_rack"), SubResource("m_cluster_rack"), SubResource("m_tesla_coil"), SubResource("m_jump_pack"), SubResource("m_afterburner"), SubResource("m_heat_sink_fins"), SubResource("m_nanite_cloud"), SubResource("m_sprinter_legs"), SubResource("m_tracked_legs"), SubResource("m_seismic_stompers"), SubResource("m_overclocked_reactor"), SubResource("m_battery_core"), SubResource("m_ablative_plating"), SubResource("m_thermal_vision"), SubResource("m_long_range_radar"), SubResource("m_weak_point_scanner"), SubResource("m_overdrive_switch"), SubResource("m_phoenix_protocol"), SubResource("m_extinguisher"), SubResource("m_repair_kit"), SubResource("m_coolant_reservoir"), SubResource("m_glass_cannon"), SubResource("m_equalizer"), SubResource("m_perpetual_motion"), SubResource("m_last_stand"), SubResource("m_siege_legs"), SubResource("m_colossus_heart"), SubResource("m_repeater"), SubResource("m_longbow"), SubResource("m_scattergun"), SubResource("m_thunder_cannon"), SubResource("m_napalm_lobber"), SubResource("m_caustic_rifle"), SubResource("m_heavy_autocannon"), SubResource("m_chain_flamer"), SubResource("m_rail_driver"), SubResource("m_ion_lance"), SubResource("m_heavy_missiles"), SubResource("m_micro_swarm"), SubResource("m_mortar_rack"), SubResource("m_targeting_computer"), SubResource("m_storm_visor"), SubResource("m_armored_cockpit"), SubResource("m_command_uplink"), SubResource("m_fusion_core"), SubResource("m_capacitor_bank"), SubResource("m_reactive_armor"), SubResource("m_cryo_core"), SubResource("m_hardened_frame"), SubResource("m_cargo_frame"), SubResource("m_booster_array"), SubResource("m_heavy_jets"), SubResource("m_radiator_wings"), SubResource("m_repair_drone_bay"), SubResource("m_shield_projector"), SubResource("m_arc_projector"), SubResource("m_skirmisher_legs"), SubResource("m_strider_legs"), SubResource("m_hover_legs"), SubResource("m_anvil_feet"), SubResource("m_ammo_feeder"), SubResource("m_heat_exchanger"), SubResource("m_auxiliary_reactor"), SubResource("m_lightning_coupler"), SubResource("m_igniter"), SubResource("m_emergency_plating"), SubResource("m_storm_heart"), SubResource("m_inferno_engine"), SubResource("m_skyfall_jets"), SubResource("m_oracle_eye")])
+affixes = Array[ExtResource("aff")]([SubResource("a_incendiary"), SubResource("a_corrosive"), SubResource("a_shocking"), SubResource("a_explosive"), SubResource("a_armor_piercing"), SubResource("a_lightweight"), SubResource("a_reinforced"), SubResource("a_gyro"), SubResource("a_overclocked"), SubResource("a_efficient"), SubResource("a_long_range"), SubResource("a_rapid_reload"), SubResource("a_unstable"), SubResource("a_overheating"), SubResource("a_dead_weight"), SubResource("a_heavy_caliber"), SubResource("a_light_caliber"), SubResource("a_high_velocity"), SubResource("a_stabilized"), SubResource("a_wide_blast"), SubResource("a_cooled"), SubResource("a_insulated"), SubResource("a_swift"), SubResource("a_powered"), SubResource("a_keen"), SubResource("a_volatile"), SubResource("a_sluggish"), SubResource("a_power_hungry")])
+sets = Array[ExtResource("set")]([SubResource("s_pyro"), SubResource("s_siege"), SubResource("s_stormcaller"), SubResource("s_vanguard"), SubResource("s_bulwark")])
+relics = Array[ExtResource("rel")]([SubResource("r_haggler"), SubResource("r_cheap_reroll"), SubResource("r_lucky_charm"), SubResource("r_second_wind"), SubResource("r_extra_repair"), SubResource("r_overcharger"), SubResource("r_lightning_rod"), SubResource("r_pyromaniac"), SubResource("r_deep_pockets"), SubResource("r_scrap_collector"), SubResource("r_extra_support_slot"), SubResource("r_tinkerer"), SubResource("r_salvage_rights"), SubResource("r_loan_shark"), SubResource("r_four_leaf"), SubResource("r_field_surgeon"), SubResource("r_bulk_buyer"), SubResource("r_reactor_tuning"), SubResource("r_heavy_frame"), SubResource("r_hardened_canopy"), SubResource("r_sprint_tuning"), SubResource("r_dash_spring"), SubResource("r_coolant_loop"), SubResource("r_long_eyes"), SubResource("r_hunters_mark"), SubResource("r_demolisher"), SubResource("r_shield_tuning"), SubResource("r_thick_skin"), SubResource("r_jet_fuel"), SubResource("r_missile_feed"), SubResource("r_nanite_vial"), SubResource("r_adrenaline"), SubResource("r_rainmaker")])
+consumables = Array[ExtResource("con")]([SubResource("c_field_repair_kit"), SubResource("c_coolant_canister"), SubResource("c_ammo_pack"), SubResource("c_power_cell"), SubResource("c_armor_patch"), SubResource("c_booster_cell"), SubResource("c_coolant_flush"), SubResource("c_targeting_patch"), SubResource("c_jet_fuel_can"), SubResource("c_nanite_paste")])
 supports = Array[ExtResource("sup")]([SubResource("sp_carpet_bomb"), SubResource("sp_napalm"), SubResource("sp_precision_strike"), SubResource("sp_artillery"), SubResource("sp_smoke_shells"), SubResource("sp_emp_shell"), SubResource("sp_flare_shells"), SubResource("sp_attack_drones"), SubResource("sp_repair_drone"), SubResource("sp_supply_drop"), SubResource("sp_danger_close"), SubResource("sp_hail_mary")])
 starter_deck = Array[StringName]([&"artillery", &"repair_drone"])
 affix_count = PackedInt32Array(0, 1, 2, 3, 1)

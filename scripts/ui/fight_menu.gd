@@ -81,13 +81,14 @@ func show_end(won: bool) -> void:
 		if RunState.last_relic != &"":
 			extra += "\nRELIC  %s" % ItemCatalog.get_catalog().relic(RunState.last_relic).display_name
 		if RunState.complete:
-			_fill("RUN COMPLETE", stats_text() + "\n\nPAYOUT  +%d cr%s\n\nTHE APEX IS DEAD: %d missions won" % [flow.payout, extra,
-				RunState.missions], [["Quit to menu", flow.quit_to_menu]])
+			_fill("RUN COMPLETE", stats_text() + "\n\nPAYOUT  +%d cr%s\n\nTHE APEX IS DEAD: %d missions won%s" % [flow.payout, extra,
+				RunState.missions, meta_text(flow.meta)], [["Quit to menu", flow.quit_to_menu]])
 			return
 		_fill(title, stats_text() + "\n\nPAYOUT  +%d cr%s\nCREDITS  %d" % [flow.payout, extra, RunState.money],
 			[["Return to hangar", flow.quit_to_menu]])
 	else:
-		_fill(title, reason + stats_text() + "\n\nRUN OVER: %d missions won" % RunState.missions, [["Quit to menu", flow.quit_to_menu]])
+		_fill(title, reason + stats_text() + "\n\nRUN OVER: %d missions won%s" % [RunState.missions, meta_text(flow.meta)],
+			[["Quit to menu", flow.quit_to_menu]])
 
 
 ## Closes the settings if open. Returns true if it did.
@@ -96,6 +97,18 @@ func back() -> bool:
 		_settings.close()
 		return true
 	return false
+
+
+## The run summary's pilot lines: XP earned, a level reached, unlocks.
+static func meta_text(m: Dictionary) -> String:
+	if m.is_empty():
+		return ""
+	var t: String = "\nPILOT XP  +%d" % int(m["xp"])
+	if int(m["level"]) > int(m["before"]):
+		t += "   LEVEL %d" % int(m["level"])
+	for u: MetaUnlock in m["new"]:
+		t += "\nUNLOCKED  %s" % u.display_name
+	return t
 
 
 static func stats_text() -> String:

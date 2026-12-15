@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WeaponStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/weapon_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"heavy_autocannon"
+damage = 98.0
+damage_type = 2
+poise = 14.0
+building_mult = 1.5
+sever_mult = 1.0
+heat_per_shot = 5.0
+weight = 44.2
+power_draw = 40.0
+recoil_deg = 1.2
+behavior = 1
+projectile_kind = 4
+projectile_speed = 380.0
+max_range = 1100.0
+blast_radius = 6.0
+fire_rate = 1.92
+spread_min_deg = 0.4
+spread_max_deg = 0.9
+spread_growth_deg = 0.2
+spread_recovery_deg = 1.0
+alt = 3
+alt_count = 1
+alt_damage_mult = 0.8
+alt_spread_mult = 1.0
+alt_heat_mult = 1.0
+alt_blast_radius = 16.0

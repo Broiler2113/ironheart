@@ -65,7 +65,7 @@ func test_a_thousand_seeds_generate_valid_monsters() -> void:
 				or s.traits.size() < cfg.trait_count.x or s.traits.size() > cfg.trait_count.y:
 			failures.append("seed %d: malformed (%d parts, %d abilities, %d traits)" % [i, s.parts.size(), s.abilities.size(), s.traits.size()])
 	assert_eq(failures, PackedStringArray(), "\n".join(failures.slice(0, 10)))
-	assert_eq(plans.size(), 3, "every body plan comes up")
+	assert_eq(plans.size(), cfg.plans.size(), "every body plan comes up")
 	assert_eq(sizes.size(), 3, "every size class comes up")
 
 
@@ -114,9 +114,12 @@ func test_size_classes_play_differently() -> void:
 func test_plans_ban_attacks_and_name_parts() -> void:
 	for i: int in 200:
 		var s: MonsterStats = MonsterGenerator.generate(i)
-		if s.plan == BodyPlan.Style.QUADRUPED:
-			assert_false(_ids(s).has(&"grab"), "quadrupeds do not grab")
+		if s.plan in [BodyPlan.Style.QUADRUPED, BodyPlan.Style.HIVE]:
+			assert_false(_ids(s).has(&"grab"), "quadrupeds and hives do not grab")
 			assert_eq(s.part_name(&"left_arm"), "L FORELEG")
+		elif s.plan == BodyPlan.Style.FLYER:
+			assert_false(_ids(s).has(&"stomp"), "flyers do not stomp")
+			assert_eq(s.part_name(&"left_arm"), "L WING CLAW")
 		elif s.plan == BodyPlan.Style.SERPENTINE:
 			assert_false(_ids(s).has(&"stomp"), "serpents do not stomp")
 			assert_eq(s.part_name(&"left_leg"), "FORE COIL")

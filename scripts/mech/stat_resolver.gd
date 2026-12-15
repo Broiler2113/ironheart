@@ -20,7 +20,8 @@ const HE_DAMAGE: float = 0.85
 const INCENDIARY_DAMAGE: float = 0.9
 
 
-static func resolve(base: MechStats, loadout: Loadout, relics: Array[StringName] = [], consumables: Array[StringName] = []) -> MechStats:
+static func resolve(base: MechStats, loadout: Loadout, relics: Array[StringName] = [], consumables: Array[StringName] = [],
+		extras: Array[RelicDef] = []) -> MechStats:
 	var s: MechStats = base.duplicate() as MechStats
 	var adds: Array[Dictionary] = []
 	var mults: Array[Dictionary] = []
@@ -50,6 +51,9 @@ static func resolve(base: MechStats, loadout: Loadout, relics: Array[StringName]
 		mults.append(cat.relic(id).stat_mult)
 	for id: StringName in consumables:
 		adds.append(cat.consumable(id).stat_add)
+	for x: RelicDef in extras:
+		adds.append(x.stat_add)
+		mults.append(x.stat_mult)
 	for d: Dictionary in adds:
 		for k: StringName in d:
 			_apply(s, k, d[k], false)

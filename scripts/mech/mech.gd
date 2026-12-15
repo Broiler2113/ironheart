@@ -106,7 +106,7 @@ func _ready() -> void:
 	if loadout == null:
 		loadout = RunState.loadout if RunState.active and RunState.loadout else Loadout.starter()
 	stats = StatResolver.resolve(base_stats, loadout, RunState.relics if RunState.active else ([] as Array[StringName]),
-		RunState.consumables if RunState.active else ([] as Array[StringName]))
+		RunState.consumables if RunState.active else ([] as Array[StringName]), RunState.extras() if RunState.active else ([] as Array[RelicDef]))
 	integrity = MechIntegrity.new(stats, GameState.difficulty.repair_charges + int(stats.extra_repair_charges))
 	_phoenix_left = int(stats.phoenix)
 	if stats.boost_on_break > 0.0:
@@ -142,6 +142,8 @@ func _ready() -> void:
 
 	body = MechBody.new()
 	body.name = "Body"
+	if RunState.active:
+		body.paint = RunState.paint_color()
 	add_child(body)
 	body.build()
 	body.show_modules(loadout)
@@ -1151,7 +1153,7 @@ func equip(side: int, w: WeaponStats) -> void:
 	loadout = Loadout.from_dict(loadout.to_dict())  # never the run's own
 	loadout.equip(slot, ModuleInstance.make(w.id))
 	stats = StatResolver.resolve(base_stats, loadout, RunState.relics if RunState.active else ([] as Array[StringName]),
-		RunState.consumables if RunState.active else ([] as Array[StringName]))
+		RunState.consumables if RunState.active else ([] as Array[StringName]), RunState.extras() if RunState.active else ([] as Array[RelicDef]))
 	boost.configure(stats)
 	jets.configure(stats)
 	power.supply = stats.power_supply

@@ -92,6 +92,11 @@ func _ready() -> void:
 		monster.rotation.y = PI
 		add_child(monster)
 		GameState.monster = monster
+		if monster.stats.apex != &"" and city:
+			var director := ApexDirector.new()
+			director.name = "Apex"
+			add_child(director)
+			director.setup(ApexDef.get_def(monster.stats.apex), monster, city)
 	if node and node.combat() and monster:
 		mission = MissionTracker.new()
 		mission.name = "Mission"

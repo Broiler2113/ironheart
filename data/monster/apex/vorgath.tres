@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ApexDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/gen/apex_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"vorgath"
+display_name = "Vorgath"
+title = "the Last Tyrant"
+plan = &"biped"
+size = 2
+scale = 1.4
+skin_hue = 0.02
+parts = Dictionary[StringName, StringName]({&"head": &"horned_skull", &"jaw": &"tusked_jaw", &"arm": &"crusher_limbs", &"tail": &"club_tail", &"plate": &"bone_plates", &"leg": &"pillar_legs"})
+abilities = Array[StringName]([&"fire", &"rampage", &"plasma_core"])
+traits = Array[StringName]([&"frenzied"])
+phase_thresholds = PackedFloat32Array(0.75, 0.5, 0.25)
+hp_mult = 1.4
+damage_mult = 1.15
+set_pieces = Array[StringName]([&"quake", &"firestorm", &"barrage"])
+phase_lines = PackedStringArray("It's tearing the ground up. Buildings are coming down around it!", "Fire everywhere. It's burning the district to box you in.", "Debris incoming! Watch the smoke and keep moving!")
+intro_line = "Ironheart, that's the Tyrant. Everything we've fought was a warm-up. Take it down."
+quake_range = 160.0
+quake_buildings = 3
+fire_ring = 70.0
+fires = 8
+rocks = 10
+rock_range = Vector2(30, 110)
+rock_warning = 2.5
+rock_damage = 140.0
+rock_radius = 14.0
+emp_time = 2.5

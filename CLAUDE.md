@@ -146,7 +146,21 @@ top of the v1 code one v2 milestone at a time (progress below);
   eruptions and the flood; `GameState.biome`); the mech and monster AI
   read `move_mult`; `WeatherManager.roll(r, biome)`; `biome_mechanics`
   and `biome_perf` scenarios; capture "biome:<id>,aerial".
-- M20-M21: not started.
+- M20 meta and apex: done. `MetaConfig` / `MetaUnlock` (`data/game/meta.tres`,
+  `scripts/meta/`: chassis, perks, paints, module unlocks, Heat levels),
+  `MetaState` (pilot XP, level, unlocks, `finish_run`; loaded by the main
+  menu, never in an autoload), `RunState` chassis / perks / heat / paint,
+  `extras()` and `heat_levels()` feeding `StatResolver.resolve(..., extras)`
+  and `effect()`, `RunState.record()` on win, loss or Retire (save version
+  8); `MetaMenu` (New Run setup, Pilot record); `MonsterGenerator.heat`;
+  `ApexDef` (`data/monster/apex/`) through `MonsterGenerator.apex` on the
+  Apex node, `ApexDirector` (the arena's: set pieces and comms per phase);
+  FLYER (hover, `BodyPlan.fly_height`, `MonsterAI._fly`) and HIVE
+  (`brood_swarm`, `AttackStats.projectiles`) plans; content pass (variant
+  weapons are `weapon_stats_<id>.tres` plus a `mount_weapon` pattern);
+  biome comms; `apex_fight`, `generated_flyer` / `generated_hive`
+  scenarios; captures "newrun", "pilot" (main menu) and "flying".
+- M21: not started.
 
 ## Run / test
 
@@ -313,7 +327,8 @@ script, scene and resource so they all get parsed.
 - `scripts/items/`, `data/items/` — modules, affixes, sets, relics, consumables, loadout (`ItemCatalog`, `ModuleInstance`, `Loadout`)
 - `scripts/run/`, `data/game/economy.tres`, `data/run/` — shop, Repair Bay, economy, run map, missions, events (`Shop`, `RepairBay`, `EconomyConfig`, `RunMap`, `MissionObjective`)
 - `scripts/support/` — support calls (`SupportDef` entries live in the item catalog)
-- `scripts/monster/gen/`, `data/monster/monster_gen.tres` — the monster generator and its library
+- `scripts/monster/gen/`, `data/monster/monster_gen.tres` — the monster generator and its library; apex monsters (`ApexDef`, `data/monster/apex/`, `scripts/monster/apex_director.gd`)
+- `scripts/meta/`, `data/game/meta.tres` — meta-progression (`MetaConfig`, `MetaUnlock`; `MetaState`, `MetaMenu`)
 - `data/weather/` — weather states, seasons, times of day (`scripts/world/weather_*.gd`, `WeatherManager`, `WeatherView`)
 - `autoload/` — Events, GameState, RunRng, RunState, MetaState, SaveManager, Settings, WeatherManager, AudioManager, VfxManager, DebugOverlay
 - `data/` — tuning resources (`mech/`, `monster/`, `city/`, `difficulty/`, `settings/`, `audio/`, `comms/`, `game/`)

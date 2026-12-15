@@ -448,6 +448,43 @@ Each entry: what the spec asked for, what was built instead, and why.
   frustum mesh (rubble piles, the map edge rubble, now the peaks and vent
   cones) was wound inside out, so its faces were culled from outside.
 
+- **v2.41 M20 meta, Heat, apex, flyer/hive, content.** Meta-progression
+  (`MetaConfig`, `MetaUnlock` in `data/game/meta.tres`, `MetaState`): pilot
+  XP per node, kill, region and win, times the Heat bonus; levels unlock
+  two more chassis (stat packages, no new body), eight pilot perks (two picked
+  per run), six paints (the hull colour), eight modules entering the shop
+  pool, and Heat levels 1 to 8 (each opened by winning at the one below).
+  The meta save loads when the main menu opens, not in an autoload, so
+  unit tests and scenarios start from a clean pilot (scenarios write theirs
+  to `user://test_saves/`). A run ends into the meta record on a win, a
+  loss or the hangar's new Retire button (press twice). Heat modifiers are
+  run penalties stacked one per level: monster HP (twice), speed and damage,
+  thinner shop rarity, dearer repairs, less starting money, and faster
+  adaptation; Heat never raises the adaptation cap, which stays at the
+  user's 50% (v2.36). No cosmetic cockpit trinkets or pilot portraits.
+  Apex monsters: three hand-authored `ApexDef`s (Vorgath biped, Skarn
+  serpent, Gravemaw quadruped) on the Large size class (no Colossal size
+  class exists), four phases at 75/50/25%, each phase change setting off a
+  set piece (quake: the nearest buildings lose their ground floors;
+  firestorm: a ring of fires around the mech; barrage: smoke-marked rock
+  falls; emp) with its own comms line, replacing the generic phase line.
+  The Apex Hunt node no longer scales a generated monster
+  (`apex_hp_mult` / `apex_damage_mult` removed from `RunMapConfig`).
+  Flyer plan: a biped frame with membrane wings that hovers at
+  `fly_height` between attacks and for ranged attacks (its movement
+  collider is off while airborne, so it passes over buildings) and lands
+  to melee; it never fights fully airborne and does not dive-bomb. Hive
+  plan: a quadruped frame whose armour plates are glowing brood sacs that
+  fire `brood_swarm`, a volley of homing missiles; it does not spawn
+  minion monsters. Content pass toward 9.3's full targets: 84 modules
+  (24 arm, 8 shoulder, 12 back, 11 torso, 8 legs, 9 head, 12 utility),
+  10 legendaries, 28 affixes, 5 sets, 33 relics, 10 consumables. Short of
+  the targets (40 arm bases, 40 relics, 30 legendaries, 40 affixes, 6
+  sets). New weapons are number variants of existing behaviours, sharing
+  the base weapon's model and sound. Comms got a line per biome at the
+  fight start. The pilot's level and unlocks show on RUN COMPLETE / RUN
+  OVER and on the main menu's Pilot screen.
+
 ## Spec v1 (IRONHEART v1.0, commit ffe0582)
 
 1. **Controls additions.** The controls table has no bindings for repair, the

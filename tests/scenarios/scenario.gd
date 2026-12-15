@@ -21,6 +21,7 @@ var _done: bool = false
 
 func _ready() -> void:
 	SaveManager.run_path = "user://test_saves/scenario_run.json"
+	SaveManager.meta_path = "user://test_saves/scenario_meta.json"
 	RunState.new_run(run_seed)
 	RunState.active = in_run
 	WeatherManager.set_plan(&"clear", &"summer", &"day")  # configure_arena may set another
