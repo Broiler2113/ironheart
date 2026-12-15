@@ -117,6 +117,8 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	var r: Dictionary = model.apply_hit(id, info, zone)
 	_hit_gore(kind, info, float(r["damage"]))
 	_mark(collider as Node3D, info, float(r["damage"]))
+	var t_kind: StringName = &"weakpoint" if kind == DamageInfo.Hit.WEAK else (&"armor" if kind == DamageInfo.Hit.ARMOR else &"flesh")
+	ImpactDirector.trigger(&"hit", StringName("hit_" + String(t_kind)), info.position, info.direction, float(r["damage"]), t_kind, info.source, {"part_id": id})
 	_resolve(id, r, info.direction)
 	return kind
 

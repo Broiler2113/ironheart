@@ -36,6 +36,13 @@ var _warned: Dictionary = {}
 var _timers: Dictionary = {}  ## ambient id -> seconds left
 var _lowpass: AudioEffectLowPassFilter = null
 var _rng := RandomNumberGenerator.new()
+var _delayed: Array[Dictionary] = []  ## {id, pos, size, left}
+var _duck_db: float = 0.0
+var _duck_left: float = 0.0
+var _contrast_db: float = 0.0
+var _contrast_left: float = 0.0
+var _concussion_left: float = 0.0
+var _concussion_dur: float = 1.5
 
 
 func _ready() -> void:
@@ -83,6 +90,8 @@ func _process(delta: float) -> void:
 	if _task >= 0 and WorkerThreadPool.is_group_task_completed(_task):
 		wait_ready()
 	var dt: float = minf(delta, 0.1)
+	_update_delayed(dt)
+	_update_impact_mix(dt)
 	_update_loops(dt)
 	_update_music(dt)
 	_update_ambience(dt)
@@ -253,12 +262,96 @@ func _update_loops(dt: float) -> void:
 		p.volume_db = (_events[p.get_meta(&"id")] as SoundEvent).volume_db + linear_to_db(level)
 
 
+## Plays an event in 3D after `delay_sec` (spec v2.1 4.6 distance delay).
+func play_delayed_3d(id: StringName, pos: Vector3, size: float = 0.0, delay_sec: float = 0.0) -> void:
+	if delay_sec <= 0.005:
+		play_3d(id, pos, size)
+		return
+	_delayed.append({"id": id, "pos": pos, "size": size, "left": delay_sec})
+
+
+func pending_delayed_count() -> int:
+	return _delayed.size()
+
+
+func duck_music(db: float, duration: float) -> void:
+	if db >= 0.0 or duration <= 0.0:
+		return
+	_duck_db = minf(_duck_db, clampf(db, -24.0, 0.0))
+	_duck_left = maxf(_duck_left, duration)
+
+
+func apply_contrast_dip(db: float, duration: float) -> void:
+	if db >= 0.0 or duration <= 0.0:
+		return
+	_contrast_db = minf(_contrast_db, clampf(db, -18.0, 0.0))
+	_contrast_left = maxf(_contrast_left, duration)
+
+
+func trigger_concussion(duration: float) -> void:
+	if duration <= 0.0:
+		return
+	_concussion_dur = maxf(duration, 0.1)
+	_concussion_left = maxf(_concussion_left, duration)
+	if _events.has(&"concussion_ring"):
+		play(&"concussion_ring")
+
+
+func current_music_duck_db() -> float:
+	return _duck_db + _contrast_db
+
+
+func concussion_strength() -> float:
+	return clampf(_concussion_left / maxf(_concussion_dur, 0.1), 0.0, 1.0)
+
+
+func _update_delayed(dt: float) -> void:
+	if _delayed.is_empty():
+		return
+	var kept: Array[Dictionary] = []
+	for item: Dictionary in _delayed:
+		var left: float = float(item["left"]) - dt
+		if left <= 0.0:
+			play_3d(item["id"] as StringName, item["pos"] as Vector3, float(item["size"]))
+		else:
+			item["left"] = left
+			kept.append(item)
+	_delayed = kept
+
+
+func _update_impact_mix(dt: float) -> void:
+	var rec: float = ImpactDirector.config.duck_recovery_speed if ImpactDirector and ImpactDirector.config else 18.0
+	if _duck_left > 0.0:
+		_duck_left = maxf(_duck_left - dt, 0.0)
+	else:
+		_duck_db = move_toward(_duck_db, 0.0, dt * rec)
+	if _contrast_left > 0.0:
+		_contrast_left = maxf(_contrast_left - dt, 0.0)
+	else:
+		_contrast_db = move_toward(_contrast_db, 0.0, dt * rec)
+	if _concussion_left > 0.0:
+		_concussion_left = maxf(_concussion_left - dt, 0.0)
+	_apply_external_cutoff()
+
+
+func _apply_external_cutoff() -> void:
+	if _lowpass == null or bank == null:
+		return
+	var base_hz: float = bank.muffled_cutoff_hz * pow(bank.open_cutoff_hz / maxf(bank.muffled_cutoff_hz, 1.0), glass_damage)
+	var conc: float = concussion_strength()
+	if conc > 0.0:
+		var conc_hz: float = ImpactDirector.config.concussion_cutoff_hz if ImpactDirector and ImpactDirector.config and ImpactDirector.config.concussion_cutoff_hz > 0.0 else 600.0
+		_lowpass.cutoff_hz = lerpf(base_hz, minf(base_hz, conc_hz), conc)
+	else:
+		_lowpass.cutoff_hz = base_hz
+
+
 # --- mix --------------------------------------------------------------------------
 
 ## 0 = intact windshield (outside sound muffled), 1 = shattered (open air).
 func set_glass_damage(d: float) -> void:
 	glass_damage = clampf(d, 0.0, 1.0)
-	_lowpass.cutoff_hz = bank.muffled_cutoff_hz * pow(bank.open_cutoff_hz / bank.muffled_cutoff_hz, glass_damage)
+	_apply_external_cutoff()
 
 
 func external_cutoff() -> float:
@@ -296,8 +389,9 @@ func _update_music(dt: float) -> void:
 		for p: AudioStreamPlayer in _music:
 			p.stop()
 		return
+	var duck: float = current_music_duck_db()
 	for i: int in MUSIC.size():
-		_music[i].volume_db = (_events[MUSIC[i]] as SoundEvent).volume_db + linear_to_db(maxf(_music_level[i], 0.0001))
+		_music[i].volume_db = (_events[MUSIC[i]] as SoundEvent).volume_db + linear_to_db(maxf(_music_level[i], 0.0001)) + duck
 
 
 # --- ambience ---------------------------------------------------------------------

@@ -806,7 +806,14 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 		comp = integrity.last_hit
 	_mark_plate(comp, info, raw)
 	Events.mech_damaged.emit(comp, amount, info.type, info.position)
-	rig.add_trauma(clampf(amount / 250.0, 0.15, 0.9))
+	var hit_profile: StringName = &"player_hit_light"
+	if amount >= 350.0:
+		hit_profile = &"player_hit_massive"
+	elif amount >= 180.0:
+		hit_profile = &"player_hit_heavy"
+	elif amount >= 75.0:
+		hit_profile = &"player_hit_medium"
+	ImpactDirector.trigger(&"player_hit", hit_profile, info.position, info.direction, amount, &"armor", info.source)
 	if comp == &"cockpit" or (comp == &"torso" and integrity.damaged(&"torso")):
 		_crack_glass(info.position, amount)
 	if comp == &"cockpit" and amount >= stats.panel_break_damage:
@@ -932,6 +939,10 @@ func _die(reason: StringName) -> void:
 func knockback(push: Vector3, stun: float) -> void:
 	_push += Vector3(push.x, 0.0, push.z) * stats.stagger_mult
 	stun_left = maxf(stun_left, stun * stats.stagger_mult)
+
+
+func apply_push(push: Vector3) -> void:
+	_push += Vector3(push.x, 0.0, push.z) * stats.stagger_mult
 
 
 ## Signal lost: screens black out and the pilot has no control at all

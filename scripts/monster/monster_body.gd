@@ -79,6 +79,10 @@ var _neck_rest: float = -0.55
 var _shoulder_rest: float = 0.95
 var _elbow_rest: float = 0.9
 var _collapse_tip: float = 0.35
+var _flinch: Vector3 = Vector3.ZERO
+var _flinch_vel: Vector3 = Vector3.ZERO
+var _limb_kick: Array[float] = [0.0, 0.0]
+var _limb_kick_vel: Array[float] = [0.0, 0.0]
 
 
 func build(damage_target: Node, stats: MonsterStats) -> void:
@@ -379,19 +383,38 @@ func _build_sacs() -> void:
 
 # --- animation -----------------------------------------------------------
 
+## Impulse on a hit part so limbs recoil and the body visibly flinches (spec v2.1 4.3).
+func apply_joint_kick(part_id: StringName, impulse_dir: Vector3, strength: float) -> void:
+	var local_dir: Vector3 = global_basis.inverse() * impulse_dir.normalized() if impulse_dir.length_squared() > 0.001 else Vector3.BACK
+	var s: float = clampf(strength, 0.0, 2.5)
+	_flinch_vel += Vector3(-local_dir.z * 0.45, -local_dir.x * 0.55, local_dir.x * 0.35) * s * 6.0
+	if part_id == &"left_arm":
+		_limb_kick_vel[0] += s * 8.0
+	elif part_id == &"right_arm":
+		_limb_kick_vel[1] += s * 8.0
+
+
 ## gait: 0..1 walk amount; stride_phase: radians; look: world point to face
 ## (INF = straight ahead); stagger and collapse: 0..1 blends; limp: 0..1.
 func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger: float, collapse: float, limp: float) -> void:
 	_t += delta
+	if delta > 0.0:
+		const FK: float = 55.0
+		const FC: float = 10.0
+		_flinch_vel += (-FK * _flinch - FC * _flinch_vel) * delta
+		_flinch = (_flinch + _flinch_vel * delta).clamp(Vector3(-0.35, -0.45, -0.25), Vector3(0.35, 0.45, 0.25))
+		for k: int in 2:
+			_limb_kick_vel[k] += (-FK * _limb_kick[k] - FC * _limb_kick_vel[k]) * delta
+			_limb_kick[k] = clampf(_limb_kick[k] + _limb_kick_vel[k] * delta, -0.5, 0.6)
 	for i: int in Act.COUNT:
 		_act[i] = move_toward(_act[i], act_target[i], delta * 7.0) if delta > 0.0 else act_target[i]
 	var breath: float = sin(_t * 1.3)
 	var bob: float = absf(sin(stride_phase)) * gait
 	pelvis.position.y = _pelvis_y * (1.0 - collapse * 0.67) - bob * 1.2 + breath * 0.15
 	pelvis.rotation.x = -collapse * 0.25 + stagger * 0.12
-	pelvis.rotation.z = limp * 0.07 * sin(stride_phase) + stagger * 0.05 * sin(_t * 5.0)
-	torso.rotation.x = _torso_rest + breath * 0.015 + stagger * 0.4 - collapse * _collapse_tip + _act[Act.REAR] * 0.5 - _act[Act.LUNGE] * 0.25
-	torso.rotation.y = -_act[Act.TAIL] * 0.3 + _act[Act.THRASH] * 0.15
+	pelvis.rotation.z = limp * 0.07 * sin(stride_phase) + stagger * 0.05 * sin(_t * 5.0) + _flinch.z
+	torso.rotation.x = _torso_rest + breath * 0.015 + stagger * 0.4 - collapse * _collapse_tip + _act[Act.REAR] * 0.5 - _act[Act.LUNGE] * 0.25 + _flinch.x
+	torso.rotation.y = -_act[Act.TAIL] * 0.3 + _act[Act.THRASH] * 0.15 + _flinch.y
 	for i: int in 2:
 		var ph: float = stride_phase + PI * float(i)
 		var swing: float = sin(ph) * 0.45 * gait * (1.0 - limp * 0.4)
@@ -413,9 +436,9 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 		var arm_swing: float = (sin(ph + PI) * 0.4 * gait if _quad() else -swing * 0.5) + sin(_t * 0.7 + float(i)) * 0.04
 		var raise: float = _act[Act.RAISE_L + i]
 		var reach: float = _act[Act.REACH_L + i]
-		shoulders[i].rotation = Vector3(_shoulder_rest + arm_swing - stagger * 1.1 + collapse * 0.6 + raise * 0.4 + reach * 1.1,
-			_act[Act.SWEEP_L + i] * 0.9, side * (0.22 + stagger * 0.35 + collapse * 0.3 + raise * 1.0))
-		elbows[i].rotation.x = _elbow_rest - stagger * 0.5 - collapse * 0.4 + raise * 0.3 - minf(reach, 1.0) * 0.7
+		shoulders[i].rotation = Vector3(_shoulder_rest + arm_swing - stagger * 1.1 + collapse * 0.6 + raise * 0.4 + reach * 1.1 - _limb_kick[i],
+			_act[Act.SWEEP_L + i] * 0.9, side * (0.22 + stagger * 0.35 + collapse * 0.3 + raise * 1.0 + _limb_kick[i] * 0.4))
+		elbows[i].rotation.x = _elbow_rest - stagger * 0.5 - collapse * 0.4 + raise * 0.3 - minf(reach, 1.0) * 0.7 + _limb_kick[i] * 0.5
 	for i: int in wings.size():
 		var side: float = -1.0 if i == 0 else 1.0
 		var beat: float = sin(_t * 4.5) * 0.55 * flap

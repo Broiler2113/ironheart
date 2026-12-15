@@ -100,6 +100,11 @@ func _build_rows() -> void:
 	_check("Hotkeys only (no panel mode)", Settings.hotkeys_only, func(on: bool) -> void: Settings.hotkeys_only = on)
 	_slider("Head bob", 0.0, 1.0, 0.05, Settings.head_bob, func(v: float) -> void: Settings.head_bob = v)
 	_slider("Camera shake", 0.0, 1.0, 0.05, Settings.camera_shake, func(v: float) -> void: Settings.camera_shake = v)
+	_slider("Flash intensity", 0.0, 1.0, 0.05, Settings.flash_intensity, func(v: float) -> void: Settings.flash_intensity = v)
+	_slider("Flicker and glitch", 0.0, 1.0, 0.05, Settings.flicker, func(v: float) -> void: Settings.flicker = v)
+	_slider("Haptics", 0.0, 1.0, 0.05, Settings.haptics, func(v: float) -> void: Settings.haptics = v)
+	_slider("Concussion audio", 0.0, 1.0, 0.05, Settings.concussion_audio, func(v: float) -> void: Settings.concussion_audio = v)
+	_check("Reduced effects preset", Settings.reduced_effects, func(on: bool) -> void: Settings.reduced_effects = on)
 	_header("AUDIO")
 	for bus: String in Settings.VOLUME_BUSES:
 		_slider(bus + " volume", 0.0, 1.0, 0.05, float(Settings.volumes.get(bus, 1.0)),

@@ -44,12 +44,16 @@ var eye_position: Vector3 = EYE
 var glass: MeshInstance3D
 var glass_state := GlassState.new()
 var interior_light: OmniLight3D
+var flash_light: OmniLight3D = null
 var console_top: Node3D
 var screens: Array[CockpitScreen] = []
 var screen_quads: Array[MeshInstance3D] = []
 var alert: int = MechIntegrity.Alert.NORMAL
 ## Windshield speed-line strength this frame (0..1).
 var speed_lines: float = 0.0
+## Impact-driven HUD glitch pulse (0..1) and screen rattle intensity.
+var hud_glitch_pulse: float = 0.0
+var screen_jitter: float = 0.0
 var controls: Array[PanelControl] = []
 ## Panel mode: held this frame; the hand cursor (share of the viewport) and
 ## the control under it.
@@ -68,6 +72,9 @@ var _prev_vel: Vector3 = Vector3.ZERO
 var _clock: float = 0.0
 var _flicker: float = 1.0
 var _flicker_wait: float = 0.0
+var _flash_left: float = 0.0
+var _flash_dur: float = 0.1
+var _flash_peak: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -156,6 +163,14 @@ func build() -> void:
 	interior_light.light_energy = 0.6
 	interior_light.shadow_enabled = false
 	add_child(interior_light)
+	flash_light = OmniLight3D.new()
+	flash_light.name = "ImpactFlashLight"
+	flash_light.position = Vector3(0.0, 0.8, -1.6)
+	flash_light.omni_range = 6.0
+	flash_light.light_color = Color(1.0, 0.85, 0.55)
+	flash_light.light_energy = 0.0
+	flash_light.shadow_enabled = false
+	add_child(flash_light)
 	MeshUtil.batch(self, [glass])
 	MeshUtil.batch(console_top)
 	for i: int in PANEL.size():
@@ -276,6 +291,15 @@ func _process(delta: float) -> void:
 		return
 	_clock += delta
 	glass_state.tick(delta)
+	hud_glitch_pulse = move_toward(hud_glitch_pulse, 0.0, delta * 3.5)
+	screen_jitter = move_toward(screen_jitter, 0.0, delta * 5.0)
+	if flash_light:
+		if _flash_left > 0.0:
+			_flash_left = maxf(_flash_left - delta, 0.0)
+			var k: float = _flash_left / maxf(_flash_dur, 0.01)
+			flash_light.light_energy = _flash_peak * k * k
+		else:
+			flash_light.light_energy = 0.0
 	AudioManager.set_glass_damage(maxf(glass_state.damage(), 1.0 - mech.integrity.fraction(&"cockpit")))
 	alert = mech.integrity.alert(mech.heat.is_warning(), mech.heat.is_overheated())
 	_update_light(delta)
@@ -364,6 +388,30 @@ func _update_hangers(delta: float) -> void:
 func _kick(v: Vector2) -> void:
 	for i: int in _swing_vel.size():
 		_swing_vel[i] += v * (0.6 + 0.4 * float(i))
+
+
+## Called by ImpactDirector's CockpitImpact subscriber (spec v2.1 4.1, 4.2, 4.4).
+func apply_cockpit_impact(flash_color: Color, flash_energy: float, flash_duration: float,
+		rattle: float, sparks: int, hud_glitch: float, dir_local: Vector3) -> void:
+	if flash_light and flash_energy > 0.01 and flash_duration > 0.0:
+		flash_light.light_color = flash_color
+		_flash_peak = maxf(_flash_peak * (_flash_left / maxf(_flash_dur, 0.01)), flash_energy)
+		_flash_dur = maxf(flash_duration, 0.04)
+		_flash_left = _flash_dur
+		flash_light.light_energy = _flash_peak
+	if rattle > 0.01:
+		var side_x: float = clampf(-dir_local.x, -1.0, 1.0) if dir_local.length_squared() > 0.01 else 0.0
+		var rng: RandomNumberGenerator = RunRng.stream(&"fx")
+		_kick(Vector2(rng.randf_range(-1.0, 1.0) * rattle + 0.5 * rattle, side_x * rattle + rng.randf_range(-0.6, 0.6) * rattle))
+		screen_jitter = maxf(screen_jitter, clampf(rattle * 0.25, 0.0, 1.0))
+	if hud_glitch > 0.01:
+		hud_glitch_pulse = maxf(hud_glitch_pulse, clampf(hud_glitch, 0.0, 1.0))
+	if sparks > 0 and is_inside_tree():
+		var count: int = mini(maxi(ceili(float(sparks) / 6.0), 1), 3)
+		var rng: RandomNumberGenerator = RunRng.stream(&"fx")
+		for _i: int in count:
+			var sp_pos: Vector3 = to_global(Vector3(rng.randf_range(-1.4, 1.4), rng.randf_range(0.6, 1.4), rng.randf_range(-1.6, -0.4)))
+			VfxManager.spawn(&"cockpit_sparks", sp_pos, Vector3.DOWN, 1.0)
 
 
 # --- what lands on the glass ---------------------------------------------------------

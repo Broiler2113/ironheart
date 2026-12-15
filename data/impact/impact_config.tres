@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ImpactConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/impact/impact_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+max_trauma_cap = 1.0
+max_trauma_per_sec = 2.0
+max_flash_lights = 4
+max_flashes_per_sec = 3
+max_shake_cap = 1.0
+default_falloff_range = 420.0
+facing_bias = 0.35
+delay_scale = 4.0
+max_distance_delay = 1.5
+duck_recovery_speed = 18.0
+concussion_cutoff_hz = 600.0
+contrast_dip_db = -6.0
+contrast_dip_duration = 0.7

@@ -62,3 +62,5 @@ static func explode(space: PhysicsDirectSpaceState3D, pos: Vector3, radius: floa
 		target.call(&"take_hit", inf, entry[0])
 	if announce:
 		Events.explosion.emit(pos, radius, info.amount)
+		var exp_id: StringName = &"explosion_massive" if radius >= 40.0 else (&"explosion_heavy" if radius >= 22.0 else (&"explosion_medium" if radius >= 10.0 else &"explosion_small"))
+		ImpactDirector.trigger(&"explosion", exp_id, pos, Vector3.UP, info.amount, &"ground", info.source)

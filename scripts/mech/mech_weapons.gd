@@ -105,6 +105,7 @@ func update(delta: float, can_fire: bool) -> void:
 			strike(punch, mech.body.fist(arms.side).global_position, arms.damage_mult())
 		MechMelee.Move.BUNKER:
 			strike(arms.bunker, mech.body.fist(arms.side).global_position, 1.0)
+	mech.body.tick_arm_recoil(delta)
 	mech.body.pose_arms(arms.arm_ext(LEFT), arms.arm_ext(RIGHT), arms.spike_out(), arms.bunker_arm)
 
 
@@ -174,8 +175,8 @@ func _fire(side: int, w: ArmWeapon, n: int) -> void:
 			GameState.stats["shots_fired"] = int(GameState.stats["shots_fired"]) + 1
 		Events.weapon_fired.emit(s.id)
 	var recoil: float = s.recoil_deg * float(n) * (w.shot_damage_mult if s.behavior == WeaponStats.Behavior.CHARGE else 1.0)
-	mech.rig.kick(deg_to_rad(recoil), deg_to_rad(recoil * 0.3 * float(side)))
-	mech.rig.add_trauma(minf(recoil * 0.12, 0.5))
+	mech.body.kick_arm_recoil(side, clampf(recoil * 0.35, 0.15, 2.0))
+	ImpactDirector.trigger(&"shot", s.id, muzzle, aim, dmg * float(n), &"", mech, {"side": side})
 	if s.projectile_kind == ProjectileManager.Kind.PLASMA:
 		VfxManager.spawn(&"plasma_burst", muzzle, aim, 0.5)
 	elif s.behavior != WeaponStats.Behavior.AUTO or RunRng.stream(&"fx").randf() < 0.6:
@@ -291,6 +292,7 @@ func _launch_one(wmult: float) -> void:
 		missiles.max_range / missiles.projectile_speed + 1.5, 0.0, tgt, missiles.homing_turn_rate, missiles.projectile_speed)
 	mech.heat.add(missiles.heat_per_shot * sqrt(wmult))
 	VfxManager.spawn(&"muzzle_flash", from, up, 0.6)
+	ImpactDirector.trigger(&"shot", missiles.id, from, aim, missiles.damage, &"", mech)
 	GameState.stats["shots_fired"] = int(GameState.stats["shots_fired"]) + 1
 	Events.weapon_fired.emit(&"missile")
 
@@ -343,7 +345,7 @@ func strike(stats: WeaponStats, origin: Vector3, damage_mult: float) -> int:
 	bld.amount *= 0.6
 	Combat.explode(space, center, stats.blast_radius, bld, Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.PROPS)
 	mech.heat.add(stats.heat_per_shot)
-	mech.rig.kick(deg_to_rad(-3.0 if heavy else -1.2), deg_to_rad(2.0 if heavy else 0.8))
-	mech.rig.add_trauma(0.45 if heavy else 0.22)
+	var hit_name: StringName = DamageInfo.hit_kind_name(hit_kind) if hit_kind != DamageInfo.Hit.NONE else &"ground"
+	ImpactDirector.trigger(&"melee", stats.id, info.position if best else center, dir, info.amount * (1.4 if heavy else 1.0), hit_name, mech)
 	Events.weapon_fired.emit(stats.id)
 	return hit_kind

@@ -1032,3 +1032,71 @@ Ammo types (`Loadout.Ammo`, `StatResolver` constants) change bullet and
 shell arm weapons only: armor-piercing adds `AP_PIERCE` pierce;
 high-explosive turns rounds into `HE_BLAST` m shells at `HE_DAMAGE`;
 incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
+
+## Impact system (`data/impact/impact_config.tres`, `data/impact/impact_bank.tres`)
+
+### `ImpactConfig` (`scripts/impact/impact_config.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| max_trauma_cap | Maximum instantaneous camera trauma allowed | 0.5 – 1.0 |
+| max_trauma_per_sec | Sliding 1-second cap on accumulated trauma added | 1.0 – 3.0 |
+| max_flash_lights | Simultaneous active impact interior flashes | 1 – 6 |
+| max_flashes_per_sec | Photosensitivity limit on high-energy flashes per second | 1 – 3 |
+| max_shake_cap | Ceiling on camera shake scaling | 0.5 – 1.5 |
+| default_falloff_range | Default quadratic distance attenuation range (m) | 150 – 800 |
+| facing_bias | Strength bonus for frontal vs rear impacts | 0.0 – 0.6 |
+| delay_scale | Speed-of-sound divisor multiplier (`distance / (343 * delay_scale)`) | 1.0 – 8.0 |
+| max_distance_delay | Cap on acoustic distance delay (s) | 0.5 – 2.5 |
+| duck_recovery_speed | Music duck recovery speed (dB/s) | 6.0 – 30.0 |
+| concussion_cutoff_hz | Low-pass cutoff during concussion audio effect (Hz) | 300 – 1200 |
+| contrast_dip_db | Music/ambience dip before heavy monster attacks (dB) | -12 – -2 |
+| contrast_dip_duration | Duration of telegraph contrast dip (s) | 0.2 – 2.0 |
+
+### `ImpactBank` (`scripts/impact/impact_bank.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| profiles | Array of `ImpactProfile` resources indexed by `id` | — |
+
+### `ImpactProfile` (`scripts/impact/impact_profile.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| id | Profile key matching weapon id, attack id, explosion or hit kind | — |
+| category | Profile category (`weapon`, `attack`, `explosion`, `movement`, `hit`) | — |
+| weapon_class | Weapon signature family (`rotary`, `cannon`, `shotgun`, `rifle`, `sniper`, `plasma`, `missile`, `flame`, `melee`) | — |
+| base_energy | Reference physical energy for scaling impulses and loudness | 10 – 5000 |
+| tier | Severity tier (`0` light, `1` medium, `2` heavy, `3` massive) | 0 – 3 |
+| camera_trauma | Camera trauma added at zero distance | 0.0 – 1.0 |
+| camera_kick | Rotational pitch/yaw/roll kick (deg) | 0 – 8 |
+| camera_fov_punch | Instantaneous horizontal FOV kick (deg) | -6 – 8 |
+| camera_duration | Nominal camera impulse duration (s) | 0.05 – 1.0 |
+| camera_directional | Weight of impact-direction bias on camera kick | 0.0 – 1.0 |
+| camera_falloff_range | Distance falloff range for this profile (m; 0 = default) | 0 – 800 |
+| cockpit_flash_color | Interior flash tint | — |
+| cockpit_flash_energy | Interior OmniLight flash intensity | 0.0 – 10.0 |
+| cockpit_flash_duration | Interior flash decay time (s) | 0.0 – 0.5 |
+| cockpit_rattle | Charm/hanger impulse and screen jitter strength | 0.0 – 6.0 |
+| cockpit_sparks | Overhead spark burst count | 0 – 24 |
+| cockpit_hud_glitch | Diegetic HUD glitch burst strength | 0.0 – 1.0 |
+| audio_layers | Layered sound event ids played by `AudioImpact` | — |
+| audio_rumble | Optional low-frequency rumble sound event for heavy/massive tiers | — |
+| audio_duck_db | Music duck amount on heavy impacts (dB) | -12 – 0 |
+| audio_duck_duration | Music duck hold duration (s) | 0.0 – 1.0 |
+| audio_concussion_radius | Radius (m) within which massive impacts trigger concussion | 0 – 120 |
+| audio_concussion_duration | Concussion low-pass and ring duration (s) | 0.0 – 2.5 |
+| vfx_muzzle | Muzzle VFX id spawned on shot | — |
+| vfx_impact | Impact burst VFX id | — |
+| vfx_shockwave | Shockwave ring VFX id | — |
+| vfx_scale | VFX spawn scale multiplier | 0.2 – 4.0 |
+| vfx_dust_blast | Ground dust blast scale near low-altitude shots | 0.0 – 3.0 |
+| physics_impulse | Rigid-body impulse magnitude | 0 – 2000 |
+| physics_knockback | Knockback impulse magnitude on hit targets | 0 – 60 |
+| physics_joint_kick | Monster spring-joint flinch impulse | 0.0 – 3.0 |
+| shockwave_radius | Expanding destruction shockwave ring radius (m) | 0 – 200 |
+| shockwave_speed | Shockwave expansion speed (m/s) | 0 – 250 |
+| aftershocks | Secondary low-energy tremor count after big collapses | 0 – 3 |
+| haptics_weak | Gamepad weak motor intensity | 0.0 – 1.0 |
+| haptics_strong | Gamepad strong motor intensity | 0.0 – 1.0 |
+| haptics_duration | Gamepad rumble duration (s) | 0.0 – 1.0 |

@@ -37,6 +37,11 @@ var fov: float = 100.0
 var speed_lines: bool = true
 var head_bob: float = 1.0
 var camera_shake: float = 1.0
+var flash_intensity: float = 1.0
+var flicker: float = 1.0
+var haptics: float = 1.0
+var concussion_audio: float = 1.0
+var reduced_effects: bool = false
 var weather: bool = true
 var volumes: Dictionary = {"Master": 0.9, "Music": 0.7, "SFX": 1.0, "Voice": 1.0}
 ## action name -> Array of InputEvent, only for remapped actions.
@@ -119,6 +124,11 @@ func save_settings() -> void:
 	cfg.set_value("controls", "hotkeys_only", hotkeys_only)
 	cfg.set_value("accessibility", "head_bob", head_bob)
 	cfg.set_value("accessibility", "camera_shake", camera_shake)
+	cfg.set_value("accessibility", "flash_intensity", flash_intensity)
+	cfg.set_value("accessibility", "flicker", flicker)
+	cfg.set_value("accessibility", "haptics", haptics)
+	cfg.set_value("accessibility", "concussion_audio", concussion_audio)
+	cfg.set_value("accessibility", "reduced_effects", reduced_effects)
 	cfg.set_value("audio", "volumes", volumes)
 	cfg.set_value("input", "overrides", input_overrides)
 	cfg.save(PATH)
@@ -142,6 +152,11 @@ func load_settings() -> void:
 	hotkeys_only = bool(cfg.get_value("controls", "hotkeys_only", hotkeys_only))
 	head_bob = float(cfg.get_value("accessibility", "head_bob", head_bob))
 	camera_shake = float(cfg.get_value("accessibility", "camera_shake", camera_shake))
+	flash_intensity = float(cfg.get_value("accessibility", "flash_intensity", flash_intensity))
+	flicker = float(cfg.get_value("accessibility", "flicker", flicker))
+	haptics = float(cfg.get_value("accessibility", "haptics", haptics))
+	concussion_audio = float(cfg.get_value("accessibility", "concussion_audio", concussion_audio))
+	reduced_effects = bool(cfg.get_value("accessibility", "reduced_effects", reduced_effects))
 	var vols: Variant = cfg.get_value("audio", "volumes", volumes)
 	if vols is Dictionary:
 		volumes.merge(vols as Dictionary, true)

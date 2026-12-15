@@ -52,6 +52,7 @@ var _shoulders: Array[Node3D] = []  ## left, right
 var _elbows: Array[Node3D] = []
 var _fists: Array[Node3D] = []
 var _rods: Array[MeshInstance3D] = []
+var _arm_recoil: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
 var _hull: StandardMaterial3D
 var _dark: StandardMaterial3D
 var _accent: StandardMaterial3D
@@ -224,6 +225,18 @@ func pose(legs_heading: float, torso_world_yaw: float, pitch: float, stride_phas
 		_knees[i].rotation.x = lerpf(maxf(0.0, -cos(stride_phase + PI * float(i))) * 0.5 * moving, 0.1 if i == 0 else 0.9, k)
 
 
+## Kicks the firing arm backward visually (spec v2.1 4.2).
+func kick_arm_recoil(side: int, amount: float) -> void:
+	var i: int = 0 if side < 0 else 1
+	_arm_recoil[i] = minf(_arm_recoil[i] + clampf(amount, 0.0, 2.2), 2.5)
+
+
+## Decays weapon arm recoil back to guard pose.
+func tick_arm_recoil(delta: float) -> void:
+	for i: int in 2:
+		_arm_recoil[i] = move_toward(_arm_recoil[i], 0.0, delta * 9.0)
+
+
 ## Arm extension per arm (-1 drawn back, 0 guard, 1 punch thrown) and the
 ## bunker stake on `spike_side`'s arm (-0.5 loaded back, 0 rest, 1 driven
 ## out). The punch swings the arm forward and inward to meet the aim line
@@ -234,9 +247,10 @@ func pose_arms(ext_left: float, ext_right: float, spike: float, spike_side: int 
 		var e: float = ext_left if i == 0 else ext_right
 		var out: float = maxf(e, 0.0)
 		var back: float = maxf(-e, 0.0)
-		_shoulders[i].rotation = Vector3(out * 0.26 - back * 0.3, side * (out * 0.32 - back * 0.12), 0.0)
-		_elbows[i].rotation.x = lerpf(GUARD_TILT, -0.12, out) + back * 0.6
-		_elbows[i].position = ELBOW + Vector3(0.0, 0.0, back * 1.4 - out * PUNCH_REACH)
+		var rec: float = _arm_recoil[i]
+		_shoulders[i].rotation = Vector3(out * 0.26 - back * 0.3 + rec * 0.08, side * (out * 0.32 - back * 0.12), 0.0)
+		_elbows[i].rotation.x = lerpf(GUARD_TILT, -0.12, out) + back * 0.6 + rec * 0.12
+		_elbows[i].position = ELBOW + Vector3(0.0, 0.0, back * 1.4 + rec * 0.7 - out * PUNCH_REACH)
 		_rods[i].visible = out > 0.0
 		var m: Mount = mounts[i]
 		if m and m.spike:
