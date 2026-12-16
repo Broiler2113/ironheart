@@ -221,3 +221,49 @@ func test_a2_materials_skies_decals_and_texture_budgets() -> void:
 	assert_null(VfxManager.decal(&"blood", Vector3.ZERO, Vector3.UP, 2.0), "Gore Off blocks blood decal")
 	Settings.gore = saved_gore
 
+
+func test_a3_audio_core_formats_peaks_and_variants() -> void:
+	AudioManager.wait_ready()
+	var bank: SoundBank = AudioManager.bank
+	assert_not_null(bank)
+	assert_gte(bank.max_sfx_voices, 32, "SoundBank has configured SFX voice cap")
+
+	var real_sfx_count: int = 0
+	var multi_variant_count: int = 0
+	for ev: SoundEvent in bank.events:
+		var slot_id: String = "sfx.%s" % String(ev.id)
+		if not ContentRegistry.is_real(slot_id):
+			continue
+		real_sfx_count += 1
+		var st: AudioStream = AudioManager.stream(ev.id)
+		assert_not_null(st, "real SFX stream loads: %s" % ev.id)
+		if ev.variants.size() >= 3:
+			multi_variant_count += 1
+			assert_true(st is AudioStreamRandomizer, "%s uses AudioStreamRandomizer" % ev.id)
+			for v: AudioStream in ev.variants:
+				_assert_wav_quality(v, String(ev.id))
+		else:
+			_assert_wav_quality(st, String(ev.id))
+	assert_gte(real_sfx_count, 100, "A3 binds >= 100 real SFX events (%d)" % real_sfx_count)
+	assert_gte(multi_variant_count, 25, "A3 has >= 25 multi-variant SFX pools (%d)" % multi_variant_count)
+
+	for freq_id: StringName in [&"mech_footstep", &"explosion", &"hit_armor", &"weapon_autocannon", &"ui_click"]:
+		assert_true(AudioManager.stream(freq_id) is AudioStreamRandomizer, "%s uses multi-variant randomizer" % freq_id)
+
+
+func _assert_wav_quality(st: AudioStream, label: String) -> void:
+	if not (st is AudioStreamWAV):
+		return
+	var wav: AudioStreamWAV = st as AudioStreamWAV
+	assert_eq(wav.mix_rate, 44100, "%s is 44.1 kHz" % label)
+	assert_eq(wav.format, AudioStreamWAV.FORMAT_16_BITS, "%s is 16-bit PCM" % label)
+	var data: PackedByteArray = wav.data
+	assert_gt(data.size(), 100, "%s has audio samples" % label)
+	var peak: int = 0
+	var step: int = maxi(2, floori(float(data.size()) / 4000.0) & ~1)
+	for i: int in range(0, data.size() - 1, step):
+		peak = maxi(peak, absi(data.decode_s16(i)))
+	assert_gt(peak, 16000, "%s is normalized and audible (peak=%d)" % [label, peak])
+	assert_lt(peak, 32500, "%s has zero digital clipping (peak=%d)" % [label, peak])
+
+

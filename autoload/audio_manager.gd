@@ -56,13 +56,16 @@ func _ready() -> void:
 	bank = load(BANK_PATH) as SoundBank
 	for ev: SoundEvent in bank.events:
 		_events[ev.id] = ev
-		if ev.stream:
+		if not ev.variants.is_empty():
+			_streams[ev.id] = _make_randomizer(ev)
+		elif ev.stream:
 			_streams[ev.id] = ev.stream
 		else:
 			_to_bake.append(ev)
 	_to_bake.sort_custom(func(a: SoundEvent, b: SoundEvent) -> bool: return a.loop and not b.loop)
 	DirAccess.make_dir_recursive_absolute(SoundSynth.CACHE_DIR)
-	_task = WorkerThreadPool.add_group_task(_bake, _to_bake.size(), -1, false, "sound bank")
+	if not _to_bake.is_empty():
+		_task = WorkerThreadPool.add_group_task(_bake, _to_bake.size(), -1, false, "sound bank")
 	_lowpass = AudioServer.get_bus_effect(AudioServer.get_bus_index(&"External"), 0) as AudioEffectLowPassFilter
 	for i: int in POOL_2D:
 		var p := AudioStreamPlayer.new()
@@ -80,6 +83,17 @@ func _ready() -> void:
 		_music.append(p)
 	set_glass_damage(0.0)
 	_connect_events()
+
+
+static func _make_randomizer(ev: SoundEvent) -> AudioStreamRandomizer:
+	var rand_s := AudioStreamRandomizer.new()
+	rand_s.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+	rand_s.random_pitch = 1.0 + clampf(ev.pitch_jitter, 0.0, 0.25)
+	rand_s.random_volume_offset_db = 0.8
+	for idx: int in ev.variants.size():
+		if ev.variants[idx] != null:
+			rand_s.add_stream(idx, ev.variants[idx], 1.0)
+	return rand_s
 
 
 func _exit_tree() -> void:
@@ -220,11 +234,35 @@ func _known(id: StringName) -> bool:
 	return false
 
 
+func active_sfx_voices() -> int:
+	var n: int = 0
+	for p: AudioStreamPlayer in _pool_2d:
+		if p.playing:
+			n += 1
+	for p: AudioStreamPlayer3D in _pool_3d:
+		if p.playing:
+			n += 1
+	return n
+
+
+func active_event_voices(id: StringName) -> int:
+	var n: int = 0
+	for p: AudioStreamPlayer in _pool_2d:
+		if p.playing and p.get_meta(&"ev_id", &"") == id:
+			n += 1
+	for p: AudioStreamPlayer3D in _pool_3d:
+		if p.playing and p.get_meta(&"ev_id", &"") == id:
+			n += 1
+	return n
+
+
 func _playable(id: StringName, size: float) -> SoundEvent:
 	if not _known(id):
 		return null
 	var ev: SoundEvent = _events[id]
 	if size > 0.0 and size < ev.min_size:
+		return null
+	if ev.max_voices > 0 and active_event_voices(id) >= ev.max_voices:
 		return null
 	var now: int = Time.get_ticks_msec()
 	if ev.min_interval > 0.0 and now - int(_last.get(id, -1000000)) < int(ev.min_interval * 1000.0):
@@ -233,13 +271,15 @@ func _playable(id: StringName, size: float) -> SoundEvent:
 	return ev
 
 
-## A free player, else the one that started longest ago.
-static func _pick(pool: Array) -> int:
+## A free player, else the one that started longest ago (enforcing global voice cap).
+func _pick(pool: Array) -> int:
+	var cap: int = bank.max_sfx_voices if bank and bank.max_sfx_voices > 0 else POOL_2D + POOL_3D
+	var at_cap: bool = active_sfx_voices() >= cap
 	var oldest: int = 0
 	for i: int in pool.size():
-		if not pool[i].playing:
+		if not at_cap and not pool[i].playing:
 			return i
-		if int(pool[i].get_meta(&"t")) < int(pool[oldest].get_meta(&"t")):
+		if int(pool[i].get_meta(&"t", 0)) < int(pool[oldest].get_meta(&"t", 0)):
 			oldest = i
 	return oldest
 
@@ -251,6 +291,7 @@ func _start(p: Variant, ev: SoundEvent, size: float) -> void:
 	p.volume_db = ev.volume_db + linear_to_db(clampf(rel, 0.05, 4.0))
 	p.pitch_scale = (1.0 + _rng.randf_range(-ev.pitch_jitter, ev.pitch_jitter)) * clampf(pow(1.0 / rel, ev.size_pitch), 0.5, 2.0)
 	p.set_meta(&"t", Time.get_ticks_msec())
+	p.set_meta(&"ev_id", ev.id)
 	p.play()
 
 

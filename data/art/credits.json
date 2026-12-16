@@ -103,6 +103,83 @@
       "approval": "approved"
     },
     {
+      "id": "authored_sfx_cockpit",
+      "name": "IRONHEART Cockpit SFX Pack (15 WAV files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_sfx_destruction",
+      "name": "IRONHEART Destruction SFX Pack (24 WAV files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_sfx_impacts",
+      "name": "IRONHEART Impacts SFX Pack (29 WAV files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_sfx_mech",
+      "name": "IRONHEART Mech SFX Pack (16 WAV files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_sfx_monsters",
+      "name": "IRONHEART Monsters SFX Pack (40 WAV files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_sfx_ui",
+      "name": "IRONHEART Ui SFX Pack (3 WAV files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_sfx_weapons",
+      "name": "IRONHEART Weapons SFX Pack (45 WAV files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
+      "approval": "approved"
+    },
+    {
       "id": "authored_decal_library",
       "name": "Battlefield & Industrial Decal Library (10 decals)",
       "type": "texture",

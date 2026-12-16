@@ -867,11 +867,13 @@ in four phases, with a set piece at each phase change (`ApexDirector`).
 ## Audio — `data/audio/sound_bank.tres` (`SoundBank`, `SoundEvent`)
 
 Each event: `bus`, `volume_db`, `pitch_jitter`, `min_interval` (s before it
-may play again), `loop` / `loop_len`, 3D `unit_size` (m at full volume) and
+may play again), `max_voices` (per-event concurrent voice cap; 0 unlimited),
+`loop` / `loop_len`, 3D `unit_size` (m at full volume) and
 `max_distance`, and size scaling: `play(id, size)` scales the volume by
 size / `size_ref` and the pitch by (`size_ref` / size) ^ `size_pitch`;
 sizes under `min_size` stay silent. `layers` is the procedural recipe
-(keys documented in `SoundSynth`); `stream` replaces it with an asset.
+(keys documented in `SoundSynth`); `stream` replaces it with a single asset,
+and `variants` supplies multiple AudioStreams wrapped in an `AudioStreamRandomizer`.
 `SoundBank.events` holds them all, keyed by name.
 
 | Field | Value | Purpose |
@@ -879,6 +881,7 @@ sizes under `min_size` stay silent. `layers` is the procedural recipe
 | muffled_cutoff_hz | 1200 | External bus low-pass with the windshield intact |
 | open_cutoff_hz | 16000 | ... with it fully cracked (`GlassState.damage()` 1); exponential in between |
 | proximity_alarm_range | 90 m | A telegraph closer than this sounds `alarm_proximity` |
+| max_sfx_voices | 48 | Global concurrent 2D + 3D SFX voice cap (Medium 48, High 64) |
 | music_levels | calm (1, 0, 0); phase 1 (1, 0.7, 0); 2 (0.8, 1, 0.45); 3 (0.6, 1, 0.85); 4 (0.5, 1, 1) | Ambient, percussion and full layer levels |
 | music_fade_time | 4 s | Time for a layer to fade fully in or out |
 | siren_interval | 25-45 s | Between far sirens (one also sounds at each phase change) |

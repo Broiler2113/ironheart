@@ -7,6 +7,7 @@ extends Resource
 @export var muffled_cutoff_hz: float = 0.0  ## External bus low-pass with the glass intact
 @export var open_cutoff_hz: float = 0.0  ## ... with the glass shattered
 @export var proximity_alarm_range: float = 0.0  ## telegraphs closer than this sound the alarm
+@export var max_sfx_voices: int = 48  ## concurrent 2D+3D SFX voice cap (Medium 48 / High 64)
 @export_group("Music")
 ## Layer levels (ambient, percussion, full) for no fight (0) and phases 1-4.
 @export var music_levels: Array[Vector3] = []
