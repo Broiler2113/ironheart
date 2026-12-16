@@ -486,6 +486,17 @@
       "source_name": "IRONHEART Project (Procedural PIL Authoring)",
       "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/fetch_a4_icons_and_hud.py",
       "approval": "approved"
+    },
+    {
+      "id": "authored_vfx_flipbooks",
+      "name": "IRONHEART Authored 8x8 VFX Flipbooks & Shockwave Maps",
+      "type": "vfx",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Procedural NumPy Authoring)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a8_vfx.py",
+      "approval": "approved"
     }
   ]
 }

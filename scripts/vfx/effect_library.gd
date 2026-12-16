@@ -96,9 +96,66 @@ const CONTINUOUS: Dictionary = {
 	&"ash": {"amount": 1500, "life": 8.0, "vel": [1.0, 3.0], "spread": 60.0, "gravity": 0.6, "scale": [0.12, 0.3], "curve": "none", "colors": [Color(0.3, 0.28, 0.26, 0.8), Color(0.5, 0.3, 0.2, 0.6)], "blend": "mix", "box": Vector3(110, 40, 110)},
 }
 
+const FLIPBOOK_PATHS: Dictionary = {
+	&"smoke": "res://assets/textures/vfx/fb_smoke.png",
+	&"fire": "res://assets/textures/vfx/fb_fire.png",
+	&"explosion": "res://assets/textures/vfx/fb_explosion.png",
+	&"dust": "res://assets/textures/vfx/fb_dust_cloud.png",
+	&"column": "res://assets/textures/vfx/fb_dust_column.png",
+	&"muzzle": "res://assets/textures/vfx/fb_muzzle_flash.png",
+	&"sparks": "res://assets/textures/vfx/fb_sparks.png",
+	&"acid": "res://assets/textures/vfx/fb_acid_splash.png",
+	&"electric": "res://assets/textures/vfx/fb_electric_arc.png",
+	&"glass": "res://assets/textures/vfx/fb_glass_shards.png",
+	&"blood": "res://assets/textures/vfx/fb_blood_mist.png",
+}
+const RING_TEX_PATH: String = "res://assets/textures/vfx/shockwave_ring.png"
+const WAVE_NRM_PATH: String = "res://assets/textures/vfx/shockwave_distort_normal.png"
+
 static var _soft_tex: Texture2D = null
+static var _fb_cache: Dictionary = {}
+static var _ring_tex: Texture2D = null
 static var _wave_mat: ShaderMaterial = null
 static var _draw_cache: Dictionary = {}
+
+
+static func _flipbook_for(effect: StringName, layer_idx: int) -> StringName:
+	match effect:
+		&"muzzle_flash":
+			return &"muzzle"
+		&"sparks", &"pale_sparks", &"cockpit_sparks", &"spark_fountain":
+			return &"sparks"
+		&"blood_puff", &"blood_spray", &"blood_mist", &"gore_chunks", &"wound_ooze", &"blood_fountain":
+			return &"blood"
+		&"bone_shards", &"glass_shards":
+			return &"glass"
+		&"rubble_puff":
+			return &"dust" if layer_idx == 0 else &"glass"
+		&"explosion", &"explosion_large":
+			return [&"explosion", &"smoke", &"sparks"][mini(layer_idx, 2)] as StringName
+		&"plasma_burst", &"shield_hit", &"electric_arcs":
+			return &"electric"
+		&"acid_splash":
+			return &"acid"
+		&"dust_cloud", &"footstep_dust", &"debris_dust", &"sand", &"snow":
+			return &"dust"
+		&"dust_column", &"smoke_column":
+			return &"column"
+		&"fire", &"thruster":
+			return &"fire"
+		&"missile_trail", &"steam", &"coolant_spray", &"ash":
+			return &"smoke"
+		_:
+			return &""
+
+
+static func flipbook_texture(kind: StringName) -> Texture2D:
+	if kind == &"" or not FLIPBOOK_PATHS.has(kind):
+		return null
+	if not _fb_cache.has(kind):
+		var p: String = str(FLIPBOOK_PATHS[kind])
+		_fb_cache[kind] = load(p) as Texture2D if ResourceLoader.exists(p) else null
+	return _fb_cache[kind] as Texture2D
 
 
 static func soft_texture() -> Texture2D:
@@ -133,8 +190,10 @@ static func build(effect: StringName, particle_mult: float) -> Node3D:
 	root.name = String(effect)
 	var life: float = 0.0
 	var total: int = 0
-	for layer: Dictionary in spec["layers"]:
-		var p: GPUParticles3D = make_particles(layer, particle_mult, true)
+	var layers: Array = spec["layers"]
+	for li: int in layers.size():
+		var layer: Dictionary = layers[li] as Dictionary
+		var p: GPUParticles3D = make_particles(layer, particle_mult, true, _flipbook_for(effect, li))
 		root.add_child(p)
 		life = maxf(life, float(layer["life"]))
 		total += p.amount
@@ -152,14 +211,24 @@ static func build(effect: StringName, particle_mult: float) -> Node3D:
 		root.set_meta(&"light_time", float(ls["time"]))
 	if spec.has("ring"):
 		var ring := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		tm.inner_radius = 0.92
-		tm.outer_radius = 1.0
-		tm.rings = 24
-		tm.ring_segments = 6
-		ring.mesh = tm
-		var rm := MeshUtil.unshaded(Color(1.0, 0.8, 0.55, 0.5), true)
+		if _ring_tex == null and ResourceLoader.exists(RING_TEX_PATH):
+			_ring_tex = load(RING_TEX_PATH) as Texture2D
+		if _ring_tex != null:
+			var pm := PlaneMesh.new()
+			pm.size = Vector2(2.0, 2.0)
+			ring.mesh = pm
+		else:
+			var tm := TorusMesh.new()
+			tm.inner_radius = 0.92
+			tm.outer_radius = 1.0
+			tm.rings = 24
+			tm.ring_segments = 6
+			ring.mesh = tm
+		var rm := MeshUtil.unshaded(Color(1.0, 0.85, 0.62, 0.55), true)
 		rm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		rm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		if _ring_tex != null:
+			rm.albedo_texture = _ring_tex
 		ring.material_override = rm
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		ring.visible = false
@@ -177,6 +246,11 @@ static func build(effect: StringName, particle_mult: float) -> Node3D:
 		if _wave_mat == null:
 			_wave_mat = ShaderMaterial.new()
 			_wave_mat.shader = WAVE_SHADER
+			if ResourceLoader.exists(WAVE_NRM_PATH):
+				var dn: Texture2D = load(WAVE_NRM_PATH) as Texture2D
+				if dn != null:
+					_wave_mat.set_shader_parameter(&"distort_normal", dn)
+					_wave_mat.set_shader_parameter(&"has_distort", true)
 		wave.material_override = _wave_mat
 		wave.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		wave.visible = false
@@ -189,7 +263,7 @@ static func build(effect: StringName, particle_mult: float) -> Node3D:
 
 
 static func continuous(effect: StringName, particle_mult: float = 1.0) -> GPUParticles3D:
-	var p: GPUParticles3D = make_particles(CONTINUOUS[effect] as Dictionary, particle_mult, false)
+	var p: GPUParticles3D = make_particles(CONTINUOUS[effect] as Dictionary, particle_mult, false, _flipbook_for(effect, 0))
 	p.name = String(effect)
 	return p
 
@@ -198,7 +272,7 @@ static func missile_trail() -> GPUParticles3D:
 	return continuous(&"missile_trail", 1.0)
 
 
-static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bool) -> GPUParticles3D:
+static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bool, fb_kind: StringName = &"") -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	p.amount = maxi(1, int(round(float(layer["amount"]) * particle_mult)))
 	p.lifetime = float(layer["life"])
@@ -212,6 +286,7 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 	p.visibility_aabb = AABB(Vector3.ONE * -reach, Vector3.ONE * reach * 2.0)
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+	var fb_tex: Texture2D = flipbook_texture(fb_kind)
 	var m := ParticleProcessMaterial.new()
 	m.direction = layer.get("dir", Vector3.UP) as Vector3
 	m.spread = float(layer.get("spread", 30.0))
@@ -224,6 +299,9 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 	m.scale_max = float((layer["scale"] as Array)[1])
 	m.angle_min = 0.0
 	m.angle_max = 360.0
+	if fb_tex != null:
+		m.anim_speed_min = 1.0
+		m.anim_speed_max = 1.0
 	if layer.has("box"):
 		m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 		m.emission_box_extents = layer["box"] as Vector3
@@ -263,7 +341,7 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 	p.process_material = m
 	m.set_meta(&"base", [m.scale_min, m.scale_max, m.initial_velocity_min, m.initial_velocity_max, m.emission_sphere_radius])
 
-	var key: String = String(layer.get("blend", "mix")) + str(layer.get("collide", false))
+	var key: String = "%s|%s|%s" % [String(layer.get("blend", "mix")), str(layer.get("collide", false)), String(fb_kind) if fb_tex != null else "soft"]
 	if not _draw_cache.has(key):
 		var q := QuadMesh.new()
 		q.size = Vector2.ONE
@@ -271,7 +349,13 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 		dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		dm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 		dm.vertex_color_use_as_albedo = true
-		dm.albedo_texture = soft_texture()
+		if fb_tex != null:
+			dm.albedo_texture = fb_tex
+			dm.particles_anim_h_frames = 8
+			dm.particles_anim_v_frames = 8
+			dm.particles_anim_loop = false
+		else:
+			dm.albedo_texture = soft_texture()
 		dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		if String(layer.get("blend", "mix")) == "add":
 			dm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD

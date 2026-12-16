@@ -480,7 +480,42 @@ func test_a7_monsters_skins_parts_stumps_and_gore_off() -> void:
 	Settings.gore = saved_gore
 
 
+func test_a8_vfx_flipbooks_shockwave_and_gore_off() -> void:
+	var summary: Dictionary = ContentRegistry.coverage_summary()
+	var vcat: Dictionary = summary["vfx"] as Dictionary
+	var icat: Dictionary = summary["impact_profiles"] as Dictionary
+	assert_eq(int(vcat["real"]), int(vcat["total"]), "all 36 vfx slots marked real")
+	assert_eq(int(icat["real"]), int(icat["total"]), "all 66 impact_profiles slots marked real")
 
+	# Every flipbook texture + shockwave map loads cleanly and obeys <= 1024px budget.
+	for k: StringName in EffectLibrary.FLIPBOOK_PATHS:
+		var tex: Texture2D = EffectLibrary.flipbook_texture(k)
+		assert_not_null(tex, "flipbook loads: %s" % k)
+		var sz: Vector2 = tex.get_size()
+		assert_lte(sz.x, 1024.0, "flipbook width <= 1024: %s" % k)
+		assert_lte(sz.y, 1024.0, "flipbook height <= 1024: %s" % k)
 
+	var ring_tex: Texture2D = load(EffectLibrary.RING_TEX_PATH) as Texture2D
+	var wave_nrm: Texture2D = load(EffectLibrary.WAVE_NRM_PATH) as Texture2D
+	assert_not_null(ring_tex, "shockwave_ring.png loads")
+	assert_not_null(wave_nrm, "shockwave_distort_normal.png loads")
 
+	# Built explosion effect mounts 8x8 flipbook particles, shockwave ring texture, and distortion shader normal map.
+	var exp_node: Node3D = EffectLibrary.build(&"explosion", 1.0)
+	add_child_autofree(exp_node)
+	var first_p: GPUParticles3D = exp_node.get_child(0) as GPUParticles3D
+	assert_not_null(first_p)
+	var qm: QuadMesh = first_p.draw_pass_1 as QuadMesh
+	var dm: StandardMaterial3D = qm.material as StandardMaterial3D
+	assert_eq(dm.particles_anim_h_frames, 8, "explosion flipbook uses 8 h-frames")
+	assert_eq(dm.particles_anim_v_frames, 8, "explosion flipbook uses 8 v-frames")
+	var wave_mi: MeshInstance3D = exp_node.get_meta(&"wave") as MeshInstance3D
+	assert_true((wave_mi.material_override as ShaderMaterial).get_shader_parameter(&"has_distort") == true, "shockwave shader binds distortion normal map")
 
+	# Gore Off still suppresses organic blood VFX & decals.
+	var saved_gore: int = Settings.gore
+	Settings.gore = Settings.Gore.OFF
+	assert_eq(VfxManager.resolve(&"blood_puff"), &"pale_sparks", "Gore Off swaps blood_puff to pale_sparks")
+	assert_eq(VfxManager.resolve(&"blood_mist"), &"", "Gore Off suppresses blood_mist")
+	assert_eq(VfxManager.resolve(&"blood_fountain"), &"spark_fountain", "Gore Off swaps blood_fountain to spark_fountain")
+	Settings.gore = saved_gore
