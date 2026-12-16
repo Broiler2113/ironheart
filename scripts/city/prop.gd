@@ -53,7 +53,10 @@ func setup(p_stats: PropStats, p_city: City, p_color: Color, p_seed: int) -> voi
 	cs.position = Vector3(0.0, stats.size.y * 0.5, 0.0)
 	add_child(cs)
 	_visual = MeshInstance3D.new()
-	_visual.mesh = _mesh(stats.kind)
+	if stats.kind == PropStats.Kind.TREE and city != null and city.biome != null:
+		_visual.mesh = _tree_mesh_for_biome(city.biome.id)
+	else:
+		_visual.mesh = _mesh(stats.kind)
 	_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if stats.casts_shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_visual.set_surface_override_material(0, _paint(color))
 	# A few pixels past this: skip its draw calls and its shadow.
@@ -327,6 +330,48 @@ static func _mesh(kind: int) -> ArrayMesh:
 			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(14.0, 5.0, 7.0)), _at(0.0, 2.5, 0.0)]], null)
 			MeshUtil.merged([[MeshUtil.box_mesh(Vector3(12.0, 2.2, 0.2)), _at(0.0, 2.0, -3.55)]], dark, am)
 	_meshes[kind] = am
+	return am
+
+
+const BIOME_TREES: Dictionary = {
+	&"forest": "res://assets/models/nature/tree_conifer.glb",
+	&"mountains": "res://assets/models/nature/tree_conifer.glb",
+	&"dam": "res://assets/models/nature/tree_conifer.glb",
+	&"tundra": "res://assets/models/nature/tree_snow_pine.glb",
+	&"volcanic": "res://assets/models/nature/tree_burned.glb",
+	&"desert": "res://assets/models/nature/tree_burned.glb",
+	&"swamp": "res://assets/models/nature/tree_swamp_cypress.glb",
+	&"city": "res://assets/models/nature/tree_broadleaf.glb",
+}
+static var _biome_trees: Dictionary = {}  ## biome id -> ArrayMesh
+
+
+## The A9 tree for this biome, merged into the prop's 2-surface layout
+## (surface 0 canopy takes the paint, surface 1 trunk takes bark). The
+## distant LOD_Billboard card is left out: props already cut off at VIS_RANGE.
+static func _tree_mesh_for_biome(id: StringName) -> ArrayMesh:
+	if _biome_trees.has(id):
+		return _biome_trees[id] as ArrayMesh
+	var am: ArrayMesh = null
+	var gpath: String = str(BIOME_TREES.get(id, ""))
+	if gpath != "" and ResourceLoader.exists(gpath):
+		var ps: PackedScene = load(gpath) as PackedScene
+		if ps != null:
+			var inst: Node = ps.instantiate()
+			for lod: Node in inst.find_children("LOD_Billboard*", "", true, false):
+				lod.get_parent().remove_child(lod)
+				lod.free()
+			var s0: Array = []
+			var s1: Array = []
+			_collect_glb_parts(inst, Transform3D.IDENTITY, s0, s1, false)
+			inst.free()
+			if not s0.is_empty():
+				am = MeshUtil.merged(s0, null)
+				if not s1.is_empty():
+					MeshUtil.merged(s1, MeshUtil.pbr_mat("brown_leather", Color(0.38, 0.26, 0.16), 0.92, 0.0, 0.5), am)
+	if am == null:
+		am = _mesh(PropStats.Kind.TREE)
+	_biome_trees[id] = am
 	return am
 
 

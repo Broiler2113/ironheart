@@ -17,8 +17,9 @@ func before_each() -> void:
 func _only(id: StringName) -> AttackStats:
 	for a: AttackStats in stats.attacks:
 		if a.id == id:
-			stats.attacks = [a]
-			return a
+			var copy: AttackStats = a.duplicate() as AttackStats
+			stats.attacks = [copy]
+			return copy
 	return null
 
 

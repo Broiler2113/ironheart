@@ -42,6 +42,14 @@ func _ready() -> void:
 	if biome == null:
 		var b: String = DebugOverlay.setup_value("biome")
 		biome = BiomeDef.get_def(StringName(b) if b != "" else (node.biome if node else &"city"))
+	var cap_w: String = DebugOverlay.setup_value("weather")
+	var cap_t: String = DebugOverlay.setup_value("time")
+	if cap_w != "" or cap_t != "":
+		var cap_s: String = DebugOverlay.setup_value("season")
+		WeatherManager.set_plan(
+			StringName(cap_w) if cap_w != "" else &"clear",
+			StringName(cap_s) if cap_s != "" else (&"winter" if biome.id == &"tundra" else &"summer"),
+			StringName(cap_t) if cap_t != "" else &"day")
 	WeatherManager.roll(RunState.node_rng(node, &"weather") if node else RunRng.stream(&"weather"), biome)
 	env_nodes = EnvironmentBuilder.build(self)
 	_apply_quality()

@@ -3,6 +3,44 @@
   "allow_noncommercial": false,
   "entries": [
     {
+      "id": "authored_biome_kits",
+      "name": "IRONHEART Inland Biome Nature & Landmark Kit (12 GLBs)",
+      "type": "model",
+      "source_name": "IRONHEART Project (Blender 4.0.2 bpy Authoring)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_biome_kits.py",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-16",
+      "sha256": "b2a1df40d052e454ffc6ced9ee74b6dddd7ac5309f726c56ebd5dce9d3eca18f",
+      "local_paths": [
+        "assets/models/nature/biome_dam_buttress.glb",
+        "assets/models/nature/biome_ice_floe.glb",
+        "assets/models/nature/biome_oil_derrick.glb",
+        "assets/models/nature/biome_village_hut.glb",
+        "assets/models/nature/biome_volcanic_vent.glb",
+        "assets/models/nature/rock_boulder_cluster.glb",
+        "assets/models/nature/rock_cliff_pillar.glb",
+        "assets/models/nature/tree_broadleaf.glb",
+        "assets/models/nature/tree_burned.glb",
+        "assets/models/nature/tree_conifer.glb",
+        "assets/models/nature/tree_snow_pine.glb",
+        "assets/models/nature/tree_swamp_cypress.glb"
+      ],
+      "modifications": "5 low-poly inland tree variants with LOD_Billboard cards plus 7 terrain/biome landmark GLBs (volcanic caldera vent, desert oil derrick, mountain cliff pillar, boulder cluster, rural village hut, dam buttress, glacial ice ridge).",
+      "used_in_slots": [
+        "biome.city.kit",
+        "biome.dam.kit",
+        "biome.desert.kit",
+        "biome.forest.kit",
+        "biome.mountains.kit",
+        "biome.swamp.kit",
+        "biome.tundra.kit",
+        "biome.volcanic.kit"
+      ],
+      "approval": "approved"
+    },
+    {
       "id": "authored_city_modular",
       "name": "IRONHEART Modular Destructible City Kit (13 GLBs)",
       "type": "model",

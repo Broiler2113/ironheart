@@ -5895,74 +5895,138 @@
     {
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/city.tres",
-      "manifest_ids": [],
-      "path": "res://data/world/biomes/city.tres",
+      "manifest_ids": [
+        "authored_biome_kits",
+        "ph_rock_face_03",
+        "ph_snow_02",
+        "ph_volcanic_rock_tiles",
+        "ph_brown_mud_02",
+        "ph_sand_01",
+        "ph_sparse_grass"
+      ],
+      "path": "res://assets/models/nature/tree_broadleaf.glb",
       "priority": 5.0,
       "slot_id": "biome.city.kit",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/dam.tres",
-      "manifest_ids": [],
-      "path": "res://data/world/biomes/dam.tres",
+      "manifest_ids": [
+        "authored_biome_kits",
+        "ph_rock_face_03",
+        "ph_snow_02",
+        "ph_volcanic_rock_tiles",
+        "ph_brown_mud_02",
+        "ph_sand_01",
+        "ph_sparse_grass"
+      ],
+      "path": "res://assets/models/nature/biome_dam_buttress.glb",
       "priority": 5.0,
       "slot_id": "biome.dam.kit",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/desert.tres",
-      "manifest_ids": [],
-      "path": "res://data/world/biomes/desert.tres",
+      "manifest_ids": [
+        "authored_biome_kits",
+        "ph_rock_face_03",
+        "ph_snow_02",
+        "ph_volcanic_rock_tiles",
+        "ph_brown_mud_02",
+        "ph_sand_01",
+        "ph_sparse_grass"
+      ],
+      "path": "res://assets/models/nature/biome_oil_derrick.glb",
       "priority": 5.0,
       "slot_id": "biome.desert.kit",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/forest.tres",
-      "manifest_ids": [],
-      "path": "res://data/world/biomes/forest.tres",
+      "manifest_ids": [
+        "authored_biome_kits",
+        "ph_rock_face_03",
+        "ph_snow_02",
+        "ph_volcanic_rock_tiles",
+        "ph_brown_mud_02",
+        "ph_sand_01",
+        "ph_sparse_grass"
+      ],
+      "path": "res://assets/models/nature/tree_conifer.glb",
       "priority": 5.0,
       "slot_id": "biome.forest.kit",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/mountains.tres",
-      "manifest_ids": [],
-      "path": "res://data/world/biomes/mountains.tres",
+      "manifest_ids": [
+        "authored_biome_kits",
+        "ph_rock_face_03",
+        "ph_snow_02",
+        "ph_volcanic_rock_tiles",
+        "ph_brown_mud_02",
+        "ph_sand_01",
+        "ph_sparse_grass"
+      ],
+      "path": "res://assets/models/nature/rock_cliff_pillar.glb",
       "priority": 5.0,
       "slot_id": "biome.mountains.kit",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/swamp.tres",
-      "manifest_ids": [],
-      "path": "res://data/world/biomes/swamp.tres",
+      "manifest_ids": [
+        "authored_biome_kits",
+        "ph_rock_face_03",
+        "ph_snow_02",
+        "ph_volcanic_rock_tiles",
+        "ph_brown_mud_02",
+        "ph_sand_01",
+        "ph_sparse_grass"
+      ],
+      "path": "res://assets/models/nature/tree_swamp_cypress.glb",
       "priority": 5.0,
       "slot_id": "biome.swamp.kit",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/tundra.tres",
-      "manifest_ids": [],
-      "path": "res://data/world/biomes/tundra.tres",
+      "manifest_ids": [
+        "authored_biome_kits",
+        "ph_rock_face_03",
+        "ph_snow_02",
+        "ph_volcanic_rock_tiles",
+        "ph_brown_mud_02",
+        "ph_sand_01",
+        "ph_sparse_grass"
+      ],
+      "path": "res://assets/models/nature/biome_ice_floe.glb",
       "priority": 5.0,
       "slot_id": "biome.tundra.kit",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/volcanic.tres",
-      "manifest_ids": [],
-      "path": "res://data/world/biomes/volcanic.tres",
+      "manifest_ids": [
+        "authored_biome_kits",
+        "ph_rock_face_03",
+        "ph_snow_02",
+        "ph_volcanic_rock_tiles",
+        "ph_brown_mud_02",
+        "ph_sand_01",
+        "ph_sparse_grass"
+      ],
+      "path": "res://assets/models/nature/biome_volcanic_vent.glb",
       "priority": 5.0,
       "slot_id": "biome.volcanic.kit",
-      "status": "placeholder"
+      "status": "real"
     }
   ]
 }

@@ -114,6 +114,17 @@
       "approval": "approved"
     },
     {
+      "id": "authored_biome_kits",
+      "name": "IRONHEART Inland Biome Nature & Landmark Kit (12 GLBs)",
+      "type": "model",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Blender 4.0.2 bpy Authoring)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_biome_kits.py",
+      "approval": "approved"
+    },
+    {
       "id": "authored_city_modular",
       "name": "IRONHEART Modular Destructible City Kit (13 GLBs)",
       "type": "model",

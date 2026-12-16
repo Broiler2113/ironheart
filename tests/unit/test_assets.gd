@@ -519,3 +519,51 @@ func test_a8_vfx_flipbooks_shockwave_and_gore_off() -> void:
 	assert_eq(VfxManager.resolve(&"blood_mist"), &"", "Gore Off suppresses blood_mist")
 	assert_eq(VfxManager.resolve(&"blood_fountain"), &"spark_fountain", "Gore Off swaps blood_fountain to spark_fountain")
 	Settings.gore = saved_gore
+
+
+func test_a9_biome_kits_trees_water_and_no_coast() -> void:
+	var summary: Dictionary = ContentRegistry.coverage_summary()
+	var bcat: Dictionary = summary["biomes"] as Dictionary
+	assert_eq(int(bcat["real"]), int(bcat["total"]), "all 8 biome slots marked real")
+
+	var names: PackedStringArray = ["tree_conifer", "tree_snow_pine", "tree_broadleaf", "tree_burned", "tree_swamp_cypress",
+		"rock_cliff_pillar", "rock_boulder_cluster", "biome_volcanic_vent", "biome_oil_derrick", "biome_village_hut",
+		"biome_dam_buttress", "biome_ice_floe"]
+	for n: String in names:
+		var path: String = "res://assets/models/nature/%s.glb" % n
+		var ps: PackedScene = load(path) as PackedScene
+		assert_not_null(ps, "nature GLB loads: %s" % n)
+		if ps == null:
+			continue
+		var inst: Node = ps.instantiate()
+		assert_not_null(inst.find_child("Visual", true, false), "%s has a Visual root" % n)
+		var tris: int = 0
+		for mi: Node in inst.find_children("*", "MeshInstance3D", true, false):
+			var mesh: Mesh = (mi as MeshInstance3D).mesh
+			for s: int in mesh.get_surface_count():
+				var arr: Array = mesh.surface_get_arrays(s)
+				var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] as PackedInt32Array
+				tris += floori(float(idx.size()) / 3.0) if idx.size() > 0 else floori(float((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3.0)
+		assert_lte(tris, 4000, "%s within the 4000-tri kit budget" % n)
+		if n.begins_with("tree_"):
+			assert_not_null(inst.find_child("LOD_Billboard*", true, false), "%s carries a LOD_Billboard card" % n)
+		inst.free()
+
+	# Biome trees merge into the prop's 2-surface layout (canopy paint + bark).
+	for id: StringName in [&"forest", &"tundra", &"volcanic", &"swamp"]:
+		var am: ArrayMesh = Prop._tree_mesh_for_biome(id)
+		assert_not_null(am, "biome tree mesh: %s" % id)
+		assert_gte(am.get_surface_count(), 2, "biome tree has canopy + trunk surfaces: %s" % id)
+
+	var water: Shader = load("res://shaders/river_water.gdshader") as Shader
+	assert_not_null(water, "river water shader loads")
+
+	# Inland only: no coastal/ocean asset anywhere under assets/.
+	var stack: Array[String] = ["res://assets"]
+	while not stack.is_empty():
+		var dir: String = stack.pop_back()
+		for sub: String in DirAccess.get_directories_at(dir):
+			stack.append(dir.path_join(sub))
+		for f: String in DirAccess.get_files_at(dir):
+			var low: String = f.to_lower()
+			assert_false(low.contains("ocean") or low.contains("coast") or low.contains("beach"), "no coastal asset: %s" % dir.path_join(f))
