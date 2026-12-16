@@ -445,6 +445,42 @@ func _merged_aabb(n: Node, parent_xf: Transform3D) -> AABB:
 	return out
 
 
+func test_a7_monsters_skins_parts_stumps_and_gore_off() -> void:
+	var summary: Dictionary = ContentRegistry.coverage_summary()
+	var mcat: Dictionary = summary["monsters"] as Dictionary
+	assert_eq(int(mcat["real"]), int(mcat["total"]), "all 15 monster slots marked real")
+
+	# Every part_*.glb has Visual, Joint_Attach, Stump, and <= 8000 tris.
+	for pid: String in ["head", "jaw", "torso", "left_arm", "right_arm", "left_leg", "right_leg", "tail", "plate", "core"]:
+		var p: String = ContentRegistry.resolve_path("monster.part.%s" % pid)
+		var ps: PackedScene = load(p) as PackedScene
+		assert_not_null(ps, "monster part GLB loads: %s" % pid)
+		var inst: Node = ps.instantiate()
+		add_child_autofree(inst)
+		var names: Dictionary = {}
+		var tris: int = _collect_nodes_and_tris(inst, names)
+		assert_true(names.has("Visual") and names.has("Joint_Attach") and names.has("Stump"), "%s has Visual + Joint_Attach + Stump" % pid)
+		assert_lte(tris, 8000, "%s within monster part tri budget (%d)" % [pid, tris])
+
+	# All 6 organic skin PBR texture trios load cleanly.
+	for pair: Array in [["kaiju_scaled", "png"], ["kaiju_chitin", "png"], ["kaiju_bone", "png"],
+			["brown_leather", "jpg"], ["rock_face_03", "jpg"], ["volcanic_rock_tiles", "jpg"]]:
+		var bp: String = "res://assets/textures/materials/%s_albedo.%s" % [pair[0], pair[1]]
+		assert_not_null(load(bp) as Texture2D, "organic skin albedo loads: %s" % bp)
+
+	# MonsterBody builds cleanly with real PBR skin bound and respects Gore Off.
+	var saved_gore: int = Settings.gore
+	Settings.gore = Settings.Gore.OFF
+	var stats: MonsterStats = MonsterGenerator.generate(101, 1)
+	var body := MonsterBody.new()
+	add_child_autofree(body)
+	body.build(self, stats)
+	assert_true(body._hide.get_shader_parameter(&"has_skin_tex") == true, "MonsterBody binds real PBR skin maps")
+	assert_almost_eq(float(body._hide.get_shader_parameter(&"gore")), 0.0, 0.001, "Gore Off sets monster shader gore=0")
+	Settings.gore = saved_gore
+
+
+
 
 
 

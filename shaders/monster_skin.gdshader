@@ -11,6 +11,11 @@ uniform vec3 base_color : source_color = vec3(0.15, 0.16, 0.14);
 uniform float base_roughness = 0.85;
 uniform float gore = 1.0;
 uniform float pattern_scale = 0.22;
+uniform sampler2D skin_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D skin_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D skin_orm_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform bool has_skin_tex = false;
+uniform float skin_uv_scale = 0.16;
 // Thermal vision (module): the body glows hot.
 uniform float thermal = 0.0;
 instance uniform float damage : hint_range(0.0, 1.0) = 0.0;
@@ -20,6 +25,7 @@ uniform vec4 marks[32];      // xyz position, w radius
 uniform vec2 mark_info[32];  // x depth, y type
 
 varying vec3 obj_pos;
+varying vec3 obj_nrm;
 
 float hash(vec3 p) {
 	p = fract(p * 0.3183099 + 0.1);
@@ -48,17 +54,36 @@ float fbm(vec3 p) {
 	return v;
 }
 
+vec4 tri_sample(sampler2D tex, vec3 pos, vec3 blend) {
+	return texture(tex, pos.zy * skin_uv_scale) * blend.x
+		+ texture(tex, pos.xz * skin_uv_scale) * blend.y
+		+ texture(tex, pos.xy * skin_uv_scale) * blend.z;
+}
+
 void vertex() {
 	obj_pos = VERTEX;
+	obj_nrm = normalize(NORMAL);
 }
 
 void fragment() {
 	vec3 p = obj_pos * pattern_scale + vec3(seed * 7.31, seed * 3.17, seed * 5.53);
 	float n = fbm(p);
 	float detail = noise(p * 6.0);
-	// Hide: mottled, slightly bumpy.
+	// Hide: real triplanar PBR organic skin/scales/chitin blended with procedural mottling.
 	vec3 col = base_color * (0.75 + 0.5 * n) * (0.9 + 0.2 * detail);
 	float rough = base_roughness;
+	if (has_skin_tex) {
+		vec3 blend = pow(abs(obj_nrm), vec3(4.0));
+		blend /= max(blend.x + blend.y + blend.z, 0.0001);
+		vec3 alb_t = tri_sample(skin_albedo_tex, obj_pos, blend).rgb;
+		vec3 nrm_t = tri_sample(skin_normal_tex, obj_pos, blend).rgb;
+		vec3 orm_t = tri_sample(skin_orm_tex, obj_pos, blend).rgb;
+		col = mix(col, base_color * (0.45 + 1.35 * alb_t), 0.78);
+		rough = clamp(mix(base_roughness * 0.55, 0.96, orm_t.g), 0.18, 0.98);
+		AO = mix(1.0, orm_t.r, 0.7);
+		NORMAL_MAP = nrm_t;
+		NORMAL_MAP_DEPTH = 1.15;
+	}
 	vec3 emit = vec3(0.0);
 
 	// Marks: the deepest wound opening here, and how charred it is.
