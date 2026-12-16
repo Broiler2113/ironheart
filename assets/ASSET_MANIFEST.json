@@ -3,6 +3,40 @@
   "allow_noncommercial": false,
   "entries": [
     {
+      "id": "authored_city_modular",
+      "name": "IRONHEART Modular Destructible City Kit (13 GLBs)",
+      "type": "model",
+      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-16",
+      "sha256": "5351be9b9207ca73da765927977589d4086b4921b4fc3e00c268f5424d5aaa83",
+      "local_paths": [
+        "assets/models/city/cell_floor_slab.glb",
+        "assets/models/city/cell_pillar.glb",
+        "assets/models/city/cell_roof_edge.glb",
+        "assets/models/city/cell_wall_cracked.glb",
+        "assets/models/city/cell_wall_intact.glb",
+        "assets/models/city/cell_wall_rebar.glb",
+        "assets/models/city/cell_window_office.glb",
+        "assets/models/city/cell_window_residential.glb",
+        "assets/models/city/fracture_chunk_large.glb",
+        "assets/models/city/fracture_chunk_shard.glb",
+        "assets/models/city/roof_ac_unit.glb",
+        "assets/models/city/roof_antenna_mast.glb",
+        "assets/models/city/roof_water_tower.glb"
+      ],
+      "modifications": "4x3.5x4m grid-compliant building cells (intact/cracked/rebar/windows/pillar/slab/roof edge), fracture chunks & roof props.",
+      "used_in_slots": [
+        "city.building.office",
+        "city.building.residential",
+        "city.fracture.patterns"
+      ],
+      "approval": "approved"
+    },
+    {
       "id": "authored_cockpit_kits",
       "name": "IRONHEART Retro-Industrial Cockpit Interiors (6 variants)",
       "type": "model",
@@ -144,6 +178,32 @@
         "hud.widget.banner",
         "hud.widget.danger_zone",
         "hud.widget.shield_arc"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "authored_industrial_hazards",
+      "name": "IRONHEART Industrial Hazard Props (5 GLBs)",
+      "type": "model",
+      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-16",
+      "sha256": "79ec9ecac1429b7c9681f86dfdd71413678d7fe4afe96f91f217334d9f7583d7",
+      "local_paths": [
+        "assets/models/industrial/prop_canopy.glb",
+        "assets/models/industrial/prop_fuel_pump.glb",
+        "assets/models/industrial/prop_fuel_tank.glb",
+        "assets/models/industrial/prop_shop.glb",
+        "assets/models/industrial/prop_transformer.glb"
+      ],
+      "modifications": "Fuel tank, fuel pump, gas canopy, corner shop, substation transformer with Visual + GraphNode markers.",
+      "used_in_slots": [
+        "city.prop.fuel_tank",
+        "city.prop.transformer",
+        "city.prop.canopy"
       ],
       "approval": "approved"
     },
@@ -604,6 +664,36 @@
       "used_in_slots": [
         "material.master.metal_painted",
         "material.master.metal_bare"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "authored_vehicles_props",
+      "name": "IRONHEART Vehicles, Support Craft & Street Props (9 GLBs)",
+      "type": "model",
+      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-16",
+      "sha256": "c6ddd568e98a4effea075848465f6049ad81316eeb50ec1147aed0760fff9249",
+      "local_paths": [
+        "assets/models/props/prop_barrier.glb",
+        "assets/models/props/prop_lamp_post.glb",
+        "assets/models/props/prop_tree.glb",
+        "assets/models/vehicles/prop_car.glb",
+        "assets/models/vehicles/prop_car_wreck.glb",
+        "assets/models/vehicles/prop_truck.glb",
+        "assets/models/vehicles/support_heli.glb",
+        "assets/models/vehicles/support_jet.glb",
+        "assets/models/vehicles/support_tank.glb"
+      ],
+      "modifications": "Car, car wreck, truck, support tank/heli/jet, lamp post (LightPoint), street tree, road barrier.",
+      "used_in_slots": [
+        "city.prop.car",
+        "city.prop.lamp_post",
+        "city.prop.tree"
       ],
       "approval": "approved"
     },

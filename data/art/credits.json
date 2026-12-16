@@ -114,6 +114,17 @@
       "approval": "approved"
     },
     {
+      "id": "authored_city_modular",
+      "name": "IRONHEART Modular Destructible City Kit (13 GLBs)",
+      "type": "model",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py",
+      "approval": "approved"
+    },
+    {
       "id": "authored_cockpit_kits",
       "name": "IRONHEART Retro-Industrial Cockpit Interiors (6 variants)",
       "type": "model",
@@ -136,6 +147,17 @@
       "approval": "approved"
     },
     {
+      "id": "authored_industrial_hazards",
+      "name": "IRONHEART Industrial Hazard Props (5 GLBs)",
+      "type": "model",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py",
+      "approval": "approved"
+    },
+    {
       "id": "authored_mech_modules",
       "name": "IRONHEART Mech Slot Module Kit (12 GLBs)",
       "type": "model",
@@ -144,6 +166,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
       "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_vehicles_props",
+      "name": "IRONHEART Vehicles, Support Craft & Street Props (9 GLBs)",
+      "type": "model",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py",
       "approval": "approved"
     },
     {

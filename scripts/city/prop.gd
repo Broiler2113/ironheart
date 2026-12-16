@@ -232,13 +232,66 @@ func _explode() -> void:
 
 # --- shared meshes ------------------------------------------------------------------
 
-## Surface 0 takes the prop's paint; the rest have fixed materials.
+const PROP_SLOTS: Dictionary = {
+	PropStats.Kind.CAR: "city.prop.car",
+	PropStats.Kind.LAMP: "city.prop.lamp_post",
+	PropStats.Kind.TREE: "city.prop.tree",
+	PropStats.Kind.FUEL_TANK: "city.prop.fuel_tank",
+	PropStats.Kind.PUMP: "city.prop.fuel_pump",
+	PropStats.Kind.CANOPY: "city.prop.canopy",
+	PropStats.Kind.TRANSFORMER: "city.prop.transformer",
+	PropStats.Kind.SHOP: "city.prop.shop",
+}
+
+
+static func _collect_glb_parts(node: Node, parent_xf: Transform3D, surf0: Array, surf1: Array, is_lamp: bool) -> void:
+	var xf: Transform3D = parent_xf * (node as Node3D).transform if node is Node3D else parent_xf
+	if node is MeshInstance3D:
+		var mi: MeshInstance3D = node as MeshInstance3D
+		if mi.mesh != null:
+			var n_low: String = mi.name.to_lower()
+			var to_s1: bool = false
+			if is_lamp:
+				to_s1 = n_low.contains("head") or n_low.contains("bulb") or n_low.contains("lamp")
+			else:
+				to_s1 = n_low.contains("wheel") or n_low.contains("cabin") or n_low.contains("trunk") or n_low.contains("cradle") or n_low.contains("insulator") or n_low.contains("post") or n_low.contains("island") or n_low.contains("fin")
+			if to_s1:
+				surf1.append([mi.mesh, xf])
+			else:
+				surf0.append([mi.mesh, xf])
+	for c: Node in node.get_children():
+		_collect_glb_parts(c, xf, surf0, surf1, is_lamp)
+
+
+## Surface 0 takes the prop's paint; Surface 1 takes secondary metal/bark/lamp bulb.
 static func _mesh(kind: int) -> ArrayMesh:
 	if _meshes.has(kind):
 		return _meshes[kind] as ArrayMesh
+	var dark := MeshUtil.pbr_mat("metal_plate_02", Color(0.22, 0.24, 0.26), 0.55, 0.55, 0.4)
+	var bark := MeshUtil.pbr_mat("brown_leather", Color(0.38, 0.26, 0.16), 0.92, 0.0, 0.5)
+	var concrete := MeshUtil.pbr_mat("hangar_concrete_floor", Color(0.75, 0.74, 0.72), 0.92, 0.0, 0.25)
+
+	# Prefer real A6 Blender GLB merged into our exact 2-surface ArrayMesh batching layout.
+	var slot_id: String = str(PROP_SLOTS.get(kind, ""))
+	if slot_id != "" and ContentRegistry.is_real(slot_id):
+		var gpath: String = ContentRegistry.resolve_path(slot_id)
+		if gpath.ends_with(".glb") and ResourceLoader.exists(gpath):
+			var ps: PackedScene = load(gpath) as PackedScene
+			if ps != null:
+				var inst: Node = ps.instantiate()
+				var s0: Array = []
+				var s1: Array = []
+				_collect_glb_parts(inst, Transform3D.IDENTITY, s0, s1, kind == PropStats.Kind.LAMP)
+				inst.free()
+				if not s0.is_empty():
+					var gam: ArrayMesh = MeshUtil.merged(s0, null)
+					if not s1.is_empty():
+						var sec_mat: Material = bark if kind == PropStats.Kind.TREE else (concrete if kind == PropStats.Kind.CANOPY else dark)
+						MeshUtil.merged(s1, sec_mat, gam)
+					_meshes[kind] = gam
+					return gam
+
 	var am: ArrayMesh
-	var dark := MeshUtil.mat(Color(0.12, 0.13, 0.15), 0.3, 0.4)
-	var concrete := MeshUtil.mat(Color(0.5, 0.49, 0.47), 0.9)
 	match kind:
 		PropStats.Kind.CAR:
 			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(2.0, 0.8, 4.6)), _at(0.0, 0.55, 0.0)]], null)
@@ -249,7 +302,7 @@ static func _mesh(kind: int) -> ArrayMesh:
 			MeshUtil.merged([[MeshUtil.box_mesh(Vector3(0.6, 0.25, 0.9)), _at(0.0, 9.65, -2.0)]], null, am)
 		PropStats.Kind.TREE:
 			am = MeshUtil.merged([[_sphere(3.0), _at(0.0, 6.5, 0.0)]], null)
-			MeshUtil.merged([[MeshUtil.cylinder_mesh(0.35, 0.5, 4.5, 6), _at(0.0, 2.25, 0.0)]], MeshUtil.mat(Color(0.3, 0.2, 0.13), 0.95), am)
+			MeshUtil.merged([[MeshUtil.cylinder_mesh(0.35, 0.5, 4.5, 6), _at(0.0, 2.25, 0.0)]], bark, am)
 		PropStats.Kind.FUEL_TANK:
 			am = MeshUtil.merged([[MeshUtil.cylinder_mesh(1.8, 1.8, 10.0, 16), Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, 2.1, 0.0))]], null)
 			MeshUtil.merged([[MeshUtil.box_mesh(Vector3(2.8, 0.6, 0.8)), _at(0.0, 0.3, 3.5)], [MeshUtil.box_mesh(Vector3(2.8, 0.6, 0.8)), _at(0.0, 0.3, -3.5)]], concrete, am)
@@ -293,7 +346,7 @@ static func _sphere(r: float) -> SphereMesh:
 static func _paint(c: Color) -> StandardMaterial3D:
 	var key: int = c.to_rgba32()
 	if not _paints.has(key):
-		_paints[key] = MeshUtil.mat(c, 0.5, 0.2)
+		_paints[key] = MeshUtil.pbr_mat("metal_plate_02", c.lerp(Color.WHITE, 0.15), 0.65, 0.25, 0.35)
 	return _paints[key] as StandardMaterial3D
 
 

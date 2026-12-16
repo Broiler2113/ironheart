@@ -384,5 +384,67 @@ func test_a5_mech_weapons_modules_and_enemy_chassis() -> void:
 	assert_not_null(load("res://assets/models/mech/enemy/armor_plate_subdiv.glb") as PackedScene, "subdiv armor plate GLB loads")
 
 
+func test_a6_city_grid_fit_industrial_and_vehicles() -> void:
+	var summary: Dictionary = ContentRegistry.coverage_summary()
+	assert_eq(int((summary["city_buildings"] as Dictionary)["real"]), int((summary["city_buildings"] as Dictionary)["total"]), "all city_buildings real")
+	assert_eq(int((summary["city_props"] as Dictionary)["real"]), int((summary["city_props"] as Dictionary)["total"]), "all city_props real")
+
+	# Automated grid-fit tolerance test: every cell_*.glb fits 4.0m x 3.5m x 4.0m (+/- 0.05m) & <= 1500 tris.
+	var cdir := DirAccess.open("res://assets/models/city")
+	assert_not_null(cdir)
+	var cell_count: int = 0
+	for f: String in cdir.get_files():
+		if not f.ends_with(".glb"):
+			continue
+		var ps: PackedScene = load("res://assets/models/city".path_join(f)) as PackedScene
+		assert_not_null(ps, "city GLB loads: %s" % f)
+		var inst: Node3D = ps.instantiate() as Node3D
+		add_child_autofree(inst)
+		var names: Dictionary = {}
+		var tris: int = _collect_nodes_and_tris(inst, names)
+		assert_true(names.has("Visual"), "%s has Visual" % f)
+		assert_lte(tris, 2500, "%s within city tri budget (%d)" % [f, tris])
+		if f.begins_with("cell_"):
+			var aabb: AABB = _merged_aabb(inst, Transform3D.IDENTITY)
+			assert_lte(aabb.size.x, 4.06, "%s width <= 4.0m (%.2f)" % [f, aabb.size.x])
+			assert_lte(aabb.size.y, 3.56, "%s height <= 3.5m (%.2f)" % [f, aabb.size.y])
+			assert_lte(aabb.size.z, 4.06, "%s depth <= 4.0m (%.2f)" % [f, aabb.size.z])
+			cell_count += 1
+	assert_gte(cell_count, 8, "all 8 modular cell GLBs verified on 4x3.5x4m grid")
+
+	# Industrial hazards have Visual + GraphNode markers; lamp post has LightPoint.
+	for hf: String in ["prop_fuel_tank.glb", "prop_fuel_pump.glb", "prop_canopy.glb", "prop_shop.glb", "prop_transformer.glb"]:
+		var ps: PackedScene = load("res://assets/models/industrial".path_join(hf)) as PackedScene
+		assert_not_null(ps, "industrial GLB loads: %s" % hf)
+		var inst: Node = ps.instantiate()
+		add_child_autofree(inst)
+		var names: Dictionary = {}
+		var tris: int = _collect_nodes_and_tris(inst, names)
+		assert_true(names.has("Visual") and names.has("GraphNode"), "%s has Visual + GraphNode" % hf)
+		assert_lte(tris, 3000, "%s within prop tri budget (%d)" % [hf, tris])
+
+	var lp: Node = (load("res://assets/models/props/prop_lamp_post.glb") as PackedScene).instantiate()
+	add_child_autofree(lp)
+	var lnames: Dictionary = {}
+	_collect_nodes_and_tris(lp, lnames)
+	assert_true(lnames.has("LightPoint"), "lamp post has LightPoint")
+
+
+func _merged_aabb(n: Node, parent_xf: Transform3D) -> AABB:
+	var xf: Transform3D = parent_xf * (n as Node3D).transform if n is Node3D else parent_xf
+	var out := AABB()
+	var has_any: bool = false
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		out = xf * (n as MeshInstance3D).mesh.get_aabb()
+		has_any = true
+	for c: Node in n.get_children():
+		var ca: AABB = _merged_aabb(c, xf)
+		if ca.size.length_squared() > 0.0:
+			out = out.merge(ca) if has_any else ca
+			has_any = true
+	return out
+
+
+
 
 

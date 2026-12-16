@@ -755,12 +755,12 @@ static func _roof_prop(roof: int, tall: int) -> PackedScene:
 	if _roof_props.has(key):
 		return _roof_props[key] as PackedScene
 	var prop := Node3D.new()
-	var metal := MeshUtil.mat(Color(0.3, 0.3, 0.32), 0.6, 0.5)
+	var metal := MeshUtil.pbr_mat("metal_plate_02", Color(0.45, 0.47, 0.50), 0.6, 0.6, 0.35)
 	if roof == BuildingArchetype.Roof.WATER_TOWER:
 		for k: int in 4:
 			var a: float = PI * 0.25 + PI * 0.5 * float(k)
 			MeshUtil.cylinder(0.2, 0.2, 5.0, metal, prop, Vector3(cos(a) * 1.8, 2.5, sin(a) * 1.8), Vector3.ZERO, 6)
-		MeshUtil.cylinder(2.6, 2.6, 4.5, MeshUtil.mat(Color(0.45, 0.32, 0.22), 0.9), prop, Vector3(0.0, 7.2, 0.0), Vector3.ZERO, 14)
+		MeshUtil.cylinder(2.6, 2.6, 4.5, MeshUtil.pbr_mat("brown_leather", Color(0.55, 0.40, 0.28), 0.88, 0.0, 0.35), prop, Vector3(0.0, 7.2, 0.0), Vector3.ZERO, 14)
 		MeshUtil.cylinder(0.3, 2.8, 1.6, metal, prop, Vector3(0.0, 10.2, 0.0), Vector3.ZERO, 14)
 	else:
 		var h := float(tall)
