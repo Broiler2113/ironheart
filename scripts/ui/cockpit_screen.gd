@@ -143,19 +143,34 @@ func _schematic() -> Dictionary:
 	for c: StringName in it.ids:
 		parts[c] = 0.0 if it.destroyed(c) else it.fraction(c)
 		mark_counts[c] = (it.marks[c] as DamageMarks).size() if it.marks.has(c) else 0
+	var sel: StringName = it.menu_entry() if it.menu_open else &""
+	var hov: StringName = mech.cockpit.hover_schematic_part if mech.cockpit else &""
 	return {
 		"parts": parts,
 		"marks": mark_counts,
 		"structure": it.structure / maxf(mech.stats.structure_max, 1.0),
 		"repairing": it.repairing,
 		"repair_left": it.repair_left,
+		"repair_duration": mech.stats.repair_duration,
 		"menu_open": it.menu_open,
 		"menu_index": it.menu_index,
+		"selected_part": sel,
+		"hover_part": hov,
 		"charges": it.charges,
 		"damaged": mech.stats.damaged_threshold,
 		"heat_warn": mech.heat.is_warning(),
 		"overheated": mech.heat.is_overheated(),
 	}
+
+
+## Maps a pixel position on S1 SCHEMATIC to its mech component id (or &"").
+## Reactor is tested before torso because its box sits inside the torso box.
+static func schematic_part_at(px: Vector2) -> StringName:
+	for c: StringName in [&"reactor", &"sensors", &"cockpit", &"left_arm", &"right_arm", &"legs", &"torso"]:
+		var r: Rect2 = BLOCKS[c] as Rect2
+		if r.grow(4.0).has_point(px):
+			return c
+	return &""
 
 
 func _tactical() -> Dictionary:
@@ -438,6 +453,11 @@ func _col(f: float, threshold: float, fg: Color, warn: Color, crit: Color) -> Co
 func _draw_schematic(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color) -> void:
 	var parts: Dictionary = data["parts"]
 	var marks: Dictionary = data.get("marks", {})
+	var menu_open: bool = bool(data.get("menu_open", false))
+	var sel_part: StringName = data.get("selected_part", &"") as StringName
+	var hov_part: StringName = data.get("hover_part", &"") as StringName
+	var rep_part: StringName = data.get("repairing", &"") as StringName
+	var pulse: bool = fmod(_clock * 4.0, 1.0) < 0.65
 	for c: StringName in BLOCKS:
 		if not parts.has(c):
 			continue
@@ -449,13 +469,24 @@ func _draw_schematic(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color
 		var mc: int = int(marks.get(c, 0))
 		if mc > 0:
 			_text(r.position + Vector2(3, 12), "x%d" % mc, warn, 10)
-		if data["repairing"] == c:
-			draw_rect(r.grow(3.0), warn, false, 1.5)
+		if rep_part == c:
+			draw_rect(r.grow(3.5), fg if pulse else warn, false, 2.0)
+		elif (menu_open and sel_part == c) or (not menu_open and hov_part == c):
+			var hl: Color = fg if pulse else sec
+			draw_rect(r.grow(3.0), hl, false, 2.0)
 	var s: float = float(data["structure"])
 	_bar(Rect2(256, 36, 14, 140), s, _col(s, 0.25, fg, warn, crit), true)
 	_text(Vector2(246, 192), "STR", dim, 11)
 	_text(Vector2(8, 190), "REPAIR x%d" % int(data["charges"]), fg if int(data["charges"]) > 0 else crit, 13)
-	if bool(data.get("overheated", false)):
+	if rep_part != &"":
+		var left: float = float(data.get("repair_left", 0.0))
+		_text(Vector2(98, 190), "FIX %s %.1fs" % [MechIntegrity.part_label(rep_part), left], fg, 12)
+	elif menu_open:
+		var lbl: String = "CANCEL" if sel_part == &"" else "%s %d%%" % [MechIntegrity.part_label(sel_part), roundi(float(parts.get(sel_part, 0.0)) * 100.0)]
+		_text(Vector2(98, 190), "PICK: %s" % lbl, fg if pulse else warn, 12)
+	elif hov_part != &"":
+		_text(Vector2(98, 190), "CLICK: %s" % MechIntegrity.part_label(hov_part), sec, 12)
+	elif bool(data.get("overheated", false)):
 		_text(Vector2(105, 190), "OVERHEAT", crit, 12)
 	elif bool(data.get("heat_warn", false)):
 		_text(Vector2(105, 190), "HEAT WARN", warn, 12)

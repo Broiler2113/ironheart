@@ -293,16 +293,69 @@ func _finish_repair() -> void:
 	structure = maxf(structure, minf(structure + float(hp[c]) - before, stats.repair_cap * stats.structure_max))
 
 
-## The repair button and target cycling: the first press opens the menu on
-## the most damaged part, cycle moves the selection (the last row cancels),
-## the next press confirms. Returns the component a repair started on.
-func menu_input(pressed: bool, cycle: int) -> StringName:
+## Projected integrity fraction after one field repair on `c`.
+func repair_preview_fraction(c: StringName) -> float:
+	var cur: float = fraction(c)
+	return maxf(cur, minf(cur + stats.repair_amount, stats.repair_cap))
+
+
+## Human-readable diegetic label for a mech component.
+static func part_label(c: StringName) -> String:
+	match c:
+		&"cockpit":
+			return "COCKPIT"
+		&"sensors":
+			return "SENSORS"
+		&"torso":
+			return "TORSO"
+		&"reactor":
+			return "REACTOR"
+		&"left_arm":
+			return "LEFT ARM"
+		&"right_arm":
+			return "RIGHT ARM"
+		&"legs":
+			return "LEGS"
+	return String(c).to_upper().replace("_", " ")
+
+
+## Directly targets component `c` (e.g. clicking a block on S1 SCHEMATIC in
+## panel mode). Starts repairing immediately if repairable; if already at cap,
+## opens the repair selector focused on `c` so the pilot sees why.
+func direct_repair_pick(c: StringName) -> StringName:
+	if repairing != &"" or charges <= 0:
+		return &""
+	var idx: int = ids.find(c)
+	if idx < 0:
+		return &""
+	menu_index = idx
+	if start_repair(c):
+		return c
+	menu_open = true
+	return &""
+
+
+## The repair button and selection controls: first press opens the menu on
+## the most damaged part; `cycle` moves the selection (the last row cancels);
+## `pick_index` (0..ids.size()-1) selects a component directly (and repairs it
+## immediately if repairable); `cancel` closes the menu without spending a
+## charge; pressing repair again confirms the highlighted row.
+func menu_input(pressed: bool, cycle: int, pick_index: int = -1, cancel: bool = false) -> StringName:
 	if repairing != &"":
 		return &""
 	if not menu_open:
 		if pressed and charges > 0:
 			menu_open = true
 			menu_index = _most_damaged()
+		return &""
+	if cancel:
+		menu_open = false
+		return &""
+	if pick_index >= 0 and pick_index < ids.size():
+		menu_index = pick_index
+		var chosen: StringName = ids[pick_index]
+		if start_repair(chosen):
+			return chosen
 		return &""
 	if cycle != 0:
 		menu_index = posmod(menu_index + cycle, ids.size() + 1)

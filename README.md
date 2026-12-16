@@ -45,7 +45,7 @@ The same `-- --start` and `-- --quality=` arguments work on an exported build.
 | Power preset Weapons / Shield / Mobility / Balanced | 1 / 2 / 3 / 4 | LB + D-pad up / right / down / left |
 | Fine power adjustment | Ctrl + 1/2/3 | n/a |
 | Cycle target part | Tab, mouse wheel | Tap right stick click |
-| Repair (press to open, Tab to choose a part, press again to confirm; last row cancels) | H | n/a yet |
+| Repair (press to open diegetic selector; `1`–`7`, Tab/wheel, Up/Down, or click a part on S1 SCHEMATIC in panel mode to choose; press again/Enter to confirm, Esc to cancel) | H | n/a yet |
 | Windshield wipers | B | n/a |
 | Panel mode: hand cursor on the console's buttons, switches and vent lever (each also has its hotkey above; Settings has "Hotkeys only") | Hold Ctrl, click LMB | Hold Back, A |
 | Skip intro | Enter | A |

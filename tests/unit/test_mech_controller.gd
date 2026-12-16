@@ -311,6 +311,43 @@ func test_repair_through_the_menu_locks_weapons() -> void:
 	assert_eq(mech.integrity.charges, GameState.difficulty.repair_charges - 1)
 
 
+func test_repair_choice_via_number_key_and_schematic_click() -> void:
+	_cripple(&"left_arm", 0.3)
+	_cripple(&"cockpit", 0.5)
+	_cripple(&"sensors", 0.45)
+	var s1: CockpitScreen = mech.cockpit.screen_by_id(&"S1")
+	assert_not_null(s1)
+	# Every component block on S1 maps to its component id (including reactor inside torso).
+	for c: StringName in CockpitScreen.BLOCKS:
+		var r: Rect2 = CockpitScreen.BLOCKS[c] as Rect2
+		var pt: Vector2 = r.get_center() if c != &"torso" else Vector2(r.position.x + 8.0, r.position.y + 8.0)
+		assert_eq(CockpitScreen.schematic_part_at(pt), c, "S1 click maps to %s" % c)
+
+	# Open repair menu: S1 reflects selected_part on the most damaged component.
+	mech.input.repair_pressed = true
+	_run(DT)
+	assert_true(mech.integrity.menu_open)
+	s1.gather_now()
+	assert_eq(s1.data["selected_part"], &"left_arm")
+
+	# Pick cockpit directly with key 1 (index 0) while simulating preset_pressed = 0:
+	# repair menu consumes key 1 so power preset does NOT switch away from BALANCED.
+	var prev_preset: int = mech.power.preset
+	var cockpit_idx: int = mech.integrity.ids.find(&"cockpit")
+	mech.input.repair_pick = cockpit_idx
+	mech.input.preset_pressed = 0
+	_run(DT)
+	assert_eq(mech.integrity.repairing, &"cockpit", "chose cockpit instead of default left_arm")
+	assert_eq(mech.power.preset, prev_preset, "number pick did not change power preset")
+	_run(mech.stats.repair_duration + 0.05)
+	assert_eq(mech.integrity.repairing, &"")
+
+	# Clicking sensors directly on S1 SCHEMATIC repairs sensors immediately.
+	mech.input.schematic_part = &"sensors"
+	_run(DT)
+	assert_eq(mech.integrity.repairing, &"sensors")
+
+
 ## Spec v2 14: hits mark the part's plate; a destroyed part's plate flies
 ## off and a repair puts it back with fewer marks.
 func test_hits_mark_plates_and_lost_plates_fly_off() -> void:

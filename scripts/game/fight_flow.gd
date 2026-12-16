@@ -149,6 +149,10 @@ func claim_salvage(index: int) -> Dictionary:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause"):
+		if not get_tree().paused and arena and arena.mech and arena.mech.integrity and arena.mech.integrity.menu_open:
+			arena.mech.integrity.menu_open = false
+			get_viewport().set_input_as_handled()
+			return
 		if not menu.back() and _end_left < 0.0 and not menu.showing_end:
 			set_paused(not get_tree().paused)
 		get_viewport().set_input_as_handled()

@@ -27,6 +27,7 @@ static func release_widgets() -> Array[HudWidgetDef]:
 			HudWidgetDef.make(&"glass.lock_warnings", "Incoming Lock-On Warnings", &"glass", 0, false),
 			HudWidgetDef.make(&"glass.pattern_readout", "Attack Pattern Readout", &"glass", 2, false),
 			HudWidgetDef.make(&"glass.grapple_prompt", "Grapple / Finisher Prompts", &"glass", 0, false),
+			HudWidgetDef.make(&"glass.repair_select", "Diegetic Field Repair Selector", &"glass", 0, false),
 			HudWidgetDef.make(&"glass.subtitles_mirror", "Optional Subtitle Mirror", &"glass", 0, false),
 			HudWidgetDef.make(&"glass.boot_sequence", "Cockpit Boot Sequence", &"glass", 0, false),
 			# Required diegetic cockpit screens S1..S7 (spec 1.2)

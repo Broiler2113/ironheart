@@ -642,15 +642,23 @@ func shattered_fraction() -> float:
 
 # --- panel mode & tactical table -------------------------------------------------
 
+var hover_schematic_part: StringName = &""
+
+
 func update_panel(input: MechInput, cam: Camera3D) -> void:
 	panel_active = input.panel
 	hover = null
+	hover_schematic_part = &""
 	if input.panel:
 		var view: Vector2 = get_viewport().get_visible_rect().size
 		cursor = (cursor + input.cursor_delta / view).clamp(Vector2.ZERO, Vector2.ONE)
 		hover = pick(cam, cursor * view)
+		if hover == null and cam and mech:
+			hover_schematic_part = schematic_part(cam, cursor * view)
 		if input.panel_click and hover:
 			click(hover, input)
+		elif input.panel_click and hover_schematic_part != &"":
+			input.schematic_part = hover_schematic_part
 		elif input.panel_click and cam and mech:
 			input.mark = tactical_point(cam, cursor * view)
 	for c: PanelControl in controls:
@@ -661,6 +669,22 @@ func update_panel(input: MechInput, cam: Camera3D) -> void:
 func click(c: PanelControl, input: MechInput) -> void:
 	if c.activate() and c.kind != PanelControl.Kind.LEVER:
 		input.press(c.action)
+
+
+func schematic_part(cam: Camera3D, at: Vector2) -> StringName:
+	var quad: MeshInstance3D = screen_quad_by_id(&"S1")
+	if quad == null:
+		return &""
+	var sz: Vector2 = screen_sizes.get(&"S1", SCREEN_SIZE) as Vector2
+	var hit: Variant = Plane(quad.global_basis.z.normalized(), quad.global_position) \
+		.intersects_ray(cam.project_ray_origin(at), cam.project_ray_normal(at))
+	if hit == null:
+		return &""
+	var local: Vector3 = quad.global_transform.affine_inverse() * (hit as Vector3)
+	var uv := Vector2(local.x / sz.x + 0.5, 0.5 - local.y / sz.y)
+	if uv.x < 0.0 or uv.x > 1.0 or uv.y < 0.0 or uv.y > 1.0:
+		return &""
+	return CockpitScreen.schematic_part_at(uv * Vector2(CockpitScreen.SIZE))
 
 
 func tactical_point(cam: Camera3D, at: Vector2) -> Vector3:

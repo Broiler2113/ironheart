@@ -445,6 +445,7 @@ func _draw() -> void:
 	_draw_phase_card(crit_c)
 	_draw_grapple(pri, alert_c, crit_c)
 	_draw_warnings(pri, alert_c, crit_c)
+	_draw_repair_menu(pri, sec, alert_c, crit_c)
 	if Settings.mirror_subtitles_on_glass:
 		_draw_subtitle_mirror(pri)
 
@@ -911,6 +912,72 @@ func _draw_warnings(pri: Color, alert_c: Color, crit_c: Color) -> void:
 		_text(Vector2(size.x * 0.5 - 48.0, 324.0), "VENTING", alert_c, 18)
 	elif mech.heat.is_warning() and _blink < 0.6:
 		_text(Vector2(size.x * 0.5 - 70.0, 324.0), "HEAT WARNING", pri, 18)
+
+
+func _draw_repair_menu(pri: Color, sec: Color, alert_c: Color, crit_c: Color) -> void:
+	var it: MechIntegrity = mech.integrity
+	if it == null or mech.destroyed:
+		return
+	var left_x: float = maxf(size.x * 0.14, 180.0)
+	if it.repairing != &"":
+		var dur: float = maxf(mech.stats.repair_duration, 0.1)
+		var prog: float = clampf(1.0 - it.repair_left / dur, 0.0, 1.0)
+		var bw: float = 360.0
+		var bh: float = 64.0
+		var bp := Vector2(left_x, size.y * 0.56)
+		draw_rect(Rect2(bp, Vector2(bw, bh)), Color(0.02, 0.03, 0.04, 0.82))
+		draw_rect(Rect2(bp, Vector2(bw, bh)), alert_c, false, 1.8)
+		_text(bp + Vector2(12.0, 22.0), "REPAIRING %s  %.1fs" % [MechIntegrity.part_label(it.repairing), it.repair_left], alert_c, 16)
+		_bar(bp + Vector2(12.0, 32.0), "PATCH", prog, sec, "WEAPONS OFF", 170.0, 14.0)
+		return
+	if not it.menu_open:
+		return
+	var rows: int = it.ids.size() + 1
+	var row_h: float = 26.0
+	var pw: float = 440.0
+	var ph: float = 64.0 + float(rows) * row_h
+	var origin := Vector2(left_x, clampf(size.y * 0.38, 130.0, size.y - ph - 90.0))
+	draw_rect(Rect2(origin, Vector2(pw, ph)), Color(0.02, 0.03, 0.04, 0.82))
+	draw_rect(Rect2(origin, Vector2(pw, ph)), pri, false, 2.0)
+	_text(origin + Vector2(12.0, 22.0), "FIELD REPAIR // SELECT PART  [CHARGES: %d]" % it.charges, pri, 15)
+	draw_line(origin + Vector2(10.0, 30.0), origin + Vector2(pw - 10.0, 30.0), Color(pri, 0.5), 1.0)
+	var y: float = origin.y + 36.0
+	for i: int in it.ids.size():
+		var c: StringName = it.ids[i]
+		var sel: bool = it.menu_index == i
+		var frac: float = it.fraction(c)
+		var can_fix: bool = it.can_repair(c)
+		var row_r := Rect2(origin.x + 8.0, y, pw - 16.0, row_h - 2.0)
+		if sel:
+			draw_rect(row_r, Color(pri, 0.26))
+			draw_rect(row_r, pri, false, 1.6)
+		var row_col: Color = pri if sel else (crit_c if it.destroyed(c) else (alert_c if it.damaged(c) else sec))
+		if not can_fix and not sel:
+			row_col = Color(row_col, 0.62)
+		var prefix: String = ">" if sel else " "
+		_text(Vector2(row_r.position.x + 6.0, y + 17.0), "%s[%d] %-9s" % [prefix, i + 1, MechIntegrity.part_label(c)], row_col, 14)
+		var bar_r := Rect2(row_r.position.x + 158.0, y + 6.0, 92.0, 12.0)
+		draw_rect(bar_r, Color(0.0, 0.0, 0.0, 0.55))
+		draw_rect(Rect2(bar_r.position, Vector2(bar_r.size.x * clampf(frac, 0.0, 1.0), bar_r.size.y)), Color(row_col, 0.9))
+		draw_rect(bar_r, Color(row_col, 0.85), false, 1.0)
+		var status: String
+		if not can_fix:
+			status = "%3d%% AT CAP" % roundi(frac * 100.0)
+		else:
+			var after: int = roundi(it.repair_preview_fraction(c) * 100.0)
+			status = "DOWN -> %d%%" % after if it.destroyed(c) else "%3d%% -> %d%%" % [roundi(frac * 100.0), after]
+		_text(Vector2(bar_r.end.x + 12.0, y + 17.0), status, row_col, 13)
+		y += row_h
+	# Cancel row (last index)
+	var cancel_sel: bool = it.menu_index == it.ids.size()
+	var cancel_r := Rect2(origin.x + 8.0, y, pw - 16.0, row_h - 2.0)
+	if cancel_sel:
+		draw_rect(cancel_r, Color(alert_c, 0.24))
+		draw_rect(cancel_r, alert_c, false, 1.5)
+	_text(Vector2(cancel_r.position.x + 6.0, y + 17.0), "%s[ESC] CANCEL" % (">" if cancel_sel else " "), alert_c if cancel_sel else Color(pri, 0.78), 14)
+	var rep_key: String = Bindings.key(&"repair")
+	var cyc_key: String = Bindings.key(&"cycle_target")
+	_text(Vector2(origin.x + 12.0, origin.y + ph - 8.0), "[1-7 / %s / UP-DN] PICK  [%s / ENTER] REPAIR" % [cyc_key, rep_key], Color(pri, 0.88), 12)
 
 
 func _draw_subtitle_mirror(pri: Color) -> void:

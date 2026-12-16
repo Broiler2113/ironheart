@@ -1015,12 +1015,27 @@ func _crack_glass(at: Vector3, amount: float) -> void:
 
 
 ## Repair menu and the running repair, acid burns, sparks in a damaged
-## cockpit. While the menu is open, target cycling moves its selection.
+## cockpit. While the menu is open, target cycling / arrows / keys 1-7 pick a
+## component (suppressing target & power-preset changes), and clicking any part
+## on S1 SCHEMATIC in panel mode targets it directly.
 func _update_integrity(delta: float) -> void:
 	var menu_was_open: bool = integrity.menu_open
-	var started: StringName = integrity.menu_input(input.repair_pressed, input.cycle_target)
+	var prev_idx: int = integrity.menu_index
+	var started: StringName = &""
+	if input.schematic_part != &"":
+		started = integrity.direct_repair_pick(input.schematic_part)
+	else:
+		var confirm: bool = input.repair_pressed or (menu_was_open and input.repair_confirm)
+		var step: int = input.cycle_target + (input.repair_cycle if menu_was_open else 0)
+		var pick: int = input.repair_pick if menu_was_open else -1
+		started = integrity.menu_input(confirm, step, pick, menu_was_open and input.repair_cancel)
 	if menu_was_open:
 		input.cycle_target = 0
+		if input.repair_pick >= 0:
+			input.preset_pressed = -1
+	if not is_enemy and started == &"" and ((not menu_was_open and integrity.menu_open) or (menu_was_open and integrity.menu_open and integrity.menu_index != prev_idx)):
+		if AudioManager.has_event(&"ui_click"):
+			AudioManager.play(&"ui_click")
 	if started != &"" and not is_enemy:
 		Events.mech_repair_started.emit(started)
 	var was_repairing: StringName = integrity.repairing
@@ -1325,6 +1340,12 @@ func debug_capture_setup(setup: String) -> void:
 				_mark_plate(c, DamageInfo.make(0.0, [0, 5, 2][i % 3], at, Vector3.ZERO, null), r.randf_range(40.0, 400.0))
 	if names.has("sensors"):
 		integrity.hp[&"sensors"] = integrity.max_hp(&"sensors") * 0.1
+	if names.has("repair_menu"):
+		integrity.hp[&"left_arm"] = integrity.max_hp(&"left_arm") * 0.28
+		integrity.hp[&"torso"] = integrity.max_hp(&"torso") * 0.52
+		integrity.hp[&"legs"] = integrity.max_hp(&"legs") * 0.0
+		integrity.menu_open = true
+		integrity.menu_index = integrity.ids.find(&"torso")
 	if names.has("thermal"):
 		stats.thermal = 1.0
 	if names.has("support"):  # artillery on the monster half a second in
