@@ -403,9 +403,7 @@ func _build_ground_cover() -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "GroundCover"
 	mmi.multimesh = mm
-	var mat := MeshUtil.mat(Color.WHITE, 0.95)
-	mat.vertex_color_use_as_albedo = true
-	mmi.material_override = mat
+	mmi.material_override = MeshUtil.pbr_mat("hangar_concrete_floor", Color(1.25, 1.25, 1.25), 0.94, 0.0, 0.14, true, true)
 	add_child(mmi)
 
 
@@ -434,7 +432,8 @@ func _build_edge() -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "EdgeRubble"
 	mmi.multimesh = mm
-	mmi.material_override = MeshUtil.mat(snowed(biome.edge if biome else EDGE_ROCK, 0.5), 1.0)
+	var edge_tint: Color = snowed(biome.edge if biome else EDGE_ROCK, 0.5).lerp(Color.WHITE, 0.35)
+	mmi.material_override = MeshUtil.pbr_mat("rock_face_03", edge_tint, 0.98, 0.0, 0.10, true, false)
 	add_child(mmi)
 
 

@@ -1,12 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://shaders/master_surface.gdshader" id="1_u11d8"]
+[ext_resource type="Shader" path="res://shaders/master_surface.gdshader" id="1_mh3cl"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/glass_grime_normal.png" id="2_dinbv"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/glass_grime_orm.png" id="3_f1js7"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_u11d8")
+shader = ExtResource("1_mh3cl")
 shader_parameter/albedo_tint = Color(0.16, 0.24, 0.28, 1)
+shader_parameter/orm_tex = ExtResource("3_f1js7")
 shader_parameter/has_textures = null
+shader_parameter/detail_normal_tex = ExtResource("2_dinbv")
+shader_parameter/has_detail_normal = true
+shader_parameter/detail_normal_scale = 4.5
+shader_parameter/detail_normal_strength = 0.42
 shader_parameter/use_triplanar = true
 shader_parameter/uv_scale = 0.5
 shader_parameter/normal_strength = null

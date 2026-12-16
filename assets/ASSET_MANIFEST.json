@@ -3,6 +3,110 @@
   "allow_noncommercial": false,
   "entries": [
     {
+      "id": "authored_decal_library",
+      "name": "Battlefield & Industrial Decal Library (10 decals)",
+      "type": "texture",
+      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-16",
+      "sha256": "40dfb55aa043f3ebf702da4111bd36663a7a553fda2d8e103e09daa097c398ff",
+      "local_paths": [
+        "assets/textures/decals/decal_scorch.png",
+        "assets/textures/decals/decal_crater.png",
+        "assets/textures/decals/decal_crack.png",
+        "assets/textures/decals/decal_bullet_hole.png",
+        "assets/textures/decals/decal_hazard_stripe.png",
+        "assets/textures/decals/decal_stencil_01.png",
+        "assets/textures/decals/decal_rust_patch.png",
+        "assets/textures/decals/decal_blood_splat.png",
+        "assets/textures/decals/decal_acid_burn.png",
+        "assets/textures/decals/decal_road_markings.png"
+      ],
+      "modifications": "10x 512px RGBA decals: scorch, crater, crack, bullet hole, hazard stripe, stencil, rust, blood, acid, road markings.",
+      "used_in_slots": [
+        "vfx.explosion",
+        "vfx.blood_spray",
+        "vfx.acid_splash"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "authored_detail_and_glass",
+      "name": "Micro Detail Normals & Armoured Glass Maps",
+      "type": "texture",
+      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-16",
+      "sha256": "80e039889375be3436196c2b28e17c0cf35df67dde423655ae18f73f6832737c",
+      "local_paths": [
+        "assets/textures/materials/detail_concrete_normal.png",
+        "assets/textures/materials/detail_metal_normal.png",
+        "assets/textures/materials/glass_grime_normal.png",
+        "assets/textures/materials/glass_grime_orm.png"
+      ],
+      "modifications": "512px micro detail normal layers + glass grime normal/ORM.",
+      "used_in_slots": [
+        "material.master.glass",
+        "material.master.concrete",
+        "material.master.metal_bare"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "authored_trim_industrial",
+      "name": "Industrial Hull Trim Sheet",
+      "type": "texture",
+      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-16",
+      "sha256": "f4a235ad9f4d2c0e5a677a7298866fad12379a38a0b8e2f86e40ead7d1a3c813",
+      "local_paths": [
+        "assets/textures/materials/trim_industrial_albedo.png",
+        "assets/textures/materials/trim_industrial_normal.png",
+        "assets/textures/materials/trim_industrial_orm.png"
+      ],
+      "modifications": "1024px procedural trim sheet (rivets, hazard stripes, vents, steel panels, conduits).",
+      "used_in_slots": [
+        "material.master.metal_painted",
+        "material.master.metal_bare"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "authored_windshield_maps",
+      "name": "Cockpit Windshield Overlay Texture Set",
+      "type": "texture",
+      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-16",
+      "sha256": "1595d6671b83d736f488645cacf07c5177d7b40eaebe04a6d301af1d629fc5db",
+      "local_paths": [
+        "assets/textures/vfx/glass_crack_mask.png",
+        "assets/textures/vfx/glass_splatter_mask.png",
+        "assets/textures/vfx/glass_rain_normal.png",
+        "assets/textures/vfx/glass_frost_mask.png",
+        "assets/textures/vfx/glass_scratches.png"
+      ],
+      "modifications": "5x 512px cockpit glass masks/normals: crack, splatter, rain drops, frost, scratches.",
+      "used_in_slots": [
+        "vfx.glass_shards",
+        "vfx.rain"
+      ],
+      "approval": "approved"
+    },
+    {
       "id": "font_barlow_condensed",
       "name": "Barlow Condensed",
       "type": "font",
@@ -20,7 +124,7 @@
       "used_in_slots": [
         "ui.font.banner_display"
       ],
-      "approval": "proposed"
+      "approval": "approved"
     },
     {
       "id": "font_chakra_petch",
@@ -41,7 +145,7 @@
       "used_in_slots": [
         "ui.font.ui_heading"
       ],
-      "approval": "proposed"
+      "approval": "approved"
     },
     {
       "id": "font_share_tech_mono",
@@ -61,7 +165,51 @@
       "used_in_slots": [
         "ui.font.hud_mono"
       ],
-      "approval": "proposed"
+      "approval": "approved"
+    },
+    {
+      "id": "ph_brown_leather",
+      "name": "Brown Leather",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/brown_leather",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-16",
+      "sha256": "7e9e1d6566d1fd91d4ceb4966c4820361e85d53a7a828b6bab3b2a093a876cd1",
+      "local_paths": [
+        "assets/textures/materials/brown_leather_albedo.jpg",
+        "assets/textures/materials/brown_leather_normal.jpg",
+        "assets/textures/materials/brown_leather_orm.jpg"
+      ],
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "used_in_slots": [
+        "material.master.organic"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "ph_brown_mud_02",
+      "name": "Brown Mud 02",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/brown_mud_02",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-16",
+      "sha256": "058b6f12493305ec6b47cb5ea77f013c9e7e58216b34af3700a3d3d7d821732d",
+      "local_paths": [
+        "assets/textures/materials/brown_mud_02_albedo.jpg",
+        "assets/textures/materials/brown_mud_02_normal.jpg",
+        "assets/textures/materials/brown_mud_02_orm.jpg"
+      ],
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "used_in_slots": [
+        "biome.swamp.kit"
+      ],
+      "approval": "approved"
     },
     {
       "id": "ph_factory_brick",
@@ -83,7 +231,7 @@
       "used_in_slots": [
         "material.master.brick"
       ],
-      "approval": "proposed"
+      "approval": "approved"
     },
     {
       "id": "ph_green_metal_rust",
@@ -105,7 +253,7 @@
       "used_in_slots": [
         "material.master.metal_painted"
       ],
-      "approval": "proposed"
+      "approval": "approved"
     },
     {
       "id": "ph_hangar_concrete_floor",
@@ -127,7 +275,87 @@
       "used_in_slots": [
         "material.master.concrete"
       ],
-      "approval": "proposed"
+      "approval": "approved"
+    },
+    {
+      "id": "ph_industrial_sunset_02",
+      "name": "Industrial Sunset 02",
+      "type": "hdri",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/industrial_sunset_02",
+      "author": "Sergej Majboroda",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-16",
+      "sha256": "43ad8b5ae5de42a6d0123ed063ba6867488c2f90adf24efdf051781952b5e9cb",
+      "local_paths": [
+        "assets/textures/skies/industrial_sunset_02_1k.hdr"
+      ],
+      "modifications": "1K equirectangular HDR copied unmodified from _source.",
+      "used_in_slots": [
+        "sky.hdri.dusk"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "ph_kiara_1_dawn",
+      "name": "Kiara 1 Dawn",
+      "type": "hdri",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/kiara_1_dawn",
+      "author": "Greg Zaal",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-16",
+      "sha256": "ee70fb8c8fb3e34566802191d83b299e179ecc392b97639e6c750f66e161c8e2",
+      "local_paths": [
+        "assets/textures/skies/kiara_1_dawn_1k.hdr"
+      ],
+      "modifications": "1K equirectangular HDR copied unmodified from _source.",
+      "used_in_slots": [
+        "sky.hdri.dawn"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "ph_kloofendal_48d_partly_cloudy_puresky",
+      "name": "Kloofendal 48d Partly Cloudy (Pure Sky)",
+      "type": "hdri",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+      "author": "Greg Zaal, Jarod Guest",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-16",
+      "sha256": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798",
+      "local_paths": [
+        "assets/textures/skies/kloofendal_48d_partly_cloudy_puresky_1k.hdr"
+      ],
+      "modifications": "1K equirectangular HDR copied unmodified from _source.",
+      "used_in_slots": [
+        "sky.hdri.day"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "ph_kloofendal_overcast",
+      "name": "Kloofendal Overcast",
+      "type": "hdri",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/kloofendal_overcast",
+      "author": "Greg Zaal",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-16",
+      "sha256": "9b3f50a2c958ab7dc9c14562905f639de6cd74eb8a0af0d129650b2a6444a021",
+      "local_paths": [
+        "assets/textures/skies/kloofendal_overcast_1k.hdr"
+      ],
+      "modifications": "1K equirectangular HDR copied unmodified from _source.",
+      "used_in_slots": [
+        "sky.hdri.storm"
+      ],
+      "approval": "approved"
     },
     {
       "id": "ph_metal_plate_02",
@@ -149,7 +377,27 @@
       "used_in_slots": [
         "material.master.metal_bare"
       ],
-      "approval": "proposed"
+      "approval": "approved"
+    },
+    {
+      "id": "ph_modern_buildings_night",
+      "name": "Modern Buildings Night",
+      "type": "hdri",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/modern_buildings_night",
+      "author": "Greg Zaal",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-16",
+      "sha256": "a690048dcecabf5ed1ad773f7abdec7cce7b1fea4d89b17f054a18f3e0fa2919",
+      "local_paths": [
+        "assets/textures/skies/modern_buildings_night_1k.hdr"
+      ],
+      "modifications": "1K equirectangular HDR copied unmodified from _source.",
+      "used_in_slots": [
+        "sky.hdri.night"
+      ],
+      "approval": "approved"
     },
     {
       "id": "ph_overcast_industrial_courtyard",
@@ -169,7 +417,140 @@
       "used_in_slots": [
         "sky.hdri.overcast"
       ],
-      "approval": "proposed"
+      "approval": "approved"
+    },
+    {
+      "id": "ph_rock_face_03",
+      "name": "Rock Face 03",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/rock_face_03",
+      "author": "Dario Barresi, Rico Cilliers",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-16",
+      "sha256": "ea48e0e47ad42c8bd312476178b1248ec66f0eb19156a26a1c222f2a40caaf2d",
+      "local_paths": [
+        "assets/textures/materials/rock_face_03_albedo.jpg",
+        "assets/textures/materials/rock_face_03_normal.jpg",
+        "assets/textures/materials/rock_face_03_orm.jpg"
+      ],
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "used_in_slots": [
+        "biome.mountains.kit",
+        "biome.dam.kit"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "ph_rubber_tiles",
+      "name": "Rubber Tiles",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/rubber_tiles",
+      "author": "Amal Kumar",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-16",
+      "sha256": "07c66caf17f14b1eae8a60bfd11a3b00a88af0101d51aab370609a2f13bb8c04",
+      "local_paths": [
+        "assets/textures/materials/rubber_tiles_albedo.jpg",
+        "assets/textures/materials/rubber_tiles_normal.jpg",
+        "assets/textures/materials/rubber_tiles_orm.jpg"
+      ],
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "used_in_slots": [
+        "material.master.rubber"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "ph_sand_01",
+      "name": "Sand 01",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/sand_01",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-16",
+      "sha256": "a73b90eaa6d675ef57e7d48a8cf23e1f412e353ab2e29cf73930b8ecd4e76875",
+      "local_paths": [
+        "assets/textures/materials/sand_01_albedo.jpg",
+        "assets/textures/materials/sand_01_normal.jpg",
+        "assets/textures/materials/sand_01_orm.jpg"
+      ],
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "used_in_slots": [
+        "biome.desert.kit"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "ph_snow_02",
+      "name": "Snow 02",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/snow_02",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-16",
+      "sha256": "523a4e69c90b96d787dd69b897f29a2b3761a017024405c60aa630d1e8e9009a",
+      "local_paths": [
+        "assets/textures/materials/snow_02_albedo.jpg",
+        "assets/textures/materials/snow_02_normal.jpg",
+        "assets/textures/materials/snow_02_orm.jpg"
+      ],
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "used_in_slots": [
+        "biome.tundra.kit"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "ph_sparse_grass",
+      "name": "Sparse Grass",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/sparse_grass",
+      "author": "Amal Kumar",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-16",
+      "sha256": "ae94f2b34597b9108eefd88217f55eccaec6d6b382e858a478ee92df90e66617",
+      "local_paths": [
+        "assets/textures/materials/sparse_grass_albedo.jpg",
+        "assets/textures/materials/sparse_grass_normal.jpg",
+        "assets/textures/materials/sparse_grass_orm.jpg"
+      ],
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "used_in_slots": [
+        "biome.forest.kit"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "ph_volcanic_rock_tiles",
+      "name": "Volcanic Rock Tiles",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/volcanic_rock_tiles",
+      "author": "Charlotte Baglioni",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-16",
+      "sha256": "fc0de61673330dd57e9414332d9fe5da377aebafca24f560ceb9b29f3efec1d2",
+      "local_paths": [
+        "assets/textures/materials/volcanic_rock_tiles_albedo.jpg",
+        "assets/textures/materials/volcanic_rock_tiles_normal.jpg",
+        "assets/textures/materials/volcanic_rock_tiles_orm.jpg"
+      ],
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "used_in_slots": [
+        "biome.volcanic.kit"
+      ],
+      "approval": "approved"
     },
     {
       "id": "ph_worn_asphalt",
@@ -191,7 +572,7 @@
       "used_in_slots": [
         "material.master.asphalt"
       ],
-      "approval": "proposed"
+      "approval": "approved"
     }
   ]
 }

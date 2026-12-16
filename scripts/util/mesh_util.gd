@@ -3,6 +3,9 @@ extends RefCounted
 ## Primitive mesh and material helpers for the procedural placeholder art.
 
 
+static var _tex_cache: Dictionary = {}
+
+
 static func mat(color: Color, roughness: float = 0.8, metallic: float = 0.0, emission: Color = Color.BLACK, emission_energy: float = 1.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
@@ -13,6 +16,50 @@ static func mat(color: Color, roughness: float = 0.8, metallic: float = 0.0, emi
 		m.emission = emission
 		m.emission_energy_multiplier = emission_energy
 	return m
+
+
+## StandardMaterial3D wired to a real PBR texture trio (`<slug>_{albedo,normal,orm}.{jpg,png}`)
+## under res://assets/textures/materials/ with world-space triplanar mapping so large
+## surfaces (buildings, roads, terrain) stay crisp without UV stretching.
+static func pbr_mat(slug: String, tint: Color = Color.WHITE, roughness: float = 0.9, metallic: float = 0.0,
+		uv_scale: float = 0.2, triplanar: bool = true, vertex_color: bool = false, ext: String = "jpg") -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = tint
+	m.roughness = roughness
+	m.metallic = metallic
+	m.vertex_color_use_as_albedo = vertex_color
+	m.uv1_triplanar = triplanar
+	m.uv1_world_triplanar = triplanar
+	m.uv1_scale = Vector3(uv_scale, uv_scale, uv_scale)
+	var base: String = "res://assets/textures/materials/%s" % slug
+	var alb: Texture2D = _cached_tex("%s_albedo.%s" % [base, ext])
+	var nrm: Texture2D = _cached_tex("%s_normal.%s" % [base, ext])
+	var orm: Texture2D = _cached_tex("%s_orm.%s" % [base, ext])
+	if alb != null:
+		m.albedo_texture = alb
+	if nrm != null:
+		m.normal_enabled = true
+		m.normal_texture = nrm
+		m.normal_scale = 0.85
+	if orm != null:
+		m.roughness_texture = orm
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		m.ao_enabled = true
+		m.ao_texture = orm
+		m.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+		m.ao_light_affect = 0.65
+		if metallic > 0.01:
+			m.metallic_texture = orm
+			m.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+	return m
+
+
+static func _cached_tex(path: String) -> Texture2D:
+	if _tex_cache.has(path):
+		return _tex_cache[path] as Texture2D
+	var tex: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	_tex_cache[path] = tex
+	return tex
 
 
 static func unshaded(color: Color, transparent: bool = false) -> StandardMaterial3D:

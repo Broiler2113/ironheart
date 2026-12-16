@@ -318,6 +318,11 @@ func _build_glass_regions_from_def() -> void:
 	_glass_mat.shader = load("res://shaders/cockpit_glass.gdshader") as Shader
 	_glass_mat.set_shader_parameter(&"aspect", WINDOW_SIZE.x / WINDOW_SIZE.y)
 	_glass_mat.set_shader_parameter(&"residue", GlassState.BLOOD_RESIDUE)
+	if ResourceLoader.exists("res://assets/textures/vfx/glass_scratches.png"):
+		_glass_mat.set_shader_parameter(&"scratch_tex", load("res://assets/textures/vfx/glass_scratches.png"))
+		_glass_mat.set_shader_parameter(&"frost_tex", load("res://assets/textures/vfx/glass_frost_mask.png"))
+		_glass_mat.set_shader_parameter(&"rain_normal_tex", load("res://assets/textures/vfx/glass_rain_normal.png"))
+		_glass_mat.set_shader_parameter(&"has_glass_maps", true)
 
 	if def and not def.glass_panes.is_empty():
 		for pane: Dictionary in def.glass_panes:

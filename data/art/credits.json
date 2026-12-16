@@ -10,7 +10,7 @@
       "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/OFL.txt",
       "source_name": "Google Fonts (github.com/google/fonts)",
       "source_url": "https://github.com/google/fonts/tree/main/ofl/barlowcondensed",
-      "approval": "proposed"
+      "approval": "approved"
     },
     {
       "id": "font_chakra_petch",
@@ -21,7 +21,7 @@
       "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/chakrapetch/OFL.txt",
       "source_name": "Google Fonts (github.com/google/fonts)",
       "source_url": "https://github.com/google/fonts/tree/main/ofl/chakrapetch",
-      "approval": "proposed"
+      "approval": "approved"
     },
     {
       "id": "font_share_tech_mono",
@@ -32,10 +32,65 @@
       "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sharetechmono/OFL.txt",
       "source_name": "Google Fonts (github.com/google/fonts)",
       "source_url": "https://github.com/google/fonts/tree/main/ofl/sharetechmono",
-      "approval": "proposed"
+      "approval": "approved"
     }
   ],
   "cc0": [
+    {
+      "id": "ph_industrial_sunset_02",
+      "name": "Industrial Sunset 02",
+      "type": "hdri",
+      "author": "Sergej Majboroda",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/industrial_sunset_02",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_kiara_1_dawn",
+      "name": "Kiara 1 Dawn",
+      "type": "hdri",
+      "author": "Greg Zaal",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/kiara_1_dawn",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_kloofendal_48d_partly_cloudy_puresky",
+      "name": "Kloofendal 48d Partly Cloudy (Pure Sky)",
+      "type": "hdri",
+      "author": "Greg Zaal, Jarod Guest",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_kloofendal_overcast",
+      "name": "Kloofendal Overcast",
+      "type": "hdri",
+      "author": "Greg Zaal",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/kloofendal_overcast",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_modern_buildings_night",
+      "name": "Modern Buildings Night",
+      "type": "hdri",
+      "author": "Greg Zaal",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/modern_buildings_night",
+      "approval": "approved"
+    },
     {
       "id": "ph_overcast_industrial_courtyard",
       "name": "Overcast Industrial Courtyard",
@@ -45,7 +100,73 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/overcast_industrial_courtyard",
-      "approval": "proposed"
+      "approval": "approved"
+    },
+    {
+      "id": "authored_decal_library",
+      "name": "Battlefield & Industrial Decal Library (10 decals)",
+      "type": "texture",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_detail_and_glass",
+      "name": "Micro Detail Normals & Armoured Glass Maps",
+      "type": "texture",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_trim_industrial",
+      "name": "Industrial Hull Trim Sheet",
+      "type": "texture",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_windshield_maps",
+      "name": "Cockpit Windshield Overlay Texture Set",
+      "type": "texture",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_brown_leather",
+      "name": "Brown Leather",
+      "type": "texture",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/brown_leather",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_brown_mud_02",
+      "name": "Brown Mud 02",
+      "type": "texture",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/brown_mud_02",
+      "approval": "approved"
     },
     {
       "id": "ph_factory_brick",
@@ -56,7 +177,7 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/factory_brick",
-      "approval": "proposed"
+      "approval": "approved"
     },
     {
       "id": "ph_green_metal_rust",
@@ -67,7 +188,7 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/green_metal_rust",
-      "approval": "proposed"
+      "approval": "approved"
     },
     {
       "id": "ph_hangar_concrete_floor",
@@ -78,7 +199,7 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/hangar_concrete_floor",
-      "approval": "proposed"
+      "approval": "approved"
     },
     {
       "id": "ph_metal_plate_02",
@@ -89,7 +210,73 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/metal_plate_02",
-      "approval": "proposed"
+      "approval": "approved"
+    },
+    {
+      "id": "ph_rock_face_03",
+      "name": "Rock Face 03",
+      "type": "texture",
+      "author": "Dario Barresi, Rico Cilliers",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/rock_face_03",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_rubber_tiles",
+      "name": "Rubber Tiles",
+      "type": "texture",
+      "author": "Amal Kumar",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/rubber_tiles",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_sand_01",
+      "name": "Sand 01",
+      "type": "texture",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/sand_01",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_snow_02",
+      "name": "Snow 02",
+      "type": "texture",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/snow_02",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_sparse_grass",
+      "name": "Sparse Grass",
+      "type": "texture",
+      "author": "Amal Kumar",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/sparse_grass",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_volcanic_rock_tiles",
+      "name": "Volcanic Rock Tiles",
+      "type": "texture",
+      "author": "Charlotte Baglioni",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/volcanic_rock_tiles",
+      "approval": "approved"
     },
     {
       "id": "ph_worn_asphalt",
@@ -100,7 +287,7 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/worn_asphalt",
-      "approval": "proposed"
+      "approval": "approved"
     }
   ]
 }

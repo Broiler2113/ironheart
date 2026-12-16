@@ -61,64 +61,80 @@
       "slot_id": "material.master.glass",
       "category": "materials",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://shaders/armor_plate.gdshader",
+      "status": "real",
+      "path": "res://data/art/materials/master_glass.tres",
       "fallback_path": "res://shaders/armor_plate.gdshader",
-      "manifest_ids": []
+      "manifest_ids": [
+        "authored_detail_and_glass"
+      ]
     },
     {
       "slot_id": "material.master.rubber",
       "category": "materials",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://shaders/armor_plate.gdshader",
+      "status": "real",
+      "path": "res://data/art/materials/master_rubber.tres",
       "fallback_path": "res://shaders/armor_plate.gdshader",
-      "manifest_ids": []
+      "manifest_ids": [
+        "ph_rubber_tiles",
+        "authored_detail_and_glass"
+      ]
     },
     {
       "slot_id": "material.master.organic",
       "category": "materials",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://shaders/armor_plate.gdshader",
+      "status": "real",
+      "path": "res://data/art/materials/master_organic.tres",
       "fallback_path": "res://shaders/armor_plate.gdshader",
-      "manifest_ids": []
+      "manifest_ids": [
+        "ph_brown_leather",
+        "authored_detail_and_glass"
+      ]
     },
     {
       "slot_id": "sky.hdri.dawn",
       "category": "skies",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://data/weather/weather_table.tres",
+      "status": "real",
+      "path": "res://assets/textures/skies/kiara_1_dawn_1k.hdr",
       "fallback_path": "res://data/weather/weather_table.tres",
-      "manifest_ids": []
+      "manifest_ids": [
+        "ph_kiara_1_dawn"
+      ]
     },
     {
       "slot_id": "sky.hdri.day",
       "category": "skies",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://data/weather/weather_table.tres",
+      "status": "real",
+      "path": "res://assets/textures/skies/kloofendal_48d_partly_cloudy_puresky_1k.hdr",
       "fallback_path": "res://data/weather/weather_table.tres",
-      "manifest_ids": []
+      "manifest_ids": [
+        "ph_kloofendal_48d_partly_cloudy_puresky"
+      ]
     },
     {
       "slot_id": "sky.hdri.dusk",
       "category": "skies",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://data/weather/weather_table.tres",
+      "status": "real",
+      "path": "res://assets/textures/skies/industrial_sunset_02_1k.hdr",
       "fallback_path": "res://data/weather/weather_table.tres",
-      "manifest_ids": []
+      "manifest_ids": [
+        "ph_industrial_sunset_02"
+      ]
     },
     {
       "slot_id": "sky.hdri.night",
       "category": "skies",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://data/weather/weather_table.tres",
+      "status": "real",
+      "path": "res://assets/textures/skies/modern_buildings_night_1k.hdr",
       "fallback_path": "res://data/weather/weather_table.tres",
-      "manifest_ids": []
+      "manifest_ids": [
+        "ph_modern_buildings_night"
+      ]
     },
     {
       "slot_id": "sky.hdri.overcast",
@@ -135,10 +151,12 @@
       "slot_id": "sky.hdri.storm",
       "category": "skies",
       "priority": 1,
-      "status": "placeholder",
-      "path": "res://data/weather/weather_table.tres",
+      "status": "real",
+      "path": "res://assets/textures/skies/kloofendal_overcast_1k.hdr",
       "fallback_path": "res://data/weather/weather_table.tres",
-      "manifest_ids": []
+      "manifest_ids": [
+        "ph_kloofendal_overcast"
+      ]
     },
     {
       "slot_id": "ui.font.hud_mono",

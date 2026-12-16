@@ -164,3 +164,60 @@ func test_a1_art_direction_resources_and_style_test() -> void:
 	cm.refresh()
 	assert_true(cm._text.text.contains("Share Tech Mono"), "CreditsMenu lists SIL OFL font attribution")
 	assert_true(cm._text.text.contains("Poly Haven"), "CreditsMenu lists CC0 Poly Haven acknowledgments")
+
+
+func test_a2_materials_skies_decals_and_texture_budgets() -> void:
+	# All 8 master materials + trim sheet + 6 terrain PBR materials exist and bind textures.
+	for mname: String in ["master_metal_painted", "master_metal_bare", "master_concrete", "master_brick",
+			"master_asphalt", "master_glass", "master_rubber", "master_organic", "trim_industrial",
+			"terrain_grass", "terrain_dirt_mud", "terrain_rock", "terrain_snow", "terrain_sand", "terrain_volcanic"]:
+		var mp: String = "res://data/art/materials/%s.tres" % mname
+		var mat: ShaderMaterial = load(mp) as ShaderMaterial
+		assert_not_null(mat, "A2 material loads: %s" % mp)
+		var has_tex: bool = mat.get_shader_parameter(&"has_textures") == true
+		var has_det: bool = mat.get_shader_parameter(&"has_detail_normal") == true
+		assert_true(has_tex or has_det, "A2 material '%s' binds real textures" % mname)
+
+	# Unique material library cap <= 40 (Asset Spec 5.3 / 10).
+	var mdir := DirAccess.open("res://data/art/materials")
+	assert_not_null(mdir)
+	var mat_count: int = 0
+	for f: String in mdir.get_files():
+		if f.ends_with(".tres"):
+			mat_count += 1
+	assert_lte(mat_count, 40, "shared material library count <= 40 (%d)" % mat_count)
+
+	# All 6 HDRI sky slots marked real and exist.
+	for sky_id: String in ["dawn", "day", "dusk", "night", "overcast", "storm"]:
+		var sid: String = "sky.hdri.%s" % sky_id
+		assert_true(ContentRegistry.is_real(sid), "sky slot '%s' is real" % sid)
+		assert_true(FileAccess.file_exists(ContentRegistry.resolve_path(sid)), "sky HDRI file exists for %s" % sid)
+
+	# Every non-HDR texture under res://assets/textures/ fits <= 2048px budget.
+	var tex_checked: int = 0
+	for sub: String in ["materials", "decals", "vfx"]:
+		var d := DirAccess.open("res://assets/textures/%s" % sub)
+		if d == null:
+			continue
+		for f: String in d.get_files():
+			if not (f.ends_with(".png") or f.ends_with(".jpg")):
+				continue
+			var tp: String = "res://assets/textures/%s/%s" % [sub, f]
+			var tex: Texture2D = load(tp) as Texture2D
+			assert_not_null(tex, "texture loads: %s" % tp)
+			var sz: Vector2i = tex.get_size()
+			assert_lte(sz.x, 2048, "%s width <= 2048 (%d)" % [tp, sz.x])
+			assert_lte(sz.y, 2048, "%s height <= 2048 (%d)" % [tp, sz.y])
+			assert_gte(sz.x, 64, "%s width >= 64" % tp)
+			tex_checked += 1
+	assert_gte(tex_checked, 40, "verified >= 40 A2 textures (%d)" % tex_checked)
+
+	# Real decals load and Gore Off still blocks organic decals.
+	var scorch_tex: Texture2D = VfxManager._decal_texture(&"scorch")
+	assert_not_null(scorch_tex, "real scorch decal loads")
+	assert_eq(scorch_tex.get_size(), Vector2(512.0, 512.0), "scorch decal is 512x512 real texture")
+	var saved_gore: int = Settings.gore
+	Settings.gore = Settings.Gore.OFF
+	assert_null(VfxManager.decal(&"blood", Vector3.ZERO, Vector3.UP, 2.0), "Gore Off blocks blood decal")
+	Settings.gore = saved_gore
+

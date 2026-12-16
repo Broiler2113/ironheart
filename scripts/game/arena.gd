@@ -170,6 +170,18 @@ func _apply_quality() -> void:
 		(env_nodes["world_environment"] as WorldEnvironment).camera_attributes as CameraAttributesPractical)
 
 
+const BIOME_GROUND_TEX: Dictionary = {
+	&"city": "worn_asphalt",
+	&"forest": "sparse_grass",
+	&"mountains": "rock_face_03",
+	&"tundra": "snow_02",
+	&"volcanic": "volcanic_rock_tiles",
+	&"desert": "sand_01",
+	&"swamp": "brown_mud_02",
+	&"dam": "hangar_concrete_floor",
+}
+
+
 func _build_ground() -> void:
 	var ground := StaticBody3D.new()
 	ground.name = "Ground"
@@ -183,7 +195,9 @@ func _build_ground() -> void:
 	ground.add_child(cs)
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(1600.0, 1600.0)
-	MeshUtil.add(plane, MeshUtil.mat(City.snowed(biome.ground, 0.6), 0.95), ground)
+	var slug: String = str(BIOME_GROUND_TEX.get(biome.id if biome else &"city", "worn_asphalt"))
+	var tint: Color = City.snowed(biome.ground, 0.6).lerp(Color.WHITE, 0.42)
+	MeshUtil.add(plane, MeshUtil.pbr_mat(slug, tint, 0.94, 0.0, 0.08, true, false), ground)
 	add_child(ground)
 
 

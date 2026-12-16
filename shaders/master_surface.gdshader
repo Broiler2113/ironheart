@@ -13,6 +13,10 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform bool has_textures = false;
+uniform sampler2D detail_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform bool has_detail_normal = false;
+uniform float detail_normal_scale : hint_range(0.5, 24.0) = 4.0;
+uniform float detail_normal_strength : hint_range(0.0, 1.5) = 0.45;
 
 uniform bool use_triplanar = true;
 uniform float uv_scale : hint_range(0.05, 16.0) = 0.25;
@@ -67,11 +71,15 @@ float noise3(vec3 x) {
 		f.z);
 }
 
-vec4 triplanar_sample(sampler2D tex, vec3 pos, vec3 blend) {
-	vec4 sx = texture(tex, pos.zy * uv_scale);
-	vec4 sy = texture(tex, pos.xz * uv_scale);
-	vec4 sz = texture(tex, pos.xy * uv_scale);
+vec4 triplanar_sample_scaled(sampler2D tex, vec3 pos, vec3 blend, float sc) {
+	vec4 sx = texture(tex, pos.zy * sc);
+	vec4 sy = texture(tex, pos.xz * sc);
+	vec4 sz = texture(tex, pos.xy * sc);
 	return sx * blend.x + sy * blend.y + sz * blend.z;
+}
+
+vec4 triplanar_sample(sampler2D tex, vec3 pos, vec3 blend) {
+	return triplanar_sample_scaled(tex, pos, blend, uv_scale);
 }
 
 void vertex() {
@@ -88,6 +96,8 @@ void fragment() {
 	float ao = 1.0;
 	float rough = roughness_base;
 	float metal = metallic_base;
+	vec3 nrm_map = vec3(0.5, 0.5, 1.0);
+	bool wrote_nrm = false;
 
 	if (has_textures) {
 		vec4 alb = use_triplanar ? triplanar_sample(albedo_tex, v_world_pos, blend) : texture(albedo_tex, UV * uv_scale);
@@ -97,7 +107,18 @@ void fragment() {
 		ao = mix(1.0, orm.r, ao_strength);
 		rough = mix(roughness_min, roughness_max, orm.g);
 		metal = clamp(max(metallic_base, orm.b * metallic_scale), 0.0, 1.0);
-		NORMAL_MAP = nrm.rgb;
+		nrm_map = nrm.rgb;
+		wrote_nrm = true;
+	}
+	if (has_detail_normal) {
+		vec3 dn = (use_triplanar ? triplanar_sample_scaled(detail_normal_tex, v_world_pos, blend, uv_scale * detail_normal_scale) : texture(detail_normal_tex, UV * uv_scale * detail_normal_scale)).rgb;
+		vec3 n1 = nrm_map * 2.0 - 1.0;
+		vec3 n2 = (dn * 2.0 - 1.0) * vec3(detail_normal_strength, detail_normal_strength, 1.0);
+		nrm_map = normalize(vec3(n1.xy + n2.xy, max(0.05, n1.z * n2.z))) * 0.5 + 0.5;
+		wrote_nrm = true;
+	}
+	if (wrote_nrm) {
+		NORMAL_MAP = nrm_map;
 		NORMAL_MAP_DEPTH = normal_strength;
 	}
 

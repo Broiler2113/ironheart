@@ -1,18 +1,23 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://shaders/master_surface.gdshader" id="1_jsg3v"]
-[ext_resource type="Texture2D" path="res://assets/textures/materials/factory_brick_albedo.jpg" id="2_fyctm"]
-[ext_resource type="Texture2D" path="res://assets/textures/materials/factory_brick_normal.jpg" id="3_607nx"]
-[ext_resource type="Texture2D" path="res://assets/textures/materials/factory_brick_orm.jpg" id="4_53lty"]
+[ext_resource type="Shader" path="res://shaders/master_surface.gdshader" id="1_fyctm"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/factory_brick_albedo.jpg" id="2_607nx"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/detail_concrete_normal.png" id="3_53lty"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/factory_brick_normal.jpg" id="4_lwnby"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/factory_brick_orm.jpg" id="5_wm7ev"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_jsg3v")
+shader = ExtResource("1_fyctm")
 shader_parameter/albedo_tint = Color(0.86, 0.78, 0.72, 1)
-shader_parameter/albedo_tex = ExtResource("2_fyctm")
-shader_parameter/normal_tex = ExtResource("3_607nx")
-shader_parameter/orm_tex = ExtResource("4_53lty")
+shader_parameter/albedo_tex = ExtResource("2_607nx")
+shader_parameter/normal_tex = ExtResource("4_lwnby")
+shader_parameter/orm_tex = ExtResource("5_wm7ev")
 shader_parameter/has_textures = true
+shader_parameter/detail_normal_tex = ExtResource("3_53lty")
+shader_parameter/has_detail_normal = true
+shader_parameter/detail_normal_scale = 4.5
+shader_parameter/detail_normal_strength = 0.42
 shader_parameter/use_triplanar = true
 shader_parameter/uv_scale = 0.3
 shader_parameter/normal_strength = null

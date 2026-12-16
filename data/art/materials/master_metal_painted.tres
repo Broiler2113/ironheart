@@ -1,18 +1,23 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://shaders/master_surface.gdshader" id="1_6117u"]
-[ext_resource type="Texture2D" path="res://assets/textures/materials/green_metal_rust_albedo.jpg" id="2_lsihi"]
-[ext_resource type="Texture2D" path="res://assets/textures/materials/green_metal_rust_normal.jpg" id="3_3hl46"]
-[ext_resource type="Texture2D" path="res://assets/textures/materials/green_metal_rust_orm.jpg" id="4_0tqke"]
+[ext_resource type="Shader" path="res://shaders/master_surface.gdshader" id="1_lsihi"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/green_metal_rust_albedo.jpg" id="2_3hl46"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/detail_metal_normal.png" id="3_0tqke"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/green_metal_rust_normal.jpg" id="4_ckrfw"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/green_metal_rust_orm.jpg" id="5_5srye"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_6117u")
+shader = ExtResource("1_lsihi")
 shader_parameter/albedo_tint = Color(0.82, 0.86, 0.78, 1)
-shader_parameter/albedo_tex = ExtResource("2_lsihi")
-shader_parameter/normal_tex = ExtResource("3_3hl46")
-shader_parameter/orm_tex = ExtResource("4_0tqke")
+shader_parameter/albedo_tex = ExtResource("2_3hl46")
+shader_parameter/normal_tex = ExtResource("4_ckrfw")
+shader_parameter/orm_tex = ExtResource("5_5srye")
 shader_parameter/has_textures = true
+shader_parameter/detail_normal_tex = ExtResource("3_0tqke")
+shader_parameter/has_detail_normal = true
+shader_parameter/detail_normal_scale = 4.5
+shader_parameter/detail_normal_strength = 0.42
 shader_parameter/use_triplanar = true
 shader_parameter/uv_scale = 0.35
 shader_parameter/normal_strength = null

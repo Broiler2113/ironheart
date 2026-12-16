@@ -19,23 +19,44 @@ func _initialize() -> void:
 		quit(1)
 		return
 
-	# 8 Master Materials (Asset Spec Section 6)
-	_save(_make_mat(sh, "green_metal_rust", Color(0.82, 0.86, 0.78), 0.52, 0.25, 0.85, 0.35, 0.9, 0.35, 0.32, 0.30, 0.38, 0.0, pal),
+	# 8 Master Materials (Asset Spec Sections 6, 13 A1/A2)
+	_save(_make_mat(sh, "green_metal_rust", Color(0.82, 0.86, 0.78), 0.52, 0.25, 0.85, 0.35, 0.9, 0.35, 0.32, 0.30, 0.38, 0.0, pal, "detail_metal_normal.png"),
 		"res://data/art/materials/master_metal_painted.tres")
-	_save(_make_mat(sh, "metal_plate_02", Color(0.86, 0.88, 0.90), 0.38, 0.18, 0.72, 0.82, 1.0, 0.30, 0.28, 0.22, 0.45, 0.0, pal),
+	_save(_make_mat(sh, "metal_plate_02", Color(0.86, 0.88, 0.90), 0.38, 0.18, 0.72, 0.82, 1.0, 0.30, 0.28, 0.22, 0.45, 0.0, pal, "detail_metal_normal.png"),
 		"res://data/art/materials/master_metal_bare.tres")
-	_save(_make_mat(sh, "hangar_concrete_floor", Color(0.92, 0.90, 0.87), 0.84, 0.55, 0.96, 0.0, 0.15, 0.22, 0.48, 0.18, 0.08, 0.0, pal),
+	_save(_make_mat(sh, "hangar_concrete_floor", Color(0.92, 0.90, 0.87), 0.84, 0.55, 0.96, 0.0, 0.15, 0.22, 0.48, 0.18, 0.08, 0.0, pal, "detail_concrete_normal.png"),
 		"res://data/art/materials/master_concrete.tres")
-	_save(_make_mat(sh, "factory_brick", Color(0.86, 0.78, 0.72), 0.86, 0.60, 0.96, 0.0, 0.1, 0.30, 0.42, 0.12, 0.05, 0.0, pal),
+	_save(_make_mat(sh, "factory_brick", Color(0.86, 0.78, 0.72), 0.86, 0.60, 0.96, 0.0, 0.1, 0.30, 0.42, 0.12, 0.05, 0.0, pal, "detail_concrete_normal.png"),
 		"res://data/art/materials/master_brick.tres")
-	_save(_make_mat(sh, "worn_asphalt", Color(0.75, 0.76, 0.78), 0.88, 0.50, 0.98, 0.0, 0.1, 0.18, 0.30, 0.05, 0.04, 0.18, pal),
+	_save(_make_mat(sh, "worn_asphalt", Color(0.75, 0.76, 0.78), 0.88, 0.50, 0.98, 0.0, 0.1, 0.18, 0.30, 0.05, 0.04, 0.18, pal, "detail_concrete_normal.png"),
 		"res://data/art/materials/master_asphalt.tres")
-	_save(_make_mat(sh, "", Color(0.16, 0.24, 0.28), 0.12, 0.06, 0.28, 0.18, 0.2, 0.5, 0.18, 0.04, 0.12, 0.25, pal),
-		"res://data/art/materials/master_glass.tres")
-	_save(_make_mat(sh, "", Color(0.11, 0.115, 0.12), 0.84, 0.65, 0.95, 0.04, 0.1, 0.6, 0.35, 0.04, 0.08, 0.0, pal),
+	var glass_m: ShaderMaterial = _make_mat(sh, "", Color(0.16, 0.24, 0.28), 0.12, 0.06, 0.28, 0.18, 0.2, 0.5, 0.18, 0.04, 0.12, 0.25, pal, "glass_grime_normal.png")
+	var g_orm: Texture2D = load("res://assets/textures/materials/glass_grime_orm.png") as Texture2D
+	if g_orm != null:
+		glass_m.set_shader_parameter(&"orm_tex", g_orm)
+	_save(glass_m, "res://data/art/materials/master_glass.tres")
+	_save(_make_mat(sh, "rubber_tiles", Color(0.28, 0.29, 0.30), 0.84, 0.65, 0.95, 0.04, 0.1, 0.6, 0.35, 0.04, 0.08, 0.0, pal, "detail_metal_normal.png"),
 		"res://data/art/materials/master_rubber.tres")
-	_save(_make_mat(sh, "", Color(0.24, 0.20, 0.18), 0.55, 0.22, 0.82, 0.02, 0.05, 0.4, 0.45, 0.15, 0.04, 0.45, pal),
+	_save(_make_mat(sh, "brown_leather", Color(0.54, 0.46, 0.42), 0.55, 0.22, 0.82, 0.02, 0.05, 0.4, 0.45, 0.15, 0.04, 0.35, pal, "detail_concrete_normal.png"),
 		"res://data/art/materials/master_organic.tres")
+
+	# Industrial Trim Sheet Material (UV-mapped)
+	var trim_m: ShaderMaterial = _make_mat(sh, "trim_industrial", Color(0.92, 0.92, 0.92), 0.50, 0.20, 0.88, 0.45, 0.9, 1.0, 0.20, 0.12, 0.30, 0.0, pal, "detail_metal_normal.png", "png", false)
+	_save(trim_m, "res://data/art/materials/trim_industrial.tres")
+
+	# 6 Terrain PBR Materials (Asset Spec Section 13 A2)
+	_save(_make_mat(sh, "sparse_grass", Color(0.76, 0.80, 0.70), 0.90, 0.68, 0.98, 0.0, 0.05, 0.16, 0.25, 0.0, 0.02, 0.08, pal, "detail_concrete_normal.png"),
+		"res://data/art/materials/terrain_grass.tres")
+	_save(_make_mat(sh, "brown_mud_02", Color(0.78, 0.72, 0.66), 0.78, 0.32, 0.94, 0.0, 0.05, 0.18, 0.30, 0.0, 0.02, 0.32, pal, "detail_concrete_normal.png"),
+		"res://data/art/materials/terrain_dirt_mud.tres")
+	_save(_make_mat(sh, "rock_face_03", Color(0.82, 0.80, 0.78), 0.88, 0.58, 0.98, 0.0, 0.10, 0.14, 0.36, 0.08, 0.05, 0.05, pal, "detail_concrete_normal.png"),
+		"res://data/art/materials/terrain_rock.tres")
+	_save(_make_mat(sh, "snow_02", Color(0.92, 0.95, 0.98), 0.72, 0.42, 0.92, 0.0, 0.05, 0.16, 0.10, 0.0, 0.02, 0.06, pal, "detail_concrete_normal.png"),
+		"res://data/art/materials/terrain_snow.tres")
+	_save(_make_mat(sh, "sand_01", Color(0.92, 0.86, 0.74), 0.90, 0.70, 0.98, 0.0, 0.05, 0.16, 0.15, 0.0, 0.02, 0.0, pal, "detail_concrete_normal.png"),
+		"res://data/art/materials/terrain_sand.tres")
+	_save(_make_mat(sh, "volcanic_rock_tiles", Color(0.68, 0.64, 0.62), 0.84, 0.52, 0.96, 0.05, 0.15, 0.18, 0.42, 0.14, 0.06, 0.0, pal, "detail_concrete_normal.png"),
+		"res://data/art/materials/terrain_volcanic.tres")
 
 	# 6 Global Grading Presets (Asset Spec Section 6: dawn, day, dusk, night, overcast, storm)
 	_save(_make_grading(&"dawn", "Cold Industrial Dawn", 1.02, 1.0, 1.08, 0.86,
@@ -72,13 +93,13 @@ func _initialize() -> void:
 	# Retro-industrial UI Theme with real SIL OFL fonts (Asset Spec 3, 8.6, 13 A1)
 	_save(_build_theme(pal), "res://data/art/ui_theme.tres")
 
-	print("gen_a1_art: generated palette, 8 master materials, 6 grading presets, and ui_theme")
+	print("gen_a1_art: generated palette, 8 master + trim + 6 terrain materials, 6 grading presets, and ui_theme")
 	quit(0)
 
 
 func _make_mat(sh: Shader, tex_slug: String, tint: Color, r_base: float, r_min: float, r_max: float,
 		m_base: float, m_scale: float, uv_s: float, grime: float, rust: float, wear: float, wet: float,
-		pal: ArtPalette) -> ShaderMaterial:
+		pal: ArtPalette, detail_nrm: String = "", ext: String = "jpg", triplanar: bool = true) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
 	mat.set_shader_parameter(&"albedo_tint", tint)
@@ -88,7 +109,7 @@ func _make_mat(sh: Shader, tex_slug: String, tint: Color, r_base: float, r_min: 
 	mat.set_shader_parameter(&"metallic_base", m_base)
 	mat.set_shader_parameter(&"metallic_scale", m_scale)
 	mat.set_shader_parameter(&"uv_scale", uv_s)
-	mat.set_shader_parameter(&"use_triplanar", true)
+	mat.set_shader_parameter(&"use_triplanar", triplanar)
 	mat.set_shader_parameter(&"grime_amount", grime)
 	mat.set_shader_parameter(&"grime_color", pal.grime_tint)
 	mat.set_shader_parameter(&"rust_amount", rust)
@@ -97,14 +118,21 @@ func _make_mat(sh: Shader, tex_slug: String, tint: Color, r_base: float, r_min: 
 	mat.set_shader_parameter(&"wetness", wet)
 	if tex_slug != "":
 		var base: String = "res://assets/textures/materials/%s" % tex_slug
-		var alb: Texture2D = load(base + "_albedo.jpg") as Texture2D
-		var nrm: Texture2D = load(base + "_normal.jpg") as Texture2D
-		var orm: Texture2D = load(base + "_orm.jpg") as Texture2D
+		var alb: Texture2D = load("%s_albedo.%s" % [base, ext]) as Texture2D
+		var nrm: Texture2D = load("%s_normal.%s" % [base, ext]) as Texture2D
+		var orm: Texture2D = load("%s_orm.%s" % [base, ext]) as Texture2D
 		if alb != null and nrm != null and orm != null:
 			mat.set_shader_parameter(&"has_textures", true)
 			mat.set_shader_parameter(&"albedo_tex", alb)
 			mat.set_shader_parameter(&"normal_tex", nrm)
 			mat.set_shader_parameter(&"orm_tex", orm)
+	if detail_nrm != "":
+		var dn: Texture2D = load("res://assets/textures/materials/%s" % detail_nrm) as Texture2D
+		if dn != null:
+			mat.set_shader_parameter(&"has_detail_normal", true)
+			mat.set_shader_parameter(&"detail_normal_tex", dn)
+			mat.set_shader_parameter(&"detail_normal_scale", 4.5)
+			mat.set_shader_parameter(&"detail_normal_strength", 0.42)
 	return mat
 
 

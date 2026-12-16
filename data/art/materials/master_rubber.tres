@@ -1,12 +1,23 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://shaders/master_surface.gdshader" id="1_i20kf"]
+[ext_resource type="Shader" path="res://shaders/master_surface.gdshader" id="1_cukye"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/rubber_tiles_albedo.jpg" id="2_j223x"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/detail_metal_normal.png" id="3_frxxv"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/rubber_tiles_normal.jpg" id="4_7keaj"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/rubber_tiles_orm.jpg" id="5_7m1ax"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_i20kf")
-shader_parameter/albedo_tint = Color(0.11, 0.115, 0.12, 1)
-shader_parameter/has_textures = null
+shader = ExtResource("1_cukye")
+shader_parameter/albedo_tint = Color(0.28, 0.29, 0.3, 1)
+shader_parameter/albedo_tex = ExtResource("2_j223x")
+shader_parameter/normal_tex = ExtResource("4_7keaj")
+shader_parameter/orm_tex = ExtResource("5_7m1ax")
+shader_parameter/has_textures = true
+shader_parameter/detail_normal_tex = ExtResource("3_frxxv")
+shader_parameter/has_detail_normal = true
+shader_parameter/detail_normal_scale = 4.5
+shader_parameter/detail_normal_strength = 0.42
 shader_parameter/use_triplanar = true
 shader_parameter/uv_scale = 0.6
 shader_parameter/normal_strength = null

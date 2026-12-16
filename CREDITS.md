@@ -14,9 +14,26 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 
 ## Public Domain / CC0 Acknowledgments
 
+- **Industrial Sunset 02** (`hdri`) — by Sergej Majboroda. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/industrial_sunset_02).
+- **Kiara 1 Dawn** (`hdri`) — by Greg Zaal. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/kiara_1_dawn).
+- **Kloofendal 48d Partly Cloudy (Pure Sky)** (`hdri`) — by Greg Zaal, Jarod Guest. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky).
+- **Kloofendal Overcast** (`hdri`) — by Greg Zaal. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/kloofendal_overcast).
+- **Modern Buildings Night** (`hdri`) — by Greg Zaal. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modern_buildings_night).
 - **Overcast Industrial Courtyard** (`hdri`) — by Grzegorz Wronkowski. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/overcast_industrial_courtyard).
+- **Battlefield & Industrial Decal Library (10 decals)** (`texture`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Procedural PIL Authoring)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py).
+- **Micro Detail Normals & Armoured Glass Maps** (`texture`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Procedural PIL Authoring)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py).
+- **Industrial Hull Trim Sheet** (`texture`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Procedural PIL Authoring)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py).
+- **Cockpit Windshield Overlay Texture Set** (`texture`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Procedural PIL Authoring)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py).
+- **Brown Leather** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/brown_leather).
+- **Brown Mud 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/brown_mud_02).
 - **Factory Brick** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/factory_brick).
 - **Green Metal Rust** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/green_metal_rust).
 - **Hangar Concrete Floor** (`texture`) — by Dimitrios Savva. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/hangar_concrete_floor).
 - **Metal Plate 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/metal_plate_02).
+- **Rock Face 03** (`texture`) — by Dario Barresi, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rock_face_03).
+- **Rubber Tiles** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rubber_tiles).
+- **Sand 01** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/sand_01).
+- **Snow 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/snow_02).
+- **Sparse Grass** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/sparse_grass).
+- **Volcanic Rock Tiles** (`texture`) — by Charlotte Baglioni. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/volcanic_rock_tiles).
 - **Worn Asphalt** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/worn_asphalt).

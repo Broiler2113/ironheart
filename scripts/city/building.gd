@@ -815,8 +815,7 @@ static func _mesh(p: int, c: Vector3) -> ArrayMesh:
 
 static func _concrete() -> StandardMaterial3D:
 	if _concrete_mat == null:
-		_concrete_mat = MeshUtil.mat(Color.WHITE, 0.9)
-		_concrete_mat.vertex_color_use_as_albedo = true
+		_concrete_mat = MeshUtil.pbr_mat("hangar_concrete_floor", Color.WHITE, 0.92, 0.0, 0.16, true, true)
 	return _concrete_mat
 
 
@@ -839,7 +838,7 @@ static func _facade() -> ShaderMaterial:
 
 static func _rubble_material() -> StandardMaterial3D:
 	if _rubble_mat == null:
-		_rubble_mat = MeshUtil.mat(RUBBLE_COLOR, 1.0)
+		_rubble_mat = MeshUtil.pbr_mat("rock_face_03", RUBBLE_COLOR * 1.45, 0.96, 0.0, 0.22, true, false)
 	return _rubble_mat
 
 
