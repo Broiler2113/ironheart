@@ -44,6 +44,8 @@ var _emp_left: float = 0.0
 var _refresh: float = 0.0
 var _clock: float = 0.0
 var _font: Font = null
+var _scan_tex: Texture2D = null
+var _vig_tex: Texture2D = null
 var _rng := RandomNumberGenerator.new()
 var _comms_queue: Array = []  ## [speaker, body, time_left]
 var _objective: String = ""
@@ -52,7 +54,9 @@ var _phase_cutin_text: String = ""
 
 
 func _ready() -> void:
-	_font = ThemeDB.fallback_font
+	_font = IconLibrary.hud_font("ui.font.hud_mono")
+	_scan_tex = IconLibrary.overlay("scanline")
+	_vig_tex = IconLibrary.overlay("crt_vignette")
 	size = Vector2(SIZE)
 	screen_id = SCREEN_IDS[clampi(kind, 0, SCREEN_IDS.size() - 1)]
 	_refresh = float(kind) * (1.0 / float(SCREEN_IDS.size())) / REFRESH_HZ
@@ -418,6 +422,10 @@ func _draw() -> void:
 			_draw_support(fg, sec, dim, warn, friendly)
 		Kind.FEED:
 			_draw_feed(fg, sec, dim, warn, crit, friendly)
+	if _scan_tex != null:
+		draw_texture_rect(_scan_tex, Rect2(Vector2.ZERO, size), true, Color(1.0, 1.0, 1.0, 0.35))
+	if _vig_tex != null:
+		draw_texture_rect(_vig_tex, Rect2(Vector2.ZERO, size), false, Color(1.0, 1.0, 1.0, 0.55))
 	draw_rect(Rect2(Vector2.ZERO, size), dim, false, 2.0)
 
 

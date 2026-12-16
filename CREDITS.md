@@ -11,6 +11,8 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
   - Modifications: None; unmodified SIL OFL TTF copied from _source.
 - **Share Tech Mono** (`font`) — by Ralph Oliver du Carrois. License: [OFL-1.1](https://raw.githubusercontent.com/google/fonts/main/ofl/sharetechmono/OFL.txt). Source: [Google Fonts (github.com/google/fonts)](https://github.com/google/fonts/tree/main/ofl/sharetechmono).
   - Modifications: None; unmodified SIL OFL TTF copied from _source.
+- **Game-Icons.net Tactical & Industrial Icon Set (26 SVGs)** (`ui`) — by Delapouite, Lorc, Skoll (via Game-Icons.net). License: [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/). Source: [Game-Icons.net (github.com/game-icons/icons)](https://github.com/game-icons/icons).
+  - Modifications: Background set transparent and foreground tinted #f4e6c8 for amber/slate diegetic HUD tinting; unmodified originals preserved in assets/_source/game_icons/.
 
 ## Public Domain / CC0 Acknowledgments
 
@@ -20,6 +22,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Kloofendal Overcast** (`hdri`) — by Greg Zaal. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/kloofendal_overcast).
 - **Modern Buildings Night** (`hdri`) — by Greg Zaal. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modern_buildings_night).
 - **Overcast Industrial Courtyard** (`hdri`) — by Grzegorz Wronkowski. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/overcast_industrial_courtyard).
+- **IRONHEART Retro-Industrial Cockpit Interiors (6 variants)** (`model`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_cockpits.py).
 - **IRONHEART Cockpit SFX Pack (15 WAV files)** (`sfx`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (DSP & SoX Mastered Audio)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py).
 - **IRONHEART Destruction SFX Pack (24 WAV files)** (`sfx`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (DSP & SoX Mastered Audio)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py).
 - **IRONHEART Impacts SFX Pack (29 WAV files)** (`sfx`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (DSP & SoX Mastered Audio)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py).
@@ -44,3 +47,4 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Sparse Grass** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/sparse_grass).
 - **Volcanic Rock Tiles** (`texture`) — by Charlotte Baglioni. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/volcanic_rock_tiles).
 - **Worn Asphalt** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/worn_asphalt).
+- **Retro-Industrial Diegetic HUD Overlay Textures (6 maps)** (`ui`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Procedural PIL Authoring)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/fetch_a4_icons_and_hud.py).

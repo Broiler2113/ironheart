@@ -267,3 +267,76 @@ func _assert_wav_quality(st: AudioStream, label: String) -> void:
 	assert_lt(peak, 32500, "%s has zero digital clipping (peak=%d)" % [label, peak])
 
 
+func test_a4_cockpit_glbs_required_nodes_icons_and_hud() -> void:
+	var bank: CockpitBank = CockpitBank.get_bank()
+	assert_not_null(bank)
+	assert_eq(bank.cockpits.size(), 6, "all 6 cockpit definitions present")
+
+	for cdef: CockpitDef in bank.cockpits:
+		var slot_id: String = "cockpit.%s.interior" % String(cdef.id)
+		assert_true(ContentRegistry.is_real(slot_id), "%s marked real" % slot_id)
+		var path: String = ContentRegistry.resolve_path(slot_id)
+		assert_true(path.ends_with(".glb"), "%s points to GLB" % slot_id)
+		var ps: PackedScene = load(path) as PackedScene
+		assert_not_null(ps, "cockpit GLB loads: %s" % path)
+		var inst: Node = ps.instantiate()
+		add_child_autofree(inst)
+
+		# Required Asset Spec 7.3 + v2.1 Section 6 nodes
+		var names: Dictionary = {}
+		var tris: int = _collect_nodes_and_tris(inst, names)
+		assert_true(names.has("Camera_Eye"), "%s has Camera_Eye" % cdef.id)
+		assert_true(names.has("Light_Interior"), "%s has Light_Interior" % cdef.id)
+		for s_id: String in ["Screen_S1", "Screen_S2", "Screen_S3", "Screen_S4", "Screen_S5", "Screen_S6", "Screen_S7"]:
+			assert_true(names.has(s_id), "%s has %s" % [cdef.id, s_id])
+		var has_glass: bool = false
+		var has_strut: bool = false
+		var has_panel: bool = false
+		for n_k: Variant in names.keys():
+			var nk: String = str(n_k)
+			if nk.begins_with("GlassRegion_"):
+				has_glass = true
+			elif nk.begins_with("Strut_"):
+				has_strut = true
+			elif nk.begins_with("Panel_"):
+				has_panel = true
+		assert_true(has_glass, "%s has GlassRegion_*" % cdef.id)
+		assert_true(has_strut, "%s has Strut_*" % cdef.id)
+		assert_true(has_panel, "%s has Panel_*" % cdef.id)
+		assert_gt(tris, 500, "%s has real 3D geometry (%d tris)" % [cdef.id, tris])
+		assert_lte(tris, 300000, "%s within 300k tri budget (%d tris)" % [cdef.id, tris])
+
+		# Runtime Cockpit.build() mounts CockpitKitMesh cleanly
+		var cp := Cockpit.new()
+		add_child_autofree(cp)
+		cp.build(cdef)
+		assert_not_null(cp.get_node_or_null("CockpitKitMesh"), "%s mounts real GLB in Cockpit.build()" % cdef.id)
+
+	# Icons & HUD overlays load cleanly and Credits lists CC-BY 3.0 Game-Icons
+	for k: StringName in [&"cannon", &"missile", &"laser", &"warning", &"radar", &"city", &"volcanic"]:
+		assert_not_null(IconLibrary.get_icon(k), "icon loads: %s" % k)
+	for ov: String in ["banner_frame", "hex_pattern", "scanline", "corner_brackets", "hatching", "crt_vignette"]:
+		assert_not_null(IconLibrary.overlay(ov), "HUD overlay loads: %s" % ov)
+	var credits_md: String = FileAccess.get_file_as_string("res://CREDITS.md")
+	assert_true(credits_md.contains("Game-Icons.net") and credits_md.contains("CC-BY-3.0"), "CREDITS.md includes Game-Icons CC-BY 3.0 attribution")
+
+
+func _collect_nodes_and_tris(n: Node, names: Dictionary) -> int:
+	names[n.name] = true
+	var total: int = 0
+	if n is MeshInstance3D:
+		var mi: MeshInstance3D = n as MeshInstance3D
+		if mi.mesh != null:
+			for s: int in mi.mesh.get_surface_count():
+				var arrays: Array = mi.mesh.surface_get_arrays(s)
+				var idx: Variant = arrays[Mesh.ARRAY_INDEX]
+				if idx is PackedInt32Array and (idx as PackedInt32Array).size() > 0:
+					total += floori(float((idx as PackedInt32Array).size()) / 3.0)
+				elif arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+					total += floori(float((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3.0)
+	for c: Node in n.get_children():
+		total += _collect_nodes_and_tris(c, names)
+	return total
+
+
+

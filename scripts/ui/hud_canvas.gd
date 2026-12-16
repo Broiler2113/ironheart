@@ -49,6 +49,10 @@ var smoke_level: float = 0.0
 var enemy_mechs: Array[Node3D] = []
 
 var _font: Font = null
+var _banner_font: Font = null
+var _banner_tex: Texture2D = null
+var _hex_tex: Texture2D = null
+var _warn_icon: Texture2D = null
 var _hit_left: float = 0.0
 var _hit_color: Color = Color.WHITE
 var _hit_heavy: bool = false
@@ -68,7 +72,11 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	_font = ThemeDB.fallback_font
+	_font = IconLibrary.hud_font("ui.font.hud_mono")
+	_banner_font = IconLibrary.hud_font("ui.font.banner_display")
+	_banner_tex = IconLibrary.overlay("banner_frame")
+	_hex_tex = IconLibrary.overlay("hex_pattern")
+	_warn_icon = IconLibrary.get_icon(&"warning")
 	_rng.seed = RunRng.derive(&"fx")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	size = Vector2(VIEWPORT_SIZE)
@@ -786,6 +794,9 @@ func _draw_objective_markers(friendly_c: Color) -> void:
 func _draw_shield_hex(friendly_c: Color, strength: float) -> void:
 	var c: Vector2 = size * 0.5
 	var col := Color(friendly_c, strength * 0.45)
+	if _hex_tex != null:
+		var span: float = 340.0 + (1.0 - strength) * 140.0
+		draw_texture_rect(_hex_tex, Rect2(c - Vector2(span, span), Vector2(span * 2.0, span * 2.0)), true, Color(friendly_c, strength * 0.35))
 	for ring: int in 2:
 		var rad: float = 120.0 + float(ring) * 85.0 + (1.0 - strength) * 90.0
 		var pts := PackedVector2Array()
@@ -797,42 +808,46 @@ func _draw_shield_hex(friendly_c: Color, strength: float) -> void:
 
 func _draw_banners(alert_c: Color, crit_c: Color) -> void:
 	var y: float = 205.0
+	var bfont: Font = _banner_font if _banner_font != null else _font
 	for b: Dictionary in active_banners:
 		var a: float = clampf(float(b["left"]) / 0.4, 0.0, 1.0)
 		var col := Color(b["color"] as Color, a)
 		var txt: String = str(b["text"])
-		var rect := Rect2(size.x * 0.2, y, size.x * 0.6, 36.0)
-		draw_rect(rect, Color(0.0, 0.0, 0.0, 0.55 * a))
-		draw_rect(rect, col, false, 2.0)
-		# Hatched hazard ends (spec v2.1 1.7).
-		for s: int in 5:
-			var ox: float = rect.position.x + 8.0 + float(s) * 10.0
-			draw_line(Vector2(ox, rect.position.y + 4.0), Vector2(ox - 6.0, rect.end.y - 4.0), col, 2.0)
-			var rx: float = rect.end.x - 8.0 - float(s) * 10.0
-			draw_line(Vector2(rx, rect.position.y + 4.0), Vector2(rx + 6.0, rect.end.y - 4.0), col, 2.0)
-		var tw: float = _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-		_text(Vector2((size.x - tw) * 0.5, y + 25.0), txt, col if col.a > 0.1 else alert_c, 22)
-		y += 44.0
+		var rect := Rect2(size.x * 0.2, y, size.x * 0.6, 38.0)
+		if _banner_tex != null:
+			draw_texture_rect(_banner_tex, rect, false, Color(col.r, col.g, col.b, 0.85 * a))
+		else:
+			draw_rect(rect, Color(0.0, 0.0, 0.0, 0.55 * a))
+			draw_rect(rect, col, false, 2.0)
+		if _warn_icon != null:
+			draw_texture_rect(_warn_icon, Rect2(rect.position.x + 28.0, rect.position.y + 6.0, 26.0, 26.0), false, col)
+		var tw: float = bfont.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		draw_string(bfont, Vector2((size.x - tw) * 0.5, y + 27.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, col if col.a > 0.1 else alert_c)
+		y += 46.0
 	if mech.heat.is_overheated() and active_banners.is_empty():
 		var msg: String = "OVERHEAT // SYSTEMS OFFLINE %.1f" % mech.heat.overheat_left
-		var tw: float = _font.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-		_text(Vector2((size.x - tw) * 0.5, y), msg, crit_c, 22)
+		var tw: float = bfont.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		draw_string(bfont, Vector2((size.x - tw) * 0.5, y), msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, crit_c)
 
 
 func _draw_phase_card(crit_c: Color) -> void:
 	if active_phase_card.is_empty():
 		return
 	var a: float = clampf(float(active_phase_card["left"]) / 0.5, 0.0, 1.0)
-	var rect := Rect2(size.x * 0.25, size.y * 0.34, size.x * 0.5, 92.0)
-	draw_rect(rect, Color(0.0, 0.0, 0.0, 0.72 * a))
-	draw_rect(rect, Color(crit_c, a), false, 3.0)
+	var bfont: Font = _banner_font if _banner_font != null else _font
+	var rect := Rect2(size.x * 0.25, size.y * 0.34, size.x * 0.5, 96.0)
+	if _banner_tex != null:
+		draw_texture_rect(_banner_tex, rect, false, Color(crit_c.r, crit_c.g, crit_c.b, 0.9 * a))
+	else:
+		draw_rect(rect, Color(0.0, 0.0, 0.0, 0.72 * a))
+		draw_rect(rect, Color(crit_c, a), false, 3.0)
 	var title: String = str(active_phase_card["title"])
-	var tw: float = _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
-	_text(Vector2((size.x - tw) * 0.5, rect.position.y + 46.0), title, Color(crit_c, a), 38)
+	var tw: float = bfont.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x
+	draw_string(bfont, Vector2((size.x - tw) * 0.5, rect.position.y + 48.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 42, Color(crit_c, a))
 	var sub: String = str(active_phase_card["subtitle"])
 	if sub != "":
 		var sw: float = _font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-		_text(Vector2((size.x - sw) * 0.5, rect.position.y + 74.0), sub, Color(1.0, 0.85, 0.4, a), 16)
+		_text(Vector2((size.x - sw) * 0.5, rect.position.y + 76.0), sub, Color(1.0, 0.85, 0.4, a), 16)
 
 
 func _draw_grapple(pri: Color, alert_c: Color, crit_c: Color) -> void:

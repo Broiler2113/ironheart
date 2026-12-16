@@ -33,6 +33,17 @@
       "source_name": "Google Fonts (github.com/google/fonts)",
       "source_url": "https://github.com/google/fonts/tree/main/ofl/sharetechmono",
       "approval": "approved"
+    },
+    {
+      "id": "game_icons_cc_by",
+      "name": "Game-Icons.net Tactical & Industrial Icon Set (26 SVGs)",
+      "type": "ui",
+      "author": "Delapouite, Lorc, Skoll (via Game-Icons.net)",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "Game-Icons.net (github.com/game-icons/icons)",
+      "source_url": "https://github.com/game-icons/icons",
+      "approval": "approved"
     }
   ],
   "cc0": [
@@ -100,6 +111,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/overcast_industrial_courtyard",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_cockpit_kits",
+      "name": "IRONHEART Retro-Industrial Cockpit Interiors (6 variants)",
+      "type": "model",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_cockpits.py",
       "approval": "approved"
     },
     {
@@ -364,6 +386,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/worn_asphalt",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_hud_overlays",
+      "name": "Retro-Industrial Diegetic HUD Overlay Textures (6 maps)",
+      "type": "ui",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/fetch_a4_icons_and_hud.py",
       "approval": "approved"
     }
   ]

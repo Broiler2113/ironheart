@@ -95,7 +95,11 @@ var _signals_connected: bool = false
 func build(p_def: CockpitDef = null) -> void:
 	_clear_interior()
 	var bank: CockpitBank = CockpitBank.get_bank()
-	def = p_def if p_def != null else (bank.get_def(CockpitBank.DEFAULT_ID) if bank else null)
+	var cap_cid: String = DebugOverlay.setup_value("cockpit")
+	if cap_cid != "" and bank != null:
+		def = bank.get_def(StringName(cap_cid))
+	else:
+		def = p_def if p_def != null else (bank.get_def(CockpitBank.DEFAULT_ID) if bank else null)
 	if def:
 		eye_position = def.eye_position
 		exposure_multiplier = def.exposure_multiplier()
@@ -105,29 +109,32 @@ func build(p_def: CockpitDef = null) -> void:
 		exposure_multiplier = 1.0
 		view_coverage = Vector2(95.0, 50.0)
 
-	var shell := MeshUtil.mat(Color(0.12, 0.12, 0.13), 0.85, 0.3)
-	var frame := MeshUtil.mat(Color(0.2, 0.2, 0.21), 0.6, 0.7)
-	var trim := MeshUtil.mat(Color(0.55, 0.3, 0.1), 0.6, 0.3)
-	var seat_mat := MeshUtil.mat(Color(0.08, 0.08, 0.09), 0.95, 0.0)
+	var shell := MeshUtil.pbr_mat("green_metal_rust", Color(0.28, 0.30, 0.28), 0.75, 0.35, 0.55)
+	var frame := MeshUtil.pbr_mat("metal_plate_02", Color(0.42, 0.44, 0.46), 0.50, 0.72, 0.65)
+	var trim := MeshUtil.pbr_mat("trim_industrial", Color(0.95, 0.92, 0.85), 0.52, 0.40, 1.0, false, false, "png")
+	var seat_mat := MeshUtil.pbr_mat("rubber_tiles", Color(0.24, 0.25, 0.26), 0.90, 0.05, 0.8)
 
 	camera_eye = Marker3D.new()
 	camera_eye.name = "Camera_Eye"
 	camera_eye.position = eye_position
 	add_child(camera_eye)
 
+	var kept_nodes: Array[Node] = []
+	var has_real_kit: bool = _mount_real_cockpit_kit(kept_nodes, shell, frame, trim, seat_mat)
+
 	var half_w: float = 2.7
 	var wy0: float = WINDOW_CENTER_Y - WINDOW_SIZE.y * 0.5
 	var wy1: float = WINDOW_CENTER_Y + WINDOW_SIZE.y * 0.5
-	# Shell: floor, ceiling, back, sides, lower bulkhead.
-	MeshUtil.box(Vector3(half_w * 2.0, 0.15, 4.6), shell, self, Vector3(0.0, -1.55, -0.1))
-	MeshUtil.box(Vector3(half_w * 2.0, 0.15, 4.6), shell, self, Vector3(0.0, 1.85, -0.1))
-	MeshUtil.box(Vector3(half_w * 2.0, 3.4, 0.15), shell, self, Vector3(0.0, 0.1, 2.2))
-	for side: int in [-1, 1]:
-		MeshUtil.box(Vector3(0.15, 3.4, 4.6), shell, self, Vector3(half_w * side, 0.1, -0.1))
-	MeshUtil.box(Vector3(half_w * 2.0, wy0 + 1.55, 0.15), shell, self, Vector3(0.0, (wy0 - 1.55) * 0.5, WINDOW_Z - 0.04))
+	if not has_real_kit:
+		# Fallback procedural shell when GLB kit is unavailable.
+		MeshUtil.box(Vector3(half_w * 2.0, 0.15, 4.6), shell, self, Vector3(0.0, -1.55, -0.1))
+		MeshUtil.box(Vector3(half_w * 2.0, 0.15, 4.6), shell, self, Vector3(0.0, 1.85, -0.1))
+		MeshUtil.box(Vector3(half_w * 2.0, 3.4, 0.15), shell, self, Vector3(0.0, 0.1, 2.2))
+		for side: int in [-1, 1]:
+			MeshUtil.box(Vector3(0.15, 3.4, 4.6), shell, self, Vector3(half_w * side, 0.1, -0.1))
+		MeshUtil.box(Vector3(half_w * 2.0, wy0 + 1.55, 0.15), shell, self, Vector3(0.0, (wy0 - 1.55) * 0.5, WINDOW_Z - 0.04))
 
 	# Window struts from CockpitDef (recorded in strut_boxes for ray occlusion).
-	var kept_nodes: Array[Node] = []
 	if def and not def.struts.is_empty():
 		for idx: int in def.struts.size():
 			var st: Dictionary = def.struts[idx]
@@ -136,6 +143,8 @@ func build(p_def: CockpitDef = null) -> void:
 			var s_rot: Vector3 = st.get("rot_deg", Vector3.ZERO) as Vector3
 			var sb: MeshInstance3D = MeshUtil.box(s_sz, frame, self, s_pos, s_rot)
 			sb.name = "Strut_%d" % idx
+			if has_real_kit:
+				sb.visible = false  # Visual strut provided by real beveled GLB kit; keep AABB + node.
 			kept_nodes.append(sb)
 			strut_boxes.append(AABB(s_pos - s_sz * 0.5, s_sz))
 	else:
@@ -157,9 +166,10 @@ func build(p_def: CockpitDef = null) -> void:
 	var p_space: float = def.panel_spacing if def and def.panel_spacing > 0.05 else 0.20
 	console_top = MeshUtil.pivot("ConsoleTop", self, p_origin)
 	console_top.rotation_degrees = p_rot
-	MeshUtil.box(Vector3(4.6, 0.12, 1.0), shell, console_top)
-	MeshUtil.box(Vector3(4.6, 1.0, 0.9), shell, self, Vector3(0.0, -1.05, -1.65))
-	MeshUtil.box(Vector3(4.7, 0.06, 0.06), trim, console_top, Vector3(0.0, 0.07, 0.48))
+	if not has_real_kit:
+		MeshUtil.box(Vector3(4.6, 0.12, 1.0), shell, console_top)
+		MeshUtil.box(Vector3(4.6, 1.0, 0.9), shell, self, Vector3(0.0, -1.05, -1.65))
+		MeshUtil.box(Vector3(4.7, 0.06, 0.06), trim, console_top, Vector3(0.0, 0.07, 0.48))
 
 	# Build all 7 required screens S1..S7 from CockpitDef.screen_layout (or default).
 	if def and not def.screen_layout.is_empty():
@@ -200,11 +210,12 @@ func build(p_def: CockpitDef = null) -> void:
 		lamp.name = "Light_Lamp_%d" % i
 		kept_nodes.append(lamp)
 
-	# Seat and harness behind the pilot.
-	MeshUtil.box(Vector3(1.0, 0.25, 1.0), seat_mat, self, Vector3(0.0, -0.75, 0.35))
-	MeshUtil.box(Vector3(1.0, 1.6, 0.25), seat_mat, self, Vector3(0.0, 0.15, 0.95))
-	for side: int in [-1, 1]:
-		MeshUtil.box(Vector3(0.08, 1.2, 0.05), trim, self, Vector3(0.28 * side, 0.2, 0.8))
+	if not has_real_kit:
+		# Seat and harness behind the pilot (fallback).
+		MeshUtil.box(Vector3(1.0, 0.25, 1.0), seat_mat, self, Vector3(0.0, -0.75, 0.35))
+		MeshUtil.box(Vector3(1.0, 1.6, 0.25), seat_mat, self, Vector3(0.0, 0.15, 0.95))
+		for side: int in [-1, 1]:
+			MeshUtil.box(Vector3(0.08, 1.2, 0.05), trim, self, Vector3(0.28 * side, 0.2, 0.8))
 
 	# Hanging items.
 	var tag := MeshUtil.mat(Color(0.7, 0.7, 0.66), 0.3, 0.9)
@@ -272,6 +283,47 @@ func build(p_def: CockpitDef = null) -> void:
 		Events.monster_part_severed.connect(_on_severed)
 		Events.mech_damaged.connect(_on_mech_damaged)
 		Events.mech_footstep.connect(func(_p: Vector3, side: int) -> void: _kick(Vector2(0.0, 0.6 * float(side))))
+
+
+func _mount_real_cockpit_kit(kept_nodes: Array[Node], shell: Material, frame: Material, trim: Material, seat_mat: Material) -> bool:
+	if def == null:
+		return false
+	var slot_id: String = "cockpit.%s.interior" % String(def.id)
+	if not ContentRegistry.is_real(slot_id):
+		return false
+	var path: String = ContentRegistry.resolve_path(slot_id)
+	if path == "" or not path.ends_with(".glb") or not ResourceLoader.exists(path):
+		return false
+	var ps: PackedScene = load(path) as PackedScene
+	if ps == null:
+		return false
+	var kit: Node3D = ps.instantiate() as Node3D
+	if kit == null:
+		return false
+	kit.name = "CockpitKitMesh"
+	add_child(kit)
+	_apply_kit_materials(kit, shell, frame, trim, seat_mat)
+	kept_nodes.append(kit)
+	return true
+
+
+func _apply_kit_materials(node: Node, shell: Material, frame: Material, trim: Material, seat_mat: Material) -> void:
+	if node is MeshInstance3D:
+		var mi: MeshInstance3D = node as MeshInstance3D
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var sm: Material = mi.mesh.surface_get_material(0)
+			var mname: String = sm.resource_name if sm != null else ""
+			if mname.contains("hull"):
+				mi.material_override = shell
+			elif mname.contains("frame"):
+				mi.material_override = frame
+			elif mname.contains("trim"):
+				mi.material_override = trim
+			elif mname.contains("rubber"):
+				mi.material_override = seat_mat
+	for c: Node in node.get_children():
+		_apply_kit_materials(c, shell, frame, trim, seat_mat)
 
 
 func _clear_interior() -> void:
