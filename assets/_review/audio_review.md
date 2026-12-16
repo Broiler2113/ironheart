@@ -178,3 +178,30 @@
 | `debris_ping` | `impacts` | Cockpit | 2ch 44100Hz | 0.27s | -3.00 dBFS | v1/3 |
 | `debris_ping` | `impacts` | Cockpit | 2ch 44100Hz | 0.27s | -3.00 dBFS | v2/3 |
 | `debris_ping` | `impacts` | Cockpit | 2ch 44100Hz | 0.27s | -3.00 dBFS | v3/3 |
+
+## Milestone A10 — Music, Ambience & Radio Comms
+
+- **Events mastered:** 13 / 13 (completing **119 / 119** audio slots)
+- **Standards:** Music & stingers mastered to **-18.0 LUFS** (44.1 kHz stereo OGG; 3 synced 16.0 s 120 BPM D-minor seamless stems); ambience beds/weather mastered to **-24.0 LUFS** (44.1 kHz OGG); radio comms retro VHF squelch + pitched blips (zero TTS) mastered to **-3.0 dBFS** peak (16-bit PCM WAV).
+
+| Event | Category | Bus | Format | Duration | Loudness / Peak | Variant |
+|---|---|---|---|---|---|---|
+| `music_ambient` | `music` | Music | 2ch 44100Hz OGG (loop) | 16.00s | -18.0 LUFS | v1/1 |
+| `music_percussion` | `music` | Music | 2ch 44100Hz OGG (loop) | 16.00s | -18.0 LUFS | v1/1 |
+| `music_full` | `music` | Music | 2ch 44100Hz OGG (loop) | 16.00s | -18.0 LUFS | v1/1 |
+| `stinger_start` | `music` | Music | 2ch 44100Hz OGG | 2.80s | -18.0 LUFS | v1/1 |
+| `stinger_phase` | `music` | Music | 2ch 44100Hz OGG | 3.20s | -18.0 LUFS | v1/1 |
+| `stinger_victory` | `music` | Music | 2ch 44100Hz OGG | 4.60s | -18.0 LUFS | v1/1 |
+| `stinger_defeat` | `music` | Music | 2ch 44100Hz OGG | 4.20s | -17.9 LUFS | v1/1 |
+| `wind_loop` | `ambience` | External | 2ch 44100Hz OGG (loop) | 12.00s | -24.1 LUFS | v1/1 |
+| `rain_hull` | `ambience` | Cockpit | 2ch 44100Hz OGG (loop) | 10.00s | -24.3 LUFS | v1/1 |
+| `siren` | `ambience` | External | 1ch 44100Hz OGG | 5.50s | -23.9 LUFS | v1/1 |
+| `distant_boom` | `ambience` | External | 1ch 44100Hz OGG | 3.40s | -24.0 LUFS | v1/3 |
+| `distant_boom` | `ambience` | External | 1ch 44100Hz OGG | 3.58s | -24.0 LUFS | v2/3 |
+| `distant_boom` | `ambience` | External | 1ch 44100Hz OGG | 3.76s | -23.9 LUFS | v3/3 |
+| `thunder` | `ambience` | External | 2ch 44100Hz OGG | 4.60s | -24.1 LUFS | v1/3 |
+| `thunder` | `ambience` | External | 2ch 44100Hz OGG | 4.85s | -24.0 LUFS | v2/3 |
+| `thunder` | `ambience` | External | 2ch 44100Hz OGG | 5.10s | -24.1 LUFS | v3/3 |
+| `radio_static` | `voice` | Voice | 2ch 44100Hz WAV | 0.52s | -3.00 dBFS | v1/3 |
+| `radio_static` | `voice` | Voice | 2ch 44100Hz WAV | 0.57s | -3.00 dBFS | v2/3 |
+| `radio_static` | `voice` | Voice | 2ch 44100Hz WAV | 0.62s | -3.00 dBFS | v3/3 |

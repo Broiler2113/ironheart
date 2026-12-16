@@ -4674,119 +4674,145 @@
     {
       "category": "audio",
       "fallback_path": "res://data/audio/sound_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_ambience_beds"
+      ],
+      "path": "res://assets/audio/ambience/siren.ogg",
       "priority": 2.0,
       "slot_id": "sfx.siren",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "audio",
       "fallback_path": "res://data/audio/sound_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_ambience_beds"
+      ],
+      "path": "res://assets/audio/ambience/distant_boom_01.ogg",
       "priority": 2.0,
       "slot_id": "sfx.distant_boom",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "audio",
       "fallback_path": "res://data/audio/sound_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_ambience_beds"
+      ],
+      "path": "res://assets/audio/ambience/wind_loop.ogg",
       "priority": 2.0,
       "slot_id": "sfx.wind_loop",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "audio",
       "fallback_path": "res://data/audio/sound_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_ambience_beds"
+      ],
+      "path": "res://assets/audio/ambience/rain_hull.ogg",
       "priority": 2.0,
       "slot_id": "sfx.rain_hull",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "audio",
       "fallback_path": "res://data/audio/sound_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_ambience_beds"
+      ],
+      "path": "res://assets/audio/ambience/thunder_01.ogg",
       "priority": 2.0,
       "slot_id": "sfx.thunder",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "audio",
       "fallback_path": "res://data/audio/sound_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_radio_comms"
+      ],
+      "path": "res://assets/audio/voice/radio_static_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.radio_static",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "audio",
       "fallback_path": "res://data/audio/sound_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_music_stems"
+      ],
+      "path": "res://assets/audio/music/music_ambient.ogg",
       "priority": 2.0,
       "slot_id": "sfx.music_ambient",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "audio",
       "fallback_path": "res://data/audio/sound_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_music_stems"
+      ],
+      "path": "res://assets/audio/music/music_percussion.ogg",
       "priority": 2.0,
       "slot_id": "sfx.music_percussion",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "audio",
       "fallback_path": "res://data/audio/sound_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_music_stems"
+      ],
+      "path": "res://assets/audio/music/music_full.ogg",
       "priority": 2.0,
       "slot_id": "sfx.music_full",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "audio",
       "fallback_path": "res://data/audio/sound_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_music_stems"
+      ],
+      "path": "res://assets/audio/music/stinger_start.ogg",
       "priority": 2.0,
       "slot_id": "sfx.stinger_start",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "audio",
       "fallback_path": "res://data/audio/sound_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_music_stems"
+      ],
+      "path": "res://assets/audio/music/stinger_phase.ogg",
       "priority": 2.0,
       "slot_id": "sfx.stinger_phase",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "audio",
       "fallback_path": "res://data/audio/sound_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_music_stems"
+      ],
+      "path": "res://assets/audio/music/stinger_victory.ogg",
       "priority": 2.0,
       "slot_id": "sfx.stinger_victory",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "audio",
       "fallback_path": "res://data/audio/sound_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_music_stems"
+      ],
+      "path": "res://assets/audio/music/stinger_defeat.ogg",
       "priority": 2.0,
       "slot_id": "sfx.stinger_defeat",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "audio",

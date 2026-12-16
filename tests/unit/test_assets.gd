@@ -567,3 +567,63 @@ func test_a9_biome_kits_trees_water_and_no_coast() -> void:
 		for f: String in DirAccess.get_files_at(dir):
 			var low: String = f.to_lower()
 			assert_false(low.contains("ocean") or low.contains("coast") or low.contains("beach"), "no coastal asset: %s" % dir.path_join(f))
+
+
+func test_a10_music_ambience_and_comms() -> void:
+	AudioManager.wait_ready()
+	var summary: Dictionary = ContentRegistry.coverage_summary()
+	var acat: Dictionary = summary["audio"] as Dictionary
+	assert_eq(int(acat["real"]), int(acat["total"]), "all 119 audio slots marked real")
+	var total_real: int = 0
+	var total_slots: int = 0
+	for k: Variant in summary:
+		var c: Dictionary = summary[k] as Dictionary
+		total_real += int(c["real"])
+		total_slots += int(c["total"])
+	assert_eq(total_real, total_slots, "100%% content slot coverage reached (%d/%d)" % [total_real, total_slots])
+
+	# 3 synced 16.0s bar-aligned OGG music stems with loop enabled and gapless crossfade.
+	var stem_len: float = -1.0
+	for id: StringName in AudioManager.MUSIC:
+		var st: AudioStream = AudioManager.stream(id)
+		assert_true(st is AudioStreamOggVorbis, "%s is OGG Vorbis" % id)
+		var ogg: AudioStreamOggVorbis = st as AudioStreamOggVorbis
+		assert_true(ogg.loop, "%s loops seamlessly" % id)
+		assert_between(ogg.get_length(), 15.8, 16.2, "%s is bar-aligned 16s loop" % id)
+		if stem_len < 0.0:
+			stem_len = ogg.get_length()
+		else:
+			assert_almost_eq(ogg.get_length(), stem_len, 0.05, "%s matches primary stem duration" % id)
+
+	# Music phase escalation starts all 3 synced stems together without dropping playback.
+	AudioManager.set_music(0)
+	for phase: int in [1, 2, 3, 4]:
+		AudioManager.set_music(phase)
+		AudioManager._update_music(0.25)
+		for p: AudioStreamPlayer in AudioManager._music:
+			assert_true(p.playing, "music stem keeps playing across phase %d" % phase)
+	AudioManager.set_music(-1)
+
+	# 4 stingers load as non-looping OGGs.
+	for id: StringName in [&"stinger_start", &"stinger_phase", &"stinger_victory", &"stinger_defeat"]:
+		var st: AudioStream = AudioManager.stream(id)
+		assert_true(st is AudioStreamOggVorbis, "%s is OGG Vorbis" % id)
+		assert_false((st as AudioStreamOggVorbis).loop, "%s is a one-shot stinger" % id)
+		assert_gt(st.get_length(), 1.5, "%s has full stinger tail" % id)
+
+	# Looping ambience beds + multi-variant weather/world OGGs.
+	for id: StringName in [&"wind_loop", &"rain_hull"]:
+		var st: AudioStream = AudioManager.stream(id)
+		assert_true(st is AudioStreamOggVorbis, "%s is OGG Vorbis" % id)
+		assert_true((st as AudioStreamOggVorbis).loop, "%s loops seamlessly" % id)
+	assert_true(AudioManager.stream(&"siren") is AudioStreamOggVorbis, "siren is OGG Vorbis")
+	for id: StringName in [&"distant_boom", &"thunder"]:
+		assert_true(AudioManager.stream(id) is AudioStreamRandomizer, "%s has multi-variant pool" % id)
+
+	# Retro VHF radio comms blips: 3 PCM WAV variants, no TTS.
+	var radio: AudioStream = AudioManager.stream(&"radio_static")
+	assert_true(radio is AudioStreamRandomizer, "radio_static uses multi-variant randomizer")
+	assert_gte((radio as AudioStreamRandomizer).streams_count, 3, "radio_static has >= 3 variants")
+	for i: int in (radio as AudioStreamRandomizer).streams_count:
+		_assert_wav_quality((radio as AudioStreamRandomizer).get_stream(i), "radio_static_%d" % i)
+

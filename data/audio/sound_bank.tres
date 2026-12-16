@@ -140,23 +140,42 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/explosion_03.wav" id="137_pnbtm"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/power_down.wav" id="138_b2j1q"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/grapple_strain.wav" id="139_cvb21"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/siren.ogg" id="139_it3r8"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/grapple_rip.wav" id="140_2417p"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/distant_boom_01.ogg" id="140_ugfm4"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/finisher_charge.wav" id="141_8rly3"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/distant_boom_02.ogg" id="141_hnoyj"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/distant_boom_03.ogg" id="142_hou3t"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/finisher_thrust.wav" id="142_ox53t"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/boot_up.wav" id="143_nxxyn"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/wind_loop.ogg" id="143_serx4"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/ui_click_01.wav" id="144_5m6m4"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/rain_hull.ogg" id="144_vele3"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/ui_click_02.wav" id="145_nqkxc"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder_01.ogg" id="145_wqmn8"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/ui_click_03.wav" id="146_02ngv"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder_02.ogg" id="146_akomr"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_repeater_01.wav" id="147_f1lyw"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder_03.ogg" id="147_k38gq"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_repeater_02.wav" id="148_bjjpl"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/radio_static_01.wav" id="148_ydqk2"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_repeater_03.wav" id="149_1g17i"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/radio_static_02.wav" id="149_dyx57"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/radio_static_03.wav" id="150_4d8ju"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_longbow_01.wav" id="150_5028x"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_longbow_02.wav" id="151_j6tn1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_ambient.ogg" id="151_nve4b"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_longbow_03.wav" id="152_01ma4"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_percussion.ogg" id="152_2tjnb"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_scattergun_01.wav" id="153_7jyw1"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_full.ogg" id="153_pwq3n"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/stinger_start.ogg" id="154_1max5"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_scattergun_02.wav" id="154_e73hw"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/stinger_phase.ogg" id="155_cxvpg"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_scattergun_03.wav" id="155_neymj"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_caustic_rifle_01.wav" id="156_efe1p"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/stinger_victory.ogg" id="156_ot5jm"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/stinger_defeat.ogg" id="157_6s1kj"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_caustic_rifle_02.wav" id="157_kgdet"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_caustic_rifle_03.wav" id="158_reu3w"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_heavy_autocannon_01.wav" id="159_u7y7r"]
@@ -2675,6 +2694,7 @@ layers = Array[Dictionary]([{
 [sub_resource type="Resource" id="siren"]
 script = ExtResource("2")
 id = &"siren"
+stream = ExtResource("139_it3r8")
 bus = &"External"
 volume_db = -6.0
 pitch_jitter = 0.05
@@ -2697,6 +2717,8 @@ layers = Array[Dictionary]([{
 [sub_resource type="Resource" id="distant_boom"]
 script = ExtResource("2")
 id = &"distant_boom"
+stream = ExtResource("140_ugfm4")
+variants = Array[AudioStream]([ExtResource("140_ugfm4"), ExtResource("141_hnoyj"), ExtResource("142_hou3t")])
 bus = &"External"
 volume_db = -4.0
 pitch_jitter = 0.1
@@ -2719,6 +2741,7 @@ layers = Array[Dictionary]([{
 [sub_resource type="Resource" id="wind_loop"]
 script = ExtResource("2")
 id = &"wind_loop"
+stream = ExtResource("143_serx4")
 bus = &"External"
 volume_db = -16.0
 loop = true
@@ -2744,6 +2767,7 @@ layers = Array[Dictionary]([{
 [sub_resource type="Resource" id="rain_hull"]
 script = ExtResource("2")
 id = &"rain_hull"
+stream = ExtResource("144_vele3")
 bus = &"Cockpit"
 volume_db = -10.0
 loop = true
@@ -2768,6 +2792,8 @@ layers = Array[Dictionary]([{
 [sub_resource type="Resource" id="thunder"]
 script = ExtResource("2")
 id = &"thunder"
+stream = ExtResource("145_wqmn8")
+variants = Array[AudioStream]([ExtResource("145_wqmn8"), ExtResource("146_akomr"), ExtResource("147_k38gq")])
 bus = &"External"
 volume_db = -2.0
 pitch_jitter = 0.15
@@ -2797,6 +2823,8 @@ layers = Array[Dictionary]([{
 [sub_resource type="Resource" id="radio_static"]
 script = ExtResource("2")
 id = &"radio_static"
+stream = ExtResource("148_ydqk2")
+variants = Array[AudioStream]([ExtResource("148_ydqk2"), ExtResource("149_dyx57"), ExtResource("150_4d8ju")])
 bus = &"Voice"
 volume_db = -14.0
 min_interval = 0.3
@@ -2818,10 +2846,11 @@ layers = Array[Dictionary]([{
 [sub_resource type="Resource" id="music_ambient"]
 script = ExtResource("2")
 id = &"music_ambient"
+stream = ExtResource("151_nve4b")
 bus = &"Music"
 volume_db = -12.0
 loop = true
-loop_len = 8.0
+loop_len = 16.0
 layers = Array[Dictionary]([{
 "attack": 0.5,
 "count": 3,
@@ -2872,10 +2901,11 @@ layers = Array[Dictionary]([{
 [sub_resource type="Resource" id="music_percussion"]
 script = ExtResource("2")
 id = &"music_percussion"
+stream = ExtResource("152_2tjnb")
 bus = &"Music"
 volume_db = -10.0
 loop = true
-loop_len = 8.0
+loop_len = 16.0
 layers = Array[Dictionary]([{
 "every": 0.25,
 "f0": 110.0,
@@ -2923,10 +2953,11 @@ layers = Array[Dictionary]([{
 [sub_resource type="Resource" id="music_full"]
 script = ExtResource("2")
 id = &"music_full"
+stream = ExtResource("153_pwq3n")
 bus = &"Music"
 volume_db = -11.0
 loop = true
-loop_len = 8.0
+loop_len = 16.0
 layers = Array[Dictionary]([{
 "drive": 0.4,
 "every": 0.25,
@@ -2984,6 +3015,7 @@ layers = Array[Dictionary]([{
 [sub_resource type="Resource" id="stinger_start"]
 script = ExtResource("2")
 id = &"stinger_start"
+stream = ExtResource("154_1max5")
 bus = &"Music"
 volume_db = -6.0
 layers = Array[Dictionary]([{
@@ -3026,6 +3058,7 @@ layers = Array[Dictionary]([{
 [sub_resource type="Resource" id="stinger_phase"]
 script = ExtResource("2")
 id = &"stinger_phase"
+stream = ExtResource("155_cxvpg")
 bus = &"Music"
 volume_db = -5.0
 layers = Array[Dictionary]([{
@@ -3067,6 +3100,7 @@ layers = Array[Dictionary]([{
 [sub_resource type="Resource" id="stinger_victory"]
 script = ExtResource("2")
 id = &"stinger_victory"
+stream = ExtResource("156_ot5jm")
 bus = &"Music"
 volume_db = -7.0
 layers = Array[Dictionary]([{
@@ -3126,6 +3160,7 @@ layers = Array[Dictionary]([{
 [sub_resource type="Resource" id="stinger_defeat"]
 script = ExtResource("2")
 id = &"stinger_defeat"
+stream = ExtResource("157_6s1kj")
 bus = &"Music"
 volume_db = -7.0
 layers = Array[Dictionary]([{

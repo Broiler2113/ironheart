@@ -213,6 +213,39 @@
       "approval": "approved"
     },
     {
+      "id": "authored_music_stems",
+      "name": "IRONHEART Adaptive Combat Music & Stingers (7 OGG tracks)",
+      "type": "music",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Deterministic Analogue-Synth DSP & FFmpeg LUFS Mastered)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_ambience_beds",
+      "name": "IRONHEART Weather & World Ambience Pack (9 OGG files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Deterministic DSP & FFmpeg LUFS Mastered)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_radio_comms",
+      "name": "IRONHEART Retro VHF Radio Comms Blips (3 WAV files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Deterministic Retro Radio DSP; Zero TTS)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py",
+      "approval": "approved"
+    },
+    {
       "id": "authored_sfx_cockpit",
       "name": "IRONHEART Cockpit SFX Pack (15 WAV files)",
       "type": "sfx",

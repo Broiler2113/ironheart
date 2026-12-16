@@ -3,6 +3,38 @@
   "allow_noncommercial": false,
   "entries": [
     {
+      "id": "authored_ambience_beds",
+      "name": "IRONHEART Weather & World Ambience Pack (9 OGG files)",
+      "type": "sfx",
+      "source_name": "IRONHEART Project (Deterministic DSP & FFmpeg LUFS Mastered)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-16",
+      "sha256": "7d09d24832c98453acdcd27d81c3cc5f3cc9c93ddd1d9f355088e770226bdb5e",
+      "local_paths": [
+        "assets/audio/ambience/distant_boom_01.ogg",
+        "assets/audio/ambience/distant_boom_02.ogg",
+        "assets/audio/ambience/distant_boom_03.ogg",
+        "assets/audio/ambience/rain_hull.ogg",
+        "assets/audio/ambience/siren.ogg",
+        "assets/audio/ambience/thunder_01.ogg",
+        "assets/audio/ambience/thunder_02.ogg",
+        "assets/audio/ambience/thunder_03.ogg",
+        "assets/audio/ambience/wind_loop.ogg"
+      ],
+      "modifications": "Seamless wind_loop & rain_hull beds, 3D civil-defense siren, and 3-variant distant_boom & thunder mastered to -24.0 LUFS integrated, 44.1 kHz OGG Vorbis.",
+      "used_in_slots": [
+        "sfx.distant_boom",
+        "sfx.rain_hull",
+        "sfx.siren",
+        "sfx.thunder",
+        "sfx.wind_loop"
+      ],
+      "approval": "approved"
+    },
+    {
       "id": "authored_biome_kits",
       "name": "IRONHEART Inland Biome Nature & Landmark Kit (12 GLBs)",
       "type": "model",
@@ -341,6 +373,60 @@
         "monster.part.head",
         "monster.part.torso",
         "monster.part.plate"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "authored_music_stems",
+      "name": "IRONHEART Adaptive Combat Music & Stingers (7 OGG tracks)",
+      "type": "music",
+      "source_name": "IRONHEART Project (Deterministic Analogue-Synth DSP & FFmpeg LUFS Mastered)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-16",
+      "sha256": "72098b44236bbc162e2bf13ef4e37e0c16c9792139784d9042e64a54fa1759e1",
+      "local_paths": [
+        "assets/audio/music/music_ambient.ogg",
+        "assets/audio/music/music_full.ogg",
+        "assets/audio/music/music_percussion.ogg",
+        "assets/audio/music/stinger_defeat.ogg",
+        "assets/audio/music/stinger_phase.ogg",
+        "assets/audio/music/stinger_start.ogg",
+        "assets/audio/music/stinger_victory.ogg"
+      ],
+      "modifications": "3 synced 16.0s (120 BPM, 8-bar D-minor) seamless adaptive stems (ambient, percussion, full) + 4 combat/outcome stingers mastered to -18.0 LUFS integrated, 44.1 kHz stereo OGG Vorbis.",
+      "used_in_slots": [
+        "sfx.music_ambient",
+        "sfx.music_full",
+        "sfx.music_percussion",
+        "sfx.stinger_defeat",
+        "sfx.stinger_phase",
+        "sfx.stinger_start",
+        "sfx.stinger_victory"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "authored_radio_comms",
+      "name": "IRONHEART Retro VHF Radio Comms Blips (3 WAV files)",
+      "type": "sfx",
+      "source_name": "IRONHEART Project (Deterministic Retro Radio DSP; Zero TTS)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-16",
+      "sha256": "d7c2a927568b53fade702202db3f7c7096ada5ff10d4966be51af3a90f1d944e",
+      "local_paths": [
+        "assets/audio/voice/radio_static_01.wav",
+        "assets/audio/voice/radio_static_02.wav",
+        "assets/audio/voice/radio_static_03.wav"
+      ],
+      "modifications": "3 variants of bandpass VHF radio squelch + pitched telemetry blips (zero TTS/AI voice), 44.1 kHz 16-bit PCM WAV normalized to -3.0 dBFS peak.",
+      "used_in_slots": [
+        "sfx.radio_static"
       ],
       "approval": "approved"
     },
