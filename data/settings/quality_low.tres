@@ -20,3 +20,5 @@ particle_mult = 0.4
 max_gpu_particles = 8000
 debris_cap = 60
 decal_cap = 24
+texture_mipmap_bias = 1.0
+mesh_lod_threshold = 3.5

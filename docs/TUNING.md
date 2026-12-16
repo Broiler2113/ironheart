@@ -40,17 +40,19 @@ losing.
 | max_gpu_particles | Budget of simultaneously emitting particles |
 | debris_cap | Hard cap of awake rigid bodies; the debris pool gets this minus `DebrisPool.PART_RESERVE` (8) for severed monster parts and plates |
 | decal_cap | Size of the projected decal pool; older decals bake into flat quads that stay on the map |
+| texture_mipmap_bias | Runtime texture mipmap bias (positive downsizes texture mips on Low/Medium to save VRAM) |
+| mesh_lod_threshold | Viewport mesh LOD pixel threshold (higher switches to coarser LODs earlier) |
 
 Shipped values (checked against the `.tres` files by `tests/unit/test_vfx.gd`,
 which also checks that applying a tier sets them on the renderer and the VFX
 manager):
 
-| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | DOF | MSAA | Particles | GPU particle budget | Debris cap | Decal cap |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.4 | 8000 | 60 | 24 |
-| Medium | off | on | off | off | on | on | 250 | 2048 | 2 | off | 0 | 0.7 | 14000 | 100 | 48 |
-| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.0 | 20000 | 150 | 64 |
-| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 1.3 | 26000 | 220 | 96 |
+| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | DOF | MSAA | Particles | GPU particle budget | Debris cap | Decal cap | Mip bias | Mesh LOD |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.4 | 8000 | 60 | 24 | 1.0 | 3.5 |
+| Medium | off | on | off | off | on | on | 250 | 2048 | 2 | off | 0 | 0.7 | 14000 | 100 | 48 | 0.5 | 2.0 |
+| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.0 | 20000 | 150 | 64 | 0.0 | 1.0 |
+| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 1.3 | 26000 | 220 | 96 | -0.25 | 0.75 |
 
 Medium is the default tier (the spec's 60 FPS target on a mid-range GPU).
 Every tier also uses the cheaper renderer settings in `project.godot`
@@ -1314,3 +1316,21 @@ Filmic tonemapping, colour-grading 1D LUT, fog, and directional light presets pe
 | fog_enabled, fog_color, fog_density, fog_sky_affect | Atmospheric haze and sky blend | density 0.0004 – 0.003 |
 | ambient_energy, sky_energy | Sky/HDRI ambient and background energy multipliers | 0.2 – 1.2 |
 | sun_color, sun_energy, sun_pitch_deg, sun_yaw_deg | Key directional light hue, strength, and elevation/azimuth | energy 0.4 – 2.5 |
+
+## Real-Asset Performance & Memory Budgets (Asset Pass A11)
+
+Measured with 508/508 real assets active (PBR materials, HDRIs, 119 audio events, 6 cockpits, 37 mech GLBs, 27 city GLBs, 15 monster GLBs + 6 skin sets, 13 VFX flipbooks/maps, 12 biome GLBs) on Godot 4.8 Forward+ (`llvmpipe` Vulkan for real renderer VRAM/draw calls; `--headless --fixed-fps 60` for CPU frame time, streaming, and soak):
+
+| Metric | Budget (Asset Spec §12 / v2 §18) | Measured |
+|---|---|---|
+| VRAM — Medium (textures + meshes + targets) | <= 2,500 MB (2.5 GB) | **349.4 MB** (textures 271.8 MB, buffers 33.0 MB) |
+| VRAM — High (incl. SDFGI, SSR, volumetric fog, 4K shadows) | <= 4,500 MB (4.5 GB) | **732.7 MB** (textures 616.5 MB, buffers 68.8 MB) |
+| Draw calls — City dusk Medium / High | <= 1,500 main view on High | Medium **1,120** (main 379 + shadows 532); High **1,782** total (**379** main + 1,194 4-split shadows) |
+| Draw calls — Biomes aerial (volcanic / tundra / forest, Medium) | <= 1,500 | **571** / **545** / **556** |
+| Mission cold load time (`arena.tscn`) | < 15.0 s | **4.36 s** |
+| CPU frame time (`perf_budget`, High, 3 collapses + debris storm) | mean < 8.0 ms, p99 < 16.7 ms, max < 33.3 ms | mean **4.71 ms**, p99 **15.35 ms**, max **25.89 ms** (bodies 142/150, particles 18,090/20,000, integrity 1.57 ms, collider 1.04 ms) |
+| Biome CPU frame time (`biome_perf`, all biomes) | mean < 8.0 ms, p99 < 16.7 ms | mean **3.15–3.45 ms**, p99 **5.81–9.98 ms**, max **12.7–14.8 ms** |
+| Chunk-stream commit peak (`stream_traverse`, 5 km sprint) | <= 4.0 ms | **2.65 ms** (slowest step 2.25 ms after `Building.prewarm()`) |
+| 30-minute soak (`soak -- --soak=1800`) | 0 errors/warnings, bounded nodes | **OK** (`0` warnings/errors, 295 attacks, nodes `3244 -> 3213`) |
+| Repository asset footprint (`assets/`, `prune_unused.py`) | 0 unreferenced assets | **115 MB** (`0` unreferenced files) |
+

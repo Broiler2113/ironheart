@@ -627,3 +627,29 @@ func test_a10_music_ambience_and_comms() -> void:
 	for i: int in (radio as AudioStreamRandomizer).streams_count:
 		_assert_wav_quality((radio as AudioStreamRandomizer).get_stream(i), "radio_static_%d" % i)
 
+
+func test_a11_grading_luts_and_quality_mipmap_tiers() -> void:
+	# All 6 grading presets apply cleanly without clobbering fog settings.
+	var env := Environment.new()
+	env.fog_density = 0.019
+	for key: StringName in [&"dawn", &"day", &"dusk", &"night", &"overcast", &"storm"]:
+		var gp: GradingPreset = GradingPreset.load_preset(key)
+		assert_not_null(gp, "GradingPreset loads: %s" % key)
+		gp.apply_grading_only(env)
+		assert_almost_eq(env.fog_density, 0.019, 0.0001, "apply_grading_only preserves gameplay fog (%s)" % key)
+		assert_true(env.adjustment_enabled, "adjustment enabled (%s)" % key)
+		assert_not_null(env.adjustment_color_correction, "LUT bound (%s)" % key)
+
+	# Mipmap bias & mesh LOD threshold strictly step down from Low -> Medium -> High -> Ultra.
+	var q_low: QualityPreset = Settings.quality_preset(Settings.Quality.LOW)
+	var q_med: QualityPreset = Settings.quality_preset(Settings.Quality.MEDIUM)
+	var q_high: QualityPreset = Settings.quality_preset(Settings.Quality.HIGH)
+	var q_ultra: QualityPreset = Settings.quality_preset(Settings.Quality.ULTRA)
+	assert_gt(q_low.texture_mipmap_bias, q_med.texture_mipmap_bias, "Low mip bias > Medium")
+	assert_gt(q_med.texture_mipmap_bias, q_high.texture_mipmap_bias, "Medium mip bias > High")
+	assert_gt(q_high.texture_mipmap_bias, q_ultra.texture_mipmap_bias, "High mip bias > Ultra")
+	assert_gt(q_low.mesh_lod_threshold, q_med.mesh_lod_threshold, "Low LOD threshold > Medium")
+	assert_gt(q_med.mesh_lod_threshold, q_high.mesh_lod_threshold, "Medium LOD threshold > High")
+	assert_gt(q_high.mesh_lod_threshold, q_ultra.mesh_lod_threshold, "High LOD threshold > Ultra")
+
+

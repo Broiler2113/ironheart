@@ -89,6 +89,7 @@ func build_streamed(p_layout: CityLayout, p_seed: int) -> void:
 
 
 func _base(p_layout: CityLayout) -> void:
+	Building.prewarm()
 	layout = p_layout if p_layout else load(LAYOUT_PATH) as CityLayout
 	low_height = (load(Mech.STATS_PATH) as MechStats).low_building_height
 	debris = DebrisPool.new()

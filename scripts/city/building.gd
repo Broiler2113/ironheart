@@ -750,23 +750,42 @@ func _build_props() -> void:
 ## One batched roof prop per kind (and antenna height), made once and
 ## instanced (meshes and materials shared): building it per building cost a
 ## millisecond or more on the streamer's main thread.
+static var _roof_metal_mat: StandardMaterial3D = null
+static var _roof_wood_mat: StandardMaterial3D = null
+static var _roof_beacon_mat: StandardMaterial3D = null
+
+
+static func prewarm() -> void:
+	_concrete()
+	_facade()
+	_rubble_material()
+	_roof_prop(BuildingArchetype.Roof.WATER_TOWER, 0)
+	for h: int in range(14, 25):
+		_roof_prop(BuildingArchetype.Roof.ANTENNA, h)
+
+
 static func _roof_prop(roof: int, tall: int) -> PackedScene:
 	var key := Vector2i(roof, tall)
 	if _roof_props.has(key):
 		return _roof_props[key] as PackedScene
 	var prop := Node3D.new()
-	var metal := MeshUtil.pbr_mat("metal_plate_02", Color(0.45, 0.47, 0.50), 0.6, 0.6, 0.35)
+	if _roof_metal_mat == null:
+		_roof_metal_mat = MeshUtil.pbr_mat("metal_plate_02", Color(0.45, 0.47, 0.50), 0.6, 0.6, 0.35)
+	if _roof_wood_mat == null:
+		_roof_wood_mat = MeshUtil.pbr_mat("brown_leather", Color(0.55, 0.40, 0.28), 0.88, 0.0, 0.35)
+	if _roof_beacon_mat == null:
+		_roof_beacon_mat = MeshUtil.mat(Color(1.0, 0.1, 0.05), 0.5, 0.0, Color(1.0, 0.1, 0.05), 6.0)
 	if roof == BuildingArchetype.Roof.WATER_TOWER:
 		for k: int in 4:
 			var a: float = PI * 0.25 + PI * 0.5 * float(k)
-			MeshUtil.cylinder(0.2, 0.2, 5.0, metal, prop, Vector3(cos(a) * 1.8, 2.5, sin(a) * 1.8), Vector3.ZERO, 6)
-		MeshUtil.cylinder(2.6, 2.6, 4.5, MeshUtil.pbr_mat("brown_leather", Color(0.55, 0.40, 0.28), 0.88, 0.0, 0.35), prop, Vector3(0.0, 7.2, 0.0), Vector3.ZERO, 14)
-		MeshUtil.cylinder(0.3, 2.8, 1.6, metal, prop, Vector3(0.0, 10.2, 0.0), Vector3.ZERO, 14)
+			MeshUtil.cylinder(0.2, 0.2, 5.0, _roof_metal_mat, prop, Vector3(cos(a) * 1.8, 2.5, sin(a) * 1.8), Vector3.ZERO, 6)
+		MeshUtil.cylinder(2.6, 2.6, 4.5, _roof_wood_mat, prop, Vector3(0.0, 7.2, 0.0), Vector3.ZERO, 14)
+		MeshUtil.cylinder(0.3, 2.8, 1.6, _roof_metal_mat, prop, Vector3(0.0, 10.2, 0.0), Vector3.ZERO, 14)
 	else:
 		var h := float(tall)
-		MeshUtil.box(Vector3(2.0, 2.0, 2.0), metal, prop, Vector3(0.0, 1.0, 0.0))
-		MeshUtil.cylinder(0.25, 0.45, h, metal, prop, Vector3(0.0, 2.0 + h * 0.5, 0.0), Vector3.ZERO, 6)
-		MeshUtil.sphere(0.5, MeshUtil.mat(Color(1.0, 0.1, 0.05), 0.5, 0.0, Color(1.0, 0.1, 0.05), 6.0), prop, Vector3(0.0, 2.0 + h, 0.0), 8)
+		MeshUtil.box(Vector3(2.0, 2.0, 2.0), _roof_metal_mat, prop, Vector3(0.0, 1.0, 0.0))
+		MeshUtil.cylinder(0.25, 0.45, h, _roof_metal_mat, prop, Vector3(0.0, 2.0 + h * 0.5, 0.0), Vector3.ZERO, 6)
+		MeshUtil.sphere(0.5, _roof_beacon_mat, prop, Vector3(0.0, 2.0 + h, 0.0), 8)
 	MeshUtil.batch(prop)
 	for c: Node in prop.get_children():
 		c.owner = prop

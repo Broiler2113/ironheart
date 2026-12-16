@@ -16,6 +16,8 @@ var _env: Environment = null
 var _sky: ProceduralSkyMaterial = null
 var _pano_sky: PanoramaSkyMaterial = null
 var _hdri_key: StringName = &""
+var _grading_cache: Dictionary = {}  ## key -> GradingPreset
+var _grading_key: StringName = &""
 var _sun: DirectionalLight3D = null
 var _particles: GPUParticles3D = null
 var _particle_kind: StringName = &""
@@ -91,6 +93,19 @@ func _apply_hdri_sky(key: StringName, light: float) -> bool:
 	return true
 
 
+func _apply_grading(key: StringName) -> void:
+	if _env == null or key == _grading_key:
+		return
+	var preset: GradingPreset = _grading_cache.get(key) as GradingPreset
+	if preset == null:
+		preset = GradingPreset.load_preset(key)
+		if preset != null:
+			_grading_cache[key] = preset
+	if preset != null:
+		preset.apply_grading_only(_env)
+		_grading_key = key
+
+
 ## Pushes the blended weather into the environment; the sky only when it
 ## changes (each sky change re-renders its radiance).
 func _apply() -> void:
@@ -101,7 +116,9 @@ func _apply() -> void:
 	if stamp != _stamp:
 		_stamp = stamp
 		var active_w: StringName = w.next_weather if w.blend >= 0.5 else w.weather
-		var used_hdri: bool = _apply_hdri_sky(_pick_hdri_key(active_w, w.time_of_day), light)
+		var sky_key: StringName = _pick_hdri_key(active_w, w.time_of_day)
+		var used_hdri: bool = _apply_hdri_sky(sky_key, light)
+		_apply_grading(sky_key)
 		if not used_hdri and _sky != null:
 			if _env and _env.sky and _env.sky.sky_material != _sky:
 				_env.sky.sky_material = _sky

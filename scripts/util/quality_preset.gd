@@ -18,3 +18,5 @@ extends Resource
 @export var max_gpu_particles: int
 @export var debris_cap: int
 @export var decal_cap: int
+@export var texture_mipmap_bias: float = 0.0  ## runtime mip bias (0=full, +0.5/+1.0 downsizes textures on Medium/Low)
+@export var mesh_lod_threshold: float = 1.0  ## Viewport mesh LOD pixel threshold (higher = more aggressive LOD)

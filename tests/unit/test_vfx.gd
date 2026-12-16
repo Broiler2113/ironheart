@@ -6,7 +6,8 @@ extends GutTest
 ## manager; fountain pressure pulses and dies away.
 
 const TIER_FIELDS: Array[String] = ["sdfgi", "ssao", "ssr", "volumetric_fog", "glow", "fog", "shadow_distance",
-	"shadow_atlas_size", "shadow_splits", "dof", "msaa", "particle_mult", "max_gpu_particles", "debris_cap", "decal_cap"]
+	"shadow_atlas_size", "shadow_splits", "dof", "msaa", "particle_mult", "max_gpu_particles", "debris_cap", "decal_cap",
+	"texture_mipmap_bias", "mesh_lod_threshold"]
 
 var _gore: int
 var _quality: int
@@ -144,6 +145,8 @@ func test_quality_tiers_change_the_documented_parameters() -> void:
 		assert_eq(env.glow_enabled, q.glow)
 		assert_eq(env.fog_enabled, q.fog)
 		assert_eq(sun.directional_shadow_max_distance, q.shadow_distance)
+		assert_almost_eq(view.texture_mipmap_bias, q.texture_mipmap_bias, 0.001)
+		assert_almost_eq(view.mesh_lod_threshold, q.mesh_lod_threshold, 0.001)
 		sun.free()
 		view.free()
 		_apply(Settings.gore, tier)

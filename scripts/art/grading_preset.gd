@@ -52,6 +52,21 @@ func apply_to(env: Environment, sun: DirectionalLight3D = null) -> void:
 		sun.rotation_degrees = Vector3(sun_pitch_deg, sun_yaw_deg, 0.0)
 
 
+## Applies only tonemap and colour-grading adjustments (LUT, exposure, contrast,
+## saturation), preserving WeatherView's dynamically blended fog and sun energy.
+func apply_grading_only(env: Environment) -> void:
+	if env == null:
+		return
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = tonemap_exposure
+	env.tonemap_white = tonemap_white
+	env.adjustment_enabled = true
+	env.adjustment_brightness = brightness
+	env.adjustment_contrast = contrast
+	env.adjustment_saturation = saturation
+	env.adjustment_color_correction = color_correction
+
+
 static func load_preset(preset_id: StringName) -> GradingPreset:
 	var p: String = "res://data/art/grading/%s.tres" % String(preset_id)
 	return load(p) as GradingPreset if ResourceLoader.exists(p) else null

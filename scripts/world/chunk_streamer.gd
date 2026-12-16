@@ -54,6 +54,7 @@ func setup(p_gen: WorldGen, p_city: City) -> void:
 	_material = StandardMaterial3D.new()
 	_material.vertex_color_use_as_albedo = true
 	_material.roughness = 0.9
+	Building.prewarm()
 
 
 ## The point to stream around (map metres on x/z) and how it moves: chunks
