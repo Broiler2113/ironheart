@@ -34,6 +34,7 @@ const HULL_COLOR: Color = Color(0.32, 0.34, 0.36)
 var paint: Color = HULL_COLOR
 var accent_color: Color = Color(0.85, 0.42, 0.12)
 var chassis_scale: Vector3 = Vector3.ONE
+var chassis_id: StringName = &""
 var hitbox_layer: int = Layers.MECH_HITBOX
 var legs_pivot: Node3D
 var torso_pivot: Node3D
@@ -46,8 +47,8 @@ var thrusters: Array[Node3D] = []
 var hitboxes: Dictionary = {}  ## component -> Area3D
 ## component -> armor plate (MeshInstance3D wearing armor_plate.gdshader).
 var plates: Dictionary = {}
-## Placeholder module looks (show_modules), by slot.
-var module_looks: Dictionary[StringName, MeshInstance3D] = {}
+## Module visual attachments (show_modules), by slot.
+var module_looks: Dictionary[StringName, Node3D] = {}
 
 var _hips: Array[Node3D] = []
 var _knees: Array[Node3D] = []
@@ -78,9 +79,9 @@ class Mount:
 
 func build() -> void:
 	scale = chassis_scale
-	_hull = MeshUtil.mat(paint, 0.55, 0.6)
-	_dark = MeshUtil.mat(Color(0.14, 0.15, 0.16), 0.6, 0.7)
-	_accent = MeshUtil.mat(accent_color, 0.5, 0.3)
+	_hull = MeshUtil.pbr_mat("green_metal_rust", paint.lerp(Color.WHITE, 0.25), 0.56, 0.52, 0.22)
+	_dark = MeshUtil.pbr_mat("metal_plate_02", Color(0.28, 0.30, 0.32), 0.48, 0.76, 0.28)
+	_accent = MeshUtil.pbr_mat("trim_industrial", accent_color.lerp(Color.WHITE, 0.28), 0.50, 0.35, 0.45, true, false, "png")
 	var hull: StandardMaterial3D = _hull
 	var dark: StandardMaterial3D = _dark
 	var accent: StandardMaterial3D = _accent
@@ -167,6 +168,43 @@ func build() -> void:
 		parent.add_child(area)
 		hitboxes[comp] = area
 	MeshUtil.batch_tree(self, _rods)
+	if chassis_id != &"":
+		mount_chassis_silhouette(chassis_id)
+
+
+func mount_chassis_silhouette(cid: StringName) -> Node3D:
+	var slot_id: String = "enemy_mech.silhouette.%s.mesh" % String(cid)
+	var path: String = ContentRegistry.resolve_path(slot_id)
+	if path == "" or not path.ends_with(".glb") or not ResourceLoader.exists(path):
+		return null
+	var ps: PackedScene = load(path) as PackedScene
+	if ps == null:
+		return null
+	var kit: Node3D = ps.instantiate() as Node3D
+	if kit == null:
+		return null
+	kit.name = "ChassisSilhouette_%s" % String(cid)
+	upper_pivot.add_child(kit)
+	_rebind_mech_materials(kit, null)
+	return kit
+
+
+func _rebind_mech_materials(node: Node, glow_mat: StandardMaterial3D) -> void:
+	if node is MeshInstance3D:
+		var mi: MeshInstance3D = node as MeshInstance3D
+		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var sm: Material = mi.mesh.surface_get_material(0)
+			var mname: String = sm.resource_name if sm != null else ""
+			if mname.contains("hull"):
+				mi.material_override = _hull
+			elif mname.contains("dark"):
+				mi.material_override = _dark
+			elif mname.contains("accent"):
+				mi.material_override = _accent
+			elif glow_mat != null and (mname.contains("glow") or mi.name == "HeatGlow"):
+				mi.material_override = glow_mat
+	for c: Node in node.get_children():
+		_rebind_mech_materials(c, glow_mat)
 
 
 ## An armor plate: its own material so it carries its own damage marks,
@@ -273,52 +311,74 @@ func mount_weapon(side: int, stats: WeaponStats) -> Mount:
 	var x: float = 2.2 * float(signi(side))
 	var along := Vector3(90.0, 0.0, 0.0)
 	var muzzle_z: float = -11.0
-	match stats.id:
-		&"none":
-			muzzle_z = -2.0
-		&"rotary":
-			MeshUtil.box(Vector3(2.2, 2.2, 4.6), _dark, m.root, Vector3(x, 0.6, -3.4))
-			m.spinner = MeshUtil.pivot("Barrels", m.root, Vector3(x, 0.6, -8.4))
-			for k: int in 6:
-				var a: float = TAU * float(k) / 6.0
-				MeshUtil.cylinder(0.26, 0.26, 5.0, _dark, m.spinner, Vector3(cos(a) * 0.65, sin(a) * 0.65, 0.0), along, 6)
-			MeshUtil.cylinder(1.05, 1.05, 1.0, _accent, m.spinner, Vector3(0.0, 0.0, 2.2), along)
-		&"plasma", &"ion_lance":
-			MeshUtil.cylinder(1.2, 1.35, 7.0, _dark, m.root, Vector3(x, 0.6, -5.0), along)
-			m.glow = MeshUtil.mat(Color(0.3, 0.7, 1.0), 0.3, 0.0, Color(0.3, 0.7, 1.0), 0.2)
-			MeshUtil.cylinder(1.4, 1.4, 0.5, m.glow, m.root, Vector3(x, 0.6, -8.0), along)
-			MeshUtil.cylinder(1.4, 1.4, 0.5, m.glow, m.root, Vector3(x, 0.6, -2.6), along)
-			m.spike = MeshUtil.cylinder(0.05, 0.55, 5.0, _accent, m.root, Vector3(0.0, -1.9, SPIKE_REST_Z), Vector3(-90.0, 0.0, 0.0), 8)
-			muzzle_z = -8.8
-		&"burst_rifle", &"repeater", &"caustic_rifle":
-			MeshUtil.box(Vector3(1.5, 1.7, 9.0), _dark, m.root, Vector3(x, 0.6, -5.5))
-			MeshUtil.cylinder(0.35, 0.35, 4.0, _dark, m.root, Vector3(x, 0.6, -11.8), along, 8)
-			MeshUtil.box(Vector3(1.0, 2.2, 1.4), _accent, m.root, Vector3(x, -0.8, -4.0))
-			muzzle_z = -13.9
-		&"marksman", &"longbow":
-			MeshUtil.box(Vector3(1.7, 1.9, 7.0), _dark, m.root, Vector3(x, 0.6, -4.5))
-			MeshUtil.cylinder(0.42, 0.42, 9.0, _dark, m.root, Vector3(x, 0.6, -12.5), along, 8)
-			MeshUtil.box(Vector3(0.9, 0.9, 3.2), _accent, m.root, Vector3(x, 2.0, -5.0))
-			muzzle_z = -17.1
-		&"autocannon", &"heavy_autocannon":
-			MeshUtil.box(Vector3(2.8, 2.8, 6.0), _hull, m.root, Vector3(x, 0.6, -4.0))
-			MeshUtil.cylinder(0.75, 0.75, 6.5, _dark, m.root, Vector3(x, 0.6, -10.0), along)
-			MeshUtil.box(Vector3(1.9, 1.9, 1.2), _accent, m.root, Vector3(x, 0.6, -13.2))
-			MeshUtil.cylinder(1.3, 1.3, 1.6, _dark, m.root, Vector3(x, -1.4, -3.0), Vector3(0.0, 0.0, 90.0))
-			muzzle_z = -13.9
-		&"shotgun", &"scattergun":
-			MeshUtil.box(Vector3(2.8, 2.0, 4.4), _hull, m.root, Vector3(x, 0.6, -3.2))
-			for k: float in [-0.65, 0.65]:
-				MeshUtil.cylinder(0.6, 0.6, 7.0, _dark, m.root, Vector3(x + k, 0.6, -8.6), along, 10)
-			MeshUtil.box(Vector3(2.8, 0.5, 1.0), _accent, m.root, Vector3(x, 1.7, -5.0))
-			muzzle_z = -12.2
-		_:
-			MeshUtil.box(Vector3(1.8, 1.8, 8.0), _dark, m.root, Vector3(x, 0.6, -5.0))
-			muzzle_z = -9.2
+	var used_glb: bool = false
+	if stats.id != &"none":
+		var slot_id: String = "module.%s.mesh" % String(stats.id)
+		var gpath: String = ContentRegistry.resolve_path(slot_id)
+		if gpath != "" and gpath.ends_with(".glb") and ResourceLoader.exists(gpath):
+			var ps: PackedScene = load(gpath) as PackedScene
+			if ps != null:
+				var wkit: Node3D = ps.instantiate() as Node3D
+				if wkit != null:
+					wkit.name = "WeaponMesh"
+					wkit.position = Vector3(x, 0.6, 0.0)
+					m.root.add_child(wkit)
+					m.glow = MeshUtil.mat(Color(0.3, 0.7, 1.0) if stats.id == &"plasma" or stats.id == &"ion_lance" else Color(1.0, 0.55, 0.15),
+						0.3, 0.0, Color(0.3, 0.7, 1.0) if stats.id == &"plasma" or stats.id == &"ion_lance" else Color(1.0, 0.5, 0.12), 0.2)
+					_rebind_mech_materials(wkit, m.glow)
+					m.spinner = wkit.find_child("Barrels", true, false) as Node3D
+					m.spike = wkit.find_child("Spike", true, false) as Node3D
+					var mp: Node3D = wkit.find_child("MuzzlePoint", true, false) as Node3D
+					if mp != null:
+						muzzle_z = mp.position.z
+					used_glb = true
+	if not used_glb:
+		match stats.id:
+			&"none":
+				muzzle_z = -2.0
+			&"rotary":
+				MeshUtil.box(Vector3(2.2, 2.2, 4.6), _dark, m.root, Vector3(x, 0.6, -3.4))
+				m.spinner = MeshUtil.pivot("Barrels", m.root, Vector3(x, 0.6, -8.4))
+				for k: int in 6:
+					var a: float = TAU * float(k) / 6.0
+					MeshUtil.cylinder(0.26, 0.26, 5.0, _dark, m.spinner, Vector3(cos(a) * 0.65, sin(a) * 0.65, 0.0), along, 6)
+				MeshUtil.cylinder(1.05, 1.05, 1.0, _accent, m.spinner, Vector3(0.0, 0.0, 2.2), along)
+			&"plasma", &"ion_lance":
+				MeshUtil.cylinder(1.2, 1.35, 7.0, _dark, m.root, Vector3(x, 0.6, -5.0), along)
+				m.glow = MeshUtil.mat(Color(0.3, 0.7, 1.0), 0.3, 0.0, Color(0.3, 0.7, 1.0), 0.2)
+				MeshUtil.cylinder(1.4, 1.4, 0.5, m.glow, m.root, Vector3(x, 0.6, -8.0), along)
+				MeshUtil.cylinder(1.4, 1.4, 0.5, m.glow, m.root, Vector3(x, 0.6, -2.6), along)
+				m.spike = MeshUtil.cylinder(0.05, 0.55, 5.0, _accent, m.root, Vector3(0.0, -1.9, SPIKE_REST_Z), Vector3(-90.0, 0.0, 0.0), 8)
+				muzzle_z = -8.8
+			&"burst_rifle", &"repeater", &"caustic_rifle":
+				MeshUtil.box(Vector3(1.5, 1.7, 9.0), _dark, m.root, Vector3(x, 0.6, -5.5))
+				MeshUtil.cylinder(0.35, 0.35, 4.0, _dark, m.root, Vector3(x, 0.6, -11.8), along, 8)
+				MeshUtil.box(Vector3(1.0, 2.2, 1.4), _accent, m.root, Vector3(x, -0.8, -4.0))
+				muzzle_z = -13.9
+			&"marksman", &"longbow":
+				MeshUtil.box(Vector3(1.7, 1.9, 7.0), _dark, m.root, Vector3(x, 0.6, -4.5))
+				MeshUtil.cylinder(0.42, 0.42, 9.0, _dark, m.root, Vector3(x, 0.6, -12.5), along, 8)
+				MeshUtil.box(Vector3(0.9, 0.9, 3.2), _accent, m.root, Vector3(x, 2.0, -5.0))
+				muzzle_z = -17.1
+			&"autocannon", &"heavy_autocannon":
+				MeshUtil.box(Vector3(2.8, 2.8, 6.0), _hull, m.root, Vector3(x, 0.6, -4.0))
+				MeshUtil.cylinder(0.75, 0.75, 6.5, _dark, m.root, Vector3(x, 0.6, -10.0), along)
+				MeshUtil.box(Vector3(1.9, 1.9, 1.2), _accent, m.root, Vector3(x, 0.6, -13.2))
+				MeshUtil.cylinder(1.3, 1.3, 1.6, _dark, m.root, Vector3(x, -1.4, -3.0), Vector3(0.0, 0.0, 90.0))
+				muzzle_z = -13.9
+			&"shotgun", &"scattergun":
+				MeshUtil.box(Vector3(2.8, 2.0, 4.4), _hull, m.root, Vector3(x, 0.6, -3.2))
+				for k: float in [-0.65, 0.65]:
+					MeshUtil.cylinder(0.6, 0.6, 7.0, _dark, m.root, Vector3(x + k, 0.6, -8.6), along, 10)
+				MeshUtil.box(Vector3(2.8, 0.5, 1.0), _accent, m.root, Vector3(x, 1.7, -5.0))
+				muzzle_z = -12.2
+			_:
+				MeshUtil.box(Vector3(1.8, 1.8, 8.0), _dark, m.root, Vector3(x, 0.6, -5.0))
+				muzzle_z = -9.2
+		MeshUtil.batch_tree(m.root, [m.spike])
 	m.muzzle = Marker3D.new()
 	m.muzzle.position = Vector3(x, 0.6, muzzle_z)
 	m.root.add_child(m.muzzle)
-	MeshUtil.batch_tree(m.root, [m.spike])
 	mounts[i] = m
 	return m
 
@@ -361,17 +421,27 @@ func hitbox_position(comp: StringName) -> Vector3:
 	return to_local(area.global_position) if area else Vector3.ZERO
 
 
-## Shows each installed module (spec v2 9.2) as a box of its look_size and
-## look_color on its slot.
+## Shows each installed module (spec v2 9.2 + A5) using its real GLB mesh on its slot.
 func show_modules(l: Loadout) -> void:
-	for n: MeshInstance3D in module_looks.values():
+	for n: Node3D in module_looks.values():
 		n.queue_free()
 	module_looks.clear()
 	for slot: StringName in MODULE_SPOTS:
 		var m: ModuleInstance = l.get_module(slot)
 		if m == null:
 			continue
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = m.def().look_color
-		mat.roughness = 0.6
-		module_looks[slot] = MeshUtil.box(m.def().look_size, mat, legs_pivot if slot == &"legs" else upper_pivot, MODULE_SPOTS[slot])
+		var parent: Node3D = legs_pivot if slot == &"legs" else upper_pivot
+		var gpath: String = ContentRegistry.resolve_path("module.%s.mesh" % String(m.def().id))
+		if gpath != "" and gpath.ends_with(".glb") and ResourceLoader.exists(gpath):
+			var ps: PackedScene = load(gpath) as PackedScene
+			if ps != null:
+				var inst: Node3D = ps.instantiate() as Node3D
+				if inst != null:
+					inst.name = "Module_%s" % String(slot)
+					inst.position = MODULE_SPOTS[slot]
+					parent.add_child(inst)
+					_rebind_mech_materials(inst, null)
+					module_looks[slot] = inst
+					continue
+		var mat := MeshUtil.pbr_mat("metal_plate_02", m.def().look_color.lerp(Color.WHITE, 0.2), 0.6, 0.45)
+		module_looks[slot] = MeshUtil.box(m.def().look_size, mat, parent, MODULE_SPOTS[slot])

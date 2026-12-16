@@ -186,6 +186,7 @@ func _ready() -> void:
 		body.paint = faction_paint
 		body.accent_color = faction_accent
 		body.chassis_scale = chassis_scale
+		body.chassis_id = enemy_def.chassis_id if enemy_def != null else &""
 		body.hitbox_layer = Layers.ENEMY_MECH_HITBOX
 	elif RunState.active:
 		body.paint = RunState.paint_color()

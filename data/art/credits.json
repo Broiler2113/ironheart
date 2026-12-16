@@ -125,6 +125,39 @@
       "approval": "approved"
     },
     {
+      "id": "authored_enemy_chassis",
+      "name": "IRONHEART Enemy Mech Chassis Silhouettes & Wreck Kit (11 GLBs)",
+      "type": "model",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_mech_modules",
+      "name": "IRONHEART Mech Slot Module Kit (12 GLBs)",
+      "type": "model",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_weapon_kit",
+      "name": "IRONHEART Mech Arm Weapon Kit (14 GLBs)",
+      "type": "model",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py",
+      "approval": "approved"
+    },
+    {
       "id": "authored_sfx_cockpit",
       "name": "IRONHEART Cockpit SFX Pack (15 WAV files)",
       "type": "sfx",

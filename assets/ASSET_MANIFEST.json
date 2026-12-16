@@ -89,6 +89,38 @@
       "approval": "approved"
     },
     {
+      "id": "authored_enemy_chassis",
+      "name": "IRONHEART Enemy Mech Chassis Silhouettes & Wreck Kit (11 GLBs)",
+      "type": "model",
+      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-16",
+      "sha256": "9fe0282a16a8e299114529012f9a7fa3c91850eab58ce6278454c6a1de9f22e7",
+      "local_paths": [
+        "assets/models/mech/enemy/armor_plate_subdiv.glb",
+        "assets/models/mech/enemy/chassis_bastion.glb",
+        "assets/models/mech/enemy/chassis_centurion.glb",
+        "assets/models/mech/enemy/chassis_colossus.glb",
+        "assets/models/mech/enemy/chassis_goliath.glb",
+        "assets/models/mech/enemy/chassis_jackal.glb",
+        "assets/models/mech/enemy/chassis_mantis.glb",
+        "assets/models/mech/enemy/chassis_ronin.glb",
+        "assets/models/mech/enemy/chassis_strider.glb",
+        "assets/models/mech/enemy/chassis_vanguard.glb",
+        "assets/models/mech/enemy/chassis_wreck.glb"
+      ],
+      "modifications": "9 enemy chassis silhouettes (strider..colossus), destroyed wreck husk, and tessellated armor plate.",
+      "used_in_slots": [
+        "enemy_mech.silhouette.strider.mesh",
+        "enemy_mech.silhouette.vanguard.mesh",
+        "enemy_mech.silhouette.colossus.mesh"
+      ],
+      "approval": "approved"
+    },
+    {
       "id": "authored_hud_overlays",
       "name": "Retro-Industrial Diegetic HUD Overlay Textures (6 maps)",
       "type": "ui",
@@ -112,6 +144,39 @@
         "hud.widget.banner",
         "hud.widget.danger_zone",
         "hud.widget.shield_arc"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "authored_mech_modules",
+      "name": "IRONHEART Mech Slot Module Kit (12 GLBs)",
+      "type": "model",
+      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-16",
+      "sha256": "ca5f0dcf98f1f2c4d8dca9776be269da0231c56789c741104f860ea476729cbe",
+      "local_paths": [
+        "assets/models/mech/modules/mod_back_heat_sinks.glb",
+        "assets/models/mech/modules/mod_back_jump_pack.glb",
+        "assets/models/mech/modules/mod_back_shield_gen.glb",
+        "assets/models/mech/modules/mod_head_radar.glb",
+        "assets/models/mech/modules/mod_head_visor.glb",
+        "assets/models/mech/modules/mod_legs_heavy_tread.glb",
+        "assets/models/mech/modules/mod_legs_sprinter.glb",
+        "assets/models/mech/modules/mod_shoulder_missile_pod.glb",
+        "assets/models/mech/modules/mod_shoulder_tesla.glb",
+        "assets/models/mech/modules/mod_torso_armor.glb",
+        "assets/models/mech/modules/mod_torso_reactor.glb",
+        "assets/models/mech/modules/mod_utility_pod.glb"
+      ],
+      "modifications": "12 hard-surface module attachments across head, torso, shoulder, back, legs, and utility slots.",
+      "used_in_slots": [
+        "module.jump_pack.mesh",
+        "module.missiles.mesh",
+        "module.thermal_vision.mesh"
       ],
       "approval": "approved"
     },
@@ -539,6 +604,41 @@
       "used_in_slots": [
         "material.master.metal_painted",
         "material.master.metal_bare"
+      ],
+      "approval": "approved"
+    },
+    {
+      "id": "authored_weapon_kit",
+      "name": "IRONHEART Mech Arm Weapon Kit (14 GLBs)",
+      "type": "model",
+      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-16",
+      "sha256": "f4469bde63c29a697fb4bb7d2acb63c99a2e743dc84ee6dd7bc79e8555b60607",
+      "local_paths": [
+        "assets/models/weapons/weapon_acid_sprayer.glb",
+        "assets/models/weapons/weapon_autocannon.glb",
+        "assets/models/weapons/weapon_burst_rifle.glb",
+        "assets/models/weapons/weapon_flamethrower.glb",
+        "assets/models/weapons/weapon_gauss.glb",
+        "assets/models/weapons/weapon_grenade_launcher.glb",
+        "assets/models/weapons/weapon_hand_cannon.glb",
+        "assets/models/weapons/weapon_heavy_autocannon.glb",
+        "assets/models/weapons/weapon_marksman.glb",
+        "assets/models/weapons/weapon_melee_bunker.glb",
+        "assets/models/weapons/weapon_plasma.glb",
+        "assets/models/weapons/weapon_rotary.glb",
+        "assets/models/weapons/weapon_shotgun.glb",
+        "assets/models/weapons/weapon_siege_cannon.glb"
+      ],
+      "modifications": "14 beveled arm weapons with Visual, Socket_Mount, MuzzlePoint, HeatGlow, EffectPoints nodes.",
+      "used_in_slots": [
+        "module.rotary.mesh",
+        "module.autocannon.mesh",
+        "module.plasma.mesh"
       ],
       "approval": "approved"
     },

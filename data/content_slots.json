@@ -260,146 +260,185 @@
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis",
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_strider.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.archetype.skirmisher",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis",
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_vanguard.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.archetype.assault",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis",
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_mantis.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.archetype.sniper",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis",
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_jackal.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.archetype.jammer",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis",
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_centurion.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.archetype.flamer",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis",
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_goliath.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.archetype.siege",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis",
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_bastion.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.archetype.repair_support",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_bastion.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.bastion.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_centurion.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.centurion.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_colossus.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.colossus.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_goliath.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.goliath.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_jackal.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.jackal.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_mantis.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.mantis.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_ronin.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.ronin.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_strider.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.strider.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "enemy_mechs",
       "fallback_path": "res://data/enemy_mech/enemy_mech_bank.tres",
-      "manifest_ids": [],
-      "path": "res://data/enemy_mech/enemy_mech_bank.tres",
+      "manifest_ids": [
+        "authored_enemy_chassis"
+      ],
+      "path": "res://assets/models/mech/enemy/chassis_vanguard.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.vanguard.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
@@ -1467,1550 +1506,1894 @@
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_rotary.glb",
       "priority": 3.0,
       "slot_id": "module.rotary.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_plasma.glb",
       "priority": 3.0,
       "slot_id": "module.plasma.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_burst_rifle.glb",
       "priority": 3.0,
       "slot_id": "module.burst_rifle.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_marksman.glb",
       "priority": 3.0,
       "slot_id": "module.marksman.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_autocannon.glb",
       "priority": 3.0,
       "slot_id": "module.autocannon.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_shotgun.glb",
       "priority": 3.0,
       "slot_id": "module.shotgun.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_rotary.glb",
       "priority": 3.0,
       "slot_id": "module.minigun.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_gauss.glb",
       "priority": 3.0,
       "slot_id": "module.gauss.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_hand_cannon.glb",
       "priority": 3.0,
       "slot_id": "module.hand_cannon.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_grenade_launcher.glb",
       "priority": 3.0,
       "slot_id": "module.grenade_launcher.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_flamethrower.glb",
       "priority": 3.0,
       "slot_id": "module.flamethrower.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_acid_sprayer.glb",
       "priority": 3.0,
       "slot_id": "module.acid_sprayer.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_siege_cannon.glb",
       "priority": 3.0,
       "slot_id": "module.siege_cannon.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_shoulder_missile_pod.glb",
       "priority": 3.0,
       "slot_id": "module.missiles.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_shoulder_missile_pod.glb",
       "priority": 3.0,
       "slot_id": "module.swarm_rack.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_shoulder_missile_pod.glb",
       "priority": 3.0,
       "slot_id": "module.cluster_rack.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_shoulder_tesla.glb",
       "priority": 3.0,
       "slot_id": "module.tesla_coil.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.jump_pack.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.afterburner.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_back_heat_sinks.glb",
       "priority": 3.0,
       "slot_id": "module.heat_sink_fins.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_back_shield_gen.glb",
       "priority": 3.0,
       "slot_id": "module.nanite_cloud.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_legs_sprinter.glb",
       "priority": 3.0,
       "slot_id": "module.sprinter_legs.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_legs_heavy_tread.glb",
       "priority": 3.0,
       "slot_id": "module.tracked_legs.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_legs_heavy_tread.glb",
       "priority": 3.0,
       "slot_id": "module.seismic_stompers.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.overclocked_reactor.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.battery_core.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_torso_armor.glb",
       "priority": 3.0,
       "slot_id": "module.ablative_plating.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.thermal_vision.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_radar.glb",
       "priority": 3.0,
       "slot_id": "module.long_range_radar.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_radar.glb",
       "priority": 3.0,
       "slot_id": "module.weak_point_scanner.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.overdrive_switch.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.phoenix_protocol.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.extinguisher.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.repair_kit.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.coolant_reservoir.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.glass_cannon.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_shotgun.glb",
       "priority": 3.0,
       "slot_id": "module.equalizer.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.perpetual_motion.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.last_stand.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_legs_heavy_tread.glb",
       "priority": 3.0,
       "slot_id": "module.siege_legs.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.colossus_heart.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.incendiary.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.corrosive.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.shocking.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.explosive.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.armor_piercing.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.lightweight.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.reinforced.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.gyro.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.overclocked.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.efficient.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.long_range.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.rapid_reload.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.unstable.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.overheating.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.dead_weight.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.pyro.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.siege.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.stormcaller.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.haggler.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.cheap_reroll.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.lucky_charm.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.second_wind.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.extra_repair.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.overcharger.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.lightning_rod.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.pyromaniac.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.deep_pockets.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.scrap_collector.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.field_repair_kit.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.coolant_canister.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.ammo_pack.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.power_cell.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.armor_patch.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.extra_support_slot.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.carpet_bomb.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.napalm.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.precision_strike.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.artillery.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.smoke_shells.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.emp_shell.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.flare_shells.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.attack_drones.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.repair_drone.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.supply_drop.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.danger_close.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.hail_mary.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_burst_rifle.glb",
       "priority": 3.0,
       "slot_id": "module.repeater.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_marksman.glb",
       "priority": 3.0,
       "slot_id": "module.longbow.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_shotgun.glb",
       "priority": 3.0,
       "slot_id": "module.scattergun.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_siege_cannon.glb",
       "priority": 3.0,
       "slot_id": "module.thunder_cannon.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_flamethrower.glb",
       "priority": 3.0,
       "slot_id": "module.napalm_lobber.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_acid_sprayer.glb",
       "priority": 3.0,
       "slot_id": "module.caustic_rifle.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_heavy_autocannon.glb",
       "priority": 3.0,
       "slot_id": "module.heavy_autocannon.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_flamethrower.glb",
       "priority": 3.0,
       "slot_id": "module.chain_flamer.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_gauss.glb",
       "priority": 3.0,
       "slot_id": "module.rail_driver.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_weapon_kit"
+      ],
+      "path": "res://assets/models/weapons/weapon_plasma.glb",
       "priority": 3.0,
       "slot_id": "module.ion_lance.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_shoulder_missile_pod.glb",
       "priority": 3.0,
       "slot_id": "module.heavy_missiles.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_shoulder_missile_pod.glb",
       "priority": 3.0,
       "slot_id": "module.micro_swarm.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_shoulder_missile_pod.glb",
       "priority": 3.0,
       "slot_id": "module.mortar_rack.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.vanguard.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.bulwark.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.targeting_computer.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.storm_visor.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.armored_cockpit.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.command_uplink.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.fusion_core.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.capacitor_bank.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_torso_armor.glb",
       "priority": 3.0,
       "slot_id": "module.reactive_armor.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.cryo_core.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.hardened_frame.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.cargo_frame.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.booster_array.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.heavy_jets.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.radiator_wings.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.repair_drone_bay.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_back_shield_gen.glb",
       "priority": 3.0,
       "slot_id": "module.shield_projector.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_shoulder_tesla.glb",
       "priority": 3.0,
       "slot_id": "module.arc_projector.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_legs_sprinter.glb",
       "priority": 3.0,
       "slot_id": "module.skirmisher_legs.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_legs_sprinter.glb",
       "priority": 3.0,
       "slot_id": "module.strider_legs.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_legs_sprinter.glb",
       "priority": 3.0,
       "slot_id": "module.hover_legs.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_legs_sprinter.glb",
       "priority": 3.0,
       "slot_id": "module.anvil_feet.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.ammo_feeder.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.heat_exchanger.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.auxiliary_reactor.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.lightning_coupler.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.igniter.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.emergency_plating.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.storm_heart.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.inferno_engine.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.skyfall_jets.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.oracle_eye.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.heavy_caliber.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.light_caliber.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.high_velocity.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.stabilized.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.wide_blast.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.cooled.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.insulated.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.swift.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.powered.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.keen.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.volatile.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.sluggish.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.power_hungry.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.tinkerer.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.salvage_rights.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.loan_shark.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.four_leaf.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.field_surgeon.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.bulk_buyer.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.reactor_tuning.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.heavy_frame.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.hardened_canopy.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.sprint_tuning.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.dash_spring.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.coolant_loop.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.long_eyes.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.hunters_mark.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.demolisher.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.shield_tuning.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.thick_skin.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.jet_fuel.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.missile_feed.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.nanite_vial.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.adrenaline.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.rainmaker.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.booster_cell.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.coolant_flush.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.targeting_patch.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.jet_fuel_can.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "mech_modules",
       "fallback_path": "res://data/items/item_catalog.tres",
-      "manifest_ids": [],
-      "path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "authored_mech_modules"
+      ],
+      "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.nanite_paste.mesh",
-      "status": "placeholder"
+      "status": "real"
     },
     {
       "category": "audio",

@@ -339,4 +339,50 @@ func _collect_nodes_and_tris(n: Node, names: Dictionary) -> int:
 	return total
 
 
+func test_a5_mech_weapons_modules_and_enemy_chassis() -> void:
+	var summary: Dictionary = ContentRegistry.coverage_summary()
+	var mod_cat: Dictionary = summary["mech_modules"] as Dictionary
+	var em_cat: Dictionary = summary["enemy_mechs"] as Dictionary
+	assert_eq(int(mod_cat["real"]), int(mod_cat["total"]), "all mech_modules slots real")
+	assert_eq(int(em_cat["real"]), int(em_cat["total"]), "all enemy_mechs slots real")
+
+	# Verify weapon GLBs have required nodes (Visual, Socket_Mount, MuzzlePoint, HeatGlow, EffectPoints) & <= 15k tris.
+	var wdir := DirAccess.open("res://assets/models/weapons")
+	assert_not_null(wdir)
+	var w_count: int = 0
+	for f: String in wdir.get_files():
+		if not f.ends_with(".glb"):
+			continue
+		var ps: PackedScene = load("res://assets/models/weapons".path_join(f)) as PackedScene
+		assert_not_null(ps, "weapon GLB loads: %s" % f)
+		var inst: Node = ps.instantiate()
+		add_child_autofree(inst)
+		var names: Dictionary = {}
+		var tris: int = _collect_nodes_and_tris(inst, names)
+		for req: String in ["Visual", "Socket_Mount", "MuzzlePoint", "HeatGlow", "EffectPoints"]:
+			assert_true(names.has(req), "%s has %s" % [f, req])
+		assert_gt(tris, 20, "%s has mesh geometry (%d tris)" % [f, tris])
+		assert_lte(tris, 15000, "%s within weapon tri budget (%d)" % [f, tris])
+		w_count += 1
+	assert_gte(w_count, 14, "all 14 weapon GLB kits present")
+
+	# Verify all 9 enemy chassis silhouettes + wreck husk + subdivided armor plate load cleanly.
+	for cid: String in ["strider", "mantis", "jackal", "vanguard", "centurion", "ronin", "bastion", "goliath", "colossus"]:
+		var slot_id: String = "enemy_mech.silhouette.%s.mesh" % cid
+		assert_true(ContentRegistry.is_real(slot_id), "%s is real" % slot_id)
+		var ps: PackedScene = load(ContentRegistry.resolve_path(slot_id)) as PackedScene
+		assert_not_null(ps, "enemy chassis GLB loads: %s" % cid)
+		var inst: Node = ps.instantiate()
+		add_child_autofree(inst)
+		var names: Dictionary = {}
+		var tris: int = _collect_nodes_and_tris(inst, names)
+		assert_true(names.has("Visual"), "%s has Visual" % cid)
+		assert_gt(tris, 30, "%s has geometry" % cid)
+		assert_lte(tris, 50000, "%s within chassis tri budget (%d)" % [cid, tris])
+
+	assert_not_null(load("res://assets/models/mech/enemy/chassis_wreck.glb") as PackedScene, "wreck husk GLB loads")
+	assert_not_null(load("res://assets/models/mech/enemy/armor_plate_subdiv.glb") as PackedScene, "subdiv armor plate GLB loads")
+
+
+
 
