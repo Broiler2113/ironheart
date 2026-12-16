@@ -765,3 +765,38 @@ Each entry: what the spec asked for, what was built instead, and why.
   `tools/gen_content_slots.py` and loaded by the `ContentRegistry` autoload) is stored
   as JSON per Asset Spec 7.1 ("`data/content_slots.tres` (or JSON)") so Python and
   Godot pipeline tools share one canonical file.
+- **A2.1 Hybrid third-party + deterministic authoring.** Real-world surface PBR maps
+  and HDRIs (Poly Haven, CC0-1.0), HUD iconography (Game-Icons.net, CC-BY-3.0), and
+  fonts (SIL OFL-1.1) are sourced from verified open repositories; hard-surface mech
+  weapons/modules/chassis, cockpit shells, modular city props, kaiju anatomical parts,
+  biome kits, VFX flipbooks, and combat audio/music/ambience/radio blips are generated
+  reproducibly via headless Blender 4.0.2 (`tools/gen_*.py`), deterministic Python
+  image/DSP pipelines, and FFmpeg/SoX mastering (all CC0-1.0, zero AI-generated
+  assets, zero TTS, zero Tier 3 licenses).
+- **A4.1 26 verified Game-Icons HUD glyphs.** Out of 40 candidate Game-Icons slugs,
+  26 verified crisp glyphs were ingested and mapped cleanly across all 37 `hud_widgets`
+  slots with full CC-BY-3.0 attribution in `CREDITS.md` and `CreditsMenu`.
+- **A6.1 MultiMesh city buildings + GLB kit & props.** Destructible city towers retain
+  `Building`'s high-throughput MultiMesh cell architecture upgraded with unified PBR
+  concrete/rubble materials and weathered facade shaders (keeping High-tier battles
+  well within draw-call and CPU budgets), while street/industrial/roof props load
+  merged 2-surface Blender GLBs (`assets/models/city/`) and modular kit GLBs pass
+  exact 4 × 3.5 × 4 m grid-fit tests.
+- **A7.1 Segmented rigid kaiju parts & head-scale preservation.** Kaiju parts mount as
+  rigid sculpted GLBs on procedural joints (Tier 1+2) with `monster_skin.gdshader`
+  triplanar texturing so severing, damage marks, and procedural body plans stay intact;
+  `MonsterBody._look()` preserves `head_scale` so Small-class monsters keep proper
+  head-to-body proportions.
+- **A10.1 Bar-aligned synced music stems & retro VHF radio blips.** Adaptive combat
+  music ships as three 16.0 s (120 BPM, 8-bar D-minor) seamless OGG Vorbis stems
+  (`ambient`, `percussion`, `full`) plus four outcome/phase stingers mastered to
+  -18.0 LUFS, weather/world ambience to -24.0 LUFS, and retro VHF squelch + pitched
+  telemetry blips (`radio_static_01..03.wav`, -3.0 dBFS, zero TTS), while keeping the
+  `vo_<key>_<index>` hook open for future recorded voice acting.
+- **A11.1 Runtime mipmap/LOD tiers and `Building.prewarm()`.** Texture quality tiers
+  downsize texture mips on Low/Medium via `Viewport.texture_mipmap_bias` (1.0 / 0.5 /
+  0.0 / -0.25) alongside `Viewport.mesh_lod_threshold` (3.5 / 2.0 / 1.0 / 0.75).
+  `Building.prewarm()` preloads shared concrete/facade/rubble/roof-prop PBR materials
+  at startup so `ChunkStreamer` traversal avoids first-touch disk texture hitches
+  (reducing `stream_traverse` commit peak from 108.9 ms to 2.65 ms).
+

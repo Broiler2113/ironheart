@@ -653,3 +653,20 @@ func test_a11_grading_luts_and_quality_mipmap_tiers() -> void:
 	assert_gt(q_high.mesh_lod_threshold, q_ultra.mesh_lod_threshold, "High LOD threshold > Ultra")
 
 
+func test_a12_credits_menu_and_final_audit() -> void:
+	# CreditsMenu loads generated data/art/credits.json and surfaces SIL OFL / CC-BY + CC0 attributions.
+	assert_true(FileAccess.file_exists(CreditsMenu.CREDITS_PATH), "credits.json exists")
+	var cm := CreditsMenu.new()
+	add_child_autofree(cm)
+	cm.refresh()
+	var body: String = cm._text.text
+	assert_string_contains(body, "REQUIRED ATTRIBUTIONS", "CreditsMenu lists required attributions")
+	assert_string_contains(body, "CC0", "CreditsMenu lists CC0 acknowledgments")
+	assert_string_contains(body, "CC-BY-3.0", "CreditsMenu attributes Game-Icons CC-BY-3.0")
+	assert_string_contains(body, "OFL-1.1", "CreditsMenu attributes OFL-1.1 fonts")
+	# Zero placeholders left anywhere in ContentRegistry.
+	var placeholders: Array[Dictionary] = ContentRegistry.placeholder_slots_by_priority()
+	assert_eq(placeholders.size(), 0, "zero placeholder slots remain at A12")
+
+
+

@@ -360,3 +360,22 @@ script, scene and resource so they all get parsed.
 - **X8 Impact expansion:** `BuildingArchetype` collapse timeline stages (`crack -> groan -> shed -> fall -> dust_pulse -> settle`), weighted Voronoi `FracturePatterns` (>=50% large-chunk mass + small shards), `ShockwaveManager` (cars hop, windows burst cascade, lamp/tree sway, birds scatter, ground tremor, debris displacement, 1–3 aftershocks, kilometre-scale dust columns), audio distance delay (`d/(343*4)` cap 1.5 s), LF `impact_rumble`, music ducking, `concussion_ring` honoring `Settings.concussion_audio`, heavy-telegraph contrast beats.
 - **X9 Polish & verification:** Hard-exclusion test suite (`test_v21_exclusions.gd`), full `tools/check.sh`, 30-min soak clean.
 - Additional folders: `scripts/impact/`, `data/impact/`, `scripts/enemy_mech/`, `data/enemy_mech/`, `scenes/dev/`, `scripts/dev/`.
+
+## Asset Pipeline Pass (A0–A12)
+
+All **508 / 508 (100.0%)** slots in `data/content_slots.json` ship with real, license-audited assets tracked in `assets/ASSET_MANIFEST.json` (49 manifest entries: CC0-1.0, CC-BY-3.0, SIL OFL-1.1; zero Tier 3 licenses, zero AI-generated art/audio/TTS, zero coastal/ocean assets) with generated attributions in `CREDITS.md` and `data/art/credits.json` (`CreditsMenu`):
+
+- **A0–A1 Infrastructure & Art Lock:** `ContentRegistry` autoload, `tools/check_assets.sh`, `tools/gen_credits.py`, `tools/prune_unused.py`, `tools/asset_coverage.gd`, `ArtPalette` (`data/art/palette.tres`), `GradingPreset` (`data/art/grading/{dawn,day,dusk,night,overcast,storm}.tres`), `ui_theme.tres` with OFL-1.1 fonts (`BarlowCondensed`, `ChakraPetch`, `ShareTechMono`), `scenes/lookdev/style_test.tscn`.
+- **A2 Materials, Skies & Decals:** 8 Poly Haven CC0 PBR surface sets (`worn_asphalt`, `hangar_concrete_floor`, `rock_face_03`, `metal_plate_02`, `sparse_grass`, `sand_01`, `snow_02`, `volcanic_rock_tiles`, `brown_mud_02`, `brown_leather`), 6 Poly Haven CC0 1K HDRIs, detail normal maps, trim sheets, impact decals, and windshield crack/splatter/grime maps.
+- **A3 Audio Core:** 106 combat/mech/monster/cockpit/UI SFX events (172 44.1 kHz 16-bit PCM WAV files, -3 dBFS peak, 33 frequent events with 3-variant `AudioStreamRandomizer` pools, 48-voice cap).
+- **A4 Cockpit & HUD:** 6 Blender-authored cockpit interior GLBs (`assets/models/cockpit/`) with required mounts/hotspots + 26 CC-BY-3.0 Game-Icons SVG/PNG HUD glyphs.
+- **A5 Mech Modules:** 37 hard-surface GLBs (arm weapons, shoulder/back/torso/head/leg modules, 9 enemy chassis silhouettes) with muzzle/socket nodes and tessellated damage-mark armor plates.
+- **A6 City & Industrial Kit:** 27 modular grid-compliant (4 × 3.5 × 4 m) city/roof/industrial/vehicle/prop GLBs + PBR concrete/facade/rubble materials.
+- **A7 Monsters:** 6 organic triplanar kaiju PBR skin sets (`scaled`, `chitin`, `bone`), 10 sculpted part GLBs + 5 body-plan showcase GLBs (`assets/models/monsters/`), `monster_skin.gdshader`, Gore-Off safe caps, and 3-size-class lineup (`scenes/lookdev/monster_lineup.tscn`).
+- **A8 VFX Assets:** 11 animated 8×8 flipbook sprite sheets (`assets/textures/vfx/fb_*.png`), `shockwave_ring.png`, `shockwave_distort_normal.png`, `shockwave.gdshader` distortion, `EffectLibrary` integration.
+- **A9 Biome Kits & Weather:** 12 low-poly inland tree (with `LOD_Billboard`) and biome landmark GLBs (`assets/models/nature/`), `shaders/river_water.gdshader`, biome-keyed ground/edge/peak/vent PBR materials.
+- **A10 Music, Ambience & Comms:** 3 bar-aligned synced 16.0 s (120 BPM D-minor) stereo OGG music stems + 4 stingers (-18 LUFS), 5 weather/world ambience events (-24 LUFS, multi-variant `thunder`/`distant_boom`), 3 retro VHF radio-blip WAV variants (-3 dBFS, zero TTS).
+- **A11 Lighting, LOD & Budgets:** `GradingPreset` LUTs wired into `WeatherView`, `QualityPreset.texture_mipmap_bias` & `mesh_lod_threshold` applied per tier in `EnvironmentBuilder`, `Building.prewarm()` eliminating chunk-streaming PBR load hitches (`stream_traverse` 2.65 ms), VRAM 349.4 MB (Medium) / 732.7 MB (High), 4.36 s cold arena load, 30-min soak 0 warnings, 0 unreferenced assets.
+- **A12 Audit & Credits:** `tools/gen_credits.py --check`, `CreditsMenu` unit test, full unit + scenario regression suite clean.
+- Additional folders: `assets/`, `scripts/art/`, `scripts/lookdev/`, `scenes/lookdev/`, `data/art/`.
+
