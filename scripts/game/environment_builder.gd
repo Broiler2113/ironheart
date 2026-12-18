@@ -81,4 +81,6 @@ static func apply_quality(env: Environment, sun: DirectionalLight3D, viewport: V
 	if viewport:
 		viewport.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][clampi(preset.msaa, 0, 2)] as Viewport.MSAA
 		viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if preset.msaa == 0 else Viewport.SCREEN_SPACE_AA_DISABLED
+		viewport.texture_mipmap_bias = preset.texture_mipmap_bias
+		viewport.mesh_lod_threshold = preset.mesh_lod_threshold
 	RenderingServer.directional_shadow_atlas_set_size(preset.shadow_atlas_size, true)

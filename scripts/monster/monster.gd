@@ -115,8 +115,12 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 		kind = part_hit_kind(id)
 	var zone: float = float(collider.get_meta(&"zone_mult", 1.0)) * (info.weak_mult if kind == DamageInfo.Hit.WEAK else 1.0)
 	var r: Dictionary = model.apply_hit(id, info, zone)
+	if info.source == GameState.mech and RunState.active:
+		RunState.record_player_damage(info.type, float(r["damage"]))
 	_hit_gore(kind, info, float(r["damage"]))
 	_mark(collider as Node3D, info, float(r["damage"]))
+	var t_kind: StringName = &"weakpoint" if kind == DamageInfo.Hit.WEAK else (&"armor" if kind == DamageInfo.Hit.ARMOR else &"flesh")
+	ImpactDirector.trigger(&"hit", StringName("hit_" + String(t_kind)), info.position, info.direction, float(r["damage"]), t_kind, info.source, {"part_id": id})
 	_resolve(id, r, info.direction)
 	return kind
 
@@ -164,15 +168,18 @@ func _resolve(id: StringName, r: Dictionary, dir: Vector3) -> void:
 		_on_part_broken(id, bool(r["severed"]), dir)
 	if bool(r["collapsed"]):
 		Events.monster_staggered.emit(true)
+		Events.condition_event.emit(&"COLLAPSED", GameInfo.monster_name())
 		Events.camera_trauma.emit(0.5, global_position)
 	elif bool(r["staggered"]):
 		Events.monster_staggered.emit(false)
+		Events.condition_event.emit(&"STAGGERED", GameInfo.monster_name())
 	if bool(r["died"]):
 		_die()
 
 
 func _on_part_broken(id: StringName, severed: bool, dir: Vector3) -> void:
 	var at: Vector3 = (body.aim_nodes[id] as Node3D).global_position
+	var part_label: String = stats.part_name(id) if stats else String(id).to_upper()
 	Events.monster_part_broken.emit(id)
 	if severed:
 		var root: Node3D = body.limb_roots[id]
@@ -183,6 +190,7 @@ func _on_part_broken(id: StringName, severed: bool, dir: Vector3) -> void:
 		VfxManager.spawn(&"blood_spray", cut, dir * -1.0, 2.5)
 		VfxManager.blood_pool(Vector3(cut.x, global_position.y + 0.1, cut.z), stats.sever_pool_size, stats.pool_grow_time)
 		Events.monster_part_severed.emit(id, cut)
+		Events.condition_event.emit(&"PART_SEVERED", part_label)
 		Events.camera_trauma.emit(0.6, cut)
 	elif MonsterDamageModel.PLATES.has(id):
 		body.detach(body.plates[id] as Node3D, debris_parent if debris_parent else get_parent(), 12000.0,
@@ -191,15 +199,21 @@ func _on_part_broken(id: StringName, severed: bool, dir: Vector3) -> void:
 		VfxManager.spawn(&"sparks", at, Vector3.UP, 2.5)
 		VfxManager.spawn(&"debris_dust", at, Vector3.UP, 1.5)
 		_update_core_visual()
+		Events.condition_event.emit(&"PLATE_LOST", part_label)
+		if model.core_exposed():
+			Events.condition_event.emit(&"CORE_EXPOSED", GameInfo.monster_name())
 	elif id == &"jaw":
 		body.break_jaw()
 		VfxManager.spawn(&"blood_spray", at, Vector3.DOWN, 2.0)
+		Events.condition_event.emit(&"ARMOR_BREACH", part_label)
 	elif id == &"head":
 		body.blind()
 		VfxManager.spawn(&"blood_spray", at, dir * -1.0, 2.0)
+		Events.condition_event.emit(&"ARMOR_BREACH", part_label)
 	elif MonsterDamageModel.LEGS.has(id):
 		body.set_part_enabled(id, false)
 		VfxManager.spawn(&"blood_spray", at, Vector3.UP, 2.0)
+		Events.condition_event.emit(&"LEG_DISABLED", part_label)
 
 
 ## Pulsing fountains from the stump and from the cut end of the falling part.

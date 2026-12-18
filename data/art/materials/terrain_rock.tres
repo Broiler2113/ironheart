@@ -1,0 +1,43 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/master_surface.gdshader" id="1_55im5"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/rock_face_03_albedo.jpg" id="2_v2jk2"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/detail_concrete_normal.png" id="3_jfumx"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/rock_face_03_normal.jpg" id="4_3b6gb"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/rock_face_03_orm.jpg" id="5_wy3yy"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_55im5")
+shader_parameter/albedo_tint = Color(0.82, 0.8, 0.78, 1)
+shader_parameter/albedo_tex = ExtResource("2_v2jk2")
+shader_parameter/normal_tex = ExtResource("4_3b6gb")
+shader_parameter/orm_tex = ExtResource("5_wy3yy")
+shader_parameter/has_textures = true
+shader_parameter/detail_normal_tex = ExtResource("3_jfumx")
+shader_parameter/has_detail_normal = true
+shader_parameter/detail_normal_scale = 4.5
+shader_parameter/detail_normal_strength = 0.42
+shader_parameter/use_triplanar = true
+shader_parameter/uv_scale = 0.14
+shader_parameter/normal_strength = null
+shader_parameter/roughness_base = 0.88
+shader_parameter/roughness_min = 0.58
+shader_parameter/roughness_max = 0.98
+shader_parameter/metallic_base = 0.0
+shader_parameter/metallic_scale = 0.1
+shader_parameter/ao_strength = null
+shader_parameter/detail_scale = null
+shader_parameter/macro_variation = null
+shader_parameter/grime_amount = 0.36
+shader_parameter/grime_height = null
+shader_parameter/grime_color = Color(0.1, 0.095, 0.085, 1)
+shader_parameter/rust_amount = 0.08
+shader_parameter/rust_color = Color(0.38, 0.16, 0.07, 1)
+shader_parameter/edge_wear = 0.05
+shader_parameter/wetness = 0.05
+shader_parameter/emissive_color = null
+shader_parameter/emissive_energy = null
+shader_parameter/mark_count = null
+shader_parameter/marks = null
+shader_parameter/mark_info = null

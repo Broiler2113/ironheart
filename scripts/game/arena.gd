@@ -42,6 +42,14 @@ func _ready() -> void:
 	if biome == null:
 		var b: String = DebugOverlay.setup_value("biome")
 		biome = BiomeDef.get_def(StringName(b) if b != "" else (node.biome if node else &"city"))
+	var cap_w: String = DebugOverlay.setup_value("weather")
+	var cap_t: String = DebugOverlay.setup_value("time")
+	if cap_w != "" or cap_t != "":
+		var cap_s: String = DebugOverlay.setup_value("season")
+		WeatherManager.set_plan(
+			StringName(cap_w) if cap_w != "" else &"clear",
+			StringName(cap_s) if cap_s != "" else (&"winter" if biome.id == &"tundra" else &"summer"),
+			StringName(cap_t) if cap_t != "" else &"day")
 	WeatherManager.roll(RunState.node_rng(node, &"weather") if node else RunRng.stream(&"weather"), biome)
 	env_nodes = EnvironmentBuilder.build(self)
 	_apply_quality()
@@ -74,12 +82,20 @@ func _ready() -> void:
 	weather.name = "Weather"
 	add_child(weather)
 	weather.setup(env_nodes, mech)
+	var mdef: MissionDef = RunMapConfig.get_config().mission(node.mission) if node and node.combat() else null
+	var node_idx: int = RunState.path.back() if RunState.active and not RunState.path.is_empty() else -1
+	var is_rival_node: bool = RunState.active and RunState.rival != null and node_idx >= 0 and RunState.rival.is_node(node_idx)
+	var is_mech_mission: bool = mdef != null and mdef.is_mech_mission() and not use_target_dummy and monster_stats == null
 	if use_target_dummy:
 		var dummy := TargetDummy.new()
 		dummy.name = "TargetDummy"
 		dummy.position = DUMMY_POS
 		add_child(dummy)
 		GameState.monster = dummy
+	elif is_mech_mission:
+		var specs: Array[Dictionary] = SquadBuilder.plan_mission(node.node_seed, node.region, mdef.kind,
+			RunState.rival, is_rival_node, false)
+		SquadBuilder.spawn_squad(self, specs, MONSTER_START, RunState.depth, mech, RunState.rival)
 	else:
 		monster = Monster.new()
 		monster.name = "Monster"
@@ -97,11 +113,15 @@ func _ready() -> void:
 			director.name = "Apex"
 			add_child(director)
 			director.setup(ApexDef.get_def(monster.stats.apex), monster, city)
-	if node and node.combat() and monster:
+		if is_rival_node and monster_stats == null:
+			var r_specs: Array[Dictionary] = SquadBuilder.plan_mission(node.node_seed, node.region,
+				MissionDef.Kind.DUEL, RunState.rival, true, false)
+			SquadBuilder.spawn_squad(self, r_specs, Vector3(85.0, 0.0, -30.0), RunState.depth, mech, RunState.rival)
+	if node and node.combat() and (monster != null or is_mech_mission):
 		mission = MissionTracker.new()
 		mission.name = "Mission"
 		add_child(mission)
-		mission.setup(self, RunMapConfig.get_config().mission(node.mission), node.bonus)
+		mission.setup(self, mdef, node.bonus, node)
 	hud = Hud.new()
 	hud.name = "Hud"
 	add_child(hud)
@@ -158,6 +178,18 @@ func _apply_quality() -> void:
 		(env_nodes["world_environment"] as WorldEnvironment).camera_attributes as CameraAttributesPractical)
 
 
+const BIOME_GROUND_TEX: Dictionary = {
+	&"city": "worn_asphalt",
+	&"forest": "sparse_grass",
+	&"mountains": "rock_face_03",
+	&"tundra": "snow_02",
+	&"volcanic": "volcanic_rock_tiles",
+	&"desert": "sand_01",
+	&"swamp": "brown_mud_02",
+	&"dam": "hangar_concrete_floor",
+}
+
+
 func _build_ground() -> void:
 	var ground := StaticBody3D.new()
 	ground.name = "Ground"
@@ -171,7 +203,9 @@ func _build_ground() -> void:
 	ground.add_child(cs)
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(1600.0, 1600.0)
-	MeshUtil.add(plane, MeshUtil.mat(City.snowed(biome.ground, 0.6), 0.95), ground)
+	var slug: String = str(BIOME_GROUND_TEX.get(biome.id if biome else &"city", "worn_asphalt"))
+	var tint: Color = City.snowed(biome.ground, 0.6).lerp(Color.WHITE, 0.42)
+	MeshUtil.add(plane, MeshUtil.pbr_mat(slug, tint, 0.94, 0.0, 0.08, true, false), ground)
 	add_child(ground)
 
 

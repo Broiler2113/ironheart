@@ -25,6 +25,10 @@ uniform vec3 light_color = vec3(0.75, 0.85, 1.0);
 uniform float light_energy = 0.6;
 uniform float aspect = 2.5;
 uniform sampler2D screen : hint_screen_texture, filter_linear;
+uniform sampler2D scratch_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
+uniform sampler2D frost_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
+uniform sampler2D rain_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform bool has_glass_maps = false;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -130,15 +134,27 @@ void fragment() {
 		float lane = floor(p.x * 60.0);
 		float run = step(0.93, hash(vec2(lane, 7.0))) * (1.0 - smoothstep(0.15, 0.45, abs(fract(p.x * 60.0) - 0.5)))
 			* smoothstep(0.55, 1.0, fract(p.y * 1.2 + TIME * (0.25 + 0.3 * hash(vec2(lane, 2.0)))));
-		float m = clamp(bead + run * 0.7, 0.0, 1.0) * wet * keep;
+		vec2 tex_off = vec2(0.0);
+		float tex_drop = 0.0;
+		if (has_glass_maps) {
+			vec3 rn = texture(rain_normal_tex, uv * vec2(2.0, 1.4) + vec2(0.0, -TIME * 0.14)).rgb * 2.0 - 1.0;
+			tex_off = rn.xy * 0.015;
+			tex_drop = clamp(length(rn.xy) * 1.6, 0.0, 0.85);
+		}
+		float m = clamp(bead + run * 0.7 + tex_drop * 0.45, 0.0, 1.0) * wet * keep;
 		if (m > 0.001) {
-			vec3 refr = textureLod(screen, SCREEN_UV - off * 0.03, 0.0).rgb;
+			vec3 refr = textureLod(screen, SCREEN_UV - off * 0.03 + tex_off, 0.0).rgb;
 			over(c, refr * 1.1 + 0.02, m * 0.8);
 		}
 	}
 	if (frost > 0.001) {
-		float f = smoothstep(1.0 - frost, 1.15 - frost, edge * 0.75 + fbm(p * 7.0) * 0.45);
+		float fm = has_glass_maps ? texture(frost_tex, uv).r : 0.0;
+		float f = smoothstep(1.0 - frost, 1.15 - frost, edge * 0.75 + fbm(p * 7.0) * 0.45 + fm * 0.45);
 		over(c, vec3(0.86, 0.92, 0.97), f * 0.75);
+	}
+	if (has_glass_maps) {
+		float sc = texture(scratch_tex, uv).r;
+		over(c, vec3(0.84, 0.88, 0.92), sc * (0.08 + light_energy * 0.12));
 	}
 	// Cracks.
 	float k = 0.0;

@@ -1,0 +1,232 @@
+extends GutTest
+## Spec v2.1 X3 acceptance tests:
+## - All 6 cockpits (split_dual_pane, panoramic_canopy, wide_visor, quad_pane,
+##   dome, narrow_slit) build cleanly with required nodes Camera_Eye, GlassRegion_*,
+##   Strut_*, Screen_S1..S7, Panel_*, Light_*.
+## - Section 2.3 automated checks per cockpit:
+##   1. All 7 screens S1..S7 exist and have a mesh and SubViewport texture binding.
+##   2. Every screen meets minimum angular readability size from default eye.
+##   3. Every screen is unobstructed from default eye (raycast against struts) and
+##      within defined look-angle comfort zones (S1/S2/S4 lower-forward; S3/S5/S6/S7
+##      within head-turn reach).
+##   4. All 12 v2 7.3 panel controls are reachable by the hand cursor in panel mode.
+## - Exposure multiplier math (panoramic_canopy > 1, dome > 1, narrow_slit < 1).
+## - Cockpit component max HP is identical across all 6 cockpits.
+## - Shattering one glass pane removes HUD projection on that pane only.
+## - Shop/Hangar cockpit buy, install swap, sell, and SaveManager v9 persistence
+##   plus v8 -> v9 migration.
+
+const REQUIRED_COCKPITS: Array[StringName] = [
+	&"split_dual_pane", &"panoramic_canopy", &"wide_visor", &"quad_pane", &"dome", &"narrow_slit"
+]
+const MIN_SCREEN_ANGULAR_DEG: float = 8.0
+
+var _rng: Dictionary
+var _path: String
+
+
+func before_each() -> void:
+	_rng = RunRng.save_state()
+	_path = SaveManager.run_path
+	SaveManager.run_path = "user://test_saves/cockpit_variants.json"
+	RunState.new_run(42)
+
+
+func after_each() -> void:
+	SaveManager.clear_run()
+	SaveManager.run_path = _path
+	RunRng.load_state(_rng)
+	RunState.active = false
+
+
+func test_all_six_cockpits_pass_section_2_3_layout_and_reachability_checks() -> void:
+	var bank: CockpitBank = CockpitBank.get_bank()
+	assert_not_null(bank)
+	assert_eq(bank.cockpits.size(), 6, "all 6 cockpits registered in CockpitBank")
+	var base_stats: MechStats = load(Mech.STATS_PATH) as MechStats
+	var head_yaw_max: float = base_stats.head_yaw_limit_deg + 40.0
+	var head_pitch_max: float = base_stats.head_pitch_limit_deg + 35.0
+	var panel_pitch_rad: float = -deg_to_rad(base_stats.panel_pitch_deg)
+	var panel_basis := Basis(Vector3.RIGHT, panel_pitch_rad)
+
+	for cid: StringName in REQUIRED_COCKPITS:
+		var cdef: CockpitDef = bank.get_def(cid)
+		assert_not_null(cdef, "CockpitDef '%s' exists" % cid)
+		assert_eq(cdef.id, cid)
+
+		var cp := Cockpit.new()
+		add_child_autofree(cp)
+		cp.build(cdef)
+
+		# Required structural nodes (spec v2.1 6.1).
+		assert_not_null(cp.get_node_or_null("Camera_Eye"), "%s has Camera_Eye" % cid)
+		assert_not_null(cp.get_node_or_null("Light_Interior"), "%s has Light_Interior" % cid)
+		assert_not_null(cp.get_node_or_null("Light_ImpactFlash"), "%s has Light_ImpactFlash" % cid)
+		assert_gt(cp.glass_regions.size(), 0, "%s has GlassRegion_*" % cid)
+		assert_gt(cp.strut_boxes.size(), 0, "%s has Strut_*" % cid)
+		assert_not_null(cp.get_node_or_null("Strut_0"), "%s keeps named Strut_0 node" % cid)
+		assert_eq(cp.controls.size(), Cockpit.PANEL.size(), "%s has all 12 v2 7.3 panel controls" % cid)
+
+		# 1-3: Required screens S1..S7 checks.
+		assert_eq(cp.screens.size(), 7, "%s has all 7 required screens" % cid)
+		for sid: StringName in CockpitScreen.SCREEN_IDS:
+			var scr: CockpitScreen = cp.screen_by_id(sid)
+			var quad: MeshInstance3D = cp.screen_quad_by_id(sid)
+			assert_not_null(scr, "%s has screen %s" % [cid, sid])
+			assert_not_null(quad, "%s has mesh Screen_%s" % [cid, sid])
+			assert_not_null(quad.mesh, "%s Screen_%s has mesh" % [cid, sid])
+			var smat: StandardMaterial3D = quad.material_override as StandardMaterial3D
+			assert_not_null(smat, "%s Screen_%s has material" % [cid, sid])
+			assert_true(smat.albedo_texture is ViewportTexture, "%s Screen_%s binds SubViewport texture" % [cid, sid])
+
+			# Minimum angular readability size from default eye.
+			var sz: Vector2 = cp.screen_sizes.get(sid, Vector2.ZERO) as Vector2
+			var to_scr: Vector3 = quad.position - cp.eye_position
+			var dist: float = to_scr.length()
+			assert_gt(dist, 0.3, "%s %s is not inside the eye" % [cid, sid])
+			var ang_w: float = rad_to_deg(2.0 * atan2(sz.x * 0.5, dist))
+			var ang_h: float = rad_to_deg(2.0 * atan2(sz.y * 0.5, dist))
+			assert_gte(ang_w, MIN_SCREEN_ANGULAR_DEG, "%s %s angular width %.1f deg >= %.1f" % [cid, sid, ang_w, MIN_SCREEN_ANGULAR_DEG])
+			assert_gte(ang_h, MIN_SCREEN_ANGULAR_DEG * 0.75, "%s %s angular height %.1f deg readable" % [cid, sid, ang_h])
+
+			# Unobstructed raycast from eye to screen center (no strut between eye and screen).
+			var ray_dir: Vector3 = to_scr.normalized()
+			for box: AABB in cp.strut_boxes:
+				var hit: Variant = box.intersects_ray(cp.eye_position, ray_dir)
+				if hit != null:
+					var hit_d: float = (hit as Vector3).distance_to(cp.eye_position)
+					assert_gt(hit_d, dist - 0.02, "%s %s must not be occluded by a strut (hit at %.2f vs screen %.2f)" % [cid, sid, hit_d, dist])
+
+			# Comfortable look-angle check:
+			# S1, S2, S4 must be in lower-forward view (|yaw| <= 45 deg, pitch in [-48, +5] deg).
+			# S3, S5, S6, S7 allowed in side zones reachable with head turn.
+			var yaw_deg: float = rad_to_deg(atan2(ray_dir.x, -ray_dir.z))
+			var pitch_deg: float = rad_to_deg(asin(clampf(ray_dir.y, -1.0, 1.0)))
+			if sid == &"S1" or sid == &"S2" or sid == &"S4":
+				assert_lte(absf(yaw_deg), 45.0, "%s %s within lower-forward yaw (%.1f deg)" % [cid, sid, yaw_deg])
+				assert_between(pitch_deg, -48.0, 5.0, "%s %s within lower-forward pitch (%.1f deg)" % [cid, sid, pitch_deg])
+			else:
+				assert_lte(absf(yaw_deg), head_yaw_max, "%s %s reachable with head yaw (%.1f deg)" % [cid, sid, yaw_deg])
+				assert_lte(absf(pitch_deg), head_pitch_max, "%s %s reachable with head pitch (%.1f deg)" % [cid, sid, pitch_deg])
+
+		# 4: Every panel control reachable by hand cursor in panel mode (inside default 90 deg HFOV / 58.7 deg VFOV).
+		var half_hfov_rad: float = deg_to_rad(Settings.fov * 0.5)
+		var half_vfov_rad: float = deg_to_rad(Settings.vertical_fov(Settings.fov) * 0.5)
+		for ctrl: PanelControl in cp.controls:
+			assert_not_null(cp.console_top.get_node_or_null(NodePath(ctrl.name)), "%s has %s" % [cid, ctrl.name])
+			var local_ctrl: Vector3 = cp.to_local(ctrl.global_position)
+			var cam_rel: Vector3 = panel_basis.inverse() * (local_ctrl - cp.eye_position)
+			assert_lt(cam_rel.z, -0.2, "%s %s is in front of panel camera" % [cid, ctrl.name])
+			var nx: float = absf(cam_rel.x / (-cam_rel.z * tan(half_hfov_rad)))
+			var ny: float = absf(cam_rel.y / (-cam_rel.z * tan(half_vfov_rad)))
+			assert_lt(nx, 0.96, "%s %s horizontally reachable in panel mode (nx=%.2f)" % [cid, ctrl.name, nx])
+			assert_lt(ny, 0.96, "%s %s vertically reachable in panel mode (ny=%.2f)" % [cid, ctrl.name, ny])
+
+
+func test_exposure_multiplier_math_and_identical_cockpit_component_hp() -> void:
+	var bank: CockpitBank = CockpitBank.get_bank()
+	var canopy: CockpitDef = bank.get_def(&"panoramic_canopy")
+	var dome: CockpitDef = bank.get_def(&"dome")
+	var slit: CockpitDef = bank.get_def(&"narrow_slit")
+	var split: CockpitDef = bank.get_def(&"split_dual_pane")
+	assert_gt(canopy.exposure_multiplier(), 1.2, "panoramic canopy has > 1.0 exposure")
+	assert_gt(dome.exposure_multiplier(), 1.1, "dome has > 1.0 exposure")
+	assert_lt(slit.exposure_multiplier(), 0.6, "narrow slit has < 1.0 exposure")
+	assert_gt(canopy.view_coverage().x, slit.view_coverage().x, "canopy has wider horizontal view than slit")
+	assert_gt(dome.view_coverage().y, slit.view_coverage().y, "dome has taller vertical view than slit")
+
+	# Cockpit component max HP is identical across all cockpits (spec v2.1 2.5).
+	var base_stats: MechStats = load(Mech.STATS_PATH) as MechStats
+	var base_hp: float = MechIntegrity.new(base_stats, 3).max_hp(&"cockpit")
+	for cid: StringName in REQUIRED_COCKPITS:
+		RunState.owned_cockpits = [cid]
+		RunState.cockpit_id = cid
+		var resolved: MechStats = RunState.mech_stats()
+		var hp_val: float = MechIntegrity.new(resolved, 3).max_hp(&"cockpit")
+		assert_eq(hp_val, base_hp, "cockpit component max HP identical for %s" % cid)
+	assert_not_null(split)
+
+
+func test_split_cockpit_center_pillar_blind_spot_and_per_pane_shatter() -> void:
+	var bank: CockpitBank = CockpitBank.get_bank()
+	var cp := Cockpit.new()
+	add_child_autofree(cp)
+	cp.build(bank.get_def(&"split_dual_pane"))
+	var eye_w: Vector3 = cp.to_global(cp.eye_position)
+
+	# Dead-ahead ray hits the central pillar strut.
+	var dead_ahead: Vector3 = cp.to_global(cp.eye_position + Vector3(0.0, 0.05, -40.0))
+	var hit_pillar: Dictionary = cp.project_world_to_glass(dead_ahead, eye_w)
+	assert_false(bool(hit_pillar["visible"]))
+	assert_true(bool(hit_pillar["occluded_by_strut"]), "split dual-pane has a center pillar blind spot")
+
+	# Left and right panes both project cleanly.
+	var left_dir: Vector3 = (cp.glass_regions[0].local_center - cp.eye_position).normalized()
+	var right_dir: Vector3 = (cp.glass_regions[1].local_center - cp.eye_position).normalized()
+	var left_pt: Vector3 = cp.to_global(cp.eye_position + left_dir * 40.0)
+	var right_pt: Vector3 = cp.to_global(cp.eye_position + right_dir * 40.0)
+	assert_true(bool(cp.project_world_to_glass(left_pt, eye_w)["visible"]))
+	assert_true(bool(cp.project_world_to_glass(right_pt, eye_w)["visible"]))
+
+	# Shattering only the left pane removes HUD projection on left while right stays active.
+	cp.glass_regions[0].apply_damage(999.0)
+	assert_false(bool(cp.project_world_to_glass(left_pt, eye_w)["visible"]), "shattered left pane loses HUD projection")
+	assert_true(bool(cp.project_world_to_glass(right_pt, eye_w)["visible"]), "intact right pane keeps HUD projection")
+
+
+func test_shop_hangar_swap_and_save_load_migration() -> void:
+	# Verify shop can offer cockpits without duplicating owned ones.
+	var saw_cockpit: bool = false
+	for g: int in 200:
+		for it: Shop.Item in Shop.generate(17, g, 2, 0.0, 0, [], false, [&"wide_visor"]):
+			if it.kind == Shop.Kind.COCKPIT:
+				saw_cockpit = true
+				assert_ne(it.id, &"wide_visor", "owned cockpit not re-offered")
+	assert_true(saw_cockpit, "shop offers unowned cockpits")
+
+	# Buy a cockpit directly through Shop slot, swap in RunState, and verify cockpit swap updates view & exposure.
+	RunState.money = 5000
+	var offer := Shop.Item.new()
+	offer.kind = Shop.Kind.COCKPIT
+	offer.id = &"panoramic_canopy"
+	offer.price = 900
+	RunState.shop.stock[0] = offer
+	assert_true(RunState.buy(0), "buying a cockpit succeeds")
+	assert_true(RunState.owned_cockpits.has(&"panoramic_canopy"))
+	assert_true(RunState.install_cockpit(&"panoramic_canopy"))
+	assert_eq(RunState.cockpit_id, &"panoramic_canopy")
+
+	var cp := Cockpit.new()
+	add_child_autofree(cp)
+	cp.build(CockpitBank.get_bank().get_def(&"narrow_slit"))
+	var old_cov: Vector2 = cp.view_coverage
+	var old_exp: float = cp.exposure_multiplier
+	cp.swap_cockpit(CockpitBank.get_bank().get_def(RunState.cockpit_id))
+	assert_gt(cp.view_coverage.x, old_cov.x, "swapping cockpit updates view coverage")
+	assert_gt(cp.exposure_multiplier, old_exp, "swapping cockpit updates exposure multiplier")
+
+	# Save & reload preserves installed and owned cockpits.
+	assert_eq(SaveManager.save_run(), OK)
+	RunState.new_run(99)
+	assert_eq(RunState.cockpit_id, CockpitBank.DEFAULT_ID)
+	assert_true(SaveManager.load_run())
+	assert_eq(RunState.cockpit_id, &"panoramic_canopy", "reloaded run restores installed cockpit")
+	assert_true(RunState.owned_cockpits.has(&"wide_visor") and RunState.owned_cockpits.has(&"panoramic_canopy"))
+
+	# Selling spare cockpit works; selling installed cockpit is refused.
+	assert_false(RunState.sell_cockpit(&"panoramic_canopy"), "cannot sell currently installed cockpit")
+	var before_money: int = RunState.money
+	assert_true(RunState.sell_cockpit(&"wide_visor"), "can sell spare cockpit")
+	assert_gt(RunState.money, before_money)
+
+	# SaveManager v8 -> v9 migration fills defaults cleanly.
+	var v8: Dictionary = {"version": 8, "data": {"rng": {}, "depth": 1, "money": 100, "missions": 1, "mech": {},
+		"loadout": {}, "inventory": [], "relics": [], "consumables": [], "shop": {"stock": [], "locked": false,
+		"index": 0, "rerolls": 0, "pity": 0, "black_market": false}, "supports": [], "used_once": [],
+		"scouted": false, "path": [], "pending": false, "market": {}, "complete": false,
+		"chassis": "chassis_standard", "perks": [], "heat": 0, "paint": "paint_gunmetal"}}
+	var migrated: Dictionary = SaveManager.migrate(v8)
+	assert_eq(int(migrated["version"]), SaveManager.VERSION)
+	var md: Dictionary = migrated["data"] as Dictionary
+	assert_eq(str(md["cockpit_id"]), String(CockpitBank.DEFAULT_ID))
+	assert_true((md["owned_cockpits"] as Array).has(String(CockpitBank.DEFAULT_ID)))

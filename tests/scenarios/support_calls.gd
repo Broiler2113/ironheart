@@ -73,7 +73,7 @@ func run() -> void:
 	check(not next.ready(2) and next.ready(0), "next mission the rest of the deck is back, the Hail Mary is not")
 
 	var cam: Camera3D = mech.rig.camera
-	var screen: MeshInstance3D = mech.cockpit.screen_quads[CockpitScreen.Kind.RADAR]
+	var screen: MeshInstance3D = mech.cockpit.screen_quad_by_id(&"S2")
 	var p: Vector3 = mech.cockpit.tactical_point(cam, cam.unproject_position(screen.global_position))
 	var ahead: float = (p - mech.global_position).dot(-mech.body.upper_pivot.global_basis.z)
 	check(p.is_finite() and ahead > 20.0 and ahead < 45.0, "the tactical table's centre marks a point %.0f m ahead" % ahead)

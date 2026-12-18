@@ -22,11 +22,15 @@ func _all_files() -> Array[String]:
 
 func test_no_time_scale() -> void:
 	var hits: Array[String] = []
+	var hitstop_re := RegEx.create_from_string("(?i)(func\\s+hit_?stop|class_name\\s+HitStop|hit_?stop\\s*\\()")
 	for f: String in _all_files():
-		if FileAccess.get_file_as_string(f).contains("time_scale"):
+		var txt: String = FileAccess.get_file_as_string(f)
+		if txt.contains("time_scale"):
 			hits.append(f)
+		if f.ends_with(".gd") and hitstop_re.search(txt):
+			hits.append("hitstop:" + f)
 	assert_gt(_all_files().size(), 100, "the scan sees the project")
-	assert_eq(hits.size(), 0, "time_scale in: " + ", ".join(hits))
+	assert_eq(hits.size(), 0, "forbidden time_scale or hit-stop in: " + ", ".join(hits))
 
 
 func test_no_global_random_calls() -> void:

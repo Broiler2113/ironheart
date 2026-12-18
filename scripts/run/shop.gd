@@ -10,7 +10,7 @@ extends RefCounted
 ## at least one relic, support or consumable, at most max_legendary legendaries. A
 ## Black Market shop adds a sixth, cursed slot at a discount.
 
-enum Kind { MODULE, RELIC, CONSUMABLE, SUPPORT }
+enum Kind { MODULE, RELIC, CONSUMABLE, SUPPORT, COCKPIT }
 
 
 ## One slot's item; `price` is before relic discounts.
@@ -18,7 +18,7 @@ class Item:
 	extends RefCounted
 	var kind: int = Kind.MODULE
 	var module: ModuleInstance = null
-	var id: StringName = &""  ## relic, consumable or support
+	var id: StringName = &""  ## relic, consumable, support or cockpit
 	var price: int = 0
 	var cursed: bool = false
 
@@ -30,6 +30,9 @@ class Item:
 				return ItemCatalog.get_catalog().relic(id).display_name
 			Kind.SUPPORT:
 				return "Support: " + ItemCatalog.get_catalog().support(id).display_name
+			Kind.COCKPIT:
+				var cdef: CockpitDef = CockpitBank.get_bank().get_def(id)
+				return "Cockpit: " + (cdef.display_name if cdef else String(id))
 		return ItemCatalog.get_catalog().consumable(id).display_name
 
 	func description() -> String:
@@ -40,14 +43,24 @@ class Item:
 				return ItemCatalog.get_catalog().relic(id).description
 			Kind.SUPPORT:
 				return ItemCatalog.get_catalog().support(id).description
+			Kind.COCKPIT:
+				var cdef: CockpitDef = CockpitBank.get_bank().get_def(id)
+				if cdef:
+					var cov: Vector2 = cdef.view_coverage()
+					return "%s\nView: %.0f° H × %.0f° V   Exposure: %.2fx" % [cdef.description, cov.x, cov.y, cdef.exposure_multiplier()]
+				return ""
 		return ItemCatalog.get_catalog().consumable(id).description
 
 	## Modules and supports their own; relics count as Rare, consumables as Common.
+	## Cockpits have no rarity-based stats or affixes (spec v2.1 2.1).
 	func rarity() -> int:
 		if module:
 			return module.rarity
 		if kind == Kind.SUPPORT:
 			return ItemCatalog.get_catalog().support(id).rarity
+		if kind == Kind.COCKPIT:
+			var cdef: CockpitDef = CockpitBank.get_bank().get_def(id)
+			return clampi(cdef.price_tier - 1, 0, ItemCatalog.Rarity.RARE) if cdef else ItemCatalog.Rarity.COMMON
 		return ItemCatalog.Rarity.RARE if kind == Kind.RELIC else ItemCatalog.Rarity.COMMON
 
 	func to_dict() -> Dictionary:
@@ -81,12 +94,13 @@ static func config() -> EconomyConfig:
 
 ## A new stock unless locked; true if it refreshed. A paid reroll counts
 ## toward the reroll cost; an automatic refresh resets that count.
-func refresh(run_seed: int, depth: int, luck: float, owned_relics: Array[StringName], paid: bool) -> bool:
+func refresh(run_seed: int, depth: int, luck: float, owned_relics: Array[StringName], paid: bool,
+		owned_cockpits: Array[StringName] = []) -> bool:
 	if locked:
 		return false
 	index += 1
 	rerolls = rerolls + 1 if paid else 0
-	stock = generate(run_seed, index, depth, luck, pity, owned_relics, black_market)
+	stock = generate(run_seed, index, depth, luck, pity, owned_relics, black_market, owned_cockpits)
 	var rare: bool = stock.any(func(it: Item) -> bool: return it.kind == Kind.MODULE and it.rarity() >= ItemCatalog.Rarity.RARE)
 	pity = 0 if rare else pity + 1
 	return true
@@ -136,9 +150,10 @@ static func _add_rare(w: PackedFloat32Array, amount: float) -> void:
 
 
 static func generate(run_seed: int, p_index: int, depth: int, luck: float, p_pity: int, owned_relics: Array[StringName],
-		bm: bool) -> Array[Item]:
+		bm: bool, owned_cockpits: Array[StringName] = []) -> Array[Item]:
 	var c := config()
 	var cat := ItemCatalog.get_catalog()
+	var cbank := CockpitBank.get_bank()
 	var r := RandomNumberGenerator.new()
 	r.seed = hash([run_seed, p_index, bm])
 	var w := rarity_weights(depth, luck, p_pity)
@@ -147,6 +162,11 @@ static func generate(run_seed: int, p_index: int, depth: int, luck: float, p_pit
 	for rd: RelicDef in cat.relics:
 		if not owned_relics.has(rd.id):
 			relics.append(rd)
+	var unowned_cockpits: Array[CockpitDef] = []
+	if cbank:
+		for cdef: CockpitDef in cbank.cockpits:
+			if cdef and not owned_cockpits.has(cdef.id):
+				unowned_cockpits.append(cdef)
 	var per_slot: Dictionary = {}
 	var legendaries: int = 0
 	var need_rare: bool = p_pity >= c.pity_max
@@ -168,6 +188,12 @@ static func generate(run_seed: int, p_index: int, depth: int, luck: float, p_pit
 				it.kind = Kind.SUPPORT
 				it.id = sd.id
 				it.price = roundi(sd.price * inflation(depth))
+			elif not unowned_cockpits.is_empty() and x < c.relic_chance + c.support_chance + c.consumable_chance * 0.35:
+				var cd_pick: CockpitDef = unowned_cockpits.pop_at(r.randi_range(0, unowned_cockpits.size() - 1))
+				it = Item.new()
+				it.kind = Kind.COCKPIT
+				it.id = cd_pick.id
+				it.price = roundi(float(cd_pick.price) * inflation(depth))
 		else:
 			var rarity: int = _pick(r, rare_w if need_rare else w)
 			need_rare = false

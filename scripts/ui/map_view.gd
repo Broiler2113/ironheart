@@ -29,20 +29,25 @@ func refresh() -> void:
 	for i: int in m.nodes.size():
 		var n: RunMap.MapNode = m.nodes[i]
 		var b := Button.new()
-		b.text = SHORT[n.type] if n.type != RunMap.Type.CONTRACT else m.label(i).get_slice(" ", 0).to_upper()
+		var is_rival: bool = RunState.rival != null and RunState.rival.is_node(i)
+		var base_lbl: String = SHORT[n.type] if n.type != RunMap.Type.CONTRACT else m.label(i).get_slice(" ", 0).to_upper()
+		b.text = base_lbl + (" [R]" if is_rival else "")
 		b.custom_minimum_size = BUTTON
 		b.size = BUTTON
 		b.toggle_mode = true
 		b.button_pressed = i == selected
 		b.add_theme_font_size_override(&"font_size", 12)
-		b.tooltip_text = m.label(i)
+		b.tooltip_text = m.label(i) + (" — RIVAL: " + RunState.rival.callsign if is_rival else "")
 		if choices.has(i) or (RunState.pending and RunState.path.back() == i):
-			b.add_theme_color_override(&"font_color", LIT)
-			b.add_theme_color_override(&"font_pressed_color", LIT)
+			var c: Color = Color(1.0, 0.35, 0.25) if is_rival else LIT
+			b.add_theme_color_override(&"font_color", c)
+			b.add_theme_color_override(&"font_pressed_color", c)
 		elif RunState.path.has(i):
 			b.add_theme_color_override(&"font_color", DONE)
 			b.add_theme_color_override(&"font_pressed_color", DONE)
 		else:
+			if is_rival:
+				b.add_theme_color_override(&"font_color", Color(1.0, 0.42, 0.32))
 			b.modulate.a = 0.5
 		b.pressed.connect(func() -> void:
 			AudioManager.play(&"ui_click")

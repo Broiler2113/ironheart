@@ -12,6 +12,7 @@ enum Shape { ARC, SWEEP, RING, PROJECTILE, CHARGE, GRAB, BEAM }
 enum Band { CLOSE = 1, MID = 2, FAR = 4 }
 
 @export var id: StringName
+@export var display_name: String = ""
 @export var shape: Shape
 ## Body animation the AI plays: swipe, tail, stomp, spit, charge, roar,
 ## grab, thrash, beam.
@@ -90,3 +91,7 @@ enum Band { CLOSE = 1, MID = 2, FAR = 4 }
 @export_group("Telegraph")
 @export var telegraph_fx: StringName
 @export var telegraph_sfx: StringName
+
+
+func label() -> String:
+	return display_name if display_name != "" else String(id).to_upper().replace("_", " ")

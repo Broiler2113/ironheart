@@ -36,3 +36,15 @@ enum Roof { FLAT, WATER_TOWER, ANTENNA }
 @export var column_hp: float
 @export var wall_hp: float
 @export var slab_hp: float
+
+@export_group("Collapse Timeline")
+## Stage 1: initial structural crack sound and dust puff duration (s).
+@export var crack_time: float = 0.2
+## Stage 2: structural groan, creaks, and subtle sway duration (s).
+@export var groan_time: float = 0.35
+## Stage 3: facade glass and panel shedding duration (s).
+@export var shed_time: float = 0.25
+## Stage 4: nominal primary collapse fall window (s).
+@export var fall_time: float = 1.6
+## Stage 5: post-impact rubble settling and aftershock window (s).
+@export var settle_time: float = 0.6

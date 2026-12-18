@@ -3,7 +3,7 @@ extends Node
 ## at `run_path`, the meta save at `meta_path`. migrate() brings a save
 ## written by an older version up to VERSION before it is read.
 
-const VERSION: int = 8
+const VERSION: int = 10
 
 var run_path: String = "user://runs/current.json"
 var meta_path: String = "user://meta.json"
@@ -48,7 +48,8 @@ func load_meta() -> bool:
 ## consumables and the shop. 5: supports. 6: Scout Intel. 7: the node map
 ## (the path taken; an older run starts the map from its first row). 8: the
 ## run's chassis, perks, Heat and paint; the meta save's Heat won and
-## run counts.
+## run counts. 9: installed cockpit and owned cockpits (spec v2.1 2.1).
+## 10: persistent RivalState in run saves (spec v2.1 3.6, 5).
 func migrate(save: Dictionary) -> Dictionary:
 	var v: int = int(save.get("version", 1))
 	if v < 2:
@@ -88,6 +89,16 @@ func migrate(save: Dictionary) -> Dictionary:
 		else:
 			d.merge({"chassis": String(RunState.DEFAULT_CHASSIS), "perks": [], "heat": 0, "paint": String(RunState.DEFAULT_PAINT)})
 		v = 8
+	if v < 9:
+		var d: Dictionary = save["data"]
+		if not d.has("pilot_xp"):
+			d.merge({"cockpit_id": String(CockpitBank.DEFAULT_ID), "owned_cockpits": [String(CockpitBank.DEFAULT_ID)]})
+		v = 9
+	if v < 10:
+		var d: Dictionary = save["data"]
+		if not d.has("pilot_xp"):
+			d.merge({"rival": {}})
+		v = 10
 	save["version"] = v
 	return save
 

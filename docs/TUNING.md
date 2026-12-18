@@ -40,17 +40,19 @@ losing.
 | max_gpu_particles | Budget of simultaneously emitting particles |
 | debris_cap | Hard cap of awake rigid bodies; the debris pool gets this minus `DebrisPool.PART_RESERVE` (8) for severed monster parts and plates |
 | decal_cap | Size of the projected decal pool; older decals bake into flat quads that stay on the map |
+| texture_mipmap_bias | Runtime texture mipmap bias (positive downsizes texture mips on Low/Medium to save VRAM) |
+| mesh_lod_threshold | Viewport mesh LOD pixel threshold (higher switches to coarser LODs earlier) |
 
 Shipped values (checked against the `.tres` files by `tests/unit/test_vfx.gd`,
 which also checks that applying a tier sets them on the renderer and the VFX
 manager):
 
-| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | DOF | MSAA | Particles | GPU particle budget | Debris cap | Decal cap |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.4 | 8000 | 60 | 24 |
-| Medium | off | on | off | off | on | on | 250 | 2048 | 2 | off | 0 | 0.7 | 14000 | 100 | 48 |
-| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.0 | 20000 | 150 | 64 |
-| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 1.3 | 26000 | 220 | 96 |
+| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | DOF | MSAA | Particles | GPU particle budget | Debris cap | Decal cap | Mip bias | Mesh LOD |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.4 | 8000 | 60 | 24 | 1.0 | 3.5 |
+| Medium | off | on | off | off | on | on | 250 | 2048 | 2 | off | 0 | 0.7 | 14000 | 100 | 48 | 0.5 | 2.0 |
+| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.0 | 20000 | 150 | 64 | 0.0 | 1.0 |
+| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 1.3 | 26000 | 220 | 96 | -0.25 | 0.75 |
 
 Medium is the default tier (the spec's 60 FPS target on a mid-range GPU).
 Every tier also uses the cheaper renderer settings in `project.godot`
@@ -524,6 +526,7 @@ seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
 | roof | FLAT, WATER_TOWER or ANTENNA |
 | weakness | Damage multiplier for its cells |
 | column_hp, wall_hp, slab_hp | Cell HP (±15% seeded jitter) |
+| crack_time, groan_time, shed_time, fall_time, settle_time | Staged collapse timeline durations (s) from initial crack to rubble settle (v2.1 X8) |
 
 | Archetype | Footprint | Floors × height | Columns / span | Cell HP (column/wall/slab) | Weakness |
 |---|---|---|---|---|---|
@@ -866,11 +869,13 @@ in four phases, with a set piece at each phase change (`ApexDirector`).
 ## Audio — `data/audio/sound_bank.tres` (`SoundBank`, `SoundEvent`)
 
 Each event: `bus`, `volume_db`, `pitch_jitter`, `min_interval` (s before it
-may play again), `loop` / `loop_len`, 3D `unit_size` (m at full volume) and
+may play again), `max_voices` (per-event concurrent voice cap; 0 unlimited),
+`loop` / `loop_len`, 3D `unit_size` (m at full volume) and
 `max_distance`, and size scaling: `play(id, size)` scales the volume by
 size / `size_ref` and the pitch by (`size_ref` / size) ^ `size_pitch`;
 sizes under `min_size` stay silent. `layers` is the procedural recipe
-(keys documented in `SoundSynth`); `stream` replaces it with an asset.
+(keys documented in `SoundSynth`); `stream` replaces it with a single asset,
+and `variants` supplies multiple AudioStreams wrapped in an `AudioStreamRandomizer`.
 `SoundBank.events` holds them all, keyed by name.
 
 | Field | Value | Purpose |
@@ -878,6 +883,7 @@ sizes under `min_size` stay silent. `layers` is the procedural recipe
 | muffled_cutoff_hz | 1200 | External bus low-pass with the windshield intact |
 | open_cutoff_hz | 16000 | ... with it fully cracked (`GlassState.damage()` 1); exponential in between |
 | proximity_alarm_range | 90 m | A telegraph closer than this sounds `alarm_proximity` |
+| max_sfx_voices | 48 | Global concurrent 2D + 3D SFX voice cap (Medium 48, High 64) |
 | music_levels | calm (1, 0, 0); phase 1 (1, 0.7, 0); 2 (0.8, 1, 0.45); 3 (0.6, 1, 0.85); 4 (0.5, 1, 1) | Ambient, percussion and full layer levels |
 | music_fade_time | 4 s | Time for a layer to fade fully in or out |
 | siren_interval | 25-45 s | Between far sirens (one also sounds at each phase change) |
@@ -1032,3 +1038,299 @@ Ammo types (`Loadout.Ammo`, `StatResolver` constants) change bullet and
 shell arm weapons only: armor-piercing adds `AP_PIERCE` pierce;
 high-explosive turns rounds into `HE_BLAST` m shells at `HE_DAMAGE`;
 incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
+
+## Impact system (`data/impact/impact_config.tres`, `data/impact/impact_bank.tres`)
+
+### `ImpactConfig` (`scripts/impact/impact_config.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| max_trauma_cap | Maximum instantaneous camera trauma allowed | 0.5 – 1.0 |
+| max_trauma_per_sec | Sliding 1-second cap on accumulated trauma added | 1.0 – 3.0 |
+| max_flash_lights | Simultaneous active impact interior flashes | 1 – 6 |
+| max_flashes_per_sec | Photosensitivity limit on high-energy flashes per second | 1 – 3 |
+| max_shake_cap | Ceiling on camera shake scaling | 0.5 – 1.5 |
+| default_falloff_range | Default quadratic distance attenuation range (m) | 150 – 800 |
+| facing_bias | Strength bonus for frontal vs rear impacts | 0.0 – 0.6 |
+| delay_scale | Speed-of-sound divisor multiplier (`distance / (343 * delay_scale)`) | 1.0 – 8.0 |
+| max_distance_delay | Cap on acoustic distance delay (s) | 0.5 – 2.5 |
+| duck_recovery_speed | Music duck recovery speed (dB/s) | 6.0 – 30.0 |
+| concussion_cutoff_hz | Low-pass cutoff during concussion audio effect (Hz) | 300 – 1200 |
+| contrast_dip_db | Music/ambience dip before heavy monster attacks (dB) | -12 – -2 |
+| contrast_dip_duration | Duration of telegraph contrast dip (s) | 0.2 – 2.0 |
+
+### `ImpactBank` (`scripts/impact/impact_bank.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| profiles | Array of `ImpactProfile` resources indexed by `id` | — |
+
+### `ImpactProfile` (`scripts/impact/impact_profile.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| id | Profile key matching weapon id, attack id, explosion or hit kind | — |
+| category | Profile category (`weapon`, `attack`, `explosion`, `movement`, `hit`) | — |
+| weapon_class | Weapon signature family (`rotary`, `cannon`, `shotgun`, `rifle`, `sniper`, `plasma`, `missile`, `flame`, `melee`) | — |
+| base_energy | Reference physical energy for scaling impulses and loudness | 10 – 5000 |
+| tier | Severity tier (`0` light, `1` medium, `2` heavy, `3` massive) | 0 – 3 |
+| camera_trauma | Camera trauma added at zero distance | 0.0 – 1.0 |
+| camera_kick | Rotational pitch/yaw/roll kick (deg) | 0 – 8 |
+| camera_fov_punch | Instantaneous horizontal FOV kick (deg) | -6 – 8 |
+| camera_duration | Nominal camera impulse duration (s) | 0.05 – 1.0 |
+| camera_directional | Weight of impact-direction bias on camera kick | 0.0 – 1.0 |
+| camera_falloff_range | Distance falloff range for this profile (m; 0 = default) | 0 – 800 |
+| cockpit_flash_color | Interior flash tint | — |
+| cockpit_flash_energy | Interior OmniLight flash intensity | 0.0 – 10.0 |
+| cockpit_flash_duration | Interior flash decay time (s) | 0.0 – 0.5 |
+| cockpit_rattle | Charm/hanger impulse and screen jitter strength | 0.0 – 6.0 |
+| cockpit_sparks | Overhead spark burst count | 0 – 24 |
+| cockpit_hud_glitch | Diegetic HUD glitch burst strength | 0.0 – 1.0 |
+| audio_layers | Layered sound event ids played by `AudioImpact` | — |
+| audio_rumble | Optional low-frequency rumble sound event for heavy/massive tiers | — |
+| audio_duck_db | Music duck amount on heavy impacts (dB) | -12 – 0 |
+| audio_duck_duration | Music duck hold duration (s) | 0.0 – 1.0 |
+| audio_concussion_radius | Radius (m) within which massive impacts trigger concussion | 0 – 120 |
+| audio_concussion_duration | Concussion low-pass and ring duration (s) | 0.0 – 2.5 |
+| vfx_muzzle | Muzzle VFX id spawned on shot | — |
+| vfx_impact | Impact burst VFX id | — |
+| vfx_shockwave | Shockwave ring VFX id | — |
+| vfx_scale | VFX spawn scale multiplier | 0.2 – 4.0 |
+| vfx_dust_blast | Ground dust blast scale near low-altitude shots | 0.0 – 3.0 |
+| physics_impulse | Rigid-body impulse magnitude | 0 – 2000 |
+| physics_knockback | Knockback impulse magnitude on hit targets | 0 – 60 |
+| physics_joint_kick | Monster spring-joint flinch impulse | 0.0 – 3.0 |
+| shockwave_radius | Expanding destruction shockwave ring radius (m) | 0 – 200 |
+| shockwave_speed | Shockwave expansion speed (m/s) | 0 – 250 |
+| aftershocks | Secondary low-energy tremor count after big collapses | 0 – 3 |
+| haptics_weak | Gamepad weak motor intensity | 0.0 – 1.0 |
+| haptics_strong | Gamepad strong motor intensity | 0.0 – 1.0 |
+| haptics_duration | Gamepad rumble duration (s) | 0.0 – 1.0 |
+
+## Diegetic HUD & Condition Events (`data/ui/condition_events.tres`)
+
+### `HudWidgetDef` (`scripts/ui/hud_widget_def.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| id | Widget identifier (`glass.*` or `screen.*`) | — |
+| display_name | Human-readable widget name | — |
+| surface | Target surface (`glass` or `S1`..`S7`) | — |
+| min_density | Minimum HUD density mode (`0` Minimal, `1` Standard, `2` Full Analysis) | 0 – 2 |
+| reveals_enemy_health | Hard UI audit flag; must always be `false` for release widgets | `false` |
+
+### `ConditionEventBank` (`scripts/ui/condition_event_bank.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| events | Array of `ConditionEvent` entries | — |
+
+### `ConditionEvent` (`scripts/ui/condition_event.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| id | Condition cue key (`ARMOR_BREACH`, `PLATE_LOST`, `PART_SEVERED`, `WEAPON_DISABLED`, `LEG_DISABLED`, `CORE_EXPOSED`, `STAGGERED`, `COLLAPSED`, `REGENERATING`, `ENRAGED`, `PHASE_SHIFT`) | — |
+| banner_text | Primary non-numeric banner headline | — |
+| secondary_label | Optional secondary technical subtitle | — |
+| color | Banner highlight color | — |
+| audio_cue | SoundEvent id played when the banner triggers | — |
+| priority | Higher priority sorts ahead in the 2-banner visible queue | 1 – 10 |
+| cooldown | Anti-spam cooldown before the same event may re-trigger (s) | 0.5 – 10.0 |
+| duration | Banner display duration (s) | 1.0 – 5.0 |
+
+## Cockpit Variants (`data/mech/cockpit_bank.tres`)
+
+### `CockpitBank` (`scripts/mech/cockpit_bank.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| cockpits | Array of purchasable `CockpitDef` layouts (all 6 variants: `split_dual_pane`, `panoramic_canopy`, `wide_visor`, `quad_pane`, `dome`, `narrow_slit`) | 6 entries |
+
+### `CockpitDef` (`scripts/mech/cockpit_def.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| id | Unique cockpit identifier | — |
+| display_name | Display name shown in shop and hangar | — |
+| description | Short cockpit trade-off summary | — |
+| price_tier | Cosmetic/price tier (no stat bonuses or affixes) | 1 – 3 |
+| price | Base credit cost before depth inflation and relic discounts | 300 – 1200 |
+| scene_path | Optional exterior/interior mesh scene path (empty uses procedural placeholder interior) | — |
+| eye_position | Default pilot eye offset inside cockpit local space (m) | `Vector3(0, 0.35..0.55, -0.4..-0.2)` |
+| glass_panes | Array of pane dictionaries (`id`, `center`, `size`, `rot_deg`, `uv_rect`, `hp`, `seed`) | 1 – 4 panes |
+| struts | Array of physical strut bounding boxes (`center`, `size`, `rot_deg`) creating genuine blind spots | 1 – 6 struts |
+| screen_layout | Mapping of all 7 required screens (`S1`..`S7`) to `{pos, size, rot_deg, look_at_eye}` | S1 – S7 |
+| panel_origin | Console deck origin for the 12 physical `Panel_*` controls (m) | `Vector3(0, -0.7..-0.4, -1.8..-1.3)` |
+| panel_rot_deg | Console deck tilt in degrees | `Vector3(15..40, 0, 0)` |
+| panel_spacing | Spacing between adjacent panel controls (m) | 0.16 – 0.24 |
+| light_positions | Positions for `Light_Interior` and `Light_ImpactFlash` | 2 positions |
+| cosmetic_style | Style identifier for cockpit trim and finish | — |
+| reference_area | Reference glass area (m²) where derived `exposure_multiplier` equals `1.0` | 5.0 – 8.0 |
+
+## Vision Assist Sensor Tiers (`data/mech/sensor_tiers.tres`)
+
+### `SensorTierBank` (`scripts/mech/sensor_tier_bank.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| tiers | Array of `SensorTierDef` resources for Basic (0), Advanced (1), and Elite (2) | 3 entries |
+| advanced_head_ids | Head module ids granting Advanced vision assist | — |
+| elite_head_ids | Head module ids granting Elite vision assist | — |
+
+### `SensorTierDef` (`scripts/mech/sensor_tier_def.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| tier | Tier index (`0` Basic, `1` Advanced, `2` Elite) | 0 – 2 |
+| id | Tier identifier (`basic`, `advanced`, `elite`) | — |
+| display_name | Human-readable optics tier label | — |
+| scan_time | Reticle hold time (s) required to complete an Analysis Scan onto S3 | 0.5 – 3.0 |
+| scan_range | Maximum target tracking and scan range (m) | 300 – 1500 |
+| part_frames | Enables individual monster part tracking frames | `false` / `true` |
+| predicted_path | Enables predicted target movement path overlay | `false` / `true` |
+| projectile_arcs | Enables incoming hostile projectile arc trajectories | `false` / `true` |
+| danger_zones | Enables hex-patterned ground danger zones matched to attack hit shapes | `false` / `true` |
+| lock_warnings | Enables directional incoming lock-on vector indicators | `false` / `true` |
+| pattern_readout | Enables attack pattern display near target frames during telegraphs | `false` / `true` |
+| structural_analysis | Enables Elite building integrity overlay and collapse warnings | `false` / `true` |
+| wireframe_vision | Enables Elite wireframe enemy silhouette through smoke/fog/rubble | `false` / `true` |
+| multi_priority | Enables Elite multi-target priority (`P1`..`P3`) tagging | `false` / `true` |
+| ecm_resistance | Fractional reduction applied to incoming ECM jamming strength | 0.0 – 0.75 |
+
+## Gameplay Hooks (`data/mech/sync_config.tres`, `data/mech/emergency_power_config.tres`)
+
+### `AttackStats` addition (`scripts/monster/attack_stats.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| display_name | Human-readable attack name shown by the diegetic Pattern Readout during telegraphs (falls back to formatted `id`) | — |
+
+### `SyncConfig` (`scripts/mech/sync_config.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| min_ratio, max_ratio, start_ratio | Sync bounds and mission start ratio (%) | 0, 150, 80 |
+| gain_perfect_block | Sync gained on a perfect shield block | 2 – 8 |
+| gain_perfect_dodge | Sync gained on a boost i-frame dodge | 2 – 6 |
+| gain_weak_hit, gain_weak_streak_cap, weak_streak_window | Weak-point streak sync per hit, cap per streak, and decay window (s) | 1, 5, 3 – 6 |
+| gain_sever, gain_kill | Sync gained on severing a monster part or landing a killing blow | 4 – 10, 6 – 12 |
+| undamaged_interval, gain_undamaged | Interval (s) without damage and sync gained | 8 – 15, 1 – 4 |
+| damage_loss_per_100, damage_loss_cap | Sync lost per 100 damage taken and per-hit cap | 0.5 – 3.0, 6 – 20 |
+| loss_overheat, loss_system_failure | Sync lost on overheat or component destruction | 5 – 15, 3 – 10 |
+| idle_range_m, idle_interval, loss_idle | Long-range idle distance (m), interval (s), and sync lost | 180 – 300, 4 – 8, 0.5 – 2.0 |
+| low_threshold, max_aim_latency_sec | Sync ratio below which aim smoothing latency ramps up (max 80 ms) | 50 – 70, 0.04 – 0.10 |
+| high_threshold, peak_threshold | Sync thresholds for +5% and +10% combat bonuses & HUD glow | 95 – 105, 115 – 130 |
+| high_damage_bonus, high_cooldown_bonus | Damage and cooldown recovery bonus at `high_threshold` | 0.03 – 0.10 |
+| peak_damage_bonus, peak_boost_bonus | Damage and boost recharge bonus above `peak_threshold` | 0.08 – 0.15 |
+
+### `EmergencyPowerConfig` (`scripts/mech/emergency_power_config.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| reactor_threshold | Reactor HP fraction below which emergency battery reserve activates | 0.2 – 0.4 |
+| reactor_reserve_sec | Battery countdown on reactor damage (s; default 300 s = 5:00) | 120 – 600 |
+| overdrive_reserve_sec | Overdrive reserve countdown (s; default 8 s) | 5 – 12 |
+| reduced_output_mult | Power output multiplier while running on reactor emergency reserve | 0.5 – 0.85 |
+| shutdown_duration | Full shutdown duration (s) when emergency reserve hits 0 | 3 – 8 |
+
+## Enemy Mechs (`data/enemy_mech/enemy_mech_bank.tres`)
+
+### `EnemyMechBank` (`scripts/enemy_mech/enemy_mech_bank.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| profiles | Array of `PilotProfile` tiers (Rookie, Regular, Veteran, Ace, Rival) | 5 entries |
+| archetypes | Array of `EnemyMechDef` archetypes (Skirmisher, Assault, Sniper, Jammer, Flamer, Siege, Repair Support) | 7 entries |
+| silhouettes | Map of 9 chassis silhouette ids (3 Light, 3 Medium, 3 Heavy) to body scale vectors | 9 entries |
+
+### `PilotProfile` (`scripts/enemy_mech/pilot_profile.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| tier, id, display_name | Pilot skill tier (`0` Rookie .. `4` Rival) and labels | 0 – 4 |
+| reaction_time | Reaction delay before dodging/evading (enforced floor `>= 0.25 s`) | 0.25 – 0.70 |
+| aim_error_deg, min_aim_error_deg | Base angular aim scatter and fairness accuracy floor (deg) | 1.5 – 6.0, 0.7 – 3.0 |
+| lead_skill | Target velocity lead compensation skill | 0.2 – 0.95 |
+| aggression, courage, evade_skill, coordination, cover_use, ability_use | Utility AI tactical personality weights | 0.1 – 0.95 |
+| can_eject, eject_structure_frac | Enables Veteran/Ace non-Rival ejection capsule below structure threshold | `false`/`true`, 0.1 – 0.3 |
+| can_use_support | Enables Veteran+ single telegraphed tactical support per fight | `false` / `true` |
+| telegraph_duration | Mandatory warning duration before sniper, heavy charge, or missile salvo (s) | 0.8 – 1.8 |
+| drop_chance | Base defeat module drop chance (Rookie 8% .. Rival 100%) | 0.08 – 1.0 |
+
+### `EnemyMechDef` (`scripts/enemy_mech/enemy_mech_def.gd`)
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| id, display_name, archetype | Archetype identifier and labels | — |
+| chassis_id, weight_class, threat_rating | Chassis silhouette id, weight class (0..2), and HUD threat rating (1..5) | 0 – 2, 1 – 5 |
+| preferred_range_min, preferred_range_max | Preferred engagement distance band (m) | 25 – 350 |
+| faction_color, accent_color | Faction paint and trim colors | — |
+| arm_pool, shoulder_pool, head_pool, torso_pool, back_pool, legs_pool, utility_pool | Module id pools sampled from player `ItemCatalog` respecting weight & power | — |
+| is_sniper, is_jammer, is_repair_support, is_siege, uses_shield | Archetype special role flags | `false` / `true` |
+| weapon_class_tag | Weapon-class tag shown on diegetic target frames | — |
+
+### `DropConfig` (`data/enemy_mech/drop_config.tres`)
+
+Enemy-mech module drops, the run Rival's adaptation, and mid-mission ambushes (v2.1 X7). Monsters never drop anything; only enemy mechs drop modules.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| clean_removal_overkill_limit | A weapon-bearing component destroyed with post-armor overkill ≤ this multiple of its remaining HP guarantees its module as a salvage candidate | 1.0 – 2.5 (1.5) |
+| max_candidates | Salvage candidates offered after a fight (the player keeps one, the rest sell for credits) | 1 – 5 (3) |
+| defeat_drop_rates | Defeat drop chance per `PilotProfile.Tier` (Rookie, Regular, Veteran, Ace, Rival) | 0.0 – 1.0 (Rival 1.0) |
+| ace_legendary_chance | Chance an Ace drop is upgraded to Legendary | 0.0 – 0.2 (0.08) |
+| rival_legendary_chance | Chance a Rival drop is upgraded to Legendary | 0.0 – 0.5 (0.25) |
+| rival_max_resist | Hard cap on any Rival damage-category resistance | 0.1 – 0.5 (0.35) |
+| rival_resist_step | Resistance gained per encounter against the player's top damage category | 0.05 – 0.2 (0.12) |
+| rival_escape_bonus | Strength (HP) multiplier added each time the Rival escapes | 0.05 – 0.3 (0.15) |
+| rival_max_escape_bonus | Cap on the cumulative escape strength bonus | 0.2 – 0.6 (0.45) |
+| ambush_chance | Chance a non-mech combat node past row 0 schedules a mid-mission lance ambush | 0.0 – 0.4 (0.22) |
+| ambush_delay_s | Seconds into the fight before the ambush lance arrives | 10 – 60 (22) |
+
+## Art Direction & Look-Dev (Asset Pass A1)
+
+### `ArtPalette` (`data/art/palette.tres`)
+
+Canonical "used future" retro-industrial palette locked in Milestone A1.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| mech_olive_drab, mech_rust_orange, mech_dull_yellow, mech_off_white | Primary retro-industrial mech hull and trim paints | desaturated mid-value sRGB |
+| mech_stencil_dark, mech_stencil_light | Stencilled hull numbering and hazard markings | high-contrast dark/off-white |
+| world_concrete, world_brick, world_muted_green, world_asphalt | Gritty city base surface tones | desaturated world tones |
+| biome_snow, biome_ash, biome_ochre, biome_volcanic_red | Per-biome environmental accent tones | biome-disciplined sRGB |
+| ui_amber, ui_green, ui_danger_red, ui_support_cyan, ui_near_black | Retro phosphor HUD and UI theme palette (`#FFB000` amber primary) | phosphor accents on near-black |
+| emissive_warning, emissive_heat_glow, emissive_weakpoint | Strictly reserved emissive accent colours | warning / heat / weakpoint only |
+| grime_tint, rust_tint | Unified world-space wear/grime/rust shader tints | dark soot & iron oxide |
+
+### `GradingPreset` (`data/art/grading/{dawn,day,dusk,night,overcast,storm}.tres`)
+
+Filmic tonemapping, colour-grading 1D LUT, fog, and directional light presets per time of day / weather.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| id, display_name | Preset identifier and human label | — |
+| tonemap_exposure, tonemap_white | Filmic exposure and white-point | 0.8 – 1.3, 4.0 – 8.0 |
+| brightness, contrast, saturation | Global colour grading adjustments | 0.85 – 1.2, 0.95 – 1.25, 0.65 – 1.05 |
+| color_correction | 1D colour-correction `GradientTexture1D` LUT | 64-px gradient |
+| fog_enabled, fog_color, fog_density, fog_sky_affect | Atmospheric haze and sky blend | density 0.0004 – 0.003 |
+| ambient_energy, sky_energy | Sky/HDRI ambient and background energy multipliers | 0.2 – 1.2 |
+| sun_color, sun_energy, sun_pitch_deg, sun_yaw_deg | Key directional light hue, strength, and elevation/azimuth | energy 0.4 – 2.5 |
+
+## Real-Asset Performance & Memory Budgets (Asset Pass A11)
+
+Measured with 508/508 real assets active (PBR materials, HDRIs, 119 audio events, 6 cockpits, 37 mech GLBs, 27 city GLBs, 15 monster GLBs + 6 skin sets, 13 VFX flipbooks/maps, 12 biome GLBs) on Godot 4.8 Forward+ (`llvmpipe` Vulkan for real renderer VRAM/draw calls; `--headless --fixed-fps 60` for CPU frame time, streaming, and soak):
+
+| Metric | Budget (Asset Spec §12 / v2 §18) | Measured |
+|---|---|---|
+| VRAM — Medium (textures + meshes + targets) | <= 2,500 MB (2.5 GB) | **349.4 MB** (textures 271.8 MB, buffers 33.0 MB) |
+| VRAM — High (incl. SDFGI, SSR, volumetric fog, 4K shadows) | <= 4,500 MB (4.5 GB) | **732.7 MB** (textures 616.5 MB, buffers 68.8 MB) |
+| Draw calls — City dusk Medium / High | <= 1,500 main view on High | Medium **1,120** (main 379 + shadows 532); High **1,782** total (**379** main + 1,194 4-split shadows) |
+| Draw calls — Biomes aerial (volcanic / tundra / forest, Medium) | <= 1,500 | **571** / **545** / **556** |
+| Mission cold load time (`arena.tscn`) | < 15.0 s | **4.36 s** |
+| CPU frame time (`perf_budget`, High, 3 collapses + debris storm) | mean < 8.0 ms, p99 < 16.7 ms, max < 33.3 ms | mean **4.71 ms**, p99 **15.35 ms**, max **25.89 ms** (bodies 142/150, particles 18,090/20,000, integrity 1.57 ms, collider 1.04 ms) |
+| Biome CPU frame time (`biome_perf`, all biomes) | mean < 8.0 ms, p99 < 16.7 ms | mean **3.15–3.45 ms**, p99 **5.81–9.98 ms**, max **12.7–14.8 ms** |
+| Chunk-stream commit peak (`stream_traverse`, 5 km sprint) | <= 4.0 ms | **2.65 ms** (slowest step 2.25 ms after `Building.prewarm()`) |
+| 30-minute soak (`soak -- --soak=1800`) | 0 errors/warnings, bounded nodes | **OK** (`0` warnings/errors, 295 attacks, nodes `3244 -> 3213`) |
+| Repository asset footprint (`assets/`, `prune_unused.py`) | 0 unreferenced assets | **115 MB** (`0` unreferenced files) |
+

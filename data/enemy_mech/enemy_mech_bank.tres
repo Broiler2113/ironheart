@@ -1,0 +1,294 @@
+[gd_resource type="Resource" script_class="EnemyMechBank" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_mech/enemy_mech_def.gd" id="1_tuqux"]
+[ext_resource type="Script" path="res://scripts/enemy_mech/pilot_profile.gd" id="2_odxkx"]
+[ext_resource type="Script" path="res://scripts/enemy_mech/enemy_mech_bank.gd" id="3_70evm"]
+
+[sub_resource type="Resource" id="Resource_bwgmv"]
+script = ExtResource("1_tuqux")
+id = &"skirmisher"
+display_name = "Skirmisher"
+archetype = &"skirmisher"
+chassis_id = &"strider"
+weight_class = 0
+threat_rating = 2
+preferred_range_min = 55.0
+preferred_range_max = 130.0
+faction_color = Color(0.62, 0.24, 0.16, 1)
+accent_color = Color(1, 0.72, 0.2, 1)
+arm_pool = Array[StringName]([&"burst_rifle", &"rotary"])
+shoulder_pool = Array[StringName]([&"swarm_rack"])
+head_pool = Array[StringName]([&"thermal_vision", &"targeting_computer"])
+torso_pool = Array[StringName]([&"battery_core"])
+back_pool = Array[StringName]([&"jump_pack", &"afterburner"])
+legs_pool = Array[StringName]([&"sprinter_legs"])
+utility_pool = Array[StringName]([&"coolant_reservoir"])
+is_sniper = false
+is_jammer = false
+is_repair_support = false
+is_siege = false
+uses_shield = false
+weapon_class_tag = "RAPID"
+
+[sub_resource type="Resource" id="Resource_olltp"]
+script = ExtResource("1_tuqux")
+id = &"assault"
+display_name = "Assault"
+archetype = &"assault"
+chassis_id = &"vanguard"
+weight_class = 1
+threat_rating = 3
+preferred_range_min = 45.0
+preferred_range_max = 120.0
+faction_color = Color(0.46, 0.18, 0.18, 1)
+accent_color = Color(0.95, 0.42, 0.12, 1)
+arm_pool = Array[StringName]([&"shotgun", &"autocannon", &"hand_cannon"])
+shoulder_pool = Array[StringName]([&"missiles"])
+head_pool = Array[StringName]([&"armored_cockpit", &"targeting_computer"])
+torso_pool = Array[StringName]([&"ablative_plating", &"battery_core"])
+back_pool = Array[StringName]([&"heat_sink_fins"])
+legs_pool = Array[StringName]([&"seismic_stompers"])
+utility_pool = Array[StringName]([&"repair_kit"])
+is_sniper = false
+is_jammer = false
+is_repair_support = false
+is_siege = false
+uses_shield = true
+weapon_class_tag = "HEAVY"
+
+[sub_resource type="Resource" id="Resource_54y0k"]
+script = ExtResource("1_tuqux")
+id = &"sniper"
+display_name = "Sniper"
+archetype = &"sniper"
+chassis_id = &"mantis"
+weight_class = 0
+threat_rating = 4
+preferred_range_min = 160.0
+preferred_range_max = 320.0
+faction_color = Color(0.24, 0.32, 0.36, 1)
+accent_color = Color(1, 0.25, 0.2, 1)
+arm_pool = Array[StringName]([&"marksman", &"gauss"])
+shoulder_pool = Array[StringName]([&"missiles"])
+head_pool = Array[StringName]([&"long_range_radar", &"weak_point_scanner"])
+torso_pool = Array[StringName]([&"battery_core"])
+back_pool = Array[StringName]([&"heat_sink_fins", &"jump_pack"])
+legs_pool = Array[StringName]([&"sprinter_legs"])
+utility_pool = Array[StringName]([&"coolant_reservoir"])
+is_sniper = true
+is_jammer = false
+is_repair_support = false
+is_siege = false
+uses_shield = false
+weapon_class_tag = "PRECISION"
+
+[sub_resource type="Resource" id="Resource_8v7iu"]
+script = ExtResource("1_tuqux")
+id = &"jammer"
+display_name = "Jammer"
+archetype = &"jammer"
+chassis_id = &"jackal"
+weight_class = 0
+threat_rating = 3
+preferred_range_min = 90.0
+preferred_range_max = 190.0
+faction_color = Color(0.28, 0.22, 0.42, 1)
+accent_color = Color(0.45, 0.85, 1, 1)
+arm_pool = Array[StringName]([&"burst_rifle", &"acid_sprayer"])
+shoulder_pool = Array[StringName]([&"swarm_rack"])
+head_pool = Array[StringName]([&"thermal_vision", &"storm_visor"])
+torso_pool = Array[StringName]([&"battery_core"])
+back_pool = Array[StringName]([&"jump_pack"])
+legs_pool = Array[StringName]([&"sprinter_legs"])
+utility_pool = Array[StringName]([&"coolant_reservoir"])
+is_sniper = false
+is_jammer = true
+is_repair_support = false
+is_siege = false
+uses_shield = false
+weapon_class_tag = "ECM"
+
+[sub_resource type="Resource" id="Resource_rixpf"]
+script = ExtResource("1_tuqux")
+id = &"flamer"
+display_name = "Flamer"
+archetype = &"flamer"
+chassis_id = &"centurion"
+weight_class = 1
+threat_rating = 3
+preferred_range_min = 30.0
+preferred_range_max = 85.0
+faction_color = Color(0.58, 0.26, 0.1, 1)
+accent_color = Color(1, 0.55, 0.1, 1)
+arm_pool = Array[StringName]([&"flamethrower", &"plasma"])
+shoulder_pool = Array[StringName]([&"swarm_rack"])
+head_pool = Array[StringName]([&"thermal_vision"])
+torso_pool = Array[StringName]([&"ablative_plating"])
+back_pool = Array[StringName]([&"heat_sink_fins"])
+legs_pool = Array[StringName]([&"seismic_stompers"])
+utility_pool = Array[StringName]([&"extinguisher", &"coolant_reservoir"])
+is_sniper = false
+is_jammer = false
+is_repair_support = false
+is_siege = false
+uses_shield = true
+weapon_class_tag = "THERMAL"
+
+[sub_resource type="Resource" id="Resource_qqnda"]
+script = ExtResource("1_tuqux")
+id = &"siege"
+display_name = "Siege"
+archetype = &"siege"
+chassis_id = &"goliath"
+weight_class = 2
+threat_rating = 4
+preferred_range_min = 150.0
+preferred_range_max = 290.0
+faction_color = Color(0.36, 0.32, 0.24, 1)
+accent_color = Color(1, 0.65, 0.12, 1)
+arm_pool = Array[StringName]([&"grenade_launcher", &"autocannon", &"siege_cannon"])
+shoulder_pool = Array[StringName]([&"cluster_rack", &"missiles"])
+head_pool = Array[StringName]([&"long_range_radar"])
+torso_pool = Array[StringName]([&"overclocked_reactor", &"ablative_plating"])
+back_pool = Array[StringName]([&"heat_sink_fins"])
+legs_pool = Array[StringName]([&"tracked_legs"])
+utility_pool = Array[StringName]([&"coolant_reservoir"])
+is_sniper = false
+is_jammer = false
+is_repair_support = false
+is_siege = true
+uses_shield = false
+weapon_class_tag = "ORDNANCE"
+
+[sub_resource type="Resource" id="Resource_pgg01"]
+script = ExtResource("1_tuqux")
+id = &"repair_support"
+display_name = "Repair Support"
+archetype = &"repair_support"
+chassis_id = &"bastion"
+weight_class = 1
+threat_rating = 4
+preferred_range_min = 80.0
+preferred_range_max = 165.0
+faction_color = Color(0.22, 0.42, 0.34, 1)
+accent_color = Color(0.35, 1, 0.72, 1)
+arm_pool = Array[StringName]([&"burst_rifle", &"plasma"])
+shoulder_pool = Array[StringName]([&"missiles"])
+head_pool = Array[StringName]([&"targeting_computer"])
+torso_pool = Array[StringName]([&"battery_core"])
+back_pool = Array[StringName]([&"nanite_cloud"])
+legs_pool = Array[StringName]([&"tracked_legs"])
+utility_pool = Array[StringName]([&"repair_kit"])
+is_sniper = false
+is_jammer = false
+is_repair_support = true
+is_siege = false
+uses_shield = true
+weapon_class_tag = "SUPPORT"
+
+[sub_resource type="Resource" id="Resource_7sgw2"]
+script = ExtResource("2_odxkx")
+reaction_time = 0.58
+aim_error_deg = 5.2
+min_aim_error_deg = 2.4
+lead_skill = 0.3
+aggression = 0.42
+courage = 0.4
+evade_skill = 0.22
+coordination = 0.2
+cover_use = 0.25
+ability_use = 0.2
+telegraph_duration = 1.45
+
+[sub_resource type="Resource" id="Resource_p7nax"]
+script = ExtResource("2_odxkx")
+tier = 1
+id = &"regular"
+display_name = "Regular"
+reaction_time = 0.44
+aim_error_deg = 3.8
+min_aim_error_deg = 1.8
+lead_skill = 0.52
+aggression = 0.55
+courage = 0.55
+evade_skill = 0.4
+coordination = 0.45
+cover_use = 0.45
+ability_use = 0.4
+telegraph_duration = 1.25
+drop_chance = 0.12
+
+[sub_resource type="Resource" id="Resource_g3eg4"]
+script = ExtResource("2_odxkx")
+tier = 2
+id = &"veteran"
+display_name = "Veteran"
+reaction_time = 0.34
+aim_error_deg = 2.6
+min_aim_error_deg = 1.25
+lead_skill = 0.72
+aggression = 0.68
+courage = 0.68
+evade_skill = 0.62
+coordination = 0.7
+cover_use = 0.65
+ability_use = 0.62
+can_eject = true
+can_use_support = true
+telegraph_duration = 1.1
+drop_chance = 0.2
+
+[sub_resource type="Resource" id="Resource_m733s"]
+script = ExtResource("2_odxkx")
+tier = 3
+id = &"ace"
+display_name = "Ace"
+reaction_time = 0.28
+aim_error_deg = 1.8
+min_aim_error_deg = 0.95
+lead_skill = 0.86
+aggression = 0.78
+courage = 0.82
+evade_skill = 0.8
+coordination = 0.85
+cover_use = 0.78
+ability_use = 0.8
+can_eject = true
+can_use_support = true
+telegraph_duration = 0.95
+drop_chance = 0.35
+
+[sub_resource type="Resource" id="Resource_grjl6"]
+script = ExtResource("2_odxkx")
+tier = 4
+id = &"rival"
+display_name = "Rival"
+reaction_time = 0.26
+aim_error_deg = 1.6
+min_aim_error_deg = 0.85
+lead_skill = 0.9
+aggression = 0.84
+courage = 0.95
+evade_skill = 0.84
+coordination = 0.9
+cover_use = 0.82
+ability_use = 0.86
+can_use_support = true
+telegraph_duration = 0.95
+drop_chance = 1.0
+
+[resource]
+script = ExtResource("3_70evm")
+profiles = Array[ExtResource("2_odxkx")]([SubResource("Resource_7sgw2"), SubResource("Resource_p7nax"), SubResource("Resource_g3eg4"), SubResource("Resource_m733s"), SubResource("Resource_grjl6")])
+archetypes = Array[ExtResource("1_tuqux")]([SubResource("Resource_bwgmv"), SubResource("Resource_olltp"), SubResource("Resource_54y0k"), SubResource("Resource_8v7iu"), SubResource("Resource_rixpf"), SubResource("Resource_qqnda"), SubResource("Resource_pgg01")])
+silhouettes = {
+&"bastion": Vector3(1.16, 1.06, 1.14),
+&"centurion": Vector3(1.06, 1, 1.04),
+&"colossus": Vector3(1.28, 1.15, 1.22),
+&"goliath": Vector3(1.22, 1.12, 1.18),
+&"jackal": Vector3(0.88, 0.88, 0.9),
+&"mantis": Vector3(0.78, 0.98, 0.82),
+&"ronin": Vector3(0.94, 1.04, 0.96),
+&"strider": Vector3(0.84, 0.92, 0.86),
+&"vanguard": Vector3(1, 1, 1)
+}

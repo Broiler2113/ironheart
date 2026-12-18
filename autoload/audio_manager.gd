@@ -15,6 +15,11 @@ const POOL_3D: int = 32
 const LOOP_FADE: float = 12.0  ## loop volume change per second (0..1 scale)
 const MUSIC: Array[StringName] = [&"music_ambient", &"music_percussion", &"music_full"]
 const AMBIENT: Array[StringName] = [&"siren", &"distant_boom", &"monster_growl", &"thunder"]
+const AMBIENT_LOOPS: Array[StringName] = [&"wind_loop", &"rain_hull"]
+const HEAVY_TELEGRAPHS: Array[StringName] = [
+	&"charge", &"stomp", &"core_beam", &"fire_breath", &"roar",
+	&"tail_sweep", &"grab", &"thrash", &"wounded_rage",
+]
 
 var bank: SoundBank = null
 var glass_damage: float = 0.0
@@ -36,6 +41,13 @@ var _warned: Dictionary = {}
 var _timers: Dictionary = {}  ## ambient id -> seconds left
 var _lowpass: AudioEffectLowPassFilter = null
 var _rng := RandomNumberGenerator.new()
+var _delayed: Array[Dictionary] = []  ## {id, pos, size, left}
+var _duck_db: float = 0.0
+var _duck_left: float = 0.0
+var _contrast_db: float = 0.0
+var _contrast_left: float = 0.0
+var _concussion_left: float = 0.0
+var _concussion_dur: float = 1.5
 
 
 func _ready() -> void:
@@ -44,13 +56,16 @@ func _ready() -> void:
 	bank = load(BANK_PATH) as SoundBank
 	for ev: SoundEvent in bank.events:
 		_events[ev.id] = ev
-		if ev.stream:
+		if not ev.variants.is_empty():
+			_streams[ev.id] = _make_randomizer(ev)
+		elif ev.stream:
 			_streams[ev.id] = ev.stream
 		else:
 			_to_bake.append(ev)
 	_to_bake.sort_custom(func(a: SoundEvent, b: SoundEvent) -> bool: return a.loop and not b.loop)
 	DirAccess.make_dir_recursive_absolute(SoundSynth.CACHE_DIR)
-	_task = WorkerThreadPool.add_group_task(_bake, _to_bake.size(), -1, false, "sound bank")
+	if not _to_bake.is_empty():
+		_task = WorkerThreadPool.add_group_task(_bake, _to_bake.size(), -1, false, "sound bank")
 	_lowpass = AudioServer.get_bus_effect(AudioServer.get_bus_index(&"External"), 0) as AudioEffectLowPassFilter
 	for i: int in POOL_2D:
 		var p := AudioStreamPlayer.new()
@@ -70,6 +85,17 @@ func _ready() -> void:
 	_connect_events()
 
 
+static func _make_randomizer(ev: SoundEvent) -> AudioStreamRandomizer:
+	var rand_s := AudioStreamRandomizer.new()
+	rand_s.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+	rand_s.random_pitch = 1.0 + clampf(ev.pitch_jitter, 0.0, 0.25)
+	rand_s.random_volume_offset_db = 0.8
+	for idx: int in ev.variants.size():
+		if ev.variants[idx] != null:
+			rand_s.add_stream(idx, ev.variants[idx], 1.0)
+	return rand_s
+
+
 func _exit_tree() -> void:
 	wait_ready()
 	# Players leaving the tree only pause. Stop them and give the mixer a few
@@ -83,6 +109,8 @@ func _process(delta: float) -> void:
 	if _task >= 0 and WorkerThreadPool.is_group_task_completed(_task):
 		wait_ready()
 	var dt: float = minf(delta, 0.1)
+	_update_delayed(dt)
+	_update_impact_mix(dt)
 	_update_loops(dt)
 	_update_music(dt)
 	_update_ambience(dt)
@@ -206,11 +234,35 @@ func _known(id: StringName) -> bool:
 	return false
 
 
+func active_sfx_voices() -> int:
+	var n: int = 0
+	for p: AudioStreamPlayer in _pool_2d:
+		if p.playing:
+			n += 1
+	for p: AudioStreamPlayer3D in _pool_3d:
+		if p.playing:
+			n += 1
+	return n
+
+
+func active_event_voices(id: StringName) -> int:
+	var n: int = 0
+	for p: AudioStreamPlayer in _pool_2d:
+		if p.playing and p.get_meta(&"ev_id", &"") == id:
+			n += 1
+	for p: AudioStreamPlayer3D in _pool_3d:
+		if p.playing and p.get_meta(&"ev_id", &"") == id:
+			n += 1
+	return n
+
+
 func _playable(id: StringName, size: float) -> SoundEvent:
 	if not _known(id):
 		return null
 	var ev: SoundEvent = _events[id]
 	if size > 0.0 and size < ev.min_size:
+		return null
+	if ev.max_voices > 0 and active_event_voices(id) >= ev.max_voices:
 		return null
 	var now: int = Time.get_ticks_msec()
 	if ev.min_interval > 0.0 and now - int(_last.get(id, -1000000)) < int(ev.min_interval * 1000.0):
@@ -219,13 +271,15 @@ func _playable(id: StringName, size: float) -> SoundEvent:
 	return ev
 
 
-## A free player, else the one that started longest ago.
-static func _pick(pool: Array) -> int:
+## A free player, else the one that started longest ago (enforcing global voice cap).
+func _pick(pool: Array) -> int:
+	var cap: int = bank.max_sfx_voices if bank and bank.max_sfx_voices > 0 else POOL_2D + POOL_3D
+	var at_cap: bool = active_sfx_voices() >= cap
 	var oldest: int = 0
 	for i: int in pool.size():
-		if not pool[i].playing:
+		if not at_cap and not pool[i].playing:
 			return i
-		if int(pool[i].get_meta(&"t")) < int(pool[oldest].get_meta(&"t")):
+		if int(pool[i].get_meta(&"t", 0)) < int(pool[oldest].get_meta(&"t", 0)):
 			oldest = i
 	return oldest
 
@@ -237,6 +291,7 @@ func _start(p: Variant, ev: SoundEvent, size: float) -> void:
 	p.volume_db = ev.volume_db + linear_to_db(clampf(rel, 0.05, 4.0))
 	p.pitch_scale = (1.0 + _rng.randf_range(-ev.pitch_jitter, ev.pitch_jitter)) * clampf(pow(1.0 / rel, ev.size_pitch), 0.5, 2.0)
 	p.set_meta(&"t", Time.get_ticks_msec())
+	p.set_meta(&"ev_id", ev.id)
 	p.play()
 
 
@@ -250,7 +305,119 @@ func _update_loops(dt: float) -> void:
 		if level <= 0.0:
 			p.stop()
 			continue
-		p.volume_db = (_events[p.get_meta(&"id")] as SoundEvent).volume_db + linear_to_db(level)
+		var dip: float = _contrast_db if AMBIENT_LOOPS.has(id) else 0.0
+		p.volume_db = (_events[p.get_meta(&"id")] as SoundEvent).volume_db + linear_to_db(level) + dip
+
+
+## Plays an event in 3D after `delay_sec` (spec v2.1 4.6 distance delay).
+func play_delayed_3d(id: StringName, pos: Vector3, size: float = 0.0, delay_sec: float = 0.0) -> void:
+	if delay_sec <= 0.005:
+		play_3d(id, pos, size)
+		return
+	_delayed.append({"id": id, "pos": pos, "size": size, "left": delay_sec})
+
+
+## Plays a world 3D sound using ImpactDirector's acoustic distance delay from the active camera/mech.
+func play_world_delayed(id: StringName, pos: Vector3, size: float = 0.0) -> float:
+	var listener: Vector3 = Vector3.ZERO
+	var has_l: bool = false
+	var cam: Camera3D = get_viewport().get_camera_3d() if get_viewport() else null
+	if cam != null:
+		listener = cam.global_position
+		has_l = true
+	elif is_instance_valid(GameState.mech):
+		listener = GameState.mech.global_position
+		has_l = true
+	var dist: float = listener.distance_to(pos) if has_l else 0.0
+	var delay: float = ImpactDirector.compute_distance_delay(dist) if ImpactDirector else 0.0
+	play_delayed_3d(id, pos, size, delay)
+	return delay
+
+
+func pending_delayed_count() -> int:
+	return _delayed.size()
+
+
+func duck_music(db: float, duration: float) -> void:
+	if db >= 0.0 or duration <= 0.0:
+		return
+	_duck_db = minf(_duck_db, clampf(db, -24.0, 0.0))
+	_duck_left = maxf(_duck_left, duration)
+
+
+func apply_contrast_dip(db: float, duration: float) -> void:
+	if db >= 0.0 or duration <= 0.0:
+		return
+	_contrast_db = minf(_contrast_db, clampf(db, -18.0, 0.0))
+	_contrast_left = maxf(_contrast_left, duration)
+
+
+func trigger_concussion(duration: float) -> void:
+	if duration <= 0.0:
+		return
+	var scale: float = clampf(Settings.concussion_audio, 0.0, 1.0) if Settings else 1.0
+	if Settings and Settings.reduced_effects:
+		scale *= 0.25
+	if scale <= 0.05:
+		return
+	var eff_dur: float = duration * scale
+	_concussion_dur = maxf(eff_dur, 0.1)
+	_concussion_left = maxf(_concussion_left, eff_dur)
+	if _events.has(&"concussion_ring"):
+		play(&"concussion_ring", scale)
+
+
+func current_music_duck_db() -> float:
+	return _duck_db + _contrast_db
+
+
+func current_ambient_dip_db() -> float:
+	return _contrast_db
+
+
+func concussion_strength() -> float:
+	return clampf(_concussion_left / maxf(_concussion_dur, 0.1), 0.0, 1.0)
+
+
+func _update_delayed(dt: float) -> void:
+	if _delayed.is_empty():
+		return
+	var kept: Array[Dictionary] = []
+	for item: Dictionary in _delayed:
+		var left: float = float(item["left"]) - dt
+		if left <= 0.0:
+			play_3d(item["id"] as StringName, item["pos"] as Vector3, float(item["size"]))
+		else:
+			item["left"] = left
+			kept.append(item)
+	_delayed = kept
+
+
+func _update_impact_mix(dt: float) -> void:
+	var rec: float = ImpactDirector.config.duck_recovery_speed if ImpactDirector and ImpactDirector.config else 18.0
+	if _duck_left > 0.0:
+		_duck_left = maxf(_duck_left - dt, 0.0)
+	else:
+		_duck_db = move_toward(_duck_db, 0.0, dt * rec)
+	if _contrast_left > 0.0:
+		_contrast_left = maxf(_contrast_left - dt, 0.0)
+	else:
+		_contrast_db = move_toward(_contrast_db, 0.0, dt * rec)
+	if _concussion_left > 0.0:
+		_concussion_left = maxf(_concussion_left - dt, 0.0)
+	_apply_external_cutoff()
+
+
+func _apply_external_cutoff() -> void:
+	if _lowpass == null or bank == null:
+		return
+	var base_hz: float = bank.muffled_cutoff_hz * pow(bank.open_cutoff_hz / maxf(bank.muffled_cutoff_hz, 1.0), glass_damage)
+	var conc: float = concussion_strength()
+	if conc > 0.0:
+		var conc_hz: float = ImpactDirector.config.concussion_cutoff_hz if ImpactDirector and ImpactDirector.config and ImpactDirector.config.concussion_cutoff_hz > 0.0 else 600.0
+		_lowpass.cutoff_hz = lerpf(base_hz, minf(base_hz, conc_hz), conc)
+	else:
+		_lowpass.cutoff_hz = base_hz
 
 
 # --- mix --------------------------------------------------------------------------
@@ -258,7 +425,7 @@ func _update_loops(dt: float) -> void:
 ## 0 = intact windshield (outside sound muffled), 1 = shattered (open air).
 func set_glass_damage(d: float) -> void:
 	glass_damage = clampf(d, 0.0, 1.0)
-	_lowpass.cutoff_hz = bank.muffled_cutoff_hz * pow(bank.open_cutoff_hz / bank.muffled_cutoff_hz, glass_damage)
+	_apply_external_cutoff()
 
 
 func external_cutoff() -> float:
@@ -296,8 +463,9 @@ func _update_music(dt: float) -> void:
 		for p: AudioStreamPlayer in _music:
 			p.stop()
 		return
+	var duck: float = current_music_duck_db()
 	for i: int in MUSIC.size():
-		_music[i].volume_db = (_events[MUSIC[i]] as SoundEvent).volume_db + linear_to_db(maxf(_music_level[i], 0.0001))
+		_music[i].volume_db = (_events[MUSIC[i]] as SoundEvent).volume_db + linear_to_db(maxf(_music_level[i], 0.0001)) + duck
 
 
 # --- ambience ---------------------------------------------------------------------
@@ -406,10 +574,14 @@ func _on_mech_damaged(_c: StringName, amount: float, type: int, _p: Vector3) -> 
 		play(&"shock_zap")
 
 
-func _on_telegraph(_id: StringName, at: Vector3) -> void:
+func _on_telegraph(id: StringName, at: Vector3) -> void:
 	var mech: Node3D = GameState.mech
 	if is_instance_valid(mech) and mech.global_position.distance_to(at) < bank.proximity_alarm_range:
 		play(&"alarm_proximity")
+	if HEAVY_TELEGRAPHS.has(id) or String(id).contains("beam") or String(id).contains("stomp") or String(id).contains("charge"):
+		var dip_db: float = ImpactDirector.config.contrast_dip_db if ImpactDirector and ImpactDirector.config else -6.0
+		var dip_dur: float = ImpactDirector.config.contrast_dip_duration if ImpactDirector and ImpactDirector.config else 0.7
+		apply_contrast_dip(dip_db, dip_dur)
 
 
 func _on_phase(_old: int, phase: int) -> void:

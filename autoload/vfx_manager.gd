@@ -20,6 +20,15 @@ const DECAL_COLORS: Dictionary = {
 	&"blood": Color(0.5, 0.03, 0.02), &"pool": Color(0.42, 0.02, 0.015), &"crack": Color(0.15, 0.14, 0.13),
 	&"scorch": Color(0.05, 0.04, 0.04), &"acid": Color(0.35, 0.8, 0.1),
 }
+const REAL_DECAL_PATHS: Dictionary = {
+	&"blood": "res://assets/textures/decals/decal_blood_splat.png",
+	&"pool": "res://assets/textures/decals/decal_blood_splat.png",
+	&"crack": "res://assets/textures/decals/decal_crack.png",
+	&"scorch": "res://assets/textures/decals/decal_scorch.png",
+	&"crater": "res://assets/textures/decals/decal_crater.png",
+	&"acid": "res://assets/textures/decals/decal_acid_burn.png",
+	&"bullet": "res://assets/textures/decals/decal_bullet_hole.png",
+}
 const DECAL_DEPTH: float = 4.0
 ## Decals pushed out of the pool stay as flat quads, this many per MultiMesh
 ## block (one draw call each), so marks never disappear from the map.
@@ -178,7 +187,7 @@ func decal(kind: StringName, pos: Vector3, normal: Vector3, size: float) -> Deca
 			break
 	d.texture_albedo = _decal_texture(kind)
 	d.size = Vector3(size, minf(size * 0.6, DECAL_DEPTH), size)
-	d.modulate = DECAL_COLORS.get(kind, Color.WHITE) as Color
+	d.modulate = Color(0.88, 0.88, 0.88) if REAL_DECAL_PATHS.has(kind) and ResourceLoader.exists(str(REAL_DECAL_PATHS[kind])) else (DECAL_COLORS.get(kind, Color.WHITE) as Color)
 	d.global_transform = Transform3D(_basis_from_dir(normal).rotated(normal.normalized(), RunRng.stream(&"fx").randf() * TAU), pos)
 	d.set_meta(&"kind", kind)
 	d.visible = true
@@ -427,7 +436,9 @@ func _baked_block(kind: StringName) -> MultiMeshInstance3D:
 
 func _decal_texture(kind: StringName) -> Texture2D:
 	if not _decal_textures.has(kind):
-		_decal_textures[kind] = ProceduralTextures.decal(kind)
+		var real_p: String = str(REAL_DECAL_PATHS.get(kind, ""))
+		var tex: Texture2D = load(real_p) as Texture2D if real_p != "" and ResourceLoader.exists(real_p) else null
+		_decal_textures[kind] = tex if tex != null else ProceduralTextures.decal(kind)
 	return _decal_textures[kind] as Texture2D
 
 

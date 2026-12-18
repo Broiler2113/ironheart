@@ -60,6 +60,16 @@ func fov_kick() -> void:
 	_fov_kick = stats.boost_fov_kick
 
 
+## Called by ImpactDirector's CameraImpact subscriber (trauma already scaled/budgeted).
+func apply_camera_impact(trauma_add: float, kick_deg: Vector3, fov_punch_deg: float) -> void:
+	if trauma_add > 0.0:
+		add_trauma(trauma_add)
+	if kick_deg.length_squared() > 0.00001:
+		_kick_vel += Vector3(deg_to_rad(kick_deg.x), deg_to_rad(kick_deg.y), deg_to_rad(kick_deg.z)) * 10.0
+	if absf(fov_punch_deg) > 0.001:
+		_fov_kick = clampf(_fov_kick + fov_punch_deg, -12.0, 14.0)
+
+
 func update_rig(delta: float, look_input: Vector2, free_look_active: bool, idle: bool) -> void:
 	if free_look_active:
 		var yl: float = deg_to_rad(stats.head_yaw_limit_deg)
@@ -84,7 +94,7 @@ func update_rig(delta: float, look_input: Vector2, free_look_active: bool, idle:
 	var kick_scale: float = Settings.camera_shake
 	panel = move_toward(panel, 1.0 if panel_on else 0.0, delta / maxf(stats.panel_ease_time, 0.01))
 	var down: float = -deg_to_rad(stats.panel_pitch_deg) * smoothstep(0.0, 1.0, panel)
-	rotation = Vector3(look.y + down + _kick.x * kick_scale + shake_rot.x, look.x + shake_rot.y, _kick.z * Settings.head_bob + shake_rot.z)
+	rotation = Vector3(look.y + down + _kick.x * kick_scale + shake_rot.x, look.x + _kick.y * kick_scale + shake_rot.y, _kick.z * Settings.head_bob + shake_rot.z)
 	_fov_kick = move_toward(_fov_kick, 0.0, delta * 22.0)
 	_zoom = move_toward(_zoom, zoom, delta * 4.0)
 	camera.fov = Settings.vertical_fov(Settings.fov * _zoom + _fov_kick)

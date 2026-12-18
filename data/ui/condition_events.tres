@@ -1,0 +1,140 @@
+[gd_resource type="Resource" script_class="ConditionEventBank" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/condition_event_bank.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/condition_event.gd" id="2"]
+
+[sub_resource type="Resource" id="ev_armor_breach"]
+script = ExtResource("2")
+id = &"ARMOR_BREACH"
+banner_text = "ARMOR BREACH"
+secondary_label = "EXTERIOR PLATING COMPROMISED"
+color = Color(1, 0.65, 0.15, 1)
+audio_cue = &"hit_armor"
+priority = 2
+cooldown = 2.0
+duration = 2.6
+
+[sub_resource type="Resource" id="ev_plate_lost"]
+script = ExtResource("2")
+id = &"PLATE_LOST"
+banner_text = "PLATE LOST"
+secondary_label = "DORSAL SHIELDING SHED"
+color = Color(1, 0.55, 0.1, 1)
+audio_cue = &"hit_weak"
+priority = 3
+cooldown = 1.5
+duration = 2.8
+
+[sub_resource type="Resource" id="ev_part_severed"]
+script = ExtResource("2")
+id = &"PART_SEVERED"
+banner_text = "PART SEVERED"
+secondary_label = "STRUCTURAL DISMEMBERMENT"
+color = Color(1, 0.25, 0.15, 1)
+audio_cue = &"monster_sever"
+priority = 5
+cooldown = 1.0
+duration = 3.2
+
+[sub_resource type="Resource" id="ev_weapon_disabled"]
+script = ExtResource("2")
+id = &"WEAPON_DISABLED"
+banner_text = "WEAPON DISABLED"
+secondary_label = "HOSTILE ARMAMENT OFFLINE"
+color = Color(1, 0.68, 0.12, 1)
+audio_cue = &"component_destroyed"
+priority = 4
+cooldown = 1.5
+duration = 2.8
+
+[sub_resource type="Resource" id="ev_leg_disabled"]
+script = ExtResource("2")
+id = &"LEG_DISABLED"
+banner_text = "LEG DISABLED"
+secondary_label = "LOCOMOTION COMPROMISED"
+color = Color(1, 0.62, 0.14, 1)
+audio_cue = &"monster_pain"
+priority = 4
+cooldown = 2.0
+duration = 2.8
+
+[sub_resource type="Resource" id="ev_core_exposed"]
+script = ExtResource("2")
+id = &"CORE_EXPOSED"
+banner_text = "CORE EXPOSED"
+secondary_label = "CRITICAL TARGET VULNERABLE"
+color = Color(1, 0.2, 0.15, 1)
+audio_cue = &"stinger_phase"
+priority = 6
+cooldown = 4.0
+duration = 3.5
+
+[sub_resource type="Resource" id="ev_staggered"]
+script = ExtResource("2")
+id = &"STAGGERED"
+banner_text = "TARGET STAGGERED"
+secondary_label = "POSTURE BROKEN"
+color = Color(1, 0.78, 0.18, 1)
+audio_cue = &"monster_growl"
+priority = 3
+cooldown = 3.0
+duration = 2.4
+
+[sub_resource type="Resource" id="ev_collapsed"]
+script = ExtResource("2")
+id = &"COLLAPSED"
+banner_text = "TARGET COLLAPSED"
+secondary_label = "STRIKE WINDOW OPEN"
+color = Color(1, 0.5, 0.1, 1)
+audio_cue = &"monster_pain"
+priority = 5
+cooldown = 3.0
+duration = 3.0
+
+[sub_resource type="Resource" id="ev_regenerating"]
+script = ExtResource("2")
+id = &"REGENERATING"
+banner_text = "TARGET REGENERATING"
+secondary_label = "BIOLOGICAL RECOVERY DETECTED"
+color = Color(0.95, 0.72, 0.2, 1)
+audio_cue = &"monster_adapt"
+priority = 2
+cooldown = 6.0
+duration = 2.6
+
+[sub_resource type="Resource" id="ev_enraged"]
+script = ExtResource("2")
+id = &"ENRAGED"
+banner_text = "HOSTILE ENRAGED"
+secondary_label = "AGGRESSION SPIKE"
+color = Color(1, 0.22, 0.15, 1)
+audio_cue = &"monster_roar"
+priority = 6
+cooldown = 5.0
+duration = 3.2
+
+[sub_resource type="Resource" id="ev_phase_shift"]
+script = ExtResource("2")
+id = &"PHASE_SHIFT"
+banner_text = "PHASE SHIFT"
+secondary_label = "THREAT ESCALATION"
+color = Color(1, 0.2, 0.12, 1)
+audio_cue = &"stinger_phase"
+priority = 7
+cooldown = 2.0
+duration = 3.2
+
+[sub_resource type="Resource" id="ev_ambush_inbound"]
+script = ExtResource("2")
+id = &"AMBUSH_INBOUND"
+banner_text = "AMBUSH INBOUND"
+secondary_label = "HOSTILE MECHS ON SCOPE"
+color = Color(1, 0.55, 0.1, 1)
+audio_cue = &"stinger_phase"
+priority = 7
+cooldown = 10.0
+duration = 3.4
+
+[resource]
+script = ExtResource("1")
+events = Array[ExtResource("2")]([SubResource("ev_armor_breach"), SubResource("ev_plate_lost"), SubResource("ev_part_severed"), SubResource("ev_weapon_disabled"), SubResource("ev_leg_disabled"), SubResource("ev_core_exposed"), SubResource("ev_staggered"), SubResource("ev_collapsed"), SubResource("ev_regenerating"), SubResource("ev_enraged"), SubResource("ev_phase_shift"), SubResource("ev_ambush_inbound")])

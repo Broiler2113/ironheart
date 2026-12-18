@@ -1,0 +1,47 @@
+{
+  "music_ambient": [
+    "assets/audio/music/music_ambient.ogg"
+  ],
+  "music_percussion": [
+    "assets/audio/music/music_percussion.ogg"
+  ],
+  "music_full": [
+    "assets/audio/music/music_full.ogg"
+  ],
+  "stinger_start": [
+    "assets/audio/music/stinger_start.ogg"
+  ],
+  "stinger_phase": [
+    "assets/audio/music/stinger_phase.ogg"
+  ],
+  "stinger_victory": [
+    "assets/audio/music/stinger_victory.ogg"
+  ],
+  "stinger_defeat": [
+    "assets/audio/music/stinger_defeat.ogg"
+  ],
+  "wind_loop": [
+    "assets/audio/ambience/wind_loop.ogg"
+  ],
+  "rain_hull": [
+    "assets/audio/ambience/rain_hull.ogg"
+  ],
+  "siren": [
+    "assets/audio/ambience/siren.ogg"
+  ],
+  "distant_boom": [
+    "assets/audio/ambience/distant_boom_01.ogg",
+    "assets/audio/ambience/distant_boom_02.ogg",
+    "assets/audio/ambience/distant_boom_03.ogg"
+  ],
+  "thunder": [
+    "assets/audio/ambience/thunder_01.ogg",
+    "assets/audio/ambience/thunder_02.ogg",
+    "assets/audio/ambience/thunder_03.ogg"
+  ],
+  "radio_static": [
+    "assets/audio/voice/radio_static_01.wav",
+    "assets/audio/voice/radio_static_02.wav",
+    "assets/audio/voice/radio_static_03.wav"
+  ]
+}

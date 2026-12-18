@@ -1,0 +1,39 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/master_surface.gdshader" id="1_mh3cl"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/glass_grime_normal.png" id="2_dinbv"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/glass_grime_orm.png" id="3_f1js7"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_mh3cl")
+shader_parameter/albedo_tint = Color(0.16, 0.24, 0.28, 1)
+shader_parameter/orm_tex = ExtResource("3_f1js7")
+shader_parameter/has_textures = null
+shader_parameter/detail_normal_tex = ExtResource("2_dinbv")
+shader_parameter/has_detail_normal = true
+shader_parameter/detail_normal_scale = 4.5
+shader_parameter/detail_normal_strength = 0.42
+shader_parameter/use_triplanar = true
+shader_parameter/uv_scale = 0.5
+shader_parameter/normal_strength = null
+shader_parameter/roughness_base = 0.12
+shader_parameter/roughness_min = 0.06
+shader_parameter/roughness_max = 0.28
+shader_parameter/metallic_base = 0.18
+shader_parameter/metallic_scale = 0.2
+shader_parameter/ao_strength = null
+shader_parameter/detail_scale = null
+shader_parameter/macro_variation = null
+shader_parameter/grime_amount = 0.18
+shader_parameter/grime_height = null
+shader_parameter/grime_color = Color(0.1, 0.095, 0.085, 1)
+shader_parameter/rust_amount = 0.04
+shader_parameter/rust_color = Color(0.38, 0.16, 0.07, 1)
+shader_parameter/edge_wear = 0.12
+shader_parameter/wetness = 0.25
+shader_parameter/emissive_color = null
+shader_parameter/emissive_energy = null
+shader_parameter/mark_count = null
+shader_parameter/marks = null
+shader_parameter/mark_info = null

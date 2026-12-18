@@ -33,10 +33,13 @@ var _tabs: TabContainer = null
 var _slots: VBoxContainer = null
 var _list: ItemList = null
 var _fits: Array[ModuleInstance] = []
+var _cockpit_ids: Array[StringName] = []
 var _sell: Button = null
 var _info: RichTextLabel = null
 var _stats: RichTextLabel = null
 var _ammo: OptionButton = null
+var _hud_density: OptionButton = null
+var _s7_feed: OptionButton = null
 var _cards: HBoxContainer = null
 var _reroll: Button = null
 var _lock: CheckButton = null
@@ -151,13 +154,33 @@ func node_text(i: int) -> String:
 			lines.append(cfg.event(n.event).title + ".")
 	if not n.combat():
 		return "\n".join(lines)
-	lines.append(cfg.mission(n.mission).description)
+	var mdef: MissionDef = cfg.mission(n.mission)
+	lines.append(mdef.description)
 	var biome := BiomeDef.get_def(n.biome)
 	WeatherManager.roll(RunState.node_rng(n, &"weather"), biome)
 	lines.append("Biome: %s. %s" % [biome.display_name, biome.description])
 	lines.append("Forecast: %s." % WeatherManager.forecast())
 	lines.append("")
-	lines.append_array(MonsterGenerator.intel(MonsterGenerator.for_node(n), RunState.scouted and RunState.current() == n))
+	var is_scouted: bool = RunState.scouted and RunState.current() == n
+	var is_rival: bool = RunState.rival != null and RunState.rival.is_node(i)
+	if mdef.is_mech_mission():
+		var specs: Array[Dictionary] = SquadBuilder.plan_mission(n.node_seed, n.region, mdef.kind,
+			RunState.rival, is_rival, false)
+		lines.append_array(SquadBuilder.intel_lines(specs, is_scouted, RunState.rival))
+		lines.append("")
+		var m_cons: Dictionary = BriefingConsensus.evaluate(n.node_seed, null, is_scouted)
+		lines.append_array(m_cons["summary_lines"] as PackedStringArray)
+	else:
+		var mon_stats: MonsterStats = MonsterGenerator.for_node(n)
+		lines.append_array(MonsterGenerator.intel(mon_stats, is_scouted))
+		if is_rival:
+			lines.append("")
+			lines.append_array(RunState.rival.intel_lines(is_scouted))
+		elif n.ambush and is_scouted:
+			lines.append("[color=%s]SCOUT WARNING: Hostile mech lance ambush staging in sector.[/color]" % WARN)
+		lines.append("")
+		var consensus: Dictionary = BriefingConsensus.evaluate(n.node_seed, mon_stats, is_scouted)
+		lines.append_array(consensus["summary_lines"] as PackedStringArray)
 	lines.append("")
 	if n.bonus != &"":
 		lines.append("Bonus: %s (+%d cr)" % [MissionObjective.bonus_text(n.bonus), RunState.bonus_pay()])
@@ -228,20 +251,45 @@ func _build_loadout() -> void:
 	_list = ItemList.new()
 	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_list.item_selected.connect(func(i: int) -> void:
+		if slot == &"cockpit":
+			var cid: StringName = _cockpit_ids[i]
+			_info.text = cockpit_text(cid)
+			var can_sell: bool = cid != RunState.cockpit_id and RunState.owned_cockpits.size() > 1
+			_sell.text = "Sell (%d cr)" % RunState.cockpit_sell_value(cid)
+			_sell.disabled = not can_sell
+			return
 		_describe(_fits[i])
 		_sell.text = "Sell (%d cr)" % RunState.sell_value(_fits[i])
 		_sell.disabled = false)
-	_list.item_activated.connect(func(i: int) -> void: _install(_fits[i]))
+	_list.item_activated.connect(func(i: int) -> void:
+		if slot == &"cockpit":
+			if RunState.install_cockpit(_cockpit_ids[i]):
+				_changed()
+			return
+		_install(_fits[i]))
 	mid.add_child(_list)
 	var row := HBoxContainer.new()
 	mid.add_child(row)
 	_button(row, "Install", func() -> void:
 		if not _list.get_selected_items().is_empty():
-			_install(_fits[_list.get_selected_items()[0]]))
-	_button(row, "Remove", func() -> void: _install(null))
+			var idx: int = _list.get_selected_items()[0]
+			if slot == &"cockpit":
+				if RunState.install_cockpit(_cockpit_ids[idx]):
+					_changed()
+				return
+			_install(_fits[idx]))
+	_button(row, "Remove", func() -> void:
+		if slot == &"cockpit":
+			return
+		_install(null))
 	_sell = _button(row, "Sell", func() -> void:
 		if not _list.get_selected_items().is_empty():
-			RunState.sell(_fits[_list.get_selected_items()[0]])
+			var idx: int = _list.get_selected_items()[0]
+			if slot == &"cockpit":
+				if RunState.sell_cockpit(_cockpit_ids[idx]):
+					_changed()
+				return
+			RunState.sell(_fits[idx])
 			_changed())
 	_info = RichTextLabel.new()
 	_info.bbcode_enabled = true
@@ -268,6 +316,34 @@ func _build_loadout() -> void:
 		RunState.loadout.ammo = i
 		_changed())
 	ammo_row.add_child(_ammo)
+	var hud_row := HBoxContainer.new()
+	right.add_child(hud_row)
+	var hud_label := Label.new()
+	hud_label.text = "HUD Density"
+	hud_row.add_child(hud_label)
+	_hud_density = OptionButton.new()
+	for d_name: String in ["Minimal", "Standard", "Full Analysis"]:
+		_hud_density.add_item(d_name)
+	_hud_density.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hud_density.item_selected.connect(func(i: int) -> void:
+		Settings.hud_density = i
+		Settings.save()
+		Settings.changed.emit())
+	hud_row.add_child(_hud_density)
+	var feed_row := HBoxContainer.new()
+	right.add_child(feed_row)
+	var feed_label := Label.new()
+	feed_label.text = "S7 Feed"
+	feed_row.add_child(feed_label)
+	_s7_feed = OptionButton.new()
+	for f_name: String in ["Pilot Vitals", "Rear Camera", "Drone Feed"]:
+		_s7_feed.add_item(f_name)
+	_s7_feed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_s7_feed.item_selected.connect(func(i: int) -> void:
+		Settings.s7_feed_mode = i
+		Settings.save()
+		Settings.changed.emit())
+	feed_row.add_child(_s7_feed)
 
 
 func _build_shop() -> void:
@@ -376,6 +452,8 @@ func open() -> void:
 	visible = true
 	_retire.text = "Retire run"
 	_ammo.select(RunState.loadout.ammo)
+	_hud_density.select(clampi(Settings.hud_density, 0, 2))
+	_s7_feed.select(clampi(Settings.s7_feed_mode, 0, 2))
 	_tabs.current_tab = 0
 	_refresh()
 	_launch.grab_focus.call_deferred()
@@ -454,21 +532,47 @@ func _refresh_loadout() -> void:
 		b.button_pressed = s == slot
 		if m:
 			b.add_theme_color_override(&"font_color", ItemCatalog.RARITY_COLORS[m.rarity])
+	var cur_cp: CockpitDef = CockpitBank.get_bank().get_def(RunState.cockpit_id)
+	var cp_btn := _button(_slots, "Cockpit: %s" % (cur_cp.display_name if cur_cp else String(RunState.cockpit_id)), func() -> void:
+		slot = &"cockpit"
+		_refresh())
+	cp_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	cp_btn.toggle_mode = true
+	cp_btn.button_pressed = slot == &"cockpit"
 	_fits.clear()
+	_cockpit_ids.clear()
 	_list.clear()
-	for m: ModuleInstance in RunState.inventory:
-		if RunState.loadout.fits(slot, m):
-			_fits.append(m)
-			var i: int = _list.add_item("%s  (%s)" % [m.label(), ItemCatalog.RARITY_NAMES[m.rarity]])
-			_list.set_item_custom_fg_color(i, ItemCatalog.RARITY_COLORS[m.rarity])
 	_sell.text = "Sell"
 	_sell.disabled = true
-	var cur: ModuleInstance = RunState.loadout.get_module(slot)
-	if cur:
-		_describe(cur)
+	if slot == &"cockpit":
+		for cid: StringName in RunState.owned_cockpits:
+			var cdef: CockpitDef = CockpitBank.get_bank().get_def(cid)
+			_cockpit_ids.append(cid)
+			var tag: String = "  [Installed]" if cid == RunState.cockpit_id else ""
+			var cname: String = cdef.display_name if cdef else String(cid)
+			_list.add_item("%s%s" % [cname, tag])
+		_info.text = cockpit_text(RunState.cockpit_id)
 	else:
-		_info.text = "[i]%s is empty.[/i]" % SLOT_NAMES[slot]
-	_stats.text = stats_text(_resolved())
+		for m: ModuleInstance in RunState.inventory:
+			if RunState.loadout.fits(slot, m):
+				_fits.append(m)
+				var i: int = _list.add_item("%s  (%s)" % [m.label(), ItemCatalog.RARITY_NAMES[m.rarity]])
+				_list.set_item_custom_fg_color(i, ItemCatalog.RARITY_COLORS[m.rarity])
+		var cur: ModuleInstance = RunState.loadout.get_module(slot)
+		if cur:
+			_describe(cur)
+		else:
+			_info.text = "[i]%s is empty.[/i]" % SLOT_NAMES[slot]
+	_stats.text = stats_text(_resolved()) + ("\n[b]Cockpit[/b]  %s (%.2fx exp)" % [cur_cp.display_name, cur_cp.exposure_multiplier()] if cur_cp else "")
+
+
+static func cockpit_text(cid: StringName) -> String:
+	var cdef: CockpitDef = CockpitBank.get_bank().get_def(cid)
+	if cdef == null:
+		return "[i]Unknown cockpit[/i]"
+	var cov: Vector2 = cdef.view_coverage()
+	return "[b]%s[/b]\n%s\nView: %.0f° H × %.0f° V   Glass area: %.1f m²   Exposure: %.2fx" % [
+		cdef.display_name, cdef.description, cov.x, cov.y, cdef.total_glass_area(), cdef.exposure_multiplier()]
 
 
 func _describe(m: ModuleInstance) -> void:
@@ -569,7 +673,7 @@ func _card(i: int, it: Shop.Item, from: Shop = RunState.shop) -> Control:
 ## installed in its slot (the right arm for arm weapons), with a warning
 ## when it would overweight or over-draw the mech.
 func card_text(it: Shop.Item) -> String:
-	var kinds: PackedStringArray = ["Module", "Relic", "Consumable", "Support"]
+	var kinds: PackedStringArray = ["Module", "Relic", "Consumable", "Support", "Cockpit"]
 	if it.kind != Shop.Kind.MODULE:
 		return "[b]%s[/b]\n%s\n\n%s" % [it.label(), kinds[it.kind], it.description()]
 	var m: ModuleInstance = it.module

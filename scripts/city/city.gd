@@ -41,6 +41,7 @@ var integrity_ms: float = 0.0
 var fire: FireGrid = null
 var smoke: SmokeGrid = null
 var utilities: UtilityGraph = null
+var shockwaves: ShockwaveManager = null
 
 var _pending: Array[Building] = []
 var _sim_clock: float = 0.0
@@ -88,12 +89,17 @@ func build_streamed(p_layout: CityLayout, p_seed: int) -> void:
 
 
 func _base(p_layout: CityLayout) -> void:
+	Building.prewarm()
 	layout = p_layout if p_layout else load(LAYOUT_PATH) as CityLayout
 	low_height = (load(Mech.STATS_PATH) as MechStats).low_building_height
 	debris = DebrisPool.new()
 	debris.name = "Debris"
 	add_child(debris)
 	debris.setup(Settings.quality_preset().debris_cap - DebrisPool.PART_RESERVE, layout)
+	shockwaves = ShockwaveManager.new()
+	shockwaves.name = "Shockwaves"
+	add_child(shockwaves)
+	shockwaves.setup(self)
 
 
 func _build_props() -> void:
@@ -398,9 +404,22 @@ func _build_ground_cover() -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "GroundCover"
 	mmi.multimesh = mm
-	var mat := MeshUtil.mat(Color.WHITE, 0.95)
-	mat.vertex_color_use_as_albedo = true
-	mmi.material_override = mat
+	var ground_slug: String = "hangar_concrete_floor"
+	if biome != null:
+		match biome.id:
+			&"forest":
+				ground_slug = "sparse_grass"
+			&"desert":
+				ground_slug = "sand_01"
+			&"tundra":
+				ground_slug = "snow_02"
+			&"volcanic":
+				ground_slug = "volcanic_rock_tiles"
+			&"swamp":
+				ground_slug = "brown_mud_02"
+			&"mountains", &"dam":
+				ground_slug = "rock_face_03"
+	mmi.material_override = MeshUtil.pbr_mat(ground_slug, Color(1.25, 1.25, 1.25), 0.94, 0.0, 0.14, true, true)
 	add_child(mmi)
 
 
@@ -429,7 +448,9 @@ func _build_edge() -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "EdgeRubble"
 	mmi.multimesh = mm
-	mmi.material_override = MeshUtil.mat(snowed(biome.edge if biome else EDGE_ROCK, 0.5), 1.0)
+	var edge_tint: Color = snowed(biome.edge if biome else EDGE_ROCK, 0.5).lerp(Color.WHITE, 0.35)
+	var edge_slug: String = "volcanic_rock_tiles" if biome != null and biome.id == &"volcanic" else ("snow_02" if biome != null and biome.id == &"tundra" else "rock_face_03")
+	mmi.material_override = MeshUtil.pbr_mat(edge_slug, edge_tint, 0.98, 0.0, 0.10, true, false)
 	add_child(mmi)
 
 

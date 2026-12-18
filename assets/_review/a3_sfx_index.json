@@ -1,0 +1,386 @@
+{
+  "mech_footstep": [
+    "assets/audio/sfx/mech/mech_footstep_01.wav",
+    "assets/audio/sfx/mech/mech_footstep_02.wav",
+    "assets/audio/sfx/mech/mech_footstep_03.wav"
+  ],
+  "servo_whine": [
+    "assets/audio/sfx/mech/servo_whine.wav"
+  ],
+  "reactor_hum": [
+    "assets/audio/sfx/mech/reactor_hum.wav"
+  ],
+  "rotary_spin": [
+    "assets/audio/sfx/weapons/rotary_spin.wav"
+  ],
+  "rotary_fire": [
+    "assets/audio/sfx/weapons/rotary_fire.wav"
+  ],
+  "plasma_whine": [
+    "assets/audio/sfx/weapons/plasma_whine.wav"
+  ],
+  "weapon_plasma": [
+    "assets/audio/sfx/weapons/weapon_plasma_01.wav",
+    "assets/audio/sfx/weapons/weapon_plasma_02.wav",
+    "assets/audio/sfx/weapons/weapon_plasma_03.wav"
+  ],
+  "weapon_missile": [
+    "assets/audio/sfx/weapons/weapon_missile_01.wav",
+    "assets/audio/sfx/weapons/weapon_missile_02.wav",
+    "assets/audio/sfx/weapons/weapon_missile_03.wav"
+  ],
+  "weapon_melee": [
+    "assets/audio/sfx/weapons/weapon_melee_01.wav",
+    "assets/audio/sfx/weapons/weapon_melee_02.wav",
+    "assets/audio/sfx/weapons/weapon_melee_03.wav"
+  ],
+  "weapon_punch": [
+    "assets/audio/sfx/weapons/weapon_punch_01.wav",
+    "assets/audio/sfx/weapons/weapon_punch_02.wav",
+    "assets/audio/sfx/weapons/weapon_punch_03.wav"
+  ],
+  "boost": [
+    "assets/audio/sfx/mech/boost.wav"
+  ],
+  "vent_hiss": [
+    "assets/audio/sfx/mech/vent_hiss.wav"
+  ],
+  "overheat": [
+    "assets/audio/sfx/cockpit/overheat.wav"
+  ],
+  "alarm_heat": [
+    "assets/audio/sfx/cockpit/alarm_heat.wav"
+  ],
+  "alarm_critical": [
+    "assets/audio/sfx/cockpit/alarm_critical.wav"
+  ],
+  "alarm_damage": [
+    "assets/audio/sfx/cockpit/alarm_damage.wav"
+  ],
+  "alarm_proximity": [
+    "assets/audio/sfx/cockpit/alarm_proximity.wav"
+  ],
+  "lock_tone": [
+    "assets/audio/sfx/cockpit/lock_tone.wav"
+  ],
+  "lock_solid": [
+    "assets/audio/sfx/cockpit/lock_solid.wav"
+  ],
+  "hit_armor": [
+    "assets/audio/sfx/impacts/hit_armor_01.wav",
+    "assets/audio/sfx/impacts/hit_armor_02.wav",
+    "assets/audio/sfx/impacts/hit_armor_03.wav"
+  ],
+  "hit_flesh": [
+    "assets/audio/sfx/impacts/hit_flesh_01.wav",
+    "assets/audio/sfx/impacts/hit_flesh_02.wav",
+    "assets/audio/sfx/impacts/hit_flesh_03.wav"
+  ],
+  "hit_weak": [
+    "assets/audio/sfx/impacts/hit_weak_01.wav",
+    "assets/audio/sfx/impacts/hit_weak_02.wav",
+    "assets/audio/sfx/impacts/hit_weak_03.wav"
+  ],
+  "hit_building": [
+    "assets/audio/sfx/impacts/hit_building_01.wav",
+    "assets/audio/sfx/impacts/hit_building_02.wav",
+    "assets/audio/sfx/impacts/hit_building_03.wav"
+  ],
+  "mech_hit": [
+    "assets/audio/sfx/impacts/mech_hit_01.wav",
+    "assets/audio/sfx/impacts/mech_hit_02.wav",
+    "assets/audio/sfx/impacts/mech_hit_03.wav"
+  ],
+  "acid_sizzle": [
+    "assets/audio/sfx/impacts/acid_sizzle.wav"
+  ],
+  "shock_zap": [
+    "assets/audio/sfx/impacts/shock_zap.wav"
+  ],
+  "component_destroyed": [
+    "assets/audio/sfx/mech/component_destroyed.wav"
+  ],
+  "shield_block": [
+    "assets/audio/sfx/impacts/shield_block.wav"
+  ],
+  "shield_perfect": [
+    "assets/audio/sfx/impacts/shield_perfect.wav"
+  ],
+  "shield_break": [
+    "assets/audio/sfx/impacts/shield_break.wav"
+  ],
+  "repair_start": [
+    "assets/audio/sfx/cockpit/repair_start.wav"
+  ],
+  "repair_done": [
+    "assets/audio/sfx/cockpit/repair_done.wav"
+  ],
+  "emp_hit": [
+    "assets/audio/sfx/impacts/emp_hit.wav"
+  ],
+  "glass_crack": [
+    "assets/audio/sfx/cockpit/glass_crack_01.wav",
+    "assets/audio/sfx/cockpit/glass_crack_02.wav",
+    "assets/audio/sfx/cockpit/glass_crack_03.wav"
+  ],
+  "glass_splat": [
+    "assets/audio/sfx/cockpit/glass_splat.wav"
+  ],
+  "wiper": [
+    "assets/audio/sfx/cockpit/wiper.wav"
+  ],
+  "mech_destroyed": [
+    "assets/audio/sfx/mech/mech_destroyed.wav"
+  ],
+  "monster_footstep": [
+    "assets/audio/sfx/monsters/monster_footstep_01.wav",
+    "assets/audio/sfx/monsters/monster_footstep_02.wav",
+    "assets/audio/sfx/monsters/monster_footstep_03.wav"
+  ],
+  "monster_roar": [
+    "assets/audio/sfx/monsters/monster_roar.wav"
+  ],
+  "monster_growl": [
+    "assets/audio/sfx/monsters/monster_growl_01.wav",
+    "assets/audio/sfx/monsters/monster_growl_02.wav",
+    "assets/audio/sfx/monsters/monster_growl_03.wav"
+  ],
+  "monster_pain": [
+    "assets/audio/sfx/monsters/monster_pain_01.wav",
+    "assets/audio/sfx/monsters/monster_pain_02.wav",
+    "assets/audio/sfx/monsters/monster_pain_03.wav"
+  ],
+  "monster_sever": [
+    "assets/audio/sfx/monsters/monster_sever.wav"
+  ],
+  "monster_death": [
+    "assets/audio/sfx/monsters/monster_death.wav"
+  ],
+  "monster_landed": [
+    "assets/audio/sfx/monsters/monster_landed.wav"
+  ],
+  "acid_gurgle": [
+    "assets/audio/sfx/monsters/acid_gurgle.wav"
+  ],
+  "brood_rattle": [
+    "assets/audio/sfx/monsters/brood_rattle.wav"
+  ],
+  "charge_snort": [
+    "assets/audio/sfx/monsters/charge_snort.wav"
+  ],
+  "claw_windup": [
+    "assets/audio/sfx/monsters/claw_windup.wav"
+  ],
+  "beam_charge": [
+    "assets/audio/sfx/monsters/beam_charge.wav"
+  ],
+  "grab_windup": [
+    "assets/audio/sfx/monsters/grab_windup.wav"
+  ],
+  "roar_inhale": [
+    "assets/audio/sfx/monsters/roar_inhale.wav"
+  ],
+  "stomp_windup": [
+    "assets/audio/sfx/monsters/stomp_windup.wav"
+  ],
+  "tail_windup": [
+    "assets/audio/sfx/monsters/tail_windup.wav"
+  ],
+  "thrash_snarl": [
+    "assets/audio/sfx/monsters/thrash_snarl.wav"
+  ],
+  "rage_howl": [
+    "assets/audio/sfx/monsters/rage_howl.wav"
+  ],
+  "acid_spit": [
+    "assets/audio/sfx/monsters/acid_spit.wav"
+  ],
+  "brood_swarm": [
+    "assets/audio/sfx/monsters/brood_swarm.wav"
+  ],
+  "charge": [
+    "assets/audio/sfx/monsters/charge.wav"
+  ],
+  "claw_swipe": [
+    "assets/audio/sfx/monsters/claw_swipe.wav"
+  ],
+  "core_beam": [
+    "assets/audio/sfx/monsters/core_beam.wav"
+  ],
+  "grab": [
+    "assets/audio/sfx/monsters/grab.wav"
+  ],
+  "roar": [
+    "assets/audio/sfx/monsters/roar.wav"
+  ],
+  "stomp": [
+    "assets/audio/sfx/monsters/stomp.wav"
+  ],
+  "tail_sweep": [
+    "assets/audio/sfx/monsters/tail_sweep.wav"
+  ],
+  "thrash": [
+    "assets/audio/sfx/monsters/thrash.wav"
+  ],
+  "wounded_rage": [
+    "assets/audio/sfx/monsters/wounded_rage.wav"
+  ],
+  "building_collapse": [
+    "assets/audio/sfx/destruction/building_collapse_01.wav",
+    "assets/audio/sfx/destruction/building_collapse_02.wav",
+    "assets/audio/sfx/destruction/building_collapse_03.wav"
+  ],
+  "building_crack": [
+    "assets/audio/sfx/destruction/building_crack_01.wav",
+    "assets/audio/sfx/destruction/building_crack_02.wav",
+    "assets/audio/sfx/destruction/building_crack_03.wav"
+  ],
+  "debris_whistle": [
+    "assets/audio/sfx/destruction/debris_whistle.wav"
+  ],
+  "debris_impact": [
+    "assets/audio/sfx/destruction/debris_impact_01.wav",
+    "assets/audio/sfx/destruction/debris_impact_02.wav",
+    "assets/audio/sfx/destruction/debris_impact_03.wav"
+  ],
+  "debris_small": [
+    "assets/audio/sfx/destruction/debris_small_01.wav",
+    "assets/audio/sfx/destruction/debris_small_02.wav",
+    "assets/audio/sfx/destruction/debris_small_03.wav"
+  ],
+  "hazard_explosion": [
+    "assets/audio/sfx/destruction/hazard_explosion_01.wav",
+    "assets/audio/sfx/destruction/hazard_explosion_02.wav",
+    "assets/audio/sfx/destruction/hazard_explosion_03.wav"
+  ],
+  "explosion": [
+    "assets/audio/sfx/destruction/explosion_01.wav",
+    "assets/audio/sfx/destruction/explosion_02.wav",
+    "assets/audio/sfx/destruction/explosion_03.wav"
+  ],
+  "power_down": [
+    "assets/audio/sfx/destruction/power_down.wav"
+  ],
+  "grapple_strain": [
+    "assets/audio/sfx/mech/grapple_strain.wav"
+  ],
+  "grapple_rip": [
+    "assets/audio/sfx/impacts/grapple_rip.wav"
+  ],
+  "finisher_charge": [
+    "assets/audio/sfx/mech/finisher_charge.wav"
+  ],
+  "finisher_thrust": [
+    "assets/audio/sfx/impacts/finisher_thrust.wav"
+  ],
+  "boot_up": [
+    "assets/audio/sfx/cockpit/boot_up.wav"
+  ],
+  "ui_click": [
+    "assets/audio/sfx/ui/ui_click_01.wav",
+    "assets/audio/sfx/ui/ui_click_02.wav",
+    "assets/audio/sfx/ui/ui_click_03.wav"
+  ],
+  "jets_roar": [
+    "assets/audio/sfx/mech/jets_roar.wav"
+  ],
+  "speed_wind": [
+    "assets/audio/sfx/mech/speed_wind.wav"
+  ],
+  "mech_slide": [
+    "assets/audio/sfx/mech/mech_slide.wav"
+  ],
+  "air_slam": [
+    "assets/audio/sfx/impacts/air_slam.wav"
+  ],
+  "weapon_burst_rifle": [
+    "assets/audio/sfx/weapons/weapon_burst_rifle_01.wav",
+    "assets/audio/sfx/weapons/weapon_burst_rifle_02.wav",
+    "assets/audio/sfx/weapons/weapon_burst_rifle_03.wav"
+  ],
+  "weapon_marksman": [
+    "assets/audio/sfx/weapons/weapon_marksman_01.wav",
+    "assets/audio/sfx/weapons/weapon_marksman_02.wav",
+    "assets/audio/sfx/weapons/weapon_marksman_03.wav"
+  ],
+  "weapon_autocannon": [
+    "assets/audio/sfx/weapons/weapon_autocannon_01.wav",
+    "assets/audio/sfx/weapons/weapon_autocannon_02.wav",
+    "assets/audio/sfx/weapons/weapon_autocannon_03.wav"
+  ],
+  "weapon_shotgun": [
+    "assets/audio/sfx/weapons/weapon_shotgun_01.wav",
+    "assets/audio/sfx/weapons/weapon_shotgun_02.wav",
+    "assets/audio/sfx/weapons/weapon_shotgun_03.wav"
+  ],
+  "overdrive": [
+    "assets/audio/sfx/mech/overdrive.wav"
+  ],
+  "meltdown": [
+    "assets/audio/sfx/mech/meltdown.wav"
+  ],
+  "monster_adapt": [
+    "assets/audio/sfx/monsters/monster_adapt.wav"
+  ],
+  "breath_inhale": [
+    "assets/audio/sfx/monsters/breath_inhale.wav"
+  ],
+  "aura_hum": [
+    "assets/audio/sfx/monsters/aura_hum.wav"
+  ],
+  "fire_breath": [
+    "assets/audio/sfx/monsters/fire_breath.wav"
+  ],
+  "shock_aura": [
+    "assets/audio/sfx/monsters/shock_aura.wav"
+  ],
+  "weapon_repeater": [
+    "assets/audio/sfx/weapons/weapon_repeater_01.wav",
+    "assets/audio/sfx/weapons/weapon_repeater_02.wav",
+    "assets/audio/sfx/weapons/weapon_repeater_03.wav"
+  ],
+  "weapon_longbow": [
+    "assets/audio/sfx/weapons/weapon_longbow_01.wav",
+    "assets/audio/sfx/weapons/weapon_longbow_02.wav",
+    "assets/audio/sfx/weapons/weapon_longbow_03.wav"
+  ],
+  "weapon_scattergun": [
+    "assets/audio/sfx/weapons/weapon_scattergun_01.wav",
+    "assets/audio/sfx/weapons/weapon_scattergun_02.wav",
+    "assets/audio/sfx/weapons/weapon_scattergun_03.wav"
+  ],
+  "weapon_caustic_rifle": [
+    "assets/audio/sfx/weapons/weapon_caustic_rifle_01.wav",
+    "assets/audio/sfx/weapons/weapon_caustic_rifle_02.wav",
+    "assets/audio/sfx/weapons/weapon_caustic_rifle_03.wav"
+  ],
+  "weapon_heavy_autocannon": [
+    "assets/audio/sfx/weapons/weapon_heavy_autocannon_01.wav",
+    "assets/audio/sfx/weapons/weapon_heavy_autocannon_02.wav",
+    "assets/audio/sfx/weapons/weapon_heavy_autocannon_03.wav"
+  ],
+  "weapon_ion_lance": [
+    "assets/audio/sfx/weapons/weapon_ion_lance_01.wav",
+    "assets/audio/sfx/weapons/weapon_ion_lance_02.wav",
+    "assets/audio/sfx/weapons/weapon_ion_lance_03.wav"
+  ],
+  "concussion_ring": [
+    "assets/audio/sfx/impacts/concussion_ring.wav"
+  ],
+  "impact_rumble": [
+    "assets/audio/sfx/impacts/impact_rumble.wav"
+  ],
+  "building_groan": [
+    "assets/audio/sfx/destruction/building_groan.wav"
+  ],
+  "glass_burst": [
+    "assets/audio/sfx/destruction/glass_burst_01.wav",
+    "assets/audio/sfx/destruction/glass_burst_02.wav",
+    "assets/audio/sfx/destruction/glass_burst_03.wav"
+  ],
+  "debris_ping": [
+    "assets/audio/sfx/impacts/debris_ping_01.wav",
+    "assets/audio/sfx/impacts/debris_ping_02.wav",
+    "assets/audio/sfx/impacts/debris_ping_03.wav"
+  ]
+}

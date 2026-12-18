@@ -225,3 +225,42 @@ func test_cockpit_alert_follows_damage_and_heat() -> void:
 	n.structure = stats.structure_max * 0.2
 	assert_eq(n.alert(false, false), MechIntegrity.Alert.CRITICAL, "structure low")
 
+
+func test_repair_direct_selection_cancel_and_schematic_pick() -> void:
+	var m := _integrity()
+	_hp_to(m, &"right_arm", 0.25)
+	_hp_to(m, &"legs", 0.55)
+	_hp_to(m, &"sensors", 0.40)
+	assert_almost_eq(m.repair_preview_fraction(&"legs"), minf(0.55 + stats.repair_amount, stats.repair_cap), 0.001)
+
+	# Open menu (defaults to most damaged: right_arm), then pick legs directly via index.
+	assert_eq(m.menu_input(true, 0), &"")
+	assert_true(m.menu_open)
+	assert_eq(m.menu_entry(), &"right_arm")
+	# Picking an intact part (torso at 100%) highlights it without spending a charge.
+	var torso_idx: int = m.ids.find(&"torso")
+	assert_eq(m.menu_input(false, 0, torso_idx), &"")
+	assert_true(m.menu_open, "intact pick keeps menu open")
+	assert_eq(m.menu_entry(), &"torso")
+	assert_eq(m.charges, 3, "no charge spent on intact part")
+	# Cancel closes the menu cleanly.
+	assert_eq(m.menu_input(false, 0, -1, true), &"")
+	assert_false(m.menu_open)
+	assert_eq(m.charges, 3)
+
+	# Reopen and pick legs directly (overriding default right_arm).
+	m.menu_input(true, 0)
+	var legs_idx: int = m.ids.find(&"legs")
+	assert_eq(m.menu_input(false, 0, legs_idx), &"legs", "direct index starts repairing chosen component")
+	assert_eq(m.repairing, &"legs")
+	assert_false(m.menu_open)
+	assert_eq(m.charges, 2)
+	m.tick(stats.repair_duration + 0.05)
+	assert_eq(m.repairing, &"")
+
+	# Direct schematic click starts repairing sensors immediately.
+	assert_eq(m.direct_repair_pick(&"sensors"), &"sensors")
+	assert_eq(m.repairing, &"sensors")
+	assert_eq(m.charges, 1)
+
+

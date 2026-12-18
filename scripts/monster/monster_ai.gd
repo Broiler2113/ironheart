@@ -867,6 +867,37 @@ static func _flat(v: Vector3) -> Vector3:
 	return Vector3(v.x, 0.0, v.z)
 
 
+func active_danger_zone() -> DangerZone:
+	if monster == null or monster.dead or brain.current == null:
+		return null
+	if brain.state != MonsterBrain.State.TELEGRAPH and brain.state != MonsterBrain.State.ATTACK:
+		return null
+	var a: AttackStats = brain.current
+	var progress: float = 1.0
+	if brain.state == MonsterBrain.State.TELEGRAPH:
+		progress = clampf(brain.state_time / maxf(brain.windup_time(), 0.01), 0.0, 1.0)
+	var fwd: Vector3 = _forward() if brain.state == MonsterBrain.State.TELEGRAPH else _ref_fwd
+	var tgt: Vector3 = _mech.global_position if _mech and is_instance_valid(_mech) else monster.global_position + fwd * a.reach
+	if a.shape == AttackStats.Shape.PROJECTILE and _mech and is_instance_valid(_mech):
+		var t_flight: float = clampf(monster.global_position.distance_to(tgt) / maxf(a.speed, 1.0), 0.8, 4.0)
+		tgt += _flat(_mech.velocity) * t_flight
+	return DangerZone.from_attack(a, monster.global_position, fwd, tgt, monster.stats.body_radius, progress)
+
+
+func active_pools() -> Array[AcidPool]:
+	var out: Array[AcidPool] = []
+	for p: AcidPool in _pools:
+		if is_instance_valid(p):
+			out.append(p)
+	return out
+
+
+func telegraph_attack() -> AttackStats:
+	if brain.state == MonsterBrain.State.TELEGRAPH or brain.state == MonsterBrain.State.ATTACK:
+		return brain.current
+	return null
+
+
 func debug_line() -> String:
 	var a: AttackStats = brain.current
 	return "AI %s %.1fs  attack %s  planned %s  pressure %.2f  gap %.1f  dist %.0f m" % [

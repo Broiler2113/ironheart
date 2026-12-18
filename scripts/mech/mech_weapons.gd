@@ -55,8 +55,18 @@ func setup(m: Mech) -> void:
 	equip(RIGHT, StatResolver.arm(m.loadout, &"right_arm"))
 	ammo = float(missiles.ammo_max)
 	salvo = missiles.salvo_min
-	_ray.collision_mask = Layers.PLAYER_SHOTS
+	_ray.collision_mask = shot_mask()
 	_ray.collide_with_areas = true
+
+
+func shot_mask() -> int:
+	if mech and mech.shot_mask_override != 0:
+		return mech.shot_mask_override
+	return Layers.MONSTER_SHOTS if (mech and mech.is_enemy) else Layers.PLAYER_SHOTS
+
+
+func melee_mask() -> int:
+	return Layers.MECH_HITBOX if (mech and mech.is_enemy) else (Layers.MONSTER_HITBOX | Layers.ENEMY_MECH_HITBOX)
 
 
 ## Puts `stats` on one arm (LEFT / RIGHT): a fresh ArmWeapon and its mesh.
@@ -93,7 +103,7 @@ func update(delta: float, can_fire: bool) -> void:
 	var inp: MechInput = mech.input
 	_update_aim_point()
 	var wmult: float = mech.power.mult(PowerSystem.System.WEAPONS)
-	var rate: float = wmult * mech.overdrive.fire_rate_mult()
+	var rate: float = wmult * mech.overdrive.fire_rate_mult() * mech.sync.cooldown_mult()
 	var left_ok: bool = can_fire and mech.arm_usable(&"left_arm")
 	var right_ok: bool = can_fire and mech.arm_usable(&"right_arm")
 	_casing_timer -= delta
@@ -105,6 +115,7 @@ func update(delta: float, can_fire: bool) -> void:
 			strike(punch, mech.body.fist(arms.side).global_position, arms.damage_mult())
 		MechMelee.Move.BUNKER:
 			strike(arms.bunker, mech.body.fist(arms.side).global_position, 1.0)
+	mech.body.tick_arm_recoil(delta)
 	mech.body.pose_arms(arms.arm_ext(LEFT), arms.arm_ext(RIGHT), arms.spike_out(), arms.bunker_arm)
 
 
@@ -126,8 +137,14 @@ func _update_arm(side: int, delta: float, fire: bool, alt_held: bool, alt_presse
 
 
 func _update_aim_point() -> void:
+	if mech and mech.is_enemy and mech.input.aim_target.is_finite():
+		aim_point = mech.input.aim_target
+		aim_hit = true
+		aim_part = &""
+		return
 	var origin: Vector3 = mech.aim_origin()
 	var dir: Vector3 = mech.aim_direction()
+	_ray.collision_mask = shot_mask()
 	_ray.from = origin + dir * 6.0
 	_ray.to = origin + dir * 1500.0
 	var hit: Dictionary = mech.get_world_3d().direct_space_state.intersect_ray(_ray)
@@ -157,6 +174,7 @@ func _fire(side: int, w: ArmWeapon, n: int) -> void:
 	elif s.behavior == WeaponStats.Behavior.CHARGE:
 		radius *= 0.5 + 0.5 * w.shot_damage_mult
 	var dmg: float = s.damage * w.shot_damage_mult * mech.damage_mult(s.damage_type)
+	var mask: int = shot_mask()
 	for k: int in n:
 		w.fired += 1
 		var nth: float = s.nth_mult if s.nth_shot > 0 and w.fired % s.nth_shot == 0 else 1.0
@@ -170,12 +188,14 @@ func _fire(side: int, w: ArmWeapon, n: int) -> void:
 			info.weapon = s.id
 			mech.module_effects(info)
 			info.pierce = s.pierce
-			pm.fire(s.projectile_kind, muzzle, dir * s.projectile_speed + mech.velocity, info, Layers.PLAYER_SHOTS, life, s.projectile_gravity)
-			GameState.stats["shots_fired"] = int(GameState.stats["shots_fired"]) + 1
-		Events.weapon_fired.emit(s.id)
+			pm.fire(s.projectile_kind, muzzle, dir * s.projectile_speed + mech.velocity, info, mask, life, s.projectile_gravity)
+			if not mech.is_enemy:
+				GameState.stats["shots_fired"] = int(GameState.stats["shots_fired"]) + 1
+		if not mech.is_enemy:
+			Events.weapon_fired.emit(s.id)
 	var recoil: float = s.recoil_deg * float(n) * (w.shot_damage_mult if s.behavior == WeaponStats.Behavior.CHARGE else 1.0)
-	mech.rig.kick(deg_to_rad(recoil), deg_to_rad(recoil * 0.3 * float(side)))
-	mech.rig.add_trauma(minf(recoil * 0.12, 0.5))
+	mech.body.kick_arm_recoil(side, clampf(recoil * 0.35, 0.15, 2.0))
+	ImpactDirector.trigger(&"shot", s.id, muzzle, aim, dmg * float(n), &"", mech, {"side": side})
 	if s.projectile_kind == ProjectileManager.Kind.PLASMA:
 		VfxManager.spawn(&"plasma_burst", muzzle, aim, 0.5)
 	elif s.behavior != WeaponStats.Behavior.AUTO or RunRng.stream(&"fx").randf() < 0.6:
@@ -254,7 +274,8 @@ func _update_missiles(delta: float, fire_pressed: bool, can_fire: bool, wmult: f
 			_launch_target = tgt if locked else null
 			ammo -= float(n)
 			_salvo_hold = 0.0
-			Events.weapon_fired.emit(&"missile_salvo")
+			if not mech.is_enemy:
+				Events.weapon_fired.emit(&"missile_salvo")
 	if _launch_queue > 0:
 		_launch_timer -= delta
 		while _launch_queue > 0 and _launch_timer <= 0.0:
@@ -287,12 +308,14 @@ func _launch_one(wmult: float) -> void:
 		vel = (up * 0.9 + aim * 0.6 + side).normalized() * 45.0
 	else:
 		vel = (aim_point - from).normalized() * missiles.projectile_speed
-	pm.fire(ProjectileManager.Kind.MISSILE, from, vel + mech.velocity, info, Layers.PLAYER_SHOTS,
+	pm.fire(ProjectileManager.Kind.MISSILE, from, vel + mech.velocity, info, shot_mask(),
 		missiles.max_range / missiles.projectile_speed + 1.5, 0.0, tgt, missiles.homing_turn_rate, missiles.projectile_speed)
 	mech.heat.add(missiles.heat_per_shot * sqrt(wmult))
 	VfxManager.spawn(&"muzzle_flash", from, up, 0.6)
-	GameState.stats["shots_fired"] = int(GameState.stats["shots_fired"]) + 1
-	Events.weapon_fired.emit(&"missile")
+	ImpactDirector.trigger(&"shot", missiles.id, from, aim, missiles.damage, &"", mech)
+	if not mech.is_enemy:
+		GameState.stats["shots_fired"] = int(GameState.stats["shots_fired"]) + 1
+		Events.weapon_fired.emit(&"missile")
 
 
 # --- melee ---------------------------------------------------------------
@@ -309,7 +332,7 @@ func strike(stats: WeaponStats, origin: Vector3, damage_mult: float) -> int:
 	sphere.radius = stats.reach * 0.6
 	params.shape = sphere
 	params.transform = Transform3D(Basis.IDENTITY, center)
-	params.collision_mask = Layers.MONSTER_HITBOX
+	params.collision_mask = melee_mask()
 	params.collide_with_areas = true
 	params.collide_with_bodies = false
 	var best: Object = null
@@ -343,7 +366,7 @@ func strike(stats: WeaponStats, origin: Vector3, damage_mult: float) -> int:
 	bld.amount *= 0.6
 	Combat.explode(space, center, stats.blast_radius, bld, Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.PROPS)
 	mech.heat.add(stats.heat_per_shot)
-	mech.rig.kick(deg_to_rad(-3.0 if heavy else -1.2), deg_to_rad(2.0 if heavy else 0.8))
-	mech.rig.add_trauma(0.45 if heavy else 0.22)
+	var hit_name: StringName = DamageInfo.hit_kind_name(hit_kind) if hit_kind != DamageInfo.Hit.NONE else &"ground"
+	ImpactDirector.trigger(&"melee", stats.id, info.position if best else center, dir, info.amount * (1.4 if heavy else 1.0), hit_name, mech)
 	Events.weapon_fired.emit(stats.id)
 	return hit_kind

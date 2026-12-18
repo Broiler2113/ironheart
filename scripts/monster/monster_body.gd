@@ -79,6 +79,10 @@ var _neck_rest: float = -0.55
 var _shoulder_rest: float = 0.95
 var _elbow_rest: float = 0.9
 var _collapse_tip: float = 0.35
+var _flinch: Vector3 = Vector3.ZERO
+var _flinch_vel: Vector3 = Vector3.ZERO
+var _limb_kick: Array[float] = [0.0, 0.0]
+var _limb_kick_vel: Array[float] = [0.0, 0.0]
 
 
 func build(damage_target: Node, stats: MonsterStats) -> void:
@@ -102,13 +106,14 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 			_torso_rest = -0.15
 			_collapse_tip = 1.0
 	var hue: float = stats.skin_hue
-	_hide = _skin(Color(0.15, 0.16, 0.14) if hue <= 0.0 else Color.from_hsv(hue, 0.45, 0.18), 0.85)
-	_belly = _skin(Color(0.32, 0.27, 0.22) if hue <= 0.0 else Color.from_hsv(fposmod(hue + 0.08, 1.0), 0.35, 0.34), 0.8)
-	_bone = MeshUtil.mat(Color(0.46, 0.42, 0.36), 0.55, 0.1)
-	_claw = MeshUtil.mat(Color(0.78, 0.74, 0.64), 0.4)
+	var skin_slug: String = _pick_skin_slug(_plan, hue)
+	_hide = _skin(Color(0.22, 0.24, 0.21) if hue <= 0.0 else Color.from_hsv(hue, 0.45, 0.24), 0.85, skin_slug)
+	_belly = _skin(Color(0.36, 0.31, 0.25) if hue <= 0.0 else Color.from_hsv(fposmod(hue + 0.08, 1.0), 0.35, 0.38), 0.8, "brown_leather")
+	_bone = MeshUtil.pbr_mat("kaiju_bone", Color(0.66, 0.62, 0.54), 0.58, 0.08, 0.16, true, false, "png")
+	_claw = MeshUtil.pbr_mat("kaiju_bone", Color(0.86, 0.82, 0.72), 0.42, 0.10, 0.22, true, false, "png")
 	_wound = MeshUtil.mat(Color(0.4, 0.03, 0.03), 0.3, 0.0, Color(0.5, 0.02, 0.0), 0.4)
-	_core_mat = MeshUtil.mat(Color(1.0, 0.45, 0.15), 0.3, 0.0, Color(1.0, 0.35, 0.08), 1.0)
-	_eye_mat = MeshUtil.mat(Color(1.0, 0.85, 0.3), 0.3, 0.0, Color(1.0, 0.75, 0.2), 4.0)
+	_core_mat = MeshUtil.mat(Color(1.0, 0.45, 0.15), 0.3, 0.0, Color(1.0, 0.35, 0.08), 1.4)
+	_eye_mat = MeshUtil.mat(Color(1.0, 0.85, 0.3), 0.3, 0.0, Color(1.0, 0.75, 0.2), 4.5)
 
 	pelvis = MeshUtil.pivot("Pelvis", self, Vector3(0.0, _pelvis_y, 0.0))
 	MeshUtil.capsule(7.0, 19.0, _hide, pelvis, Vector3.ZERO, Vector3(0.0, 0.0, 90.0))
@@ -122,11 +127,89 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 		_build_wings()
 	elif _plan == BodyPlan.Style.HIVE:
 		_build_sacs()
+	_mount_sculpted_details()
 	_size_parts(stats.part_scale)
 	_map_skin()
 	Settings.changed.connect(_apply_gore)
 	_apply_gore()
 	pose(0.0, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
+
+
+static func _pick_skin_slug(plan: BodyPlan.Style, hue: float) -> String:
+	match plan:
+		BodyPlan.Style.QUADRUPED:
+			return "volcanic_rock_tiles" if hue > 0.5 else "rock_face_03"
+		BodyPlan.Style.SERPENTINE:
+			return "kaiju_scaled"
+		BodyPlan.Style.FLYER:
+			return "brown_leather"
+		BodyPlan.Style.HIVE:
+			return "kaiju_chitin"
+		_:
+			return "kaiju_scaled" if hue <= 0.0 or hue < 0.45 else "volcanic_rock_tiles"
+
+
+func _mount_sculpted_details() -> void:
+	_attach_detail("monster.part.head", head)
+	_attach_detail("monster.part.jaw", jaw)
+	_attach_detail("monster.part.torso", torso)
+	for pid: StringName in plates:
+		_attach_detail("monster.part.plate", plates[pid] as Node3D)
+	if elbows.size() >= 2:
+		_attach_detail("monster.part.left_arm", elbows[0])
+		_attach_detail("monster.part.right_arm", elbows[1])
+	if hips.size() >= 2:
+		_attach_detail("monster.part.left_leg", hips[0])
+		_attach_detail("monster.part.right_leg", hips[1])
+	for i: int in range(0, tail.size(), 2):
+		_attach_detail("monster.part.tail", tail[i])
+	var plan_names: Dictionary = {
+		BodyPlan.Style.BIPED: "biped",
+		BodyPlan.Style.QUADRUPED: "quadruped",
+		BodyPlan.Style.SERPENTINE: "serpentine",
+		BodyPlan.Style.FLYER: "flyer",
+		BodyPlan.Style.HIVE: "hive",
+	}
+	_attach_detail("monster.plan.%s" % str(plan_names.get(_plan, "biped")), torso)
+
+
+func _attach_detail(slot_id: String, parent: Node3D) -> void:
+	if parent == null or not ContentRegistry.is_real(slot_id):
+		return
+	var gpath: String = ContentRegistry.resolve_path(slot_id)
+	if gpath == "" or not gpath.ends_with(".glb") or not ResourceLoader.exists(gpath):
+		return
+	var ps: PackedScene = load(gpath) as PackedScene
+	if ps == null:
+		return
+	var inst: Node3D = ps.instantiate() as Node3D
+	if inst == null:
+		return
+	inst.name = "Detail_" + slot_id.replace(".", "_")
+	# Hide the Stump helper subnode inside the intact detail mesh (stump shows only on sever).
+	var st_n: Node = inst.find_child("Stump", true, false)
+	if st_n is Node3D:
+		(st_n as Node3D).visible = false
+	parent.add_child(inst)
+	_rebind_monster_mats(inst)
+
+
+func _rebind_monster_mats(n: Node) -> void:
+	if n is MeshInstance3D:
+		var mi: MeshInstance3D = n as MeshInstance3D
+		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var sm: Material = mi.mesh.surface_get_material(0)
+			var mname: String = sm.resource_name if sm != null else ""
+			if mname.contains("bone"):
+				mi.material_override = _bone
+			elif mname.contains("claw"):
+				mi.material_override = _claw
+			elif mname.contains("core"):
+				mi.material_override = _core_mat
+			elif mname.contains("hide"):
+				mi.material_override = _hide
+	for c: Node in n.get_children():
+		_rebind_monster_mats(c)
 
 
 ## Part types' model sizes (MonsterStats.part_scale, by slot). Legs, and
@@ -140,11 +223,21 @@ func _size_parts(sizes: Dictionary) -> void:
 			n.scale = Vector3.ONE * float(sizes.get(slot, 1.0))
 
 
-static func _skin(color: Color, roughness: float) -> ShaderMaterial:
+static func _skin(color: Color, roughness: float, slug: String = "kaiju_scaled") -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = SKIN_SHADER
 	m.set_shader_parameter(&"base_color", color)
 	m.set_shader_parameter(&"base_roughness", roughness)
+	var ext: String = "png" if slug.begins_with("kaiju_") else "jpg"
+	var base: String = "res://assets/textures/materials/%s" % slug
+	var alb: Texture2D = load("%s_albedo.%s" % [base, ext]) as Texture2D if ResourceLoader.exists("%s_albedo.%s" % [base, ext]) else null
+	var nrm: Texture2D = load("%s_normal.%s" % [base, ext]) as Texture2D if ResourceLoader.exists("%s_normal.%s" % [base, ext]) else null
+	var orm: Texture2D = load("%s_orm.%s" % [base, ext]) as Texture2D if ResourceLoader.exists("%s_orm.%s" % [base, ext]) else null
+	if alb != null and nrm != null and orm != null:
+		m.set_shader_parameter(&"has_skin_tex", true)
+		m.set_shader_parameter(&"skin_albedo_tex", alb)
+		m.set_shader_parameter(&"skin_normal_tex", nrm)
+		m.set_shader_parameter(&"skin_orm_tex", orm)
 	return m
 
 
@@ -379,19 +472,38 @@ func _build_sacs() -> void:
 
 # --- animation -----------------------------------------------------------
 
+## Impulse on a hit part so limbs recoil and the body visibly flinches (spec v2.1 4.3).
+func apply_joint_kick(part_id: StringName, impulse_dir: Vector3, strength: float) -> void:
+	var local_dir: Vector3 = global_basis.inverse() * impulse_dir.normalized() if impulse_dir.length_squared() > 0.001 else Vector3.BACK
+	var s: float = clampf(strength, 0.0, 2.5)
+	_flinch_vel += Vector3(-local_dir.z * 0.45, -local_dir.x * 0.55, local_dir.x * 0.35) * s * 6.0
+	if part_id == &"left_arm":
+		_limb_kick_vel[0] += s * 8.0
+	elif part_id == &"right_arm":
+		_limb_kick_vel[1] += s * 8.0
+
+
 ## gait: 0..1 walk amount; stride_phase: radians; look: world point to face
 ## (INF = straight ahead); stagger and collapse: 0..1 blends; limp: 0..1.
 func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger: float, collapse: float, limp: float) -> void:
 	_t += delta
+	if delta > 0.0:
+		const FK: float = 55.0
+		const FC: float = 10.0
+		_flinch_vel += (-FK * _flinch - FC * _flinch_vel) * delta
+		_flinch = (_flinch + _flinch_vel * delta).clamp(Vector3(-0.35, -0.45, -0.25), Vector3(0.35, 0.45, 0.25))
+		for k: int in 2:
+			_limb_kick_vel[k] += (-FK * _limb_kick[k] - FC * _limb_kick_vel[k]) * delta
+			_limb_kick[k] = clampf(_limb_kick[k] + _limb_kick_vel[k] * delta, -0.5, 0.6)
 	for i: int in Act.COUNT:
 		_act[i] = move_toward(_act[i], act_target[i], delta * 7.0) if delta > 0.0 else act_target[i]
 	var breath: float = sin(_t * 1.3)
 	var bob: float = absf(sin(stride_phase)) * gait
 	pelvis.position.y = _pelvis_y * (1.0 - collapse * 0.67) - bob * 1.2 + breath * 0.15
 	pelvis.rotation.x = -collapse * 0.25 + stagger * 0.12
-	pelvis.rotation.z = limp * 0.07 * sin(stride_phase) + stagger * 0.05 * sin(_t * 5.0)
-	torso.rotation.x = _torso_rest + breath * 0.015 + stagger * 0.4 - collapse * _collapse_tip + _act[Act.REAR] * 0.5 - _act[Act.LUNGE] * 0.25
-	torso.rotation.y = -_act[Act.TAIL] * 0.3 + _act[Act.THRASH] * 0.15
+	pelvis.rotation.z = limp * 0.07 * sin(stride_phase) + stagger * 0.05 * sin(_t * 5.0) + _flinch.z
+	torso.rotation.x = _torso_rest + breath * 0.015 + stagger * 0.4 - collapse * _collapse_tip + _act[Act.REAR] * 0.5 - _act[Act.LUNGE] * 0.25 + _flinch.x
+	torso.rotation.y = -_act[Act.TAIL] * 0.3 + _act[Act.THRASH] * 0.15 + _flinch.y
 	for i: int in 2:
 		var ph: float = stride_phase + PI * float(i)
 		var swing: float = sin(ph) * 0.45 * gait * (1.0 - limp * 0.4)
@@ -413,9 +525,9 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 		var arm_swing: float = (sin(ph + PI) * 0.4 * gait if _quad() else -swing * 0.5) + sin(_t * 0.7 + float(i)) * 0.04
 		var raise: float = _act[Act.RAISE_L + i]
 		var reach: float = _act[Act.REACH_L + i]
-		shoulders[i].rotation = Vector3(_shoulder_rest + arm_swing - stagger * 1.1 + collapse * 0.6 + raise * 0.4 + reach * 1.1,
-			_act[Act.SWEEP_L + i] * 0.9, side * (0.22 + stagger * 0.35 + collapse * 0.3 + raise * 1.0))
-		elbows[i].rotation.x = _elbow_rest - stagger * 0.5 - collapse * 0.4 + raise * 0.3 - minf(reach, 1.0) * 0.7
+		shoulders[i].rotation = Vector3(_shoulder_rest + arm_swing - stagger * 1.1 + collapse * 0.6 + raise * 0.4 + reach * 1.1 - _limb_kick[i],
+			_act[Act.SWEEP_L + i] * 0.9, side * (0.22 + stagger * 0.35 + collapse * 0.3 + raise * 1.0 + _limb_kick[i] * 0.4))
+		elbows[i].rotation.x = _elbow_rest - stagger * 0.5 - collapse * 0.4 + raise * 0.3 - minf(reach, 1.0) * 0.7 + _limb_kick[i] * 0.5
 	for i: int in wings.size():
 		var side: float = -1.0 if i == 0 else 1.0
 		var beat: float = sin(_t * 4.5) * 0.55 * flap
@@ -436,13 +548,15 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 
 
 func _look(delta: float, look: Vector3) -> void:
-	var fwd: Vector3 = -global_basis.z
+	var fwd: Vector3 = -global_basis.z.normalized()
 	var dir: Vector3 = fwd if not look.is_finite() else (look - head.global_position).normalized()
 	var yaw: float = clampf(fwd.signed_angle_to(Vector3(dir.x, 0.0, dir.z), Vector3.UP), -1.0, 1.0)
 	var pitch: float = clampf(asin(clampf(dir.y, -1.0, 1.0)), -0.7, 0.35)
 	var want := Basis.from_euler(Vector3(pitch, atan2(-fwd.x, -fwd.z) + yaw, 0.0))
+	var head_scale: Vector3 = head.global_basis.get_scale()
 	var cur: Basis = head.global_basis.orthonormalized()
-	head.global_basis = cur.slerp(want, clampf(delta * 2.5, 0.0, 1.0)) if delta > 0.0 else want
+	var rot_basis: Basis = cur.slerp(want, clampf(delta * 2.5, 0.0, 1.0)) if delta > 0.0 else want
+	head.global_basis = rot_basis * Basis.from_scale(head_scale)
 
 
 ## Glow and rib opening follow how exposed the core is (0..1, 1 = open).

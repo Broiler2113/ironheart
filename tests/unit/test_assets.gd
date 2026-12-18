@@ -1,0 +1,672 @@
+extends GutTest
+## Asset Pass QA suite (Asset Spec Sections 4.3, 7.1, 7.2, 10, 11, 13 A0):
+## - Manifest completeness, required fields, approval states, and Tier 3 license blocking.
+## - ContentRegistry loads all v2 + v2.1 slots including cockpits, enemy_mechs,
+##   hud_widgets, and impact_profiles; every slot resolves to an existing file.
+## - Real slots must reference valid manifest entries.
+## - Look-dev scenes instantiate cleanly without leaks.
+## - Gore Off still suppresses organic gore VFX, and telegraph audio cues exist.
+
+const TIER3_BLOCKED: PackedStringArray = [
+	"CC-BY-NC", "CC-BY-ND", "CC-BY-SA", "GPL", "AGPL", "LGPL",
+	"TIER3", "EDITORIAL", "UNKNOWN", "ALL RIGHTS RESERVED",
+]
+
+
+func test_manifest_schema_license_policy_and_file_coverage() -> void:
+	assert_true(FileAccess.file_exists(ContentRegistry.MANIFEST_PATH), "ASSET_MANIFEST.json exists")
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ContentRegistry.MANIFEST_PATH))
+	assert_true(parsed is Dictionary, "ASSET_MANIFEST.json parses cleanly")
+	var manifest: Dictionary = parsed as Dictionary
+	var allow_nc: bool = bool(manifest.get("allow_noncommercial", false))
+	var entries: Array = manifest.get("entries", []) as Array
+	var covered: Dictionary = {}
+
+	for item: Variant in entries:
+		assert_true(item is Dictionary)
+		var e: Dictionary = item as Dictionary
+		var eid: String = str(e.get("id", ""))
+		assert_ne(eid, "", "manifest entry has id")
+		assert_true(str(e.get("source_url", "")).begins_with("http"), "%s has source_url" % eid)
+		assert_true(str(e.get("license_url", "")).begins_with("http"), "%s has license_url" % eid)
+		assert_ne(str(e.get("sha256", "")), "", "%s has sha256" % eid)
+		assert_true(["proposed", "approved", "shipping"].has(str(e.get("approval", ""))),
+			"%s has valid approval state" % eid)
+		var lic: String = str(e.get("license", "")).to_upper()
+		for bad: String in TIER3_BLOCKED:
+			if lic.contains(bad):
+				var nc_ok: bool = allow_nc and bad == "CC-BY-NC" and not lic.contains("ND") and not lic.contains("SA")
+				assert_true(nc_ok, "%s uses blocked Tier 3 license '%s'" % [eid, lic])
+		for lp: Variant in e.get("local_paths", []) as Array:
+			var p: String = str(lp)
+			var norm: String = p if p.begins_with("res://") else "res://" + p.trim_prefix("/")
+			covered[norm] = true
+			assert_true(FileAccess.file_exists(norm), "manifest '%s' local path exists: %s" % [eid, norm])
+
+	# Every asset file under res://assets/ (excluding _inbox, _source, _review, meta) must be in manifest.
+	var uncovered: Array[String] = []
+	_scan_assets("res://assets", covered, uncovered)
+	assert_eq(uncovered.size(), 0, "assets uncovered by ASSET_MANIFEST.json: " + ", ".join(uncovered))
+
+
+func _scan_assets(dir_path: String, covered: Dictionary, out: Array[String]) -> void:
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		return
+	for f: String in dir.get_files():
+		if f == ".gitkeep" or f == "ASSET_MANIFEST.json" or f == "REVIEW_QUEUE.md":
+			continue
+		if f.ends_with(".import") or f.ends_with(".uid"):
+			continue
+		var full: String = dir_path.path_join(f)
+		if not covered.has(full):
+			out.append(full)
+	for d: String in dir.get_directories():
+		if d == "_inbox" or d == "_source" or d == "_review":
+			continue
+		_scan_assets(dir_path.path_join(d), covered, out)
+
+
+func test_content_registry_slots_and_v21_categories() -> void:
+	ContentRegistry.reload()
+	var slots: Dictionary = ContentRegistry.all_slots()
+	assert_gte(slots.size(), 450, "all v2 + v2.1 placeholder slots registered (%d)" % slots.size())
+
+	var summary: Dictionary = ContentRegistry.coverage_summary()
+	for req_cat: String in ["cockpits", "enemy_mechs", "hud_widgets", "impact_profiles", "mech_modules", "audio", "materials", "skies", "ui_fonts"]:
+		assert_true(summary.has(req_cat), "coverage report includes category '%s'" % req_cat)
+		assert_gt(int((summary[req_cat] as Dictionary)["total"]), 0, "category '%s' has > 0 slots" % req_cat)
+
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ContentRegistry.MANIFEST_PATH)) as Dictionary
+	var m_ids: Dictionary = {}
+	for e: Variant in manifest.get("entries", []) as Array:
+		m_ids[str((e as Dictionary).get("id", ""))] = true
+
+	for sid: Variant in slots.keys():
+		var s: Dictionary = slots[sid] as Dictionary
+		var resolved: String = ContentRegistry.resolve_path(str(sid))
+		assert_ne(resolved, "", "slot '%s' resolves to non-empty path" % sid)
+		assert_true(FileAccess.file_exists(resolved), "slot '%s' target exists: %s" % [sid, resolved])
+		if str(s.get("status", "placeholder")) == "real":
+			var refs: Array = s.get("manifest_ids", []) as Array
+			assert_gt(refs.size(), 0, "real slot '%s' references manifest entry" % sid)
+			for mid: Variant in refs:
+				assert_true(m_ids.has(str(mid)), "real slot '%s' manifest_id '%s' exists" % [sid, mid])
+
+
+func test_lookdev_scenes_and_credits_file_exist() -> void:
+	assert_true(FileAccess.file_exists("res://CREDITS.md"), "CREDITS.md exists")
+	assert_true(FileAccess.file_exists("res://data/art/credits.json"), "data/art/credits.json exists")
+	for scene_p: String in [
+		"res://scenes/lookdev/lookdev_stage.tscn",
+		"res://scenes/lookdev/audio_test.tscn",
+		"res://scenes/lookdev/scale_walkthrough.tscn",
+	]:
+		var ps: PackedScene = load(scene_p) as PackedScene
+		assert_not_null(ps, "lookdev scene loads: %s" % scene_p)
+		var inst: Node = ps.instantiate()
+		add_child_autofree(inst)
+		assert_not_null(inst)
+
+
+func test_telegraph_cues_and_gore_off_still_intact() -> void:
+	# Every monster attack telegraph cue resolves to a known AudioManager event.
+	var dir := DirAccess.open("res://data/monster/attacks")
+	assert_not_null(dir)
+	var checked: int = 0
+	for f: String in dir.get_files():
+		if not f.ends_with(".tres"):
+			continue
+		var atk: AttackStats = load("res://data/monster/attacks".path_join(f)) as AttackStats
+		if atk != null and atk.telegraph_sfx != &"":
+			assert_true(AudioManager.has_event(atk.telegraph_sfx),
+				"attack '%s' telegraph_sfx '%s' exists in AudioManager" % [atk.id, atk.telegraph_sfx])
+			checked += 1
+	assert_gt(checked, 5, "verified telegraph audio cues")
+
+	# Gore Off keeps organic VFX suppressed (Asset Spec 10).
+	var saved_gore: int = Settings.gore
+	Settings.gore = Settings.Gore.OFF
+	assert_false(Settings.gore_enabled(), "Gore Off suppresses gore assets")
+	Settings.gore = saved_gore
+
+
+func test_a1_art_direction_resources_and_style_test() -> void:
+	var pal: ArtPalette = ArtPalette.get_palette()
+	assert_not_null(pal)
+	assert_almost_eq(pal.ui_amber.r, 1.0, 0.05)
+
+	for mname: String in ["metal_painted", "metal_bare", "concrete", "brick", "asphalt", "glass", "rubber", "organic"]:
+		var mp: String = "res://data/art/materials/master_%s.tres" % mname
+		var mat: ShaderMaterial = load(mp) as ShaderMaterial
+		assert_not_null(mat, "master material loads: %s" % mp)
+		assert_not_null(mat.shader, "master material binds master_surface.gdshader")
+
+	for gname: String in ["dawn", "day", "dusk", "night", "overcast", "storm"]:
+		var g: GradingPreset = GradingPreset.load_preset(StringName(gname))
+		assert_not_null(g, "grading preset loads: %s" % gname)
+		assert_not_null(g.color_correction, "grading preset %s has LUT color_correction" % gname)
+
+	assert_not_null(load("res://data/art/ui_theme.tres") as Theme, "ui_theme.tres loads")
+	assert_true(ContentRegistry.is_real("material.master.concrete"), "A1 concrete slot marked real")
+	assert_true(ContentRegistry.is_real("ui.font.hud_mono"), "A1 HUD mono font marked real")
+	assert_true(ContentRegistry.is_real("sky.hdri.overcast"), "A1 overcast HDRI marked real")
+
+	var st_ps: PackedScene = load("res://scenes/lookdev/style_test.tscn") as PackedScene
+	assert_not_null(st_ps, "style_test.tscn loads")
+	var st: StyleTestScene = st_ps.instantiate() as StyleTestScene
+	add_child_autofree(st)
+	st.apply_grading(&"dusk")
+	assert_eq(st.active_grading, &"dusk")
+
+	var cm := CreditsMenu.new()
+	add_child_autofree(cm)
+	cm.refresh()
+	assert_true(cm._text.text.contains("Share Tech Mono"), "CreditsMenu lists SIL OFL font attribution")
+	assert_true(cm._text.text.contains("Poly Haven"), "CreditsMenu lists CC0 Poly Haven acknowledgments")
+
+
+func test_a2_materials_skies_decals_and_texture_budgets() -> void:
+	# All 8 master materials + trim sheet + 6 terrain PBR materials exist and bind textures.
+	for mname: String in ["master_metal_painted", "master_metal_bare", "master_concrete", "master_brick",
+			"master_asphalt", "master_glass", "master_rubber", "master_organic", "trim_industrial",
+			"terrain_grass", "terrain_dirt_mud", "terrain_rock", "terrain_snow", "terrain_sand", "terrain_volcanic"]:
+		var mp: String = "res://data/art/materials/%s.tres" % mname
+		var mat: ShaderMaterial = load(mp) as ShaderMaterial
+		assert_not_null(mat, "A2 material loads: %s" % mp)
+		var has_tex: bool = mat.get_shader_parameter(&"has_textures") == true
+		var has_det: bool = mat.get_shader_parameter(&"has_detail_normal") == true
+		assert_true(has_tex or has_det, "A2 material '%s' binds real textures" % mname)
+
+	# Unique material library cap <= 40 (Asset Spec 5.3 / 10).
+	var mdir := DirAccess.open("res://data/art/materials")
+	assert_not_null(mdir)
+	var mat_count: int = 0
+	for f: String in mdir.get_files():
+		if f.ends_with(".tres"):
+			mat_count += 1
+	assert_lte(mat_count, 40, "shared material library count <= 40 (%d)" % mat_count)
+
+	# All 6 HDRI sky slots marked real and exist.
+	for sky_id: String in ["dawn", "day", "dusk", "night", "overcast", "storm"]:
+		var sid: String = "sky.hdri.%s" % sky_id
+		assert_true(ContentRegistry.is_real(sid), "sky slot '%s' is real" % sid)
+		assert_true(FileAccess.file_exists(ContentRegistry.resolve_path(sid)), "sky HDRI file exists for %s" % sid)
+
+	# Every non-HDR texture under res://assets/textures/ fits <= 2048px budget.
+	var tex_checked: int = 0
+	for sub: String in ["materials", "decals", "vfx"]:
+		var d := DirAccess.open("res://assets/textures/%s" % sub)
+		if d == null:
+			continue
+		for f: String in d.get_files():
+			if not (f.ends_with(".png") or f.ends_with(".jpg")):
+				continue
+			var tp: String = "res://assets/textures/%s/%s" % [sub, f]
+			var tex: Texture2D = load(tp) as Texture2D
+			assert_not_null(tex, "texture loads: %s" % tp)
+			var sz: Vector2i = tex.get_size()
+			assert_lte(sz.x, 2048, "%s width <= 2048 (%d)" % [tp, sz.x])
+			assert_lte(sz.y, 2048, "%s height <= 2048 (%d)" % [tp, sz.y])
+			assert_gte(sz.x, 64, "%s width >= 64" % tp)
+			tex_checked += 1
+	assert_gte(tex_checked, 40, "verified >= 40 A2 textures (%d)" % tex_checked)
+
+	# Real decals load and Gore Off still blocks organic decals.
+	var scorch_tex: Texture2D = VfxManager._decal_texture(&"scorch")
+	assert_not_null(scorch_tex, "real scorch decal loads")
+	assert_eq(scorch_tex.get_size(), Vector2(512.0, 512.0), "scorch decal is 512x512 real texture")
+	var saved_gore: int = Settings.gore
+	Settings.gore = Settings.Gore.OFF
+	assert_null(VfxManager.decal(&"blood", Vector3.ZERO, Vector3.UP, 2.0), "Gore Off blocks blood decal")
+	Settings.gore = saved_gore
+
+
+func test_a3_audio_core_formats_peaks_and_variants() -> void:
+	AudioManager.wait_ready()
+	var bank: SoundBank = AudioManager.bank
+	assert_not_null(bank)
+	assert_gte(bank.max_sfx_voices, 32, "SoundBank has configured SFX voice cap")
+
+	var real_sfx_count: int = 0
+	var multi_variant_count: int = 0
+	for ev: SoundEvent in bank.events:
+		var slot_id: String = "sfx.%s" % String(ev.id)
+		if not ContentRegistry.is_real(slot_id):
+			continue
+		real_sfx_count += 1
+		var st: AudioStream = AudioManager.stream(ev.id)
+		assert_not_null(st, "real SFX stream loads: %s" % ev.id)
+		if ev.variants.size() >= 3:
+			multi_variant_count += 1
+			assert_true(st is AudioStreamRandomizer, "%s uses AudioStreamRandomizer" % ev.id)
+			for v: AudioStream in ev.variants:
+				_assert_wav_quality(v, String(ev.id))
+		else:
+			_assert_wav_quality(st, String(ev.id))
+	assert_gte(real_sfx_count, 100, "A3 binds >= 100 real SFX events (%d)" % real_sfx_count)
+	assert_gte(multi_variant_count, 25, "A3 has >= 25 multi-variant SFX pools (%d)" % multi_variant_count)
+
+	for freq_id: StringName in [&"mech_footstep", &"explosion", &"hit_armor", &"weapon_autocannon", &"ui_click"]:
+		assert_true(AudioManager.stream(freq_id) is AudioStreamRandomizer, "%s uses multi-variant randomizer" % freq_id)
+
+
+func _assert_wav_quality(st: AudioStream, label: String) -> void:
+	if not (st is AudioStreamWAV):
+		return
+	var wav: AudioStreamWAV = st as AudioStreamWAV
+	assert_eq(wav.mix_rate, 44100, "%s is 44.1 kHz" % label)
+	assert_eq(wav.format, AudioStreamWAV.FORMAT_16_BITS, "%s is 16-bit PCM" % label)
+	var data: PackedByteArray = wav.data
+	assert_gt(data.size(), 100, "%s has audio samples" % label)
+	var peak: int = 0
+	var step: int = maxi(2, floori(float(data.size()) / 4000.0) & ~1)
+	for i: int in range(0, data.size() - 1, step):
+		peak = maxi(peak, absi(data.decode_s16(i)))
+	assert_gt(peak, 16000, "%s is normalized and audible (peak=%d)" % [label, peak])
+	assert_lt(peak, 32500, "%s has zero digital clipping (peak=%d)" % [label, peak])
+
+
+func test_a4_cockpit_glbs_required_nodes_icons_and_hud() -> void:
+	var bank: CockpitBank = CockpitBank.get_bank()
+	assert_not_null(bank)
+	assert_eq(bank.cockpits.size(), 6, "all 6 cockpit definitions present")
+
+	for cdef: CockpitDef in bank.cockpits:
+		var slot_id: String = "cockpit.%s.interior" % String(cdef.id)
+		assert_true(ContentRegistry.is_real(slot_id), "%s marked real" % slot_id)
+		var path: String = ContentRegistry.resolve_path(slot_id)
+		assert_true(path.ends_with(".glb"), "%s points to GLB" % slot_id)
+		var ps: PackedScene = load(path) as PackedScene
+		assert_not_null(ps, "cockpit GLB loads: %s" % path)
+		var inst: Node = ps.instantiate()
+		add_child_autofree(inst)
+
+		# Required Asset Spec 7.3 + v2.1 Section 6 nodes
+		var names: Dictionary = {}
+		var tris: int = _collect_nodes_and_tris(inst, names)
+		assert_true(names.has("Camera_Eye"), "%s has Camera_Eye" % cdef.id)
+		assert_true(names.has("Light_Interior"), "%s has Light_Interior" % cdef.id)
+		for s_id: String in ["Screen_S1", "Screen_S2", "Screen_S3", "Screen_S4", "Screen_S5", "Screen_S6", "Screen_S7"]:
+			assert_true(names.has(s_id), "%s has %s" % [cdef.id, s_id])
+		var has_glass: bool = false
+		var has_strut: bool = false
+		var has_panel: bool = false
+		for n_k: Variant in names.keys():
+			var nk: String = str(n_k)
+			if nk.begins_with("GlassRegion_"):
+				has_glass = true
+			elif nk.begins_with("Strut_"):
+				has_strut = true
+			elif nk.begins_with("Panel_"):
+				has_panel = true
+		assert_true(has_glass, "%s has GlassRegion_*" % cdef.id)
+		assert_true(has_strut, "%s has Strut_*" % cdef.id)
+		assert_true(has_panel, "%s has Panel_*" % cdef.id)
+		assert_gt(tris, 500, "%s has real 3D geometry (%d tris)" % [cdef.id, tris])
+		assert_lte(tris, 300000, "%s within 300k tri budget (%d tris)" % [cdef.id, tris])
+
+		# Runtime Cockpit.build() mounts CockpitKitMesh cleanly
+		var cp := Cockpit.new()
+		add_child_autofree(cp)
+		cp.build(cdef)
+		assert_not_null(cp.get_node_or_null("CockpitKitMesh"), "%s mounts real GLB in Cockpit.build()" % cdef.id)
+
+	# Icons & HUD overlays load cleanly and Credits lists CC-BY 3.0 Game-Icons
+	for k: StringName in [&"cannon", &"missile", &"laser", &"warning", &"radar", &"city", &"volcanic"]:
+		assert_not_null(IconLibrary.get_icon(k), "icon loads: %s" % k)
+	for ov: String in ["banner_frame", "hex_pattern", "scanline", "corner_brackets", "hatching", "crt_vignette"]:
+		assert_not_null(IconLibrary.overlay(ov), "HUD overlay loads: %s" % ov)
+	var credits_md: String = FileAccess.get_file_as_string("res://CREDITS.md")
+	assert_true(credits_md.contains("Game-Icons.net") and credits_md.contains("CC-BY-3.0"), "CREDITS.md includes Game-Icons CC-BY 3.0 attribution")
+
+
+func _collect_nodes_and_tris(n: Node, names: Dictionary) -> int:
+	names[n.name] = true
+	var total: int = 0
+	if n is MeshInstance3D:
+		var mi: MeshInstance3D = n as MeshInstance3D
+		if mi.mesh != null:
+			for s: int in mi.mesh.get_surface_count():
+				var arrays: Array = mi.mesh.surface_get_arrays(s)
+				var idx: Variant = arrays[Mesh.ARRAY_INDEX]
+				if idx is PackedInt32Array and (idx as PackedInt32Array).size() > 0:
+					total += floori(float((idx as PackedInt32Array).size()) / 3.0)
+				elif arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+					total += floori(float((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3.0)
+	for c: Node in n.get_children():
+		total += _collect_nodes_and_tris(c, names)
+	return total
+
+
+func test_a5_mech_weapons_modules_and_enemy_chassis() -> void:
+	var summary: Dictionary = ContentRegistry.coverage_summary()
+	var mod_cat: Dictionary = summary["mech_modules"] as Dictionary
+	var em_cat: Dictionary = summary["enemy_mechs"] as Dictionary
+	assert_eq(int(mod_cat["real"]), int(mod_cat["total"]), "all mech_modules slots real")
+	assert_eq(int(em_cat["real"]), int(em_cat["total"]), "all enemy_mechs slots real")
+
+	# Verify weapon GLBs have required nodes (Visual, Socket_Mount, MuzzlePoint, HeatGlow, EffectPoints) & <= 15k tris.
+	var wdir := DirAccess.open("res://assets/models/weapons")
+	assert_not_null(wdir)
+	var w_count: int = 0
+	for f: String in wdir.get_files():
+		if not f.ends_with(".glb"):
+			continue
+		var ps: PackedScene = load("res://assets/models/weapons".path_join(f)) as PackedScene
+		assert_not_null(ps, "weapon GLB loads: %s" % f)
+		var inst: Node = ps.instantiate()
+		add_child_autofree(inst)
+		var names: Dictionary = {}
+		var tris: int = _collect_nodes_and_tris(inst, names)
+		for req: String in ["Visual", "Socket_Mount", "MuzzlePoint", "HeatGlow", "EffectPoints"]:
+			assert_true(names.has(req), "%s has %s" % [f, req])
+		assert_gt(tris, 20, "%s has mesh geometry (%d tris)" % [f, tris])
+		assert_lte(tris, 15000, "%s within weapon tri budget (%d)" % [f, tris])
+		w_count += 1
+	assert_gte(w_count, 14, "all 14 weapon GLB kits present")
+
+	# Verify all 9 enemy chassis silhouettes + wreck husk + subdivided armor plate load cleanly.
+	for cid: String in ["strider", "mantis", "jackal", "vanguard", "centurion", "ronin", "bastion", "goliath", "colossus"]:
+		var slot_id: String = "enemy_mech.silhouette.%s.mesh" % cid
+		assert_true(ContentRegistry.is_real(slot_id), "%s is real" % slot_id)
+		var ps: PackedScene = load(ContentRegistry.resolve_path(slot_id)) as PackedScene
+		assert_not_null(ps, "enemy chassis GLB loads: %s" % cid)
+		var inst: Node = ps.instantiate()
+		add_child_autofree(inst)
+		var names: Dictionary = {}
+		var tris: int = _collect_nodes_and_tris(inst, names)
+		assert_true(names.has("Visual"), "%s has Visual" % cid)
+		assert_gt(tris, 30, "%s has geometry" % cid)
+		assert_lte(tris, 50000, "%s within chassis tri budget (%d)" % [cid, tris])
+
+	assert_not_null(load("res://assets/models/mech/enemy/chassis_wreck.glb") as PackedScene, "wreck husk GLB loads")
+	assert_not_null(load("res://assets/models/mech/enemy/armor_plate_subdiv.glb") as PackedScene, "subdiv armor plate GLB loads")
+
+
+func test_a6_city_grid_fit_industrial_and_vehicles() -> void:
+	var summary: Dictionary = ContentRegistry.coverage_summary()
+	assert_eq(int((summary["city_buildings"] as Dictionary)["real"]), int((summary["city_buildings"] as Dictionary)["total"]), "all city_buildings real")
+	assert_eq(int((summary["city_props"] as Dictionary)["real"]), int((summary["city_props"] as Dictionary)["total"]), "all city_props real")
+
+	# Automated grid-fit tolerance test: every cell_*.glb fits 4.0m x 3.5m x 4.0m (+/- 0.05m) & <= 1500 tris.
+	var cdir := DirAccess.open("res://assets/models/city")
+	assert_not_null(cdir)
+	var cell_count: int = 0
+	for f: String in cdir.get_files():
+		if not f.ends_with(".glb"):
+			continue
+		var ps: PackedScene = load("res://assets/models/city".path_join(f)) as PackedScene
+		assert_not_null(ps, "city GLB loads: %s" % f)
+		var inst: Node3D = ps.instantiate() as Node3D
+		add_child_autofree(inst)
+		var names: Dictionary = {}
+		var tris: int = _collect_nodes_and_tris(inst, names)
+		assert_true(names.has("Visual"), "%s has Visual" % f)
+		assert_lte(tris, 2500, "%s within city tri budget (%d)" % [f, tris])
+		if f.begins_with("cell_"):
+			var aabb: AABB = _merged_aabb(inst, Transform3D.IDENTITY)
+			assert_lte(aabb.size.x, 4.06, "%s width <= 4.0m (%.2f)" % [f, aabb.size.x])
+			assert_lte(aabb.size.y, 3.56, "%s height <= 3.5m (%.2f)" % [f, aabb.size.y])
+			assert_lte(aabb.size.z, 4.06, "%s depth <= 4.0m (%.2f)" % [f, aabb.size.z])
+			cell_count += 1
+	assert_gte(cell_count, 8, "all 8 modular cell GLBs verified on 4x3.5x4m grid")
+
+	# Industrial hazards have Visual + GraphNode markers; lamp post has LightPoint.
+	for hf: String in ["prop_fuel_tank.glb", "prop_fuel_pump.glb", "prop_canopy.glb", "prop_shop.glb", "prop_transformer.glb"]:
+		var ps: PackedScene = load("res://assets/models/industrial".path_join(hf)) as PackedScene
+		assert_not_null(ps, "industrial GLB loads: %s" % hf)
+		var inst: Node = ps.instantiate()
+		add_child_autofree(inst)
+		var names: Dictionary = {}
+		var tris: int = _collect_nodes_and_tris(inst, names)
+		assert_true(names.has("Visual") and names.has("GraphNode"), "%s has Visual + GraphNode" % hf)
+		assert_lte(tris, 3000, "%s within prop tri budget (%d)" % [hf, tris])
+
+	var lp: Node = (load("res://assets/models/props/prop_lamp_post.glb") as PackedScene).instantiate()
+	add_child_autofree(lp)
+	var lnames: Dictionary = {}
+	_collect_nodes_and_tris(lp, lnames)
+	assert_true(lnames.has("LightPoint"), "lamp post has LightPoint")
+
+
+func _merged_aabb(n: Node, parent_xf: Transform3D) -> AABB:
+	var xf: Transform3D = parent_xf * (n as Node3D).transform if n is Node3D else parent_xf
+	var out := AABB()
+	var has_any: bool = false
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+		out = xf * (n as MeshInstance3D).mesh.get_aabb()
+		has_any = true
+	for c: Node in n.get_children():
+		var ca: AABB = _merged_aabb(c, xf)
+		if ca.size.length_squared() > 0.0:
+			out = out.merge(ca) if has_any else ca
+			has_any = true
+	return out
+
+
+func test_a7_monsters_skins_parts_stumps_and_gore_off() -> void:
+	var summary: Dictionary = ContentRegistry.coverage_summary()
+	var mcat: Dictionary = summary["monsters"] as Dictionary
+	assert_eq(int(mcat["real"]), int(mcat["total"]), "all 15 monster slots marked real")
+
+	# Every part_*.glb has Visual, Joint_Attach, Stump, and <= 8000 tris.
+	for pid: String in ["head", "jaw", "torso", "left_arm", "right_arm", "left_leg", "right_leg", "tail", "plate", "core"]:
+		var p: String = ContentRegistry.resolve_path("monster.part.%s" % pid)
+		var ps: PackedScene = load(p) as PackedScene
+		assert_not_null(ps, "monster part GLB loads: %s" % pid)
+		var inst: Node = ps.instantiate()
+		add_child_autofree(inst)
+		var names: Dictionary = {}
+		var tris: int = _collect_nodes_and_tris(inst, names)
+		assert_true(names.has("Visual") and names.has("Joint_Attach") and names.has("Stump"), "%s has Visual + Joint_Attach + Stump" % pid)
+		assert_lte(tris, 8000, "%s within monster part tri budget (%d)" % [pid, tris])
+
+	# All 6 organic skin PBR texture trios load cleanly.
+	for pair: Array in [["kaiju_scaled", "png"], ["kaiju_chitin", "png"], ["kaiju_bone", "png"],
+			["brown_leather", "jpg"], ["rock_face_03", "jpg"], ["volcanic_rock_tiles", "jpg"]]:
+		var bp: String = "res://assets/textures/materials/%s_albedo.%s" % [pair[0], pair[1]]
+		assert_not_null(load(bp) as Texture2D, "organic skin albedo loads: %s" % bp)
+
+	# MonsterBody builds cleanly with real PBR skin bound and respects Gore Off.
+	var saved_gore: int = Settings.gore
+	Settings.gore = Settings.Gore.OFF
+	var stats: MonsterStats = MonsterGenerator.generate(101, 1)
+	var body := MonsterBody.new()
+	add_child_autofree(body)
+	body.build(self, stats)
+	assert_true(body._hide.get_shader_parameter(&"has_skin_tex") == true, "MonsterBody binds real PBR skin maps")
+	assert_almost_eq(float(body._hide.get_shader_parameter(&"gore")), 0.0, 0.001, "Gore Off sets monster shader gore=0")
+	Settings.gore = saved_gore
+
+
+func test_a8_vfx_flipbooks_shockwave_and_gore_off() -> void:
+	var summary: Dictionary = ContentRegistry.coverage_summary()
+	var vcat: Dictionary = summary["vfx"] as Dictionary
+	var icat: Dictionary = summary["impact_profiles"] as Dictionary
+	assert_eq(int(vcat["real"]), int(vcat["total"]), "all 36 vfx slots marked real")
+	assert_eq(int(icat["real"]), int(icat["total"]), "all 66 impact_profiles slots marked real")
+
+	# Every flipbook texture + shockwave map loads cleanly and obeys <= 1024px budget.
+	for k: StringName in EffectLibrary.FLIPBOOK_PATHS:
+		var tex: Texture2D = EffectLibrary.flipbook_texture(k)
+		assert_not_null(tex, "flipbook loads: %s" % k)
+		var sz: Vector2 = tex.get_size()
+		assert_lte(sz.x, 1024.0, "flipbook width <= 1024: %s" % k)
+		assert_lte(sz.y, 1024.0, "flipbook height <= 1024: %s" % k)
+
+	var ring_tex: Texture2D = load(EffectLibrary.RING_TEX_PATH) as Texture2D
+	var wave_nrm: Texture2D = load(EffectLibrary.WAVE_NRM_PATH) as Texture2D
+	assert_not_null(ring_tex, "shockwave_ring.png loads")
+	assert_not_null(wave_nrm, "shockwave_distort_normal.png loads")
+
+	# Built explosion effect mounts 8x8 flipbook particles, shockwave ring texture, and distortion shader normal map.
+	var exp_node: Node3D = EffectLibrary.build(&"explosion", 1.0)
+	add_child_autofree(exp_node)
+	var first_p: GPUParticles3D = exp_node.get_child(0) as GPUParticles3D
+	assert_not_null(first_p)
+	var qm: QuadMesh = first_p.draw_pass_1 as QuadMesh
+	var dm: StandardMaterial3D = qm.material as StandardMaterial3D
+	assert_eq(dm.particles_anim_h_frames, 8, "explosion flipbook uses 8 h-frames")
+	assert_eq(dm.particles_anim_v_frames, 8, "explosion flipbook uses 8 v-frames")
+	var wave_mi: MeshInstance3D = exp_node.get_meta(&"wave") as MeshInstance3D
+	assert_true((wave_mi.material_override as ShaderMaterial).get_shader_parameter(&"has_distort") == true, "shockwave shader binds distortion normal map")
+
+	# Gore Off still suppresses organic blood VFX & decals.
+	var saved_gore: int = Settings.gore
+	Settings.gore = Settings.Gore.OFF
+	assert_eq(VfxManager.resolve(&"blood_puff"), &"pale_sparks", "Gore Off swaps blood_puff to pale_sparks")
+	assert_eq(VfxManager.resolve(&"blood_mist"), &"", "Gore Off suppresses blood_mist")
+	assert_eq(VfxManager.resolve(&"blood_fountain"), &"spark_fountain", "Gore Off swaps blood_fountain to spark_fountain")
+	Settings.gore = saved_gore
+
+
+func test_a9_biome_kits_trees_water_and_no_coast() -> void:
+	var summary: Dictionary = ContentRegistry.coverage_summary()
+	var bcat: Dictionary = summary["biomes"] as Dictionary
+	assert_eq(int(bcat["real"]), int(bcat["total"]), "all 8 biome slots marked real")
+
+	var names: PackedStringArray = ["tree_conifer", "tree_snow_pine", "tree_broadleaf", "tree_burned", "tree_swamp_cypress",
+		"rock_cliff_pillar", "rock_boulder_cluster", "biome_volcanic_vent", "biome_oil_derrick", "biome_village_hut",
+		"biome_dam_buttress", "biome_ice_floe"]
+	for n: String in names:
+		var path: String = "res://assets/models/nature/%s.glb" % n
+		var ps: PackedScene = load(path) as PackedScene
+		assert_not_null(ps, "nature GLB loads: %s" % n)
+		if ps == null:
+			continue
+		var inst: Node = ps.instantiate()
+		assert_not_null(inst.find_child("Visual", true, false), "%s has a Visual root" % n)
+		var tris: int = 0
+		for mi: Node in inst.find_children("*", "MeshInstance3D", true, false):
+			var mesh: Mesh = (mi as MeshInstance3D).mesh
+			for s: int in mesh.get_surface_count():
+				var arr: Array = mesh.surface_get_arrays(s)
+				var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] as PackedInt32Array
+				tris += floori(float(idx.size()) / 3.0) if idx.size() > 0 else floori(float((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3.0)
+		assert_lte(tris, 4000, "%s within the 4000-tri kit budget" % n)
+		if n.begins_with("tree_"):
+			assert_not_null(inst.find_child("LOD_Billboard*", true, false), "%s carries a LOD_Billboard card" % n)
+		inst.free()
+
+	# Biome trees merge into the prop's 2-surface layout (canopy paint + bark).
+	for id: StringName in [&"forest", &"tundra", &"volcanic", &"swamp"]:
+		var am: ArrayMesh = Prop._tree_mesh_for_biome(id)
+		assert_not_null(am, "biome tree mesh: %s" % id)
+		assert_gte(am.get_surface_count(), 2, "biome tree has canopy + trunk surfaces: %s" % id)
+
+	var water: Shader = load("res://shaders/river_water.gdshader") as Shader
+	assert_not_null(water, "river water shader loads")
+
+	# Inland only: no coastal/ocean asset anywhere under assets/.
+	var stack: Array[String] = ["res://assets"]
+	while not stack.is_empty():
+		var dir: String = stack.pop_back()
+		for sub: String in DirAccess.get_directories_at(dir):
+			stack.append(dir.path_join(sub))
+		for f: String in DirAccess.get_files_at(dir):
+			var low: String = f.to_lower()
+			assert_false(low.contains("ocean") or low.contains("coast") or low.contains("beach"), "no coastal asset: %s" % dir.path_join(f))
+
+
+func test_a10_music_ambience_and_comms() -> void:
+	AudioManager.wait_ready()
+	var summary: Dictionary = ContentRegistry.coverage_summary()
+	var acat: Dictionary = summary["audio"] as Dictionary
+	assert_eq(int(acat["real"]), int(acat["total"]), "all 119 audio slots marked real")
+	var total_real: int = 0
+	var total_slots: int = 0
+	for k: Variant in summary:
+		var c: Dictionary = summary[k] as Dictionary
+		total_real += int(c["real"])
+		total_slots += int(c["total"])
+	assert_eq(total_real, total_slots, "100%% content slot coverage reached (%d/%d)" % [total_real, total_slots])
+
+	# 3 synced 16.0s bar-aligned OGG music stems with loop enabled and gapless crossfade.
+	var stem_len: float = -1.0
+	for id: StringName in AudioManager.MUSIC:
+		var st: AudioStream = AudioManager.stream(id)
+		assert_true(st is AudioStreamOggVorbis, "%s is OGG Vorbis" % id)
+		var ogg: AudioStreamOggVorbis = st as AudioStreamOggVorbis
+		assert_true(ogg.loop, "%s loops seamlessly" % id)
+		assert_between(ogg.get_length(), 15.8, 16.2, "%s is bar-aligned 16s loop" % id)
+		if stem_len < 0.0:
+			stem_len = ogg.get_length()
+		else:
+			assert_almost_eq(ogg.get_length(), stem_len, 0.05, "%s matches primary stem duration" % id)
+
+	# Music phase escalation starts all 3 synced stems together without dropping playback.
+	AudioManager.set_music(0)
+	for phase: int in [1, 2, 3, 4]:
+		AudioManager.set_music(phase)
+		AudioManager._update_music(0.25)
+		for p: AudioStreamPlayer in AudioManager._music:
+			assert_true(p.playing, "music stem keeps playing across phase %d" % phase)
+	AudioManager.set_music(-1)
+
+	# 4 stingers load as non-looping OGGs.
+	for id: StringName in [&"stinger_start", &"stinger_phase", &"stinger_victory", &"stinger_defeat"]:
+		var st: AudioStream = AudioManager.stream(id)
+		assert_true(st is AudioStreamOggVorbis, "%s is OGG Vorbis" % id)
+		assert_false((st as AudioStreamOggVorbis).loop, "%s is a one-shot stinger" % id)
+		assert_gt(st.get_length(), 1.5, "%s has full stinger tail" % id)
+
+	# Looping ambience beds + multi-variant weather/world OGGs.
+	for id: StringName in [&"wind_loop", &"rain_hull"]:
+		var st: AudioStream = AudioManager.stream(id)
+		assert_true(st is AudioStreamOggVorbis, "%s is OGG Vorbis" % id)
+		assert_true((st as AudioStreamOggVorbis).loop, "%s loops seamlessly" % id)
+	assert_true(AudioManager.stream(&"siren") is AudioStreamOggVorbis, "siren is OGG Vorbis")
+	for id: StringName in [&"distant_boom", &"thunder"]:
+		assert_true(AudioManager.stream(id) is AudioStreamRandomizer, "%s has multi-variant pool" % id)
+
+	# Retro VHF radio comms blips: 3 PCM WAV variants, no TTS.
+	var radio: AudioStream = AudioManager.stream(&"radio_static")
+	assert_true(radio is AudioStreamRandomizer, "radio_static uses multi-variant randomizer")
+	assert_gte((radio as AudioStreamRandomizer).streams_count, 3, "radio_static has >= 3 variants")
+	for i: int in (radio as AudioStreamRandomizer).streams_count:
+		_assert_wav_quality((radio as AudioStreamRandomizer).get_stream(i), "radio_static_%d" % i)
+
+
+func test_a11_grading_luts_and_quality_mipmap_tiers() -> void:
+	# All 6 grading presets apply cleanly without clobbering fog settings.
+	var env := Environment.new()
+	env.fog_density = 0.019
+	for key: StringName in [&"dawn", &"day", &"dusk", &"night", &"overcast", &"storm"]:
+		var gp: GradingPreset = GradingPreset.load_preset(key)
+		assert_not_null(gp, "GradingPreset loads: %s" % key)
+		gp.apply_grading_only(env)
+		assert_almost_eq(env.fog_density, 0.019, 0.0001, "apply_grading_only preserves gameplay fog (%s)" % key)
+		assert_true(env.adjustment_enabled, "adjustment enabled (%s)" % key)
+		assert_not_null(env.adjustment_color_correction, "LUT bound (%s)" % key)
+
+	# Mipmap bias & mesh LOD threshold strictly step down from Low -> Medium -> High -> Ultra.
+	var q_low: QualityPreset = Settings.quality_preset(Settings.Quality.LOW)
+	var q_med: QualityPreset = Settings.quality_preset(Settings.Quality.MEDIUM)
+	var q_high: QualityPreset = Settings.quality_preset(Settings.Quality.HIGH)
+	var q_ultra: QualityPreset = Settings.quality_preset(Settings.Quality.ULTRA)
+	assert_gt(q_low.texture_mipmap_bias, q_med.texture_mipmap_bias, "Low mip bias > Medium")
+	assert_gt(q_med.texture_mipmap_bias, q_high.texture_mipmap_bias, "Medium mip bias > High")
+	assert_gt(q_high.texture_mipmap_bias, q_ultra.texture_mipmap_bias, "High mip bias > Ultra")
+	assert_gt(q_low.mesh_lod_threshold, q_med.mesh_lod_threshold, "Low LOD threshold > Medium")
+	assert_gt(q_med.mesh_lod_threshold, q_high.mesh_lod_threshold, "Medium LOD threshold > High")
+	assert_gt(q_high.mesh_lod_threshold, q_ultra.mesh_lod_threshold, "High LOD threshold > Ultra")
+
+
+func test_a12_credits_menu_and_final_audit() -> void:
+	# CreditsMenu loads generated data/art/credits.json and surfaces SIL OFL / CC-BY + CC0 attributions.
+	assert_true(FileAccess.file_exists(CreditsMenu.CREDITS_PATH), "credits.json exists")
+	var cm := CreditsMenu.new()
+	add_child_autofree(cm)
+	cm.refresh()
+	var body: String = cm._text.text
+	assert_string_contains(body, "REQUIRED ATTRIBUTIONS", "CreditsMenu lists required attributions")
+	assert_string_contains(body, "CC0", "CreditsMenu lists CC0 acknowledgments")
+	assert_string_contains(body, "CC-BY-3.0", "CreditsMenu attributes Game-Icons CC-BY-3.0")
+	assert_string_contains(body, "OFL-1.1", "CreditsMenu attributes OFL-1.1 fonts")
+	# Zero placeholders left anywhere in ContentRegistry.
+	var placeholders: Array[Dictionary] = ContentRegistry.placeholder_slots_by_priority()
+	assert_eq(placeholders.size(), 0, "zero placeholder slots remain at A12")
+
+
+

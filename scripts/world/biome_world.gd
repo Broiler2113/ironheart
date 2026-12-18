@@ -19,6 +19,23 @@ const ICE_WATER := Color(0.08, 0.14, 0.2)
 const LAVA := Color(1.0, 0.36, 0.05)
 const MUD := Color(0.22, 0.16, 0.09)
 const WATER := Color(0.16, 0.26, 0.3, 0.75)
+const WATER_SHADER: Shader = preload("res://shaders/river_water.gdshader")
+const DETAIL_WATER_NRM: String = "res://assets/textures/materials/detail_concrete_normal.png"
+const VENT_GLB: String = "res://assets/models/nature/biome_volcanic_vent.glb"
+const NATURE: String = "res://assets/models/nature/"
+## Skyline landmarks per biome: [GLB, count, min scale, max scale].
+const LANDMARKS: Dictionary = {
+	&"forest": [[NATURE + "rock_boulder_cluster.glb", 8, 2.0, 3.5], [NATURE + "biome_village_hut.glb", 5, 1.6, 2.2], [NATURE + "tree_conifer.glb", 24, 2.2, 3.4]],
+	&"swamp": [[NATURE + "tree_swamp_cypress.glb", 22, 2.0, 3.0], [NATURE + "biome_village_hut.glb", 4, 1.6, 2.0]],
+	&"mountains": [[NATURE + "rock_cliff_pillar.glb", 10, 3.0, 5.0], [NATURE + "rock_boulder_cluster.glb", 8, 2.5, 4.0]],
+	&"tundra": [[NATURE + "biome_ice_floe.glb", 10, 2.5, 4.0], [NATURE + "tree_snow_pine.glb", 18, 2.2, 3.2]],
+	&"volcanic": [[NATURE + "biome_volcanic_vent.glb", 6, 2.5, 4.0], [NATURE + "tree_burned.glb", 14, 2.0, 3.0]],
+	&"desert": [[NATURE + "biome_oil_derrick.glb", 7, 1.8, 2.6], [NATURE + "rock_boulder_cluster.glb", 6, 2.5, 4.0]],
+	&"dam": [[NATURE + "rock_cliff_pillar.glb", 8, 3.0, 4.5], [NATURE + "tree_conifer.glb", 16, 2.2, 3.2]],
+	&"city": [[NATURE + "tree_broadleaf.glb", 14, 2.0, 2.8]],
+}
+## How far past the edge rubble the landmarks stand (min, max m).
+const LANDMARK_BAND := Vector2(30.0, 110.0)
 ## Fires burn out under water this deep (m).
 const DOUSE_DEPTH: float = 0.5
 
@@ -47,12 +64,13 @@ func setup(p_city: City, p_def: BiomeDef, features: Dictionary) -> void:
 	_build_lakes()
 	_build_vents(features["vents"])
 	_build_mud(features["mud"])
+	_build_landmarks()
 	var d: int = features["dam"]
 	if d >= 0:
 		dam = city.buildings[d]
 		_dam_cells = dam.grid.alive_count
 		_water = MeshUtil.add(MeshUtil.box_mesh(Vector3(city.layout.half_size * 2.0, 1.0, city.layout.half_size - BiomeGen.DAM_Z)),
-			MeshUtil.unshaded(WATER, true), self, Vector3(0.0, -1.0, (city.layout.half_size + BiomeGen.DAM_Z) * 0.5))
+			_water_mat(), self, Vector3(0.0, -1.0, (city.layout.half_size + BiomeGen.DAM_Z) * 0.5))
 		_water.visible = false
 		Events.building_damaged.connect(_on_building_damaged)
 	Events.explosion.connect(_on_explosion)
@@ -209,12 +227,14 @@ func _build_peaks(peaks: Array[Dictionary]) -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "PeakRock"
 	mmi.multimesh = mm
-	mmi.material_override = MeshUtil.mat(City.snowed(def.edge, 0.4), 1.0)
+	var peak_slug: String = "volcanic_rock_tiles" if def.id == &"volcanic" else ("snow_02" if def.id == &"tundra" else "rock_face_03")
+	var peak_tint: Color = City.snowed(def.edge, 0.4).lerp(Color.WHITE, 0.28)
+	mmi.material_override = MeshUtil.pbr_mat(peak_slug, peak_tint, 0.96, 0.0, 0.08, true, false)
 	add_child(mmi)
 
 
 func _build_slabs(slabs: Array[Dictionary]) -> void:
-	var mat := MeshUtil.mat(City.snowed(SNOW.darkened(0.15)), 0.9)
+	var mat := MeshUtil.pbr_mat("snow_02", City.snowed(SNOW.darkened(0.08)), 0.88, 0.0, 0.12, true, false)
 	var mesh := MeshUtil.box_mesh(def.slab_size)
 	for s: Dictionary in slabs:
 		var n: Vector3 = s["normal"]
@@ -264,12 +284,17 @@ func _build_vents(vents: Array[Vector2]) -> void:
 	body.collision_mask = 0
 	add_child(body)
 	var cone := Building.frustum_mesh(Building.frustum_points(Vector2(12.0, 12.0), Vector2(4.0, 4.0), 10.0))
-	var rock := MeshUtil.mat(Color(0.1, 0.09, 0.08), 1.0)
-	var glow := MeshUtil.mat(LAVA, 0.6, 0.0, LAVA, 3.0)
+	var rock := MeshUtil.pbr_mat("volcanic_rock_tiles", Color(0.28, 0.25, 0.23), 0.96, 0.0, 0.12, true, false)
+	var glow := MeshUtil.mat(LAVA, 0.55, 0.0, LAVA, 3.6)
 	var disc := MeshUtil.cylinder_mesh(1.0, 1.0, 0.1, 24)
+	var xfs: Array[Transform3D] = []
+	for v: int in vents.size():
+		xfs.append(Transform3D(Basis.IDENTITY, _v3(vents[v])))
+	if _glb_multimesh(VENT_GLB, xfs, "VentCaldera", {"caldera": rock, "lava": glow}) == 0:  # no kit: the plain cone
+		for v: int in vents.size():
+			MeshUtil.add(cone, rock, self, _v3(vents[v]))
 	for v: int in vents.size():
 		var at: Vector3 = _v3(vents[v])
-		MeshUtil.add(cone, rock, self, at)
 		var cs := CollisionShape3D.new()
 		var shape := ConvexPolygonShape3D.new()
 		shape.points = Building.frustum_points(Vector2(12.0, 12.0), Vector2(4.0, 4.0), 10.0)
@@ -294,8 +319,92 @@ func _build_mud(mud: Array[Dictionary]) -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "Mud"
 	mmi.multimesh = mm
-	mmi.material_override = MeshUtil.mat(MUD, 0.35)
+	mmi.material_override = MeshUtil.pbr_mat("brown_mud_02", Color(0.62, 0.5, 0.4), 0.35, 0.0, 0.15, true, false)
 	add_child(mmi)
+
+
+## Skyline set dressing past the edge rubble (A9 biome kits): out of reach,
+## no collision, one MultiMesh per GLB part so a biome costs a few draws.
+func _build_landmarks() -> void:
+	var kit: Array = LANDMARKS.get(def.id, []) as Array
+	if kit.is_empty():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([city.city_seed, &"landmarks"])
+	var reach: float = city.layout.half_size + 4.0
+	var mats: Dictionary = {
+		"caldera": MeshUtil.pbr_mat("volcanic_rock_tiles", Color(0.28, 0.25, 0.23), 0.96, 0.0, 0.10, true, false),
+		"lava": MeshUtil.mat(LAVA, 0.55, 0.0, LAVA, 3.4),
+		"cliff": MeshUtil.pbr_mat("rock_face_03", Color(0.62, 0.60, 0.58), 0.96, 0.0, 0.08, true, false),
+		"boulder": MeshUtil.pbr_mat("rock_face_03", Color(0.58, 0.56, 0.54), 0.96, 0.0, 0.12, true, false),
+		"ice": MeshUtil.pbr_mat("snow_02", Color(0.76, 0.88, 0.96), 0.28, 0.05, 0.10, true, false),
+	}
+	for entry: Array in kit:
+		var path: String = entry[0]
+		var count: int = entry[1]
+		var lo: float = entry[2]
+		var hi: float = entry[3]
+		var xfs: Array[Transform3D] = []
+		for k: int in count:
+			var side: int = rng.randi_range(0, 3)
+			var along: float = rng.randf_range(-reach, reach)
+			var out: float = reach + rng.randf_range(LANDMARK_BAND.x, LANDMARK_BAND.y)
+			var p := Vector3(along, 0.0, out).rotated(Vector3.UP, PI * 0.5 * float(side))
+			var s: float = rng.randf_range(lo, hi)
+			xfs.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)).scaled(Vector3.ONE * s), p))
+		_glb_multimesh(path, xfs, "Landmark_" + path.get_file().get_basename(), mats)
+
+
+## Instances every mesh part of the GLB at each transform. Returns the number
+## of MultiMeshInstance3D nodes made (0 when the GLB is missing).
+func _glb_multimesh(path: String, xfs: Array[Transform3D], node_name: String, mat_map: Dictionary = {}) -> int:
+	if xfs.is_empty() or not ResourceLoader.exists(path):
+		return 0
+	var ps: PackedScene = load(path) as PackedScene
+	if ps == null:
+		return 0
+	var inst: Node = ps.instantiate()
+	var parts: Array = []
+	_collect_parts(inst, Transform3D.IDENTITY, parts)
+	inst.free()
+	for i: int in parts.size():
+		var mesh: Mesh = parts[i][0]
+		var part_xf: Transform3D = parts[i][1]
+		var pname: String = String(parts[i][2]).to_lower()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = xfs.size()
+		for k: int in xfs.size():
+			mm.set_instance_transform(k, xfs[k] * part_xf)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "%s_%d" % [node_name, i]
+		mmi.multimesh = mm
+		for key: String in mat_map:
+			if pname.contains(key):
+				mmi.material_override = mat_map[key] as Material
+				break
+		add_child(mmi)
+	return parts.size()
+
+
+static func _collect_parts(node: Node, parent_xf: Transform3D, out: Array) -> void:
+	var xf: Transform3D = parent_xf * (node as Node3D).transform if node is Node3D else parent_xf
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null and not String(node.name).begins_with("LOD_"):
+		out.append([(node as MeshInstance3D).mesh, xf, String(node.name)])
+	for c: Node in node.get_children():
+		_collect_parts(c, xf, out)
+
+
+## Inland river / floodwater surface (no coast or ocean maps anywhere).
+func _water_mat() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = WATER_SHADER
+	m.set_shader_parameter("shallow_color", WATER)
+	if ResourceLoader.exists(DETAIL_WATER_NRM):
+		m.set_shader_parameter("detail_normal_tex", load(DETAIL_WATER_NRM) as Texture2D)
+		m.set_shader_parameter("has_detail_normal", true)
+	return m
 
 
 static func _v3(p: Vector2) -> Vector3:

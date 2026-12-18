@@ -98,6 +98,29 @@ func active_count() -> int:
 	return _order.size()
 
 
+## Displaces active small debris inside the passing shockwave ring [r_inner, r_outer] (spec v2.1 4.5).
+func apply_shockwave(origin: Vector3, r_inner: float, r_outer: float, energy: float) -> int:
+	var moved: int = 0
+	var r0_sq: float = r_inner * r_inner
+	var r1_sq: float = r_outer * r_outer
+	var push_scale: float = clampf(energy / 1200.0, 0.5, 2.5)
+	for i: int in _order:
+		var b: RigidBody3D = _bodies[i]
+		if b.freeze or not b.visible:
+			continue
+		var diff: Vector3 = b.global_position - origin
+		var d_sq: float = diff.x * diff.x + diff.z * diff.z
+		if d_sq < r0_sq or d_sq > r1_sq:
+			continue
+		var flat := Vector3(diff.x, 0.0, diff.z)
+		var dir: Vector3 = flat.normalized() if flat.length_squared() > 0.01 else Vector3.FORWARD
+		var spd: float = clampf(9.0 * push_scale, 4.0, 22.0)
+		b.sleeping = false
+		b.linear_velocity += dir * spd + Vector3.UP * (spd * 0.45)
+		moved += 1
+	return moved
+
+
 func _physics_process(delta: float) -> void:
 	for k: int in range(_order.size() - 1, -1, -1):
 		var i: int = _order[k]

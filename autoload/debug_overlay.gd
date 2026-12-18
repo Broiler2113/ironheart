@@ -17,6 +17,11 @@ var _capture_frames: int = 0
 var _capture_setup: String = ""
 
 
+## Spec v2.1 0 & 1.2: the F3 debug overlay is only allowed in debug builds.
+func can_show_in_build(is_debug: bool = OS.is_debug_build()) -> bool:
+	return is_debug
+
+
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -32,6 +37,10 @@ func _ready() -> void:
 	panel.add_child(_label)
 	add_child(panel)
 	visible = false
+	if not can_show_in_build():
+		set_process(false)
+		set_process_unhandled_input(false)
+		return
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture="):
 			_capture_path = arg.get_slice("=", 1)
@@ -55,6 +64,8 @@ func setup_value(key: String) -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not can_show_in_build():
+		return
 	if event.is_action_pressed(&"debug_overlay"):
 		visible = not visible
 		_timer = 0.0
@@ -139,6 +150,11 @@ func _tick_capture() -> void:
 		RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
 		RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
+	var vram_mb: float = float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)) / 1048576.0
+	var tex_mb: float = float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)) / 1048576.0
+	var buf_mb: float = float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED)) / 1048576.0
+	print("capture vram: total %.1f MB (textures %.1f MB, buffers %.1f MB), load %.2f s" % [
+		vram_mb, tex_mb, buf_mb, float(Time.get_ticks_msec()) / 1000.0])
 	var img: Image = get_viewport().get_texture().get_image()
 	var path: String = _capture_path
 	_capture_path = ""

@@ -1,11 +1,9 @@
 extends Scenario
-## M8: the cockpit and HUD run on live data. Each console screen follows the
-## game (damage schematic, radar, monster status, power / heat) and turns
-## to static under an EMP; the windshield takes cracks and fluids and the
-## wiper clears the fluids; the interior lighting follows the alert state;
-## the HUD shows the objective, comms and threat arrows, and degrades with
-## sensor damage while the radar gets noisy, then goes blank. M10: cracks
-## in the glass open the External bus low-pass.
+## Spec v2.1 X2 (replaces v2 M8 HUD): the cockpit runs 7 diegetic screens S1..S7
+## plus the glass-projected HUD (zero flat overlay, zero enemy health displays).
+## Verifies live S1..S7 data, EMP static, glass cracks & wiper, exterior low-pass,
+## interior lighting alerts, glass projection + strut occlusion, sensor degradation,
+## and non-numeric enemy analysis / condition events.
 
 var mech: Mech = null
 
@@ -19,49 +17,66 @@ func run() -> void:
 	var cp: Cockpit = mech.cockpit
 	var canvas: HudCanvas = arena.hud.canvas
 	await wait(0.3)
-	var screens: Dictionary = {}
-	for s: CockpitScreen in cp.screens:
-		screens[s.kind] = s
-	check(screens.size() == 4, "four console screens")
+	var hud_node: Node = arena.hud
+	check(not (hud_node is CanvasLayer), "no flat CanvasLayer HUD overlay in missions")
+	check(cp.screens.size() == 7, "seven required cockpit screens S1..S7 (%d)" % cp.screens.size())
 	check(canvas.objective != "", "the objective is shown (%s)" % canvas.objective)
 	check(canvas.comms_text().begins_with("CONTROL"), "fight start comms (%s)" % canvas.comms_text())
 
-	var sch: CockpitScreen = screens[CockpitScreen.Kind.SCHEMATIC]
-	check(is_equal_approx(float(sch.data["parts"][&"legs"]), 1.0), "schematic: legs intact")
+	var s1: CockpitScreen = cp.screen_by_id(&"S1")
+	check(is_equal_approx(float(s1.data["parts"][&"legs"]), 1.0), "S1 schematic: legs intact")
 	_hp(&"legs", 0.4)
 	await wait(0.1)
-	check(is_equal_approx(float(sch.data["parts"][&"legs"]), 0.4), "schematic: legs at %.2f" % float(sch.data["parts"][&"legs"]))
+	check(is_equal_approx(float(s1.data["parts"][&"legs"]), 0.4), "S1 schematic: legs at %.2f" % float(s1.data["parts"][&"legs"]))
 
-	var radar: CockpitScreen = screens[CockpitScreen.Kind.RADAR]
+	var s2: CockpitScreen = cp.screen_by_id(&"S2")
 	var mon: Monster = arena.monster
 	var dist: float = Vector2(mon.global_position.x - mech.global_position.x, mon.global_position.z - mech.global_position.z).length()
-	check(absf((radar.data["monster"] as Vector2).length() - dist) < 1.0, "radar: monster at %.0f m" % dist)
+	check(absf((s2.data["monster"] as Vector2).length() - dist) < 1.0, "S2 tactical: monster at %.0f m" % dist)
 	var yaw: float = mech.torso_world_yaw()
 	mon.global_position = mech.global_position + Vector3(cos(yaw), 0.0, -sin(yaw)) * 100.0
 	await wait(0.1)
-	var blip: Vector2 = radar.data["monster"]
-	check(blip.x > 90.0 and absf(blip.y) < 10.0, "radar: the blip follows the monster to the right (%s)" % blip)
+	var blip: Vector2 = s2.data["monster"]
+	check(blip.x > 90.0 and absf(blip.y) < 10.0, "S2 tactical: blip tracks monster right (%s)" % blip)
 	var standing: int = arena.city.buildings.filter(func(b: Building) -> bool: return b.grid.alive_count > 0).size()
-	check((radar.data["buildings"] as Array).size() == standing, "radar: %d buildings" % standing)
-	check((radar.data["hazards"] as Array).size() == 10, "radar: the 10 explosive hazards (%d)" % (radar.data["hazards"] as Array).size())
+	check((s2.data["buildings"] as Array).size() == standing, "S2 tactical: %d buildings" % standing)
+	check((s2.data["hazards"] as Array).size() == 10, "S2 tactical: 10 hazards (%d)" % (s2.data["hazards"] as Array).size())
 
-	var ms: CockpitScreen = screens[CockpitScreen.Kind.MONSTER]
+	var s3: CockpitScreen = cp.screen_by_id(&"S3")
 	mon.kill_part(&"tail")
 	await wait(0.1)
-	var tail: Array = (ms.data["rows"] as Array).filter(func(r: Array) -> bool: return r[0] == "TAIL")
-	check(tail.size() == 1 and tail[0][2] == "SEVERED", "monster status: tail severed (%s)" % [tail])
+	check(not s3.data.has("health"), "S3 analysis: ZERO enemy health key")
+	var tail: Array = (s3.data["rows"] as Array).filter(func(r: Array) -> bool: return str(r[0]) == "TAIL")
+	check(tail.size() == 1 and str(tail[0][1]) == "SEVERED", "S3 analysis: tail qualitative state SEVERED (%s)" % [tail])
 
-	var pw: CockpitScreen = screens[CockpitScreen.Kind.POWER]
-	var alloc: Vector3 = pw.data["alloc"]
+	var s4: CockpitScreen = cp.screen_by_id(&"S4")
+	var alloc: Vector3 = s4.data["alloc"]
 	mech.power.select(PowerSystem.Preset.WEAPONS)
 	mech.heat.add(mech.heat.max_heat * 0.5)
 	await wait(1.0)
-	check((pw.data["alloc"] as Vector3).x > alloc.x + 0.1, "power: the weapons preset shows (%s)" % pw.data["alloc"])
-	check(float(pw.data["heat"]) > 0.3, "power: heat %.2f" % float(pw.data["heat"]))
+	check((s4.data["alloc"] as Vector3).x > alloc.x + 0.1, "S4 systems: weapons preset shows (%s)" % s4.data["alloc"])
+	check(float(s4.data["heat"]) > 0.3, "S4 systems: heat %.2f" % float(s4.data["heat"]))
+
+	var s5: CockpitScreen = cp.screen_by_id(&"S5")
+	var s6: CockpitScreen = cp.screen_by_id(&"S6")
+	var s7: CockpitScreen = cp.screen_by_id(&"S7")
+	check(str(s5.data["objective"]) != "", "S5 comms: shows live objective")
+	check(s6.data.has("slots"), "S6 support: shows deck status")
+	check(int(s7.data["bpm"]) >= 58, "S7 feed: live pilot vitals BPM (%d)" % int(s7.data["bpm"]))
+
+	# Glass projection test: pane center hits glass; point behind physical strut is occluded.
+	var pane_dir: Vector3 = (cp.glass_regions[0].local_center - cp.eye_position).normalized()
+	var ahead_world: Vector3 = cp.to_global(cp.eye_position + pane_dir * 50.0)
+	var p_ahead: Dictionary = cp.project_world_to_glass(ahead_world, cp.to_global(cp.eye_position))
+	check(bool(p_ahead["visible"]) and not bool(p_ahead["occluded_by_strut"]), "glass projection: center target visible on glass")
+	var strut_dir: Vector3 = (cp.strut_boxes[0].get_center() - cp.eye_position).normalized()
+	var behind_strut: Vector3 = cp.to_global(cp.eye_position + strut_dir * 50.0)
+	var p_strut: Dictionary = cp.project_world_to_glass(behind_strut, cp.to_global(cp.eye_position))
+	check(not bool(p_strut["visible"]) and bool(p_strut["occluded_by_strut"]), "glass projection: physical strut occludes target behind it")
 
 	Events.emp_hit.emit(0.5)
 	await wait(0.05)
-	check(cp.screens.all(func(s: CockpitScreen) -> bool: return s.emp_active()), "an EMP turns every screen to static")
+	check(cp.screens.all(func(s: CockpitScreen) -> bool: return s.emp_active()), "an EMP turns all 7 screens to static")
 	await wait(0.6)
 	check(not cp.screens.any(func(s: CockpitScreen) -> bool: return s.emp_active()), "and they come back")
 
@@ -112,10 +127,10 @@ func run() -> void:
 
 	_hp(&"sensors", 0.1)
 	await wait(0.1)
-	check(arena.hud.degradation > 0.4 and float(radar.data["noise"]) > 0.4, "damaged sensors: HUD %.2f, radar noise %.2f" % [arena.hud.degradation, float(radar.data["noise"])])
+	check(arena.hud.degradation > 0.4 and float(s2.data["noise"]) > 0.4, "damaged sensors: HUD %.2f, tactical noise %.2f" % [arena.hud.degradation, float(s2.data["noise"])])
 	_hp(&"sensors", 0.0)
 	await wait(0.1)
-	check(arena.hud.degradation == 1.0 and bool(radar.data["blank"]), "destroyed sensors: full distortion, radar blank")
+	check(arena.hud.degradation == 1.0 and bool(s2.data["blank"]), "destroyed sensors: full distortion, tactical blank")
 
 
 func _hp(c: StringName, frac: float) -> void:

@@ -32,6 +32,7 @@ step() {
 step import "$GODOT" --headless --path . --import
 step lint "$GODOT" --headless --path . --script res://tools/lint.gd
 step load "$GODOT" --headless --path . --quit
+step assets env GODOT="$GODOT" bash tools/check_assets.sh
 step unit "$GODOT" --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json
 if [ "${1:-}" != "--fast" ] && [ $FAIL -eq 0 ]; then  # a parse error would hang a scenario
 	for scn in tests/scenarios/*.tscn; do

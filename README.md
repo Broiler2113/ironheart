@@ -7,9 +7,10 @@ roguelike run of missions against procedurally assembled monsters (spec v2),
 one milestone at a time; `CLAUDE.md` tracks the progress.
 
 Built with **Godot 4.8** (`godot --version` → `4.8.stable.official.6b1d9928d`),
-GDScript only, no external runtime dependencies. All art and audio are
-procedural placeholders, loaded through named slots so real assets can be
-dropped in later.
+GDScript only, no external runtime dependencies. All 508 content slots ship with
+verified CC0 / CC-BY / SIL OFL and deterministic hard-surface/DSP assets tracked
+in `assets/ASSET_MANIFEST.json` and `CREDITS.md` (with procedural fallbacks
+retained via `ContentRegistry`).
 
 ## Run
 
@@ -44,7 +45,7 @@ The same `-- --start` and `-- --quality=` arguments work on an exported build.
 | Power preset Weapons / Shield / Mobility / Balanced | 1 / 2 / 3 / 4 | LB + D-pad up / right / down / left |
 | Fine power adjustment | Ctrl + 1/2/3 | n/a |
 | Cycle target part | Tab, mouse wheel | Tap right stick click |
-| Repair (press to open, Tab to choose a part, press again to confirm; last row cancels) | H | n/a yet |
+| Repair (press to open diegetic selector; `1`–`7`, Tab/wheel, Up/Down, or click a part on S1 SCHEMATIC in panel mode to choose; press again/Enter to confirm, Esc to cancel) | H | n/a yet |
 | Windshield wipers | B | n/a |
 | Panel mode: hand cursor on the console's buttons, switches and vent lever (each also has its hotkey above; Settings has "Hotkeys only") | Hold Ctrl, click LMB | Hold Back, A |
 | Skip intro | Enter | A |
@@ -258,24 +259,26 @@ lighting features, shadows, particle counts and the debris and decal caps
 
 ## Audio
 
-All sound is generated at startup (no audio assets yet). Inside the cockpit
-you hear the mech: footfalls with a sub-bass thump, servos that whine with
-speed and turning, a reactor hum that rises with heat, the rotary's spin-up
-and fire, the plasma charge whine, vents, and alarms for heat, critical
-damage, lost components, lock-on and a monster attack starting close by.
-Hits sound different on armor, flesh and weak points. The outside world
-(the monster, buildings, explosions, debris, sirens, wind) is muffled by
-the cockpit and comes through clearer as the windshield cracks or the
-cockpit takes damage. Rain drums on the hull and thunder rolls in storms
-(weather arrives with a later milestone; missions are clear for now). The music
-builds in layers with the phases, from an ambient pad to percussion to the
-full arrangement, with stingers for the start, each phase change, the win
-and the loss. Comms lines play radio static.
+All 119 sound events ship with mastered real audio assets (`172` 44.1 kHz 16-bit
+PCM WAV SFX files at -3 dBFS with 3-variant `AudioStreamRandomizer` pools on
+frequent events, `7` stereo OGG adaptive music stems and stingers at -18 LUFS,
+`9` OGG weather/world ambience assets at -24 LUFS, and `3` retro VHF radio-blip
+WAV variants for comms; zero TTS). Inside the cockpit you hear the mech:
+footfalls with a sub-bass thump, servos that whine with speed and turning, a
+reactor hum that rises with heat, the rotary's spin-up and fire, the plasma
+charge whine, vents, and alarms for heat, critical damage, lost components,
+lock-on and a monster attack starting close by. Hits sound different on armor,
+flesh and weak points. The outside world (the monster, buildings, explosions,
+debris, sirens, wind) is muffled by the cockpit and comes through clearer as
+the windshield cracks or the cockpit takes damage. Rain drums on the hull and
+thunder rolls in storms. The music builds in three bar-aligned 16 s layers
+(ambient, percussion, full) with stingers for the start, each phase change, the
+win and the loss. Comms lines play retro VHF radio static and telemetry blips.
 
-Every sound is a named event in `data/audio/sound_bank.tres`. To use a real
-recording, set the event's `stream`; its procedural recipe is then ignored.
-Recorded comms lines go in events named `vo_<key>_<index>` (the line's key
-in the comms script and its position in that key's list).
+Every sound is a named event in `data/audio/sound_bank.tres` with its bound
+`stream` / `variants` (retaining `SoundSynth` fallbacks if a stream is cleared).
+Recorded comms lines can be dropped into events named `vo_<key>_<index>` (the
+line's key in the comms script and its position in that key's list).
 
 ## Mech damage
 
@@ -435,3 +438,54 @@ god mode, then prints a table of results, clear times and survival per
 region, flagging wins outside 5 to 8 minutes and regions under 50%
 survival (also written to `user://balance_report.md`; the last report is in
 `docs/BALANCE.md`).
+
+## Spec v2.1 Features
+
+- **Diegetic Glass HUD & Six Cockpits:** All mission telemetry renders onto
+  cockpit windshield `GlassRegion` viewports and seven interior CRT screens
+  (`S1`–`S7`), with physical strut occlusion, crack/EMP/ECM degradation, and
+  zero enemy health bars or floating damage numbers. Six purchasable cockpit
+  variants trade field of view and HUD glass space against cockpit exposure.
+- **Vision Assist & Gameplay Hooks:** Three sensor tiers unlock target/part
+  frames, exact attack-shape danger zones, structural integrity overlays, and
+  smoke/fog wireframe vision; Sync Ratio, Emergency Power countdown, Analysis
+  Scan, Attack Pattern Readout, and Briefing Consensus tie cockpit feel into
+  combat decisions.
+- **Enemy Mechs, Rival & Module Salvage:** Seven hostile archetypes across nine
+  chassis silhouettes and five fair pilot tiers (reaction floor >= 0.25 s,
+  telegraphed heavy attacks) fight in Duel, Skirmish, Raid Defence, and Ambush
+  encounters alongside a persistent adaptive run Rival. Only enemy mechs drop
+  rare modules (monsters never drop modules), with a clean-disarm guarantee
+  (<= 1.5x overkill) and keep-one post-fight salvage selection.
+- **Impact System & Destruction Feel:** `ImpactDirector` drives camera kick,
+  cockpit flashes/rattle/sparks, distance-delayed audio, LF rumble, music
+  ducking, concussion audio, contrast beats, staged six-phase building
+  collapses, and expanding shockwaves (hopping cars, cascading window bursts,
+  swaying trees/lamps, scattering birds, dust columns, aftershocks) — with zero
+  time scaling or hit-stop, a <= 3 flashes/s photosensitivity cap, and full
+  accessibility sliders plus a Reduced Effects preset. Live tuning is available
+  in `scenes/dev/impact_lab.tscn`.
+
+## Asset Pipeline, Budgets & Credits (A0–A12)
+
+All **508 / 508 (100.0%)** slots in `data/content_slots.json` are backed by
+real, license-audited assets under `assets/` (tracked with **Git LFS** via
+`.gitattributes`):
+
+- **Manifest & Licenses:** 49 entries in `assets/ASSET_MANIFEST.json` — strictly
+  `CC0-1.0`, `CC-BY-3.0` (Game-Icons HUD glyphs), and `SIL OFL-1.1` (Barlow
+  Condensed, Chakra Petch, Share Tech Mono). Zero Tier 3 licenses, zero
+  AI-generated assets, zero TTS, zero coastal/ocean assets.
+- **Credits:** Generated into `CREDITS.md` and `data/art/credits.json` by
+  `tools/gen_credits.py` and displayed in-game via `CreditsMenu` on the main
+  menu.
+- **Footprint & Memory (A11 measured):** `assets/` totals **115 MB** (`0`
+  unreferenced files per `tools/prune_unused.py`); real Vulkan VRAM measures
+  **349.4 MB** on Medium (budget 2.5 GB) and **732.7 MB** on High (budget 4.5
+  GB); cold arena load is **4.36 s** (budget < 15 s); `stream_traverse` commit
+  peak is **2.65 ms** (budget <= 4 ms); `perf_budget` High runs at **4.71 ms**
+  mean / **15.35 ms** p99; 30-minute soak (`--soak=1800`) passes with **0**
+  warnings or errors.
+- **Validation:** Run `tools/check_assets.sh` (and `tools/check.sh`) to verify
+  manifest schema, license policy, credits freshness, 100% slot coverage, and
+  all asset/gameplay QA tests (`tests/unit/test_assets.gd`).

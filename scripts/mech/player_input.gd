@@ -29,6 +29,9 @@ var _boost_time: float = -1.0
 var _shoulder_time: float = -1.0
 var _shoulder_from_joy: bool = false
 var _cycle: int = 0
+var _repair_pick: int = -1
+var _repair_cycle: int = 0
+var _repair_confirm: bool = false
 var _lb: bool = false
 var _rb: bool = false
 var _chord: bool = false  ## the held shoulder buttons were used in a chord
@@ -68,6 +71,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cycle = 1
 	elif event.is_action_pressed(&"cycle_target_prev"):
 		_cycle = -1
+	var ke := event as InputEventKey
+	if ke and ke.pressed and not ke.echo and not Input.is_action_pressed(&"panel_mode"):
+		if ke.keycode >= KEY_1 and ke.keycode <= KEY_7:
+			_repair_pick = int(ke.keycode) - int(KEY_1)
+		elif ke.keycode == KEY_UP:
+			_repair_cycle = -1
+		elif ke.keycode == KEY_DOWN:
+			_repair_cycle = 1
+		elif ke.keycode == KEY_ENTER or ke.keycode == KEY_KP_ENTER:
+			_repair_confirm = true
 
 
 func poll(delta: float) -> void:
@@ -160,6 +173,12 @@ func poll(delta: float) -> void:
 			_chord = true
 	c.cycle_target = _cycle
 	_cycle = 0
+	c.repair_pick = _repair_pick
+	_repair_pick = -1
+	c.repair_cycle = _repair_cycle
+	_repair_cycle = 0
+	c.repair_confirm = _repair_confirm
+	_repair_confirm = false
 	if panel:
 		c.fire_left = false
 		c.fire_right = false

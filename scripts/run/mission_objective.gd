@@ -20,6 +20,8 @@ var overrun: float = 0.0
 var time: float = 0.0
 var distance: float = INF
 var reason: StringName = &""
+var hostiles_remaining: int = 0
+var rival_callsign: String = ""
 
 
 func _init(d: MissionDef) -> void:
@@ -34,7 +36,7 @@ func update(delta: float, dist: float) -> State:
 	distance = dist
 	var near: bool = dist < def.radius
 	match def.kind:
-		MissionDef.Kind.DEFEND:
+		MissionDef.Kind.DEFEND, MissionDef.Kind.RAID_DEFENCE:
 			if near:
 				site_hp = maxf(site_hp - def.site_dps * delta, 0.0)
 			if site_hp <= 0.0:
@@ -58,6 +60,12 @@ func update(delta: float, dist: float) -> State:
 	return state
 
 
+func complete_mech_objective() -> void:
+	if state == State.RUNNING:
+		hostiles_remaining = 0
+		state = State.WON
+
+
 func _lose(why: StringName) -> void:
 	state = State.LOST
 	reason = why
@@ -67,7 +75,7 @@ func _lose(why: StringName) -> void:
 func status() -> String:
 	match def.kind:
 		MissionDef.Kind.DEFEND:
-			return "DEFEND THE SITE  %d%%" % ceili(site_hp / def.site_hp * 100.0)
+			return "DEFEND THE SITE  %d%%" % ceili(site_hp / maxf(def.site_hp, 1.0) * 100.0)
 		MissionDef.Kind.EVACUATION:
 			return "EVACUATION  %d%%%s" % [floori(progress * 100.0), "  STALLED" if distance < def.radius else ""]
 		MissionDef.Kind.INTERCEPT:
@@ -75,6 +83,12 @@ func status() -> String:
 		MissionDef.Kind.SURVIVE:
 			var left: int = ceili(maxf(def.duration - time, 0.0))
 			return "EXTRACTION IN %d:%02d" % [floori(left / 60.0), left % 60]
+		MissionDef.Kind.DUEL:
+			return "DUEL: NEUTRALIZE %s" % (rival_callsign if rival_callsign != "" else "HOSTILE ACE")
+		MissionDef.Kind.SKIRMISH:
+			return "SKIRMISH: %d HOSTILE%s REMAINING" % [hostiles_remaining, "S" if hostiles_remaining != 1 else ""]
+		MissionDef.Kind.RAID_DEFENCE:
+			return "RAID DEFENCE  SITE %d%%  HOSTILES %d" % [ceili(site_hp / maxf(def.site_hp, 1.0) * 100.0), hostiles_remaining]
 	return "HUNT: KILL THE MONSTER"
 
 

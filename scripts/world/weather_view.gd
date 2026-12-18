@@ -14,6 +14,10 @@ var fight: bool = true
 var strikes: int = 0
 var _env: Environment = null
 var _sky: ProceduralSkyMaterial = null
+var _pano_sky: PanoramaSkyMaterial = null
+var _hdri_key: StringName = &""
+var _grading_cache: Dictionary = {}  ## key -> GradingPreset
+var _grading_key: StringName = &""
 var _sun: DirectionalLight3D = null
 var _particles: GPUParticles3D = null
 var _particle_kind: StringName = &""
@@ -57,6 +61,51 @@ func _process(delta: float) -> void:
 	_apply()
 
 
+func _pick_hdri_key(w_id: StringName, tod: StringName) -> StringName:
+	if tod == &"night":
+		return &"night"
+	if w_id == &"storm" or w_id == &"blizzard" or w_id == &"ash" or w_id == &"sandstorm":
+		return &"storm"
+	if w_id == &"overcast" or w_id == &"rain" or w_id == &"fog" or w_id == &"snow":
+		if tod == &"day":
+			return &"overcast"
+	if tod == &"dawn" or tod == &"dusk" or tod == &"day":
+		return tod
+	return &"overcast"
+
+
+func _apply_hdri_sky(key: StringName, light: float) -> bool:
+	var slot_id: String = "sky.hdri.%s" % String(key)
+	if not ContentRegistry.is_real(slot_id):
+		return false
+	if key != _hdri_key or _pano_sky == null:
+		var p: String = ContentRegistry.resolve_path(slot_id)
+		var tex: Texture2D = load(p) as Texture2D if p != "" and ResourceLoader.exists(p) else null
+		if tex == null:
+			return false
+		if _pano_sky == null:
+			_pano_sky = PanoramaSkyMaterial.new()
+		_pano_sky.panorama = tex
+		_hdri_key = key
+		if _env and _env.sky:
+			_env.sky.sky_material = _pano_sky
+	_pano_sky.energy_multiplier = clampf(0.45 + light * 0.55, 0.25, 1.25)
+	return true
+
+
+func _apply_grading(key: StringName) -> void:
+	if _env == null or key == _grading_key:
+		return
+	var preset: GradingPreset = _grading_cache.get(key) as GradingPreset
+	if preset == null:
+		preset = GradingPreset.load_preset(key)
+		if preset != null:
+			_grading_cache[key] = preset
+	if preset != null:
+		preset.apply_grading_only(_env)
+		_grading_key = key
+
+
 ## Pushes the blended weather into the environment; the sky only when it
 ## changes (each sky change re-renders its radiance).
 func _apply() -> void:
@@ -66,12 +115,19 @@ func _apply() -> void:
 	var stamp: String = "%s%s%s%.2f%.2f" % [w.weather, w.next_weather, w.time_of_day, w.blend, light]
 	if stamp != _stamp:
 		_stamp = stamp
-		var grey := Color(0.5, 0.52, 0.55)
-		var dull: float = clampf(1.0 - light, 0.0, 0.7)  # overcast skies lose their colour
-		_sky.sky_top_color = t.sky_top.lerp(grey * t.sky_top.get_luminance() * 2.0, dull) * light
-		_sky.sky_horizon_color = t.sky_horizon.lerp(w.color(&"fog_color") * t.ambient_energy * 1.4, dull)
-		_sky.ground_horizon_color = _sky.sky_horizon_color * 0.55
-		_sky.ground_bottom_color = _sky.sky_horizon_color * 0.08
+		var active_w: StringName = w.next_weather if w.blend >= 0.5 else w.weather
+		var sky_key: StringName = _pick_hdri_key(active_w, w.time_of_day)
+		var used_hdri: bool = _apply_hdri_sky(sky_key, light)
+		_apply_grading(sky_key)
+		if not used_hdri and _sky != null:
+			if _env and _env.sky and _env.sky.sky_material != _sky:
+				_env.sky.sky_material = _sky
+			var grey := Color(0.5, 0.52, 0.55)
+			var dull: float = clampf(1.0 - light, 0.0, 0.7)  # overcast skies lose their colour
+			_sky.sky_top_color = t.sky_top.lerp(grey * t.sky_top.get_luminance() * 2.0, dull) * light
+			_sky.sky_horizon_color = t.sky_horizon.lerp(w.color(&"fog_color") * t.ambient_energy * 1.4, dull)
+			_sky.ground_horizon_color = _sky.sky_horizon_color * 0.55
+			_sky.ground_bottom_color = _sky.sky_horizon_color * 0.08
 		_sun.rotation_degrees = Vector3(t.sun_pitch, -38.0, 0.0)
 		_sun.light_color = t.sun_color
 		_sun.light_energy = t.sun_energy * light
@@ -81,7 +137,7 @@ func _apply() -> void:
 		# every quality tier.
 		_env.fog_enabled = Settings.quality_preset().fog or _env.fog_density > 0.002
 		Building.set_window_glow(t.window_glow)
-		_set_particles(w.next_weather if w.blend >= 0.5 else w.weather)
+		_set_particles(active_w)
 	_env.ambient_light_energy = t.ambient_energy * lerpf(1.0, light, 0.5) + _flash * 2.0
 	Building.set_lights_left(w.lights_left())
 	if _particles:
