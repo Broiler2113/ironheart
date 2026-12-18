@@ -7,7 +7,7 @@ extends Node
 ## reroll an outcome. `combat` (spread, missile offsets, damage rolls) is an
 ## addition to the spec's list.
 
-const STREAMS: Array[StringName] = [&"map", &"monster", &"shop", &"loot", &"weather", &"fx", &"combat"]
+const STREAMS: Array[StringName] = [&"map", &"monster", &"shop", &"loot", &"weather", &"fx", &"combat", &"horizon"]
 
 var run_seed: int = 0
 var _streams: Dictionary = {}  ## StringName -> RandomNumberGenerator
@@ -50,4 +50,6 @@ func load_state(d: Dictionary) -> void:
 	start(int(d["seed"]))
 	var states: Dictionary = d["states"]
 	for id: StringName in STREAMS:
-		stream(id).state = String(states[String(id)]).to_int()
+		# Saves made before a stream was introduced simply start that stream.
+		if states.has(String(id)):
+			stream(id).state = String(states[String(id)]).to_int()

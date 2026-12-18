@@ -800,3 +800,25 @@ Each entry: what the spec asked for, what was built instead, and why.
   at startup so `ChunkStreamer` traversal avoids first-touch disk texture hitches
   (reducing `stream_traverse` commit peak from 108.9 ms to 2.65 ms).
 
+## Post-release boundless map & kaiju anatomy pass
+
+- **MAP.1 1.28 km arena with no visible edge.** `Arena.HALF_SIZE` and
+  `CityLayout.half_size` are 640 m, with 128–148 destructible buildings and a
+  central boulevard bounded at z = ±240 m. The old rectangular rubble wall and
+  natural-biome edge ring are gone; `HorizonWorld` paints a data-driven 360°
+  skyline and mountain skirt past the playable city, and the invisible physics
+  bounds sit behind it (`data/world/horizon.tres`, `HorizonDef`). The ground
+  plane covers the whole horizon and the aerial capture camera frames the
+  larger map.
+- **MAP.2 Smoke simulation scales with the plume, not the map.** `SmokeGrid`
+  tracks an active cell rectangle and only advects cells touched by smoke,
+  leaving the remaining ~13k cells of the 1.28 km grid untouched; `City` uses
+  `active_count()` instead of a full density scan to decide when the grid is
+  clear.
+- **MON.1 Kaiju anatomy sculpt pass.** The Blender part kit and `MonsterBody`
+  now share the same anatomical reads: recessed dark gums under conical
+  crocodilian fangs, swept needle horns, inward-raking forepaws and claws,
+  overlapping osteoderm plates, tusks angled forward/up, a glowing core set
+  behind the ribcage, and four dorsal plate hitboxes shortened below their
+  5.6 m spacing so adjacent plates never overlap.
+

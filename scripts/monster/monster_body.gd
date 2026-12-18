@@ -58,6 +58,8 @@ var _belly: ShaderMaterial
 var _skin_mats: Array[ShaderMaterial] = []  ## one per skin mesh, for its marks
 var _bone: StandardMaterial3D
 var _claw: StandardMaterial3D
+var _osteoderm: StandardMaterial3D
+var _gum: StandardMaterial3D
 var _wound: StandardMaterial3D
 var _core_mat: StandardMaterial3D
 var _eye_mat: StandardMaterial3D
@@ -111,6 +113,8 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 	_belly = _skin(Color(0.36, 0.31, 0.25) if hue <= 0.0 else Color.from_hsv(fposmod(hue + 0.08, 1.0), 0.35, 0.38), 0.8, "brown_leather")
 	_bone = MeshUtil.pbr_mat("kaiju_bone", Color(0.66, 0.62, 0.54), 0.58, 0.08, 0.16, true, false, "png")
 	_claw = MeshUtil.pbr_mat("kaiju_bone", Color(0.86, 0.82, 0.72), 0.42, 0.10, 0.22, true, false, "png")
+	_osteoderm = MeshUtil.pbr_mat("kaiju_bone", Color(0.43, 0.39, 0.32), 0.72, 0.04, 0.10, true, false, "png")
+	_gum = MeshUtil.mat(Color(0.26, 0.10, 0.09), 0.68, 0.0, Color.BLACK, 0.0)
 	_wound = MeshUtil.mat(Color(0.4, 0.03, 0.03), 0.3, 0.0, Color(0.5, 0.02, 0.0), 0.4)
 	_core_mat = MeshUtil.mat(Color(1.0, 0.45, 0.15), 0.3, 0.0, Color(1.0, 0.35, 0.08), 1.4)
 	_eye_mat = MeshUtil.mat(Color(1.0, 0.85, 0.3), 0.3, 0.0, Color(1.0, 0.75, 0.2), 4.5)
@@ -186,6 +190,11 @@ func _attach_detail(slot_id: String, parent: Node3D) -> void:
 	if inst == null:
 		return
 	inst.name = "Detail_" + slot_id.replace(".", "_")
+	# The GLB declares its anatomical attach point; align it to the rig joint
+	# instead of assuming the exported origin is the mount.
+	var attach: Node3D = inst.find_child("Joint_Attach", true, false) as Node3D
+	if attach != null and attach.get_parent() == inst:
+		inst.transform = attach.transform.affine_inverse()
 	# Hide the Stump helper subnode inside the intact detail mesh (stump shows only on sever).
 	var st_n: Node = inst.find_child("Stump", true, false)
 	if st_n is Node3D:
@@ -200,7 +209,11 @@ func _rebind_monster_mats(n: Node) -> void:
 		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
 			var sm: Material = mi.mesh.surface_get_material(0)
 			var mname: String = sm.resource_name if sm != null else ""
-			if mname.contains("bone"):
+			if mname.contains("osteoderm"):
+				mi.material_override = _osteoderm
+			elif mname.contains("gum"):
+				mi.material_override = _gum
+			elif mname.contains("bone"):
 				mi.material_override = _bone
 			elif mname.contains("claw"):
 				mi.material_override = _claw
@@ -334,8 +347,9 @@ func _build_legs() -> void:
 		MeshUtil.capsule(3.3, 15.0, _hide, knee, Vector3(0.0, -6.5, 0.0))
 		var ankle := MeshUtil.pivot("Ankle%d" % i, knee, Vector3(0.0, -13.0, 0.0))
 		MeshUtil.box(Vector3(7.5, 3.0, 11.0), _hide, ankle, Vector3(0.0, -1.2, -2.0))
+		MeshUtil.box(Vector3(6.6, 1.2, 5.2), _osteoderm, ankle, Vector3(0.0, -0.2, -5.4), Vector3(-10.0, 0.0, 0.0))
 		for c: int in (3 if _plan != BodyPlan.Style.SERPENTINE else 0):
-			MeshUtil.cylinder(0.1, 1.0, 4.0, _claw, ankle, Vector3((c - 1) * 2.6, -1.8, -8.6), Vector3(-80.0, 0.0, 0.0), 6)
+			MeshUtil.cylinder(0.04, 0.55, 4.2, _claw, ankle, Vector3((c - 1) * 2.4, -2.0, -8.8), Vector3(-72.0, 0.0, 16.0 * side + (c - 1) * 4.0), 6)
 		aim_nodes[id] = _hitbox(id, hip, _capsule(4.6, 17.0), Vector3(0.0, -7.5, 0.0))
 		_hitbox(id, knee, _capsule(3.6, 15.0), Vector3(0.0, -6.5, 0.0))
 		_hitbox(id, ankle, _box(Vector3(8.0, 3.6, 11.5)), Vector3(0.0, -1.2, -2.0))
@@ -349,20 +363,21 @@ func _build_torso(stats: MonsterStats) -> void:
 	MeshUtil.capsule(9.0, 27.0, _hide, torso, Vector3(0.0, 11.0, 0.0))
 	MeshUtil.capsule(6.5, 19.0, _belly, torso, Vector3(0.0, 9.0, -3.6))
 	_hitbox(&"core", torso, _capsule(9.0, 27.0), Vector3(0.0, 11.0, 0.0), Vector3.ZERO, stats.torso_mult, DamageInfo.Hit.ARMOR)
-	MeshUtil.sphere(4.2, _core_mat, torso, Vector3(0.0, 15.5, -7.6), 20)
+	# The glowing heart sits behind the rib cage, not on the surface of it.
+	MeshUtil.sphere(4.2, _core_mat, torso, Vector3(0.0, 15.5, -6.8), 20)
 	var light := OmniLight3D.new()
 	light.name = "CoreLight"
 	light.light_color = Color(1.0, 0.45, 0.15)
 	light.omni_range = 26.0
 	light.light_energy = 1.0
-	light.position = Vector3(0.0, 15.5, -11.0)
+	light.position = Vector3(0.0, 15.5, -7.4)
 	torso.add_child(light)
-	aim_nodes[&"core"] = _hitbox(&"core", torso, _sphere(4.6), Vector3(0.0, 15.5, -8.0))
-	for r: int in 3:
+	aim_nodes[&"core"] = _hitbox(&"core", torso, _sphere(4.4), Vector3(0.0, 15.5, -7.0))
+	for r: int in 4:
 		for s: float in [-1.0, 1.0]:
-			var rib := MeshUtil.pivot("Rib%d" % r, torso, Vector3(s * (5.8 - r * 0.6), 12.0 + r * 3.4, -8.6))
+			var rib := MeshUtil.pivot("Rib%d" % r, torso, Vector3(s * (6.2 - r * 0.5), 10.5 + r * 3.0, -8.8))
 			rib.set_meta(&"side", s)
-			MeshUtil.box(Vector3(5.6 - r * 0.6, 1.1, 1.4), _bone, rib, Vector3(-s * (2.8 - r * 0.3), 0.0, 0.0))
+			MeshUtil.box(Vector3(6.0 - r * 0.5, 1.2, 1.5), _bone, rib, Vector3(-s * (3.0 - r * 0.25), 0.0, 0.0), Vector3(0.0, 0.0, -s * 18.0))
 			ribs.append(rib)
 	for i: int in PLATE_IDS.size():
 		var id: StringName = PLATE_IDS[i]
@@ -370,8 +385,11 @@ func _build_torso(stats: MonsterStats) -> void:
 		p.rotation.x = 0.25
 		var w: float = 15.0 - i * 2.0
 		MeshUtil.box(Vector3(w, 5.4, 2.2), _bone, p)
+		MeshUtil.box(Vector3(w * 0.82, 3.4, 1.5), _osteoderm, p, Vector3(0.0, 0.7, -0.9), Vector3(-8.0, 0.0, 0.0))
 		MeshUtil.box(Vector3(1.8, 4.6, 3.0), _bone, p, Vector3(0.0, 0.6, 1.6), Vector3(-20.0, 0.0, 0.0))
-		aim_nodes[id] = _hitbox(id, p, _box(Vector3(w + 1.0, 6.0, 3.6)), Vector3(0.0, 0.0, 0.4))
+		# Height and depth are kept below the 5.6 m plate spacing so adjacent
+		# hitboxes never overlap after the shared 0.25 rad pitch.
+		aim_nodes[id] = _hitbox(id, p, _box(Vector3(w + 0.8, 4.8, 3.0)), Vector3(0.0, 0.0, 0.4))
 		# Locked missiles climb over the body and dive onto it (ProjectileManager).
 		(aim_nodes[id] as Node3D).set_meta(&"top_attack", stats.plate_missile_climb)
 		plates[id] = p
@@ -385,15 +403,22 @@ func _build_head(stats: MonsterStats) -> void:
 	head = MeshUtil.pivot("Head", neck, Vector3(0.0, 9.5, 0.0))
 	MeshUtil.box(Vector3(8.0, 6.5, 13.0), _hide, head, Vector3(0.0, 0.6, -4.0))
 	MeshUtil.box(Vector3(8.8, 1.6, 5.0), _bone, head, Vector3(0.0, 3.6, -6.5))
+	MeshUtil.box(Vector3(7.2, 1.2, 6.4), _gum, head, Vector3(0.0, -2.4, -8.4), Vector3(-6.0, 0.0, 0.0))
 	for s: float in [-1.0, 1.0]:
-		MeshUtil.cylinder(0.2, 1.3, 7.0, _bone, head, Vector3(3.2 * s, 4.2, 1.5), Vector3(-60.0, 0.0, -18.0 * s), 6)
+		MeshUtil.cylinder(0.12, 1.6, 10.5, _bone, head, Vector3(3.4 * s, 4.4, 1.6), Vector3(-58.0, 0.0, -26.0 * s), 8)
+		MeshUtil.cylinder(0.10, 1.1, 6.4, _bone, head, Vector3(4.4 * s, 0.8, -2.8), Vector3(-28.0, 0.0, -54.0 * s), 7)
+		MeshUtil.cylinder(0.04, 0.85, 4.4, _claw, head, Vector3(3.0 * s, -2.2, -9.6), Vector3(168.0, 0.0, -6.0 * s), 7)
 		MeshUtil.sphere(1.1, _eye_mat, head, Vector3(2.7 * s, 1.8, -10.0), 10)
 		_hitbox(&"head", head, _sphere(1.8), Vector3(2.7 * s, 1.8, -10.0), Vector3.ZERO, stats.eye_mult, DamageInfo.Hit.WEAK)
+	for t: int in 5:
+		MeshUtil.cylinder(0.04, 0.45, 2.7, _claw, head, Vector3(-2.8 + t * 1.4, -2.6, -9.8), Vector3(168.0, 0.0, 0.0), 6)
 	aim_nodes[&"head"] = _hitbox(&"head", head, _box(Vector3(8.6, 7.0, 13.6)), Vector3(0.0, 0.6, -4.0))
 	jaw = MeshUtil.pivot("Jaw", head, Vector3(0.0, -2.4, -0.5))
 	MeshUtil.box(Vector3(7.0, 2.4, 11.5), _hide, jaw, Vector3(0.0, -1.0, -5.2))
+	MeshUtil.box(Vector3(6.6, 1.0, 6.2), _gum, jaw, Vector3(0.0, 0.3, -5.0), Vector3(4.0, 0.0, 0.0))
+	MeshUtil.box(Vector3(6.8, 2.2, 6.4), _osteoderm, jaw, Vector3(0.0, -1.4, -5.4), Vector3(-8.0, 0.0, 0.0))
 	for t: int in 5:
-		MeshUtil.cylinder(0.05, 0.5, 1.8, _claw, jaw, Vector3(-2.6 + t * 1.3, 0.8, -9.8), Vector3.ZERO, 5)
+		MeshUtil.cylinder(0.04, 0.60, 2.9, _claw, jaw, Vector3(-2.8 + t * 1.4, 1.0, -9.6), Vector3(8.0, 0.0, 0.0), 6)
 	aim_nodes[&"jaw"] = _hitbox(&"jaw", jaw, _box(Vector3(7.6, 3.2, 12.0)), Vector3(0.0, -1.0, -5.2))
 
 
@@ -406,13 +431,15 @@ func _build_arms() -> void:
 		MeshUtil.capsule(3.4, 15.0, _hide, sh, Vector3(0.0, -6.5, 0.0))
 		var el := MeshUtil.pivot("Elbow%d" % i, sh, Vector3(0.0, -13.0, 0.0))
 		MeshUtil.capsule(2.9, 14.0, _hide, el, Vector3(0.0, -6.0, 0.0))
-		var hand := MeshUtil.pivot("Hand%d" % i, el, Vector3(0.0, -12.5, 0.0))
-		MeshUtil.sphere(3.0, _hide, hand)
-		for c: int in 3:
-			MeshUtil.cylinder(0.08, 0.9, 6.0, _claw, hand, Vector3((c - 1) * 1.7, -3.6, -1.2), Vector3(-25.0, 0.0, (c - 1) * 8.0), 6)
+		var hand := MeshUtil.pivot("Hand%d" % i, el, Vector3(0.0, -12.5, -2.2))
+		MeshUtil.sphere(3.0, _hide, hand, Vector3(0.0, -0.6, -1.0))
+		MeshUtil.box(Vector3(5.2, 2.0, 5.6), _hide, hand, Vector3(0.0, -2.0, -3.4), Vector3(8.0, 0.0, 0.0))
+		MeshUtil.box(Vector3(4.4, 1.0, 3.4), _osteoderm, hand, Vector3(0.0, -0.6, -3.2), Vector3(10.0, 0.0, 0.0))
+		for c: int in 4:
+			MeshUtil.cylinder(0.04, 0.5, 4.2, _claw, hand, Vector3((c - 1.5) * 1.5, -2.4, -5.4), Vector3(-34.0, 0.0, 20.0 * side + (c - 1.5) * 3.0), 6)
 		_hitbox(id, sh, _capsule(3.8, 17.0), Vector3(0.0, -6.0, 0.0))
 		aim_nodes[id] = _hitbox(id, el, _capsule(3.2, 14.0), Vector3(0.0, -6.0, 0.0))
-		_hitbox(id, hand, _sphere(4.0), Vector3(0.0, -1.5, 0.0))
+		_hitbox(id, hand, _sphere(4.0), Vector3(0.0, -1.5, -1.0))
 		limb_roots[id] = sh
 		var stump := MeshUtil.sphere(4.0, _wound, torso, sh.position, 12)
 		stump.visible = false

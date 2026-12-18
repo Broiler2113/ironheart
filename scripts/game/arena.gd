@@ -4,7 +4,9 @@ extends Node3D
 ## and the fight flow (intro, pause, end screens). Registers live references
 ## in GameState.
 
-const HALF_SIZE: float = 300.0
+## Playable city half extent: 1.28 km square. The visual horizon extends far
+## past it (data/world/horizon.tres), so the city reads as boundless.
+const HALF_SIZE: float = 640.0
 const MECH_START := Vector3(0.0, 0.0, 170.0)
 const DUMMY_POS := Vector3(0.0, 0.0, 60.0)
 const MONSTER_START := Vector3(0.0, 0.0, -60.0)
@@ -33,6 +35,7 @@ var biome: BiomeDef = null
 ## A run's mission: its objective (null outside a run).
 var mission: MissionTracker = null
 var flow: FightFlow = null
+var horizon_def: HorizonDef = null
 var _loading: LoadingScreen = null
 var _loading_frames: int = 0
 
@@ -51,6 +54,7 @@ func _ready() -> void:
 			StringName(cap_s) if cap_s != "" else (&"winter" if biome.id == &"tundra" else &"summer"),
 			StringName(cap_t) if cap_t != "" else &"day")
 	WeatherManager.roll(RunState.node_rng(node, &"weather") if node else RunRng.stream(&"weather"), biome)
+	horizon_def = load(HorizonWorld.DEF_PATH) as HorizonDef
 	env_nodes = EnvironmentBuilder.build(self)
 	_apply_quality()
 	Settings.changed.connect(_apply_quality)
@@ -68,6 +72,12 @@ func _ready() -> void:
 		world.name = "Biome"
 		add_child(world)
 		world.setup(city, biome, city.features)
+		var horizon := HorizonWorld.new()
+		horizon.name = "HorizonWorld"
+		add_child(horizon)
+		var horizon_seed := RandomNumberGenerator.new()
+		horizon_seed.seed = RunRng.derive(&"horizon")
+		horizon.setup(city.layout.half_size, biome, horizon_seed.randi(), horizon_def)
 	projectiles = ProjectileManager.new()
 	projectiles.name = "Projectiles"
 	add_child(projectiles)
@@ -167,9 +177,9 @@ func _exit_tree() -> void:
 func debug_capture_setup(setup: String) -> void:
 	if setup.split(",").has("aerial"):
 		var cam := Camera3D.new()
-		cam.far = 4000.0
+		cam.far = 6000.0
 		add_child(cam)
-		cam.look_at_from_position(Vector3(0.0, 260.0, 420.0), Vector3(0.0, 0.0, -60.0))
+		cam.look_at_from_position(Vector3(0.0, 560.0, 1050.0), Vector3(0.0, 0.0, -80.0))
 		cam.make_current()
 
 
@@ -195,14 +205,15 @@ func _build_ground() -> void:
 	ground.name = "Ground"
 	ground.collision_layer = Layers.WORLD
 	ground.collision_mask = 0
+	var extent: float = horizon_def.ground_extent if horizon_def else 4200.0
 	var cs := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(1600.0, 2.0, 1600.0)
+	shape.size = Vector3(extent, 2.0, extent)
 	cs.shape = shape
 	cs.position = Vector3(0.0, -1.0, 0.0)
 	ground.add_child(cs)
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(1600.0, 1600.0)
+	plane.size = Vector2(extent, extent)
 	var slug: String = str(BIOME_GROUND_TEX.get(biome.id if biome else &"city", "worn_asphalt"))
 	var tint: Color = City.snowed(biome.ground, 0.6).lerp(Color.WHITE, 0.42)
 	MeshUtil.add(plane, MeshUtil.pbr_mat(slug, tint, 0.94, 0.0, 0.08, true, false), ground)
@@ -214,10 +225,13 @@ func _build_bounds() -> void:
 	walls.name = "Bounds"
 	walls.collision_layer = Layers.WORLD
 	walls.collision_mask = 0
+	# The invisible containment sits past the painted horizon, not at the
+	# edge of the city; no fight ever ends at a visible square wall.
+	var reach: float = horizon_def.bounds_radius if horizon_def else 1700.0
 	for n: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
 		var cs := CollisionShape3D.new()
 		var plane := WorldBoundaryShape3D.new()
-		plane.plane = Plane(n, -HALF_SIZE)
+		plane.plane = Plane(n, -reach)
 		cs.shape = plane
 		walls.add_child(cs)
 	add_child(walls)

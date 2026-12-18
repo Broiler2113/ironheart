@@ -62,7 +62,11 @@ func build(p_layout: CityLayout = null, p_biome: BiomeDef = null) -> void:
 	if biome:
 		features = BiomeGen.plan(biome, layout, plan, city_seed)
 	_build_ground_cover()
-	_build_edge()
+	# Arena builds paint a 360-degree HorizonWorld past the city. A hard
+	# rubble rectangle at the playable half extent reads as the map ending,
+	# especially in natural biomes, so only standalone city builds keep it.
+	if biome == null:
+		_build_edge()
 	for spec: Dictionary in plan["buildings"]:
 		var b := Building.new()
 		b.name = "Building%d" % buildings.size()
@@ -210,7 +214,7 @@ func _process(delta: float) -> void:
 		_smoke_live = true
 	if _smoke_live:
 		smoke.step(dt)
-		_smoke_live = not fire.burning.is_empty() or smoke.density.count(0.0) < smoke.density.size()
+		_smoke_live = not fire.burning.is_empty() or smoke.active_count() > 0
 
 
 func _fire_near(at: Vector2, reach: float) -> bool:

@@ -62,6 +62,28 @@ func test_hit_kinds_and_weak_points() -> void:
 	assert_signal_emitted(Events, "monster_part_damaged")
 
 
+func test_dorsal_plate_hitboxes_do_not_overlap() -> void:
+	var boxes: Array[AABB] = []
+	for id: StringName in MonsterBody.PLATE_IDS:
+		var area: Area3D = monster.body.aim_nodes[id] as Area3D
+		var cs: CollisionShape3D = area.get_child(0) as CollisionShape3D
+		var shape: BoxShape3D = cs.shape as BoxShape3D
+		var xf: Transform3D = monster.body.torso.global_transform.affine_inverse() * area.global_transform
+		boxes.append(xf * AABB(-shape.size * 0.5, shape.size))
+	for i: int in range(boxes.size() - 1):
+		assert_false(boxes[i].intersects(boxes[i + 1]), "plate %d does not overlap plate %d" % [i + 1, i + 2])
+
+
+func test_core_hitbox_sits_behind_the_rib_cage() -> void:
+	var core: Area3D = monster.body.aim_nodes[&"core"] as Area3D
+	var to_torso: Transform3D = monster.body.torso.global_transform.affine_inverse()
+	var core_z: float = (to_torso * core.global_transform).origin.z
+	var rib_z: float = -1000.0
+	for rib: Node3D in monster.body.ribs:
+		rib_z = maxf(rib_z, (to_torso * rib.global_transform).origin.z)
+	assert_gt(core_z, rib_z + 1.0, "the heart is recessed behind the ribs")
+
+
 func test_severed_arm_detaches_as_a_falling_rigid_body() -> void:
 	monster.kill_part(&"left_arm")
 	var rb: RigidBody3D = _severed_body(&"left_arm")

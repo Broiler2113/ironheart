@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HorizonDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/horizon_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ground_extent = 4200.0
+bounds_radius = 1700.0
+skyline_count = 190
+skyline_radius = Vector2(120, 540)
+skyline_height = Vector2(45, 210)
+skyline_width = Vector2(38, 95)
+mountain_count = 150
+mountain_radius = Vector2(660, 1460)
+mountain_height = Vector2(130, 460)
+mountain_width = Vector2(180, 520)
