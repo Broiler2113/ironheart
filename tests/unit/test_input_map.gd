@@ -17,6 +17,11 @@ const KBM_ONLY: Array[String] = [
 ]
 
 
+func before_each() -> void:
+	# A saved player's key rebinding must not change the spec-default test.
+	Settings.reset_input()
+
+
 func _kinds(action: String) -> Dictionary:
 	var k: Dictionary = {"kbm": false, "pad": false}
 	for ev: InputEvent in InputMap.action_get_events(action):

@@ -323,15 +323,16 @@ func _build_mud(mud: Array[Dictionary]) -> void:
 	add_child(mmi)
 
 
-## Skyline set dressing past the edge rubble (A9 biome kits): out of reach,
-## no collision, one MultiMesh per GLB part so a biome costs a few draws.
+## Skyline set dressing beyond the city (A9 biome kits): scattered around the
+## full 360 degrees so it reads as a distant expanse, not an edge fence. Out
+## of reach, no collision, one MultiMesh per GLB part so a biome costs a few draws.
 func _build_landmarks() -> void:
 	var kit: Array = LANDMARKS.get(def.id, []) as Array
 	if kit.is_empty():
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([city.city_seed, &"landmarks"])
-	var reach: float = city.layout.half_size + 4.0
+	var reach: float = city.layout.half_size
 	var mats: Dictionary = {
 		"caldera": MeshUtil.pbr_mat("volcanic_rock_tiles", Color(0.28, 0.25, 0.23), 0.96, 0.0, 0.10, true, false),
 		"lava": MeshUtil.mat(LAVA, 0.55, 0.0, LAVA, 3.4),
@@ -346,10 +347,9 @@ func _build_landmarks() -> void:
 		var hi: float = entry[3]
 		var xfs: Array[Transform3D] = []
 		for k: int in count:
-			var side: int = rng.randi_range(0, 3)
-			var along: float = rng.randf_range(-reach, reach)
+			var a: float = rng.randf_range(-PI, PI)
 			var out: float = reach + rng.randf_range(LANDMARK_BAND.x, LANDMARK_BAND.y)
-			var p := Vector3(along, 0.0, out).rotated(Vector3.UP, PI * 0.5 * float(side))
+			var p := Vector3(cos(a) * out, 0.0, sin(a) * out)
 			var s: float = rng.randf_range(lo, hi)
 			xfs.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)).scaled(Vector3.ONE * s), p))
 		_glb_multimesh(path, xfs, "Landmark_" + path.get_file().get_basename(), mats)

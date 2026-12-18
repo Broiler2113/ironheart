@@ -485,7 +485,7 @@ sweep, ring, projectile, charge, grab, beam.
 
 Blocks of `block_size` sit on a grid `block_size + street_width` apart.
 `clear_zones` (x/z rects) clip or drop blocks; the default keeps the
-boulevard (|x| < 40) and the monster's plaza clear. The landmark takes the
+boulevard (|x| < 40, |z| < 240) and the monster's plaza clear. The landmark takes the
 block nearest `landmark_pos`; the rest become parks or one or two lots, and a
 seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
 
@@ -494,10 +494,10 @@ seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
 | layout_seed, randomise | Fixed layout seed, or a new layout every fight | — |
 | archetypes | Weighted building archetypes for regular lots | — |
 | highway, highway_x, highway_z | The elevated highway's archetype; it runs along x = highway_x from z = highway_z.x to highway_z.y | inside the arena, on a street |
-| half_size | Arena half extent; the rubble walls stand just outside it | 300 |
+| half_size | Playable arena half extent (m); the painted horizon stands past it | 640 |
 | cell_size | Width of one building cell (m) | 4 – 6 |
 | block_size, street_width | Block side and street width (m); streets narrower than ~25 m pinch the mech | 50 – 80, 25 – 40 |
-| buildings_min, buildings_max | Regular buildings (landmark and highway extra) | spec: 14 – 24 |
+| buildings_min, buildings_max | Regular buildings (landmark and highway extra) across the 1.28 km downtown | 128 – 148 |
 | park_chance, two_lot_chance, four_lot_chance, lot_margin | Share of blocks left as parks, split in two, split in four (packed downtown), gap to the lot edge | 0 – 0.3, 0 – 0.6, 0 – 0.6, 2 – 8 |
 | integrity_budget_ms | Frame budget for structural passes | spec: 2 |
 | collision_interval | Frames between collision rebuilds of one building | 3 – 10 |
@@ -592,11 +592,24 @@ off sets off its neighbours on the gas mains.
 | fire_wind_factor | Spread multiplier per m/s of wind along the spread (against it: down to 0.05) | 0.05 – 0.3 |
 | fire_ember_chance, fire_ember_range | Ember chance per second per m/s of wind from each burning cell; cells they fly downwind | 0 – 0.01, 2 – 8 |
 | fuel_building, fuel_park, fuel_block, fuel_street | Fuel by ground (0 = firebreak) | 0 – 1 |
-| smoke_cell, smoke_keep | Smoke grid cell (m; the step costs about 3 ms at 12 m) and the share left after a second | 8 – 20, 0.9 – 0.99 |
+| smoke_cell, smoke_keep | Smoke grid cell (m) and the share left after a second; only cells touched by smoke are advected, so the 1.28 km grid costs the same as a small one | 8 – 20, 0.9 – 0.99 |
 | smoke_per_fire, smoke_per_collapse, smoke_per_blast | Smoke added per step by a burning cell, by a landing section, by a blast (a cell holds up to 1) | 0.01 – 0.1, 0.3 – 1, 0.2 – 0.8 |
 | smoke_lock_mult, smoke_lock_block | Lock time grows by this per density-metre of smoke between the mech and the monster; at smoke_lock_block no lock holds | 0.005 – 0.05, 40 – 150 |
-| substation_range | Districts farther than this from every substation are fed straight from the plant (a blackout never reaches them) | 150 – 400 |
+| substation_range | Districts farther than this from every substation are fed straight from the plant (a blackout never reaches them) | 250 – 600 |
 | gas_chain_hops, gas_chain_delay | Gas nodes a gas blast sets off along the mains, and the delay | 1 – 2, 0.3 – 1.5 |
+
+## Horizon — `data/world/horizon.tres` (`HorizonDef`)
+
+The fight arena's cosmetic far rim. `HorizonWorld` wraps a 360-degree city
+skyline and mountain skirt around the playable half extent, so no square map
+edge is visible. Rings are data-driven, static, non-colliding and batched.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| ground_extent | Side of the ground plane under the whole horizon (m) | 3200 – 6000 |
+| bounds_radius | Invisible physics containment, past the painted city (m) | 1200 – 2500 |
+| skyline_count, skyline_radius, skyline_height, skyline_width | Distant towers: count, distance beyond the playable half extent (m), height range (m), width range (m) | 80 – 300, 80 – 700, 30 – 280, 20 – 120 |
+| mountain_count, mountain_radius, mountain_height, mountain_width | Distant ridges: count, distance beyond the playable half extent (m), height range (m), base width range (m) | 60 – 240, 500 – 1800, 80 – 600, 120 – 700 |
 
 ## Large city — `data/world/world_layout.tres` (`WorldLayout`, `ZoneDef`)
 

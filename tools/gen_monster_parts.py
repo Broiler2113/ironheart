@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-"""Blender 4.0.2 generator for Milestone A7: Sculpted Segmented Kaiju Parts,
+"""Blender generator for Milestone A7: Sculpted Segmented Kaiju Parts,
 Detail Meshes, Body-Plan Crests & Stumps (Asset Spec Sections 7.3, 8.4, 13 A7).
+
+The anatomical pass adds recessed gums, conical fangs, swept horns, inward
+raking claws, forward forepaws, overlapping osteoderms and a core set back in
+the ribcage. Part/joint node names stay stable for MonsterBody.
 
 Exports 10 severable/targetable part GLBs + 5 body-plan feature GLBs under
 assets/models/monsters/, each with required Asset Spec 7.3 nodes:
@@ -113,6 +117,8 @@ def build_parts() -> list[str]:
         m_hide = make_mat("mat_monster_hide", (0.20, 0.22, 0.19), 0.80)
         m_bone = make_mat("mat_monster_bone", (0.54, 0.49, 0.40), 0.55)
         m_claw = make_mat("mat_monster_claw", (0.78, 0.72, 0.60), 0.42)
+        m_osteo = make_mat("mat_monster_osteoderm", (0.39, 0.35, 0.29), 0.68)
+        m_gum = make_mat("mat_monster_gum", (0.23, 0.09, 0.08), 0.66)
         m_core = make_mat("mat_monster_core", (1.0, 0.42, 0.10), 0.25, emissive=(1.0, 0.36, 0.06))
         m_stump = make_mat("mat_monster_wound", (0.34, 0.04, 0.04), 0.40)
 
@@ -127,39 +133,58 @@ def build_parts() -> list[str]:
         if pid == "head":
             add_plate_mesh("BrowCrest", (0, 3.8, -5.8), (9.4, 2.2, 6.2), m_bone, vis, (10, 0, 0))
             add_plate_mesh("NasalRidge", (0, 2.4, -9.8), (4.6, 2.4, 4.4), m_bone, vis, (16, 0, 0))
+            # The tooth row sits inside a dark recessed gum bed rather than on
+            # the surface of the snout.
+            add_plate_mesh("GumRecess", (0, -2.4, -8.6), (7.4, 1.4, 6.8), m_gum, vis, (-6, 0, 0))
             for s in (-1.0, 1.0):
-                add_spike(f"CrownHorn_{s}", (3.6 * s, 5.4, 1.8), 1.5, 0.18, 9.2, m_bone, vis, (-52, 0, -22 * s))
-                add_spike(f"CheekHorn_{s}", (4.4 * s, 1.2, -2.5), 1.1, 0.15, 5.2, m_bone, vis, (-25, 0, -55 * s))
-                add_spike(f"UpperFang_{s}", (2.6 * s, -2.2, -9.2), 0.65, 0.08, 2.8, m_claw, vis, (175, 0, 0))
-        elif pid == "jaw":
-            add_plate_mesh("ChinArmor", (0, -1.6, -7.8), (6.4, 2.0, 6.2), m_bone, vis, (-8, 0, 0))
+                # Long swept-back cranial horns, tapering almost to a needle.
+                add_spike(f"CrownHorn_{s}", (3.6 * s, 5.2, 1.6), 1.7, 0.10, 11.0, m_bone, vis, (-58, 0, -28 * s))
+                add_spike(f"CheekHorn_{s}", (4.6 * s, 0.8, -2.8), 1.2, 0.10, 6.4, m_bone, vis, (-28, 0, -58 * s))
+                add_spike(f"UpperCanine_{s}", (3.0 * s, -2.2, -9.6), 0.85, 0.04, 4.4, m_claw, vis, (168, 0, -6 * s))
             for k in range(5):
-                add_spike(f"JawFang_{k}", ((k - 2) * 1.35, 0.8, -9.6), 0.55, 0.08, 2.4, m_claw, vis, (10, 0, 0))
+                add_spike(f"UpperFang_{k}", ((k - 2) * 1.4, -2.6, -9.8), 0.45, 0.04, 2.7, m_claw, vis, (168, 0, 0))
+        elif pid == "jaw":
+            add_plate_mesh("GumBed", (0, 0.4, -7.8), (6.8, 1.2, 6.4), m_gum, vis, (4, 0, 0))
+            add_plate_mesh("ChinArmor", (0, -1.8, -7.8), (6.8, 2.2, 6.4), m_osteo, vis, (-8, 0, 0))
+            for k in range(5):
+                add_spike(f"JawFang_{k}", ((k - 2) * 1.4, 1.0, -9.6), 0.60, 0.04, 2.9, m_claw, vis, (8, 0, 0))
         elif pid == "torso":
-            for k in range(4):
-                add_plate_mesh(f"SternumPlate_{k}", (0, 4.0 + k * 4.2, -7.8), (9.0 - k * 0.8, 2.4, 2.0), m_bone, vis, (-12, 0, 0))
+            for k in range(5):
+                y = 3.0 + k * 4.0
+                add_plate_mesh(f"SternumUnder_{k}", (0, y, -7.2), (9.6 - k * 0.7, 2.6, 2.2), m_bone, vis, (-10, 0, 0))
+                # Each osteoderm overlaps the one below it like roof shingles.
+                add_plate_mesh(f"SternumPlate_{k}", (0, y + 0.9, -8.3), (9.0 - k * 0.7, 3.2, 1.6), m_osteo, vis, (-16, 0, 0))
             for s in (-1.0, 1.0):
-                add_spike(f"ShoulderSpur_{s}", (10.2 * s, 21.0, 1.2), 2.2, 0.25, 7.6, m_bone, vis, (-22, 0, -40 * s))
+                add_spike(f"ShoulderSpur_{s}", (10.2 * s, 21.0, 1.2), 2.2, 0.18, 8.8, m_bone, vis, (-24, 0, -40 * s))
         elif pid in ("left_arm", "right_arm"):
             s = -1.0 if pid == "left_arm" else 1.0
-            add_plate_mesh("Bracer", (1.2 * s, -5.5, 0.5), (3.8, 8.8, 4.2), m_bone, vis)
+            add_plate_mesh("PalmPad", (0.5 * s, -11.4, -3.2), (5.0, 2.0, 5.4), m_hide, vis, (9, 0, 0))
+            add_plate_mesh("Bracer", (1.2 * s, -5.5, 0.5), (3.8, 8.8, 4.2), m_osteo, vis)
             for k in range(3):
-                add_spike(f"ForearmSpur_{k}", (2.4 * s, -3.0 - k * 2.8, 2.0), 0.9, 0.12, 3.8, m_claw, vis, (-40, 0, -45 * s))
+                add_spike(f"ForearmSpur_{k}", (2.4 * s, -3.0 - k * 2.8, 2.0), 0.9, 0.10, 4.2, m_bone, vis, (-40, 0, -45 * s))
+            for k in range(4):
+                add_spike(f"RakingClaw_{k}", ((k - 1.5) * 1.5, -12.2, -5.0), 0.55, 0.04, 3.8, m_claw, vis, (-34, 0, 20 * s))
         elif pid in ("left_leg", "right_leg"):
-            add_plate_mesh("KneeGuard", (0, -13.5, -3.2), (5.4, 4.8, 2.8), m_bone, vis, (14, 0, 0))
-            add_spike("KneeSpur", (0, -12.5, -5.4), 1.2, 0.16, 4.4, m_claw, vis, (62, 0, 0))
+            s = -1.0 if pid == "left_leg" else 1.0
+            add_plate_mesh("KneeGuard", (0, -13.5, -3.2), (5.4, 4.8, 2.8), m_osteo, vis, (14, 0, 0))
+            add_spike("KneeSpur", (0, -12.5, -5.4), 1.2, 0.12, 4.8, m_bone, vis, (62, 0, 0))
+            add_plate_mesh("FootPad", (0, -17.0, -4.0), (6.2, 1.8, 6.6), m_hide, vis, (8, 0, 0))
+            for k in range(3):
+                add_spike(f"ToeClaw_{k}", ((k - 1) * 2.1, -17.2, -7.0), 0.42, 0.04, 3.0, m_claw, vis, (-68, 0, 16 * s))
         elif pid == "tail":
-            add_spike("DorsalSpikeA", (0, 4.4, 2.2), 1.4, 0.16, 5.2, m_bone, vis, (-28, 0, 0))
-            add_spike("DorsalSpikeB", (0, 3.8, 5.6), 1.2, 0.14, 4.4, m_bone, vis, (-34, 0, 0))
+            add_spike("DorsalSpikeA", (0, 4.4, 2.2), 1.4, 0.12, 6.0, m_bone, vis, (-28, 0, 0))
+            add_spike("DorsalSpikeB", (0, 3.8, 5.6), 1.2, 0.10, 5.0, m_osteo, vis, (-34, 0, 0))
         elif pid == "plate":
             add_plate_mesh("OsteodermBase", (0, 0, 0), (13.8, 5.0, 2.4), m_bone, vis)
-            add_spike("CentralFin", (0, 1.4, 3.4), 2.4, 0.22, 8.2, m_bone, vis, (58, 0, 0))
+            add_plate_mesh("OverlappingShield", (0, 1.6, -1.1), (11.2, 3.4, 1.6), m_osteo, vis, (-8, 0, 0))
+            add_spike("CentralFin", (0, 1.4, 3.4), 2.4, 0.14, 9.0, m_bone, vis, (58, 0, 0))
             for s in (-1.0, 1.0):
-                add_spike(f"SideFin_{s}", (4.4 * s, 0.8, 2.2), 1.5, 0.18, 5.2, m_bone, vis, (45, 0, -24 * s))
+                add_spike(f"SideFin_{s}", (4.4 * s, 0.8, 2.2), 1.5, 0.12, 6.0, m_osteo, vis, (45, 0, -24 * s))
         else:  # core
             for k in range(6):
                 a = math.tau * k / 6.0
-                add_spike(f"CoreCrystal_{k}", (math.cos(a) * 1.8, math.sin(a) * 1.8, -1.6), 1.2, 0.25, 4.2, m_core, vis, (85, 0, math.degrees(a)))
+                # Set the glow behind the ribcage (positive game Z is rearward).
+                add_spike(f"CoreCrystal_{k}", (math.cos(a) * 1.8, math.sin(a) * 1.8, 1.2), 1.2, 0.18, 4.2, m_core, vis, (85, 0, math.degrees(a)))
 
         p = os.path.join(OUT_DIR, f"part_{pid}.glb")
         export_glb(p)
@@ -183,7 +208,8 @@ def build_plans() -> list[str]:
         elif pl == "quadruped":
             add_plate_mesh("BatteringFrill", (0, 22.0, -4.5), (16.5, 4.2, 3.6), m_bone, vis, (25, 0, 0))
             for s in (-1.0, 1.0):
-                add_spike(f"Tusk_{s}", (6.5 * s, 21.0, -7.8), 1.8, 0.2, 8.6, m_bone, vis, (75, 0, -18 * s))
+                # War tusks sweep forward and upward out of the jawline.
+                add_spike(f"Tusk_{s}", (6.5 * s, 21.0, -7.8), 2.0, 0.12, 9.6, m_bone, vis, (-68, 0, -14 * s))
         elif pl == "serpentine":
             for s in (-1.0, 1.0):
                 add_plate_mesh(f"CobraHood_{s}", (7.2 * s, 21.5, -1.5), (6.5, 11.5, 1.6), m_bone, vis, (0, 22 * s, -12 * s))
@@ -220,7 +246,7 @@ def main() -> None:
         "id": "authored_monster_parts",
         "name": f"IRONHEART Sculpted Kaiju Part & Body-Plan Kit ({len(all_paths)} GLBs)",
         "type": "model",
-        "source_name": "IRONHEART Project (Blender 4.0.2 Sculpted Kaiju Kit)",
+        "source_name": "IRONHEART Project (Blender-authored Sculpted Kaiju Kit)",
         "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_monster_parts.py",
         "author": "IRONHEART Project",
         "license": "CC0-1.0",

@@ -101,6 +101,20 @@ func test_smoke_along() -> void:
 	assert_lt(s.along(Vector2(30.0, 30.0), Vector2(210.0, 30.0)), 1.0)
 
 
+func test_smoke_step_on_a_1km_arena_only_visits_the_plume() -> void:
+	var s := SmokeGrid.new()
+	s.setup(Vector2(-680.0, -680.0), Vector2(1360.0, 1360.0), 12.0, 0.9)
+	s.add(Vector2(0.0, 0.0), 1.0)
+	s.step(0.25)
+	assert_gt(s.active_count(), 0)
+	assert_lt(s.last_step_cells, 2000, "the other ~13k cells are skipped")
+	assert_gt(s.sample(Vector2(0.0, 0.0)), 0.0)
+	for i: int in 300:
+		s.step(0.25)
+	assert_eq(s.active_count(), 0, "the plume eventually clears")
+	assert_eq(s.along(Vector2(-500.0, 0.0), Vector2(500.0, 0.0)), 0.0)
+
+
 func test_cutting_a_substation_darkens_downstream_only() -> void:
 	# Plant at x=0; substation A at 100 feeds substation B at 300 (MST).
 	var subs := PackedVector2Array([Vector2(100.0, 0.0), Vector2(300.0, 0.0)])

@@ -8,8 +8,11 @@ GODOT="${GODOT:-godot}"
 LOGDIR="${TMPDIR:-/tmp}/ironheart-check"
 mkdir -p "$LOGDIR"
 FAIL=0
-# Engine output lines that indicate a problem.
+# Engine output lines that indicate a problem. Godot 4.8 warns about the
+# harmless GAMMA/PRIMARIES Radiance header tags in the CC0 Poly Haven HDRIs;
+# those are vendor metadata, not a project warning.
 BAD='SCRIPT ERROR|^ERROR|^WARNING|USER ERROR|USER WARNING|Parse Error|leaked at exit|still in use at exit'
+IGNORE='Ignoring unsupported header information in HDR'
 
 step() {
 	local name="$1"; shift
@@ -18,7 +21,7 @@ step() {
 	"$@" >"$log" 2>&1
 	local code=$?
 	local bad
-	bad=$(grep -E "$BAD" "$log" | head -20)
+	bad=$(grep -E "$BAD" "$log" | grep -v -F "$IGNORE" | head -20)
 	if [ $code -ne 0 ] || [ -n "$bad" ]; then
 		echo "FAIL  $name (exit $code, $((SECONDS - start))s) - see $log"
 		[ -n "$bad" ] && echo "$bad" | sed 's/^/      /'
@@ -34,10 +37,17 @@ step lint "$GODOT" --headless --path . --script res://tools/lint.gd
 step load "$GODOT" --headless --path . --quit
 step assets env GODOT="$GODOT" bash tools/check_assets.sh
 step unit "$GODOT" --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json
+TIMEOUT_CMD=()
+if command -v timeout >/dev/null 2>&1; then
+	TIMEOUT_CMD=(timeout 900)
+elif command -v gtimeout >/dev/null 2>&1; then
+	TIMEOUT_CMD=(gtimeout 900)
+fi
+
 if [ "${1:-}" != "--fast" ] && [ $FAIL -eq 0 ]; then  # a parse error would hang a scenario
 	for scn in tests/scenarios/*.tscn; do
 		[ -e "$scn" ] || continue
-		step "scenario_$(basename "$scn" .tscn)" timeout 900 "$GODOT" --headless --path . --fixed-fps 60 --quit-after 90000 "res://$scn"
+		step "scenario_$(basename "$scn" .tscn)" ${TIMEOUT_CMD[@]+"${TIMEOUT_CMD[@]}"} "$GODOT" --headless --path . --fixed-fps 60 --quit-after 90000 "res://$scn"
 	done
 fi
 exit $FAIL
