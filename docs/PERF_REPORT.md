@@ -1,4 +1,4 @@
-# Performance report (spec v2.3 S0 baseline; S2 and S9 add "after")
+# Performance report (spec v2.3 S0 baseline, S2 after; S9 re-checks)
 
 ## How it was measured
 
@@ -105,15 +105,75 @@ Mean and worst-frame CPU ms from `PerfProbe`, over all nine scenes.
 
 | Item | Before (0.5.0) | Plan |
 |---|---|---|
-| Nodes and MeshInstance3D counts | 6.8 k nodes city, 10.4 k forest, 2.4 k streamed; buildings already MultiMesh per part; debris baked into `DebrisPool` MultiMesh blocks | S2: scatter (trees, props, litter) to MultiMesh; HLOD for far chunks |
-| `_process` / `_physics_process` | 33 scripts with per-frame callbacks; per-instance only on `Fire`, `AcidPool`, `SupportUnit`, and `Prop` / `Building` while moving or collapsing | S2: screens and HUD at lower rates; shockwave and sims on the WorkScheduler |
-| Physics | Jolt; 9 named layers with explicit masks; sleeping on (engine default); severed parts and plates get one convex hull per mesh, unsimplified | S2: simplified hulls; CCD only on big fast chunks; collider budget counts |
-| Rendering | Medium: SDFGI off, SSAO on, SSR off, volumetric fog off, glow on, 2 shadow splits to 250 m, 2048 atlas, no MSAA; `visibility_range` in 15 places; **no occlusion culling, no render scale or FSR** | S2: occluders for city blocks; render scale 0.75 with FSR; dynamic resolution in the governor |
+| Nodes and MeshInstance3D counts | 6.8 k nodes city, 10.4 k forest, 2.4 k streamed; buildings already MultiMesh per part; debris baked into `DebrisPool` MultiMesh blocks | **S2 done:** props and trees are `PropField` records (MultiMesh tiles, server bodies): 3.6 k city, 2.7 k forest. Rubble, stains and HLOD: S3 / S6 |
+| `_process` / `_physics_process` | 33 scripts with per-frame callbacks; per-instance only on `Fire`, `AcidPool`, `SupportUnit`, and `Prop` / `Building` while moving or collapsing | **S2 done:** props step from `PropField` only while moving; screens at 15 Hz; collider rebuilds, detach and structural passes on `WorkScheduler`. The glass HUD still redraws every frame (P4 reworks it) |
+| Physics | Jolt; 9 named layers with explicit masks; sleeping on (engine default); severed parts and plates get one convex hull per mesh, unsimplified | **S2:** props are `PhysicsServer3D` bodies sharing one box shape per kind. Simplified hulls and CCD move to S4 with the destruction sim |
+| Rendering | Medium: SDFGI off, SSAO on, SSR off, volumetric fog off, glow on, 2 shadow splits to 250 m, 2048 atlas, no MSAA; `visibility_range` in 15 places; **no occlusion culling, no render scale or FSR** | **S2 done:** occlusion culling with a box occluder per intact building; render scale 0.75 with FSR2 on Medium; the governor scales it from 0.6 to the tier's value |
 | Materials | master materials shared and cached; 55 places still create flat `StandardMaterial3D`s at build time (`PROCEDURAL_AUDIT.md`) | R3 replaces them; no runtime material creation in gameplay (2.6 rule 7) |
 | Particles | unshaded alpha billboards, sorted per emitter; 12-41 emitters live; no soft-particle depth reads | S7 and Q3: lit blood, sub-emitters within the overdraw budget |
-| Memory | VRAM 351 MB at Medium; RAM 325-339 MB static; **20-mission leak loop not done** | S2: leak loop test |
-| Loading | threaded chunk generation and `Building.prepare`; effects prewarmed behind the loading screen; synth sounds cached; no general shader warm-up scene | S2: shader warm-up scene for all material variants |
+| Memory | VRAM 351 MB at Medium; RAM 325-339 MB static; **20-mission leak loop not done** | RAM 316-324 MB after S2. The 20-mission leak loop is an S9 acceptance item (spec 11) and lands there |
+| Loading | threaded chunk generation and `Building.prepare`; effects prewarmed behind the loading screen; synth sounds cached; no general shader warm-up scene | **S2:** no separate scene. Godot 4.8 compiles pipelines with ubershaders, so a first-use material draws at once while its specialised pipeline builds in the background; every effect still fires once behind the loading screen. Materials created during play (R3's list) go when R3 replaces them |
+
+## After S2 (0.7.0)
+
+Same scenes, same container, same Medium tier (headless; the governor is
+off headless, so it changes none of these numbers).
+
+| Scenario | p50 ms | p95 ms | p99 ms | Particles peak | Emitters | Lights (shadowed) | Awake bodies | Fires | Nodes (before) | RAM MB |
+|---|---|---|---|---|---|---|---|---|---|---|
+| dense_downtown | 1.93 | 3.39 | 4.40 | 1,576 | 17 | 10 (0) | 0 | 0 | 3,627 (6,816) | 318 |
+| dense_forest | 2.25 | 3.16 | 3.59 | 1,329 | 17 | 10 (0) | 0 | 0 | 2,706 (10,405) | 317 |
+| mass_collapse | 2.70 | 4.68 | 6.30 | 4,715 | 20 | 12 (0) | 66 | 10 | 3,683 (6,872) | 317 |
+| fire_spread_forest | 2.36 | 3.92 | 5.92 | 1,329 | 37 | 20 (0) | 0 | 10 | 2,739 (10,438) | 318 |
+| blood_storm | 1.79 | 2.75 | 3.76 | 2,477 | 17 | 9 (0) | 2 | 0 | 3,683 (6,872) | 319 |
+| monster_plus_4_mechs | 5.16 | 10.36 | 12.43 | 12,211 | 41 | 18 (0) | 92 | 9 | 4,364 (7,553) | 324 |
+| persistent_rubble_1m (stand-in) | 2.72 | 4.08 | 4.66 | 0 | 12 | 2 (0) | 92 | 0 | 3,625 (6,814) | 316 |
+| streaming_sprint | 1.64 | 2.92 | 3.56 | 0 | 0 | 1 (0) | 0 | 0 | 2,401 (2,401) | 275 |
+| storm_weather | 2.09 | 3.26 | 4.26 | 1,587 | 18 | 10 (0) | 1 | 0 | 3,629 (6,818) | 316 |
+
+Every count budget holds. p99 fell in all nine scenes (dense_forest 11.25
+to 3.59 ms, monster_plus_4_mechs 17.87 to 12.43 ms).
+
+Worst frame per system, before and after (PerfProbe peaks over the nine
+scenes):
+
+| System | Before | After | What changed |
+|---|---|---|---|
+| `ShockwaveManager` | 19.7 ms | 3.2 ms | props come from `PropField.in_ring` (only the tiles the ring crosses); window bursts walk a cached wall list with one `to_local` per building instead of `to_global` per cell |
+| `CockpitScreen._process` | 15.3 ms | 4.7 ms (mean 0.12-0.30) | 15 Hz instead of 20; the tactical gather fell from 0.68 to 0.20 ms mean: buildings off the screen skipped, outlines cached per building and drawn through one canvas transform, a short list of explosive props instead of all of them |
+| `City._process` (fire, smoke) | 5.8 ms | 3.2 ms | fire and smoke step on different frames |
+| collider rebuilds, section detach, structural passes | 7.3 ms (collapse spike) | within 2 ms a frame | `WorkScheduler` queues share the 2 ms simulation budget |
+| `Mech._physics_process` (five mechs) | 12.0 ms | 8.4 ms | unchanged code: sub-probes found no hot spot (weapons 0.66, movement 0.43, controller 0.22 ms mean for five mechs); DEVIATIONS v2.3.12 |
+
+Real renderer, Medium, 1600 x 900, the arena at spawn with the weather
+pinned (clear summer day), 0.6.0 and 0.7.0 captured the same way:
+
+| Build | Draw calls (main + shadows) | Objects | Primitives |
+|---|---|---|---|
+| 0.6.0 | 1,075 (526 + 257) | 2,081 | 381,066 |
+| 0.7.0 | 1,040 (688 + 87) | 1,747 | 355,386 |
+| 0.7.0 forest | 632 (390 + 85) | 1,298 | 469,064 |
+
+Props drawn by MultiMesh tiles cost 47 main-view draws against 18 when they
+were nodes (Forward+ had merged same-mesh nodes into instanced draws); 256 m
+tiles and an unlit-lamp MultiMesh that draws nothing until a lamp goes dark
+keep that small. The rest of the main-view rise came with a larger drop in
+shadow draws; it is not from the props (both builds measured without them:
+508 + 238 before, 646 + 75 after) and is not yet explained. Totals, objects
+and primitives went down, all far under the 2,000 budget. Intact buildings
+carry box occluders (occlusion culling on).
 
 ## Governor and tiers
 
-There is no runtime governor or `data/perf/tiers.tres` yet; both are S2.
+- **Tiers** are `data/settings/quality_*.tres` (`QualityPreset`, DEVIATIONS
+  v2.3.9) with `render_scale`: Low 0.6, Medium 0.75, High and Ultra 1.0;
+  below 1.0 FSR2 upscales.
+- **Governor** (`PerfGovernor`, `data/perf/governor.tres`): steps render
+  scale (to 0.6), particle spawns (to 0.4), small-effect reach, shadow
+  distance, volumetric fog grid and ambient life in that order, back in
+  reverse; dead band 0.8-1.08 x target, 0.6 s to step down, 4 s to step
+  up, 1 s cooldown. Settings: on/off, 30/45/60 FPS. Unit tests hold the
+  order, the reverse restore, the dead band, spike tolerance and
+  convergence without see-sawing on a load that reacts to it.
+- **F3** shows physics, scripts, simulation, render CPU and GPU against
+  `budgets.tres`, the count budgets, and the governor's knobs.

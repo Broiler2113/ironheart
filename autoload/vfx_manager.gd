@@ -59,6 +59,11 @@ var baked_decals: int = 0
 var _time: float = 0.0
 var _particle_mult: float = 1.0
 var _max_particles: int = 20000
+## PerfGovernor knobs (spec v2.3 2.4): share of each spawn's particles, and
+## of EFFECT_LOD_RANGE within which small effects still spawn (1 = no cull).
+var governor_particles: float = 1.0
+var effect_lod: float = 1.0
+const EFFECT_LOD_RANGE: float = 600.0
 ## Counters for tests and the debug overlay.
 var spawned: Dictionary = {}
 
@@ -118,7 +123,10 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 	var count: int = int(fx.get_meta(&"particles"))
 	if active_particles() + count > _max_particles and scale < 2.0:
 		return
+	if effect_lod < 1.0 and scale < 1.5 and _beyond_lod(pos):
+		return
 	var ratio: float = REDUCED_RATIO if Settings.gore == Settings.Gore.REDUCED and EffectLibrary.is_organic(name_resolved) else 1.0
+	ratio *= governor_particles
 	fx.global_transform = Transform3D(_basis_from_dir(dir), pos)
 	for c: Node in fx.get_children():
 		var p := c as GPUParticles3D
@@ -141,6 +149,12 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 		_waves.append({"wave": fx.get_meta(&"wave"), "t": 0.0, "radius": float(fx.get_meta(&"wave_radius")) * scale})
 	_budget.append(Vector2(_time + float(fx.get_meta(&"life")), float(count) * ratio))
 	spawned[name_resolved] = int(spawned.get(name_resolved, 0)) + 1
+
+
+## Past the governor's effect LOD reach from the camera (small effects only).
+func _beyond_lod(pos: Vector3) -> bool:
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	return cam != null and cam.global_position.distance_to(pos) > EFFECT_LOD_RANGE * effect_lod
 
 
 ## Continuous effect (stump fountains, fires, steam) parented to `parent` at

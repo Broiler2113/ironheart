@@ -10,6 +10,8 @@ const REFRESH: float = 0.25
 
 var _label: Label
 var _timer: float = 0.0
+var _probes: Dictionary = {}  ## PerfProbe key -> usec, the last frame (budget lines)
+var _budgets: PerfBudgets = PerfBudgets.get_budgets()
 ## Screenshot capture from the command line (debug tooling):
 ##   godot --path . <scene> -- --capture=res://tests/screens/x.png --capture-frames=120 [--capture-setup=<name>]
 var _capture_path: String = ""
@@ -69,6 +71,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_overlay"):
 		visible = not visible
 		_timer = 0.0
+		PerfProbe.enabled = visible
 		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), visible)
 	elif event.is_action_pressed(&"debug_teleport"):
 		_call(GameState.mech, &"debug_teleport")
@@ -106,6 +109,9 @@ func _process(delta: float) -> void:
 		_tick_capture()
 	if not visible:
 		return
+	PerfProbe.enabled = true
+	_probes = PerfProbe.frame.duplicate()
+	PerfProbe.frame.clear()
 	_timer -= delta
 	if _timer > 0.0:
 		return
@@ -126,9 +132,41 @@ func lines() -> PackedStringArray:
 		"flow %s  phase %d  fight time %.0fs" % [GameState.Flow.keys()[GameState.flow], GameState.phase, GameState.fight_time],
 		"run seed %d  depth %d  weather %s" % [RunRng.run_seed, RunState.depth, WeatherManager.forecast()],
 	])
+	out.append_array(budget_lines())
 	for n: Node in [GameState.mech, GameState.monster, GameState.city]:
 		if n and n.has_method(&"debug_lines"):
 			out.append_array(n.call(&"debug_lines") as PackedStringArray)
+	return out
+
+
+## Spec v2.3 2.2: measured against data/perf/budgets.tres, and the governor.
+func budget_lines() -> PackedStringArray:
+	var b: PerfBudgets = _budgets
+	var vp: RID = get_viewport().get_viewport_rid()
+	var scripts: float = 0.0
+	for k: StringName in _probes:
+		scripts += float(_probes[k]) / 1000.0
+	var sim: float = float(_probes.get(&"city.process", 0)) / 1000.0
+	for q: StringName in WorkScheduler.last:
+		sim += float(WorkScheduler.last[q]) / 1000.0
+	var gpu_budget: float = b.gpu_opaque_ms + b.gpu_shadows_ms + b.gpu_transparent_ms + b.gpu_post_ms
+	var out := PackedStringArray([
+		"budget ms: physics %.1f/%.1f  scripts %.1f/%.1f  sim %.1f/%.1f  render cpu %.1f/%.1f  gpu %.1f/%.1f" % [
+			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, b.physics_ms, scripts, b.scripts_ms,
+			sim, b.simulation_ms, RenderingServer.viewport_get_measured_render_time_cpu(vp), b.render_cpu_ms,
+			RenderingServer.viewport_get_measured_render_time_gpu(vp), gpu_budget],
+		"budget counts: draw calls %d/%d  triangles %.2fM/%.0fM  awake bodies %d/%d  particles %d/%d" % [
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), b.draw_calls,
+			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1.0e6, float(b.triangles) / 1.0e6,
+			awake_rigid_bodies(), b.active_bodies, _particle_count(), b.particles_sustained],
+	])
+	var scene: Node = get_tree().current_scene
+	var g: PerfGovernor = scene.get(&"governor") as PerfGovernor if scene else null
+	if g:
+		out.append("governor %s  target %d  avg %.1f ms  scale %.2f  particles %.2f  fx lod %.2f  shadows %.2f  fog %.2f" % [
+			"on" if Settings.governor else "off", Settings.target_fps, g.avg_ms, g.value(PerfGovernor.Knob.RENDER_SCALE),
+			g.value(PerfGovernor.Knob.PARTICLES), g.value(PerfGovernor.Knob.EFFECT_LOD), g.value(PerfGovernor.Knob.SHADOWS),
+			g.value(PerfGovernor.Knob.VOLUMETRIC)])
 	return out
 
 

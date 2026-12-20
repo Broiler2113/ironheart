@@ -67,6 +67,11 @@ var _bufs: Array[PackedFloat32Array] = []  ## per Part: instance data from prepa
 var _boxes: Array[AABB] = []  ## first collision boxes from prepare()
 var _hurt := PackedInt32Array()  ## damaged cells of a restored record
 var _burst_windows: Dictionary = {}  ## cell index -> true once shattered by shockwave
+var _occluder: OccluderInstance3D = null
+var _outline := PackedVector2Array()
+var _outline_at := Vector3.INF
+var _walls := PackedInt32Array()  ## WALL cells and their local ground spots, for window bursts
+var _wall_xz := PackedVector2Array()
 var _timeline_active: bool = false
 var _timeline_t: float = 0.0
 var _collapse_origin: Vector3 = Vector3.ZERO
@@ -92,7 +97,29 @@ func setup(spec: Dictionary, p_layout: CityLayout, p_city: City) -> void:
 		_hurt = PackedInt32Array()
 	_build_props()
 	_rebuild_collision()
+	_add_occluder()
 	set_physics_process(false)
+
+
+## An intact building hides what is behind it from the renderer (spec v2.3
+## 2.7 occlusion culling): a box a little inside its walls, dropped at the
+## first lost cell so a hole never hides anything.
+func _add_occluder() -> void:
+	if grid.alive_count < grid.size():
+		return
+	var fp: Vector2 = footprint_size()
+	var box := BoxOccluder3D.new()
+	box.size = Vector3(fp.x * 0.9, grid.height() * 0.95, fp.y * 0.9)
+	_occluder = OccluderInstance3D.new()
+	_occluder.occluder = box
+	_occluder.position.y = grid.height() * 0.475
+	add_child(_occluder)
+
+
+func _drop_occluder() -> void:
+	if _occluder:
+		_occluder.queue_free()
+		_occluder = null
 
 
 ## The data half of setup (grid, colour, instance buffers, collision boxes,
@@ -126,6 +153,19 @@ func height() -> float:
 
 func footprint_size() -> Vector2:
 	return Vector2(float(grid.nx) * grid.cell.x, float(grid.nz) * grid.cell.z)
+
+
+## Its footprint's closed outline on the ground (world x, z), for the radar;
+## built again only if it moved (an origin shift).
+func outline() -> PackedVector2Array:
+	if _outline.is_empty() or not global_position.is_equal_approx(_outline_at):
+		_outline_at = global_position
+		_outline.clear()
+		var h: Vector2 = footprint_size() * 0.5
+		for corner: Vector2 in [Vector2(-h.x, -h.y), Vector2(h.x, -h.y), Vector2(h.x, h.y), Vector2(-h.x, h.y), Vector2(-h.x, -h.y)]:
+			var w: Vector3 = to_global(Vector3(corner.x, 0.0, corner.y))
+			_outline.append(Vector2(w.x, w.z))
+	return _outline
 
 
 ## Sections still waiting or falling, or collision still to rebuild.
@@ -186,6 +226,7 @@ func plow(at: Vector3, dir: Vector3, radius: float, top: float) -> int:
 
 
 func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3) -> void:
+	_drop_occluder()
 	var fx: int = 0
 	var gas: bool = false
 	for i: int in killed:
@@ -227,25 +268,33 @@ func run_integrity() -> void:
 func burst_windows_in_band(origin: Vector3, r_inner: float, r_outer: float, max_bursts: int = 6) -> int:
 	if destroyed or grid == null or archetype == null or archetype.windows_per_cell <= 0:
 		return 0
+	if _wall_xz.is_empty():
+		for i: int in grid.size():
+			if grid.type[i] == BuildingGrid.Cell.WALL:
+				var c: Vector3 = grid.center(i)
+				_walls.append(i)
+				_wall_xz.append(Vector2(c.x, c.z))
 	var count: int = 0
 	var r0_sq: float = r_inner * r_inner
 	var r1_sq: float = r_outer * r_outer
+	# A building only turns about Y: ground distances match in its own space.
+	var lo: Vector3 = to_local(origin)
+	var o2 := Vector2(lo.x, lo.z)
 	var sound_pos := Vector3.ZERO
-	for i: int in grid.size():
+	for k: int in _walls.size():
 		if count >= max_bursts:
 			break
-		if not grid.is_alive(i) or grid.type[i] != BuildingGrid.Cell.WALL or _burst_windows.has(i):
-			continue
-		var wp: Vector3 = to_global(grid.center(i))
-		var dx: float = wp.x - origin.x
-		var dz: float = wp.z - origin.z
-		var d_sq: float = dx * dx + dz * dz
+		var d_sq: float = _wall_xz[k].distance_squared_to(o2)
 		if d_sq < r0_sq or d_sq > r1_sq:
+			continue
+		var i: int = _walls[k]
+		if _burst_windows.has(i) or not grid.is_alive(i):
 			continue
 		_burst_windows[i] = true
 		count += 1
+		var wp: Vector3 = to_global(grid.center(i))
 		sound_pos = wp
-		var away := Vector3(dx, 0.25, dz).normalized()
+		var away := Vector3(wp.x - origin.x, 0.25, wp.z - origin.z).normalized()
 		VfxManager.spawn(&"glass_shards", wp + away * 1.2, away, 1.0)
 	if count > 0:
 		AudioManager.play_world_delayed(&"glass_burst", sound_pos, float(count))
@@ -255,6 +304,7 @@ func burst_windows_in_band(origin: Vector3, r_inner: float, r_outer: float, max_
 ## Breaks `cells` off in bands of section_floors floors, bottom first, driving
 ## the staged collapse timeline: crack -> groan -> shed -> fall -> dust_pulse -> settle.
 func collapse(cells: PackedInt32Array) -> void:
+	_drop_occluder()
 	var bands: Dictionary = {}
 	var lowest: int = grid.ny
 	for i: int in cells:
@@ -344,13 +394,15 @@ func _physics_process(delta: float) -> void:
 
 func _probed_physics_process(delta: float) -> void:
 	_step_timeline(delta)
-	if not _queue.is_empty():
+	if not _queue.is_empty() and WorkScheduler.allow(&"detach"):
+		var t0: int = Time.get_ticks_usec()
 		_detach(_queue.pop_front(), _queued_bands)
 		_queued_bands += 1
+		WorkScheduler.charge(&"detach", Time.get_ticks_usec() - t0)
 	_update_sections(delta)
 	if _collision_dirty:
 		_collision_wait -= 1
-		if _collision_wait <= 0:
+		if _collision_wait <= 0 and WorkScheduler.allow(&"colliders"):
 			_rebuild_collision()
 	if _queue.is_empty() and _sections.is_empty():
 		_queued_bands = 0
@@ -533,6 +585,7 @@ func _rebuild_collision() -> void:
 		rebuild_usec = 0
 	rebuild_usec += Time.get_ticks_usec() - start
 	rebuild_usec_peak = maxi(rebuild_usec_peak, rebuild_usec)
+	WorkScheduler.charge(&"colliders", Time.get_ticks_usec() - start)
 
 
 ## The rubble pile: a frustum over the footprint whose sides stay walkable

@@ -43,23 +43,12 @@ func test_shockwave_subscribers_and_staged_collapse_ordering() -> void:
 	var by_kind: Dictionary = {}
 	for ps: PropStats in city.layout.props:
 		by_kind[ps.kind] = ps
-	var car := Prop.new()
-	city.add_child(car)
-	car.global_position = origin + Vector3(18.0, 0.0, 8.0)
-	car.setup(by_kind[PropStats.Kind.CAR] as PropStats, city, Color(0.7, 0.2, 0.2), 11)
-	city.props.append(car)
-
-	var lamp := Prop.new()
-	city.add_child(lamp)
-	lamp.global_position = origin + Vector3(-20.0, 0.0, 6.0)
-	lamp.setup(by_kind[PropStats.Kind.LAMP] as PropStats, city, Color(0.4, 0.4, 0.4), 12)
-	city.props.append(lamp)
-
-	var tree := Prop.new()
-	city.add_child(tree)
-	tree.global_position = origin + Vector3(12.0, 0.0, -24.0)
-	tree.setup(by_kind[PropStats.Kind.TREE] as PropStats, city, Color(0.2, 0.4, 0.2), 13)
-	city.props.append(tree)
+	var field: PropField = city.prop_field
+	var at: Transform3D = field.global_transform.affine_inverse()
+	var car: Prop = field.add(by_kind[PropStats.Kind.CAR] as PropStats, city, Color(0.7, 0.2, 0.2), 11, at * (origin + Vector3(18.0, 0.0, 8.0)), 0.0)
+	var lamp: Prop = field.add(by_kind[PropStats.Kind.LAMP] as PropStats, city, Color(0.4, 0.4, 0.4), 12, at * (origin + Vector3(-20.0, 0.0, 6.0)), 0.0)
+	var tree: Prop = field.add(by_kind[PropStats.Kind.TREE] as PropStats, city, Color(0.2, 0.4, 0.2), 13, at * (origin + Vector3(12.0, 0.0, -24.0)), 0.0)
+	field.build()
 
 	city.debris.spawn(origin + Vector3(22.0, 2.0, 0.0), Vector3(1.5, 1.5, 1.5), Vector3.ZERO, Color.GRAY)
 
@@ -96,10 +85,12 @@ func test_shockwave_subscribers_and_staged_collapse_ordering() -> void:
 	assert_eq(tower.collapse_stage, &"crack", "collapse starts in crack stage")
 
 	# Step physics frames until collapse settles (max 10 s simulated).
+	WorkScheduler.enabled = false  # one physics frame stepped 600 times by hand
 	for _f: int in 600:
 		if not tower.is_busy() and tower.collapse_stage == &"settle":
 			break
 		tower._physics_process(1.0 / 60.0)
+	WorkScheduler.enabled = true
 
 	assert_eq(tower.collapse_history, Building.COLLAPSE_STAGES,
 		"staged collapse executed in exact order: crack -> groan -> shed -> fall -> dust_pulse -> settle")

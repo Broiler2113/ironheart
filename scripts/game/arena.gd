@@ -37,6 +37,8 @@ var mission: MissionTracker = null
 var flow: FightFlow = null
 var horizon_def: HorizonDef = null
 var _loading: LoadingScreen = null
+## Spec v2.3 2.4: steps render scale and effects to hold Settings.target_fps.
+var governor: PerfGovernor = null
 var _loading_frames: int = 0
 
 
@@ -159,6 +161,7 @@ func _process(_delta: float) -> void:
 
 
 func _probed_process(_delta: float) -> void:
+	governor.tick(_delta, get_viewport(), env_nodes)
 	if _loading == null:
 		return
 	_loading_frames += 1
@@ -192,6 +195,10 @@ func debug_capture_setup(setup: String) -> void:
 func _apply_quality() -> void:
 	EnvironmentBuilder.apply_quality(env_nodes["environment"] as Environment, env_nodes["sun"] as DirectionalLight3D, get_viewport(), Settings.quality_preset(),
 		(env_nodes["world_environment"] as WorldEnvironment).camera_attributes as CameraAttributesPractical)
+	if governor == null:
+		governor = PerfGovernor.new()
+	governor.set_tier(Settings.quality_preset())
+	governor.apply(get_viewport(), env_nodes, Settings.quality_preset())
 
 
 const BIOME_GROUND_TEX: Dictionary = {

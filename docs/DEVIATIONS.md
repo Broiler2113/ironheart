@@ -878,3 +878,46 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   `hit_baseline` with one 60 s fight per class; it holds 55% vs Standard and
   70% vs Large. A hit on an already-broken part still counts (Q1 fixes what
   such hits do).
+- **v2.3.8 Props are records, not nodes.** `Prop` is a `RefCounted` record
+  in a `PropField` (one per city): MultiMesh tiles of 256 m per kind draw
+  them (lamps twice, lit and unlit), each has a `PhysicsServer3D` static
+  body whose collider is the record (meta `damage_target`), and only moving
+  props (falling, hopping, swaying, a lit fuse) are stepped. The city went
+  from 5,838 nodes to 2,633 and the forest from 9,427 to 1,710. Trees in
+  the forest biome are props, so they moved too; rubble and stains move in
+  S3.
+- **v2.3.9 The quality tiers stay in `data/settings/quality_*.tres`.** Spec
+  2.1 names `data/perf/tiers.tres` and a `QualityTierDef`; `QualityPreset`
+  already is that (one file per tier, the documented values, a test that
+  the renderer gets them), so it gained `render_scale` (Low 0.6, Medium
+  0.75, High and Ultra 1.0; below 1.0 FSR2 upscales) instead of a second
+  copy of the tiers.
+- **v2.3.10 WorkScheduler hands out budgets instead of holding jobs.** A
+  job asks `WorkScheduler.allow(queue)` and reports `charge(queue, usec)`;
+  the first job of a queue in a physics frame always runs. Structural
+  passes, collider rebuilds and section detach go through it (their budgets
+  add up to the 2 ms simulation budget). The chunk streamer keeps its own
+  commit budget until S6 rebuilds streaming for the 3/5/8 km maps.
+- **v2.3.11 The governor is off in headless runs and has no ambient life
+  yet.** Headless runs have no GPU timing, and the perf scenarios must
+  count the same particles every run. The ambient life knob exists and
+  steps last; S6 adds the birds and traffic that read it. Render scale
+  never goes above the tier's value.
+- **v2.3.12 Enemy mechs keep the player's update path.** S0 listed it as
+  bottleneck 2; profiled with sub-probes in `perf_monster_plus_4_mechs`,
+  the five mechs cost 1.7 ms a frame together, spread over weapons (0.66),
+  movement (0.43) and the controller (0.22), with no single hot spot, so
+  nothing was split off. The cockpit screens were the real cost (below).
+- **v2.3.13 Only sky-only HDRIs are used as the sky.** Five of the six
+  sky HDRIs bound in the asset pass are ground-level panoramas (a night
+  street, an industrial courtyard), whose buildings showed in the sky
+  behind the city. `WeatherView` now uses an HDRI only if it is a Poly
+  Haven `*_puresky` panorama (today: day) and draws the procedural sky
+  otherwise; R-phase assets replace the others with sky-only ones.
+- **v2.3.14 No separate shader warm-up scene.** Spec 2.6 rule 7 asks for
+  one. Godot 4.8 compiles pipelines with ubershaders: a material seen for
+  the first time draws at once with the generic pipeline while its
+  specialised one builds in the background, so there is no first-use
+  hitch to hide. Every effect still fires once behind the loading screen
+  (`VfxManager.prewarm`). Materials created during play are R3's to
+  remove.

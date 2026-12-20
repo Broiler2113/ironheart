@@ -195,6 +195,20 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   Small, the hive plan, its brood swarm and the small sidestep are gone
   (`test_rules` lints for them); no Colossal until its staged fight exists.
   `hit_rate` (scenario: `hit_baseline` short) holds the bot's hit-rate floor.
+- P3 S2 performance: `Prop` is a `RefCounted` record in the city's
+  `PropField` (MultiMesh tiles per kind, a `PhysicsServer3D` body per prop
+  whose collider is the record, `in_ring` / `hazards` queries; only moving
+  props step); `WorkScheduler` (static: `allow(queue)` before a job,
+  `charge(queue, usec)` after; queues integrity, colliders, detach;
+  `data/perf/work_scheduler.tres`); `PerfGovernor` (the arena's and the
+  streamed world's: render scale, particles, effect LOD, shadows, volumetric
+  fog, ambient life, with hysteresis; `data/perf/governor.tres`;
+  `Settings.governor` / `target_fps`; off headless);
+  `QualityPreset.render_scale` (Medium 0.75 with FSR2); F3 shows measured
+  vs `budgets.tres` and the governor. Cockpit screens refresh at 15 Hz and
+  the tactical one draws cached `Building.outline()`s; fire and smoke step
+  on different frames; window bursts use a cached wall list. Sky HDRIs:
+  only `*_puresky` ones are used.
 
 ## Run / test
 
@@ -268,9 +282,10 @@ script, scene and resource so they all get parsed.
   `CityGenerator` plan, owns the `DebrisPool` and time-slices integrity
   passes. Keep per-cell lists in plain Arrays: appending to a
   `PackedInt32Array` read out of a Dictionary or Array changes a copy.
-  Props (`Prop` + `PropStats` `.tres` in `data/city/props/`) are breakables
-  on the PROPS layer; hazard blasts go through `Combat.explode`, which is
-  what chains them. Fires are `Fire` nodes placed by `City.start_fire`
+  Props (`Prop` records + `PropStats` `.tres` in `data/city/props/`, drawn
+  and given bodies by `City.prop_field`; add one with `prop_field.add` then
+  `build()`) are breakables on the PROPS layer; hazard blasts go through
+  `Combat.explode`, which is what chains them. Fires are `Fire` nodes placed by `City.start_fire`
   and where `FireGrid` spreads.
 - Cockpit panel: a new panel control is a `Cockpit.PANEL` row whose action
   `MechInput.press` handles; `test_cockpit_panel` checks it matches the

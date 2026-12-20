@@ -83,4 +83,11 @@ static func apply_quality(env: Environment, sun: DirectionalLight3D, viewport: V
 		viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if preset.msaa == 0 else Viewport.SCREEN_SPACE_AA_DISABLED
 		viewport.texture_mipmap_bias = preset.texture_mipmap_bias
 		viewport.mesh_lod_threshold = preset.mesh_lod_threshold
+		set_render_scale(viewport, preset.render_scale)
 	RenderingServer.directional_shadow_atlas_set_size(preset.shadow_atlas_size, true)
+
+
+## 3D resolution share: below 1 upscaled with FSR2, at 1 native.
+static func set_render_scale(viewport: Viewport, s: float) -> void:
+	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if s < 0.999 else Viewport.SCALING_3D_MODE_BILINEAR
+	viewport.scaling_3d_scale = s

@@ -22,3 +22,4 @@ debris_cap = 60
 decal_cap = 24
 texture_mipmap_bias = 1.0
 mesh_lod_threshold = 3.5
+render_scale = 0.6

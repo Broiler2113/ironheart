@@ -20,6 +20,7 @@ var city: City = null
 var streamer: ChunkStreamer = null
 var mech: Mech = null
 var env_nodes: Dictionary = {}
+var governor: PerfGovernor = null
 
 
 func _ready() -> void:
@@ -32,6 +33,8 @@ func _ready() -> void:
 	env_nodes = EnvironmentBuilder.build(self)
 	EnvironmentBuilder.apply_quality(env_nodes["environment"] as Environment, env_nodes["sun"] as DirectionalLight3D, get_viewport(), Settings.quality_preset(),
 		(env_nodes["world_environment"] as WorldEnvironment).camera_attributes as CameraAttributesPractical)
+	governor = PerfGovernor.new()
+	governor.apply(get_viewport(), env_nodes, Settings.quality_preset())
 	map = Node3D.new()
 	map.name = "Map"
 	map.position = -WorldOrigin.offset
@@ -97,6 +100,7 @@ func _process(_delta: float) -> void:
 
 
 func _probed_process(_delta: float) -> void:
+	governor.tick(_delta, get_viewport(), env_nodes)
 	_follow()
 
 

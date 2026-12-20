@@ -156,8 +156,6 @@ func _dispatch_band(ring: Dictionary, r_prev: float, r_now: float) -> void:
 	var band_pad: float = 4.0
 	var r0: float = maxf(r_prev - band_pad, 0.0)
 	var r1: float = r_now + band_pad
-	var r0_sq: float = r0 * r0
-	var r1_sq: float = r1 * r1
 	var hit_props: Dictionary = ring["hit_props"] as Dictionary
 
 	# 1. Ground tremor when the wave front passes the player mech.
@@ -175,14 +173,15 @@ func _dispatch_band(ring: Dictionary, r_prev: float, r_now: float) -> void:
 		return
 
 	# 2. Street props: cars hop, lamp posts & trees sway, birds scatter from trees.
-	for p: Prop in city.props:
-		if p == null or not is_instance_valid(p) or p.broken or hit_props.has(p):
+	var ring_props: Array[Prop] = []
+	if city.prop_field != null:
+		ring_props = city.prop_field.in_ring(origin, r0, r1)
+	for p: Prop in ring_props:
+		if p.broken or hit_props.has(p):
 			continue
 		var dx: float = p.global_position.x - origin.x
 		var dz: float = p.global_position.z - origin.z
 		var d_sq: float = dx * dx + dz * dz
-		if d_sq < r0_sq or d_sq > r1_sq:
-			continue
 		hit_props[p] = true
 		var fall: float = clampf(1.0 - sqrt(d_sq) / r_max, 0.15, 1.0)
 		var strength: float = clampf(energy / 1100.0, 0.4, 2.2) * fall

@@ -23,8 +23,11 @@ const KIND_POWER: int = Kind.SYSTEMS
 const SCREEN_IDS: Array[StringName] = [&"S1", &"S2", &"S3", &"S4", &"S5", &"S6", &"S7"]
 const TITLES: Array[String] = ["S1 SCHEMATIC", "S2 TACTICAL", "S3 ANALYSIS", "S4 SYSTEMS", "S5 COMMS", "S6 SUPPORT", "S7 FEED"]
 const SIZE := Vector2i(320, 200)
-const REFRESH_HZ: float = 20.0
+const REFRESH_HZ: float = 15.0
 const RADAR_RANGE: float = 320.0
+## Buildings farther than this (centre to the mech) are off the tactical
+## screen: its corners are under two radar ranges out, plus a block.
+const TACTICAL_REACH: float = RADAR_RANGE * 2.0 + 60.0
 const BLOCKS: Dictionary = {
 	&"sensors": Rect2(146, 28, 28, 14), &"cockpit": Rect2(136, 44, 48, 24),
 	&"torso": Rect2(120, 70, 80, 52), &"reactor": Rect2(148, 86, 24, 22),
@@ -195,6 +198,8 @@ func _tactical() -> Dictionary:
 		"fires": [],
 		"mark": null,
 		"weather": WeatherManager.forecast(),
+		# World x, z to the radar frame _local() gives (building outlines stay in world space).
+		"view": Transform2D(yaw, Vector2.ONE, 0.0, Vector2.ZERO) * Transform2D(0.0, -Vector2(origin.x, origin.z)),
 	}
 	if mech.support and mech.support.mark.is_finite():
 		d["mark"] = _local(mech.support.mark, origin, yaw)
@@ -212,19 +217,20 @@ func _tactical() -> Dictionary:
 	var city := GameState.city as City
 	if city:
 		for b: Building in city.buildings:
-			if b.grid.alive_count == 0:
+			if b.grid.alive_count == 0 or _xz_dist(b.global_position, origin) > TACTICAL_REACH:
 				continue
-			var h: Vector2 = b.footprint_size() * 0.5
-			var poly := PackedVector2Array()
-			for corner: Vector2 in [Vector2(-h.x, -h.y), Vector2(h.x, -h.y), Vector2(h.x, h.y), Vector2(-h.x, h.y)]:
-				poly.append(_local(b.to_global(Vector3(corner.x, 0.0, corner.y)), origin, yaw))
-			(d["buildings"] as Array).append([poly, b.destroyed])
-		for p: Prop in city.props:
-			if not p.broken and p.stats.break_mode == PropStats.Break.EXPLODE:
-				(d["hazards"] as Array).append([_local(p.global_position, origin, yaw), p.stats.blast_type == DamageInfo.Type.SHOCK])
+			(d["buildings"] as Array).append([b.outline(), b.destroyed])
+		if city.prop_field != null:
+			for p: Prop in city.prop_field.hazards:
+				if not p.broken:
+					(d["hazards"] as Array).append([_local(p.global_position, origin, yaw), p.stats.blast_type == DamageInfo.Type.SHOCK])
 		for f: Fire in city.fires():
 			(d["fires"] as Array).append(_local(f.global_position, origin, yaw))
 	return d
+
+
+static func _xz_dist(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 static func radar_world(px: Vector2, origin: Vector3, yaw: float) -> Vector3:
@@ -514,12 +520,10 @@ func _draw_tactical(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color,
 	var noise: float = float(data["noise"])
 	for r: float in [0.33, 0.66, 1.0]:
 		draw_arc(c, RADAR_RANGE * r * k, 0.0, TAU, 40, dim, 1.0)
+	draw_set_transform_matrix(Transform2D(0.0, Vector2(k, k), 0.0, c) * (data["view"] as Transform2D))
 	for b: Array in data["buildings"]:
-		var poly := PackedVector2Array()
-		for p: Vector2 in b[0] as PackedVector2Array:
-			poly.append(c + p * k)
-		poly.append(poly[0])
-		draw_polyline(poly, Color(fg, 0.18) if bool(b[1]) else Color(fg, 0.45), 1.0)
+		draw_polyline(b[0] as PackedVector2Array, Color(fg, 0.18) if bool(b[1]) else Color(fg, 0.45), -1.0)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 	for h: Array in data["hazards"]:
 		var hp: Vector2 = c + (h[0] as Vector2) * k
 		draw_colored_polygon(PackedVector2Array([hp + Vector2(0, -4), hp + Vector2(4, 3), hp + Vector2(-4, 3)]),

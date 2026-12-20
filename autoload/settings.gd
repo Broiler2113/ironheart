@@ -57,6 +57,10 @@ var hud_stabilisation: float = 0.25
 var reduced_flicker: bool = false
 var s7_feed_mode: int = S7FeedMode.VITALS
 var weather: bool = true
+## Spec v2.3 2.4: the performance governor and its frame-rate target.
+var governor: bool = true
+var target_fps: int = 60
+const TARGET_FPS: Array[int] = [30, 45, 60]
 var volumes: Dictionary = {"Master": 0.9, "Music": 0.7, "SFX": 1.0, "Voice": 1.0}
 ## action name -> Array of InputEvent, only for remapped actions.
 var input_overrides: Dictionary = {}
@@ -129,6 +133,8 @@ func save_settings() -> void:
 	cfg.set_value("video", "resolution", resolution)
 	cfg.set_value("video", "fov_h", fov)
 	cfg.set_value("video", "speed_lines", speed_lines)
+	cfg.set_value("video", "governor", governor)
+	cfg.set_value("video", "target_fps", target_fps)
 	cfg.set_value("video", "weather", weather)
 	cfg.set_value("game", "gore", gore)
 	cfg.set_value("game", "difficulty", difficulty)
@@ -167,6 +173,10 @@ func load_settings() -> void:
 	resolution = cfg.get_value("video", "resolution", resolution) as Vector2i
 	fov = float(cfg.get_value("video", "fov_h", fov))  # v1 saved a vertical "fov"
 	speed_lines = bool(cfg.get_value("video", "speed_lines", speed_lines))
+	governor = bool(cfg.get_value("video", "governor", governor))
+	target_fps = int(cfg.get_value("video", "target_fps", target_fps))
+	if not TARGET_FPS.has(target_fps):
+		target_fps = 60
 	weather = bool(cfg.get_value("video", "weather", weather))
 	gore = int(cfg.get_value("game", "gore", gore))
 	difficulty = int(cfg.get_value("game", "difficulty", difficulty))

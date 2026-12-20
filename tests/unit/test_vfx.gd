@@ -7,7 +7,7 @@ extends GutTest
 
 const TIER_FIELDS: Array[String] = ["sdfgi", "ssao", "ssr", "volumetric_fog", "glow", "fog", "shadow_distance",
 	"shadow_atlas_size", "shadow_splits", "dof", "msaa", "particle_mult", "max_gpu_particles", "debris_cap", "decal_cap",
-	"texture_mipmap_bias", "mesh_lod_threshold"]
+	"texture_mipmap_bias", "mesh_lod_threshold", "render_scale"]
 
 var _gore: int
 var _quality: int
@@ -147,6 +147,8 @@ func test_quality_tiers_change_the_documented_parameters() -> void:
 		assert_eq(sun.directional_shadow_max_distance, q.shadow_distance)
 		assert_almost_eq(view.texture_mipmap_bias, q.texture_mipmap_bias, 0.001)
 		assert_almost_eq(view.mesh_lod_threshold, q.mesh_lod_threshold, 0.001)
+		assert_almost_eq(view.scaling_3d_scale, q.render_scale, 0.001)
+		assert_eq(view.scaling_3d_mode, Viewport.SCALING_3D_MODE_FSR2 if q.render_scale < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR)
 		sun.free()
 		view.free()
 		_apply(Settings.gore, tier)
@@ -159,6 +161,7 @@ func test_quality_tiers_change_the_documented_parameters() -> void:
 	assert_eq(low.debris_cap, 60)
 	assert_eq(Settings.Quality.MEDIUM, 1)
 	assert_true(presets[1].ssao and presets[1].fog and not presets[1].volumetric_fog)
+	assert_eq(presets[1].render_scale, 0.75, "spec v2.3 2.1: Medium renders at 0.75 and upscales")
 	assert_eq(presets[1].particle_mult, 0.7)
 	var high: QualityPreset = presets[2]
 	assert_true(high.sdfgi and high.ssr and high.ssao and high.volumetric_fog and high.glow)

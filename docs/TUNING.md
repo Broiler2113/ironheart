@@ -42,17 +42,18 @@ losing.
 | decal_cap | Size of the projected decal pool; older decals bake into flat quads that stay on the map |
 | texture_mipmap_bias | Runtime texture mipmap bias (positive downsizes texture mips on Low/Medium to save VRAM) |
 | mesh_lod_threshold | Viewport mesh LOD pixel threshold (higher switches to coarser LODs earlier) |
+| render_scale | 3D render resolution share of the output; below 1.0 the image is upscaled with FSR2 (spec v2.3 2.1: 0.75 on Medium). The governor's ceiling |
 
 Shipped values (checked against the `.tres` files by `tests/unit/test_vfx.gd`,
 which also checks that applying a tier sets them on the renderer and the VFX
 manager):
 
-| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | DOF | MSAA | Particles | GPU particle budget | Debris cap | Decal cap | Mip bias | Mesh LOD |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.4 | 8000 | 60 | 24 | 1.0 | 3.5 |
-| Medium | off | on | off | off | on | on | 250 | 2048 | 2 | off | 0 | 0.7 | 14000 | 100 | 48 | 0.5 | 2.0 |
-| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.0 | 20000 | 150 | 64 | 0.0 | 1.0 |
-| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 1.3 | 26000 | 220 | 96 | -0.25 | 0.75 |
+| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | DOF | MSAA | Particles | GPU particle budget | Debris cap | Decal cap | Mip bias | Mesh LOD | Render scale |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.4 | 8000 | 60 | 24 | 1.0 | 3.5 | 0.6 |
+| Medium | off | on | off | off | on | on | 250 | 2048 | 2 | off | 0 | 0.7 | 14000 | 100 | 48 | 0.5 | 2.0 | 0.75 |
+| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.0 | 20000 | 150 | 64 | 0.0 | 1.0 | 1.0 |
+| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 1.3 | 26000 | 220 | 96 | -0.25 | 0.75 | 1.0 |
 
 Medium is the default tier (the spec's 60 FPS target on a mid-range GPU).
 Every tier also uses the cheaper renderer settings in `project.godot`
@@ -500,7 +501,6 @@ seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
 | block_size, street_width | Block side and street width (m); streets narrower than ~25 m pinch the mech | 50 – 80, 25 – 40 |
 | buildings_min, buildings_max | Regular buildings (landmark and highway extra) across the 1.28 km downtown | 128 – 148 |
 | park_chance, two_lot_chance, four_lot_chance, lot_margin | Share of blocks left as parks, split in two, split in four (packed downtown), gap to the lot edge | 0 – 0.3, 0 – 0.6, 0 – 0.6, 2 – 8 |
-| integrity_budget_ms | Frame budget for structural passes | spec: 2 |
 | collision_interval | Frames between collision rebuilds of one building | 3 – 10 |
 | section_floors, section_stagger | Floors per falling section; seconds between sections starting | 2 – 4, 0.08 – 0.3 |
 | collapse_gravity | Fall acceleration of sections (slower than g reads bigger) | 8 – 20 |
@@ -1369,3 +1369,46 @@ hand on real hardware).
 | lights_shadowless, lights_shadowed | Dynamic lights at once, without and with shadows | 16 – 48, 1 – 4 |
 | overdraw_layers | Transparent layers deep at the worst pixel (smoke, fire, blood) | 4 – 8 |
 | vram_mb, ram_mb | Memory at Medium | 3000 – 6000, 6000 – 12000 |
+
+## Performance governor — `data/perf/governor.tres` (`GovernorConfig`)
+
+Spec v2.3 2.4. `PerfGovernor` measures each frame (the slower of CPU and
+GPU) against `Settings.target_fps` (30, 45 or 60; the governor is a setting,
+on by default, off in headless runs) and steps its knobs in this order when
+it is over, and back up in reverse when it has room: render scale, particle
+spawns, effect LOD, shadow distance, volumetric fog grid, ambient life. Each
+knob runs from the tier's value (render scale: `QualityPreset.render_scale`
+is the ceiling) to its floor in `steps` steps. It changes nothing persistent
+and no gameplay. `tests/unit/test_perf_governor.gd` holds the order and the
+hysteresis.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| smoothing | Weight of a new frame in the smoothed frame time | 0.05 – 0.2 |
+| over_ratio | Smoothed frame above target x this counts as over | 1.03 – 1.15 |
+| under_ratio | Below target x this counts as room to restore | 0.7 – 0.9 |
+| degrade_hold, restore_hold | Seconds over (under) before one step down (up); restore is slower on purpose | 0.3 – 1, 2 – 8 |
+| cooldown | Seconds after any step before the next | 0.5 – 2 |
+| steps | Steps from a knob's tier value to its floor | 3 – 6 |
+| render_scale_min | Render scale floor (spec: 0.6) | 0.5 – 0.7 |
+| particles_min | Particle spawn multiplier floor (spec: 0.4) | 0.3 – 0.6 |
+| effect_lod_min | Small effects (scale under 1.5) spawn only within this share of `VfxManager.EFFECT_LOD_RANGE` (600 m) of the camera | 0.3 – 0.7 |
+| shadow_min | Share of the tier's shadow distance | 0.4 – 0.8 |
+| volumetric_min | Share of the volumetric fog froxel grid (`project.godot` volume size) | 0.25 – 0.5 |
+| ambient_min | Ambient life density (birds, traffic; read once S6 adds them) | 0.2 – 0.5 |
+
+## Work scheduler — `data/perf/work_scheduler.tres` (`WorkSchedulerConfig`)
+
+Spec v2.3 2.6 rule 3. Non-critical work asks `WorkScheduler.allow(queue)`
+before a job and `charge(queue, usec)` after; a queue's first job in a
+physics frame always runs, later ones only within its budget. Queues:
+`integrity` (structural passes, `City`), `colliders` (building collider
+rebuilds), `detach` (collapsing building sections). Their sum is the spec's
+2 ms destruction/simulation budget (`PerfBudgets.simulation_ms`; the unit
+test checks).
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| budgets_ms | Queue name to milliseconds a physics frame | 0.2 – 2 each |
+| default_ms | Budget of a queue not listed | 0.5 |
+

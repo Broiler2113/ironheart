@@ -90,7 +90,7 @@ func run() -> void:
 	check(not mech.lock_enabled(), "thick smoke blocks the lock (%.0f density-m)" % city.smoke_between(mech.global_position, monster.global_position))
 
 
-func _hit(target: Node, at: Vector3) -> void:
+func _hit(target: Object, at: Vector3) -> void:
 	Combat.hit(target, DamageInfo.make(1.0e6, DamageInfo.Type.EXPLOSIVE, at, Vector3.FORWARD, null))
 
 

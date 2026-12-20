@@ -45,7 +45,8 @@ static func explode(space: PhysicsDirectSpaceState3D, pos: Vector3, radius: floa
 		if col == null or not col.has_meta(&"damage_target"):
 			continue
 		var target: Object = col.get_meta(&"damage_target") as Object
-		var d: float = (col as Node3D).global_position.distance_to(pos) if col is Node3D else radius
+		var at: Variant = col.get(&"global_position")  # Node3D or a Prop record
+		var d: float = (at as Vector3).distance_to(pos) if at is Vector3 else radius
 		if not best.has(target) or d < float(best[target][1]):
 			best[target] = [col, d]
 	for target: Object in best:

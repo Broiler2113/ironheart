@@ -36,7 +36,6 @@ extends Resource
 
 @export_group("Collapse")
 ## Frame budget for structural-integrity passes (ms).
-@export var integrity_budget_ms: float
 ## Frames between collision rebuilds of a damaged building.
 @export var collision_interval: int
 ## Floors per falling section.

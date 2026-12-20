@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="GovernorConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/perf/governor_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+smoothing = 0.1
+over_ratio = 1.08
+under_ratio = 0.8
+degrade_hold = 0.6
+restore_hold = 4.0
+cooldown = 1.0
+steps = 4
+render_scale_min = 0.6
+particles_min = 0.4
+effect_lod_min = 0.4
+shadow_min = 0.5
+volumetric_min = 0.34
+ambient_min = 0.25

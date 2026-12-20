@@ -39,7 +39,6 @@ highway = ExtResource("highway")
 highway_x = -180.0
 highway_z = Vector2(-240, 240)
 clear_zones = Array[Rect2]([Rect2(-40, -240, 80, 480), Rect2(-80, -130, 160, 120)])
-integrity_budget_ms = 2.0
 collision_interval = 6
 section_floors = 3
 section_stagger = 0.15

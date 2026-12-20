@@ -3,7 +3,7 @@ extends Node3D
 ## The destructible district (spec 9): builds CityGenerator's plan (blocks,
 ## parks, rubble walls at the edge, buildings, props), owns the debris pool
 ## and the fires, runs damaged buildings' structural-integrity passes in
-## time slices (integrity_budget_ms per physics frame), and steps the world
+## time slices (WorkScheduler queue "integrity"), and steps the world
 ## sims (spec v2 13.5-13.7): FireGrid spreads fire, SmokeGrid carries smoke,
 ## UtilityGraph decides which districts a blown substation darkens and how
 ## far a gas blast chains. Registered as GameState.city. In a streamed
@@ -30,7 +30,8 @@ var biome: BiomeDef = null
 var features: Dictionary = {}
 var debris: DebrisPool = null
 var buildings: Array[Building] = []
-var props: Array[Prop] = []
+var props: Array[Prop] = []  ## prop_field.props
+var prop_field: PropField = null
 var plan: Dictionary = {}
 var city_seed: int = 0
 ## Buildings shorter than this are LOW_BUILDINGS (the mech's wading height).
@@ -45,9 +46,10 @@ var shockwaves: ShockwaveManager = null
 
 var _pending: Array[Building] = []
 var _sim_clock: float = 0.0
+var _smoke_clock: float = 0.0
 var _smoke_live: bool = false
 var _node_prop: Dictionary = {}  ## utility node -> Prop
-var _district_nodes: Dictionary = {}  ## district node -> Array[Node] (buildings, lamps)
+var _district_nodes: Dictionary = {}  ## district node -> Array (Buildings, lamp Props)
 var _fogs: Array[FogVolume] = []
 var _fires: Array[Fire] = []
 var _rng := RandomNumberGenerator.new()
@@ -110,22 +112,21 @@ func _build_props() -> void:
 	var by_kind: Dictionary = {}
 	for st: PropStats in layout.props:
 		by_kind[st.kind] = st
+	prop_field = PropField.new()
+	prop_field.name = "Props"
+	add_child(prop_field)
+	props = prop_field.props
 	for spec: Dictionary in plan["props"]:
 		var st: PropStats = by_kind.get(spec["kind"]) as PropStats
 		if st == null:
 			continue
-		var p := Prop.new()
-		p.name = "%s%d" % [(PropStats.Kind.keys()[st.kind] as String).capitalize().replace(" ", ""), props.size()]
-		add_child(p)
 		var c: Color = PROP_COLORS.get(st.kind, Color.WHITE) as Color
 		if st.kind == PropStats.Kind.TREE:
 			c = snowed(WeatherManager.season_def().foliage, 0.5)
 		if st.kind == PropStats.Kind.CAR:
 			c = CAR_PAINTS[int(spec["seed"]) % CAR_PAINTS.size()]
-		p.setup(st, self, c, int(spec["seed"]))
-		p.position = spec["pos"] as Vector3
-		p.rotation.y = float(spec["rot"])
-		props.append(p)
+		prop_field.add(st, self, c, int(spec["seed"]), spec["pos"] as Vector3, float(spec["rot"]))
+	prop_field.build()
 
 
 func _build_sims() -> void:
@@ -167,15 +168,12 @@ func _build_sims() -> void:
 	for k: int in gas_props.size():
 		_node_prop[gas0 + k] = gas_props[k]
 	for d: int in districts.size():
-		var none: Array[Node] = []
-		_district_nodes[1 + subs.size() + d] = none
-	var lit: Array[Node] = []
-	lit.append_array(buildings)
+		_district_nodes[1 + subs.size() + d] = []
+	for b: Building in buildings:
+		(_district_nodes[utilities.nearest(UtilityGraph.Kind.DISTRICT, _xz(b.position))] as Array).append(b)
 	for p: Prop in props:
 		if p.stats.kind == PropStats.Kind.LAMP:
-			lit.append(p)
-	for n: Node3D in lit:
-		(_district_nodes[utilities.nearest(UtilityGraph.Kind.DISTRICT, _xz(n.position))] as Array[Node]).append(n)
+			(_district_nodes[utilities.nearest(UtilityGraph.Kind.DISTRICT, _xz(p.position))] as Array).append(p)
 
 
 ## A ground colour under the season's snow cover (`share` of it for trees).
@@ -204,12 +202,24 @@ func _process(delta: float) -> void:
 
 func _probed_process(delta: float) -> void:
 	_sim_clock += delta
-	if _sim_clock < layout.fire_tick:
-		return
-	var dt: float = _sim_clock
-	_sim_clock = 0.0
+	_smoke_clock += delta
+	# Fire and smoke step on different frames (spec v2.3 2.6: spread the work).
+	if _sim_clock >= layout.fire_tick:
+		_fire_step(_sim_clock)
+		_sim_clock = 0.0
+	elif _smoke_live and _smoke_clock >= layout.fire_tick:
+		var probe_t0: int = PerfProbe.start()
+		smoke.wind = WeatherManager.wind
+		smoke.step(_smoke_clock)
+		PerfProbe.stop(&"city.smoke_step", probe_t0)
+		_smoke_clock = 0.0
+		_smoke_live = not fire.burning.is_empty() or smoke.active_count() > 0
+	elif not _smoke_live:
+		_smoke_clock = 0.0  # no catch-up step when smoke comes back
+
+
+func _fire_step(dt: float) -> void:
 	fire.wind = WeatherManager.wind
-	smoke.wind = WeatherManager.wind
 	fire.spread_rate = layout.fire_spread_rate * WeatherManager.fire_spread_mult()
 	for i: int in fire.step(dt):
 		var at: Vector2 = fire.center(i)
@@ -218,11 +228,6 @@ func _probed_process(delta: float) -> void:
 	for i: int in fire.burning:
 		smoke.add(fire.center(i), layout.smoke_per_fire)
 		_smoke_live = true
-	if _smoke_live:
-		var probe_t0: int = PerfProbe.start()
-		smoke.step(dt)
-		PerfProbe.stop(&"city.smoke_step", probe_t0)
-		_smoke_live = not fire.burning.is_empty() or smoke.active_count() > 0
 
 
 func _fire_near(at: Vector2, reach: float) -> bool:
@@ -285,7 +290,7 @@ func _on_power_failure(pos: Vector3, _radius: float) -> void:
 	if n < 0:
 		return
 	for d: int in utilities.cut_node(n):
-		for node: Node in _district_nodes[d] as Array[Node]:
+		for node: Object in _district_nodes[d] as Array:
 			if node is Building:
 				(node as Building).set_lights(false)
 			elif node is Prop:
@@ -341,13 +346,12 @@ func _physics_process(_delta: float) -> void:
 
 func _probed_physics_process(_delta: float) -> void:
 	var start: int = Time.get_ticks_usec()
-	var budget: float = layout.integrity_budget_ms * 1000.0
-	while not _pending.is_empty():
+	while not _pending.is_empty() and WorkScheduler.allow(&"integrity"):
+		var t0: int = Time.get_ticks_usec()
 		var b: Building = _pending.pop_front()
 		if is_instance_valid(b):
 			b.run_integrity()
-		if float(Time.get_ticks_usec() - start) >= budget:
-			break
+		WorkScheduler.charge(&"integrity", Time.get_ticks_usec() - t0)
 	integrity_ms = float(Time.get_ticks_usec() - start) / 1000.0
 	if _pending.is_empty():
 		set_physics_process(false)

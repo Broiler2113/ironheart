@@ -92,6 +92,10 @@ func _apply_hdri_sky(key: StringName, light: float) -> bool:
 		return false
 	if key != _hdri_key or _pano_sky == null:
 		var p: String = ContentRegistry.resolve_path(slot_id)
+		# Only a sky-only panorama (Poly Haven's "*_puresky"): a ground-level
+		# one puts its streets and buildings in the sky behind the city.
+		if not p.get_file().contains("puresky"):
+			return false
 		var tex: Texture2D = load(p) as Texture2D if p != "" and ResourceLoader.exists(p) else null
 		if tex == null:
 			return false

@@ -87,6 +87,9 @@ func _build_rows() -> void:
 	_option("Resolution", res, maxi(Settings.RESOLUTIONS.find(Settings.resolution), 0),
 		func(i: int) -> void: Settings.resolution = Settings.RESOLUTIONS[i])
 	_check("Fullscreen", Settings.fullscreen, func(on: bool) -> void: Settings.fullscreen = on)
+	_check("Performance governor", Settings.governor, func(on: bool) -> void: Settings.governor = on)
+	_option("Target frame rate", ["30", "45", "60"], maxi(Settings.TARGET_FPS.find(Settings.target_fps), 0),
+		func(i: int) -> void: Settings.target_fps = Settings.TARGET_FPS[i])
 	_slider("Field of view (horizontal)", 60.0, 120.0, 1.0, Settings.fov, func(v: float) -> void: Settings.fov = v)
 	_check("Speed lines", Settings.speed_lines, func(on: bool) -> void: Settings.speed_lines = on)
 	_check("Ash and weather", Settings.weather, func(on: bool) -> void: Settings.weather = on)

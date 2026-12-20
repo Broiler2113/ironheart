@@ -1235,6 +1235,8 @@ support_4={
 
 [rendering]
 
+occlusion_culling/use_occlusion_culling=true
+
 global_illumination/gi/use_half_resolution=true
 environment/ssao/quality=1
 global_illumination/sdfgi/probe_ray_count=0

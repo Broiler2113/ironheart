@@ -1,30 +1,48 @@
 class_name Prop
-extends StaticBody3D
+extends RefCounted
 ## A small breakable on the PROPS layer (spec 9.4): car, lamp post, tree, or
 ## a part of the gas station or substation (PropStats). At 0 HP it flattens,
 ## topples or blows up. Blasts reach the mech, the monster, buildings and
 ## other props (that is the chain); strong area hits throw cars as debris;
 ## explosions can leave fires and black out lights.
+##
+## A record, not a node (spec v2.3 2.6 rule 1): PropField draws it in a
+## MultiMesh tile and gives it a PhysicsServer3D body whose collider is this
+## object (meta damage_target), so Combat reaches it like any other target.
 
 const FALL_TIME: float = 0.8
 ## Metres beyond which a prop is not drawn (a car is a few pixels there).
 const VIS_RANGE: float = 450.0
 
 static var _meshes: Dictionary = {}  ## Kind -> ArrayMesh
-static var _paints: Dictionary = {}  ## rgba32 -> material
 static var _bulb_on: StandardMaterial3D = null
 static var _bulb_off: StandardMaterial3D = null
 
 var stats: PropStats = null
 var city: City = null
+var field: PropField = null
 var hp: float = 0.0
 var broken: bool = false
 var lit: bool = true
 var color: Color = Color.WHITE
 var hop_count: int = 0
 var sway_count: int = 0
+## Where it stands in the field (the city's space) and in the world.
+var position: Vector3 = Vector3.ZERO
+var global_position: Vector3 = Vector3.ZERO
+var rotation_y: float = 0.0
+## Set by PropField: the body, the tile that draws it and its slot there
+## (lamps: drawn lit in `mm`, unlit in `mm_off`).
+var body: RID
+var mm: MultiMesh = null
+var mm_off: MultiMesh = null
+var slot: int = -1
 
-var _visual: MeshInstance3D = null
+var _tilt: Basis = Basis.IDENTITY  ## world-space lean (fall, hop, sway)
+var _squash: Vector3 = Vector3.ONE
+var _lift: float = 0.0
+var _hidden: bool = false
+var _tint: Color = Color.WHITE
 var _fuse: float = -1.0
 var _fall: float = -1.0
 var _fall_axis: Vector3 = Vector3.RIGHT
@@ -37,33 +55,18 @@ var _sway_axis: Vector3 = Vector3.RIGHT
 var _rng := RandomNumberGenerator.new()
 
 
-func setup(p_stats: PropStats, p_city: City, p_color: Color, p_seed: int) -> void:
+func setup(p_stats: PropStats, p_city: City, p_field: PropField, p_color: Color, p_seed: int, p_pos: Vector3, p_rot: float) -> void:
 	stats = p_stats
 	city = p_city
+	field = p_field
 	color = p_color
+	_tint = color.lerp(Color.WHITE, 0.15)
 	hp = stats.hp
 	_rng.seed = p_seed
-	collision_layer = Layers.PROPS
-	collision_mask = 0
+	position = p_pos
+	rotation_y = p_rot
+	global_position = field.global_transform * p_pos
 	set_meta(&"damage_target", self)
-	var cs := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = stats.size
-	cs.shape = shape
-	cs.position = Vector3(0.0, stats.size.y * 0.5, 0.0)
-	add_child(cs)
-	_visual = MeshInstance3D.new()
-	if stats.kind == PropStats.Kind.TREE and city != null and city.biome != null:
-		_visual.mesh = _tree_mesh_for_biome(city.biome.id)
-	else:
-		_visual.mesh = _mesh(stats.kind)
-	_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if stats.casts_shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_visual.set_surface_override_material(0, _paint(color))
-	# A few pixels past this: skip its draw calls and its shadow.
-	_visual.visibility_range_end = VIS_RANGE
-	add_child(_visual)
-	set_lit(true)
-	set_physics_process(false)
 
 
 func take_hit(info: DamageInfo, _collider: Object) -> int:
@@ -80,16 +83,33 @@ func take_hit(info: DamageInfo, _collider: Object) -> int:
 ## Lamp posts: bulb on or off (blackouts).
 func set_lit(on: bool) -> void:
 	lit = on
-	if stats.kind == PropStats.Kind.LAMP:
-		_visual.set_surface_override_material(1, _bulb(on))
+	if not on and mm_off:
+		mm_off.visible_instance_count = -1
+	draw()
+
+
+## Writes this prop's look into its MultiMesh tile.
+func draw() -> void:
+	if mm == null:
+		return
+	var t := Transform3D(_tilt * Basis(Vector3.UP, rotation_y) * Basis.from_scale(_squash), position + Vector3(0.0, _lift, 0.0))
+	var gone := Transform3D(Basis.from_scale(Vector3.ZERO), position)
+	mm.set_instance_color(slot, _tint)
+	if mm_off:
+		mm_off.set_instance_color(slot, _tint)
+		mm.set_instance_transform(slot, gone if _hidden or not lit else t)
+		mm_off.set_instance_transform(slot, gone if _hidden or lit else t)
+	else:
+		mm.set_instance_transform(slot, gone if _hidden else t)
 
 
 func _break(from: Vector3) -> void:
 	broken = true
-	collision_layer = 0
+	_collide(false)
 	match stats.break_mode:
 		PropStats.Break.FLATTEN:
-			_visual.scale = Vector3(1.08, 0.3, 1.04)
+			_squash = Vector3(1.08, 0.3, 1.04)
+			draw()
 			VfxManager.spawn(&"sparks", global_position + Vector3.UP, Vector3.UP, 0.8)
 			if stats.kind == PropStats.Kind.CAR:
 				VfxManager.spawn(&"glass_shards", global_position + Vector3.UP, Vector3.UP, 0.6)
@@ -103,16 +123,21 @@ func _break(from: Vector3) -> void:
 			_fall_axis = Vector3.UP.cross(away.normalized()).normalized()
 			_fall = 0.0
 			set_lit(false)
-			set_physics_process(true)
+			field.activate(self)
 		PropStats.Break.EXPLODE:
 			_arm()
+
+
+func _collide(on: bool) -> void:
+	PhysicsServer3D.body_set_collision_layer(body, Layers.PROPS if on else 0)
 
 
 ## Thrown by a blast: the body becomes a debris chunk.
 func _throw(info: DamageInfo) -> void:
 	broken = true
-	collision_layer = 0
-	visible = false
+	_collide(false)
+	_hidden = true
+	draw()
 	var away: Vector3 = global_position - info.position
 	away.y = 0.0
 	var spd: float = clampf(info.amount / stats.throw_damage * 9.0, 8.0, 28.0)
@@ -121,21 +146,21 @@ func _throw(info: DamageInfo) -> void:
 
 ## Set off from afar (a gas blast chaining along the mains).
 func detonate() -> void:
-	if broken:
+	if broken or not is_instance_valid(field) or not field.is_inside_tree():
 		return
 	broken = true
-	collision_layer = 0
+	_collide(false)
 	_arm()
 
 
 func _arm() -> void:
 	_fuse = stats.blast_delay
-	set_physics_process(true)
+	field.activate(self)
 
 
 ## Passing shockwave lifts parked cars briefly off the asphalt (spec v2.1 4.5).
 func apply_shockwave_hop(away_dir: Vector3, strength: float) -> bool:
-	if broken or stats == null or stats.kind != PropStats.Kind.CAR or _visual == null:
+	if broken or stats == null or stats.kind != PropStats.Kind.CAR:
 		return false
 	var flat := Vector3(away_dir.x, 0.0, away_dir.z)
 	if flat.length_squared() < 0.001:
@@ -144,13 +169,13 @@ func apply_shockwave_hop(away_dir: Vector3, strength: float) -> bool:
 	_hop_vy = maxf(_hop_vy, clampf(strength * 6.5, 2.5, 11.0))
 	hop_count += 1
 	VfxManager.spawn(&"footstep_dust", global_position, Vector3.UP, 0.45)
-	set_physics_process(true)
+	field.activate(self)
 	return true
 
 
 ## Passing shockwave makes lamp posts and trees sway away from the blast (spec v2.1 4.5).
 func apply_shockwave_sway(away_dir: Vector3, strength: float) -> bool:
-	if broken or stats == null or _visual == null:
+	if broken or stats == null:
 		return false
 	if stats.kind != PropStats.Kind.LAMP and stats.kind != PropStats.Kind.TREE:
 		return false
@@ -160,20 +185,15 @@ func apply_shockwave_sway(away_dir: Vector3, strength: float) -> bool:
 	_sway_axis = Vector3.UP.cross(flat.normalized()).normalized()
 	_sway_vel += clampf(strength * 2.2, 0.55, 3.0)
 	sway_count += 1
-	set_physics_process(true)
+	field.activate(self)
 	return true
 
 
-func _physics_process(delta: float) -> void:
-	var probe_t0: int = PerfProbe.start()
-	_probed_physics_process(delta)
-	PerfProbe.stop(&"prop.physics_process", probe_t0)
-
-
-func _probed_physics_process(delta: float) -> void:
+## One physics step of whatever moves it; false once it is still again.
+func step(delta: float) -> bool:
 	if _fall >= 0.0:
 		_fall = minf(_fall + delta / FALL_TIME, 1.0)
-		_visual.basis = Basis(_fall_axis, deg_to_rad(86.0) * _fall * _fall)
+		_tilt = Basis(_fall_axis, deg_to_rad(86.0) * _fall * _fall)
 		if _fall >= 1.0:
 			_fall = -1.0
 			VfxManager.spawn(&"rubble_puff", global_position + _fall_axis.cross(Vector3.UP) * stats.size.y * 0.6, Vector3.UP, 0.7)
@@ -183,33 +203,34 @@ func _probed_physics_process(delta: float) -> void:
 		if _hop_y <= 0.0:
 			_hop_y = 0.0
 			_hop_vy = 0.0
-			_visual.position.y = 0.0
-			_visual.basis = Basis.IDENTITY
+			_lift = 0.0
+			_tilt = Basis.IDENTITY
 		else:
-			_visual.position.y = _hop_y
-			_visual.basis = Basis(_hop_tilt_axis, clampf(_hop_y * 0.16, 0.0, 0.35))
+			_lift = _hop_y
+			_tilt = Basis(_hop_tilt_axis, clampf(_hop_y * 0.16, 0.0, 0.35))
 	elif absf(_sway_ang) > 0.002 or absf(_sway_vel) > 0.002:
 		var accel: float = -18.0 * _sway_ang - 3.2 * _sway_vel
 		_sway_vel += accel * delta
 		_sway_ang = clampf(_sway_ang + _sway_vel * delta, -0.45, 0.45)
-		_visual.basis = Basis(_sway_axis, _sway_ang)
+		_tilt = Basis(_sway_axis, _sway_ang)
 		if absf(_sway_ang) <= 0.002 and absf(_sway_vel) <= 0.002:
 			_sway_ang = 0.0
 			_sway_vel = 0.0
-			_visual.basis = Basis.IDENTITY
+			_tilt = Basis.IDENTITY
+	draw()
 	if _fuse >= 0.0:
 		_fuse -= delta
 		if _fuse < 0.0:
 			_explode()
 	var hopping: bool = _hop_y > 0.0 or _hop_vy > 0.0
 	var swaying: bool = absf(_sway_ang) > 0.002 or absf(_sway_vel) > 0.002
-	if _fall < 0.0 and _fuse < 0.0 and not hopping and not swaying:
-		set_physics_process(false)
+	return _fall >= 0.0 or _fuse >= 0.0 or hopping or swaying
 
 
 func _explode() -> void:
 	var at: Vector3 = global_position + Vector3(0.0, stats.size.y * 0.5, 0.0)
 	var big: bool = stats.blast_radius >= 15.0
+	var src: Node3D = field.blast_source(at)
 	if stats.blast_type == DamageInfo.Type.SHOCK:
 		VfxManager.spawn(&"electric_arcs", at, Vector3.UP, 3.0)
 		VfxManager.spawn(&"explosion", at, Vector3.UP, 1.2)
@@ -218,20 +239,21 @@ func _explode() -> void:
 	VfxManager.decal(&"scorch", global_position, Vector3.UP, stats.blast_radius * 0.7)
 	if ImpactDirector:
 		ImpactDirector.trigger(&"explosion", &"gas_blast" if big else &"explosion_medium", at, Vector3.UP,
-			maxf(stats.blast_damage, 400.0), &"building", self)
+			maxf(stats.blast_damage, 400.0), &"building", src)
 	Events.camera_trauma.emit(clampf(stats.blast_radius / 30.0, 0.2, 0.9), at)
 	Events.hazard_triggered.emit(StringName((PropStats.Kind.keys()[stats.kind] as String).to_lower()), at)
 	AudioManager.play_world_delayed(&"hazard_explosion", at)
 	if stats.break_mode == PropStats.Break.EXPLODE:
-		visible = false
+		_hidden = true
 		for i: int in 2:
 			var out := Vector3(_rng.randf_range(-1.0, 1.0), 0.0, _rng.randf_range(-1.0, 1.0)).normalized()
 			city.debris.spawn(at, stats.size * 0.4, out * 10.0 + Vector3.UP * 12.0, color.darkened(0.4))
 	else:
-		_visual.set_surface_override_material(0, _paint(color.darkened(0.75)))
-	var info := DamageInfo.make(stats.blast_damage, stats.blast_type, at, Vector3.UP, self)
+		_tint = color.darkened(0.75)
+	draw()
+	var info := DamageInfo.make(stats.blast_damage, stats.blast_type, at, Vector3.UP, src)
 	info.poise = stats.blast_poise
-	Combat.explode(get_world_3d().direct_space_state, at, stats.blast_radius, info,
+	Combat.explode(field.get_world_3d().direct_space_state, at, stats.blast_radius, info,
 		Layers.MECH_HITBOX | Layers.MONSTER_HITBOX | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.PROPS)
 	if stats.fire_time > 0.0:
 		city.start_fire(global_position, stats.fire_radius, stats.fire_time)
@@ -394,14 +416,19 @@ static func _sphere(r: float) -> SphereMesh:
 	return m
 
 
-static func _paint(c: Color) -> StandardMaterial3D:
-	var key: int = c.to_rgba32()
-	if not _paints.has(key):
-		_paints[key] = MeshUtil.pbr_mat("metal_plate_02", c.lerp(Color.WHITE, 0.15), 0.65, 0.25, 0.35)
-	return _paints[key] as StandardMaterial3D
+## The paint every prop's surface 0 wears; each instance's colour tints it.
+static func paint() -> StandardMaterial3D:
+	if _paint_mat == null:
+		_paint_mat = MeshUtil.pbr_mat("metal_plate_02", Color.WHITE, 0.65, 0.25, 0.35)
+		_paint_mat.vertex_color_use_as_albedo = true
+		_paint_mat.vertex_color_is_srgb = true
+	return _paint_mat
 
 
-static func _bulb(on: bool) -> StandardMaterial3D:
+static var _paint_mat: StandardMaterial3D = null
+
+
+static func bulb(on: bool) -> StandardMaterial3D:
 	if _bulb_on == null:
 		_bulb_on = MeshUtil.mat(Color(1.0, 0.85, 0.6), 0.4, 0.0, Color(1.0, 0.8, 0.5), 5.0)
 		_bulb_off = MeshUtil.mat(Color(0.2, 0.2, 0.2), 0.4)
