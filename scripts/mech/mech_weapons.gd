@@ -301,7 +301,7 @@ func _launch_one(wmult: float) -> void:
 	info.poise = missiles.poise
 	info.radius = missiles.blast_radius
 	info.building_mult = missiles.building_mult
-	info.weapon = &"missile"
+	info.weapon = missiles.id
 	var tgt: Node3D = _launch_target if is_instance_valid(_launch_target) else null
 	var vel: Vector3
 	if tgt:

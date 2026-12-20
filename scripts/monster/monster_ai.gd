@@ -225,7 +225,7 @@ func _roar_moment() -> void:
 	monster.look_target = monster.global_position + _forward() * 40.0 + Vector3(0.0, 90.0, 0.0)
 	if t > 1.0 and not _roared:
 		_roared = true
-		Events.camera_trauma.emit(0.8, monster.global_position)
+		_impact(&"roar", monster.body.head.global_position)
 		if brain.state == MonsterBrain.State.PHASE_TRANSITION and brain.phase == 2 and _roar:
 			_spawn_ring(_roar, monster.body.head.global_position)
 
@@ -263,7 +263,7 @@ func _transition_smash() -> void:
 	var at: Vector3 = _nearest_on(best, monster.global_position) + Vector3(0.0, 8.0, 0.0)
 	_smash(at, 20.0, DamageInfo.Type.KINETIC, monster.stats.transition_smash_damage)
 	VfxManager.spawn(&"debris_dust", at, _flat(monster.global_position - at).normalized(), 2.5)
-	Events.camera_trauma.emit(0.7, at)
+	_impact(&"thrash", at)
 
 
 func _steer(delta: float) -> Vector3:
@@ -363,9 +363,18 @@ func _on_telegraph(a: AttackStats) -> void:
 	Events.monster_telegraph.emit(a.id, at)
 
 
+## Every enemy attack lands as an ImpactEvent with the attack's own profile
+## (spec v2.1 4.1): camera, cockpit, audio, shockwave feel by distance.
+func _impact(id: StringName, at: Vector3) -> void:
+	ImpactDirector.trigger(&"enemy_attack", id, at, _flat(at - monster.global_position).normalized(), -1.0, &"ground", monster)
+
+
 func _on_attack(a: AttackStats) -> void:
 	Events.monster_attack_started.emit(a.id)
 	AudioManager.play_3d(a.id, _telegraph_node(a).global_position)
+	# A charge lands when it hits (a wall, or the mech as a player hit); a grab when it closes.
+	if a.shape != AttackStats.Shape.RING and a.shape != AttackStats.Shape.CHARGE and a.shape != AttackStats.Shape.GRAB:
+		_impact(a.id, _telegraph_node(a).global_position)
 	_ref_fwd = _forward()
 	_sweep_prev = _sweep_from
 	_hit_done = false
@@ -374,7 +383,7 @@ func _on_attack(a: AttackStats) -> void:
 			var stomp: bool = a.pose == &"stomp"
 			var at: Vector3 = monster.body.ankles[1].global_position if stomp else monster.body.head.global_position
 			_spawn_ring(a, at)
-			Events.camera_trauma.emit(0.8 if a.emp_time > 0.0 else 0.6, at)
+			_impact(a.id, at)
 			if stomp:
 				VfxManager.spawn(&"dust_cloud", Vector3(at.x, 1.0, at.z), Vector3.UP, 2.0)
 				Events.monster_footstep.emit(at, 1.0)
@@ -546,7 +555,7 @@ func _charge(a: AttackStats, delta: float) -> Vector3:
 		var at: Vector3 = wall["position"]
 		_smash(at, 20.0, a.damage_type, a.building_damage)
 		VfxManager.spawn(&"debris_dust", at, -_charge_dir, 2.5)
-		Events.camera_trauma.emit(0.8, at)
+		_impact(a.id, at)
 		if monster.model.stagger(monster.stats.charge_stun_time):
 			Events.monster_staggered.emit(false)
 		brain.end_attack()
@@ -608,12 +617,12 @@ func _in_grab_cone(a: AttackStats) -> bool:
 		and absf(_forward().signed_angle_to(to, Vector3.UP)) <= deg_to_rad(a.arc_deg) * 0.5
 
 
-func _start_grab(_a: AttackStats) -> void:
+func _start_grab(a: AttackStats) -> void:
 	brain.grab_connected()
 	_struggle = 0.0
 	_presses_seen = _mech.struggle_presses
 	_mech.grab(monster.body.hands[_arm])
-	Events.camera_trauma.emit(0.6, _mech.global_position)
+	_impact(a.id, _mech.global_position)
 
 
 ## Struggle: boost presses fill the meter, which drains over time. Full
@@ -647,7 +656,6 @@ func _escape(a: AttackStats) -> void:
 	info.poise = 200.0
 	Combat.hit((monster.body.hitboxes[arm_id] as Array)[0] as Object, info)
 	VfxManager.spawn(&"blood_spray", hand, Vector3.UP, 2.0)
-	Events.camera_trauma.emit(0.5, hand)
 	brain.end_grab()
 
 
@@ -658,7 +666,7 @@ func _slam(a: AttackStats) -> void:
 	_deliver(a, p + Vector3(0.0, 14.0, 0.0))
 	VfxManager.spawn(&"dust_cloud", p, Vector3.UP, 2.5)
 	VfxManager.spawn(&"debris_dust", p, Vector3.UP, 2.0)
-	Events.camera_trauma.emit(1.0, p)
+	_impact(a.id, p)
 	brain.end_grab()
 
 

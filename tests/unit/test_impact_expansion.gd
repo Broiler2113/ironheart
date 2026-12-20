@@ -57,7 +57,7 @@ func test_shockwave_subscribers_and_staged_collapse_ordering() -> void:
 	Events.camera_trauma.connect(t_cb)
 
 	city.shockwaves.reset_counters()
-	Events.shockwave_pulse.emit(origin, 180.0, 2400.0)
+	Events.shockwave_pulse.emit(origin, 180.0, 2400.0, 0.0, 0)
 	for _step: int in 30:
 		city.shockwaves.step(0.05)
 

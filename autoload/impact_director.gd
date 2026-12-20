@@ -39,21 +39,6 @@ func _ready() -> void:
 
 func reload_data() -> void:
 	config = load(CONFIG_PATH) as ImpactConfig
-	if config == null:
-		config = ImpactConfig.new()
-		config.max_trauma_cap = 1.0
-		config.max_trauma_per_sec = 2.0
-		config.max_flash_lights = 4
-		config.max_flashes_per_sec = 3
-		config.max_shake_cap = 1.0
-		config.default_falloff_range = 400.0
-		config.facing_bias = 0.35
-		config.delay_scale = 4.0
-		config.max_distance_delay = 1.5
-		config.duck_recovery_speed = 18.0
-		config.concussion_cutoff_hz = 600.0
-		config.contrast_dip_db = -6.0
-		config.contrast_dip_duration = 0.7
 	bank = load(BANK_PATH) as ImpactBank
 	profiles.clear()
 	if bank:
@@ -249,14 +234,14 @@ func emit_impact(event: ImpactEvent, extra: Dictionary = {}) -> void:
 	var facing: float = 1.0
 	if has_listener and event.position.is_finite():
 		dist = listener_pos.distance_to(event.position)
-		if event.instigator == mech and event.kind == &"shot":
+		if event.instigator == mech and event.kind in [&"shot", &"footfall", &"slam"]:
 			falloff = 1.0
 			facing = 1.0
 		else:
 			falloff = compute_falloff(dist, profile.camera_falloff_range)
 			facing = compute_facing(event.position, listener_pos, listener_fwd)
 
-	var reduced_mult: float = 0.35 if Settings.reduced_effects else 1.0
+	var reduced_mult: float = config.reduced_effects_mult if Settings.reduced_effects else 1.0
 	var shake_scale: float = clampf(Settings.camera_shake * reduced_mult, 0.0, config.max_shake_cap)
 	var flash_scale: float = clampf(Settings.flash_intensity * reduced_mult, 0.0, 1.0)
 	var flicker_scale: float = clampf(Settings.flicker * reduced_mult, 0.0, 1.0)
@@ -265,7 +250,7 @@ func emit_impact(event: ImpactEvent, extra: Dictionary = {}) -> void:
 
 	var energy_scale: float = 1.0
 	if profile.base_energy > 0.0 and event.energy > 0.0:
-		energy_scale = clampf(sqrt(event.energy / profile.base_energy), 0.35, 2.2)
+		energy_scale = clampf(sqrt(event.energy / profile.base_energy), config.energy_scale_min, config.energy_scale_max)
 
 	# Enforce trauma per-second budget and trauma cap.
 	var want_trauma: float = profile.camera_trauma * falloff * energy_scale * shake_scale

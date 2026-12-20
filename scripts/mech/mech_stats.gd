@@ -88,7 +88,6 @@ extends Resource
 @export var shake_max_deg: float
 @export var shake_max_offset: float
 @export var trauma_decay: float
-@export var footstep_trauma: float
 
 @export_group("Power")
 @export var preset_transition_time: float

@@ -240,7 +240,6 @@ func _explode() -> void:
 	if ImpactDirector:
 		ImpactDirector.trigger(&"explosion", &"gas_blast" if big else &"explosion_medium", at, Vector3.UP,
 			maxf(stats.blast_damage, 400.0), &"building", src)
-	Events.camera_trauma.emit(clampf(stats.blast_radius / 30.0, 0.2, 0.9), at)
 	Events.hazard_triggered.emit(StringName((PropStats.Kind.keys()[stats.kind] as String).to_lower()), at)
 	AudioManager.play_world_delayed(&"hazard_explosion", at)
 	if stats.break_mode == PropStats.Break.EXPLODE:

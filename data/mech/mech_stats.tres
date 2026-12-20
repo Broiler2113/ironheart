@@ -113,7 +113,6 @@ speed_lines_full = 80.0
 shake_max_deg = 4.5
 shake_max_offset = 0.18
 trauma_decay = 1.3
-footstep_trauma = 0.12
 preset_transition_time = 0.6
 preset_weapons = Vector3(0.55, 0.2, 0.25)
 preset_shield = Vector3(0.2, 0.55, 0.25)

@@ -14,6 +14,7 @@ extends Node
 const RING_SPEED: float = 165.0  ## m/s expansion speed of visible/physical front
 const MAX_ACTIVE_RINGS: int = 12
 const MAX_WINDOWS_PER_STEP: int = 18
+const AFTERSHOCK_SITE: float = 40.0  ## m: pending aftershocks this close block a new batch
 
 var city: City = null
 var active_rings: Array[Dictionary] = []
@@ -54,12 +55,15 @@ func reset_counters() -> void:
 	dust_columns_spawned = 0
 
 
-func _on_shockwave_pulse(origin: Vector3, radius: float, energy: float) -> void:
-	spawn_shockwave(origin, radius, energy)
+func _on_shockwave_pulse(origin: Vector3, radius: float, energy: float, speed: float, after: int) -> void:
+	spawn_shockwave(origin, radius, energy, speed)
+	if after > 0:
+		schedule_aftershocks(origin, energy, after)
 
 
-## Starts an expanding shockwave ring. Radius is scaled up by energy when not given.
-func spawn_shockwave(origin: Vector3, radius: float, energy: float) -> void:
+## Starts an expanding shockwave ring. Radius is scaled up by energy when not
+## given; `speed` 0 means RING_SPEED.
+func spawn_shockwave(origin: Vector3, radius: float, energy: float, speed: float = 0.0) -> void:
 	if not origin.is_finite():
 		return
 	var eff_radius: float = radius if radius > 0.0 else clampf(sqrt(maxf(energy, 100.0)) * 2.5, 35.0, 260.0)
@@ -69,7 +73,7 @@ func spawn_shockwave(origin: Vector3, radius: float, energy: float) -> void:
 		"origin": origin,
 		"radius": 0.0,
 		"max_radius": eff_radius,
-		"speed": RING_SPEED,
+		"speed": speed if speed > 0.0 else RING_SPEED,
 		"energy": maxf(energy, 50.0),
 		"tremor_sent": false,
 		"birds_sent": false,
@@ -78,16 +82,21 @@ func spawn_shockwave(origin: Vector3, radius: float, energy: float) -> void:
 	rings_launched += 1
 
 
-## Schedules 1 to 3 secondary low-energy aftershocks after a large building collapse.
-func schedule_aftershocks(origin: Vector3, mass: float) -> int:
-	if not origin.is_finite() or mass < 200.0:
+## Schedules `count` (at most 3) secondary low-energy aftershocks after a big
+## collapse or blast. A site that still has aftershocks pending gets no more,
+## so a building falling in several sections shakes once.
+func schedule_aftershocks(origin: Vector3, energy: float, count: int) -> int:
+	if not origin.is_finite() or count <= 0:
 		return 0
+	for a: Dictionary in aftershocks:
+		if (a["origin"] as Vector3).distance_to(origin) < AFTERSHOCK_SITE:
+			return 0
+	count = mini(count, 3)
 	var rng: RandomNumberGenerator = RunRng.stream(&"fx")
-	var count: int = 1 if mass < 1200.0 else (2 if mass < 3000.0 else 3)
 	var t_accum: float = 0.0
 	for i: int in count:
 		t_accum += rng.randf_range(0.9, 1.8)
-		var e: float = clampf(mass * 0.08 / float(i + 2), 90.0, 380.0)
+		var e: float = clampf(energy * 0.25 / float(i + 1), 90.0, 380.0)
 		aftershocks.append({
 			"origin": origin + Vector3(rng.randf_range(-8.0, 8.0), 0.0, rng.randf_range(-8.0, 8.0)),
 			"delay": t_accum,

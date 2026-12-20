@@ -10,7 +10,7 @@ signal hit_confirmed(kind: StringName, world_pos: Vector3, damage: float)
 signal camera_trauma(amount: float, world_pos: Vector3)
 signal explosion(world_pos: Vector3, radius: float, damage: float)
 signal impact_triggered(event: RefCounted)
-signal shockwave_pulse(world_pos: Vector3, radius: float, energy: float)
+signal shockwave_pulse(world_pos: Vector3, radius: float, energy: float, speed: float, aftershocks: int)
 
 # --- mech ---
 signal mech_damaged(component: StringName, amount: float, damage_type: int, world_pos: Vector3)

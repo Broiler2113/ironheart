@@ -105,7 +105,7 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 | slam_dive_speed, slam_radius, slam_damage, slam_cooldown | Air slam (slide in the air): dive speed, landing shockwave radius and damage (Combat.explode falloff), cooldown | 40 – 70, 20 – 40, 150 – 400, 3 – 8 |
 | step_bob, step_roll_deg, breathing_amp, boost_fov_kick | Camera bob and roll per step, idle breathing, FOV kick on a dash in horizontal degrees (all scaled by the head-bob setting where it applies) | 0 – 0.15, 0 – 1.5, 0 – 0.02, 0 – 14 |
 | speed_lines_from, speed_lines_full | Ground speeds (m/s) where the windshield speed lines start and reach full strength (the speed lines setting turns them off) | 25 – 40, 60 – 100 |
-| shake_max_deg, shake_max_offset, trauma_decay, footstep_trauma | Screen shake at full trauma, trauma lost per second, trauma per step | 2 – 7, 0.1 – 0.3, 0.8 – 2, 0.05 – 0.2 |
+| shake_max_deg, shake_max_offset, trauma_decay | Screen shake at full trauma, trauma lost per second (step shake is the `footstep_mech` impact profile) | 2 – 7, 0.1 – 0.3, 0.8 – 2 |
 | preset_weapons, preset_shield, preset_mobility, preset_balanced | Weapons, shield, mobility shares per preset (normalised) | each share 0.15 – 0.6 |
 | preset_transition_time | Seconds to blend between presets (spec: 0.6) | 0.3 – 1 |
 | fine_step | Share moved by Ctrl + 1/2/3 | 0.05 – 0.15 |
@@ -1066,6 +1066,10 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 | max_shake_cap | Ceiling on camera shake scaling | 0.5 – 1.5 |
 | default_falloff_range | Default quadratic distance attenuation range (m) | 150 – 800 |
 | facing_bias | Strength bonus for frontal vs rear impacts | 0.0 – 0.6 |
+| reduced_effects_mult | Shake/flash/flicker/haptics/concussion multiplier under Reduced Effects | 0.2 – 0.6 |
+| energy_scale_min | Lower clamp on per-event energy scaling | 0.2 – 0.6 |
+| energy_scale_max | Upper clamp on per-event energy scaling | 1.5 – 3.0 |
+| impulse_to_speed | Knockback speed (m/s) per unit of weapon `physics_impulse` on a struck enemy mech | 0.05 – 0.2 |
 | delay_scale | Speed-of-sound divisor multiplier (`distance / (343 * delay_scale)`) | 1.0 – 8.0 |
 | max_distance_delay | Cap on acoustic distance delay (s) | 0.5 – 2.5 |
 | duck_recovery_speed | Music duck recovery speed (dB/s) | 6.0 – 30.0 |
@@ -1111,12 +1115,12 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 | vfx_shockwave | Shockwave ring VFX id | — |
 | vfx_scale | VFX spawn scale multiplier | 0.2 – 4.0 |
 | vfx_dust_blast | Ground dust blast scale near low-altitude shots | 0.0 – 3.0 |
-| physics_impulse | Rigid-body impulse magnitude | 0 – 2000 |
-| physics_knockback | Knockback impulse magnitude on hit targets | 0 – 60 |
+| physics_impulse | Weapons: knockback on an enemy mech this weapon hits (times `impulse_to_speed`) | 0 – 250 |
+| physics_knockback | Player hit profiles: push on the player mech (m/s) | 0 – 20 |
 | physics_joint_kick | Monster spring-joint flinch impulse | 0.0 – 3.0 |
 | shockwave_radius | Expanding destruction shockwave ring radius (m) | 0 – 200 |
-| shockwave_speed | Shockwave expansion speed (m/s) | 0 – 250 |
-| aftershocks | Secondary low-energy tremor count after big collapses | 0 – 3 |
+| shockwave_speed | Shockwave ring expansion speed (m/s; 0 = `ShockwaveManager.RING_SPEED`) | 0 – 250 |
+| aftershocks | Aftershocks scheduled after this event (one batch per site while pending) | 0 – 3 |
 | haptics_weak | Gamepad weak motor intensity | 0.0 – 1.0 |
 | haptics_strong | Gamepad strong motor intensity | 0.0 – 1.0 |
 | haptics_duration | Gamepad rumble duration (s) | 0.0 – 1.0 |

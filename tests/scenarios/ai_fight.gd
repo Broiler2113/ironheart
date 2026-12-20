@@ -17,6 +17,8 @@ var damage: float = 0.0
 var phases: Array[int] = []
 var invulnerability_ok: bool = true
 var transition_frames: int = 0
+var footfalls: int = 0
+var attack_impacts: Dictionary = {}
 
 
 func run() -> void:
@@ -30,6 +32,7 @@ func run() -> void:
 	Events.monster_attack_started.connect(_on_attack)
 	Events.mech_damaged.connect(_on_mech_damaged)
 	Events.phase_changed.connect(func(_o: int, n: int) -> void: phases.append(n))
+	Events.impact_triggered.connect(_on_impact)
 
 	await wait(15.0)
 	monster.debug_next_phase()
@@ -50,6 +53,11 @@ func run() -> void:
 	check(transition_frames > 0 and invulnerability_ok, "invulnerable exactly during phase transitions")
 	check(monster.model.core_exposed(), "phase 4 opened the core")
 	check(hits >= 10 and damage > 0.0, "attacks connected (%d hits, %.0f damage)" % [hits, damage])
+	# Spec v2.1 4.1: footfalls and enemy attacks feed the ImpactDirector.
+	check(footfalls >= 10, "monster footfalls are impact events (%d)" % footfalls)
+	for id: StringName in used:
+		if id != &"charge" and id != &"grab":
+			check(attack_impacts.has(id), "%s landed as an impact event" % id)
 	print("attack counts: %s" % [used])
 	await _grab_escape()
 
@@ -62,6 +70,15 @@ func _physics_process(_delta: float) -> void:
 		transition_frames += 1
 	if transitioning != monster.model.invulnerable:
 		invulnerability_ok = false
+
+
+func _on_impact(ev: ImpactEvent) -> void:
+	if ev.instigator != monster:
+		return
+	if ev.kind == &"footfall":
+		footfalls += 1
+	elif ev.kind == &"enemy_attack":
+		attack_impacts[ev.source_id] = true
 
 
 func _on_telegraph(id: StringName, _pos: Vector3) -> void:

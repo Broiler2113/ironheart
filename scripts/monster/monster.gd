@@ -94,6 +94,8 @@ func _probed_physics_process(delta: float) -> void:
 	if planted != step and gait > 0.1 and hover < 1.0:
 		var foot: Vector3 = body.ankles[posmod(planted, 2)].global_position
 		Events.monster_footstep.emit(Vector3(foot.x, 0.0, foot.z), gait)
+		ImpactDirector.trigger(&"footfall", &"footstep_monster", Vector3(foot.x, 0.0, foot.z), Vector3.DOWN,
+			ImpactDirector.get_profile(&"footstep_monster").base_energy * gait * stats.body_scale, &"ground", self)
 	body.pose(delta, gait, _stride_phase, look_target, _stagger_blend, _collapse_blend, model.limp())
 	body.position.y = hover
 	body.flap = clampf(hover / maxf(stats.fly_height, 1.0), 0.0, 1.0)

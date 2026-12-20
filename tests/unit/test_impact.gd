@@ -119,3 +119,45 @@ func test_reduced_effects_and_impact_lab() -> void:
 	assert_eq(lab.export_profile(tmp_path), OK, "ImpactLab exports tuned profile to .tres")
 	assert_true(FileAccess.file_exists(tmp_path))
 	DirAccess.remove_absolute(tmp_path)
+
+
+func test_shockwave_pulse_carries_speed_and_one_aftershock_batch_per_site() -> void:
+	var sw := ShockwaveManager.new()
+	add_child_autofree(sw)
+	sw.setup(null)
+	Events.shockwave_pulse.emit(Vector3(10.0, 0.0, 10.0), 60.0, 2000.0, 50.0, 2)
+	assert_eq(float(sw.active_rings[0]["speed"]), 50.0, "ring expands at the profile's speed")
+	assert_eq(sw.aftershocks.size(), 2, "profile aftershock count scheduled")
+	Events.shockwave_pulse.emit(Vector3(20.0, 0.0, 10.0), 60.0, 2000.0, 0.0, 2)
+	assert_eq(float(sw.active_rings[1]["speed"]), ShockwaveManager.RING_SPEED, "speed 0 falls back to RING_SPEED")
+	assert_eq(sw.aftershocks.size(), 2, "a site with pending aftershocks gets no second batch")
+	Events.shockwave_pulse.emit(Vector3(400.0, 0.0, 10.0), 60.0, 2000.0, 0.0, 1)
+	assert_eq(sw.aftershocks.size(), 3, "a different site gets its own")
+
+
+func test_enemy_mech_knockback_comes_from_the_weapon_impulse() -> void:
+	var bank: EnemyMechBank = EnemyMechBank.get_bank()
+	var dummy := Node3D.new()
+	add_child_autofree(dummy)
+	var enemy: Mech = Mech.spawn_enemy(self, bank.get_archetype(&"sniper"), bank.get_profile(PilotProfile.Tier.VETERAN), Vector3.ZERO, 7, 2, dummy)
+	autofree(enemy)
+	var cfg: ImpactConfig = ImpactDirector.config
+	for w: StringName in [&"rotary", &"siege_cannon"]:
+		enemy._push = Vector3.ZERO
+		ImpactDirector.trigger(&"hit", &"hit_armor", Vector3(0.0, 10.0, -5.0), Vector3.FORWARD, 100.0, &"armor", null, {"target": enemy, "weapon": w})
+		var want: float = ImpactDirector.get_profile(w).physics_impulse * cfg.impulse_to_speed * enemy.stats.stagger_mult
+		assert_almost_eq(enemy._push.length(), want, 0.01, "%s shoves the struck mech by its impulse" % w)
+	enemy._push = Vector3.ZERO
+	ImpactDirector.trigger(&"hit", &"hit_armor", Vector3.ZERO, Vector3.FORWARD, 100.0, &"armor", null, {"target": enemy, "weapon": &""})
+	assert_eq(enemy._push, Vector3.ZERO, "no weapon profile, no shove")
+
+
+func test_reduced_effects_and_energy_clamp_come_from_config() -> void:
+	var spy := SpySubscriber.new()
+	ImpactDirector.register_subscriber(spy)
+	Settings.reduced_effects = true
+	ImpactDirector.trigger(&"shot", &"siege_cannon", Vector3.ZERO, Vector3.FORWARD, 1.0e6)
+	var cfg: ImpactConfig = ImpactDirector.config
+	assert_almost_eq(float(spy.last_context["shake_scale"]), cfg.reduced_effects_mult, 0.001)
+	assert_almost_eq(float(spy.last_context["energy_scale"]), cfg.energy_scale_max, 0.001)
+	ImpactDirector.unregister_subscriber(spy)

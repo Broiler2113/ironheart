@@ -12,6 +12,13 @@ extends Resource
 @export var max_shake_cap: float = 0.0
 @export var default_falloff_range: float = 0.0
 @export var facing_bias: float = 0.0
+## Shake, flash, flicker, haptics and concussion multiplier under Reduced Effects.
+@export var reduced_effects_mult: float = 0.0
+## Energy scaling (sqrt of event over profile energy) is clamped to this range.
+@export var energy_scale_min: float = 0.0
+@export var energy_scale_max: float = 0.0
+## Knockback speed (m/s) per unit of a weapon profile's physics_impulse on a struck mech.
+@export var impulse_to_speed: float = 0.0
 
 @export_group("Audio")
 ## Speed-of-sound divisor multiplier (spec 4.6: distance / (343 * delay_scale), default 4).

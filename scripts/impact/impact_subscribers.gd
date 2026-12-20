@@ -115,6 +115,11 @@ class PhysicsImpact extends ImpactSubscriber:
 			var mech: Mech = GameState.mech as Mech
 			if mech and is_instance_valid(mech):
 				mech.apply_push(event.direction * profile.physics_knockback * falloff)
+		# A struck enemy mech is shoved by the weapon's own impulse (spec v2.1 4.3).
+		var target: Mech = context.get("target") as Mech
+		var weapon: ImpactProfile = ImpactDirector.get_profile(context.get("weapon", &"") as StringName)
+		if target and is_instance_valid(target) and weapon and weapon.physics_impulse > 0.0:
+			target.knockback(event.direction * weapon.physics_impulse * ImpactDirector.config.impulse_to_speed, 0.0)
 
 
 class DestructionImpact extends ImpactSubscriber:
@@ -124,7 +129,8 @@ class DestructionImpact extends ImpactSubscriber:
 	func handle(event: ImpactEvent, profile: ImpactProfile, falloff: float, facing: float, context: Dictionary) -> void:
 		super.handle(event, profile, falloff, facing, context)
 		if profile.shockwave_radius > 0.0 and event.position.is_finite():
-			Events.shockwave_pulse.emit(event.position, profile.shockwave_radius, maxf(event.energy, profile.base_energy))
+			Events.shockwave_pulse.emit(event.position, profile.shockwave_radius, maxf(event.energy, profile.base_energy),
+				profile.shockwave_speed, profile.aftershocks)
 
 
 class HapticsImpact extends ImpactSubscriber:

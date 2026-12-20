@@ -522,7 +522,6 @@ func _land(s: Dictionary) -> void:
 	var prof_id: StringName = &"collapse_large" if (cells >= 16 or impact_energy >= 1400.0) else &"collapse_small"
 	if ImpactDirector:
 		ImpactDirector.trigger(&"collapse", prof_id, at, Vector3.DOWN, impact_energy, &"building", self)
-	Events.camera_trauma.emit(clampf(float(cells) * 0.004, 0.15, 0.9), at)
 	AudioManager.play_world_delayed(&"debris_impact", at, float(cells))
 	# Debris shower near player mech: hull ping + tremor + local dust (spec v2.1 4.5).
 	var mech: Node3D = GameState.mech
@@ -542,15 +541,14 @@ func _land(s: Dictionary) -> void:
 	_rebuild_rubble()
 
 
-## Once nothing is falling: enter settle stage, schedule aftershocks, mark
-## destroyed at destroyed_ratio, free visuals when nothing is left.
+## Once nothing is falling: enter settle stage, mark destroyed at
+## destroyed_ratio, free visuals when nothing is left. (Aftershocks come
+## from the collapse profile through the ImpactDirector.)
 func _settle() -> void:
 	if _timeline_active:
 		if not _dust_pulsed:
 			_enter_collapse_stage(&"dust_pulse")
 		_enter_collapse_stage(&"settle")
-		if city and city.shockwaves and _collapse_mass >= 200.0:
-			city.shockwaves.schedule_aftershocks(_collapse_origin, _collapse_mass)
 		_timeline_active = false
 		_collapse_mass = 0.0
 	if not destroyed and float(grid.alive_count) <= float(_initial) * layout.destroyed_ratio:

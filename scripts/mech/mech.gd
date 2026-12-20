@@ -510,9 +510,7 @@ func _air_slam() -> void:
 	Combat.explode(get_world_3d().direct_space_state, at, stats.slam_radius, info, slam_mask, false)
 	VfxManager.spawn(&"dust_cloud", at, Vector3.UP, 2.5)
 	VfxManager.spawn(&"rubble_puff", at, Vector3.UP, 2.0)
-	if rig:
-		rig.kick(deg_to_rad(4.0), 0.0)
-		rig.add_trauma(0.7)
+	ImpactDirector.trigger(&"slam", &"air_slam", at, Vector3.DOWN, -1.0, &"ground", self)
 	AudioManager.play_3d(&"air_slam", at)
 
 
@@ -597,7 +595,8 @@ func _footstep() -> void:
 	var strength: float = clampf(absf(speed) / stats.cruise_speed, 0.3, 1.0)
 	if rig:
 		rig.footstep(_foot_side, strength)
-		rig.add_trauma(stats.footstep_trauma * strength * integrity.shake_mult())
+	ImpactDirector.trigger(&"footfall", &"footstep_mech", foot, Vector3.DOWN,
+		ImpactDirector.get_profile(&"footstep_mech").base_energy * strength * integrity.shake_mult(), &"ground", self)
 	if not is_enemy:
 		Events.mech_footstep.emit(foot, _foot_side)
 	var info := DamageInfo.make(stats.building_bump_cell_damage, DamageInfo.Type.KINETIC, foot, Vector3.DOWN, self)
@@ -929,12 +928,11 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 			RunState.record_player_damage(info.type, amount)
 		var hkind: StringName = &"weak" if (comp == &"cockpit" or comp == &"reactor" or integrity.last_crit) else &"armor"
 		Events.hit_confirmed.emit(hkind, info.position, amount)
-		ImpactDirector.trigger(&"hit", &"hit_weakpoint" if hkind == &"weak" else &"hit_armor", info.position, info.direction, amount, hkind, info.source)
+		ImpactDirector.trigger(&"hit", &"hit_weakpoint" if hkind == &"weak" else &"hit_armor", info.position, info.direction, amount, hkind, info.source,
+			{"target": self, "weapon": info.weapon})
 		# Clean disarm tracking (spec v2.1 3.7): weapon-bearing component destroyed while alive.
 		if not was_destroyed_comp and integrity.destroyed(comp) and integrity.loss_reason() == &"":
 			_record_disarm(comp, amount, hp_before)
-		if info.amount >= 60.0:
-			knockback(info.direction * clampf(info.amount * 0.05, 4.0, 18.0), 0.0)
 	else:
 		Events.mech_damaged.emit(comp, amount, info.type, info.position)
 		var hit_profile: StringName = &"player_hit_light"
