@@ -860,3 +860,21 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   (it used to aim at the footprint edge, where the cells were already gone),
   and the mech counts as perched by the floor it last slid on as well as a
   ray down from its centre (its capsule can rest on the rim of a hole).
+- **v2.3.4 Size classes are heights.** `SizeClass` rolls a standing height
+  (Standard 30-45 m, Large 50-90 m) and the body scale is that height over
+  the plan's measured `BodyPlan.height`, so the 30 m minimum holds by
+  construction; `ApexDef.height` replaces its scale (the three apexes are
+  Large, 61-88 m). The hand-made monster is Large (65 m).
+- **v2.3.5 No Colossal class yet.** Spec v2 already deferred Colossal
+  (staged fights: limbs, climbing, a finishing blow; see v2 M17 above);
+  v2.3 keeps it "apex and rare". Until that fight exists no node rolls it,
+  so the generator has two classes and Elite nodes cap at Large.
+- **v2.3.6 Taller towers wait for S6.** S1's world scale (downtown towers
+  60-180 m, taller trees) multiplies building cells; it lands with the
+  dense world generation in S6, after the S2 performance architecture
+  (v2.3 11: "do S0 to S2 before adding any density or effect load").
+  Office towers stay 48-80 m and the landmark 84-88 m until then.
+- **v2.3.7 The bot hit-rate floor runs short in CI.** `hit_rate` is
+  `hit_baseline` with one 60 s fight per class; it holds 55% vs Standard and
+  70% vs Large. A hit on an already-broken part still counts (Q1 fixes what
+  such hits do).

@@ -40,8 +40,8 @@ scripts/monster/acid_pool.gd	MeshUtil.flat_material	1
 scripts/monster/monster_ai.gd	CylinderMesh	1
 scripts/monster/monster_ai.gd	MeshUtil.flat_material	2
 scripts/monster/monster_ai.gd	TorusMesh	1
-scripts/monster/monster_body.gd	MeshUtil.flat_material	5
-scripts/monster/monster_body.gd	MeshUtil.primitive	42
+scripts/monster/monster_body.gd	MeshUtil.flat_material	4
+scripts/monster/monster_body.gd	MeshUtil.primitive	41
 scripts/run/mission_tracker.gd	CylinderMesh	1
 scripts/run/mission_tracker.gd	MeshUtil.flat_material	2
 scripts/run/mission_tracker.gd	SphereMesh	1

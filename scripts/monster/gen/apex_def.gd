@@ -11,10 +11,11 @@ const DIR: String = "res://data/monster/apex/"
 @export var display_name: String
 ## Shown after the name in the briefing ("the Last Tyrant").
 @export var title: String
-## BodyPlan id, size class index, body scale (0: the size class roll), hue.
+## BodyPlan id, size class index, standing height in m (0: the size
+## class roll), hue.
 @export var plan: StringName
 @export var size: int
-@export var scale: float
+@export var height: float
 @export var skin_hue: float
 ## Part slot -> PartVariant id (a slot left out is rolled).
 @export var parts: Dictionary[StringName, StringName]

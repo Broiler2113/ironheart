@@ -5,4 +5,4 @@
 [node name="GeneratedFlyer" type="Node"]
 script = ExtResource("1")
 plan = 3
-size = 1
+size = 0

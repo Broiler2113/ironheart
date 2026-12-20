@@ -5,4 +5,4 @@
 [node name="GeneratedSerpentine" type="Node"]
 script = ExtResource("1")
 plan = 2
-size = 2
+size = 1

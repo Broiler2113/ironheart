@@ -53,15 +53,7 @@ static func evaluate(mission_seed: int, stats: MonsterStats, scouted: bool) -> D
 
 
 static func _true_size(stats: MonsterStats) -> String:
-	if stats == null:
-		return "STANDARD"
-	if stats.size_class != &"":
-		return String(stats.size_class).to_upper()
-	if stats.body_scale >= 1.15:
-		return "APEX"
-	if stats.body_scale >= 0.95:
-		return "COLOSSAL"
-	return "HEAVY"
+	return String(stats.size_class).to_upper() if stats else "STANDARD"
 
 
 static func _true_element(stats: MonsterStats) -> String:

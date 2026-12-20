@@ -187,9 +187,9 @@ points and behaviour. Launch starts the mission.
 ### Monsters
 
 Each mission of a run fields a monster generated from the run's seed:
-a size class (Small 6-12 m: fast, frail, sidesteps your fire, cannot grab
-you; Medium 20-35 m; Large 50-90 m: slow, tough, long reach; bigger ones
-come deeper into the run), a body plan (biped, quadruped, serpent), a type
+a size class (Standard 30-45 m, as tall as your mech or taller: quick and
+agile; Large 50-90 m: slow, tough, long reach; bigger ones come deeper
+into the run), a body plan (biped, quadruped, serpent, flyer), a type
 for each part (some weak to one damage type), one to three abilities (acid
 spit, fire breath, electric aura, EMP screech, rampage charge, plasma core
 beam; each phase unlocks one), one or two traits (charger, regenerator,
@@ -199,10 +199,10 @@ apex the large class. Every
 attack it gets is checked for fairness (telegraph, recovery, a dodge that
 works) before the fight.
 
-Two more body plans: the flyer hovers on its wings between attacks and
+A fourth body plan: the flyer hovers on its wings between attacks and
 while it spits or breathes (it passes over buildings up there), and lands
-to fight up close; the hive carries glowing brood sacs that launch swarms
-of homing missiles. The Apex Hunt fields one
+to fight up close. Every monster stands at least as tall as the mech:
+Standard 30-45 m, Large 50-90 m. The Apex Hunt fields one
 of three hand-made apex monsters (Vorgath, the Last Tyrant; Skarn, the
 Coiled Storm; Gravemaw, the Hollow Mother): four phases, and at each phase
 change a set piece: a quake that drops nearby buildings, a ring of fire

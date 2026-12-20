@@ -90,10 +90,10 @@ func _gore() -> void:
 	await shot("mech_hit_by_monster", mech_at + Vector3(30.0, 10.0, 30.0), mech_at, 3)
 
 
-## A generated medium monster of the given body plan.
+## A generated Standard monster of the given body plan.
 func _seed_for(style: int) -> int:
 	for s: int in range(1, 4000):
-		if MonsterGenerator.generate(s, 1).plan == style:
+		if MonsterGenerator.generate(s, 0).plan == style:
 			return s
 	return 1
 
@@ -106,7 +106,7 @@ func _load(p_seed: int, light: Array) -> void:
 	WeatherManager.set_plan(StringName(str(light[1])), StringName(str(light[2])), StringName(str(light[3])))
 	arena = (load(ARENA) as PackedScene).instantiate() as Arena
 	arena.play_intro = false
-	arena.monster_stats = MonsterGenerator.generate(p_seed, 1)
+	arena.monster_stats = MonsterGenerator.generate(p_seed, 0)
 	add_child(arena)
 	await frames(2)
 	GameState.god_mode = true

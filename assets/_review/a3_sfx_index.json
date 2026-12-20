@@ -162,9 +162,6 @@
   "acid_gurgle": [
     "assets/audio/sfx/monsters/acid_gurgle.wav"
   ],
-  "brood_rattle": [
-    "assets/audio/sfx/monsters/brood_rattle.wav"
-  ],
   "charge_snort": [
     "assets/audio/sfx/monsters/charge_snort.wav"
   ],
@@ -194,9 +191,6 @@
   ],
   "acid_spit": [
     "assets/audio/sfx/monsters/acid_spit.wav"
-  ],
-  "brood_swarm": [
-    "assets/audio/sfx/monsters/brood_swarm.wav"
   ],
   "charge": [
     "assets/audio/sfx/monsters/charge.wav"

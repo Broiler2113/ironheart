@@ -79,7 +79,6 @@
 | `monster_death` | `monsters` | External | 1ch 44100Hz | 1.12s | -3.00 dBFS | v1/1 |
 | `monster_landed` | `monsters` | External | 1ch 44100Hz | 0.63s | -3.00 dBFS | v1/1 |
 | `acid_gurgle` | `monsters` | External | 1ch 44100Hz | 0.76s | -3.00 dBFS | v1/1 |
-| `brood_rattle` | `monsters` | External | 1ch 44100Hz | 0.76s | -3.00 dBFS | v1/1 |
 | `charge_snort` | `monsters` | External | 1ch 44100Hz | 0.76s | -3.00 dBFS | v1/1 |
 | `claw_windup` | `monsters` | External | 1ch 44100Hz | 0.76s | -3.00 dBFS | v1/1 |
 | `beam_charge` | `monsters` | External | 1ch 44100Hz | 1.13s | -3.00 dBFS | v1/1 |
@@ -90,7 +89,6 @@
 | `thrash_snarl` | `monsters` | External | 1ch 44100Hz | 0.76s | -3.00 dBFS | v1/1 |
 | `rage_howl` | `monsters` | External | 1ch 44100Hz | 0.76s | -3.00 dBFS | v1/1 |
 | `acid_spit` | `monsters` | External | 1ch 44100Hz | 0.63s | -3.00 dBFS | v1/1 |
-| `brood_swarm` | `monsters` | External | 1ch 44100Hz | 0.63s | -3.00 dBFS | v1/1 |
 | `charge` | `monsters` | External | 1ch 44100Hz | 0.76s | -3.00 dBFS | v1/1 |
 | `claw_swipe` | `monsters` | External | 1ch 44100Hz | 0.63s | -3.00 dBFS | v1/1 |
 | `core_beam` | `monsters` | External | 1ch 44100Hz | 1.12s | -3.00 dBFS | v1/1 |

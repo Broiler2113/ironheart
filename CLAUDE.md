@@ -119,7 +119,7 @@ top of the v1 code one v2 milestone at a time (progress below);
   mission fields `for_mission()` (`Arena.monster_stats`, else KORVAN);
   `MonsterStats` plain vars (body_scale, body_radius, plan, names, intel)
   replace `MonsterAI.BODY_RADIUS`; `MonsterBody` lays out biped, quadruped
-  and serpentine and scales; small monsters sidestep (`MonsterAI._evading`);
+  and serpentine and scales;
   `MonsterGenerator.intel`, hangar Briefing tab, `RunState.scouted` (save
   version 6); `generated_*` scenarios; capture "monster:<seed>,size:<i>,still".
 - M18 node map and missions: done. `RunMap` (RefCounted: regions of
@@ -155,11 +155,10 @@ top of the v1 code one v2 milestone at a time (progress below);
   8); `MetaMenu` (New Run setup, Pilot record); `MonsterGenerator.heat`;
   `ApexDef` (`data/monster/apex/`) through `MonsterGenerator.apex` on the
   Apex node, `ApexDirector` (the arena's: set pieces and comms per phase);
-  FLYER (hover, `BodyPlan.fly_height`, `MonsterAI._fly`) and HIVE
-  (`brood_swarm`, `AttackStats.projectiles`) plans; content pass (variant
+  FLYER (hover, `BodyPlan.fly_height`, `MonsterAI._fly`) and HIVE plans
+  (HIVE removed in P2); content pass (variant
   weapons are `weapon_stats_<id>.tres` plus a `mount_weapon` pattern);
-  biome comms; `apex_fight`, `generated_flyer` / `generated_hive`
-  scenarios; captures "newrun", "pilot" (main menu) and "flying".
+  biome comms; `apex_fight`, `generated_flyer` scenarios; captures "newrun", "pilot" (main menu) and "flying".
 - M21 release: done. `tests/balance/balance_runs` (not in check.sh: the
   bot fights four Hunt monsters per region and reports clear time and
   survival, `docs/BALANCE.md`), `soak -- --soak=1800` (the 30-minute soak),
@@ -189,6 +188,13 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   way: the monster digs out a perched mech, the smoke step reads its
   source cells inline, effect light flashes are capped
   (`VfxManager.max_flashes`).
+- P2 S1 size classes: `SizeClass` Standard (30-45 m) and Large (50-90 m) roll
+  a standing height (`MonsterStats.height`); body scale is height over
+  `BodyPlan.height` (measured per plan, `test_monster_generator` checks it
+  against the built body); `MonsterGenerator.MIN_HEIGHT` 30 m (the mech).
+  Small, the hive plan, its brood swarm and the small sidestep are gone
+  (`test_rules` lints for them); no Colossal until its staged fight exists.
+  `hit_rate` (scenario: `hit_baseline` short) holds the bot's hit-rate floor.
 
 ## Run / test
 

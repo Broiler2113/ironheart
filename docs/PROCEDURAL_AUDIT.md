@@ -27,7 +27,7 @@ and the three OFL fonts. Every slot now carries its honest status in
 
 ## 1. Runtime procedural content (lint)
 
-306 hits in 73 places, all on the allowlist. Primitive meshes and code-drawn
+306 hits in 73 places at the audit (304 after P2 removed the hive), all on the allowlist. Primitive meshes and code-drawn
 HUD are the bulk; dev and look-dev scenes (`scripts/dev`, `scripts/lookdev`,
 `scenes/dev`, `scenes/lookdev`) and the F3 debug overlay are out of scope
 (dev tools, never in a shipping scene; DEVIATIONS v2.4.1).

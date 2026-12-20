@@ -5,11 +5,15 @@ extends Scenario
 ## time to kill and damage taken. The "before" numbers for Q1 and S1.
 ##   godot --headless --path . --fixed-fps 60 res://tests/balance/hit_baseline.tscn
 ## Writes user://hit_baseline.md and user://telemetry/hit_baseline.csv.
+## tests/scenarios/hit_rate.tscn runs it short in check.sh and holds the
+## spec v2.3 3.4 floor (MIN_RATE per class).
 
 const ARENA: String = "res://scenes/arena/arena.tscn"
-const SIZES: PackedStringArray = ["small", "medium", "large"]
-const SEEDS: int = 2
-const LIMIT: float = 300.0
+const SIZES: PackedStringArray = ["standard", "large"]
+const MIN_RATE: Dictionary = {"standard": 0.55, "large": 0.70}
+
+@export var seeds: int = 2
+@export var limit: float = 300.0
 
 var rows: Array[Dictionary] = []
 var _taken: float = 0.0
@@ -21,10 +25,10 @@ func _init() -> void:
 
 
 func run() -> void:
-	timeout_sec = SIZES.size() * SEEDS * (LIMIT + 30.0) + 300.0
+	timeout_sec = SIZES.size() * seeds * (limit + 30.0) + 300.0
 	Events.mech_damaged.connect(func(_c: StringName, a: float, _t: int, _p: Vector3) -> void: _taken += a)
 	for size: int in SIZES.size():
-		for k: int in SEEDS:
+		for k: int in seeds:
 			rows.append(await _fight(size, 3000 + size * 10 + k))
 	_report()
 
@@ -40,7 +44,7 @@ func _fight(size: int, p_seed: int) -> Dictionary:
 	_taken = 0.0
 	arena.mech.set_controller(BotPilot.new())
 	var tel: HitTelemetry = GameState.projectiles.telemetry
-	while not arena.monster.dead and GameState.fight_time < LIMIT:
+	while not arena.monster.dead and GameState.fight_time < limit:
 		await wait(2.0)
 	var s: MonsterStats = arena.monster.stats
 	var t: Vector2i = tel.shots.get(s.size_class, Vector2i.ZERO) as Vector2i
@@ -63,7 +67,7 @@ func _fight(size: int, p_seed: int) -> Dictionary:
 
 func _report() -> void:
 	var out: PackedStringArray = ["# Hit baseline (spec v2.2 Q0)", "",
-		"BotPilot, starter loadout, god mode, %d generated monsters per size class, %d s limit." % [SEEDS, int(LIMIT)],
+		"BotPilot, starter loadout, god mode, %d generated monsters per size class, %d s limit." % [seeds, int(limit)],
 		"", "| Size | Plan | Monster | Shots | Hits | Hit rate | Killed | Time | Health left | Damage taken |", "|---|---|---|---|---|---|---|---|---|---|"]
 	for r: Dictionary in rows:
 		out.append("| %s | %s | %s | %d | %d | %.0f%% | %s | %.0f s | %.0f%% | %.0f |" % [r["size"], r["plan"], r["name"], r["shots"],
@@ -82,6 +86,7 @@ func _report() -> void:
 		ttk.sort()
 		out.append("| %s | %.0f%% | %s |" % [size, 100.0 * hits / maxf(shots, 1.0),
 			"%.0f s" % ttk[ttk.size() >> 1] if not ttk.is_empty() else "no kill"])
+		check(hits >= float(MIN_RATE[size]) * shots, "bot hits %.0f%% vs %s (spec floor %.0f%%)" % [100.0 * hits / maxf(shots, 1.0), size, 100.0 * float(MIN_RATE[size])])
 	var text: String = "\n".join(out) + "\n"
 	print(text)
 	FileAccess.open("user://hit_baseline.md", FileAccess.WRITE).store_string(text)

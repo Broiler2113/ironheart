@@ -1,6 +1,6 @@
 class_name MonsterLineupScene
 extends Node3D
-## Milestone A7 Look-Dev Review Scene: showcases 3 kaiju size classes & body plans
+## Milestone A7 Look-Dev Review Scene: showcases kaiju size classes & body plans
 ## side-by-side next to the 30 m IRONHEART mech silhouette under neutral/dusk lighting.
 
 
@@ -17,16 +17,18 @@ func _ready() -> void:
 	add_child(mech_ref)
 	mech_ref.build()
 
-	# 3 generated kaiju across size classes (Small Biped, Medium Flyer, Large Quadruped)
+	# 3 generated kaiju across size classes (Standard Biped, Standard Flyer, Large Quadruped)
 	# placed on the same Z plane so heights compare 1:1 against the 30 m mech.
 	var specs: Array = [
 		[404, 0, BodyPlan.Style.BIPED, 0.06, Vector3(-36.0, 0.0, 12.0), 0.15],
-		[101, 1, BodyPlan.Style.FLYER, 0.56, Vector3(12.0, 0.0, 12.0), 0.0],
-		[707, 2, BodyPlan.Style.QUADRUPED, 0.34, Vector3(72.0, 0.0, 12.0), -0.18],
+		[101, 0, BodyPlan.Style.FLYER, 0.56, Vector3(12.0, 0.0, 12.0), 0.0],
+		[707, 1, BodyPlan.Style.QUADRUPED, 0.34, Vector3(72.0, 0.0, 12.0), -0.18],
 	]
 	for item: Array in specs:
 		var stats: MonsterStats = MonsterGenerator.generate(int(item[0]), int(item[1]))
-		stats.plan = item[2] as BodyPlan.Style
+		var plan: BodyPlan = MonsterGenConfig.get_config().plans[int(item[2])]
+		stats.plan = plan.style
+		stats.body_scale = stats.height / plan.height
 		stats.skin_hue = float(item[3])
 		var body := MonsterBody.new()
 		body.name = "Kaiju_%d" % int(item[0])

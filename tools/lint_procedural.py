@@ -20,7 +20,7 @@ import sys
 ROOT = os.getcwd()  # run from the repo root (check_assets.sh does)
 ALLOWLIST = os.path.join(ROOT, "tools", "procedural_allowlist.txt")
 # Total allowlisted hits when R0 landed; R10 needs 0. Lower it as hits go.
-BASELINE = 306
+BASELINE = 304
 
 # token -> category. Tokens are matched as whole words in resources and as
 # constructor/helper calls in scripts.

@@ -193,7 +193,7 @@ def build_parts() -> list[str]:
 
 
 def build_plans() -> list[str]:
-    plans = ["biped", "quadruped", "serpentine", "flyer", "hive"]
+    plans = ["biped", "quadruped", "serpentine", "flyer"]
     paths = []
     for pl in plans:
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -217,11 +217,6 @@ def build_plans() -> list[str]:
         elif pl == "flyer":
             for s in (-1.0, 1.0):
                 add_spike(f"AeroCrest_{s}", (5.2 * s, 23.0, 2.5), 1.4, 0.16, 9.8, m_bone, vis, (-65, 0, -28 * s))
-        else:  # hive
-            for k in range(5):
-                a = math.tau * k / 5.0
-                add_spike(f"HiveSpire_{k}", (math.cos(a) * 6.5, 19.5 + (k % 2) * 2.5, 5.5 + math.sin(a) * 3.0), 2.0, 0.45, 7.8, m_bone, vis, (32, 0, math.degrees(a) * 0.2))
-                add_plate_mesh(f"HivePod_{k}", (math.cos(a) * 6.5, 19.0, 6.2 + math.sin(a) * 3.0), (2.4, 2.4, 2.4), m_glow, vis)
 
         p = os.path.join(OUT_DIR, f"plan_{pl}.glb")
         export_glb(p)

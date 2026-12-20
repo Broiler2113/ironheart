@@ -1,6 +1,6 @@
 {
   "schema_version": 1.0,
-  "slot_count": 508.0,
+  "slot_count": 504,
   "slots": [
     {
       "category": "materials",
@@ -1435,22 +1435,6 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.acid_spit",
-      "status": "generated"
-    },
-    {
-      "category": "impact_profiles",
-      "fallback_path": "res://data/impact/impact_bank.tres",
-      "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
-        "authored_sfx_weapons",
-        "authored_sfx_impacts",
-        "authored_sfx_monsters",
-        "authored_sfx_destruction"
-      ],
-      "path": "res://data/impact/impact_bank.tres",
-      "priority": 2.0,
-      "slot_id": "impact.profile.brood_swarm",
       "status": "generated"
     },
     {
@@ -4358,17 +4342,6 @@
       "manifest_ids": [
         "authored_sfx_monsters"
       ],
-      "path": "res://assets/audio/sfx/monsters/brood_rattle.wav",
-      "priority": 2.0,
-      "slot_id": "sfx.brood_rattle",
-      "status": "generated"
-    },
-    {
-      "category": "audio",
-      "fallback_path": "res://data/audio/sound_bank.tres",
-      "manifest_ids": [
-        "authored_sfx_monsters"
-      ],
       "path": "res://assets/audio/sfx/monsters/charge_snort.wav",
       "priority": 2.0,
       "slot_id": "sfx.charge_snort",
@@ -4471,17 +4444,6 @@
       "path": "res://assets/audio/sfx/monsters/acid_spit.wav",
       "priority": 2.0,
       "slot_id": "sfx.acid_spit",
-      "status": "generated"
-    },
-    {
-      "category": "audio",
-      "fallback_path": "res://data/audio/sound_bank.tres",
-      "manifest_ids": [
-        "authored_sfx_monsters"
-      ],
-      "path": "res://assets/audio/sfx/monsters/brood_swarm.wav",
-      "priority": 2.0,
-      "slot_id": "sfx.brood_swarm",
       "status": "generated"
     },
     {
@@ -5508,18 +5470,6 @@
       "path": "res://assets/models/monsters/plan_flyer.glb",
       "priority": 4.0,
       "slot_id": "monster.plan.flyer",
-      "status": "generated"
-    },
-    {
-      "category": "monsters",
-      "fallback_path": "res://data/monster/monster_gen.tres",
-      "manifest_ids": [
-        "authored_monster_parts",
-        "authored_monster_skins"
-      ],
-      "path": "res://assets/models/monsters/plan_hive.glb",
-      "priority": 4.0,
-      "slot_id": "monster.plan.hive",
       "status": "generated"
     },
     {

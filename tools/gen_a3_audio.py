@@ -83,9 +83,9 @@ def category_for(ev_id: str, bus: str) -> str:
     }:
         return "destruction"
     if ev_id.startswith("monster_") or ev_id in {
-        "acid_gurgle", "brood_rattle", "charge_snort", "claw_windup", "beam_charge",
+        "acid_gurgle", "charge_snort", "claw_windup", "beam_charge",
         "grab_windup", "roar_inhale", "stomp_windup", "tail_windup", "thrash_snarl",
-        "rage_howl", "acid_spit", "brood_swarm", "charge", "claw_swipe", "core_beam",
+        "rage_howl", "acid_spit", "charge", "claw_swipe", "core_beam",
         "grab", "roar", "stomp", "tail_sweep", "thrash", "wounded_rage",
         "breath_inhale", "aura_hum", "fire_breath", "shock_aura",
     }:

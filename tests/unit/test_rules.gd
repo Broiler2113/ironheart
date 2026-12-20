@@ -58,3 +58,22 @@ func test_per_frame_callbacks_report_to_perf_probe() -> void:
 			if not m.get_string().contains("PerfProbe"):
 				bad.append("%s %s" % [f.get_file(), m.get_string(2)])
 	assert_eq(bad.size(), 0, "per-frame callbacks without PerfProbe: " + ", ".join(bad))
+
+
+## Spec v2.3 1 / 3.4: the Small class, the hive plan and its brood swarm
+## (the minion and swarm primitives) are gone from code, data and tests.
+func test_no_removed_size_classes_or_swarms() -> void:
+	var re := RegEx.create_from_string("(?i)\\bhive\\b|brood|&\"small\"|&\"medium\"|size_small|size_medium|evade_interval")
+	var hits: Array[String] = []
+	var files: Array[String] = _all_files()
+	_files("res://data", files)
+	_files("res://tests", files)
+	for f: String in files:
+		if f.get_extension() not in ["gd", "tres", "tscn", "json"] or f.ends_with("test_rules.gd"):
+			continue
+		var lines: PackedStringArray = FileAccess.get_file_as_string(f).split("\n")
+		for i: int in lines.size():
+			if re.search(lines[i]):
+				hits.append("%s:%d" % [f, i + 1])
+	assert_false(BodyPlan.Style.has("HIVE"))
+	assert_eq(hits.size(), 0, "removed size class or swarm content: " + ", ".join(hits.slice(0, 20)))

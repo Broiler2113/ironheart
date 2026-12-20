@@ -276,7 +276,7 @@ func _analysis() -> Dictionary:
 	var brain: MonsterBrain = mon.ai.brain
 	if brain and brain.current and (brain.state == MonsterBrain.State.TELEGRAPH or brain.state == MonsterBrain.State.ATTACK):
 		state = String(brain.current.id).to_upper().replace("_", " ")
-	var size_lbl: String = String(mon.stats.size_class).to_upper() if mon.stats and mon.stats.size_class != &"" else ("TITAN" if mon.stats.body_scale >= 1.1 else ("COLOSSAL" if mon.stats.body_scale >= 0.85 else "LARGE"))
+	var size_lbl: String = String(mon.stats.size_class).to_upper()
 	var scan_prog: float = 1.0 if RunState.scouted else 0.0
 	if mech and mech.scan:
 		scan_prog = maxf(scan_prog, 1.0 if mech.scan.is_scanned(&"monster") else mech.scan.progress)

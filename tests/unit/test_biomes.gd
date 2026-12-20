@@ -235,8 +235,8 @@ func test_swamp_monsters_ambush() -> void:
 	var city: int = 0
 	var swamp: int = 0
 	for s: int in 120:
-		city += int(MonsterGenerator.generate(s, 2, 0, &"city").traits.has(&"ambusher"))
-		swamp += int(MonsterGenerator.generate(s, 2, 0, &"swamp").traits.has(&"ambusher"))
+		city += int(MonsterGenerator.generate(s, 1, 0, &"city").traits.has(&"ambusher"))
+		swamp += int(MonsterGenerator.generate(s, 1, 0, &"swamp").traits.has(&"ambusher"))
 	assert_gt(swamp, city * 2, "ambushers favoured in the swamp (%d vs %d)" % [swamp, city])
 
 

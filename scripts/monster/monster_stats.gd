@@ -174,8 +174,10 @@ extends Resource
 # Not saved: a run regenerates its monster from the seed.
 var display_name: String = ""
 var plan: BodyPlan.Style = BodyPlan.Style.BIPED
-var size_class: StringName = &""
-## Uniform scale of the body (1 = 60 m) and the radius the AI keeps to.
+var size_class: StringName = &"large"
+## Standing height (m), uniform scale of the body (1 = the hand-made
+## monster's 65 m biped) and the radius the AI keeps to.
+var height: float = 65.0
 var body_scale: float = 1.0
 var body_radius: float = 9.0
 ## Hide hue (0 = the hand-made colours).
@@ -193,10 +195,6 @@ var traits: Array[StringName] = []
 var part_types: PackedStringArray = []
 var weak_points: PackedStringArray = []
 var profile: String = ""
-## SizeClass sidestep (0 = never).
-var evade_interval: float = 0.0
-var evade_speed: float = 0.0
-var evade_time: float = 0.0
 
 
 func part_name(id: StringName) -> String:

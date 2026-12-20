@@ -50,8 +50,6 @@ var _roar: AttackStats = null
 var _beam: MeshInstance3D = null
 var _spark_cd: float = 0.0
 var _crush_wait: float = 0.0
-var _evade_t: float = 0.0
-var _evade_side: float = 1.0
 var _ray := PhysicsRayQueryParameters3D.new()
 
 
@@ -60,7 +58,7 @@ func setup(m: Monster) -> void:
 	brain.configure(m.stats, GameState.difficulty.telegraph_mult)
 	brain.rng.seed = RunRng.derive(&"monster")
 	for a: AttackStats in m.stats.attacks:
-		if a.shape == AttackStats.Shape.PROJECTILE and a.projectiles <= 1:
+		if a.shape == AttackStats.Shape.PROJECTILE:
 			_acid = a
 		elif a.id == &"roar":
 			_roar = a
@@ -271,9 +269,6 @@ func _transition_smash() -> void:
 func _steer(delta: float) -> Vector3:
 	var s: MonsterStats = monster.stats
 	var to: Vector3 = _to_mech()
-	if _evading(delta):
-		_turn_toward(to, s.turn_rate_deg, delta)
-		return to.cross(Vector3.UP).normalized() * _evade_side * s.evade_speed
 	if goal.is_finite() and sense.distance > goal_engage:
 		var g: Vector3 = _flat(goal - monster.global_position)
 		if g.length() < 4.0:
@@ -293,20 +288,6 @@ func _steer(delta: float) -> Vector3:
 	_turn_toward(dir, s.turn_rate_deg, delta)
 	return dir * _walk_speed() * clampf(_forward().dot(dir), 0.0, 1.0)
 
-
-## Size class sidestep (small monsters): every evade_interval, evade_time
-## seconds across the mech's line of fire, mostly switching sides.
-func _evading(delta: float) -> bool:
-	var s: MonsterStats = monster.stats
-	if s.evade_interval <= 0.0:
-		return false
-	_evade_t += delta
-	if _evade_t < s.evade_interval + s.evade_time:
-		return _evade_t >= s.evade_interval
-	_evade_t = 0.0
-	if brain.rng.randf() < 0.7:
-		_evade_side = -_evade_side
-	return false
 
 
 func _walk_in(delta: float) -> Vector3:
@@ -399,10 +380,7 @@ func _on_attack(a: AttackStats) -> void:
 				Events.monster_footstep.emit(at, 1.0)
 				_smash(Vector3(at.x, 4.0, at.z), 24.0, a.damage_type, a.building_damage)
 		AttackStats.Shape.PROJECTILE:
-			if a.projectiles > 1:
-				_swarm(a)
-			else:
-				_spit(a)
+			_spit(a)
 		AttackStats.Shape.CHARGE:
 			_charge_dir = _to_mech()
 			_charged = 0.0
@@ -532,29 +510,6 @@ func _spit(a: AttackStats) -> void:
 	pm.fire(ProjectileManager.Kind.ACID, from, vel, info, Layers.MONSTER_SHOTS, t + 3.0, ACID_GRAVITY)
 	VfxManager.spawn(&"acid_splash", from, _forward(), 1.2)
 
-
-## A hive's brood swarm: homing missiles burst from the sacs on its intact
-## back plates (or the torso) and curve after the mech's torso, slowly
-## enough that a dash or a hard turn shakes them.
-func _swarm(a: AttackStats) -> void:
-	var pm: ProjectileManager = GameState.projectiles
-	if pm == null:
-		return
-	var from_nodes: Array[Node3D] = []
-	for id: StringName in monster.body.plates:
-		if monster.model.alive(id):
-			from_nodes.append(monster.body.plates[id] as Node3D)
-	if from_nodes.is_empty():
-		from_nodes.append(monster.body.torso)
-	var target: Node3D = _mech.body.hitboxes[&"torso"] as Node3D
-	for k: int in a.projectiles:
-		var from: Vector3 = from_nodes[k % from_nodes.size()].global_position + Vector3.UP * 4.0
-		var spread := Vector3(sin(k * 2.4), 0.0, cos(k * 2.4)) * 0.5
-		var dir: Vector3 = (Vector3.UP + _flat(target.global_position - from).normalized() * 0.6 + spread).normalized()
-		var info := DamageInfo.make(a.damage * GameState.difficulty.monster_damage_mult, a.damage_type, from, dir, monster)
-		pm.fire(ProjectileManager.Kind.MISSILE, from, dir * a.speed, info, Layers.MONSTER_SHOTS, a.reach / a.speed + 3.0, 0.0,
-			target, deg_to_rad(a.tracking_deg), a.speed)
-	VfxManager.spawn(&"acid_splash", from_nodes[0].global_position, Vector3.UP, 1.5)
 
 
 ## Acid that lands on the ground leaves a pool.

@@ -16,7 +16,7 @@ func configure_arena(_a: Arena) -> void:
 	n.type = RunMap.Type.CONTRACT
 	n.mission = &"defend"
 	n.bonus = &"site_full"
-	n.size = 1
+	n.size = 0  # Standard
 	RunState.choose(RunState.choices()[0])
 
 

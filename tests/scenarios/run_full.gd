@@ -29,7 +29,7 @@ func run() -> void:
 		n.type = ROWS[i]
 		n.event = &"wreck"
 		n.mission = &"survive" if n.type == RunMap.Type.CONTRACT else &"hunt"
-		n.size = 2
+		n.size = 1  # Large
 		n.biome = &"city"
 		while n.combat() and not _bot_can_win(MonsterGenerator.for_node(n)):
 			n.node_seed += 1

@@ -45,7 +45,6 @@ const WEAPON_SIGNATURES: Dictionary = {
 ## Monster attack id -> [tier, energy, trauma, directional, rattle, sparks, glitch, duck_db, conc_r, shock_r]
 const ATTACK_SIGNATURES: Dictionary = {
 	&"acid_spit": [1, 320.0, 0.22, 0.6, 1.2, 2, 0.25, -3.0, 0.0, 18.0],
-	&"brood_swarm": [1, 240.0, 0.18, 0.5, 1.0, 2, 0.2, -2.5, 0.0, 12.0],
 	&"charge": [3, 1200.0, 0.65, 0.9, 3.2, 10, 0.6, -6.0, 55.0, 70.0],
 	&"claw_swipe": [2, 580.0, 0.38, 0.85, 2.2, 6, 0.35, -4.5, 0.0, 30.0],
 	&"core_beam": [3, 1500.0, 0.75, 0.8, 3.8, 14, 0.85, -7.0, 80.0, 95.0],

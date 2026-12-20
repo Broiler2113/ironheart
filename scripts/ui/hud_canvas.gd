@@ -318,7 +318,7 @@ func _gather_tracked_targets(delta: float = 0.016) -> void:
 	if mon_node and is_instance_valid(mon_node) and (mon == null or not mon.dead):
 		var d: float = mech.global_position.distance_to(mon_node.global_position)
 		if d <= max_range:
-			var sz_tag: String = String(mon.stats.size_class).to_upper() if mon and mon.stats and mon.stats.size_class != &"" else "APEX"
+			var sz_tag: String = String(mon.stats.size_class).to_upper() if mon and mon.stats else "APEX"
 			var phase_n: int = mon.model.phase if mon and mon.model else 1
 			var threat_t: String = "T%d" % clampi(phase_n + 2, 1, 5)
 			raw.append({

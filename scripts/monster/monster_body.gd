@@ -94,7 +94,7 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 	_plan = stats.plan
 	scale = Vector3.ONE * stats.body_scale
 	match _plan:
-		BodyPlan.Style.QUADRUPED, BodyPlan.Style.HIVE:
+		BodyPlan.Style.QUADRUPED:
 			_torso_rest = -1.35
 			_neck_rest = 0.45
 			_shoulder_rest = 1.35
@@ -129,8 +129,6 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 	_build_tail()
 	if _plan == BodyPlan.Style.FLYER:
 		_build_wings()
-	elif _plan == BodyPlan.Style.HIVE:
-		_build_sacs()
 	_mount_sculpted_details()
 	_size_parts(stats.part_scale)
 	_map_skin()
@@ -147,8 +145,6 @@ static func _pick_skin_slug(plan: BodyPlan.Style, hue: float) -> String:
 			return "kaiju_scaled"
 		BodyPlan.Style.FLYER:
 			return "brown_leather"
-		BodyPlan.Style.HIVE:
-			return "kaiju_chitin"
 		_:
 			return "kaiju_scaled" if hue <= 0.0 or hue < 0.45 else "volcanic_rock_tiles"
 
@@ -172,7 +168,6 @@ func _mount_sculpted_details() -> void:
 		BodyPlan.Style.QUADRUPED: "quadruped",
 		BodyPlan.Style.SERPENTINE: "serpentine",
 		BodyPlan.Style.FLYER: "flyer",
-		BodyPlan.Style.HIVE: "hive",
 	}
 	_attach_detail("monster.plan.%s" % str(plan_names.get(_plan, "biped")), torso)
 
@@ -474,7 +469,7 @@ func _build_tail() -> void:
 
 
 func _quad() -> bool:
-	return _plan == BodyPlan.Style.QUADRUPED or _plan == BodyPlan.Style.HIVE
+	return _plan == BodyPlan.Style.QUADRUPED
 
 
 ## Flyer: two membrane wings off the upper back (no hitboxes: the arms
@@ -489,12 +484,6 @@ func _build_wings() -> void:
 		wings.append(w)
 
 
-## Hive: glowing brood sacs swell between the back plates.
-func _build_sacs() -> void:
-	var sac := MeshUtil.mat(Color(0.55, 0.62, 0.2), 0.35, 0.0, Color(0.6, 0.8, 0.1), 1.2)
-	for p: Node3D in plates.values():
-		for k: int in 2:
-			MeshUtil.sphere(3.2 - k * 0.8, sac, p, Vector3((k * 2 - 1) * 4.0, 2.6, 1.0))
 
 
 # --- animation -----------------------------------------------------------

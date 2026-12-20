@@ -4,10 +4,9 @@ extends Resource
 ## the same twelve part slots (head, jaw, arms, tail, four plates, legs,
 ## core); the plan changes how MonsterBody lays them out, what they are
 ## called and which attacks it can make. A flyer hovers between attacks
-## and dives to the ground for close ones; a hive crawls like a quadruped
-## with brood sacs on its back. See docs/TUNING.md.
+## and dives to the ground for close ones. See docs/TUNING.md.
 
-enum Style { BIPED, QUADRUPED, SERPENTINE, FLYER, HIVE }
+enum Style { BIPED, QUADRUPED, SERPENTINE, FLYER }
 
 @export var id: StringName
 @export var display_name: String
@@ -20,7 +19,8 @@ enum Style { BIPED, QUADRUPED, SERPENTINE, FLYER, HIVE }
 @export var walk_speed_mult: float
 ## Selection weight.
 @export var weight: float
+## Standing height of MonsterBody's layout at body scale 1 (m), the lowest
+## over its part variants (test_monster_generator measures it).
+@export var height: float
 ## Flyers: hover height between ground attacks (m at body scale 1).
 @export var fly_height: float
-## Attacks every monster of this plan has (the hive's brood swarm).
-@export var attacks: Array[AttackStats]

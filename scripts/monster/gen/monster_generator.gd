@@ -8,6 +8,8 @@ extends RefCounted
 ## dropped. Same seed, same monster.
 
 const RULES_PATH: String = "res://data/monster/attack_rules.tres"
+## No monster is shorter than the player's mech (spec v2.3 3.1), m.
+const MIN_HEIGHT: float = 30.0
 const HARD_PATH: String = "res://data/difficulty/difficulty_hard.tres"
 const ELEMENTS: PackedStringArray = ["kinetic", "acid", "explosive", "shock", "plasma", "fire"]
 const BAND_NAMES: Dictionary = {AttackStats.Band.CLOSE: "close", AttackStats.Band.MID: "mid", AttackStats.Band.FAR: "long"}
@@ -88,12 +90,14 @@ static func generate(p_seed: int, size: int = -1, region: int = 0, biome: String
 	s.size_class = sc.id
 	s.part_names = plan.part_names
 	s.skin_hue = r.randf_range(0.01, 1.0)
-	s.body_scale = lerpf(sc.scale_min, sc.scale_max, r.randf())
+	s.height = lerpf(sc.height_min, sc.height_max, r.randf())
 	if ap:
 		s.apex = ap.id
 		s.display_name = ap.display_name
 		s.skin_hue = ap.skin_hue
-		s.body_scale = ap.scale if ap.scale > 0.0 else s.body_scale
+		s.height = ap.height if ap.height > 0.0 else s.height
+	s.height = maxf(s.height, MIN_HEIGHT)  # spec v2.3 3.1: never under mech size
+	s.body_scale = s.height / plan.height
 	s.body_radius = cfg.base.body_radius * s.body_scale
 	_parts(s, cfg, sc, plan, r, ap.parts if ap else {})
 	_scale(s, sc)
@@ -102,7 +106,6 @@ static func generate(p_seed: int, size: int = -1, region: int = 0, biome: String
 	s.phase_thresholds = ap.phase_thresholds if ap else cfg.phase_thresholds
 	var final: int = s.final_phase()
 	var pool: Array[AttackStats] = cfg.moveset.duplicate()
-	pool.append_array(plan.attacks)
 	# Each phase unlocks an ability (spec v2 11.5): the first from phase 1.
 	# Ones that wait for the core to open come last.
 	var unlock: Dictionary = {}
@@ -197,9 +200,6 @@ static func _scale(s: MonsterStats, sc: SizeClass) -> void:
 	for f: StringName in [&"pool_size", &"sever_pool_size", &"death_pool_size", &"death_crush_radius"]:
 		s.set(f, float(s.get(f)) * b)
 	_mul(s, &"attack_interval", sc.attack_interval_mult)
-	s.evade_interval = sc.evade_interval
-	s.evade_speed = sc.evade_speed
-	s.evade_time = sc.evade_time
 
 
 static func _attack(a0: AttackStats, s: MonsterStats, sc: SizeClass, cfg: MonsterGenConfig, final: int) -> AttackStats:

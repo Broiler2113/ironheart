@@ -388,13 +388,12 @@ template.
 | armor_check | Cover or the shield is the answer: the validator asks for no dodge (core_beam) |
 | prefers_flank, gap_closer | Selection hints |
 | struggle_time, struggle_step, struggle_drain, escape_damage | Grab: hold time, progress per boost press, decay per second, arm damage on escape |
-| projectiles | PROJECTILE: missiles per volley (above 1: homing missiles from the brood sacs, turning at tracking_deg) |
 | pool_radius, pool_time, pool_dps, pool_building_dps | Acid pools left by the spit; damage per second to cells and props in them |
 | telegraph_fx, telegraph_sfx | Windup effect and sound slots |
 
 ## Monster generator — `data/monster/monster_gen.tres` (`MonsterGenConfig`, `BodyPlan`, `SizeClass`, `PartVariant`, `AbilityDef`, `TraitDef`)
 
-Spec v2 11.1-11.2 (M17). A run's mission fields its map node's monster
+Spec v2 11.1-11.2 (M17), sizes from spec v2.3 3.1. A run's mission fields its map node's monster
 (`MonsterGenerator.for_node`, see Run map); Quick fight keeps the
 hand-made monster. Steps: size class (by region weights),
 body plan, one part type per slot, abilities, traits, behaviour profile,
@@ -402,7 +401,10 @@ then every attack through `AttackValidator` at the hardest telegraph
 (unfair ones are slowed by `repair_step` up to `repair_tries` times, then
 dropped). Abilities unlock one per phase (the first from phase 1; ones
 whose attacks need the core open come last). Every plan keeps the twelve
-part ids; a body of scale 1 is the 60 m hand-made monster.
+part ids; a body of scale 1 is the 65 m hand-made monster. A monster's
+standing height is rolled from its size class (never under the mech's
+30 m, `MonsterGenerator.MIN_HEIGHT`) and its body scale is that height
+over its plan's `height`.
 
 | MonsterGenConfig field | Purpose | Safe range |
 |---|---|---|
@@ -421,24 +423,23 @@ part ids; a body of scale 1 is the 60 m hand-made monster.
 | BodyPlan field | Purpose | Safe range |
 |---|---|---|
 | id, display_name | Name in the briefing | — |
-| style | BIPED, QUADRUPED (torso level, arms as forelegs), SERPENTINE (upright torso on two ground coils that are its legs, nine tail segments), FLYER (biped frame with wings; hovers between attacks), HIVE (quadruped frame; plates are brood sacs) | — |
+| style | BIPED, QUADRUPED (torso level, arms as forelegs), SERPENTINE (upright torso on two ground coils that are its legs, nine tail segments), FLYER (biped frame with wings; hovers between attacks) | — |
 | part_names | Part id -> name on the HUD and status screen | — |
 | banned | Attack ids it cannot make (quadruped: grab; serpent: stomp) | — |
 | hp_mult, walk_speed_mult | Part HP and pace against the size class | 0.8 – 1.3 |
 | weight | Roll weight | 0 – 2 |
+| height | Standing height of the plan's layout at body scale 1 (m), the lowest over its part variants; `test_monster_generator` measures the built body against it | biped 65, quadruped 52.5, serpentine 47, flyer 59.5 |
 | fly_height | FLYER: hover height in metres at body scale 1 (times the body scale); it lands to melee | 20 – 40 |
-| attacks | Attacks only this plan has (HIVE: brood_swarm) | — |
 
 | SizeClass field | Purpose | Safe range |
 |---|---|---|
 | id, display_name | Name in the briefing | — |
-| scale_min, scale_max | Body scale range (60 m × scale tall: Small 6-12 m, Medium 20-35 m, Large 50-90 m) | spec 11.2 |
+| height_min, height_max | Standing height range (m): Standard 30-45, Large 50-90 | spec v2.3 3.1 |
 | reach_scale | Range bands, melee and ring reach, charge length, reach_height, avoid_distance | 0.4 – 1.3 |
-| walk_speed, turn_rate_deg | Pace (spec: small ~35, medium ~22, large ~12 m/s) and turning | 10 – 40, 40 – 180 |
+| walk_speed, turn_rate_deg | Pace (spec: standard ~22, large ~12 m/s) and turning | 10 – 30, 40 – 120 |
 | hp_mult, damage_mult, building_damage_mult | Part HP, attack damage, damage to buildings (attacks and crush) | 0.2 – 1.5 |
 | attack_interval_mult | Pause between attacks | 0.6 – 1.2 |
-| evade_interval, evade_speed, evade_time | Sidestep across the line of fire while repositioning (0 = never) | 0 – 5, 25 – 50, 0.3 – 0.8 |
-| banned | Attack ids it cannot make (small: grab) | — |
+| banned | Attack ids it cannot make | — |
 | region_weights | Roll weight per region (`RunState.region()`, the last repeats) | 0 – 1 |
 
 | PartVariant field | Purpose | Safe range |
@@ -792,7 +793,7 @@ briefing's forecast is the mission's.
 | elite_row, service_row | First row with Elite Hunts, and with depots, markets and events | 2 – 4, 1 – 2 |
 | payout_mult | Mission payout multiplier by node type (same order, then Apex) | 1, 1.5, 1.25, -, -, -, 2.5 |
 | elite_hp_mult, elite_damage_mult, elite_relic_chance | Elite monster part HP and attack damage, and the chance of a relic on a win | 1.2 – 1.5, 1 – 1.3, 0.2 – 0.6 |
-| apex_size | Apex Hunt node's size class on the map (index into the generator's sizes; the monster is an `ApexDef`) | 2 |
+| apex_size | Apex Hunt node's size class on the map (index into the generator's sizes; the monster is an `ApexDef`) | 1 (Large) |
 | depot_heal | Repair Depot: share of every part's max HP restored, free | 0.3 – 0.6 |
 | missions | The Hunt first, then the contracts | — |
 | bonus_pay, bonus_depth | A met bonus objective pays bonus_pay × (1 + bonus_depth × depth) | 150 – 400, 0 – 0.2 |
@@ -867,7 +868,7 @@ in four phases, with a set piece at each phase change (`ApexDirector`).
 | ApexDef field | Purpose | Safe range |
 |---|---|---|
 | id, display_name, title | Identity; "NAME, title" in the briefing | — |
-| plan, size, scale, skin_hue | BodyPlan id, size class index, body scale (0: rolled), hue | size 2, scale 1.2 – 1.5 |
+| plan, size, height, skin_hue | BodyPlan id, size class index, standing height in m (0: rolled), hue | size 1, height 50 – 90 |
 | parts | Part slot -> PartVariant id (a slot left out is rolled) | — |
 | abilities, traits | AbilityDef and TraitDef ids it always has | 2 – 3, 1 |
 | phase_thresholds | Overall health that starts phases 2, 3, 4 | 0.75, 0.5, 0.25 |

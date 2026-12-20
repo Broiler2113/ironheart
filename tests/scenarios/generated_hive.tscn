@@ -1,8 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="Script" path="res://tests/scenarios/generated_monster.gd" id="1"]
-
-[node name="GeneratedHive" type="Node"]
-script = ExtResource("1")
-plan = 4
-size = 1

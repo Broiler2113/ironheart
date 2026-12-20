@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/balance/hit_baseline.gd" id="1"]
+
+[node name="HitRate" type="Node"]
+script = ExtResource("1")
+seeds = 1
+limit = 60.0

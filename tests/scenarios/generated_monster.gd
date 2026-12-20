@@ -1,9 +1,9 @@
 extends Scenario
 ## M17: a generated monster of each body plan (one scene per plan, set in
 ## its .tscn) fights a mech that stands still: it walks in at its size
-## class's pace and attacks; a small one sidesteps; a flyer (M20) flies
-## and dives to strike; a hive launches its brood swarm; a severed arm falls
-## off at the body's scale; the finisher kills it in its final phase.
+## class's pace and attacks; a flyer (M20) flies and dives to strike; a
+## severed arm falls off at the body's scale; the finisher kills it in its
+## final phase.
 
 @export var plan: BodyPlan.Style = BodyPlan.Style.BIPED
 @export var size: int = 0
@@ -30,14 +30,10 @@ func run() -> void:
 	print("monster %s: %s" % [stats.display_name, " / ".join(MonsterGenerator.intel(stats, true))])
 	check(mon.stats == stats and is_equal_approx(mon.body.scale.x, stats.body_scale), "the arena fields the generated %s" % stats.size_class)
 	var start: float = mon.global_position.distance_to(mech.global_position)
-	var sidestep: float = 0.0
 	var t: float = 0.0
 	var peak_hover: float = 0.0
 	var landed: bool = false
-	var hive: bool = plan == BodyPlan.Style.HIVE
-	while t < 90.0 and (attacks.size() < 3 or (hive and not attacks.has(&"brood_swarm")) or (stats.fly_height > 0.0 and not landed)):
-		var to: Vector3 = (mech.global_position - mon.global_position) * Vector3(1.0, 0.0, 1.0)
-		sidestep = maxf(sidestep, absf(mon.velocity.dot(to.normalized().cross(Vector3.UP))))
+	while t < 90.0 and (attacks.size() < 3 or (stats.fly_height > 0.0 and not landed)):
 		peak_hover = maxf(peak_hover, mon.hover)
 		var cur: AttackStats = mon.ai.brain.current
 		landed = landed or (mon.ai.brain.state == MonsterBrain.State.ATTACK and cur != null
@@ -49,10 +45,6 @@ func run() -> void:
 	if stats.fly_height > 0.0:
 		check(peak_hover > stats.fly_height * 0.8, "it flies (%.0f m up)" % peak_hover)
 		check(landed, "it dives to the ground for close attacks")
-	if hive:
-		check(attacks.has(&"brood_swarm"), "it launches its brood swarm")
-	if stats.evade_interval > 0.0:
-		check(sidestep > stats.evade_speed * 0.8, "it sidesteps across the line of fire (%.0f m/s)" % sidestep)
 	mon.kill_part(&"left_arm")
 	await wait(0.5)
 	var arm: RigidBody3D = null
