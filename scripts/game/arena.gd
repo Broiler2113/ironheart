@@ -30,6 +30,9 @@ var play_intro: bool = true
 ## The monster's stats; null = the run's generated monster for this
 ## mission (MonsterGenerator) during a run, else the hand-made one.
 var monster_stats: MonsterStats = null
+## Enemy mechs to fight instead of the monster (SquadBuilder specs; the
+## balance duels and their smoke scenario). Empty: the usual opponent.
+var enemy_squad: Array[Dictionary] = []
 ## The biome; null: a capture's "biome:<id>", else the run node's, else the city.
 var biome: BiomeDef = null
 ## A run's mission: its objective (null outside a run).
@@ -104,6 +107,8 @@ func _ready() -> void:
 		dummy.position = DUMMY_POS
 		add_child(dummy)
 		GameState.monster = dummy
+	elif not enemy_squad.is_empty():
+		SquadBuilder.spawn_squad(self, enemy_squad, MONSTER_START, RunState.depth, mech)
 	elif is_mech_mission:
 		var specs: Array[Dictionary] = SquadBuilder.plan_mission(node.node_seed, node.region, mdef.kind,
 			RunState.rival, is_rival_node, false)

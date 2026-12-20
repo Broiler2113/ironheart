@@ -1,10 +1,13 @@
 extends Scenario
 ## Spec v2.1 X7 live scenario: runs a Rival Skirmish mission inside an active run.
 ## Verifies SquadBuilder spawns an enemy lance (including the persistent Rival) with
-## no monster, MissionTracker drives the mech mission objective, BotPilot engages
-## enemy mechs when no monster is present, defeating the lance wins the mission,
+## no monster, MissionTracker drives the mech mission objective, BotPilot fights
+## the lance with its own weapons until defeating it wins the mission,
 ## DropResolver produces a guaranteed Rival SalvageOffer, and claiming a module
 ## adds it to RunState.inventory while recording Rival defeat & player damage adaptation.
+
+
+const FIGHT_LIMIT: float = 600.0
 
 
 func _init() -> void:
@@ -26,7 +29,8 @@ func configure_arena(_a: Arena) -> void:
 
 
 func run() -> void:
-	timeout_sec = 90.0
+	timeout_sec = FIGHT_LIMIT + 240.0
+	GameState.god_mode = true
 	var player: Mech = arena.mech
 	var bot := BotPilot.new()
 	player.set_controller(bot)
@@ -47,27 +51,15 @@ func run() -> void:
 	await wait(1.0)
 	check(player.input.aim_target.is_finite(), "BotPilot acquires enemy mech aim target without monster")
 
-	# Cleanly disarm Rival's right arm, then destroy all hostiles in the lance to trigger mission win.
+	# The bot fights the lance with its own weapons (god mode: this scenario is
+	# about the mission flow, mech_duel about winning a fair fight).
 	var inv_before: int = RunState.inventory.size()
 	var money_before: int = RunState.money
-	if rival_mech != null:
-		var arm_box: Area3D = rival_mech.body.hitboxes[&"right_arm"] as Area3D
-		for _s: int in 14:
-			if rival_mech.integrity.destroyed(&"right_arm"):
-				break
-			Combat.hit(arm_box, DamageInfo.make(200.0, DamageInfo.Type.KINETIC,
-				arm_box.global_position, Vector3.FORWARD, player))
-		await wait(0.1)
-		check(rival_mech.integrity.destroyed(&"right_arm"), "Rival right arm cleanly disarmed")
-		check(not RunState.rival.damage_by_type.is_empty(), "player damage recorded for Rival adaptation")
-
-	for em: Node3D in GameState.enemy_mechs.duplicate():
-		var m: Mech = em as Mech
-		if m == null or not is_instance_valid(m) or m.destroyed or m.ejected:
-			continue
-		var rbox: Area3D = m.body.hitboxes[&"reactor"] as Area3D
-		Combat.hit(rbox, DamageInfo.make(6000.0, DamageInfo.Type.EXPLOSIVE,
-			rbox.global_position, Vector3.FORWARD, player))
+	while GameState.flow == GameState.Flow.FIGHT and GameState.fight_time < FIGHT_LIMIT:
+		await wait(1.0)
+	check(GameState.flow == GameState.Flow.FINISHER or GameState.flow == GameState.Flow.WON,
+		"the bot destroyed the lance in a real fight (%.0f s)" % GameState.fight_time)
+	check(not RunState.rival.damage_by_type.is_empty(), "player damage recorded for Rival adaptation")
 
 	# Wait for FightFlow end delay (8.0 s victory_delay) to resolve payout & salvage.
 	for _w: int in 120:

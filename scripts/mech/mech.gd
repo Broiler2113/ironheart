@@ -919,7 +919,7 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	var hp_before: float = float(integrity.hp.get(comp, 0.0))
 	var was_destroyed_comp: bool = integrity.destroyed(comp)
 	if is_enemy or not GameState.god_mode:
-		amount = integrity.apply(comp, amount, info.type)
+		amount = integrity.apply(comp, amount, info.type, info.pierce)
 		comp = integrity.last_hit
 	sync.on_damage(amount)
 	_mark_plate(comp, info, raw)

@@ -113,7 +113,7 @@ func severity(c: StringName) -> float:
 ## go to the torso; hits on a destroyed torso go to the exposed reactor and
 ## can crit. Acid eats the armor before it is applied and sets the part
 ## burning.
-func apply(comp: StringName, amount: float, type: int) -> float:
+func apply(comp: StringName, amount: float, type: int, pierce: float = 0.0) -> float:
 	var c: StringName = &"sensors" if type == DamageInfo.Type.SHOCK else comp
 	if not _specs.has(c) or (PASS_TO_TORSO.has(c) and destroyed(c)):
 		c = &"torso"
@@ -125,8 +125,9 @@ func apply(comp: StringName, amount: float, type: int) -> float:
 		armor[c] = maxf(float(armor[c]) - amount * stats.acid_corrode, 0.0)
 		burns[c] = stats.acid_burn_time
 	var spec: MechComponentStats = _specs[c]
-	var a: float = armor[c]
-	var dmg: float = maxf(amount * (1.0 - spec.armor_pct * a) - spec.armor_flat * a, 0.0)
+	var a: float = float(armor[c]) * (1.0 - clampf(pierce, 0.0, 1.0))
+	var through: float = amount * (1.0 - spec.armor_pct * a)
+	var dmg: float = through - minf(spec.armor_flat * a, through * stats.armor_flat_cap)
 	if last_crit:
 		dmg *= stats.exposed_crit_mult
 	_damage(c, dmg)

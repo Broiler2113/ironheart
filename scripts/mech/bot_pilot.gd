@@ -128,11 +128,20 @@ func _poll_enemy_mechs(c: MechInput, delta: float) -> void:
 		_detour = 3.0
 		_side = -_side
 	var tangent: Vector3 = dir.cross(Vector3.UP) * _side
-	var want: Vector3 = dir * clampf((dist - 90.0) / 30.0, -1.0, 1.0) + tangent * 0.6
+	var fai: EnemyMechAI = foe.controller as EnemyMechAI
+	var hold: float = 40.0 if fai != null and fai.def != null and (fai.def.is_siege or fai.def.is_sniper) else 90.0  # close on the long guns
+	var want: Vector3 = dir * clampf((dist - hold) / 30.0, -1.0, 1.0) + tangent * 0.6
 	c.strafe_mode = false
 	c.turn = _turn_to(want if want.length_squared() > 0.01 else dir)
 	c.move = clampf(want.length(), 0.0, 1.0)
 	c.sprint = dist > 180.0
+	# A telegraphed heavy shot (lock warning) about to fire: dash across its line.
+	for n: Node3D in GameState.enemy_mechs:
+		var m: Mech = n as Mech
+		var ai: EnemyMechAI = m.controller as EnemyMechAI if m != null and is_instance_valid(m) and not m.destroyed else null
+		if ai != null and ai.telegraphing and ai.telegraph_left < 0.2:
+			_boost(c, _flat(m.global_position - mech.global_position).cross(Vector3.UP) * _side, -1)
+			break
 	# Heat.
 	var h: float = mech.heat.fraction()
 	if _venting:
@@ -140,7 +149,7 @@ func _poll_enemy_mechs(c: MechInput, delta: float) -> void:
 	elif h > 0.75:
 		_venting = true
 	c.vent = _venting
-	c.shield = not _venting and dist < 70.0
+	c.shield = not _venting and dist < 140.0 and h < 0.75
 	# Weapons.
 	if _rotary_hot:
 		_rotary_hot = h > 0.45

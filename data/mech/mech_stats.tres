@@ -168,6 +168,7 @@ reactor_heat_mult = 0.6
 exposed_crit_chance = 0.3
 exposed_crit_mult = 2.5
 acid_corrode = 0.004
+armor_flat_cap = 0.5
 acid_burn_dps = 10.0
 acid_burn_time = 4.0
 repair_duration = 4.0

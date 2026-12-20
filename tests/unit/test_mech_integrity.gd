@@ -37,7 +37,10 @@ func test_armor_reduces_hits_and_drains_structure() -> void:
 	assert_almost_eq(dealt, 100.0 * (1.0 - spec.armor_pct) - spec.armor_flat, 0.01)
 	assert_almost_eq(m.hp[&"torso"], spec.max_hp - dealt, 0.01)
 	assert_almost_eq(m.structure, stats.structure_max - dealt, 0.01)
-	assert_eq(m.apply(&"torso", spec.armor_flat * 0.5, DamageInfo.Type.KINETIC), 0.0, "small hits bounce off")
+	var small: float = spec.armor_flat * 0.5
+	assert_almost_eq(m.apply(&"torso", small, DamageInfo.Type.KINETIC), small * (1.0 - spec.armor_pct) * (1.0 - stats.armor_flat_cap), 0.01,
+		"flat armor stops at most armor_flat_cap of a small hit")
+	assert_almost_eq(m.apply(&"torso", 100.0, DamageInfo.Type.KINETIC, 1.0), 100.0, 0.01, "full pierce ignores armor")
 
 
 func test_destroyed_parts_pass_hits_to_the_torso() -> void:

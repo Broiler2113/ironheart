@@ -211,6 +211,7 @@ lands on the sensors.
 | reactor_pool_mult, reactor_heat_mult | Power pool and heat dissipation multipliers at 0+ HP | 0.4 – 0.8 |
 | exposed_crit_chance, exposed_crit_mult | Torso destroyed: chance a hit crits the reactor, and its multiplier | 0.1 – 0.5, 1.5 – 3 |
 | acid_corrode | Armor lost per point of acid damage | 0.002 – 0.01 |
+| armor_flat_cap | Largest share of a hit (after armor_pct) that flat armor can stop | 0.3 – 0.8 |
 | acid_burn_dps, acid_burn_time | Burn after an acid hit (armor does not help) | 5 – 20, 2 – 6 |
 | repair_duration | Seconds per repair; no firing meanwhile (spec: about 4) | 3 – 6 |
 | repair_amount | Max HP share one repair restores (the structure gets as much) | 0.25 – 0.5 |
@@ -1267,9 +1268,10 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 |---|---|---|
 | tier, id, display_name | Pilot skill tier (`0` Rookie .. `4` Rival) and labels | 0 – 4 |
 | reaction_time | Reaction delay before dodging/evading (enforced floor `>= 0.25 s`) | 0.25 – 0.70 |
-| aim_error_deg, min_aim_error_deg | Base angular aim scatter and fairness accuracy floor (deg) | 1.5 – 6.0, 0.7 – 3.0 |
+| aim_error_deg, min_aim_error_deg | Base angular aim scatter and fairness accuracy floor (deg) | 1.5 – 10.0, 0.7 – 4.5 |
 | lead_skill | Target velocity lead compensation skill | 0.2 – 0.95 |
 | aggression, courage, evade_skill, coordination, cover_use, ability_use | Utility AI tactical personality weights | 0.1 – 0.95 |
+| fire_duty | Share of each 3 s cycle the pilot holds the trigger on normal weapons (telegraphed shots aside) | 0.3 – 0.95 |
 | can_eject, eject_structure_frac | Enables Veteran/Ace non-Rival ejection capsule below structure threshold | `false`/`true`, 0.1 – 0.3 |
 | can_use_support | Enables Veteran+ single telegraphed tactical support per fight | `false` / `true` |
 | telegraph_duration | Mandatory warning duration before sniper, heavy charge, or missile salvo (s) | 0.8 – 1.8 |

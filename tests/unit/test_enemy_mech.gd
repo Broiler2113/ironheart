@@ -8,8 +8,8 @@ extends GutTest
 ## - Enemy mechs obey heat, power, ammo, and component rules; show qualitative
 ##   visual damage flags; NEVER display enemy health.
 ## - Veteran+ non-Rival ejection and disabled-leg state.
-## - Bot-vs-bot tactical balance smoke check: baseline bot outperforms Rookie/Regular
-##   and faces real challenge from Ace/Rival.
+## Bot-vs-bot balance is fought for real: tests/scenarios/mech_duel (check.sh)
+## and tests/balance/mech_duels (by hand, docs/BALANCE.md).
 
 
 func test_pilot_fairness_reaction_floor_and_accuracy_caps() -> void:
@@ -20,6 +20,7 @@ func test_pilot_fairness_reaction_floor_and_accuracy_caps() -> void:
 	assert_eq(bank.silhouettes.size(), 9, "all 9 chassis silhouettes present")
 
 	var prev_err: float = 99.0
+	var prev_duty: float = 0.0
 	for tier: int in 5:
 		var p: PilotProfile = bank.get_profile(tier)
 		assert_gte(p.reaction_time, PilotProfile.MIN_REACTION_FLOOR, "%s reaction_time >= 0.25 s" % p.id)
@@ -31,6 +32,8 @@ func test_pilot_fairness_reaction_floor_and_accuracy_caps() -> void:
 		assert_gt(far_err, close_err, "%s aim error widens at long range" % p.id)
 		assert_lte(p.aim_error_deg, prev_err, "higher tier tightens base aim error")
 		prev_err = p.aim_error_deg
+		assert_gt(p.fire_duty, prev_duty, "%s holds the trigger longer than the tier below" % p.id)
+		prev_duty = p.fire_duty
 
 	# Even if a designer sets reaction_time below floor, effective_reaction_time enforces 0.25 s.
 	var bad := PilotProfile.new()
@@ -109,28 +112,3 @@ func test_sniper_telegraph_and_reaction_delay_fairness() -> void:
 	enemy.eject()
 	assert_true(enemy.ejected and enemy.destroyed)
 	GameState.enemy_mechs.erase(enemy)
-
-
-func test_bot_vs_bot_tier_balance_smoke() -> void:
-	# Deterministic tactical exchange simulation comparing baseline Regular-equivalent
-	# player bot against Rookie/Regular vs Ace/Rival pilot profiles.
-	var bank: EnemyMechBank = EnemyMechBank.get_bank()
-	var rookie: PilotProfile = bank.get_profile(PilotProfile.Tier.ROOKIE)
-	var regular: PilotProfile = bank.get_profile(PilotProfile.Tier.REGULAR)
-	var ace: PilotProfile = bank.get_profile(PilotProfile.Tier.ACE)
-	var rival: PilotProfile = bank.get_profile(PilotProfile.Tier.RIVAL)
-
-	# Effective combat score scales cleanly with accuracy (1/aim_error), reaction, lead, evade, and ability use.
-	var score_of := func(p: PilotProfile) -> float:
-		var acc: float = 1.0 / maxf(p.effective_aim_error_deg(140.0), 0.5)
-		return acc * (0.5 + 0.5 * p.lead_skill) * (0.6 + 0.4 * p.evade_skill) / p.effective_reaction_time()
-
-	var player_baseline: float = score_of.call(regular) * 1.45
-	var s_rookie: float = score_of.call(rookie)
-	var s_regular: float = score_of.call(regular)
-	var s_ace: float = score_of.call(ace)
-	var s_rival: float = score_of.call(rival)
-	assert_gt(player_baseline, s_rookie * 1.8, "baseline bot consistently beats Rookie")
-	assert_gt(player_baseline, s_regular * 1.2, "baseline bot beats Regular")
-	assert_gt(s_ace, s_regular * 1.5, "Ace significantly threatens baseline bot")
-	assert_gt(s_rival, s_ace, "Rival is the toughest pilot tier")

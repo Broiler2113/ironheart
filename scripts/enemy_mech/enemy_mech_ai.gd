@@ -50,6 +50,7 @@ var is_rival: bool = false
 var goal: Vector3 = Vector3.INF
 var goal_engage: float = 0.0
 var last_aim_error_deg: float = 0.0
+var _fire_clock: float = 0.0
 var reaction_timer: float = 0.0
 
 var _eval_wait: float = 0.0
@@ -76,6 +77,7 @@ func setup(p_mech: Mech, p_def: EnemyMechDef, p_profile: PilotProfile, p_seed: i
 	is_rival = p_rival
 	_rng.seed = p_seed
 	_strafe_dir = 1.0 if _rng.randf() < 0.5 else -1.0
+	_fire_clock = _rng.randf() * PilotProfile.FIRE_CYCLE  # lance mates out of step
 	reaction_timer = profile.effective_reaction_time()
 	_ray.collide_with_bodies = true
 	_ray.collide_with_areas = false
@@ -367,9 +369,12 @@ func _update_firing(delta: float, opp: Node3D, flat_dist: float) -> void:
 		_stop_telegraph()
 		return
 
-	# Normal weapons fire while in range and heat budget allows.
+	# Normal weapons fire while in range, heat allows and the pilot's trigger
+	# discipline (fire_duty of every FIRE_CYCLE) has the trigger held.
+	_fire_clock += delta
+	var held: bool = fposmod(_fire_clock, PilotProfile.FIRE_CYCLE) < profile.fire_duty * PilotProfile.FIRE_CYCLE
 	var max_r: float = (def.preferred_range_max if def else 180.0) * 1.45
-	if flat_dist <= max_r and mech.heat.fraction() < 0.8:
+	if flat_dist <= max_r and mech.heat.fraction() < 0.8 and held:
 		target.fire_right = true
 		target.fire_left = true
 		# Missiles always telegraph via enemy_lock_warning before firing.

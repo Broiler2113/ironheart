@@ -7,6 +7,7 @@ extends Resource
 enum Tier { ROOKIE = 0, REGULAR = 1, VETERAN = 2, ACE = 3, RIVAL = 4 }
 
 const MIN_REACTION_FLOOR: float = 0.25
+const FIRE_CYCLE: float = 3.0
 
 @export var tier: int = Tier.ROOKIE
 @export var id: StringName = &"rookie"
@@ -21,6 +22,9 @@ const MIN_REACTION_FLOOR: float = 0.25
 @export var lead_skill: float = 0.35
 ## Preference for closing range and pressing fire (0..1).
 @export var aggression: float = 0.45
+## Trigger discipline: share of every FIRE_CYCLE seconds the pilot holds
+## the trigger on its normal weapons (telegraphed shots aside).
+@export var fire_duty: float = 0.0
 ## Willingness to hold position under heavy damage (0..1).
 @export var courage: float = 0.45
 ## Propensity to dash/jump away from telegraphed fire (0..1).

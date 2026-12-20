@@ -177,6 +177,9 @@ extends Resource
 @export var exposed_crit_mult: float
 ## Armor lost per point of acid damage (1 = all of the component's armor).
 @export var acid_corrode: float
+## Flat armor stops at most this share of a hit (after armor_pct), so light
+## rapid-fire rounds still wear a mech down.
+@export var armor_flat_cap: float
 ## Acid hits keep burning the component (armor does not help).
 @export var acid_burn_dps: float
 @export var acid_burn_time: float
