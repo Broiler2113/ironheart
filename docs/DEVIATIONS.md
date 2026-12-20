@@ -921,3 +921,47 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   hitch to hide. Every effect still fires once behind the loading screen
   (`VfxManager.prewarm`). Materials created during play are R3's to
   remove.
+- **P4.1 The HUD is arranged from texture pieces.** v2.4 bans code-drawn
+  HUD art; there is no cockpit HUD kit in the agreed sources yet, so
+  `HudDraw` builds every widget (reticles, frames, bars, arrows, hatching)
+  from 25 pieces cut out of Kenney's CC0 crosshair, sci-fi UI and pattern
+  packs (`tools/derive_hud_art.py`, provenance `derived`). The bar track is
+  the fill texture at low alpha. A dedicated kit replaces them in R4.
+- **P4.2 HUD labels go through `tr()` without a translation file.** Every
+  label is a `tr()` key equal to its English text; with no CSV loaded Godot
+  returns the key. Translations come with the R4 UI pass.
+- **P4.3 Flat armor caps at half a hit.** `MechIntegrity.apply` took flat
+  armor off every hit, so a rotary round (9) did nothing to an enemy mech
+  with 6-10 flat armor. Flat armor now removes at most
+  `MechStats.armor_flat_cap` (0.5) of what gets through, and a weapon's
+  `pierce` scales both armor terms down on mechs as it already did on the
+  monster.
+- **P4.4 Enemy pilots fire in duty cycles.** Spec v2.1 X6 gives tiers
+  reaction, accuracy and telegraphs; with those alone every tier fired
+  without pause through its shield and the Rookie beat the starter build.
+  `PilotProfile.fire_duty` is the share of each 3 s cycle a pilot keeps
+  its normal weapons firing (Rookie 0.3 to Rival 0.9), and Rookie and
+  Regular aim wider (9 / 6.5 degrees). Telegraphed heavy weapons ignore
+  the cycle.
+- **P4.5 Attack profiles carry no physics fields.** A monster attack's
+  knockback and damage come from its `AttackStats`; the profiles'
+  `physics_impulse` / `physics_knockback` and shockwave fields on
+  breath, beam, spit, swipe and grab were never read and are gone. On
+  weapon profiles `physics_impulse` is the knockback a struck enemy mech
+  takes (`ImpactConfig.impulse_to_speed`).
+- **P4.6 Aftershocks come from the profile.** Buildings used to schedule
+  their own aftershocks when they settled; now the collapse profile's
+  `aftershocks` count rides on `Events.shockwave_pulse` and
+  `ShockwaveManager` schedules them (at most 3, not twice for one site).
+- **P4.7 Ace and Rival mostly beat the starter build.** `mech_duels`
+  (5 tiers x 5 archetypes): Rookie 5/5, Regular 5/5, Veteran 2/5, Ace 1/5,
+  Rival 1/5 wins for the bot. Spec X6 asks that top tiers be beatable,
+  not easy; with the starter loadout they are beatable rarely, mainly
+  because the siege cannon (1600 damage, 18 m blast) kills a starter mech
+  in 10-20 s. Duel contracts always field an Ace, also in region 1.
+  Q4 (time to kill) retunes this with the monster side.
+- **P4.8 The playthrough fight is shorter than 5 minutes.** Headless
+  `playthrough_win` runs take 3:55 to 4:30 against KORVAN (spec v2 M11:
+  5 to 8 minutes); the scenario accepts 3:30 to 9:00 until Q1's hit
+  changes (proxy hits, hits on broken parts) land and the part HP is
+  retuned once for both.

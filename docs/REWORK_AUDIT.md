@@ -61,6 +61,16 @@ scenarios pass; two fail.
 | b6afa56 | Field repair component selector on the glass, S1 schematic sync, number and arrow keys | keep; drawing moves with X2 (R4) |
 | c24fca0 | 1.28 km arena, denser city, `HorizonWorld` skyline skirt, kaiju anatomy, smoke grid bounds | keep the horizon skirt (agreed); the arena becomes the streamed 3 / 5 / 8 km maps in S5; anatomy goes to the Q5 part library; caused the two failures above |
 
+## P4 results (0.8.0)
+
+| Clause | Finding | Done in P4 | Left |
+|---|---|---|---|
+| X1 every impact through `ImpactDirector` | Footfalls (mech and monster), the air slam, most monster attacks, the roar and the transition smash shook the camera or spawned effects directly; enemy-mech hits knocked back by a hardcoded amount | All go through `ImpactDirector.trigger`; a struck enemy mech is knocked back by the weapon's `physics_impulse` (`ImpactConfig.impulse_to_speed`); duplicate trauma in building and prop collapses removed; `ai_fight` checks footfalls and that every landed attack raised an impact event | Sounds and effects the profiles fire are generated (R2, R3) |
+| X1 profile fields read | `shockwave_speed` and `aftershocks` were read nowhere (buildings scheduled their own aftershocks); attack profiles carried physics fields nothing read; Reduced Effects and the energy clamp were constants | `Events.shockwave_pulse` carries speed and aftershocks; `ShockwaveManager` schedules them (at most 3, none twice for one site); dead fields dropped from attack profiles; the constants are `ImpactConfig` fields | |
+| X2 no code-drawn HUD | 80 vector draw calls in `hud_canvas.gd` and `cockpit_screen.gd`; labels hardcoded | `HudDraw` draws the HUD from 25 textures cut from Kenney's CC0 crosshair, sci-fi UI and pattern packs (`tools/derive_hud_art.py`); scanlines and glow are `screen_crt.gdshader`; labels go through `tr()`; a test fails on any `draw_line` / `draw_arc` / `draw_polygon` etc. in the HUD | A dedicated cockpit UI kit (R4); translations (no CSV yet) |
+| X6 tiers measurable | The bot never fought an enemy mech: the balance smoke test only built both | `tests/balance/mech_duels` fights the bot against every tier and archetype (5 x 5, `docs/BALANCE.md`); `mech_duel` scenario (Rookie) in check.sh. Fixes it found: armor no longer cancels small hits (`armor_flat_cap`), pierce counts on mechs, enemy pilots fire in duty cycles (`fire_duty` by tier), low tiers aim wider, the bot shields, dodges lock warnings and closes on siege and sniper mechs | Ace and Rival beat the starter build 4 times in 5: tuned again with Q4 (TTK) |
+| X7 mission tested for real | `enemy_mech_mission` disarmed the lance by script and won by god-hits | The bot fights the lance (god mode on the player only) to a win within 600 s | |
+
 ## Tests
 
 The v2.1 suites map one-to-one onto the acceptance lists but are coarse

@@ -209,6 +209,16 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   the tactical one draws cached `Building.outline()`s; fire and smoke step
   on different frames; window bursts use a cached wall list. Sky HDRIs:
   only `*_puresky` ones are used.
+- P4 v2.1 rework (`docs/REWORK_AUDIT.md` "P4 results"): the HUD draws only
+  textures through `HudDraw` (`assets/ui/hud/`, cut from Kenney packs by
+  `tools/derive_hud_art.py`; `test_diegetic_hud` fails on vector draw
+  calls) with labels through `tr()`; footfalls, the air slam and monster
+  attacks go through `ImpactDirector.trigger` (never shake the camera or
+  spawn their effects directly); aftershocks ride on
+  `Events.shockwave_pulse`; a weapon's `physics_impulse` knocks back an
+  enemy mech. `Arena.enemy_squad` replaces the monster with a lance;
+  `tests/balance/mech_duels` (bot vs every tier and archetype) and the
+  `mech_duel` scenario; `MechStats.armor_flat_cap`, `PilotProfile.fire_duty`.
 
 ## Run / test
 
@@ -218,6 +228,7 @@ tools/check.sh --fast   # same without the scenario scenes
 godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json   # unit tests only
 godot --headless --path . --fixed-fps 60 res://tests/scenarios/<name>.tscn             # one scenario
 godot --headless --path . --fixed-fps 60 res://tests/balance/balance_runs.tscn        # balance report (~25 min)
+godot --headless --path . --fixed-fps 60 res://tests/balance/mech_duels.tscn          # bot vs enemy mech tiers (user://mech_duels.md)
 godot --headless --path . --script res://tools/gen_input_map.gd                       # regenerate [input] in project.godot
 xvfb-run -a godot --path . --resolution 1280x720 res://tests/capture/quality_capture.tscn -- --capture-out=user://audit/after   # v2.2 capture set
 python3 tools/lint_procedural.py --report                                              # procedural art/audio inventory

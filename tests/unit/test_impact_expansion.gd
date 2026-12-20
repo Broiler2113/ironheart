@@ -22,10 +22,15 @@ func test_fracture_patterns_have_large_chunk_mass_and_small_shards() -> void:
 		assert_gte(smalls, 4, "pattern %d has multiple small shards (%d)" % [p, smalls])
 
 
-func test_shockwave_subscribers_and_staged_collapse_ordering() -> void:
+func _city() -> City:
 	var city := City.new()
 	add_child_autofree(city)
 	city.build()
+	return city
+
+
+func test_shockwave_subscribers() -> void:
+	var city: City = _city()
 	assert_not_null(city.shockwaves, "City owns ShockwaveManager")
 
 	# Place a temporary mech marker inside the city so ground tremor triggers.
@@ -73,8 +78,12 @@ func test_shockwave_subscribers_and_staged_collapse_ordering() -> void:
 	assert_gte(city.shockwaves.debris_displaced, 1, "shockwave displaced active debris")
 	assert_gte(city.shockwaves.tremors_triggered, 1, "shockwave sent ground tremor")
 	assert_false(traumas.is_empty(), "ground tremor emitted camera_trauma")
+	GameState.mech = prev_mech
 
-	# Trigger a staged collapse on the tallest tower and verify exact ordered timeline.
+
+func test_staged_collapse_order_dust_and_aftershocks() -> void:
+	var city: City = _city()
+	var tower: Building = city.tallest()
 	var g: BuildingGrid = tower.grid
 	var cells := PackedInt32Array()
 	for i: int in g.size():
@@ -103,23 +112,22 @@ func test_shockwave_subscribers_and_staged_collapse_ordering() -> void:
 		city.shockwaves.step(0.05)
 	assert_gte(city.shockwaves.aftershocks_fired, 1, "scheduled aftershocks fired")
 
-	GameState.mech = prev_mech
 
-
-func test_distance_delay_ducking_concussion_and_contrast_beats() -> void:
-	# 1. Distance delay math: d / (343 * 4), capped at 1.5 s.
+func test_distance_delay() -> void:
 	assert_almost_eq(ImpactDirector.compute_distance_delay(0.0), 0.0, 0.0001)
 	assert_almost_eq(ImpactDirector.compute_distance_delay(1000.0), 1000.0 / (343.0 * 4.0), 0.005)
 	assert_almost_eq(ImpactDirector.compute_distance_delay(6000.0), 1.5, 0.001)
 
-	# 2. Delayed 3D queue dispatches on timer expiry.
+
+func test_delayed_queue_dispatches() -> void:
 	AudioManager._delayed.clear()
 	AudioManager.play_delayed_3d(&"building_crack", Vector3(400.0, 0.0, 0.0), 100.0, 0.3)
 	assert_eq(AudioManager.pending_delayed_count(), 1)
 	AudioManager._update_delayed(0.4)
 	assert_eq(AudioManager.pending_delayed_count(), 0)
 
-	# 3. Music ducking holds -6 dB for ~0.4 s then recovers swiftly.
+
+func test_music_duck_holds_then_recovers() -> void:
 	AudioManager._duck_db = 0.0
 	AudioManager._duck_left = 0.0
 	AudioManager._contrast_db = 0.0
@@ -132,14 +140,20 @@ func test_distance_delay_ducking_concussion_and_contrast_beats() -> void:
 	AudioManager._update_impact_mix(0.5)
 	assert_almost_eq(AudioManager.current_music_duck_db(), 0.0, 0.1, "duck recovers swiftly after duration")
 
-	# 4. Heavy monster telegraph triggers contrast beat (~ -6 dB on both music and ambient).
+
+func test_heavy_telegraph_contrast_beat() -> void:
+	AudioManager._duck_db = 0.0
+	AudioManager._duck_left = 0.0
+	AudioManager._contrast_db = 0.0
+	AudioManager._contrast_left = 0.0
 	Events.monster_telegraph.emit(&"stomp", Vector3.ZERO)
 	assert_lte(AudioManager.current_music_duck_db(), -5.5, "heavy telegraph dips music ~6 dB")
 	assert_lte(AudioManager.current_ambient_dip_db(), -5.5, "heavy telegraph dips ambient ~6 dB")
 	AudioManager._contrast_db = 0.0
 	AudioManager._contrast_left = 0.0
 
-	# 5. Concussion low-pass & ring honor Settings.concussion_audio.
+
+func test_concussion_honours_setting() -> void:
 	var saved_conc: float = Settings.concussion_audio
 	var saved_red: bool = Settings.reduced_effects
 	Settings.reduced_effects = false
@@ -162,7 +176,8 @@ func test_distance_delay_ducking_concussion_and_contrast_beats() -> void:
 	AudioManager._concussion_left = 0.0
 	AudioManager.set_glass_damage(0.0)
 
-	# 6. All new X8 sound events exist and heavy impact profiles use impact_rumble.
+
+func test_x8_sound_events_and_rumble_layer() -> void:
 	for id: StringName in [&"concussion_ring", &"impact_rumble", &"building_groan", &"glass_burst", &"debris_ping"]:
 		assert_true(AudioManager.has_event(id), "AudioManager bank has %s" % id)
 	var large_p: ImpactProfile = ImpactDirector.get_profile(&"collapse_large")
