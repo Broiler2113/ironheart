@@ -444,470 +444,445 @@
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.reticle",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.compass",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.speed",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.target_frames",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.part_frames",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.edge_indicators",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.danger_zones",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.structural_analysis",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.wireframe_vision",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.shield_ripple",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.warning_banners",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.phase_cards",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.objective_markers",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.lock_warnings",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.pattern_readout",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.grapple_prompt",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.subtitles_mirror",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.boot_sequence",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.screen.s1_schematic",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.screen.s2_tactical",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.screen.s3_analysis",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.screen.s4_systems",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.screen.s5_comms",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.screen.s6_support",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
-        "authored_hud_overlays",
-        "game_icons_cc_by",
+        "kenney_hud_art",
         "font_share_tech_mono"
       ],
-      "path": "res://assets/textures/ui/hud_corner_brackets.png",
+      "path": "res://assets/ui/hud/frame.png",
       "priority": 2.0,
       "slot_id": "hud.widget.screen.s7_feed",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
-        "authored_hud_overlays",
+        "kenney_hud_art",
         "font_barlow_condensed"
       ],
-      "path": "res://assets/textures/ui/hud_banner_frame.png",
+      "path": "res://assets/ui/hud/hatch.png",
       "priority": 2.0,
       "slot_id": "hud.condition.armor_breach",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
-        "authored_hud_overlays",
+        "kenney_hud_art",
         "font_barlow_condensed"
       ],
-      "path": "res://assets/textures/ui/hud_banner_frame.png",
+      "path": "res://assets/ui/hud/hatch.png",
       "priority": 2.0,
       "slot_id": "hud.condition.plate_lost",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
-        "authored_hud_overlays",
+        "kenney_hud_art",
         "font_barlow_condensed"
       ],
-      "path": "res://assets/textures/ui/hud_banner_frame.png",
+      "path": "res://assets/ui/hud/hatch.png",
       "priority": 2.0,
       "slot_id": "hud.condition.part_severed",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
-        "authored_hud_overlays",
+        "kenney_hud_art",
         "font_barlow_condensed"
       ],
-      "path": "res://assets/textures/ui/hud_banner_frame.png",
+      "path": "res://assets/ui/hud/hatch.png",
       "priority": 2.0,
       "slot_id": "hud.condition.weapon_disabled",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
-        "authored_hud_overlays",
+        "kenney_hud_art",
         "font_barlow_condensed"
       ],
-      "path": "res://assets/textures/ui/hud_banner_frame.png",
+      "path": "res://assets/ui/hud/hatch.png",
       "priority": 2.0,
       "slot_id": "hud.condition.leg_disabled",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
-        "authored_hud_overlays",
+        "kenney_hud_art",
         "font_barlow_condensed"
       ],
-      "path": "res://assets/textures/ui/hud_banner_frame.png",
+      "path": "res://assets/ui/hud/hatch.png",
       "priority": 2.0,
       "slot_id": "hud.condition.core_exposed",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
-        "authored_hud_overlays",
+        "kenney_hud_art",
         "font_barlow_condensed"
       ],
-      "path": "res://assets/textures/ui/hud_banner_frame.png",
+      "path": "res://assets/ui/hud/hatch.png",
       "priority": 2.0,
       "slot_id": "hud.condition.staggered",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
-        "authored_hud_overlays",
+        "kenney_hud_art",
         "font_barlow_condensed"
       ],
-      "path": "res://assets/textures/ui/hud_banner_frame.png",
+      "path": "res://assets/ui/hud/hatch.png",
       "priority": 2.0,
       "slot_id": "hud.condition.collapsed",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
-        "authored_hud_overlays",
+        "kenney_hud_art",
         "font_barlow_condensed"
       ],
-      "path": "res://assets/textures/ui/hud_banner_frame.png",
+      "path": "res://assets/ui/hud/hatch.png",
       "priority": 2.0,
       "slot_id": "hud.condition.regenerating",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
-        "authored_hud_overlays",
+        "kenney_hud_art",
         "font_barlow_condensed"
       ],
-      "path": "res://assets/textures/ui/hud_banner_frame.png",
+      "path": "res://assets/ui/hud/hatch.png",
       "priority": 2.0,
       "slot_id": "hud.condition.enraged",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
-        "authored_hud_overlays",
+        "kenney_hud_art",
         "font_barlow_condensed"
       ],
-      "path": "res://assets/textures/ui/hud_banner_frame.png",
+      "path": "res://assets/ui/hud/hatch.png",
       "priority": 2.0,
       "slot_id": "hud.condition.phase_shift",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "hud_widgets",
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
-        "authored_hud_overlays",
+        "kenney_hud_art",
         "font_barlow_condensed"
       ],
-      "path": "res://assets/textures/ui/hud_banner_frame.png",
+      "path": "res://assets/ui/hud/hatch.png",
       "priority": 2.0,
       "slot_id": "hud.condition.ambush_inbound",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "impact_profiles",

@@ -246,36 +246,6 @@
       "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py"
     },
     {
-      "id": "authored_hud_overlays",
-      "name": "Retro-Industrial Diegetic HUD Overlay Textures (6 maps)",
-      "type": "ui",
-      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/fetch_a4_icons_and_hud.py",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-16",
-      "sha256": "94765688de6aef8f6550c16a158e9fdca596f7c45cfb9c3c8d16c25a6fcdf72c",
-      "local_paths": [
-        "assets/textures/ui/hud_banner_frame.png",
-        "assets/textures/ui/hud_corner_brackets.png",
-        "assets/textures/ui/hud_crt_vignette.png",
-        "assets/textures/ui/hud_hatching.png",
-        "assets/textures/ui/hud_hex_pattern.png",
-        "assets/textures/ui/hud_scanline.png"
-      ],
-      "modifications": "6 RGBA HUD overlays: hex pattern, danger hatching, CRT scanlines, banner frame, corner brackets, CRT vignette.",
-      "used_in_slots": [
-        "hud.widget.banner",
-        "hud.widget.danger_zone",
-        "hud.widget.shield_arc"
-      ],
-      "approval": "approved",
-      "provenance": "generated",
-      "derived_from": [],
-      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/fetch_a4_icons_and_hud.py"
-    },
-    {
       "id": "authored_industrial_hazards",
       "name": "IRONHEART Industrial Hazard Props (5 GLBs)",
       "type": "model",
@@ -1198,6 +1168,120 @@
         "hud.widget.reticle",
         "hud.widget.target_box",
         "hud.widget.weapon_status"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "kenney_crosshair_pack",
+      "name": "Kenney Crosshair Pack (used files)",
+      "type": "icon",
+      "source_name": "kenney.nl",
+      "source_url": "https://kenney.nl/assets/crosshair-pack",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-20",
+      "sha256": "directory",
+      "local_paths": [],
+      "modifications": "None; the files the HUD uses, copied unmodified with the pack's License.txt.",
+      "used_in_slots": [
+        "hud.widget.*",
+        "hud.condition.*"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "kenney_hud_art",
+      "name": "Glass HUD and console screen art (from Kenney CC0 packs)",
+      "type": "ui",
+      "source_name": "kenney.nl",
+      "source_url": "https://kenney.nl/assets/crosshair-pack",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-20",
+      "sha256": "f743d0a3aca77c8a8c6a084dbde105891bb83cf736a12d844a2c6e8764529b4d",
+      "local_paths": [
+        "assets/ui/hud/reticle.png",
+        "assets/ui/hud/hit.png",
+        "assets/ui/hud/frame.png",
+        "assets/ui/hud/frame_part.png",
+        "assets/ui/hud/frame_lock.png",
+        "assets/ui/hud/frame_dashed.png",
+        "assets/ui/hud/lead.png",
+        "assets/ui/hud/arrow.png",
+        "assets/ui/hud/chevron.png",
+        "assets/ui/hud/caret.png",
+        "assets/ui/hud/line.png",
+        "assets/ui/hud/objective.png",
+        "assets/ui/hud/box.png",
+        "assets/ui/hud/ring.png",
+        "assets/ui/hud/blip.png",
+        "assets/ui/hud/blip_big.png",
+        "assets/ui/hud/cross.png",
+        "assets/ui/hud/bar_fill.png",
+        "assets/ui/hud/panel.png",
+        "assets/ui/hud/panel_notch.png",
+        "assets/ui/hud/panel_notches.png",
+        "assets/ui/hud/panel_tab.png",
+        "assets/ui/hud/hex.png",
+        "assets/ui/hud/hatch.png",
+        "assets/ui/hud/static.png"
+      ],
+      "modifications": "tools/derive_hud_art.py: RGBA conversion, crop to one glyph, pattern luminance to alpha.",
+      "used_in_slots": [
+        "hud.widget.*",
+        "hud.condition.*"
+      ],
+      "approval": "approved",
+      "provenance": "derived",
+      "derived_from": [
+        "kenney_crosshair_pack",
+        "kenney_ui_pack_sci_fi",
+        "kenney_pattern_pack"
+      ]
+    },
+    {
+      "id": "kenney_pattern_pack",
+      "name": "Kenney Pattern Pack (used files)",
+      "type": "icon",
+      "source_name": "kenney.nl",
+      "source_url": "https://kenney.nl/assets/pattern-pack",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-20",
+      "sha256": "directory",
+      "local_paths": [],
+      "modifications": "None; the files the HUD uses, copied unmodified with the pack's License.txt.",
+      "used_in_slots": [
+        "hud.widget.*",
+        "hud.condition.*"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "kenney_ui_pack_sci_fi",
+      "name": "Kenney UI Pack: Sci-fi (used files)",
+      "type": "icon",
+      "source_name": "kenney.nl",
+      "source_url": "https://kenney.nl/assets/ui-pack-sci-fi",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-20",
+      "sha256": "directory",
+      "local_paths": [],
+      "modifications": "None; the files the HUD uses, copied unmodified with the pack's License.txt.",
+      "used_in_slots": [
+        "hud.widget.*",
+        "hud.condition.*"
       ],
       "approval": "approved",
       "provenance": "sourced",

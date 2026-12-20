@@ -48,9 +48,6 @@ scripts/run/mission_tracker.gd	SphereMesh	1
 scripts/run/mission_tracker.gd	TorusMesh	1
 scripts/support/support_unit.gd	MeshUtil.flat_material	3
 scripts/support/support_unit.gd	MeshUtil.primitive	5
-scripts/ui/cockpit_screen.gd	draw_call	32
-scripts/ui/hud_canvas.gd	draw_call	48
-scripts/ui/map_view.gd	draw_call	3
 scripts/util/mesh_util.gd	BoxMesh	1
 scripts/util/mesh_util.gd	CapsuleMesh	1
 scripts/util/mesh_util.gd	CylinderMesh	1

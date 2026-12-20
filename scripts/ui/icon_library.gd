@@ -69,12 +69,3 @@ static func hud_font(slot_id: String = "ui.font.hud_mono") -> Font:
 			return f
 	return ThemeDB.fallback_font
 
-
-static func overlay(name_key: String) -> Texture2D:
-	var key: StringName = StringName("ov_" + name_key)
-	if _cache.has(key):
-		return _cache[key] as Texture2D
-	var p: String = "res://assets/textures/ui/hud_%s.png" % name_key
-	var tex: Texture2D = load(p) as Texture2D if ResourceLoader.exists(p) else null
-	_cache[key] = tex
-	return tex

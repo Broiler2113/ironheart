@@ -312,11 +312,11 @@ func test_a4_cockpit_glbs_required_nodes_icons_and_hud() -> void:
 		cp.build(cdef)
 		assert_not_null(cp.get_node_or_null("CockpitKitMesh"), "%s mounts real GLB in Cockpit.build()" % cdef.id)
 
-	# Icons & HUD overlays load cleanly and Credits lists CC-BY 3.0 Game-Icons
+	# Icons & HUD art load cleanly and Credits lists CC-BY 3.0 Game-Icons
 	for k: StringName in [&"cannon", &"missile", &"laser", &"warning", &"radar", &"city", &"volcanic"]:
 		assert_not_null(IconLibrary.get_icon(k), "icon loads: %s" % k)
-	for ov: String in ["banner_frame", "hex_pattern", "scanline", "corner_brackets", "hatching", "crt_vignette"]:
-		assert_not_null(IconLibrary.overlay(ov), "HUD overlay loads: %s" % ov)
+	for id: StringName in [&"reticle", &"frame", &"arrow", &"line", &"panel", &"bar_fill", &"hex", &"hatch", &"static"]:
+		assert_not_null(HudDraw.tex(id), "HUD art loads: %s" % id)
 	var credits_md: String = FileAccess.get_file_as_string("res://CREDITS.md")
 	assert_true(credits_md.contains("Game-Icons.net") and credits_md.contains("CC-BY-3.0"), "CREDITS.md includes Game-Icons CC-BY 3.0 attribution")
 

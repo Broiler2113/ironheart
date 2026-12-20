@@ -672,8 +672,8 @@ func _update_systems(delta: float) -> void:
 		var scan_id: StringName = &"monster" if GameState.monster and is_instance_valid(GameState.monster) else &""
 		if scan.update(delta, scan_id, on_target, tier, disrupted):
 			if cockpit and cockpit.glass_hud:
-				cockpit.glass_hud.push_banner(&"scan_done", HudStrings.primary(&"HUD_SCAN_COMPLETE"),
-					HudStrings.secondary(&"HUD_SCAN_COMPLETE"), Settings.hud_colors()["secondary"] as Color, 4, 2.2)
+				cockpit.glass_hud.push_banner(&"scan_done", tr("ANALYSIS COMPLETE"),
+					tr("S3 UPDATED"), Settings.hud_colors()["secondary"] as Color, 4, 2.2)
 
 
 ## No firing while overheated, venting, blacked out by an EMP, repairing,

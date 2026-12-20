@@ -122,3 +122,19 @@ func test_readability_palettes_are_distinct() -> void:
 	Settings.colorblind_palette = orig
 	assert_ne(primaries[0], primaries[1], "deuteranopia danger colour differs from default")
 	assert_ne(primaries[0], primaries[2], "protanopia danger colour differs from default")
+
+
+func test_hud_text_goes_through_tr() -> void:
+	# A word-like literal as _text()'s string argument would skip localisation.
+	var bare := RegEx.create_from_string('_text\\([^,]*\\([^)]*\\),\\s*"[A-Z][A-Z ]{2,}')
+	for p: String in ["res://scripts/ui/hud_canvas.gd", "res://scripts/ui/cockpit_screen.gd"]:
+		var lines: PackedStringArray = FileAccess.get_file_as_string(p).split("\n")
+		for i: int in lines.size():
+			assert_null(bare.search(lines[i]), "%s:%d draws an untranslated literal" % [p, i + 1])
+
+
+func test_hud_draws_no_vector_shapes() -> void:
+	# v2.4: HUD art is real textures (HudDraw); shaders may add scanlines and glow.
+	var shape := RegEx.create_from_string("\\bdraw_(line|rect|arc|circle|polyline|polygon|colored_polygon|multiline|dashed_line)\\(")
+	for p: String in ["res://scripts/ui/hud_canvas.gd", "res://scripts/ui/cockpit_screen.gd", "res://scripts/ui/map_view.gd"]:
+		assert_null(shape.search(FileAccess.get_file_as_string(p)), "%s draws vector shapes" % p)

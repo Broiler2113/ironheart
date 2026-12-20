@@ -94,11 +94,11 @@ func _probed_draw() -> void:
 				Color(0.6, 0.65, 0.7))
 			if n.row > 0:
 				var sep: float = y + size.y / m.rows.size() * 0.5
-				draw_line(Vector2(0.0, sep), Vector2(size.x, sep), Color(1.0, 1.0, 1.0, 0.15), 2.0)
+				HudDraw.seg(self, Vector2(0.0, sep), Vector2(size.x, sep), 2.0, Color(1.0, 1.0, 1.0, 0.15))
 		var walked: int = RunState.path.find(i)
 		for j: int in n.next:
 			var on_path: bool = walked >= 0 and (RunState.path.find(j) == walked + 1 or RunState.choices().has(j))
-			draw_line(center(i), center(j), Color(LIT, 0.8) if on_path else Color(1.0, 1.0, 1.0, 0.18), 3.0 if on_path else 1.5)
+			HudDraw.seg(self, center(i), center(j), 3.0 if on_path else 1.5, Color(LIT, 0.8) if on_path else Color(1.0, 1.0, 1.0, 0.18))
 	if RunState.path.is_empty():
 		for j: int in RunState.choices():
-			draw_line(Vector2(center(j).x, size.y), center(j), Color(LIT, 0.8), 3.0)
+			HudDraw.seg(self, Vector2(center(j).x, size.y), center(j), 3.0, Color(LIT, 0.8))

@@ -100,16 +100,16 @@ def ingest_item(item_path: str, source_url: str, license_url: str, author: str, 
 
     digest = sha256_file(item_path) if os.path.isfile(item_path) else "directory"
     if not dry_run:
-        if zipfile.is_zipfile(item_path):
+        if os.path.isdir(item_path):
+            shutil.copytree(item_path, dest, dirs_exist_ok=True)
+        elif zipfile.is_zipfile(item_path):
             with zipfile.ZipFile(item_path, "r") as zf:
                 zf.extractall(dest)
         elif tarfile.is_tarfile(item_path):
             with tarfile.open(item_path, "r:*") as tf:
                 tf.extractall(dest)
-        elif os.path.isfile(item_path):
+        else:
             shutil.copy2(item_path, os.path.join(dest, name))
-        elif os.path.isdir(item_path):
-            shutil.copytree(item_path, dest, dirs_exist_ok=True)
 
     lic, tier, matched = detect_license(dest)
     print(f"ingest: {pack_id} -> license={lic} (tier {tier}, matched={matched or 'none'})")

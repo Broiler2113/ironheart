@@ -50,8 +50,6 @@ var enemy_mechs: Array[Node3D] = []
 
 var _font: Font = null
 var _banner_font: Font = null
-var _banner_tex: Texture2D = null
-var _hex_tex: Texture2D = null
 var _warn_icon: Texture2D = null
 var _hit_left: float = 0.0
 var _hit_color: Color = Color.WHITE
@@ -74,8 +72,6 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	_font = IconLibrary.hud_font("ui.font.hud_mono")
 	_banner_font = IconLibrary.hud_font("ui.font.banner_display")
-	_banner_tex = IconLibrary.overlay("banner_frame")
-	_hex_tex = IconLibrary.overlay("hex_pattern")
 	_warn_icon = IconLibrary.get_icon(&"warning")
 	_rng.seed = RunRng.derive(&"fx")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -91,8 +87,8 @@ func _ready() -> void:
 	Events.mech_shield_blocked.connect(func(_p: bool) -> void: shield_ripple = 1.0)
 	Events.condition_event.connect(push_condition_event)
 	Events.phase_changed.connect(func(_old: int, new_p: int) -> void:
-		show_phase_card("PHASE %d" % new_p, "THREAT LEVEL ESCALATION")
-		push_condition_event(&"PHASE_SHIFT", "PHASE %d" % new_p))
+		show_phase_card(tr("PHASE %d") % new_p, tr("THREAT LEVEL ESCALATION"))
+		push_condition_event(&"PHASE_SHIFT", tr("PHASE %d") % new_p))
 	Events.monster_telegraph.connect(func(id: StringName, at: Vector3) -> void:
 		threats.append([at, id, THREAT_TIME])
 		if threats.size() > 6:
@@ -145,7 +141,7 @@ func _refresh_vision_state() -> void:
 static func adapt_text(a: MonsterAdaptation) -> String:
 	var c: int = a.top()
 	var level: float = a.level(c)
-	return "ADAPTING: %s %d%%" % [MonsterAdaptation.NAMES[c], roundi(level * 100.0)] if level >= 0.01 else ""
+	return TranslationServer.translate("ADAPTING: %s %d%%") % [TranslationServer.translate(MonsterAdaptation.NAMES[c]), roundi(level * 100.0)] if level >= 0.01 else ""
 
 
 ## Pushes a ConditionEvent banner into the priority queue respecting cooldowns
@@ -158,8 +154,8 @@ func push_condition_event(event_id: StringName, subject: String = "") -> bool:
 	if ev == null:
 		return false
 	_banner_cooldowns[event_id] = ev.cooldown
-	var txt: String = ev.banner_text if subject == "" else "%s // %s" % [ev.banner_text, subject.to_upper()]
-	push_banner(event_id, txt, ev.secondary_label, ev.color, ev.priority, ev.duration)
+	var txt: String = tr(ev.banner_text) if subject == "" else "%s // %s" % [tr(ev.banner_text), subject.to_upper()]
+	push_banner(event_id, txt, tr(ev.secondary_label), ev.color, ev.priority, ev.duration)
 	if ev.audio_cue != &"" and AudioManager.has_event(ev.audio_cue):
 		AudioManager.play(ev.audio_cue)
 	return true
@@ -421,8 +417,7 @@ func _probed_draw() -> void:
 	var deg: Dictionary = vision_state()
 
 	if GameState.flow == GameState.Flow.INTRO:
-		var skip: String = "[%s] SKIP" % Bindings.key(&"skip_intro")
-		_text(Vector2(size.x - 180.0, size.y - 40.0), skip, Color(pri, 0.75), 18)
+		_text(Vector2(size.x - 180.0, size.y - 40.0), tr("[%s] SKIP") % Bindings.key(&"skip_intro"), Color(pri, 0.75), 18)
 	if boot < 1.0:
 		_draw_boot(pri)
 		return
@@ -448,7 +443,7 @@ func _probed_draw() -> void:
 		if not bool(deg.get("hide_frames", false)):
 			_draw_targets(pri, alert_c, crit_c, tier, deg)
 		elif _blink < 0.6:
-			_text(Vector2(size.x * 0.5 - 110.0, 162.0), "SENSORS JAMMED // NO TRACK", crit_c, 16)
+			_text(Vector2(size.x * 0.5 - 110.0, 162.0), tr("SENSORS JAMMED // NO TRACK"), crit_c, 16)
 	_draw_threats(alert_c, crit_c, tier)
 	_draw_objective_markers(friendly_c)
 	if shield_ripple > 0.01:
@@ -466,7 +461,7 @@ func _draw_boot(pri: Color) -> void:
 	var shown: int = mini(int(boot * float(BOOT_LINES.size() + 1)), BOOT_LINES.size())
 	var pos := Vector2(size.x * 0.5 - 240.0, size.y * 0.28)
 	for i: int in shown:
-		_text(pos + Vector2(0.0, float(i) * 32.0), BOOT_LINES[i], pri, 22)
+		_text(pos + Vector2(0.0, float(i) * 32.0), tr(BOOT_LINES[i]), pri, 22)
 	if shown < BOOT_LINES.size() and _blink < 0.5:
 		_text(pos + Vector2(0.0, float(shown) * 32.0), "_", pri, 22)
 
@@ -480,36 +475,26 @@ func _draw_reticle(pri: Color, sec: Color, crit_c: Color) -> void:
 	if _hit_left > 0.0:
 		r += 6.0 * (_hit_left / HIT_TIME)  # reticle reaction pulse on confirmed hit (no damage numbers)
 	var col: Color = crit_c if mech.weapons_locked() else (_hit_color if _hit_left > 0.0 else pri)
-	var lw: float = 2.0 * Settings.hud_outline
-	draw_arc(reticle, r, 0.0, TAU, 36, col, lw, true)
-	for k: int in 4:
-		var d := Vector2.from_angle(float(k) * PI * 0.5)
-		draw_line(reticle + d * (r + 4.0), reticle + d * (r + 14.0), col, lw)
+	HudDraw.glyph(self, &"reticle", reticle, r * 2.6, col)
 	if _last_reticle_obstructed:
-		_text(reticle + Vector2(-46.0, r + 24.0), HudStrings.primary(&"HUD_OBSTRUCTED"), crit_c, 14)
+		_text(reticle + Vector2(-46.0, r + 24.0), tr("OBSTRUCTED"), crit_c, 14)
 	if w.charge() > 0.0:
-		draw_arc(reticle, r + 18.0, -PI * 0.5, -PI * 0.5 + TAU * w.charge(), 40, sec, 3.0 * Settings.hud_outline, true)
+		HudDraw.gauge(self, reticle, r + 18.0, w.charge(), sec)
 	if mech.scan and mech.scan.progress > 0.01 and mech.scan.progress < 1.0:
-		draw_arc(reticle, r + 25.0, -PI * 0.5, -PI * 0.5 + TAU * mech.scan.progress, 36, sec, 2.2 * Settings.hud_outline, true)
-		var stxt: String = "SCAN %d%%" % roundi(mech.scan.progress * 100.0)
-		_text(reticle + Vector2(r + 30.0, 4.0), stxt, sec, 12)
+		HudDraw.gauge(self, reticle, r + 26.0, mech.scan.progress, sec, 32)
+		_text(reticle + Vector2(r + 32.0, 4.0), tr("SCAN %d%%") % roundi(mech.scan.progress * 100.0), sec, 12)
 	if _hit_left > 0.0:
-		var a: float = _hit_left / HIT_TIME
-		var s: float = 18.0 if _hit_heavy else 12.0
-		var hc := Color(_hit_color, a)
-		for k: int in 4:
-			var d := Vector2.from_angle(PI * 0.25 + float(k) * PI * 0.5)
-			draw_line(reticle + d * 6.0, reticle + d * (6.0 + s), hc, 3.0 if _hit_heavy else 2.0)
+		HudDraw.glyph(self, &"hit", reticle, 52.0 if _hit_heavy else 36.0, Color(_hit_color, _hit_left / HIT_TIME))
 
 
 ## Target tracking brackets + part frames + scan-line snap-on + lead indicator + edge indicators.
 ## NEVER draws any health bar or HP percentage (spec v2.1 1.5, 1.6).
 func _draw_targets(pri: Color, alert_c: Color, crit_c: Color, tier: SensorTierDef, deg: Dictionary) -> void:
 	var lock: LockOn = mech.weapons.lock
-	var lw: float = 2.0 * Settings.hud_outline
 	var dashed: bool = bool(deg.get("dashed", false))
 	var estimated: bool = bool(deg.get("estimated", false))
 	var jitter: float = float(deg.get("jitter", 0.0))
+	var lock_broken: bool = bool(deg.get("lock_broken", false))
 	var full_mode: bool = Settings.hud_density >= Settings.HudDensity.FULL_ANALYSIS
 	var mon: Monster = GameState.monster as Monster
 	var telegraph_atk: AttackStats = mon.ai.telegraph_attack() if mon and is_instance_valid(mon) and mon.ai else null
@@ -517,24 +502,22 @@ func _draw_targets(pri: Color, alert_c: Color, crit_c: Color, tier: SensorTierDe
 		var p: Vector2 = (slot["uv"] as Vector2) * size
 		if jitter > 0.2:
 			p += Vector2(_rng.randf_range(-jitter, jitter), _rng.randf_range(-jitter, jitter))
-		var occluded: bool = bool(slot["occluded"])
 		var is_part: bool = bool(slot["is_part"])
 		var is_weak: bool = bool(slot["is_weak"])
 		var is_primary: bool = slot["id"] == mech.target_id and mech.target_id != &""
-		var col: Color = crit_c if (is_primary and lock.is_locked()) else (alert_c if (is_primary or is_weak) else pri)
-		if occluded:
+		var locked: bool = is_primary and lock.is_locked() and not lock_broken
+		var col: Color = crit_c if locked else (alert_c if (is_primary or is_weak) else pri)
+		if bool(slot["occluded"]):
 			if is_part and not is_primary:
 				continue
 			var dir: Vector2 = (slot["edge_dir"] as Vector2).normalized()
 			if dir.length_squared() < 0.01:
 				dir = Vector2.RIGHT
-			var side := Vector2(-dir.y, dir.x)
-			draw_colored_polygon(PackedVector2Array([p, p - dir * 18.0 + side * 10.0, p - dir * 18.0 - side * 10.0]), col)
-			_text(p - dir * 32.0 + Vector2(-24.0, 4.0), "%dm" % int(slot["dist"]), col, 13)
+			HudDraw.glyph(self, &"arrow", p - dir * 9.0, 18.0, col, dir.angle())
+			_text(p - dir * 32.0 + Vector2(-24.0, 4.0), tr("%dm") % int(slot["dist"]), col, 13)
 			continue
 		var dist: float = maxf(float(slot["dist"]), 1.0)
-		var base_half: float = 1500.0 if is_part else 2400.0
-		var half: float = clampf(base_half / dist, 16.0 if is_part else 24.0, 56.0 if is_part else 82.0)
+		var half: float = clampf((1500.0 if is_part else 2400.0) / dist, 16.0 if is_part else 24.0, 56.0 if is_part else 82.0)
 		var alpha: float = 1.0
 		# Part frames shrink and fade close up and never cover weak-point centers (spec v2.1 1.6).
 		if dist < 55.0:
@@ -547,52 +530,40 @@ func _draw_targets(pri: Color, alert_c: Color, crit_c: Color, tier: SensorTierDe
 		var snap: float = float(_frame_snap.get(slot["id"], 1.0))
 		var snap_half: float = half * (1.0 + (1.0 - snap) * 0.45)
 		var draw_col := Color(col, alpha * (0.72 if dashed and _blink > 0.7 else 1.0))
-		for k: int in 4:
-			var sx: float = -1.0 if k % 2 == 0 else 1.0
-			var sy: float = -1.0 if k < 2 else 1.0
-			var corner := p + Vector2(sx, sy) * snap_half
-			var leg: float = snap_half * (0.34 if is_part else 0.4)
-			if dashed:
-				draw_dashed_line(corner, corner - Vector2(sx * leg, 0.0), draw_col, lw, 6.0)
-				draw_dashed_line(corner, corner - Vector2(0.0, sy * leg), draw_col, lw, 6.0)
-			else:
-				draw_line(corner, corner - Vector2(sx * leg, 0.0), draw_col, lw)
-				draw_line(corner, corner - Vector2(0.0, sy * leg), draw_col, lw)
+		var frame: StringName = &"frame_dashed" if dashed else (&"frame_lock" if locked else (&"frame_part" if is_part else &"frame"))
+		HudDraw.glyph(self, frame, p, snap_half * 2.3, draw_col)
 		# Scan-line snap-on sweep during acquisition animation.
 		if snap < 0.99:
 			var sy_scan: float = lerpf(p.y - snap_half, p.y + snap_half, snap)
-			draw_line(Vector2(p.x - snap_half, sy_scan), Vector2(p.x + snap_half, sy_scan), Color(draw_col, 0.7), 1.5)
-		if is_primary and lock.progress > 0.0 and not bool(deg.get("lock_broken", false)):
-			draw_arc(p, snap_half * 0.74, -PI * 0.5, -PI * 0.5 + TAU * lock.progress, 32, draw_col, 2.5, true)
-		var top_tag: String = "%s %s %s" % [str(slot["type_tag"]), str(slot["size_tag"]), str(slot["threat_tag"])]
+			HudDraw.seg(self, Vector2(p.x - snap_half, sy_scan), Vector2(p.x + snap_half, sy_scan), 2.0, Color(draw_col, 0.7))
+		if is_primary and lock.progress > 0.0 and not lock_broken:
+			HudDraw.gauge(self, p, snap_half * 0.74, lock.progress, draw_col, 32)
+		var top_tag: String = "%s %s %s" % [tr(str(slot["type_tag"])), str(slot["size_tag"]), str(slot["threat_tag"])]
 		if estimated:
-			top_tag = "EST // " + top_tag
-		if tier.multi_priority and full_mode and not is_part:
-			var rank: int = int(slot["priority_rank"])
-			if rank <= 3:
-				top_tag = "P%d %s" % [rank, top_tag]
+			top_tag = tr("EST") + " // " + top_tag
+		if tier.multi_priority and full_mode and not is_part and int(slot["priority_rank"]) <= 3:
+			top_tag = "P%d %s" % [int(slot["priority_rank"]), top_tag]
 		_text(p + Vector2(-snap_half, -snap_half - 6.0), "%s  %dm" % [top_tag.strip_edges(), int(dist)], draw_col, 11 if is_part else 12)
 		var lbl: String = str(slot["label"])
-		if is_primary and lock.is_locked() and not bool(deg.get("lock_broken", false)):
-			lbl += "  LOCK x%d" % mech.weapons.salvo
+		if locked:
+			lbl += "  " + tr("LOCK x%d") % mech.weapons.salvo
 		_text(p + Vector2(-snap_half, snap_half + 16.0), lbl, draw_col, 12 if is_part else 14)
 		# Pattern readout during monster telegraph (spec v2.1 1.8: Advanced/Elite + Full density).
 		if slot["id"] == &"monster" and telegraph_atk and tier.pattern_readout and full_mode:
-			var pat: String = "%s: %s" % [HudStrings.primary(&"HUD_PATTERN"), telegraph_atk.label()]
-			_text(p + Vector2(snap_half + 10.0, -4.0), pat, crit_c, 13)
+			_text(p + Vector2(snap_half + 10.0, -4.0), "%s: %s" % [tr("PATTERN"), telegraph_atk.label()], crit_c, 13)
 	# Reticle lead indicator (Basic+).
 	var t: Node3D = mech.target_node
 	var speed: float = mech.weapons.lead_speed()
-	if t and is_instance_valid(t) and _target_vel.length() > 0.5 and speed > 0.0 and not bool(deg.get("lock_broken", false)):
+	if t and is_instance_valid(t) and _target_vel.length() > 0.5 and speed > 0.0 and not lock_broken:
 		var dist: float = mech.aim_origin().distance_to(t.global_position)
 		var lead_proj: Dictionary = _project(t.global_position + _target_vel * (dist / speed))
 		if bool(lead_proj["visible"]):
-			var lp: Vector2 = (lead_proj["uv"] as Vector2) * size
-			draw_polyline(PackedVector2Array([lp + Vector2(0, -8), lp + Vector2(8, 0), lp + Vector2(0, 8), lp + Vector2(-8, 0), lp + Vector2(0, -8)]), pri, 1.8, true)
+			HudDraw.glyph(self, &"lead", (lead_proj["uv"] as Vector2) * size, 26.0, pri)
 
 
 ## Projects hex-patterned ground danger zones driven by MonsterAI telegraph timer
-## and active acid pools (spec v2.1 1.6; Advanced+).
+## and active acid pools (spec v2.1 1.6; Advanced+): outline, hex fill, and the
+## hatched part that fills as the telegraph runs.
 func _draw_danger_zones(alert_c: Color, crit_c: Color) -> void:
 	var mon: Monster = GameState.monster as Monster
 	if mon == null or not is_instance_valid(mon) or mon.ai == null:
@@ -605,11 +576,27 @@ func _draw_danger_zones(alert_c: Color, crit_c: Color) -> void:
 		zones.append(DangerZone.from_pool(pool.global_position, pool.radius))
 	for z: DangerZone in zones:
 		var col: Color = alert_c if z.is_hazard_pool else crit_c
-		_draw_world_polyline(z.outline_points(20), Color(col, 0.78), 2.2)
+		var outline: PackedVector2Array = _screen_polygon(z.outline_points(20))
+		if outline.is_empty():
+			_draw_world_polyline(z.outline_points(20), Color(col, 0.78), 2.2)
+			continue
+		HudDraw.fill(self, &"hex", outline, Color(col, 0.35))
+		HudDraw.path(self, outline, 2.2, Color(col, 0.78), true)
 		if not z.is_hazard_pool:
-			_draw_world_polyline(z.fill_points(z.progress, 20), Color(col, 0.95), 2.8)
-		for hex: PackedVector3Array in z.hex_cells(16.0, 10):
-			_draw_world_polyline(hex, Color(col, 0.42), 1.3)
+			var filled: PackedVector2Array = _screen_polygon(z.fill_points(z.progress, 20))
+			if not filled.is_empty():
+				HudDraw.fill(self, &"hatch", filled, Color(col, 0.55), 32.0)
+
+
+## A world polygon on the glass, or empty when any corner is off the glass.
+func _screen_polygon(pts: PackedVector3Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for w: Vector3 in pts:
+		var pr: Dictionary = _project(w)
+		if not bool(pr["visible"]):
+			return PackedVector2Array()
+		out.append((pr["uv"] as Vector2) * size)
+	return out
 
 
 ## Projects predicted enemy ground path (Advanced+, Full Analysis).
@@ -632,8 +619,7 @@ func _draw_projectile_arcs(alert_c: Color, crit_c: Color) -> void:
 	var pm: ProjectileManager = GameState.projectiles
 	if pm == null or not is_instance_valid(pm):
 		return
-	var incoming: Array[Dictionary] = pm.hostile_projectiles(mech, 6)
-	for pr: Dictionary in incoming:
+	for pr: Dictionary in pm.hostile_projectiles(mech, 6):
 		var pos: Vector3 = pr["pos"] as Vector3
 		var vel: Vector3 = pr["vel"] as Vector3
 		var grav: float = float(pr["gravity"])
@@ -664,16 +650,15 @@ func _draw_structural_analysis(sec: Color, alert_c: Color, crit_c: Color) -> voi
 		var d: float = mech.global_position.distance_to(b.global_position)
 		if d > 220.0:
 			continue
-		var frac: float = b.intact_fraction()
-		var col: Color = sec if frac > 0.7 else (alert_c if frac > 0.35 else crit_c)
-		var top_pos: Vector3 = b.global_position + Vector3(0.0, b.height() * 0.65, 0.0)
-		var proj: Dictionary = _project(top_pos)
+		var proj: Dictionary = _project(b.global_position + Vector3(0.0, b.height() * 0.65, 0.0))
 		if not bool(proj["visible"]):
 			continue
+		var frac: float = b.intact_fraction()
+		var col: Color = sec if frac > 0.7 else (alert_c if frac > 0.35 else crit_c)
 		var p: Vector2 = (proj["uv"] as Vector2) * size
 		var sz_px: float = clampf(1100.0 / maxf(d, 20.0), 10.0, 32.0)
-		draw_rect(Rect2(p - Vector2(sz_px, sz_px), Vector2(sz_px * 2.0, sz_px * 2.0)), Color(col, 0.55), false, 1.5)
-		var tag: String = "COLLAPSE" if frac <= 0.35 else "INTACT %d%%" % roundi(frac * 100.0)
+		HudDraw.glyph(self, &"box", p, sz_px * 2.6, Color(col, 0.6))
+		var tag: String = tr("COLLAPSE") if frac <= 0.35 else tr("INTACT %d%%") % roundi(frac * 100.0)
 		_text(p + Vector2(-sz_px, -sz_px - 4.0), tag, Color(col, 0.8), 10)
 		drawn += 1
 
@@ -697,15 +682,10 @@ func _draw_wireframe_vision(friendly_c: Color, sec: Color) -> void:
 	]
 	var col := Color(friendly_c.lerp(sec, 0.5), 0.72)
 	for e: Vector2i in edges:
-		var p0: Dictionary = _project(corners[e.x])
-		var p1: Dictionary = _project(corners[e.y])
-		if bool(p0["visible"]) and bool(p1["visible"]):
-			draw_line((p0["uv"] as Vector2) * size, (p1["uv"] as Vector2) * size, col, 1.4)
+		_draw_world_polyline(PackedVector3Array([corners[e.x], corners[e.y]]), col, 1.6)
 
 
 func _draw_world_polyline(pts: PackedVector3Array, col: Color, width: float, dashed: bool = false) -> void:
-	if pts.size() < 2:
-		return
 	for i: int in pts.size() - 1:
 		var p0: Dictionary = _project(pts[i])
 		var p1: Dictionary = _project(pts[i + 1])
@@ -714,9 +694,9 @@ func _draw_world_polyline(pts: PackedVector3Array, col: Color, width: float, das
 		var a: Vector2 = (p0["uv"] as Vector2) * size
 		var b: Vector2 = (p1["uv"] as Vector2) * size
 		if dashed:
-			draw_dashed_line(a, b, col, width, 8.0)
+			HudDraw.dashed(self, a, b, width, col)
 		else:
-			draw_line(a, b, col, width)
+			HudDraw.seg(self, a, b, width, col)
 
 
 func _draw_compass(pri: Color, crit_c: Color) -> void:
@@ -725,7 +705,7 @@ func _draw_compass(pri: Color, crit_c: Color) -> void:
 	var y: float = 76.0
 	var heading: float = fposmod(-rad_to_deg(mech.torso_world_yaw()), 360.0)
 	var px: float = w / COMPASS_SPAN
-	draw_line(Vector2(cx - w * 0.5, y), Vector2(cx + w * 0.5, y), Color(pri, 0.45), 1.5)
+	HudDraw.seg(self, Vector2(cx - w * 0.5, y), Vector2(cx + w * 0.5, y), 2.0, Color(pri, 0.45))
 	var start: int = int(floor((heading - COMPASS_SPAN * 0.5) / 15.0)) * 15
 	for deg: int in range(start, int(heading + COMPASS_SPAN * 0.5) + 15, 15):
 		var x: float = cx + (float(deg) - heading) * px
@@ -733,17 +713,17 @@ func _draw_compass(pri: Color, crit_c: Color) -> void:
 			continue
 		var d: int = posmod(deg, 360)
 		var major: bool = d % 45 == 0
-		draw_line(Vector2(x, y), Vector2(x, y + (11.0 if major else 5.0)), pri, 1.5)
+		HudDraw.seg(self, Vector2(x, y), Vector2(x, y + (11.0 if major else 5.0)), 2.0, pri)
 		if major:
-			var lbl: String = {0: "N", 45: "NE", 90: "E", 135: "SE", 180: "S", 225: "SW", 270: "W", 315: "NW"}[d]
+			var lbl: String = tr({0: "N", 45: "NE", 90: "E", 135: "SE", 180: "S", 225: "SW", 270: "W", 315: "NW"}[d])
 			_text(Vector2(x - 5.0 * float(lbl.length()), y + 26.0), lbl, pri, 14)
-	draw_line(Vector2(cx, y - 6.0), Vector2(cx, y + 12.0), pri, 2.0)
+	HudDraw.seg(self, Vector2(cx, y - 6.0), Vector2(cx, y + 12.0), 2.5, pri)
 	var mon: Node3D = GameState.monster
 	if mon and is_instance_valid(mon):
 		var rel: Vector3 = mon.global_position - mech.global_position
 		var off: float = wrapf(rad_to_deg(atan2(rel.x, -rel.z)) - heading, -180.0, 180.0)
 		var mx: float = cx + clampf(off, -COMPASS_SPAN * 0.5, COMPASS_SPAN * 0.5) * px
-		draw_colored_polygon(PackedVector2Array([Vector2(mx, y - 2.0), Vector2(mx - 6.0, y - 12.0), Vector2(mx + 6.0, y - 12.0)]), crit_c)
+		HudDraw.glyph(self, &"caret", Vector2(mx, y - 8.0), 14.0, crit_c, PI)
 
 
 func _draw_speed(pri: Color, alert_c: Color) -> void:
@@ -758,11 +738,11 @@ func _draw_speed(pri: Color, alert_c: Color) -> void:
 		mode = "SLIDE"
 	elif mech.input.sprint and mech.input.move > 0.0:
 		mode = "SPRINT"
-	var line: String = "%d KM/H" % speed_kmh()
+	var line: String = tr("%d KM/H") % speed_kmh()
 	var w: float = _font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 	_text(Vector2(size.x * 0.5 - w * 0.5, 130.0), line, pri, 20)
 	if mode != "":
-		_text(Vector2(size.x * 0.5 + w * 0.5 + 12.0, 130.0), mode, alert_c, 14)
+		_text(Vector2(size.x * 0.5 + w * 0.5 + 12.0, 130.0), tr(mode), alert_c, 14)
 
 
 func _draw_threats(alert_c: Color, crit_c: Color, tier: SensorTierDef = null) -> void:
@@ -778,45 +758,44 @@ func _draw_threats(alert_c: Color, crit_c: Color, tier: SensorTierDef = null) ->
 		var dir := Vector2(sin(ang), -cos(ang))
 		var a: float = clampf(float(t[2]) / 0.4, 0.0, 1.0)
 		var col := Color(crit_c, a if _blink < 0.8 else a * 0.4)
-		var tip: Vector2 = c + dir * 185.0
-		var side := Vector2(-dir.y, dir.x)
-		draw_colored_polygon(PackedVector2Array([tip, tip - dir * 22.0 + side * 14.0, tip - dir * 22.0 - side * 14.0]), col)
-		var lbl: String = String(t[1] as StringName).to_upper().replace("_", " ")
-		_text(c + dir * 148.0 - Vector2(36.0, -4.0), lbl, col, 13)
+		HudDraw.glyph(self, &"chevron", c + dir * 174.0, 26.0, col, dir.angle() + PI * 0.5)
+		var lbl: String = tr(String(t[1] as StringName).to_upper().replace("_", " "))
+		_text(c + dir * 140.0 - Vector2(36.0, -4.0), lbl, col, 13)
 	if lock_warning_active:
 		var col: Color = crit_c if _blink < 0.5 else alert_c
-		_text(Vector2(size.x * 0.5 - 92.0, 180.0), "LOCK WARNING", col, 24)
+		_text(Vector2(size.x * 0.5 - 92.0, 180.0), tr("LOCK WARNING"), col, 24)
 		if tier and tier.lock_warnings and lock_warning_pos != Vector3.ZERO:
 			var lrel: Vector3 = lock_warning_pos - mech.global_position
 			lrel.y = 0.0
 			if lrel.length_squared() > 1.0 and fwd.length_squared() > 0.0001:
 				var lang: float = -fwd.signed_angle_to(lrel, Vector3.UP)
 				var ldir := Vector2(sin(lang), -cos(lang))
-				draw_line(c + ldir * 120.0, c + ldir * 175.0, col, 3.0)
+				HudDraw.glyph(self, &"arrow", c + ldir * 160.0, 26.0, col, ldir.angle())
 
 
 func _draw_objective_markers(friendly_c: Color) -> void:
 	if GameState.mission and GameState.mission.beacon and is_instance_valid(GameState.mission.beacon):
-		var pos: Vector3 = GameState.mission.beacon.global_position + Vector3(0.0, 16.0, 0.0)
-		var proj: Dictionary = _project(pos)
+		var proj: Dictionary = _project(GameState.mission.beacon.global_position + Vector3(0.0, 16.0, 0.0))
 		var p: Vector2 = (proj["uv"] as Vector2) * size
-		draw_rect(Rect2(p - Vector2(10.0, 10.0), Vector2(20.0, 20.0)), friendly_c, false, 2.0)
-		_text(p + Vector2(-18.0, -14.0), "OBJ", friendly_c, 13)
+		HudDraw.glyph(self, &"objective", p, 34.0, friendly_c)
+		_text(p + Vector2(-18.0, -20.0), tr("OBJ"), friendly_c, 13)
 
 
 func _draw_shield_hex(friendly_c: Color, strength: float) -> void:
 	var c: Vector2 = size * 0.5
-	var col := Color(friendly_c, strength * 0.45)
-	if _hex_tex != null:
-		var span: float = 340.0 + (1.0 - strength) * 140.0
-		draw_texture_rect(_hex_tex, Rect2(c - Vector2(span, span), Vector2(span * 2.0, span * 2.0)), true, Color(friendly_c, strength * 0.35))
+	var span: float = 340.0 + (1.0 - strength) * 140.0
+	HudDraw.pattern(self, &"hex", Rect2(c - Vector2(span, span), Vector2(span * 2.0, span * 2.0)), Color(friendly_c, strength * 0.35), 72.0)
 	for ring: int in 2:
 		var rad: float = 120.0 + float(ring) * 85.0 + (1.0 - strength) * 90.0
-		var pts := PackedVector2Array()
-		for k: int in 7:
-			var a: float = float(k) * TAU / 6.0
-			pts.append(c + Vector2(cos(a), sin(a)) * rad)
-		draw_polyline(pts, col, 2.5)
+		HudDraw.glyph(self, &"ring", c, rad * 2.25, Color(friendly_c, strength * 0.45))
+
+
+## A full-width banner: a panel with hatched ends (spec v2.1 1.7).
+func _banner_frame(rect: Rect2, col: Color, a: float) -> void:
+	HudDraw.panel(self, rect, Color(0.04, 0.04, 0.05, 0.72 * a), &"panel_notches")
+	var cap: float = minf(rect.size.y * 2.0, rect.size.x * 0.1)
+	HudDraw.pattern(self, &"hatch", Rect2(rect.position + Vector2(4.0, 4.0), Vector2(cap, rect.size.y - 8.0)), Color(col, 0.8 * a), 24.0)
+	HudDraw.pattern(self, &"hatch", Rect2(rect.end - Vector2(cap + 4.0, rect.size.y - 4.0), Vector2(cap, rect.size.y - 8.0)), Color(col, 0.8 * a), 24.0)
 
 
 func _draw_banners(alert_c: Color, crit_c: Color) -> void:
@@ -827,18 +806,14 @@ func _draw_banners(alert_c: Color, crit_c: Color) -> void:
 		var col := Color(b["color"] as Color, a)
 		var txt: String = str(b["text"])
 		var rect := Rect2(size.x * 0.2, y, size.x * 0.6, 38.0)
-		if _banner_tex != null:
-			draw_texture_rect(_banner_tex, rect, false, Color(col.r, col.g, col.b, 0.85 * a))
-		else:
-			draw_rect(rect, Color(0.0, 0.0, 0.0, 0.55 * a))
-			draw_rect(rect, col, false, 2.0)
+		_banner_frame(rect, col, a)
 		if _warn_icon != null:
-			draw_texture_rect(_warn_icon, Rect2(rect.position.x + 28.0, rect.position.y + 6.0, 26.0, 26.0), false, col)
+			draw_texture_rect(_warn_icon, Rect2(rect.position.x + rect.size.y * 2.0 + 14.0, rect.position.y + 6.0, 26.0, 26.0), false, col)
 		var tw: float = bfont.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 		draw_string(bfont, Vector2((size.x - tw) * 0.5, y + 27.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, col if col.a > 0.1 else alert_c)
 		y += 46.0
 	if mech.heat.is_overheated() and active_banners.is_empty():
-		var msg: String = "OVERHEAT // SYSTEMS OFFLINE %.1f" % mech.heat.overheat_left
+		var msg: String = tr("OVERHEAT // SYSTEMS OFFLINE %.1f") % mech.heat.overheat_left
 		var tw: float = bfont.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 		draw_string(bfont, Vector2((size.x - tw) * 0.5, y), msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, crit_c)
 
@@ -849,11 +824,7 @@ func _draw_phase_card(crit_c: Color) -> void:
 	var a: float = clampf(float(active_phase_card["left"]) / 0.5, 0.0, 1.0)
 	var bfont: Font = _banner_font if _banner_font != null else _font
 	var rect := Rect2(size.x * 0.25, size.y * 0.34, size.x * 0.5, 96.0)
-	if _banner_tex != null:
-		draw_texture_rect(_banner_tex, rect, false, Color(crit_c.r, crit_c.g, crit_c.b, 0.9 * a))
-	else:
-		draw_rect(rect, Color(0.0, 0.0, 0.0, 0.72 * a))
-		draw_rect(rect, Color(crit_c, a), false, 3.0)
+	_banner_frame(rect, crit_c, a)
 	var title: String = str(active_phase_card["title"])
 	var tw: float = bfont.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 42).x
 	draw_string(bfont, Vector2((size.x - tw) * 0.5, rect.position.y + 48.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 42, Color(crit_c, a))
@@ -869,14 +840,14 @@ func _draw_grapple(pri: Color, alert_c: Color, crit_c: Color) -> void:
 	var line: String = ""
 	var col: Color = alert_c
 	if g.state == MechGrapple.State.GRAPPLE:
-		line = "ALTERNATE [%s] [%s]  TEAR %s" % [Bindings.key(&"melee"), Bindings.key(&"alt_fire_left"), _part_label(g.part)]
-		_bar(Vector2(size.x * 0.5 - 150.0, y + 14.0), "TEAR", g.progress, crit_c, "%.1fs" % g.time_left(), 240.0, 16.0)
+		line = tr("ALTERNATE [%s] [%s]  TEAR %s") % [Bindings.key(&"melee"), Bindings.key(&"alt_fire_left"), _part_label(g.part)]
+		_bar(Vector2(size.x * 0.5 - 150.0, y + 14.0), tr("TEAR"), g.progress, crit_c, "%.1fs" % g.time_left(), 240.0, 16.0)
 	elif g.state == MechGrapple.State.FINISHER:
 		col = crit_c
-		line = "LOCKING CORE" if g.lock_progress() < 1.0 else ("BUNKER CHARGING" if g.charge() < 1.0 else "IMPACT")
-		_bar(Vector2(size.x * 0.5 - 150.0, y + 14.0), "CHARGE", g.charge(), crit_c, "", 240.0, 16.0)
+		line = tr("LOCKING CORE") if g.lock_progress() < 1.0 else (tr("BUNKER CHARGING") if g.charge() < 1.0 else tr("IMPACT"))
+		_bar(Vector2(size.x * 0.5 - 150.0, y + 14.0), tr("CHARGE"), g.charge(), crit_c, "", 240.0, 16.0)
 	elif not mech.prompt.is_empty():
-		line = "[%s] %s" % [Bindings.key(mech.prompt["action"] as StringName), mech.prompt["text"]]
+		line = "[%s] %s" % [Bindings.key(mech.prompt["action"] as StringName), tr(str(mech.prompt["text"]))]
 		col = alert_c if _blink < 0.5 else pri
 	if line != "":
 		var w: float = _font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
@@ -885,15 +856,15 @@ func _draw_grapple(pri: Color, alert_c: Color, crit_c: Color) -> void:
 
 func _draw_warnings(pri: Color, alert_c: Color, crit_c: Color) -> void:
 	if mech.destroyed:
-		var big: String = "MECH DESTROYED"
+		var big: String = tr("MECH DESTROYED")
 		var bw: float = _font.get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
 		_text(Vector2((size.x - bw) * 0.5, size.y * 0.44), big, crit_c, 40)
 		return
 	if mech.held_by:
-		var grab_msg: String = "GRABBED // MASH BOOST TO BREAK FREE"
+		var grab_msg: String = tr("GRABBED // MASH BOOST TO BREAK FREE")
 		var gw: float = _font.get_string_size(grab_msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 		_text(Vector2((size.x - gw) * 0.5, size.y * 0.62), grab_msg, crit_c, 24)
-		_bar(Vector2(size.x * 0.5 - 150.0, size.y * 0.62 + 14.0), "BREAK", mech.struggle, crit_c, "", 240.0, 16.0)
+		_bar(Vector2(size.x * 0.5 - 150.0, size.y * 0.62 + 14.0), tr("BREAK"), mech.struggle, crit_c, "", 240.0, 16.0)
 	var it: MechIntegrity = mech.integrity
 	var dmg: String = ""
 	if it.reactor_exposed():
@@ -905,25 +876,28 @@ func _draw_warnings(pri: Color, alert_c: Color, crit_c: Color) -> void:
 	elif it.structure < mech.stats.structure_max * 0.25:
 		dmg = "STRUCTURE CRITICAL"
 	if dmg != "" and _blink < 0.7:
+		dmg = tr(dmg)
 		var dw: float = _font.get_string_size(dmg, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 		_text(Vector2((size.x - dw) * 0.5, 298.0), dmg, crit_c, 18)
 	if mech.emergency_power and mech.emergency_power.is_active():
-		var ep_key: StringName = &"HUD_SHUTDOWN" if mech.emergency_power.is_shutdown() else &"HUD_EMERGENCY_POWER"
-		var ep_txt: String = "%s  %s" % [HudStrings.primary(ep_key), mech.emergency_power.formatted_countdown()]
+		var ep_key: String = "SYSTEM SHUTDOWN" if mech.emergency_power.is_shutdown() else "INTERNAL BATTERY"
+		var ep_txt: String = "%s  %s" % [tr(ep_key), mech.emergency_power.formatted_countdown()]
 		var ew: float = _font.get_string_size(ep_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 		var ep_col: Color = crit_c if (mech.emergency_power.is_shutdown() or _blink < 0.6) else alert_c
-		draw_rect(Rect2((size.x - ew) * 0.5 - 14.0, 336.0, ew + 28.0, 34.0), Color(0.0, 0.0, 0.0, 0.65))
-		draw_rect(Rect2((size.x - ew) * 0.5 - 14.0, 336.0, ew + 28.0, 34.0), ep_col, false, 2.0)
+		var box := Rect2((size.x - ew) * 0.5 - 18.0, 332.0, ew + 36.0, 42.0)
+		HudDraw.panel(self, box, Color(0.04, 0.04, 0.05, 0.7), &"panel_notches")
+		HudDraw.path(self, PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]), 2.0, ep_col, true)
 		_text(Vector2((size.x - ew) * 0.5, 361.0), ep_txt, ep_col, 24)
 	if mech.sync and mech.sync.hud_glow():
-		draw_rect(Rect2(14.0, 14.0, size.x - 28.0, size.y - 28.0), Color(alert_c, 0.28), false, 4.0)
-		_text(Vector2(28.0, 46.0), "%s  %d%%" % [HudStrings.primary(&"HUD_SYNC_PEAK"), roundi(mech.sync.ratio)], alert_c, 14)
+		var e := Rect2(14.0, 14.0, size.x - 28.0, size.y - 28.0)
+		HudDraw.path(self, PackedVector2Array([e.position, Vector2(e.end.x, e.position.y), e.end, Vector2(e.position.x, e.end.y)]), 5.0, Color(alert_c, 0.28), true)
+		_text(Vector2(28.0, 46.0), "%s  %d%%" % [tr("SYNC OVERDRIVE"), roundi(mech.sync.ratio)], alert_c, 14)
 	elif mech.sync and mech.sync.aim_latency_sec() > 0.001 and _blink < 0.65:
-		_text(Vector2(28.0, 46.0), "%s  %d%%" % [HudStrings.primary(&"HUD_SYNC_LOW"), roundi(mech.sync.ratio)], crit_c, 14)
+		_text(Vector2(28.0, 46.0), "%s  %d%%" % [tr("SYNC DESYNC"), roundi(mech.sync.ratio)], crit_c, 14)
 	if mech.venting:
-		_text(Vector2(size.x * 0.5 - 48.0, 324.0), "VENTING", alert_c, 18)
+		_text(Vector2(size.x * 0.5 - 48.0, 324.0), tr("VENTING"), alert_c, 18)
 	elif mech.heat.is_warning() and _blink < 0.6:
-		_text(Vector2(size.x * 0.5 - 70.0, 324.0), "HEAT WARNING", pri, 18)
+		_text(Vector2(size.x * 0.5 - 70.0, 324.0), tr("HEAT WARNING"), pri, 18)
 
 
 func _draw_repair_menu(pri: Color, sec: Color, alert_c: Color, crit_c: Color) -> void:
@@ -934,13 +908,10 @@ func _draw_repair_menu(pri: Color, sec: Color, alert_c: Color, crit_c: Color) ->
 	if it.repairing != &"":
 		var dur: float = maxf(mech.stats.repair_duration, 0.1)
 		var prog: float = clampf(1.0 - it.repair_left / dur, 0.0, 1.0)
-		var bw: float = 360.0
-		var bh: float = 64.0
 		var bp := Vector2(left_x, size.y * 0.56)
-		draw_rect(Rect2(bp, Vector2(bw, bh)), Color(0.02, 0.03, 0.04, 0.82))
-		draw_rect(Rect2(bp, Vector2(bw, bh)), alert_c, false, 1.8)
-		_text(bp + Vector2(12.0, 22.0), "REPAIRING %s  %.1fs" % [MechIntegrity.part_label(it.repairing), it.repair_left], alert_c, 16)
-		_bar(bp + Vector2(12.0, 32.0), "PATCH", prog, sec, "WEAPONS OFF", 170.0, 14.0)
+		HudDraw.panel(self, Rect2(bp, Vector2(360.0, 64.0)), Color(alert_c.darkened(0.8), 0.85), &"panel_notch")
+		_text(bp + Vector2(16.0, 24.0), tr("REPAIRING %s  %.1fs") % [tr(MechIntegrity.part_label(it.repairing)), it.repair_left], alert_c, 16)
+		_bar(bp + Vector2(16.0, 34.0), tr("PATCH"), prog, sec, tr("WEAPONS OFF"), 170.0, 14.0)
 		return
 	if not it.menu_open:
 		return
@@ -949,10 +920,9 @@ func _draw_repair_menu(pri: Color, sec: Color, alert_c: Color, crit_c: Color) ->
 	var pw: float = 440.0
 	var ph: float = 64.0 + float(rows) * row_h
 	var origin := Vector2(left_x, clampf(size.y * 0.38, 130.0, size.y - ph - 90.0))
-	draw_rect(Rect2(origin, Vector2(pw, ph)), Color(0.02, 0.03, 0.04, 0.82))
-	draw_rect(Rect2(origin, Vector2(pw, ph)), pri, false, 2.0)
-	_text(origin + Vector2(12.0, 22.0), "FIELD REPAIR // SELECT PART  [CHARGES: %d]" % it.charges, pri, 15)
-	draw_line(origin + Vector2(10.0, 30.0), origin + Vector2(pw - 10.0, 30.0), Color(pri, 0.5), 1.0)
+	HudDraw.panel(self, Rect2(origin, Vector2(pw, ph)), Color(pri.darkened(0.85), 0.88), &"panel_notch")
+	_text(origin + Vector2(16.0, 24.0), tr("FIELD REPAIR // SELECT PART  [CHARGES: %d]") % it.charges, pri, 15)
+	HudDraw.seg(self, origin + Vector2(12.0, 32.0), origin + Vector2(pw - 12.0, 32.0), 2.0, Color(pri, 0.5))
 	var y: float = origin.y + 36.0
 	for i: int in it.ids.size():
 		var c: StringName = it.ids[i]
@@ -961,35 +931,28 @@ func _draw_repair_menu(pri: Color, sec: Color, alert_c: Color, crit_c: Color) ->
 		var can_fix: bool = it.can_repair(c)
 		var row_r := Rect2(origin.x + 8.0, y, pw - 16.0, row_h - 2.0)
 		if sel:
-			draw_rect(row_r, Color(pri, 0.26))
-			draw_rect(row_r, pri, false, 1.6)
+			HudDraw.panel(self, row_r, Color(pri, 0.3), &"panel_tab")
 		var row_col: Color = pri if sel else (crit_c if it.destroyed(c) else (alert_c if it.damaged(c) else sec))
 		if not can_fix and not sel:
 			row_col = Color(row_col, 0.62)
-		var prefix: String = ">" if sel else " "
-		_text(Vector2(row_r.position.x + 6.0, y + 17.0), "%s[%d] %-9s" % [prefix, i + 1, MechIntegrity.part_label(c)], row_col, 14)
+		_text(Vector2(row_r.position.x + 6.0, y + 17.0), "%s[%d] %-9s" % [">" if sel else " ", i + 1, tr(MechIntegrity.part_label(c))], row_col, 14)
 		var bar_r := Rect2(row_r.position.x + 158.0, y + 6.0, 92.0, 12.0)
-		draw_rect(bar_r, Color(0.0, 0.0, 0.0, 0.55))
-		draw_rect(Rect2(bar_r.position, Vector2(bar_r.size.x * clampf(frac, 0.0, 1.0), bar_r.size.y)), Color(row_col, 0.9))
-		draw_rect(bar_r, Color(row_col, 0.85), false, 1.0)
+		HudDraw.bar(self, bar_r, frac, Color(row_col, 0.9))
 		var status: String
 		if not can_fix:
-			status = "%3d%% AT CAP" % roundi(frac * 100.0)
+			status = tr("%3d%% AT CAP") % roundi(frac * 100.0)
 		else:
 			var after: int = roundi(it.repair_preview_fraction(c) * 100.0)
-			status = "DOWN -> %d%%" % after if it.destroyed(c) else "%3d%% -> %d%%" % [roundi(frac * 100.0), after]
+			status = tr("DOWN -> %d%%") % after if it.destroyed(c) else "%3d%% -> %d%%" % [roundi(frac * 100.0), after]
 		_text(Vector2(bar_r.end.x + 12.0, y + 17.0), status, row_col, 13)
 		y += row_h
 	# Cancel row (last index)
 	var cancel_sel: bool = it.menu_index == it.ids.size()
 	var cancel_r := Rect2(origin.x + 8.0, y, pw - 16.0, row_h - 2.0)
 	if cancel_sel:
-		draw_rect(cancel_r, Color(alert_c, 0.24))
-		draw_rect(cancel_r, alert_c, false, 1.5)
-	_text(Vector2(cancel_r.position.x + 6.0, y + 17.0), "%s[ESC] CANCEL" % (">" if cancel_sel else " "), alert_c if cancel_sel else Color(pri, 0.78), 14)
-	var rep_key: String = Bindings.key(&"repair")
-	var cyc_key: String = Bindings.key(&"cycle_target")
-	_text(Vector2(origin.x + 12.0, origin.y + ph - 8.0), "[1-7 / %s / UP-DN] PICK  [%s / ENTER] REPAIR" % [cyc_key, rep_key], Color(pri, 0.88), 12)
+		HudDraw.panel(self, cancel_r, Color(alert_c, 0.28), &"panel_tab")
+	_text(Vector2(cancel_r.position.x + 6.0, y + 17.0), "%s[ESC] %s" % [">" if cancel_sel else " ", tr("CANCEL")], alert_c if cancel_sel else Color(pri, 0.78), 14)
+	_text(Vector2(origin.x + 16.0, origin.y + ph - 10.0), tr("[1-7 / %s / UP-DN] PICK  [%s / ENTER] REPAIR") % [Bindings.key(&"cycle_target"), Bindings.key(&"repair")], Color(pri, 0.88), 12)
 
 
 func _draw_subtitle_mirror(pri: Color) -> void:
@@ -998,18 +961,15 @@ func _draw_subtitle_mirror(pri: Color) -> void:
 		return
 	var tw: float = _font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 	var pos := Vector2((size.x - tw) * 0.5, size.y * 0.82)
-	draw_rect(Rect2(pos + Vector2(-12.0, -24.0), Vector2(tw + 24.0, 34.0)), Color(0.0, 0.0, 0.0, 0.6))
+	HudDraw.panel(self, Rect2(pos + Vector2(-16.0, -28.0), Vector2(tw + 32.0, 42.0)), Color(0.03, 0.03, 0.04, 0.7))
 	_text(pos, line, pri, 20)
 
 
 func _bar(pos: Vector2, label: String, frac: float, col: Color, suffix: String, width: float = 220.0, height: float = 14.0) -> void:
 	_text(pos + Vector2(0.0, height - 2.0), label, col, 13)
-	var r := Rect2(pos + Vector2(64.0, 0.0), Vector2(width, height))
-	draw_rect(r, Color(0.0, 0.0, 0.0, 0.45))
-	draw_rect(Rect2(r.position, Vector2(width * clampf(frac, 0.0, 1.0), height)), Color(col, 0.82))
-	draw_rect(r, col, false, 1.2)
+	HudDraw.bar(self, Rect2(pos + Vector2(64.0, 0.0), Vector2(width, height)), frac, Color(col, 0.85))
 	if suffix != "":
-		_text(r.position + Vector2(width + 8.0, height - 2.0), suffix, col, 13)
+		_text(pos + Vector2(64.0 + width + 8.0, height - 2.0), suffix, col, 13)
 
 
 func _text(pos: Vector2, s: String, col: Color, fs: int) -> void:

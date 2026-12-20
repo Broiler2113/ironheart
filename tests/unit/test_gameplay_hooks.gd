@@ -7,7 +7,7 @@ extends GutTest
 ##   0 -> 5 s shutdown; repairing reactor > 30% ends it; overdrive -> 8 s reserve).
 ## - Analysis scan timing by sensor tier (Basic 2.0 s, Advanced 1.4 s, Elite 0.8 s)
 ##   and smoke/ECM interruption.
-## - Banner priority queue, anti-spam cooldowns, and localisation-ready HudStrings.
+## - Banner priority queue, anti-spam cooldowns, and tr() HUD strings.
 ## - Briefing consensus determinism and Scout Intel agreement improvement.
 
 
@@ -123,9 +123,7 @@ func test_analysis_scan_timing_by_tier_and_interruption() -> void:
 		assert_true(scan.is_scanned(&"monster"))
 
 
-func test_banner_queue_and_localisation_strings() -> void:
-	assert_ne(HudStrings.primary(&"HUD_EMERGENCY_POWER"), "")
-	assert_ne(HudStrings.secondary(&"HUD_EMERGENCY_POWER"), "")
+func test_banner_queue() -> void:
 	var hud_c := HudCanvas.new()
 	add_child_autofree(hud_c)
 	hud_c.push_banner(&"low", "LOW", "", Color.YELLOW, 1, 3.0)
