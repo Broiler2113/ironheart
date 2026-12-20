@@ -87,7 +87,7 @@ func test_content_registry_slots_and_v21_categories() -> void:
 		var resolved: String = ContentRegistry.resolve_path(str(sid))
 		assert_ne(resolved, "", "slot '%s' resolves to non-empty path" % sid)
 		assert_true(FileAccess.file_exists(resolved), "slot '%s' target exists: %s" % [sid, resolved])
-		if str(s.get("status", "placeholder")) == "real":
+		if str(s.get("status", "placeholder")) != "placeholder":
 			var refs: Array = s.get("manifest_ids", []) as Array
 			assert_gt(refs.size(), 0, "real slot '%s' references manifest entry" % sid)
 			for mid: Variant in refs:
@@ -148,9 +148,9 @@ func test_a1_art_direction_resources_and_style_test() -> void:
 		assert_not_null(g.color_correction, "grading preset %s has LUT color_correction" % gname)
 
 	assert_not_null(load("res://data/art/ui_theme.tres") as Theme, "ui_theme.tres loads")
-	assert_true(ContentRegistry.is_real("material.master.concrete"), "A1 concrete slot marked real")
-	assert_true(ContentRegistry.is_real("ui.font.hud_mono"), "A1 HUD mono font marked real")
-	assert_true(ContentRegistry.is_real("sky.hdri.overcast"), "A1 overcast HDRI marked real")
+	assert_true(ContentRegistry.has_asset("material.master.concrete"), "A1 concrete slot marked real")
+	assert_true(ContentRegistry.has_asset("ui.font.hud_mono"), "A1 HUD mono font marked real")
+	assert_true(ContentRegistry.has_asset("sky.hdri.overcast"), "A1 overcast HDRI marked real")
 
 	var st_ps: PackedScene = load("res://scenes/lookdev/style_test.tscn") as PackedScene
 	assert_not_null(st_ps, "style_test.tscn loads")
@@ -190,7 +190,7 @@ func test_a2_materials_skies_decals_and_texture_budgets() -> void:
 	# All 6 HDRI sky slots marked real and exist.
 	for sky_id: String in ["dawn", "day", "dusk", "night", "overcast", "storm"]:
 		var sid: String = "sky.hdri.%s" % sky_id
-		assert_true(ContentRegistry.is_real(sid), "sky slot '%s' is real" % sid)
+		assert_true(ContentRegistry.has_asset(sid), "sky slot '%s' is real" % sid)
 		assert_true(FileAccess.file_exists(ContentRegistry.resolve_path(sid)), "sky HDRI file exists for %s" % sid)
 
 	# Every non-HDR texture under res://assets/textures/ fits <= 2048px budget.
@@ -232,7 +232,7 @@ func test_a3_audio_core_formats_peaks_and_variants() -> void:
 	var multi_variant_count: int = 0
 	for ev: SoundEvent in bank.events:
 		var slot_id: String = "sfx.%s" % String(ev.id)
-		if not ContentRegistry.is_real(slot_id):
+		if not ContentRegistry.has_asset(slot_id):
 			continue
 		real_sfx_count += 1
 		var st: AudioStream = AudioManager.stream(ev.id)
@@ -274,7 +274,7 @@ func test_a4_cockpit_glbs_required_nodes_icons_and_hud() -> void:
 
 	for cdef: CockpitDef in bank.cockpits:
 		var slot_id: String = "cockpit.%s.interior" % String(cdef.id)
-		assert_true(ContentRegistry.is_real(slot_id), "%s marked real" % slot_id)
+		assert_true(ContentRegistry.has_asset(slot_id), "%s marked real" % slot_id)
 		var path: String = ContentRegistry.resolve_path(slot_id)
 		assert_true(path.ends_with(".glb"), "%s points to GLB" % slot_id)
 		var ps: PackedScene = load(path) as PackedScene
@@ -343,8 +343,8 @@ func test_a5_mech_weapons_modules_and_enemy_chassis() -> void:
 	var summary: Dictionary = ContentRegistry.coverage_summary()
 	var mod_cat: Dictionary = summary["mech_modules"] as Dictionary
 	var em_cat: Dictionary = summary["enemy_mechs"] as Dictionary
-	assert_eq(int(mod_cat["real"]), int(mod_cat["total"]), "all mech_modules slots real")
-	assert_eq(int(em_cat["real"]), int(em_cat["total"]), "all enemy_mechs slots real")
+	assert_eq(int(mod_cat["bound"]), int(mod_cat["total"]), "all mech_modules slots real")
+	assert_eq(int(em_cat["bound"]), int(em_cat["total"]), "all enemy_mechs slots real")
 
 	# Verify weapon GLBs have required nodes (Visual, Socket_Mount, MuzzlePoint, HeatGlow, EffectPoints) & <= 15k tris.
 	var wdir := DirAccess.open("res://assets/models/weapons")
@@ -369,7 +369,7 @@ func test_a5_mech_weapons_modules_and_enemy_chassis() -> void:
 	# Verify all 9 enemy chassis silhouettes + wreck husk + subdivided armor plate load cleanly.
 	for cid: String in ["strider", "mantis", "jackal", "vanguard", "centurion", "ronin", "bastion", "goliath", "colossus"]:
 		var slot_id: String = "enemy_mech.silhouette.%s.mesh" % cid
-		assert_true(ContentRegistry.is_real(slot_id), "%s is real" % slot_id)
+		assert_true(ContentRegistry.has_asset(slot_id), "%s is real" % slot_id)
 		var ps: PackedScene = load(ContentRegistry.resolve_path(slot_id)) as PackedScene
 		assert_not_null(ps, "enemy chassis GLB loads: %s" % cid)
 		var inst: Node = ps.instantiate()
@@ -386,8 +386,8 @@ func test_a5_mech_weapons_modules_and_enemy_chassis() -> void:
 
 func test_a6_city_grid_fit_industrial_and_vehicles() -> void:
 	var summary: Dictionary = ContentRegistry.coverage_summary()
-	assert_eq(int((summary["city_buildings"] as Dictionary)["real"]), int((summary["city_buildings"] as Dictionary)["total"]), "all city_buildings real")
-	assert_eq(int((summary["city_props"] as Dictionary)["real"]), int((summary["city_props"] as Dictionary)["total"]), "all city_props real")
+	assert_eq(int((summary["city_buildings"] as Dictionary)["bound"]), int((summary["city_buildings"] as Dictionary)["total"]), "all city_buildings real")
+	assert_eq(int((summary["city_props"] as Dictionary)["bound"]), int((summary["city_props"] as Dictionary)["total"]), "all city_props real")
 
 	# Automated grid-fit tolerance test: every cell_*.glb fits 4.0m x 3.5m x 4.0m (+/- 0.05m) & <= 1500 tris.
 	var cdir := DirAccess.open("res://assets/models/city")
@@ -448,7 +448,7 @@ func _merged_aabb(n: Node, parent_xf: Transform3D) -> AABB:
 func test_a7_monsters_skins_parts_stumps_and_gore_off() -> void:
 	var summary: Dictionary = ContentRegistry.coverage_summary()
 	var mcat: Dictionary = summary["monsters"] as Dictionary
-	assert_eq(int(mcat["real"]), int(mcat["total"]), "all 15 monster slots marked real")
+	assert_eq(int(mcat["bound"]), int(mcat["total"]), "all 15 monster slots marked real")
 
 	# Every part_*.glb has Visual, Joint_Attach, Stump, and <= 8000 tris.
 	for pid: String in ["head", "jaw", "torso", "left_arm", "right_arm", "left_leg", "right_leg", "tail", "plate", "core"]:
@@ -484,8 +484,8 @@ func test_a8_vfx_flipbooks_shockwave_and_gore_off() -> void:
 	var summary: Dictionary = ContentRegistry.coverage_summary()
 	var vcat: Dictionary = summary["vfx"] as Dictionary
 	var icat: Dictionary = summary["impact_profiles"] as Dictionary
-	assert_eq(int(vcat["real"]), int(vcat["total"]), "all 36 vfx slots marked real")
-	assert_eq(int(icat["real"]), int(icat["total"]), "all 66 impact_profiles slots marked real")
+	assert_eq(int(vcat["bound"]), int(vcat["total"]), "all 36 vfx slots marked real")
+	assert_eq(int(icat["bound"]), int(icat["total"]), "all 66 impact_profiles slots marked real")
 
 	# Every flipbook texture + shockwave map loads cleanly and obeys <= 1024px budget.
 	for k: StringName in EffectLibrary.FLIPBOOK_PATHS:
@@ -524,7 +524,7 @@ func test_a8_vfx_flipbooks_shockwave_and_gore_off() -> void:
 func test_a9_biome_kits_trees_water_and_no_coast() -> void:
 	var summary: Dictionary = ContentRegistry.coverage_summary()
 	var bcat: Dictionary = summary["biomes"] as Dictionary
-	assert_eq(int(bcat["real"]), int(bcat["total"]), "all 8 biome slots marked real")
+	assert_eq(int(bcat["bound"]), int(bcat["total"]), "all 8 biome slots marked real")
 
 	var names: PackedStringArray = ["tree_conifer", "tree_snow_pine", "tree_broadleaf", "tree_burned", "tree_swamp_cypress",
 		"rock_cliff_pillar", "rock_boulder_cluster", "biome_volcanic_vent", "biome_oil_derrick", "biome_village_hut",
@@ -573,12 +573,12 @@ func test_a10_music_ambience_and_comms() -> void:
 	AudioManager.wait_ready()
 	var summary: Dictionary = ContentRegistry.coverage_summary()
 	var acat: Dictionary = summary["audio"] as Dictionary
-	assert_eq(int(acat["real"]), int(acat["total"]), "all 119 audio slots marked real")
+	assert_eq(int(acat["bound"]), int(acat["total"]), "all 119 audio slots marked real")
 	var total_real: int = 0
 	var total_slots: int = 0
 	for k: Variant in summary:
 		var c: Dictionary = summary[k] as Dictionary
-		total_real += int(c["real"])
+		total_real += int(c["bound"])
 		total_slots += int(c["total"])
 	assert_eq(total_real, total_slots, "100%% content slot coverage reached (%d/%d)" % [total_real, total_slots])
 

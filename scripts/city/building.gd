@@ -337,6 +337,12 @@ func _step_timeline(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_physics_process(delta)
+	PerfProbe.stop(&"building.physics_process", probe_t0)
+
+
+func _probed_physics_process(delta: float) -> void:
 	_step_timeline(delta)
 	if not _queue.is_empty():
 		_detach(_queue.pop_front(), _queued_bands)

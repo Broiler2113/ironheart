@@ -110,6 +110,12 @@ func shown(key: Vector2i) -> int:
 
 
 func _process(_delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(_delta)
+	PerfProbe.stop(&"chunk_streamer.process", probe_t0)
+
+
+func _probed_process(_delta: float) -> void:
 	var start: int = Time.get_ticks_usec()
 	_poll()
 	var budget: int = int(world.commit_budget_ms * 1000.0)

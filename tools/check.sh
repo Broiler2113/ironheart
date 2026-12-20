@@ -45,9 +45,9 @@ elif command -v gtimeout >/dev/null 2>&1; then
 fi
 
 if [ "${1:-}" != "--fast" ] && [ $FAIL -eq 0 ]; then  # a parse error would hang a scenario
-	for scn in tests/scenarios/*.tscn; do
+	for scn in tests/scenarios/*.tscn tests/perf/*.tscn; do
 		[ -e "$scn" ] || continue
-		step "scenario_$(basename "$scn" .tscn)" ${TIMEOUT_CMD[@]+"${TIMEOUT_CMD[@]}"} "$GODOT" --headless --path . --fixed-fps 60 --quit-after 90000 "res://$scn"
+		step "$(basename "$(dirname "$scn")")_$(basename "$scn" .tscn)" ${TIMEOUT_CMD[@]+"${TIMEOUT_CMD[@]}"} "$GODOT" --headless --path . --fixed-fps 60 --quit-after 90000 "res://$scn"
 	done
 fi
 exit $FAIL

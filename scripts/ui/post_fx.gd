@@ -32,6 +32,12 @@ func _on_mech_damaged(_c: StringName, amount: float, _type: int, _pos: Vector3) 
 
 
 func _process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(delta)
+	PerfProbe.stop(&"post_fx.process", probe_t0)
+
+
+func _probed_process(delta: float) -> void:
 	aberration = move_toward(aberration, 0.0, delta * PULSE_DECAY)
 	var s: MechIntegrity = mech.integrity if mech else null
 	vignette = clampf(1.0 - s.structure / (s.stats.structure_max * 0.5), 0.0, 1.0) if s else 0.0

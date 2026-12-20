@@ -1347,3 +1347,24 @@ Measured with 508/508 real assets active (PBR materials, HDRIs, 119 audio events
 | 30-minute soak (`soak -- --soak=1800`) | 0 errors/warnings, bounded nodes | **OK** (`0` warnings/errors, 295 attacks, nodes `3244 -> 3213`) |
 | Repository asset footprint (`assets/`, `prune_unused.py`) | 0 unreferenced assets | **115 MB** (`0` unreferenced files) |
 
+
+## Performance budgets — `data/perf/budgets.tres` (`PerfBudgets`)
+
+Spec v2.3 2.2 targets on the reference machine at Medium, 60 FPS. The perf
+scenarios (`tests/perf/`) fail on the count budgets; frame-time splits are
+reported (headless runs have no GPU timings, so the GPU rows are checked by
+hand on real hardware).
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| frame_ms | Whole frame (60 FPS) | 16.6 |
+| physics_ms, scripts_ms, simulation_ms, render_cpu_ms | CPU splits: physics step, game scripts, world sims (fire, smoke, integrity), render submission | 2 – 5 each |
+| gpu_opaque_ms, gpu_shadows_ms, gpu_transparent_ms, gpu_post_ms | GPU splits by pass | 2 – 6 each |
+| draw_calls, triangles | Main view plus shadows, and triangles drawn | 1500 – 3000, 3M – 10M |
+| active_bodies | Awake rigid bodies (debris, props, vehicles) | 150 – 400 |
+| debris_records | Persistent debris kept by the persistence layer (baked, not bodies) | 500k – 3M |
+| static_colliders, dynamic_colliders | Collision shapes in the loaded area, static and moving | 10k – 40k, 150 – 500 |
+| particles_peak, particles_sustained | Live particles at a spike and held over seconds | 50k – 250k, 20k – 80k |
+| lights_shadowless, lights_shadowed | Dynamic lights at once, without and with shadows | 16 – 48, 1 – 4 |
+| overdraw_layers | Transparent layers deep at the worst pixel (smoke, fire, blood) | 4 – 8 |
+| vram_mb, ram_mb | Memory at Medium | 3000 – 6000, 6000 – 12000 |

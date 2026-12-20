@@ -28,6 +28,12 @@ func setup(m: Mech) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_physics_process(delta)
+	PerfProbe.stop(&"support_manager.physics_process", probe_t0)
+
+
+func _probed_physics_process(delta: float) -> void:
 	deck.update(delta)
 	units = units.filter(is_instance_valid)
 

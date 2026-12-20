@@ -64,6 +64,12 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_physics_process(delta)
+	PerfProbe.stop(&"monster.physics_process", probe_t0)
+
+
+func _probed_physics_process(delta: float) -> void:
 	if dead:
 		_death_time += delta
 		_collapse_blend = move_toward(_collapse_blend, 1.0, delta * 0.6)

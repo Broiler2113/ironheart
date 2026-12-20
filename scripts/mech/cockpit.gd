@@ -289,7 +289,7 @@ func _mount_real_cockpit_kit(kept_nodes: Array[Node], shell: Material, frame: Ma
 	if def == null:
 		return false
 	var slot_id: String = "cockpit.%s.interior" % String(def.id)
-	if not ContentRegistry.is_real(slot_id):
+	if not ContentRegistry.has_asset(slot_id):
 		return false
 	var path: String = ContentRegistry.resolve_path(slot_id)
 	if path == "" or not path.ends_with(".glb") or not ResourceLoader.exists(path):
@@ -728,6 +728,12 @@ func wipe() -> void:
 
 
 func _process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(delta)
+	PerfProbe.stop(&"cockpit.process", probe_t0)
+
+
+func _probed_process(delta: float) -> void:
 	if mech == null:
 		return
 	_clock += delta

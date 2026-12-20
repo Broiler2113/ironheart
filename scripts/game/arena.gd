@@ -153,6 +153,12 @@ func is_loading() -> bool:
 ## The loading screen stays up while the first frames compile shaders and
 ## every effect is fired once behind it.
 func _process(_delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(_delta)
+	PerfProbe.stop(&"arena.process", probe_t0)
+
+
+func _probed_process(_delta: float) -> void:
 	if _loading == null:
 		return
 	_loading_frames += 1

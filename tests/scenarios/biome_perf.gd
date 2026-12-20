@@ -11,6 +11,8 @@ const SAMPLE: float = 12.0
 var frame_ms: PackedFloat32Array = []
 var peak_bodies: int = 0
 var _last: int = 0
+var _own_usec: int = 0  ## this sampler's own time, taken off the next frame
+var _probe_peak: Dictionary = {}  ## PerfProbe key -> worst frame usec
 
 
 func _init() -> void:
@@ -23,6 +25,7 @@ func run() -> void:
 	Settings.apply()
 	GameState.god_mode = true
 	AudioManager.wait_ready()
+	PerfProbe.enabled = true
 	get_tree().physics_frame.connect(_sample)
 	for b: BiomeDef in BiomeDef.all():
 		await _biome(b)
@@ -53,6 +56,7 @@ func _biome(def: BiomeDef) -> void:
 	frame_ms.clear()
 	peak_bodies = 0
 	_last = 0
+	_probe_peak.clear()
 	await wait(SAMPLE)
 	var sorted: PackedFloat32Array = frame_ms.duplicate()
 	sorted.sort()
@@ -63,6 +67,12 @@ func _biome(def: BiomeDef) -> void:
 	var p99: float = sorted[int(sorted.size() * 0.99)]
 	var worst: float = sorted[sorted.size() - 1]
 	print("%-10s frames %d  mean %.2f  p99 %.2f  max %.2f ms  bodies %d" % [def.id, frame_ms.size(), mean, p99, worst, peak_bodies])
+	var keys: Array = _probe_peak.keys()
+	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return int(_probe_peak[a]) > int(_probe_peak[b]))
+	var top: PackedStringArray = []
+	for k: StringName in keys.slice(0, 5):
+		top.append("%s %.1f" % [k, float(_probe_peak[k]) / 1000.0])
+	print("  worst frame per system (ms): ", ", ".join(top))
 	check(mean < 8.0 and p99 < 16.7, "%s: frames leave room for 60 FPS (mean %.2f, p99 %.2f ms)" % [def.id, mean, p99])
 	check(worst < 33.3, "%s: no hitch over two frames (%.1f ms)" % [def.id, worst])
 	check(peak_bodies <= Settings.quality_preset().debris_cap, "%s: rigid bodies within the cap (%d)" % [def.id, peak_bodies])
@@ -74,8 +84,12 @@ func _blast(at: Vector3, damage: float) -> void:
 
 func _sample() -> void:
 	var now: int = Time.get_ticks_usec()
+	for k: StringName in PerfProbe.frame:
+		_probe_peak[k] = maxi(int(_probe_peak.get(k, 0)), int(PerfProbe.frame[k]))
+	PerfProbe.frame.clear()
 	if _last > 0:
-		frame_ms.append(float(now - _last) / 1000.0)
+		frame_ms.append(float(now - _last - _own_usec) / 1000.0)
 	_last = now
 	if Engine.get_physics_frames() % 10 == 0:
 		peak_bodies = maxi(peak_bodies, DebugOverlay.awake_rigid_bodies())
+	_own_usec = Time.get_ticks_usec() - now  # the body search is ours, not the game's

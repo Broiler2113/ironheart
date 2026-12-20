@@ -166,6 +166,30 @@ top of the v1 code one v2 milestone at a time (progress below);
   `BotPilot` leads for the torso spring and punches / air-slams a monster
   under its guns, torso pitch down to -35 degrees, version 1.0.0.
 
+## Specs v2.2-v2.4 (rework, 0.5.0+)
+
+The other agent's v2.1 and asset-pass work is audited in
+`docs/REWORK_AUDIT.md` and reworked in place. Phase order: P1 audits (v2.4
+R0, v2.2 Q0, v2.3 S0), P2 S1 size classes, P3 S2 performance, P4 v2.1
+rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
+
+- P1 audits: `tools/lint_procedural.py` (no-procedural-art lint;
+  `tools/procedural_allowlist.txt` may only shrink; `--report`, `--write`;
+  run by `check_assets.sh`), `docs/PROCEDURAL_AUDIT.md`; `HitTelemetry`
+  (debug builds: per-shot CSV rows in `ProjectileManager.telemetry`),
+  `tests/balance/hit_baseline` (bot vs Small/Medium/Large, by hand),
+  `tests/capture/quality_capture` (the Q0 capture set, real renderer) and
+  `tools/contact_sheet.py`, `docs/QUALITY_AUDIT.md`; `PerfBudgets`
+  (`data/perf/budgets.tres`), the nine `tests/perf/perf_*` scenarios
+  (run by check.sh, CSVs in `user://perf/`), `docs/PERF_REPORT.md`;
+  `PerfProbe` wraps every `_process`, `_physics_process` and `_draw` (a new
+  one starts `var probe_t0: int = PerfProbe.start()`, calls `_probed_<name>`
+  and ends `PerfProbe.stop(&"<file>.<name>", probe_t0)`; `test_rules`
+  checks), so the perf scenes report cost per system. Fixes found on the
+  way: the monster digs out a perched mech, the smoke step reads its
+  source cells inline, effect light flashes are capped
+  (`VfxManager.max_flashes`).
+
 ## Run / test
 
 ```bash
@@ -175,6 +199,8 @@ godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.j
 godot --headless --path . --fixed-fps 60 res://tests/scenarios/<name>.tscn             # one scenario
 godot --headless --path . --fixed-fps 60 res://tests/balance/balance_runs.tscn        # balance report (~25 min)
 godot --headless --path . --script res://tools/gen_input_map.gd                       # regenerate [input] in project.godot
+xvfb-run -a godot --path . --resolution 1280x720 res://tests/capture/quality_capture.tscn -- --capture-out=user://audit/after   # v2.2 capture set
+python3 tools/lint_procedural.py --report                                              # procedural art/audio inventory
 tools/capture.sh res://scenes/arena/arena.tscn res://tests/screens/x.png 120 [setup]   # real-renderer screenshot (Xvfb + lavapipe, ~1 min; setup "weather:fog,time:night,season:winter" pins the weather)
 godot --headless --path . --export-release "Linux" build/linux/ironheart.x86_64        # also "Windows Desktop" (.exe), "macOS" (.zip)
 ```
@@ -363,7 +389,15 @@ script, scene and resource so they all get parsed.
 
 ## Asset Pipeline Pass (A0–A12)
 
-All **508 / 508 (100.0%)** slots in `data/content_slots.json` ship with real, license-audited assets tracked in `assets/ASSET_MANIFEST.json` (49 manifest entries: CC0-1.0, CC-BY-3.0, SIL OFL-1.1; zero Tier 3 licenses, zero AI-generated art/audio/TTS, zero coastal/ocean assets) with generated attributions in `CREDITS.md` and `data/art/credits.json` (`CreditsMenu`):
+The asset pass bound all 508 slots in `data/content_slots.json`, but under
+spec v2.4 only **14 are real** (Poly Haven materials and HDRIs, OFL fonts);
+**494 are generated** by our own scripts (`bpy` models, PIL/NumPy textures,
+DSP audio) and get replaced in the v2.4 R phases (`docs/PROCEDURAL_AUDIT.md`).
+Manifest entries carry `provenance` (sourced / derived / generated /
+placeholder) and `derived_from`; `ContentRegistry.has_asset(slot)` is true
+for any bound slot, `is_real` only for real ones. Attributions are generated
+into `CREDITS.md` and `data/art/credits.json` (`CreditsMenu`). What each A
+milestone added:
 
 - **A0–A1 Infrastructure & Art Lock:** `ContentRegistry` autoload, `tools/check_assets.sh`, `tools/gen_credits.py`, `tools/prune_unused.py`, `tools/asset_coverage.gd`, `ArtPalette` (`data/art/palette.tres`), `GradingPreset` (`data/art/grading/{dawn,day,dusk,night,overcast,storm}.tres`), `ui_theme.tres` with OFL-1.1 fonts (`BarlowCondensed`, `ChakraPetch`, `ShareTechMono`), `scenes/lookdev/style_test.tscn`.
 - **A2 Materials, Skies & Decals:** 8 Poly Haven CC0 PBR surface sets (`worn_asphalt`, `hangar_concrete_floor`, `rock_face_03`, `metal_plate_02`, `sparse_grass`, `sand_01`, `snow_02`, `volcanic_rock_tiles`, `brown_mud_02`, `brown_leather`), 6 Poly Haven CC0 1K HDRIs, detail normal maps, trim sheets, impact decals, and windshield crack/splatter/grime maps.

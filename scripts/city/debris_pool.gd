@@ -122,6 +122,12 @@ func apply_shockwave(origin: Vector3, r_inner: float, r_outer: float, energy: fl
 
 
 func _physics_process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_physics_process(delta)
+	PerfProbe.stop(&"debris_pool.physics_process", probe_t0)
+
+
+func _probed_physics_process(delta: float) -> void:
 	for k: int in range(_order.size() - 1, -1, -1):
 		var i: int = _order[k]
 		var b: RigidBody3D = _bodies[i]

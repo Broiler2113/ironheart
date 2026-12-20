@@ -86,6 +86,12 @@ func end_intro(skipped: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(delta)
+	PerfProbe.stop(&"fight_flow.process", probe_t0)
+
+
+func _probed_process(delta: float) -> void:
 	if intro_time >= 0.0 and not get_tree().paused:
 		intro_time += delta
 		for key: StringName in _cues.keys():

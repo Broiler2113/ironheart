@@ -72,6 +72,12 @@ func _layout() -> void:
 
 
 func _draw() -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_draw()
+	PerfProbe.stop(&"map_view.draw", probe_t0)
+
+
+func _probed_draw() -> void:
 	var m: RunMap = RunState.map
 	if m == null or _buttons.size() != m.nodes.size():
 		return

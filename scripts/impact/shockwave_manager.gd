@@ -106,6 +106,12 @@ func spawn_dust_column(origin: Vector3, scale: float = 1.4) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_physics_process(delta)
+	PerfProbe.stop(&"shockwave_manager.physics_process", probe_t0)
+
+
+func _probed_physics_process(delta: float) -> void:
 	step(delta)
 
 

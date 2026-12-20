@@ -812,18 +812,34 @@ func _in_reach() -> bool:
 	return _mech.global_position.y - monster.global_position.y <= monster.stats.reach_height
 
 
-## The building under the mech's feet, or null.
+## The building under the mech's feet, or null: the floor it last slid on
+## (its capsule can rest on the rim of a hole dug under its centre), else a
+## ray down from its centre.
 func _perch() -> Building:
+	for i: int in _mech.get_slide_collision_count():
+		var k: KinematicCollision3D = _mech.get_slide_collision(i)
+		if k.get_normal().y > 0.7 and k.get_collider() is Building:
+			return k.get_collider() as Building
 	var m: Vector3 = _mech.global_position
 	var hit: Dictionary = _cast(m + Vector3.UP, m + Vector3.DOWN * 4.0, Layers.BUILDINGS | Layers.LOW_BUILDINGS)
 	return hit.get("collider") as Building if not hit.is_empty() else null
 
 
-## The point of b's footprint nearest p, on the ground.
+## The live cell of b's bottom floors nearest p, on the ground, so the
+## monster digs in once the near wall is gone; else b's footprint edge.
 static func _nearest_on(b: Building, p: Vector3) -> Vector3:
-	var half: Vector2 = b.footprint_size() * 0.5
-	var local: Vector3 = b.to_local(p)
-	return b.to_global(Vector3(clampf(local.x, -half.x, half.x), 0.0, clampf(local.z, -half.y, half.y)))
+	var g: BuildingGrid = b.grid
+	var local: Vector3 = b.to_local(p) * Vector3(1.0, 0.0, 1.0)
+	var best := Vector3.INF
+	for i: int in mini(3, g.ny) * g.nx * g.nz:  # y-major: the bottom three floors
+		if g.is_alive(i):
+			var c: Vector3 = g.center(i) * Vector3(1.0, 0.0, 1.0)
+			if c.distance_squared_to(local) < best.distance_squared_to(local):
+				best = c
+	if best == Vector3.INF:
+		var half: Vector2 = b.footprint_size() * 0.5
+		best = Vector3(clampf(local.x, -half.x, half.x), 0.0, clampf(local.z, -half.y, half.y))
+	return b.to_global(best)
 
 
 ## The body ploughs through what it walks into (spec 8.4): spheres up the

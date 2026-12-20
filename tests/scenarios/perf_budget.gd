@@ -32,6 +32,8 @@ func run() -> void:
 	Building.rebuild_usec_peak = 0
 	get_tree().physics_frame.connect(_sample)
 	_sampling = true
+	PerfProbe.enabled = true
+	PerfProbe.frame.clear()
 	await wait(3.0)
 	_collapse(city.tallest())
 	await wait(15.0)
@@ -52,6 +54,12 @@ func run() -> void:
 	mean /= maxf(float(frame_ms.size()), 1.0)
 	var p99: float = sorted[int(sorted.size() * 0.99)]
 	print("frames %d  frame ms mean %.2f  p99 %.2f  max %.2f" % [frame_ms.size(), mean, p99, sorted[sorted.size() - 1]])
+	var keys: Array = _probe_peak.keys()
+	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return int(_probe_peak[a]) > int(_probe_peak[b]))
+	var top: PackedStringArray = []
+	for k: StringName in keys.slice(0, 8):
+		top.append("%s %.1f" % [k, float(_probe_peak[k]) / 1000.0])
+	print("worst frame per system (ms): ", ", ".join(top))
 	print("peaks: rigid bodies %d/%d  particles %d/%d  integrity %.2f ms  collider rebuilds %.2f ms" % [
 		peak_bodies, q.debris_cap, peak_particles, q.max_gpu_particles, peak_integrity, Building.rebuild_usec_peak / 1000.0])
 	check(peak_bodies <= q.debris_cap, "active rigid bodies within the High cap (%d / %d)" % [peak_bodies, q.debris_cap])
@@ -61,18 +69,25 @@ func run() -> void:
 	check(mean < 8.0 and p99 < 16.7, "a frame's CPU work leaves room for 60 FPS (mean %.2f ms, p99 %.2f ms)" % [mean, p99])
 	check(sorted[sorted.size() - 1] < 33.3, "no hitch over two frames (worst %.1f ms)" % sorted[sorted.size() - 1])
 
+var _probe_peak: Dictionary = {}  ## PerfProbe key -> worst frame usec
+var _own_usec: int = 0  ## this sampler's own time, taken off the next frame
+
 
 func _sample() -> void:
 	if not _sampling:
 		return
 	var now: int = Time.get_ticks_usec()
+	for k: StringName in PerfProbe.frame:
+		_probe_peak[k] = maxi(int(_probe_peak.get(k, 0)), int(PerfProbe.frame[k]))
+	PerfProbe.frame.clear()
 	if _last > 0:
-		frame_ms.append(float(now - _last) / 1000.0)
+		frame_ms.append(float(now - _last - _own_usec) / 1000.0)
 	_last = now
 	peak_particles = maxi(peak_particles, VfxManager.active_particles())
 	peak_integrity = maxf(peak_integrity, arena.city.integrity_ms)
 	if Engine.get_physics_frames() % 10 == 0:
 		peak_bodies = maxi(peak_bodies, DebugOverlay.awake_rigid_bodies())
+	_own_usec = Time.get_ticks_usec() - now  # the body search is ours, not the game's
 
 
 ## Shoots out a building's ground floor.

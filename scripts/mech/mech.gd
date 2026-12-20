@@ -251,6 +251,12 @@ func set_controller(node: Node) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_physics_process(delta)
+	PerfProbe.stop(&"mech.physics_process", probe_t0)
+
+
+func _probed_physics_process(delta: float) -> void:
 	if controller and controls_enabled:
 		controller.call(&"poll", delta)
 	elif not controls_enabled:

@@ -387,7 +387,7 @@ func _heat_and_repair(c: MechInput, threat: AttackStats, dist: float) -> void:
 		return
 	for comp: StringName in integrity.ids:
 		var limit: float = 0.45 if REPAIR_FIRST.has(comp) else 0.25
-		if not integrity.destroyed(comp) and integrity.fraction(comp) < limit and integrity.can_repair(comp):
+		if integrity.fraction(comp) < limit and integrity.can_repair(comp):  # a destroyed one repairs too
 			c.repair_pressed = true
 			_repair_step = 1
 			return

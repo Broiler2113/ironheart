@@ -28,6 +28,12 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_physics_process(delta)
+	PerfProbe.stop(&"fire.physics_process", probe_t0)
+
+
+func _probed_physics_process(delta: float) -> void:
 	_age += delta
 	if _age >= life:
 		queue_free()

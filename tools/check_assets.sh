@@ -26,7 +26,11 @@ REQUIRED_FIELDS = (
     "id", "name", "type", "source_name", "source_url", "author",
     "license", "license_url", "date_downloaded", "sha256",
     "local_paths", "modifications", "used_in_slots", "approval",
+    "provenance", "derived_from",
 )
+# Spec v2.4 1.1: shippable = sourced or derived; generated needs the small-gap
+# fields and human approval (R1 gates release on it); placeholder never ships.
+PROVENANCE = {"sourced", "derived", "generated", "placeholder"}
 
 errors = []
 manifest = json.load(open(MANIFEST, "r", encoding="utf-8"))
@@ -49,6 +53,10 @@ for e in entries:
         errors.append(f"manifest '{eid}' missing valid license_url")
     if e.get("approval") not in VALID_APPROVALS:
         errors.append(f"manifest '{eid}' invalid approval '{e.get('approval')}'")
+    if e.get("provenance") not in PROVENANCE:
+        errors.append(f"manifest '{eid}' invalid provenance '{e.get('provenance')}'")
+    if e.get("provenance") == "derived" and not e.get("derived_from"):
+        errors.append(f"manifest '{eid}' is derived but lists no derived_from sources")
     lic = str(e.get("license", "")).upper()
     if any(b in lic for b in TIER3_BLOCKED):
         if not (allow_nc and "NC" in lic and "ND" not in lic and "SA" not in lic):
@@ -76,10 +84,16 @@ for s in slots_doc.get("slots", []):
     fb = s.get("fallback_path", "").replace("res://", "").lstrip("/")
     if not fb or not os.path.exists(os.path.join(ROOT, fb)):
         errors.append(f"slot '{sid}' missing fallback_path on disk: {fb}")
-    if s.get("status") == "real":
+    status = s.get("status")
+    if status not in ("real", "generated", "placeholder"):
+        errors.append(f"slot '{sid}' invalid status '{status}'")
+    shippable = all(manifest_by_id.get(mid, {}).get("provenance") in ("sourced", "derived") for mid in s.get("manifest_ids", []))
+    if status == "real" and not shippable:
+        errors.append(f"slot '{sid}' is marked real but uses generated/placeholder assets")
+    if status != "placeholder":
         rp = s.get("path", "").replace("res://", "").lstrip("/")
         if not rp or not os.path.exists(os.path.join(ROOT, rp)):
-            errors.append(f"real slot '{sid}' missing path on disk: {rp}")
+            errors.append(f"bound slot '{sid}' missing path on disk: {rp}")
         mids = s.get("manifest_ids", [])
         if not mids:
             errors.append(f"real slot '{sid}' must reference at least one manifest_id")
@@ -93,6 +107,9 @@ if errors:
     sys.exit(1)
 print(f"ok    manifest & slots ({len(entries)} manifest entries, {len(slots_doc.get('slots', []))} slots)")
 PY
+
+echo "--- [assets] no procedural art (spec v2.4 R0) ---"
+python3 tools/lint_procedural.py || FAIL=1
 
 echo "--- [assets] credits freshness ---"
 python3 tools/gen_credits.py --check || FAIL=1

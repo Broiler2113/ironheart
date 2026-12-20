@@ -46,6 +46,12 @@ func setup(env_nodes: Dictionary, p_mech: Mech) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_physics_process(delta)
+	PerfProbe.stop(&"weather_view.physics_process", probe_t0)
+
+
+func _probed_physics_process(delta: float) -> void:
 	if not fight or GameState.flow == GameState.Flow.FIGHT or GameState.flow == GameState.Flow.FINISHER:
 		WeatherManager.update(delta)
 		_lightning(delta)
@@ -55,6 +61,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(delta)
+	PerfProbe.stop(&"weather_view.process", probe_t0)
+
+
+func _probed_process(delta: float) -> void:
 	_flash = maxf(_flash - delta / FLASH_TIME, 0.0)
 	_bolt_left -= delta
 	_bolt.visible = _bolt_left > 0.0
@@ -76,7 +88,7 @@ func _pick_hdri_key(w_id: StringName, tod: StringName) -> StringName:
 
 func _apply_hdri_sky(key: StringName, light: float) -> bool:
 	var slot_id: String = "sky.hdri.%s" % String(key)
-	if not ContentRegistry.is_real(slot_id):
+	if not ContentRegistry.has_asset(slot_id):
 		return false
 	if key != _hdri_key or _pano_sky == null:
 		var p: String = ContentRegistry.resolve_path(slot_id)

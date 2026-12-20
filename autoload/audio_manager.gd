@@ -106,6 +106,12 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(delta)
+	PerfProbe.stop(&"audio_manager.process", probe_t0)
+
+
+func _probed_process(delta: float) -> void:
 	if _task >= 0 and WorkerThreadPool.is_group_task_completed(_task):
 		wait_ready()
 	var dt: float = minf(delta, 0.1)

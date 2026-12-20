@@ -42,6 +42,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(delta)
+	PerfProbe.stop(&"comms.process", probe_t0)
+
+
+func _probed_process(delta: float) -> void:
 	if _cool.is_empty():
 		return
 	for k: StringName in _cool.keys():

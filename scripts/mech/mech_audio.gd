@@ -13,6 +13,12 @@ var mech: Mech = null
 
 
 func _process(_delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(_delta)
+	PerfProbe.stop(&"mech_audio.process", probe_t0)
+
+
+func _probed_process(_delta: float) -> void:
 	if mech.destroyed:
 		_silence()
 		return

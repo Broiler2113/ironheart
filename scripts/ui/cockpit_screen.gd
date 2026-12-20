@@ -89,6 +89,12 @@ func objective_text() -> String:
 
 
 func _process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(delta)
+	PerfProbe.stop(&"cockpit_screen.process", probe_t0)
+
+
+func _probed_process(delta: float) -> void:
 	_clock += delta
 	_emp_left = maxf(_emp_left - delta, 0.0)
 	_phase_cutin_left = maxf(_phase_cutin_left - delta, 0.0)
@@ -401,6 +407,12 @@ func _feed() -> Dictionary:
 # --- draw ---------------------------------------------------------------------------
 
 func _draw() -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_draw()
+	PerfProbe.stop(&"cockpit_screen.draw", probe_t0)
+
+
+func _probed_draw() -> void:
 	var pal: Dictionary = Settings.hud_colors()
 	var bg: Color = pal["bg"] as Color
 	var fg: Color = (pal["primary"] as Color) * Settings.hud_brightness * power_dim

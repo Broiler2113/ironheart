@@ -58,6 +58,12 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_physics_process(delta)
+	PerfProbe.stop(&"mission_tracker.physics_process", probe_t0)
+
+
+func _probed_physics_process(delta: float) -> void:
 	if GameState.flow != GameState.Flow.FIGHT or objective.state != MissionObjective.State.RUNNING:
 		return
 	if ambush_pending and not ambush_triggered:

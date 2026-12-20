@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="PerfBudgets" format=3]
+
+[ext_resource type="Script" path="res://scripts/perf/perf_budgets.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+frame_ms = 16.6
+physics_ms = 3.5
+scripts_ms = 3.0
+simulation_ms = 2.0
+render_cpu_ms = 3.0
+gpu_opaque_ms = 5.0
+gpu_shadows_ms = 2.5
+gpu_transparent_ms = 3.5
+gpu_post_ms = 3.0
+draw_calls = 2000
+triangles = 6000000
+active_bodies = 300
+debris_records = 1500000
+static_colliders = 25000
+dynamic_colliders = 300
+particles_peak = 150000
+particles_sustained = 40000
+lights_shadowless = 24
+lights_shadowed = 2
+overdraw_layers = 6
+vram_mb = 4608
+ram_mb = 10240

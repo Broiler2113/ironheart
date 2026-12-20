@@ -203,6 +203,12 @@ func _on_hit_confirmed(kind: StringName, _pos: Vector3, damage: float) -> void:
 
 
 func _process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(delta)
+	PerfProbe.stop(&"hud_canvas.process", probe_t0)
+
+
+func _probed_process(delta: float) -> void:
 	_hit_left = maxf(_hit_left - delta, 0.0)
 	shield_ripple = move_toward(shield_ripple, 0.0, delta * 2.5)
 	ecm_level = move_toward(ecm_level, 0.0, delta * 0.45)
@@ -396,6 +402,12 @@ static func _part_label(id: StringName) -> String:
 
 
 func _draw() -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_draw()
+	PerfProbe.stop(&"hud_canvas.draw", probe_t0)
+
+
+func _probed_draw() -> void:
 	if mech == null or not is_instance_valid(mech) or mech.rig == null:
 		return
 	var pal: Dictionary = Settings.hud_colors()

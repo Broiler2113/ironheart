@@ -88,6 +88,12 @@ func move_mult(pos: Vector3) -> float:
 
 
 func _physics_process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_physics_process(delta)
+	PerfProbe.stop(&"biome_world.physics_process", probe_t0)
+
+
+func _probed_physics_process(delta: float) -> void:
 	if not GameState.in_fight():
 		return
 	for e: Vector2i in sim.step(delta):

@@ -20,6 +20,8 @@ const CLOSING_SPEED: float = 100.0
 ## Object with intercept_projectile(from, to, info) -> int (0 pass, 1 blocked,
 ## 2 reflected) and reflect_target() -> Node3D. Set to the mech.
 var shield_provider: Object = null
+## Debug builds log every player shot at the monster (spec v2.2 Q0).
+var telemetry: HitTelemetry = HitTelemetry.new() if OS.is_debug_build() else null
 
 var _pos := PackedVector3Array()
 var _vel := PackedVector3Array()
@@ -99,6 +101,8 @@ func fire(kind: int, from: Vector3, vel: Vector3, info: DamageInfo, mask: int, l
 		_trail_nodes[t].emitting = true
 	_active[_active_count] = i
 	_active_count += 1
+	if telemetry:
+		telemetry.shot(i, info, from)
 	return i
 
 
@@ -134,6 +138,12 @@ func clear() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_physics_process(delta)
+	PerfProbe.stop(&"projectile_manager.physics_process", probe_t0)
+
+
+func _probed_physics_process(delta: float) -> void:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	_push = WeatherManager.projectile_push() * delta
 	var w: int = 0
@@ -180,6 +190,8 @@ func _step(i: int, delta: float, space: PhysicsDirectSpaceState3D) -> bool:
 	_query.from = p - v.normalized() * CLOSING_SPEED * delta if _age[i] > 0.0 else p
 	_query.to = np
 	_query.collision_mask = _mask[i]
+	if telemetry:
+		telemetry.step(i, p, np)
 	var hit: Dictionary = space.intersect_ray(_query)
 	if not hit.is_empty():
 		_impact(i, hit["position"] as Vector3, hit["normal"] as Vector3, hit["collider"] as Object, space, false)
@@ -240,6 +252,8 @@ func _impact(i: int, pos: Vector3, normal: Vector3, collider: Object, space: Phy
 		hit_kind = DamageInfo.Hit.BUILDING
 	_impact_feedback(kind, pos, normal, hit_kind, info)
 	impacted.emit(kind, collider, pos, hit_kind)
+	if telemetry:
+		telemetry.resolve(i, collider, hit_kind)
 
 
 func _impact_feedback(kind: int, pos: Vector3, normal: Vector3, hit_kind: int, info: DamageInfo) -> void:
@@ -264,6 +278,8 @@ func _impact_feedback(kind: int, pos: Vector3, normal: Vector3, hit_kind: int, i
 
 
 func _release(i: int) -> void:
+	if telemetry:
+		telemetry.resolve(i, null, DamageInfo.Hit.NONE)  # no-op if _impact closed it
 	if _trail[i] >= 0:
 		_trail_nodes[_trail[i]].emitting = false
 		_trail_free.append(_trail[i])

@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "allow_noncommercial": false,
   "entries": [
     {
@@ -32,7 +32,10 @@
         "sfx.thunder",
         "sfx.wind_loop"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py"
     },
     {
       "id": "authored_biome_kits",
@@ -70,7 +73,10 @@
         "biome.tundra.kit",
         "biome.volcanic.kit"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_biome_kits.py"
     },
     {
       "id": "authored_city_modular",
@@ -104,7 +110,10 @@
         "city.building.residential",
         "city.fracture.patterns"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py"
     },
     {
       "id": "authored_cockpit_kits",
@@ -134,7 +143,10 @@
         "cockpit.dome.interior",
         "cockpit.narrow_slit.interior"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_cockpits.py"
     },
     {
       "id": "authored_decal_library",
@@ -165,7 +177,10 @@
         "vfx.blood_spray",
         "vfx.acid_splash"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py"
     },
     {
       "id": "authored_detail_and_glass",
@@ -190,7 +205,10 @@
         "material.master.concrete",
         "material.master.metal_bare"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py"
     },
     {
       "id": "authored_enemy_chassis",
@@ -222,7 +240,10 @@
         "enemy_mech.silhouette.vanguard.mesh",
         "enemy_mech.silhouette.colossus.mesh"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py"
     },
     {
       "id": "authored_hud_overlays",
@@ -249,7 +270,10 @@
         "hud.widget.danger_zone",
         "hud.widget.shield_arc"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/fetch_a4_icons_and_hud.py"
     },
     {
       "id": "authored_industrial_hazards",
@@ -275,7 +299,10 @@
         "city.prop.transformer",
         "city.prop.canopy"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py"
     },
     {
       "id": "authored_mech_modules",
@@ -308,7 +335,10 @@
         "module.missiles.mesh",
         "module.thermal_vision.mesh"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py"
     },
     {
       "id": "authored_monster_parts",
@@ -344,7 +374,10 @@
         "monster.part.plate",
         "monster.plan.biped"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_monster_parts.py"
     },
     {
       "id": "authored_monster_skins",
@@ -374,7 +407,10 @@
         "monster.part.torso",
         "monster.part.plate"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a7_monster_skins.py"
     },
     {
       "id": "authored_music_stems",
@@ -406,7 +442,10 @@
         "sfx.stinger_start",
         "sfx.stinger_victory"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py"
     },
     {
       "id": "authored_radio_comms",
@@ -428,7 +467,10 @@
       "used_in_slots": [
         "sfx.radio_static"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py"
     },
     {
       "id": "authored_sfx_cockpit",
@@ -474,7 +516,10 @@
         "sfx.repair_start",
         "sfx.wiper"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py"
     },
     {
       "id": "authored_sfx_destruction",
@@ -526,7 +571,10 @@
         "sfx.hazard_explosion",
         "sfx.power_down"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py"
     },
     {
       "id": "authored_sfx_impacts",
@@ -590,7 +638,10 @@
         "sfx.shield_perfect",
         "sfx.shock_zap"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py"
     },
     {
       "id": "authored_sfx_mech",
@@ -638,7 +689,10 @@
         "sfx.speed_wind",
         "sfx.vent_hiss"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py"
     },
     {
       "id": "authored_sfx_monsters",
@@ -730,7 +784,10 @@
         "sfx.thrash_snarl",
         "sfx.wounded_rage"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py"
     },
     {
       "id": "authored_sfx_ui",
@@ -752,7 +809,10 @@
       "used_in_slots": [
         "sfx.ui_click"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py"
     },
     {
       "id": "authored_sfx_weapons",
@@ -832,7 +892,10 @@
         "sfx.weapon_scattergun",
         "sfx.weapon_shotgun"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py"
     },
     {
       "id": "authored_trim_industrial",
@@ -855,7 +918,10 @@
         "material.master.metal_painted",
         "material.master.metal_bare"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py"
     },
     {
       "id": "authored_vehicles_props",
@@ -885,7 +951,10 @@
         "city.prop.lamp_post",
         "city.prop.tree"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py"
     },
     {
       "id": "authored_vfx_flipbooks",
@@ -952,7 +1021,10 @@
         "vfx.thruster",
         "vfx.wound_ooze"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a8_vfx.py"
     },
     {
       "id": "authored_weapon_kit",
@@ -987,7 +1059,10 @@
         "module.autocannon.mesh",
         "module.plasma.mesh"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py"
     },
     {
       "id": "authored_windshield_maps",
@@ -1012,7 +1087,10 @@
         "vfx.glass_shards",
         "vfx.rain"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "generated",
+      "derived_from": [],
+      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py"
     },
     {
       "id": "font_barlow_condensed",
@@ -1032,7 +1110,9 @@
       "used_in_slots": [
         "ui.font.banner_display"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "font_chakra_petch",
@@ -1053,7 +1133,9 @@
       "used_in_slots": [
         "ui.font.ui_heading"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "font_share_tech_mono",
@@ -1073,7 +1155,9 @@
       "used_in_slots": [
         "ui.font.hud_mono"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "game_icons_cc_by",
@@ -1120,7 +1204,9 @@
         "hud.widget.target_box",
         "hud.widget.weapon_status"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_brown_leather",
@@ -1142,7 +1228,9 @@
       "used_in_slots": [
         "material.master.organic"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_brown_mud_02",
@@ -1164,7 +1252,9 @@
       "used_in_slots": [
         "biome.swamp.kit"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_factory_brick",
@@ -1186,7 +1276,9 @@
       "used_in_slots": [
         "material.master.brick"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_green_metal_rust",
@@ -1208,7 +1300,9 @@
       "used_in_slots": [
         "material.master.metal_painted"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_hangar_concrete_floor",
@@ -1230,7 +1324,9 @@
       "used_in_slots": [
         "material.master.concrete"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_industrial_sunset_02",
@@ -1250,7 +1346,9 @@
       "used_in_slots": [
         "sky.hdri.dusk"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_kiara_1_dawn",
@@ -1270,7 +1368,9 @@
       "used_in_slots": [
         "sky.hdri.dawn"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_kloofendal_48d_partly_cloudy_puresky",
@@ -1290,7 +1390,9 @@
       "used_in_slots": [
         "sky.hdri.day"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_kloofendal_overcast",
@@ -1310,7 +1412,9 @@
       "used_in_slots": [
         "sky.hdri.storm"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_metal_plate_02",
@@ -1332,7 +1436,9 @@
       "used_in_slots": [
         "material.master.metal_bare"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_modern_buildings_night",
@@ -1352,7 +1458,9 @@
       "used_in_slots": [
         "sky.hdri.night"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_overcast_industrial_courtyard",
@@ -1372,7 +1480,9 @@
       "used_in_slots": [
         "sky.hdri.overcast"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_rock_face_03",
@@ -1395,7 +1505,9 @@
         "biome.mountains.kit",
         "biome.dam.kit"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_rubber_tiles",
@@ -1417,7 +1529,9 @@
       "used_in_slots": [
         "material.master.rubber"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_sand_01",
@@ -1439,7 +1553,9 @@
       "used_in_slots": [
         "biome.desert.kit"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_snow_02",
@@ -1461,7 +1577,9 @@
       "used_in_slots": [
         "biome.tundra.kit"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_sparse_grass",
@@ -1483,7 +1601,9 @@
       "used_in_slots": [
         "biome.forest.kit"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_volcanic_rock_tiles",
@@ -1505,7 +1625,9 @@
       "used_in_slots": [
         "biome.volcanic.kit"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     },
     {
       "id": "ph_worn_asphalt",
@@ -1527,7 +1649,9 @@
       "used_in_slots": [
         "material.master.asphalt"
       ],
-      "approval": "approved"
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     }
   ]
 }

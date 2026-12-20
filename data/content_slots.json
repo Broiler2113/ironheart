@@ -66,7 +66,7 @@
       "path": "res://data/art/materials/master_glass.tres",
       "priority": 1.0,
       "slot_id": "material.master.glass",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "materials",
@@ -78,7 +78,7 @@
       "path": "res://data/art/materials/master_rubber.tres",
       "priority": 1.0,
       "slot_id": "material.master.rubber",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "materials",
@@ -90,7 +90,7 @@
       "path": "res://data/art/materials/master_organic.tres",
       "priority": 1.0,
       "slot_id": "material.master.organic",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "skies",
@@ -200,7 +200,7 @@
       "path": "res://assets/models/cockpit/cockpit_split_dual_pane.glb",
       "priority": 2.0,
       "slot_id": "cockpit.split_dual_pane.interior",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "cockpits",
@@ -211,7 +211,7 @@
       "path": "res://assets/models/cockpit/cockpit_panoramic_canopy.glb",
       "priority": 2.0,
       "slot_id": "cockpit.panoramic_canopy.interior",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "cockpits",
@@ -222,7 +222,7 @@
       "path": "res://assets/models/cockpit/cockpit_wide_visor.glb",
       "priority": 2.0,
       "slot_id": "cockpit.wide_visor.interior",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "cockpits",
@@ -233,7 +233,7 @@
       "path": "res://assets/models/cockpit/cockpit_quad_pane.glb",
       "priority": 2.0,
       "slot_id": "cockpit.quad_pane.interior",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "cockpits",
@@ -244,7 +244,7 @@
       "path": "res://assets/models/cockpit/cockpit_dome.glb",
       "priority": 2.0,
       "slot_id": "cockpit.dome.interior",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "cockpits",
@@ -255,7 +255,7 @@
       "path": "res://assets/models/cockpit/cockpit_narrow_slit.glb",
       "priority": 2.0,
       "slot_id": "cockpit.narrow_slit.interior",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -267,7 +267,7 @@
       "path": "res://assets/models/mech/enemy/chassis_strider.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.archetype.skirmisher",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -279,7 +279,7 @@
       "path": "res://assets/models/mech/enemy/chassis_vanguard.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.archetype.assault",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -291,7 +291,7 @@
       "path": "res://assets/models/mech/enemy/chassis_mantis.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.archetype.sniper",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -303,7 +303,7 @@
       "path": "res://assets/models/mech/enemy/chassis_jackal.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.archetype.jammer",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -315,7 +315,7 @@
       "path": "res://assets/models/mech/enemy/chassis_centurion.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.archetype.flamer",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -327,7 +327,7 @@
       "path": "res://assets/models/mech/enemy/chassis_goliath.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.archetype.siege",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -339,7 +339,7 @@
       "path": "res://assets/models/mech/enemy/chassis_bastion.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.archetype.repair_support",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -350,7 +350,7 @@
       "path": "res://assets/models/mech/enemy/chassis_bastion.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.bastion.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -361,7 +361,7 @@
       "path": "res://assets/models/mech/enemy/chassis_centurion.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.centurion.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -372,7 +372,7 @@
       "path": "res://assets/models/mech/enemy/chassis_colossus.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.colossus.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -383,7 +383,7 @@
       "path": "res://assets/models/mech/enemy/chassis_goliath.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.goliath.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -394,7 +394,7 @@
       "path": "res://assets/models/mech/enemy/chassis_jackal.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.jackal.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -405,7 +405,7 @@
       "path": "res://assets/models/mech/enemy/chassis_mantis.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.mantis.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -416,7 +416,7 @@
       "path": "res://assets/models/mech/enemy/chassis_ronin.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.ronin.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -427,7 +427,7 @@
       "path": "res://assets/models/mech/enemy/chassis_strider.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.strider.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "enemy_mechs",
@@ -438,7 +438,7 @@
       "path": "res://assets/models/mech/enemy/chassis_vanguard.glb",
       "priority": 2.0,
       "slot_id": "enemy_mech.silhouette.vanguard.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -451,7 +451,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.reticle",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -464,7 +464,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.compass",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -477,7 +477,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.speed",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -490,7 +490,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.target_frames",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -503,7 +503,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.part_frames",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -516,7 +516,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.edge_indicators",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -529,7 +529,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.danger_zones",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -542,7 +542,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.structural_analysis",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -555,7 +555,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.wireframe_vision",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -568,7 +568,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.shield_ripple",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -581,7 +581,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.warning_banners",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -594,7 +594,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.phase_cards",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -607,7 +607,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.objective_markers",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -620,7 +620,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.lock_warnings",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -633,7 +633,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.pattern_readout",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -646,7 +646,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.grapple_prompt",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -659,7 +659,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.subtitles_mirror",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -672,7 +672,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.glass.boot_sequence",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -685,7 +685,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.screen.s1_schematic",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -698,7 +698,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.screen.s2_tactical",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -711,7 +711,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.screen.s3_analysis",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -724,7 +724,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.screen.s4_systems",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -737,7 +737,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.screen.s5_comms",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -750,7 +750,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.screen.s6_support",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -763,7 +763,7 @@
       "path": "res://assets/textures/ui/hud_corner_brackets.png",
       "priority": 2.0,
       "slot_id": "hud.widget.screen.s7_feed",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -775,7 +775,7 @@
       "path": "res://assets/textures/ui/hud_banner_frame.png",
       "priority": 2.0,
       "slot_id": "hud.condition.armor_breach",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -787,7 +787,7 @@
       "path": "res://assets/textures/ui/hud_banner_frame.png",
       "priority": 2.0,
       "slot_id": "hud.condition.plate_lost",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -799,7 +799,7 @@
       "path": "res://assets/textures/ui/hud_banner_frame.png",
       "priority": 2.0,
       "slot_id": "hud.condition.part_severed",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -811,7 +811,7 @@
       "path": "res://assets/textures/ui/hud_banner_frame.png",
       "priority": 2.0,
       "slot_id": "hud.condition.weapon_disabled",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -823,7 +823,7 @@
       "path": "res://assets/textures/ui/hud_banner_frame.png",
       "priority": 2.0,
       "slot_id": "hud.condition.leg_disabled",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -835,7 +835,7 @@
       "path": "res://assets/textures/ui/hud_banner_frame.png",
       "priority": 2.0,
       "slot_id": "hud.condition.core_exposed",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -847,7 +847,7 @@
       "path": "res://assets/textures/ui/hud_banner_frame.png",
       "priority": 2.0,
       "slot_id": "hud.condition.staggered",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -859,7 +859,7 @@
       "path": "res://assets/textures/ui/hud_banner_frame.png",
       "priority": 2.0,
       "slot_id": "hud.condition.collapsed",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -871,7 +871,7 @@
       "path": "res://assets/textures/ui/hud_banner_frame.png",
       "priority": 2.0,
       "slot_id": "hud.condition.regenerating",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -883,7 +883,7 @@
       "path": "res://assets/textures/ui/hud_banner_frame.png",
       "priority": 2.0,
       "slot_id": "hud.condition.enraged",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -895,7 +895,7 @@
       "path": "res://assets/textures/ui/hud_banner_frame.png",
       "priority": 2.0,
       "slot_id": "hud.condition.phase_shift",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "hud_widgets",
@@ -907,7 +907,7 @@
       "path": "res://assets/textures/ui/hud_banner_frame.png",
       "priority": 2.0,
       "slot_id": "hud.condition.ambush_inbound",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -923,7 +923,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.rotary",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -939,7 +939,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.minigun",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -955,7 +955,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.autocannon",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -971,7 +971,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.heavy_autocannon",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -987,7 +987,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.hand_cannon",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1003,7 +1003,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.siege_cannon",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1019,7 +1019,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.thunder_cannon",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1035,7 +1035,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.shotgun",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1051,7 +1051,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.scattergun",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1067,7 +1067,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.equalizer",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1083,7 +1083,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.burst_rifle",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1099,7 +1099,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.repeater",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1115,7 +1115,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.caustic_rifle",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1131,7 +1131,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.marksman",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1147,7 +1147,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.longbow",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1163,7 +1163,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.gauss",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1179,7 +1179,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.rail_driver",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1195,7 +1195,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.plasma",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1211,7 +1211,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.ion_lance",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1227,7 +1227,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.missiles",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1243,7 +1243,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.heavy_missiles",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1259,7 +1259,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.micro_swarm",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1275,7 +1275,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.swarm_rack",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1291,7 +1291,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.cluster_rack",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1307,7 +1307,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.mortar_rack",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1323,7 +1323,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.grenade_launcher",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1339,7 +1339,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.napalm_lobber",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1355,7 +1355,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.flamethrower",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1371,7 +1371,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.chain_flamer",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1387,7 +1387,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.acid_sprayer",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1403,7 +1403,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.punch",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1419,7 +1419,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.melee",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1435,7 +1435,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.acid_spit",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1451,7 +1451,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.brood_swarm",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1467,7 +1467,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.charge",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1483,7 +1483,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.claw_swipe",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1499,7 +1499,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.core_beam",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1515,7 +1515,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.fire_breath",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1531,7 +1531,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.grab",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1547,7 +1547,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.roar",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1563,7 +1563,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.shock_aura",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1579,7 +1579,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.stomp",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1595,7 +1595,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.tail_sweep",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1611,7 +1611,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.thrash",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1627,7 +1627,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.wounded_rage",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1643,7 +1643,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.explosion_small",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1659,7 +1659,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.explosion_medium",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1675,7 +1675,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.explosion_heavy",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1691,7 +1691,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.explosion_massive",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1707,7 +1707,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.gas_blast",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1723,7 +1723,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.collapse_small",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1739,7 +1739,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.collapse_large",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1755,7 +1755,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.air_slam",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1771,7 +1771,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.footstep_mech",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1787,7 +1787,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.footstep_monster",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1803,7 +1803,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.hit_armor",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1819,7 +1819,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.hit_flesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1835,7 +1835,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.hit_weakpoint",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1851,7 +1851,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.hit_building",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1867,7 +1867,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.hit_ground",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1883,7 +1883,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.hit_glass",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1899,7 +1899,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.hit_shield",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1915,7 +1915,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.player_hit_light",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1931,7 +1931,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.player_hit_medium",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1947,7 +1947,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.player_hit_heavy",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "impact_profiles",
@@ -1963,7 +1963,7 @@
       "path": "res://data/impact/impact_bank.tres",
       "priority": 2.0,
       "slot_id": "impact.profile.player_hit_massive",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -1974,7 +1974,7 @@
       "path": "res://assets/models/weapons/weapon_rotary.glb",
       "priority": 3.0,
       "slot_id": "module.rotary.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -1985,7 +1985,7 @@
       "path": "res://assets/models/weapons/weapon_plasma.glb",
       "priority": 3.0,
       "slot_id": "module.plasma.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -1996,7 +1996,7 @@
       "path": "res://assets/models/weapons/weapon_burst_rifle.glb",
       "priority": 3.0,
       "slot_id": "module.burst_rifle.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2007,7 +2007,7 @@
       "path": "res://assets/models/weapons/weapon_marksman.glb",
       "priority": 3.0,
       "slot_id": "module.marksman.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2018,7 +2018,7 @@
       "path": "res://assets/models/weapons/weapon_autocannon.glb",
       "priority": 3.0,
       "slot_id": "module.autocannon.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2029,7 +2029,7 @@
       "path": "res://assets/models/weapons/weapon_shotgun.glb",
       "priority": 3.0,
       "slot_id": "module.shotgun.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2040,7 +2040,7 @@
       "path": "res://assets/models/weapons/weapon_rotary.glb",
       "priority": 3.0,
       "slot_id": "module.minigun.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2051,7 +2051,7 @@
       "path": "res://assets/models/weapons/weapon_gauss.glb",
       "priority": 3.0,
       "slot_id": "module.gauss.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2062,7 +2062,7 @@
       "path": "res://assets/models/weapons/weapon_hand_cannon.glb",
       "priority": 3.0,
       "slot_id": "module.hand_cannon.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2073,7 +2073,7 @@
       "path": "res://assets/models/weapons/weapon_grenade_launcher.glb",
       "priority": 3.0,
       "slot_id": "module.grenade_launcher.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2084,7 +2084,7 @@
       "path": "res://assets/models/weapons/weapon_flamethrower.glb",
       "priority": 3.0,
       "slot_id": "module.flamethrower.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2095,7 +2095,7 @@
       "path": "res://assets/models/weapons/weapon_acid_sprayer.glb",
       "priority": 3.0,
       "slot_id": "module.acid_sprayer.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2106,7 +2106,7 @@
       "path": "res://assets/models/weapons/weapon_siege_cannon.glb",
       "priority": 3.0,
       "slot_id": "module.siege_cannon.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2117,7 +2117,7 @@
       "path": "res://assets/models/mech/modules/mod_shoulder_missile_pod.glb",
       "priority": 3.0,
       "slot_id": "module.missiles.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2128,7 +2128,7 @@
       "path": "res://assets/models/mech/modules/mod_shoulder_missile_pod.glb",
       "priority": 3.0,
       "slot_id": "module.swarm_rack.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2139,7 +2139,7 @@
       "path": "res://assets/models/mech/modules/mod_shoulder_missile_pod.glb",
       "priority": 3.0,
       "slot_id": "module.cluster_rack.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2150,7 +2150,7 @@
       "path": "res://assets/models/mech/modules/mod_shoulder_tesla.glb",
       "priority": 3.0,
       "slot_id": "module.tesla_coil.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2161,7 +2161,7 @@
       "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.jump_pack.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2172,7 +2172,7 @@
       "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.afterburner.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2183,7 +2183,7 @@
       "path": "res://assets/models/mech/modules/mod_back_heat_sinks.glb",
       "priority": 3.0,
       "slot_id": "module.heat_sink_fins.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2194,7 +2194,7 @@
       "path": "res://assets/models/mech/modules/mod_back_shield_gen.glb",
       "priority": 3.0,
       "slot_id": "module.nanite_cloud.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2205,7 +2205,7 @@
       "path": "res://assets/models/mech/modules/mod_legs_sprinter.glb",
       "priority": 3.0,
       "slot_id": "module.sprinter_legs.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2216,7 +2216,7 @@
       "path": "res://assets/models/mech/modules/mod_legs_heavy_tread.glb",
       "priority": 3.0,
       "slot_id": "module.tracked_legs.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2227,7 +2227,7 @@
       "path": "res://assets/models/mech/modules/mod_legs_heavy_tread.glb",
       "priority": 3.0,
       "slot_id": "module.seismic_stompers.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2238,7 +2238,7 @@
       "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.overclocked_reactor.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2249,7 +2249,7 @@
       "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.battery_core.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2260,7 +2260,7 @@
       "path": "res://assets/models/mech/modules/mod_torso_armor.glb",
       "priority": 3.0,
       "slot_id": "module.ablative_plating.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2271,7 +2271,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.thermal_vision.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2282,7 +2282,7 @@
       "path": "res://assets/models/mech/modules/mod_head_radar.glb",
       "priority": 3.0,
       "slot_id": "module.long_range_radar.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2293,7 +2293,7 @@
       "path": "res://assets/models/mech/modules/mod_head_radar.glb",
       "priority": 3.0,
       "slot_id": "module.weak_point_scanner.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2304,7 +2304,7 @@
       "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.overdrive_switch.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2315,7 +2315,7 @@
       "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.phoenix_protocol.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2326,7 +2326,7 @@
       "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.extinguisher.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2337,7 +2337,7 @@
       "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.repair_kit.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2348,7 +2348,7 @@
       "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.coolant_reservoir.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2359,7 +2359,7 @@
       "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.glass_cannon.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2370,7 +2370,7 @@
       "path": "res://assets/models/weapons/weapon_shotgun.glb",
       "priority": 3.0,
       "slot_id": "module.equalizer.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2381,7 +2381,7 @@
       "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.perpetual_motion.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2392,7 +2392,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.last_stand.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2403,7 +2403,7 @@
       "path": "res://assets/models/mech/modules/mod_legs_heavy_tread.glb",
       "priority": 3.0,
       "slot_id": "module.siege_legs.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2414,7 +2414,7 @@
       "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.colossus_heart.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2425,7 +2425,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.incendiary.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2436,7 +2436,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.corrosive.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2447,7 +2447,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.shocking.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2458,7 +2458,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.explosive.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2469,7 +2469,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.armor_piercing.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2480,7 +2480,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.lightweight.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2491,7 +2491,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.reinforced.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2502,7 +2502,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.gyro.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2513,7 +2513,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.overclocked.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2524,7 +2524,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.efficient.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2535,7 +2535,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.long_range.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2546,7 +2546,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.rapid_reload.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2557,7 +2557,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.unstable.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2568,7 +2568,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.overheating.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2579,7 +2579,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.dead_weight.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2590,7 +2590,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.pyro.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2601,7 +2601,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.siege.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2612,7 +2612,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.stormcaller.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2623,7 +2623,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.haggler.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2634,7 +2634,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.cheap_reroll.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2645,7 +2645,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.lucky_charm.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2656,7 +2656,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.second_wind.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2667,7 +2667,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.extra_repair.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2678,7 +2678,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.overcharger.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2689,7 +2689,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.lightning_rod.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2700,7 +2700,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.pyromaniac.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2711,7 +2711,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.deep_pockets.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2722,7 +2722,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.scrap_collector.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2733,7 +2733,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.field_repair_kit.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2744,7 +2744,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.coolant_canister.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2755,7 +2755,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.ammo_pack.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2766,7 +2766,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.power_cell.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2777,7 +2777,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.armor_patch.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2788,7 +2788,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.extra_support_slot.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2799,7 +2799,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.carpet_bomb.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2810,7 +2810,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.napalm.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2821,7 +2821,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.precision_strike.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2832,7 +2832,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.artillery.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2843,7 +2843,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.smoke_shells.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2854,7 +2854,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.emp_shell.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2865,7 +2865,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.flare_shells.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2876,7 +2876,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.attack_drones.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2887,7 +2887,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.repair_drone.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2898,7 +2898,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.supply_drop.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2909,7 +2909,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.danger_close.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2920,7 +2920,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.hail_mary.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2931,7 +2931,7 @@
       "path": "res://assets/models/weapons/weapon_burst_rifle.glb",
       "priority": 3.0,
       "slot_id": "module.repeater.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2942,7 +2942,7 @@
       "path": "res://assets/models/weapons/weapon_marksman.glb",
       "priority": 3.0,
       "slot_id": "module.longbow.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2953,7 +2953,7 @@
       "path": "res://assets/models/weapons/weapon_shotgun.glb",
       "priority": 3.0,
       "slot_id": "module.scattergun.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2964,7 +2964,7 @@
       "path": "res://assets/models/weapons/weapon_siege_cannon.glb",
       "priority": 3.0,
       "slot_id": "module.thunder_cannon.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2975,7 +2975,7 @@
       "path": "res://assets/models/weapons/weapon_flamethrower.glb",
       "priority": 3.0,
       "slot_id": "module.napalm_lobber.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2986,7 +2986,7 @@
       "path": "res://assets/models/weapons/weapon_acid_sprayer.glb",
       "priority": 3.0,
       "slot_id": "module.caustic_rifle.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -2997,7 +2997,7 @@
       "path": "res://assets/models/weapons/weapon_heavy_autocannon.glb",
       "priority": 3.0,
       "slot_id": "module.heavy_autocannon.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3008,7 +3008,7 @@
       "path": "res://assets/models/weapons/weapon_flamethrower.glb",
       "priority": 3.0,
       "slot_id": "module.chain_flamer.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3019,7 +3019,7 @@
       "path": "res://assets/models/weapons/weapon_gauss.glb",
       "priority": 3.0,
       "slot_id": "module.rail_driver.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3030,7 +3030,7 @@
       "path": "res://assets/models/weapons/weapon_plasma.glb",
       "priority": 3.0,
       "slot_id": "module.ion_lance.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3041,7 +3041,7 @@
       "path": "res://assets/models/mech/modules/mod_shoulder_missile_pod.glb",
       "priority": 3.0,
       "slot_id": "module.heavy_missiles.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3052,7 +3052,7 @@
       "path": "res://assets/models/mech/modules/mod_shoulder_missile_pod.glb",
       "priority": 3.0,
       "slot_id": "module.micro_swarm.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3063,7 +3063,7 @@
       "path": "res://assets/models/mech/modules/mod_shoulder_missile_pod.glb",
       "priority": 3.0,
       "slot_id": "module.mortar_rack.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3074,7 +3074,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.vanguard.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3085,7 +3085,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.bulwark.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3096,7 +3096,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.targeting_computer.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3107,7 +3107,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.storm_visor.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3118,7 +3118,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.armored_cockpit.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3129,7 +3129,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.command_uplink.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3140,7 +3140,7 @@
       "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.fusion_core.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3151,7 +3151,7 @@
       "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.capacitor_bank.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3162,7 +3162,7 @@
       "path": "res://assets/models/mech/modules/mod_torso_armor.glb",
       "priority": 3.0,
       "slot_id": "module.reactive_armor.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3173,7 +3173,7 @@
       "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.cryo_core.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3184,7 +3184,7 @@
       "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.hardened_frame.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3195,7 +3195,7 @@
       "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.cargo_frame.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3206,7 +3206,7 @@
       "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.booster_array.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3217,7 +3217,7 @@
       "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.heavy_jets.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3228,7 +3228,7 @@
       "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.radiator_wings.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3239,7 +3239,7 @@
       "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.repair_drone_bay.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3250,7 +3250,7 @@
       "path": "res://assets/models/mech/modules/mod_back_shield_gen.glb",
       "priority": 3.0,
       "slot_id": "module.shield_projector.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3261,7 +3261,7 @@
       "path": "res://assets/models/mech/modules/mod_shoulder_tesla.glb",
       "priority": 3.0,
       "slot_id": "module.arc_projector.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3272,7 +3272,7 @@
       "path": "res://assets/models/mech/modules/mod_legs_sprinter.glb",
       "priority": 3.0,
       "slot_id": "module.skirmisher_legs.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3283,7 +3283,7 @@
       "path": "res://assets/models/mech/modules/mod_legs_sprinter.glb",
       "priority": 3.0,
       "slot_id": "module.strider_legs.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3294,7 +3294,7 @@
       "path": "res://assets/models/mech/modules/mod_legs_sprinter.glb",
       "priority": 3.0,
       "slot_id": "module.hover_legs.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3305,7 +3305,7 @@
       "path": "res://assets/models/mech/modules/mod_legs_sprinter.glb",
       "priority": 3.0,
       "slot_id": "module.anvil_feet.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3316,7 +3316,7 @@
       "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.ammo_feeder.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3327,7 +3327,7 @@
       "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.heat_exchanger.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3338,7 +3338,7 @@
       "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.auxiliary_reactor.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3349,7 +3349,7 @@
       "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.lightning_coupler.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3360,7 +3360,7 @@
       "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.igniter.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3371,7 +3371,7 @@
       "path": "res://assets/models/mech/modules/mod_utility_pod.glb",
       "priority": 3.0,
       "slot_id": "module.emergency_plating.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3382,7 +3382,7 @@
       "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.storm_heart.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3393,7 +3393,7 @@
       "path": "res://assets/models/mech/modules/mod_torso_reactor.glb",
       "priority": 3.0,
       "slot_id": "module.inferno_engine.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3404,7 +3404,7 @@
       "path": "res://assets/models/mech/modules/mod_back_jump_pack.glb",
       "priority": 3.0,
       "slot_id": "module.skyfall_jets.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3415,7 +3415,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.oracle_eye.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3426,7 +3426,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.heavy_caliber.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3437,7 +3437,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.light_caliber.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3448,7 +3448,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.high_velocity.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3459,7 +3459,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.stabilized.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3470,7 +3470,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.wide_blast.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3481,7 +3481,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.cooled.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3492,7 +3492,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.insulated.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3503,7 +3503,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.swift.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3514,7 +3514,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.powered.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3525,7 +3525,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.keen.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3536,7 +3536,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.volatile.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3547,7 +3547,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.sluggish.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3558,7 +3558,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.power_hungry.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3569,7 +3569,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.tinkerer.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3580,7 +3580,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.salvage_rights.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3591,7 +3591,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.loan_shark.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3602,7 +3602,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.four_leaf.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3613,7 +3613,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.field_surgeon.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3624,7 +3624,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.bulk_buyer.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3635,7 +3635,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.reactor_tuning.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3646,7 +3646,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.heavy_frame.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3657,7 +3657,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.hardened_canopy.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3668,7 +3668,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.sprint_tuning.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3679,7 +3679,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.dash_spring.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3690,7 +3690,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.coolant_loop.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3701,7 +3701,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.long_eyes.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3712,7 +3712,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.hunters_mark.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3723,7 +3723,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.demolisher.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3734,7 +3734,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.shield_tuning.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3745,7 +3745,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.thick_skin.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3756,7 +3756,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.jet_fuel.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3767,7 +3767,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.missile_feed.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3778,7 +3778,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.nanite_vial.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3789,7 +3789,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.adrenaline.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3800,7 +3800,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.rainmaker.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3811,7 +3811,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.booster_cell.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3822,7 +3822,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.coolant_flush.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3833,7 +3833,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.targeting_patch.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3844,7 +3844,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.jet_fuel_can.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "mech_modules",
@@ -3855,7 +3855,7 @@
       "path": "res://assets/models/mech/modules/mod_head_visor.glb",
       "priority": 3.0,
       "slot_id": "module.nanite_paste.mesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -3866,7 +3866,7 @@
       "path": "res://assets/audio/sfx/mech/mech_footstep_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.mech_footstep",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -3877,7 +3877,7 @@
       "path": "res://assets/audio/sfx/mech/servo_whine.wav",
       "priority": 2.0,
       "slot_id": "sfx.servo_whine",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -3888,7 +3888,7 @@
       "path": "res://assets/audio/sfx/mech/reactor_hum.wav",
       "priority": 2.0,
       "slot_id": "sfx.reactor_hum",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -3899,7 +3899,7 @@
       "path": "res://assets/audio/sfx/weapons/rotary_spin.wav",
       "priority": 2.0,
       "slot_id": "sfx.rotary_spin",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -3910,7 +3910,7 @@
       "path": "res://assets/audio/sfx/weapons/rotary_fire.wav",
       "priority": 2.0,
       "slot_id": "sfx.rotary_fire",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -3921,7 +3921,7 @@
       "path": "res://assets/audio/sfx/weapons/plasma_whine.wav",
       "priority": 2.0,
       "slot_id": "sfx.plasma_whine",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -3932,7 +3932,7 @@
       "path": "res://assets/audio/sfx/weapons/weapon_plasma_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.weapon_plasma",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -3943,7 +3943,7 @@
       "path": "res://assets/audio/sfx/weapons/weapon_missile_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.weapon_missile",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -3954,7 +3954,7 @@
       "path": "res://assets/audio/sfx/weapons/weapon_melee_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.weapon_melee",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -3965,7 +3965,7 @@
       "path": "res://assets/audio/sfx/weapons/weapon_punch_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.weapon_punch",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -3976,7 +3976,7 @@
       "path": "res://assets/audio/sfx/mech/boost.wav",
       "priority": 2.0,
       "slot_id": "sfx.boost",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -3987,7 +3987,7 @@
       "path": "res://assets/audio/sfx/mech/vent_hiss.wav",
       "priority": 2.0,
       "slot_id": "sfx.vent_hiss",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -3998,7 +3998,7 @@
       "path": "res://assets/audio/sfx/cockpit/overheat.wav",
       "priority": 2.0,
       "slot_id": "sfx.overheat",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4009,7 +4009,7 @@
       "path": "res://assets/audio/sfx/cockpit/alarm_heat.wav",
       "priority": 2.0,
       "slot_id": "sfx.alarm_heat",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4020,7 +4020,7 @@
       "path": "res://assets/audio/sfx/cockpit/alarm_critical.wav",
       "priority": 2.0,
       "slot_id": "sfx.alarm_critical",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4031,7 +4031,7 @@
       "path": "res://assets/audio/sfx/cockpit/alarm_damage.wav",
       "priority": 2.0,
       "slot_id": "sfx.alarm_damage",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4042,7 +4042,7 @@
       "path": "res://assets/audio/sfx/cockpit/alarm_proximity.wav",
       "priority": 2.0,
       "slot_id": "sfx.alarm_proximity",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4053,7 +4053,7 @@
       "path": "res://assets/audio/sfx/cockpit/lock_tone.wav",
       "priority": 2.0,
       "slot_id": "sfx.lock_tone",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4064,7 +4064,7 @@
       "path": "res://assets/audio/sfx/cockpit/lock_solid.wav",
       "priority": 2.0,
       "slot_id": "sfx.lock_solid",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4075,7 +4075,7 @@
       "path": "res://assets/audio/sfx/impacts/hit_armor_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.hit_armor",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4086,7 +4086,7 @@
       "path": "res://assets/audio/sfx/impacts/hit_flesh_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.hit_flesh",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4097,7 +4097,7 @@
       "path": "res://assets/audio/sfx/impacts/hit_weak_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.hit_weak",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4108,7 +4108,7 @@
       "path": "res://assets/audio/sfx/impacts/hit_building_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.hit_building",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4119,7 +4119,7 @@
       "path": "res://assets/audio/sfx/impacts/mech_hit_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.mech_hit",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4130,7 +4130,7 @@
       "path": "res://assets/audio/sfx/impacts/acid_sizzle.wav",
       "priority": 2.0,
       "slot_id": "sfx.acid_sizzle",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4141,7 +4141,7 @@
       "path": "res://assets/audio/sfx/impacts/shock_zap.wav",
       "priority": 2.0,
       "slot_id": "sfx.shock_zap",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4152,7 +4152,7 @@
       "path": "res://assets/audio/sfx/mech/component_destroyed.wav",
       "priority": 2.0,
       "slot_id": "sfx.component_destroyed",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4163,7 +4163,7 @@
       "path": "res://assets/audio/sfx/impacts/shield_block.wav",
       "priority": 2.0,
       "slot_id": "sfx.shield_block",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4174,7 +4174,7 @@
       "path": "res://assets/audio/sfx/impacts/shield_perfect.wav",
       "priority": 2.0,
       "slot_id": "sfx.shield_perfect",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4185,7 +4185,7 @@
       "path": "res://assets/audio/sfx/impacts/shield_break.wav",
       "priority": 2.0,
       "slot_id": "sfx.shield_break",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4196,7 +4196,7 @@
       "path": "res://assets/audio/sfx/cockpit/repair_start.wav",
       "priority": 2.0,
       "slot_id": "sfx.repair_start",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4207,7 +4207,7 @@
       "path": "res://assets/audio/sfx/cockpit/repair_done.wav",
       "priority": 2.0,
       "slot_id": "sfx.repair_done",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4218,7 +4218,7 @@
       "path": "res://assets/audio/sfx/impacts/emp_hit.wav",
       "priority": 2.0,
       "slot_id": "sfx.emp_hit",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4229,7 +4229,7 @@
       "path": "res://assets/audio/sfx/cockpit/glass_crack_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.glass_crack",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4240,7 +4240,7 @@
       "path": "res://assets/audio/sfx/cockpit/glass_splat.wav",
       "priority": 2.0,
       "slot_id": "sfx.glass_splat",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4251,7 +4251,7 @@
       "path": "res://assets/audio/sfx/cockpit/wiper.wav",
       "priority": 2.0,
       "slot_id": "sfx.wiper",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4262,7 +4262,7 @@
       "path": "res://assets/audio/sfx/mech/mech_destroyed.wav",
       "priority": 2.0,
       "slot_id": "sfx.mech_destroyed",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4273,7 +4273,7 @@
       "path": "res://assets/audio/sfx/monsters/monster_footstep_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.monster_footstep",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4284,7 +4284,7 @@
       "path": "res://assets/audio/sfx/monsters/monster_roar.wav",
       "priority": 2.0,
       "slot_id": "sfx.monster_roar",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4295,7 +4295,7 @@
       "path": "res://assets/audio/sfx/monsters/monster_growl_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.monster_growl",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4306,7 +4306,7 @@
       "path": "res://assets/audio/sfx/monsters/monster_pain_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.monster_pain",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4317,7 +4317,7 @@
       "path": "res://assets/audio/sfx/monsters/monster_sever.wav",
       "priority": 2.0,
       "slot_id": "sfx.monster_sever",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4328,7 +4328,7 @@
       "path": "res://assets/audio/sfx/monsters/monster_death.wav",
       "priority": 2.0,
       "slot_id": "sfx.monster_death",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4339,7 +4339,7 @@
       "path": "res://assets/audio/sfx/monsters/monster_landed.wav",
       "priority": 2.0,
       "slot_id": "sfx.monster_landed",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4350,7 +4350,7 @@
       "path": "res://assets/audio/sfx/monsters/acid_gurgle.wav",
       "priority": 2.0,
       "slot_id": "sfx.acid_gurgle",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4361,7 +4361,7 @@
       "path": "res://assets/audio/sfx/monsters/brood_rattle.wav",
       "priority": 2.0,
       "slot_id": "sfx.brood_rattle",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4372,7 +4372,7 @@
       "path": "res://assets/audio/sfx/monsters/charge_snort.wav",
       "priority": 2.0,
       "slot_id": "sfx.charge_snort",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4383,7 +4383,7 @@
       "path": "res://assets/audio/sfx/monsters/claw_windup.wav",
       "priority": 2.0,
       "slot_id": "sfx.claw_windup",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4394,7 +4394,7 @@
       "path": "res://assets/audio/sfx/monsters/beam_charge.wav",
       "priority": 2.0,
       "slot_id": "sfx.beam_charge",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4405,7 +4405,7 @@
       "path": "res://assets/audio/sfx/monsters/grab_windup.wav",
       "priority": 2.0,
       "slot_id": "sfx.grab_windup",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4416,7 +4416,7 @@
       "path": "res://assets/audio/sfx/monsters/roar_inhale.wav",
       "priority": 2.0,
       "slot_id": "sfx.roar_inhale",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4427,7 +4427,7 @@
       "path": "res://assets/audio/sfx/monsters/stomp_windup.wav",
       "priority": 2.0,
       "slot_id": "sfx.stomp_windup",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4438,7 +4438,7 @@
       "path": "res://assets/audio/sfx/monsters/tail_windup.wav",
       "priority": 2.0,
       "slot_id": "sfx.tail_windup",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4449,7 +4449,7 @@
       "path": "res://assets/audio/sfx/monsters/thrash_snarl.wav",
       "priority": 2.0,
       "slot_id": "sfx.thrash_snarl",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4460,7 +4460,7 @@
       "path": "res://assets/audio/sfx/monsters/rage_howl.wav",
       "priority": 2.0,
       "slot_id": "sfx.rage_howl",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4471,7 +4471,7 @@
       "path": "res://assets/audio/sfx/monsters/acid_spit.wav",
       "priority": 2.0,
       "slot_id": "sfx.acid_spit",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4482,7 +4482,7 @@
       "path": "res://assets/audio/sfx/monsters/brood_swarm.wav",
       "priority": 2.0,
       "slot_id": "sfx.brood_swarm",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4493,7 +4493,7 @@
       "path": "res://assets/audio/sfx/monsters/charge.wav",
       "priority": 2.0,
       "slot_id": "sfx.charge",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4504,7 +4504,7 @@
       "path": "res://assets/audio/sfx/monsters/claw_swipe.wav",
       "priority": 2.0,
       "slot_id": "sfx.claw_swipe",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4515,7 +4515,7 @@
       "path": "res://assets/audio/sfx/monsters/core_beam.wav",
       "priority": 2.0,
       "slot_id": "sfx.core_beam",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4526,7 +4526,7 @@
       "path": "res://assets/audio/sfx/monsters/grab.wav",
       "priority": 2.0,
       "slot_id": "sfx.grab",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4537,7 +4537,7 @@
       "path": "res://assets/audio/sfx/monsters/roar.wav",
       "priority": 2.0,
       "slot_id": "sfx.roar",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4548,7 +4548,7 @@
       "path": "res://assets/audio/sfx/monsters/stomp.wav",
       "priority": 2.0,
       "slot_id": "sfx.stomp",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4559,7 +4559,7 @@
       "path": "res://assets/audio/sfx/monsters/tail_sweep.wav",
       "priority": 2.0,
       "slot_id": "sfx.tail_sweep",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4570,7 +4570,7 @@
       "path": "res://assets/audio/sfx/monsters/thrash.wav",
       "priority": 2.0,
       "slot_id": "sfx.thrash",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4581,7 +4581,7 @@
       "path": "res://assets/audio/sfx/monsters/wounded_rage.wav",
       "priority": 2.0,
       "slot_id": "sfx.wounded_rage",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4592,7 +4592,7 @@
       "path": "res://assets/audio/sfx/destruction/building_collapse_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.building_collapse",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4603,7 +4603,7 @@
       "path": "res://assets/audio/sfx/destruction/building_crack_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.building_crack",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4614,7 +4614,7 @@
       "path": "res://assets/audio/sfx/destruction/debris_whistle.wav",
       "priority": 2.0,
       "slot_id": "sfx.debris_whistle",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4625,7 +4625,7 @@
       "path": "res://assets/audio/sfx/destruction/debris_impact_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.debris_impact",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4636,7 +4636,7 @@
       "path": "res://assets/audio/sfx/destruction/debris_small_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.debris_small",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4647,7 +4647,7 @@
       "path": "res://assets/audio/sfx/destruction/hazard_explosion_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.hazard_explosion",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4658,7 +4658,7 @@
       "path": "res://assets/audio/sfx/destruction/explosion_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.explosion",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4669,7 +4669,7 @@
       "path": "res://assets/audio/sfx/destruction/power_down.wav",
       "priority": 2.0,
       "slot_id": "sfx.power_down",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4680,7 +4680,7 @@
       "path": "res://assets/audio/ambience/siren.ogg",
       "priority": 2.0,
       "slot_id": "sfx.siren",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4691,7 +4691,7 @@
       "path": "res://assets/audio/ambience/distant_boom_01.ogg",
       "priority": 2.0,
       "slot_id": "sfx.distant_boom",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4702,7 +4702,7 @@
       "path": "res://assets/audio/ambience/wind_loop.ogg",
       "priority": 2.0,
       "slot_id": "sfx.wind_loop",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4713,7 +4713,7 @@
       "path": "res://assets/audio/ambience/rain_hull.ogg",
       "priority": 2.0,
       "slot_id": "sfx.rain_hull",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4724,7 +4724,7 @@
       "path": "res://assets/audio/ambience/thunder_01.ogg",
       "priority": 2.0,
       "slot_id": "sfx.thunder",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4735,7 +4735,7 @@
       "path": "res://assets/audio/voice/radio_static_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.radio_static",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4746,7 +4746,7 @@
       "path": "res://assets/audio/music/music_ambient.ogg",
       "priority": 2.0,
       "slot_id": "sfx.music_ambient",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4757,7 +4757,7 @@
       "path": "res://assets/audio/music/music_percussion.ogg",
       "priority": 2.0,
       "slot_id": "sfx.music_percussion",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4768,7 +4768,7 @@
       "path": "res://assets/audio/music/music_full.ogg",
       "priority": 2.0,
       "slot_id": "sfx.music_full",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4779,7 +4779,7 @@
       "path": "res://assets/audio/music/stinger_start.ogg",
       "priority": 2.0,
       "slot_id": "sfx.stinger_start",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4790,7 +4790,7 @@
       "path": "res://assets/audio/music/stinger_phase.ogg",
       "priority": 2.0,
       "slot_id": "sfx.stinger_phase",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4801,7 +4801,7 @@
       "path": "res://assets/audio/music/stinger_victory.ogg",
       "priority": 2.0,
       "slot_id": "sfx.stinger_victory",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4812,7 +4812,7 @@
       "path": "res://assets/audio/music/stinger_defeat.ogg",
       "priority": 2.0,
       "slot_id": "sfx.stinger_defeat",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4823,7 +4823,7 @@
       "path": "res://assets/audio/sfx/mech/grapple_strain.wav",
       "priority": 2.0,
       "slot_id": "sfx.grapple_strain",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4834,7 +4834,7 @@
       "path": "res://assets/audio/sfx/impacts/grapple_rip.wav",
       "priority": 2.0,
       "slot_id": "sfx.grapple_rip",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4845,7 +4845,7 @@
       "path": "res://assets/audio/sfx/mech/finisher_charge.wav",
       "priority": 2.0,
       "slot_id": "sfx.finisher_charge",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4856,7 +4856,7 @@
       "path": "res://assets/audio/sfx/impacts/finisher_thrust.wav",
       "priority": 2.0,
       "slot_id": "sfx.finisher_thrust",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4867,7 +4867,7 @@
       "path": "res://assets/audio/sfx/cockpit/boot_up.wav",
       "priority": 2.0,
       "slot_id": "sfx.boot_up",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4878,7 +4878,7 @@
       "path": "res://assets/audio/sfx/ui/ui_click_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.ui_click",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4889,7 +4889,7 @@
       "path": "res://assets/audio/sfx/mech/jets_roar.wav",
       "priority": 2.0,
       "slot_id": "sfx.jets_roar",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4900,7 +4900,7 @@
       "path": "res://assets/audio/sfx/mech/speed_wind.wav",
       "priority": 2.0,
       "slot_id": "sfx.speed_wind",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4911,7 +4911,7 @@
       "path": "res://assets/audio/sfx/mech/mech_slide.wav",
       "priority": 2.0,
       "slot_id": "sfx.mech_slide",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4922,7 +4922,7 @@
       "path": "res://assets/audio/sfx/impacts/air_slam.wav",
       "priority": 2.0,
       "slot_id": "sfx.air_slam",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4933,7 +4933,7 @@
       "path": "res://assets/audio/sfx/weapons/weapon_burst_rifle_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.weapon_burst_rifle",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4944,7 +4944,7 @@
       "path": "res://assets/audio/sfx/weapons/weapon_marksman_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.weapon_marksman",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4955,7 +4955,7 @@
       "path": "res://assets/audio/sfx/weapons/weapon_autocannon_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.weapon_autocannon",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4966,7 +4966,7 @@
       "path": "res://assets/audio/sfx/weapons/weapon_shotgun_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.weapon_shotgun",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4977,7 +4977,7 @@
       "path": "res://assets/audio/sfx/mech/overdrive.wav",
       "priority": 2.0,
       "slot_id": "sfx.overdrive",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4988,7 +4988,7 @@
       "path": "res://assets/audio/sfx/mech/meltdown.wav",
       "priority": 2.0,
       "slot_id": "sfx.meltdown",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -4999,7 +4999,7 @@
       "path": "res://assets/audio/sfx/monsters/monster_adapt.wav",
       "priority": 2.0,
       "slot_id": "sfx.monster_adapt",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -5010,7 +5010,7 @@
       "path": "res://assets/audio/sfx/monsters/breath_inhale.wav",
       "priority": 2.0,
       "slot_id": "sfx.breath_inhale",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -5021,7 +5021,7 @@
       "path": "res://assets/audio/sfx/monsters/aura_hum.wav",
       "priority": 2.0,
       "slot_id": "sfx.aura_hum",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -5032,7 +5032,7 @@
       "path": "res://assets/audio/sfx/monsters/fire_breath.wav",
       "priority": 2.0,
       "slot_id": "sfx.fire_breath",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -5043,7 +5043,7 @@
       "path": "res://assets/audio/sfx/monsters/shock_aura.wav",
       "priority": 2.0,
       "slot_id": "sfx.shock_aura",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -5054,7 +5054,7 @@
       "path": "res://assets/audio/sfx/weapons/weapon_repeater_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.weapon_repeater",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -5065,7 +5065,7 @@
       "path": "res://assets/audio/sfx/weapons/weapon_longbow_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.weapon_longbow",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -5076,7 +5076,7 @@
       "path": "res://assets/audio/sfx/weapons/weapon_scattergun_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.weapon_scattergun",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -5087,7 +5087,7 @@
       "path": "res://assets/audio/sfx/weapons/weapon_caustic_rifle_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.weapon_caustic_rifle",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -5098,7 +5098,7 @@
       "path": "res://assets/audio/sfx/weapons/weapon_heavy_autocannon_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.weapon_heavy_autocannon",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -5109,7 +5109,7 @@
       "path": "res://assets/audio/sfx/weapons/weapon_ion_lance_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.weapon_ion_lance",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -5120,7 +5120,7 @@
       "path": "res://assets/audio/sfx/impacts/concussion_ring.wav",
       "priority": 2.0,
       "slot_id": "sfx.concussion_ring",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -5131,7 +5131,7 @@
       "path": "res://assets/audio/sfx/impacts/impact_rumble.wav",
       "priority": 2.0,
       "slot_id": "sfx.impact_rumble",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -5142,7 +5142,7 @@
       "path": "res://assets/audio/sfx/destruction/building_groan.wav",
       "priority": 2.0,
       "slot_id": "sfx.building_groan",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -5153,7 +5153,7 @@
       "path": "res://assets/audio/sfx/destruction/glass_burst_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.glass_burst",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "audio",
@@ -5164,7 +5164,7 @@
       "path": "res://assets/audio/sfx/impacts/debris_ping_01.wav",
       "priority": 2.0,
       "slot_id": "sfx.debris_ping",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_buildings",
@@ -5175,7 +5175,7 @@
       "path": "res://assets/models/city/cell_wall_intact.glb",
       "priority": 3.0,
       "slot_id": "city.building.dam",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_buildings",
@@ -5186,7 +5186,7 @@
       "path": "res://assets/models/city/cell_wall_intact.glb",
       "priority": 3.0,
       "slot_id": "city.building.highway",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_buildings",
@@ -5197,7 +5197,7 @@
       "path": "res://assets/models/city/cell_window_residential.glb",
       "priority": 3.0,
       "slot_id": "city.building.house",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_buildings",
@@ -5208,7 +5208,7 @@
       "path": "res://assets/models/city/cell_window_office.glb",
       "priority": 3.0,
       "slot_id": "city.building.landmark",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_buildings",
@@ -5219,7 +5219,7 @@
       "path": "res://assets/models/city/cell_window_office.glb",
       "priority": 3.0,
       "slot_id": "city.building.office",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_buildings",
@@ -5230,7 +5230,7 @@
       "path": "res://assets/models/city/cell_window_residential.glb",
       "priority": 3.0,
       "slot_id": "city.building.residential",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_buildings",
@@ -5241,7 +5241,7 @@
       "path": "res://assets/models/city/cell_window_residential.glb",
       "priority": 3.0,
       "slot_id": "city.building.warehouse",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_buildings",
@@ -5252,7 +5252,7 @@
       "path": "res://assets/models/city/fracture_chunk_large.glb",
       "priority": 3.0,
       "slot_id": "city.fracture.patterns",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_props",
@@ -5263,7 +5263,7 @@
       "path": "res://assets/models/industrial/prop_canopy.glb",
       "priority": 3.0,
       "slot_id": "city.prop.canopy",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_props",
@@ -5274,7 +5274,7 @@
       "path": "res://assets/models/vehicles/prop_car.glb",
       "priority": 3.0,
       "slot_id": "city.prop.car",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_props",
@@ -5285,7 +5285,7 @@
       "path": "res://assets/models/industrial/prop_fuel_pump.glb",
       "priority": 3.0,
       "slot_id": "city.prop.fuel_pump",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_props",
@@ -5296,7 +5296,7 @@
       "path": "res://assets/models/industrial/prop_fuel_tank.glb",
       "priority": 3.0,
       "slot_id": "city.prop.fuel_tank",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_props",
@@ -5307,7 +5307,7 @@
       "path": "res://assets/models/props/prop_lamp_post.glb",
       "priority": 3.0,
       "slot_id": "city.prop.lamp_post",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_props",
@@ -5318,7 +5318,7 @@
       "path": "res://assets/models/industrial/prop_shop.glb",
       "priority": 3.0,
       "slot_id": "city.prop.shop",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_props",
@@ -5329,7 +5329,7 @@
       "path": "res://assets/models/industrial/prop_transformer.glb",
       "priority": 3.0,
       "slot_id": "city.prop.transformer",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "city_props",
@@ -5340,7 +5340,7 @@
       "path": "res://assets/models/props/prop_tree.glb",
       "priority": 3.0,
       "slot_id": "city.prop.tree",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "monsters",
@@ -5352,7 +5352,7 @@
       "path": "res://assets/models/monsters/part_head.glb",
       "priority": 4.0,
       "slot_id": "monster.part.head",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "monsters",
@@ -5364,7 +5364,7 @@
       "path": "res://assets/models/monsters/part_jaw.glb",
       "priority": 4.0,
       "slot_id": "monster.part.jaw",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "monsters",
@@ -5376,7 +5376,7 @@
       "path": "res://assets/models/monsters/part_torso.glb",
       "priority": 4.0,
       "slot_id": "monster.part.torso",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "monsters",
@@ -5388,7 +5388,7 @@
       "path": "res://assets/models/monsters/part_left_arm.glb",
       "priority": 4.0,
       "slot_id": "monster.part.left_arm",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "monsters",
@@ -5400,7 +5400,7 @@
       "path": "res://assets/models/monsters/part_right_arm.glb",
       "priority": 4.0,
       "slot_id": "monster.part.right_arm",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "monsters",
@@ -5412,7 +5412,7 @@
       "path": "res://assets/models/monsters/part_left_leg.glb",
       "priority": 4.0,
       "slot_id": "monster.part.left_leg",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "monsters",
@@ -5424,7 +5424,7 @@
       "path": "res://assets/models/monsters/part_right_leg.glb",
       "priority": 4.0,
       "slot_id": "monster.part.right_leg",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "monsters",
@@ -5436,7 +5436,7 @@
       "path": "res://assets/models/monsters/part_tail.glb",
       "priority": 4.0,
       "slot_id": "monster.part.tail",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "monsters",
@@ -5448,7 +5448,7 @@
       "path": "res://assets/models/monsters/part_plate.glb",
       "priority": 4.0,
       "slot_id": "monster.part.plate",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "monsters",
@@ -5460,7 +5460,7 @@
       "path": "res://assets/models/monsters/part_core.glb",
       "priority": 4.0,
       "slot_id": "monster.part.core",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "monsters",
@@ -5472,7 +5472,7 @@
       "path": "res://assets/models/monsters/plan_biped.glb",
       "priority": 4.0,
       "slot_id": "monster.plan.biped",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "monsters",
@@ -5484,7 +5484,7 @@
       "path": "res://assets/models/monsters/plan_quadruped.glb",
       "priority": 4.0,
       "slot_id": "monster.plan.quadruped",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "monsters",
@@ -5496,7 +5496,7 @@
       "path": "res://assets/models/monsters/plan_serpentine.glb",
       "priority": 4.0,
       "slot_id": "monster.plan.serpentine",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "monsters",
@@ -5508,7 +5508,7 @@
       "path": "res://assets/models/monsters/plan_flyer.glb",
       "priority": 4.0,
       "slot_id": "monster.plan.flyer",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "monsters",
@@ -5520,7 +5520,7 @@
       "path": "res://assets/models/monsters/plan_hive.glb",
       "priority": 4.0,
       "slot_id": "monster.plan.hive",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5531,7 +5531,7 @@
       "path": "res://assets/textures/vfx/fb_muzzle_flash.png",
       "priority": 4.0,
       "slot_id": "vfx.muzzle_flash",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5542,7 +5542,7 @@
       "path": "res://assets/textures/vfx/fb_sparks.png",
       "priority": 4.0,
       "slot_id": "vfx.sparks",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5553,7 +5553,7 @@
       "path": "res://assets/textures/vfx/fb_sparks.png",
       "priority": 4.0,
       "slot_id": "vfx.pale_sparks",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5564,7 +5564,7 @@
       "path": "res://assets/textures/vfx/fb_blood_mist.png",
       "priority": 4.0,
       "slot_id": "vfx.blood_puff",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5575,7 +5575,7 @@
       "path": "res://assets/textures/vfx/fb_blood_mist.png",
       "priority": 4.0,
       "slot_id": "vfx.blood_spray",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5586,7 +5586,7 @@
       "path": "res://assets/textures/vfx/fb_blood_mist.png",
       "priority": 4.0,
       "slot_id": "vfx.blood_mist",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5597,7 +5597,7 @@
       "path": "res://assets/textures/vfx/fb_blood_mist.png",
       "priority": 4.0,
       "slot_id": "vfx.gore_chunks",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5608,7 +5608,7 @@
       "path": "res://assets/textures/vfx/fb_glass_shards.png",
       "priority": 4.0,
       "slot_id": "vfx.bone_shards",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5619,7 +5619,7 @@
       "path": "res://assets/textures/vfx/fb_dust_cloud.png",
       "priority": 4.0,
       "slot_id": "vfx.rubble_puff",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5630,7 +5630,7 @@
       "path": "res://assets/textures/vfx/fb_explosion.png",
       "priority": 4.0,
       "slot_id": "vfx.explosion",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5641,7 +5641,7 @@
       "path": "res://assets/textures/vfx/fb_explosion.png",
       "priority": 4.0,
       "slot_id": "vfx.explosion_large",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5652,7 +5652,7 @@
       "path": "res://assets/textures/vfx/fb_electric_arc.png",
       "priority": 4.0,
       "slot_id": "vfx.plasma_burst",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5663,7 +5663,7 @@
       "path": "res://assets/textures/vfx/fb_acid_splash.png",
       "priority": 4.0,
       "slot_id": "vfx.acid_splash",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5674,7 +5674,7 @@
       "path": "res://assets/textures/vfx/fb_dust_cloud.png",
       "priority": 4.0,
       "slot_id": "vfx.dust_cloud",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5685,7 +5685,7 @@
       "path": "res://assets/textures/vfx/fb_dust_cloud.png",
       "priority": 4.0,
       "slot_id": "vfx.footstep_dust",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5696,7 +5696,7 @@
       "path": "res://assets/textures/vfx/fb_electric_arc.png",
       "priority": 4.0,
       "slot_id": "vfx.shield_hit",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5707,7 +5707,7 @@
       "path": "res://assets/textures/vfx/fb_electric_arc.png",
       "priority": 4.0,
       "slot_id": "vfx.electric_arcs",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5718,7 +5718,7 @@
       "path": "res://assets/textures/vfx/fb_glass_shards.png",
       "priority": 4.0,
       "slot_id": "vfx.glass_shards",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5729,7 +5729,7 @@
       "path": "res://assets/textures/vfx/fb_sparks.png",
       "priority": 4.0,
       "slot_id": "vfx.shell_casings",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5740,7 +5740,7 @@
       "path": "res://assets/textures/vfx/fb_sparks.png",
       "priority": 4.0,
       "slot_id": "vfx.cockpit_sparks",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5751,7 +5751,7 @@
       "path": "res://assets/textures/vfx/fb_dust_cloud.png",
       "priority": 4.0,
       "slot_id": "vfx.debris_dust",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5762,7 +5762,7 @@
       "path": "res://assets/textures/vfx/fb_blood_mist.png",
       "priority": 4.0,
       "slot_id": "vfx.wound_ooze",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5773,7 +5773,7 @@
       "path": "res://assets/textures/vfx/fb_dust_column.png",
       "priority": 4.0,
       "slot_id": "vfx.dust_column",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5784,7 +5784,7 @@
       "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4.0,
       "slot_id": "vfx.bird_scatter",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5795,7 +5795,7 @@
       "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4.0,
       "slot_id": "vfx.missile_trail",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5806,7 +5806,7 @@
       "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4.0,
       "slot_id": "vfx.steam",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5817,7 +5817,7 @@
       "path": "res://assets/textures/vfx/fb_fire.png",
       "priority": 4.0,
       "slot_id": "vfx.thruster",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5828,7 +5828,7 @@
       "path": "res://assets/textures/vfx/fb_fire.png",
       "priority": 4.0,
       "slot_id": "vfx.fire",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5839,7 +5839,7 @@
       "path": "res://assets/textures/vfx/fb_dust_column.png",
       "priority": 4.0,
       "slot_id": "vfx.smoke_column",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5850,7 +5850,7 @@
       "path": "res://assets/textures/vfx/fb_blood_mist.png",
       "priority": 4.0,
       "slot_id": "vfx.blood_fountain",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5861,7 +5861,7 @@
       "path": "res://assets/textures/vfx/fb_sparks.png",
       "priority": 4.0,
       "slot_id": "vfx.spark_fountain",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5872,7 +5872,7 @@
       "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4.0,
       "slot_id": "vfx.coolant_spray",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5883,7 +5883,7 @@
       "path": "res://assets/textures/vfx/fb_sparks.png",
       "priority": 4.0,
       "slot_id": "vfx.rain",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5894,7 +5894,7 @@
       "path": "res://assets/textures/vfx/fb_dust_cloud.png",
       "priority": 4.0,
       "slot_id": "vfx.snow",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5905,7 +5905,7 @@
       "path": "res://assets/textures/vfx/fb_dust_cloud.png",
       "priority": 4.0,
       "slot_id": "vfx.sand",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "vfx",
@@ -5916,7 +5916,7 @@
       "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4.0,
       "slot_id": "vfx.ash",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "biomes",
@@ -5933,7 +5933,7 @@
       "path": "res://assets/models/nature/tree_broadleaf.glb",
       "priority": 5.0,
       "slot_id": "biome.city.kit",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "biomes",
@@ -5950,7 +5950,7 @@
       "path": "res://assets/models/nature/biome_dam_buttress.glb",
       "priority": 5.0,
       "slot_id": "biome.dam.kit",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "biomes",
@@ -5967,7 +5967,7 @@
       "path": "res://assets/models/nature/biome_oil_derrick.glb",
       "priority": 5.0,
       "slot_id": "biome.desert.kit",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "biomes",
@@ -5984,7 +5984,7 @@
       "path": "res://assets/models/nature/tree_conifer.glb",
       "priority": 5.0,
       "slot_id": "biome.forest.kit",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "biomes",
@@ -6001,7 +6001,7 @@
       "path": "res://assets/models/nature/rock_cliff_pillar.glb",
       "priority": 5.0,
       "slot_id": "biome.mountains.kit",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "biomes",
@@ -6018,7 +6018,7 @@
       "path": "res://assets/models/nature/tree_swamp_cypress.glb",
       "priority": 5.0,
       "slot_id": "biome.swamp.kit",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "biomes",
@@ -6035,7 +6035,7 @@
       "path": "res://assets/models/nature/biome_ice_floe.glb",
       "priority": 5.0,
       "slot_id": "biome.tundra.kit",
-      "status": "real"
+      "status": "generated"
     },
     {
       "category": "biomes",
@@ -6052,7 +6052,7 @@
       "path": "res://assets/models/nature/biome_volcanic_vent.glb",
       "priority": 5.0,
       "slot_id": "biome.volcanic.kit",
-      "status": "real"
+      "status": "generated"
     }
   ]
 }

@@ -38,6 +38,12 @@ func set_boot(v: float) -> void:
 
 
 func _process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(delta)
+	PerfProbe.stop(&"hud.process", probe_t0)
+
+
+func _probed_process(delta: float) -> void:
 	_emp_left = maxf(_emp_left - delta, 0.0)
 	if mech:
 		degradation = mech.integrity.hud_degradation()

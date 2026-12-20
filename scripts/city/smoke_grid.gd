@@ -116,15 +116,37 @@ func step(dt: float) -> void:
 	var next_lo := Vector2i(w, h)
 	var next_hi := Vector2i(-1, -1)
 	var count: int = 0
+	last_step_cells = (x1 - x0 + 1) * (y1 - y0 + 1)
+	# The wind shift is the same for every cell, so the bilinear sample of
+	# the source point has the same offset and weights everywhere: read the
+	# four cells inline (this loop was 5 calls a cell, 18 ms on a wide plume).
+	var sh: Vector2 = -back / cell
+	var ox: int = floori(sh.x)
+	var oy: int = floori(sh.y)
+	var fx: float = sh.x - float(ox)
+	var fy: float = sh.y - float(oy)
+	var w00: float = (1.0 - fx) * (1.0 - fy) * fade
+	var w10: float = fx * (1.0 - fy) * fade
+	var w01: float = (1.0 - fx) * fy * fade
+	var w11: float = fx * fy * fade
 	for y: int in range(y0, y1 + 1):
+		var sy: int = y + oy
+		var in0: bool = sy >= 0 and sy < h
+		var in1: bool = sy + 1 >= 0 and sy + 1 < h
+		var r0: int = sy * w
+		var r1: int = r0 + w
 		for x: int in range(x0, x1 + 1):
-			last_step_cells += 1
-			var p: Vector2 = origin + (Vector2(x, y) + Vector2(0.5, 0.5)) * cell
-			var v: float = sample(p - back) * fade
+			var sx: int = x + ox
+			var a0: bool = sx >= 0 and sx < w
+			var a1: bool = sx + 1 >= 0 and sx + 1 < w
+			var v: float = 0.0
+			if in0:
+				v += (w00 * density[r0 + sx] if a0 else 0.0) + (w10 * density[r0 + sx + 1] if a1 else 0.0)
+			if in1:
+				v += (w01 * density[r1 + sx] if a0 else 0.0) + (w11 * density[r1 + sx + 1] if a1 else 0.0)
 			if v <= ACTIVE_EPSILON:
 				continue
-			var i: int = x + y * w
-			_next[i] = v
+			_next[x + y * w] = v
 			count += 1
 			if next_hi.x < next_lo.x:
 				next_lo = Vector2i(x, y)

@@ -197,6 +197,12 @@ func _footprint(b: Building) -> Rect2:
 
 
 func _process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(delta)
+	PerfProbe.stop(&"city.process", probe_t0)
+
+
+func _probed_process(delta: float) -> void:
 	_sim_clock += delta
 	if _sim_clock < layout.fire_tick:
 		return
@@ -213,7 +219,9 @@ func _process(delta: float) -> void:
 		smoke.add(fire.center(i), layout.smoke_per_fire)
 		_smoke_live = true
 	if _smoke_live:
+		var probe_t0: int = PerfProbe.start()
 		smoke.step(dt)
+		PerfProbe.stop(&"city.smoke_step", probe_t0)
 		_smoke_live = not fire.burning.is_empty() or smoke.active_count() > 0
 
 
@@ -326,6 +334,12 @@ func queue_integrity(b: Building) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_physics_process(_delta)
+	PerfProbe.stop(&"city.physics_process", probe_t0)
+
+
+func _probed_physics_process(_delta: float) -> void:
 	var start: int = Time.get_ticks_usec()
 	var budget: float = layout.integrity_budget_ms * 1000.0
 	while not _pending.is_empty():

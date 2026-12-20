@@ -44,3 +44,17 @@ func test_no_global_random_calls() -> void:
 			if re.search(lines[i]):
 				hits.append("%s:%d" % [f, i + 1])
 	assert_eq(hits.size(), 0, "global random calls (use RunRng): " + ", ".join(hits))
+
+
+## Spec v2.3 2.2: every per-frame callback reports to PerfProbe, so the perf
+## scenes and the F3 budget view see every system (dev tools excepted).
+func test_per_frame_callbacks_report_to_perf_probe() -> void:
+	var re := RegEx.create_from_string("\\nfunc (_process|_physics_process|_draw)\\(.*\\n\\tvar probe_t0: int = PerfProbe.start\\(\\)|\\nfunc (_process|_physics_process|_draw)\\(")
+	var bad: Array[String] = []
+	for f: String in _all_files():
+		if not f.ends_with(".gd") or f.contains("/dev/") or f.contains("/lookdev/") or f.ends_with("debug_overlay.gd") or f.ends_with("target_dummy.gd"):
+			continue
+		for m: RegExMatch in re.search_all(FileAccess.get_file_as_string(f)):
+			if not m.get_string().contains("PerfProbe"):
+				bad.append("%s %s" % [f.get_file(), m.get_string(2)])
+	assert_eq(bad.size(), 0, "per-frame callbacks without PerfProbe: " + ", ".join(bad))

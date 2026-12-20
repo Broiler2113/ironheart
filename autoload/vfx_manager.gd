@@ -40,6 +40,10 @@ const WAVE_TIME: float = 0.5
 
 var _pools: Dictionary = {}  ## effect -> {"nodes": Array[Node3D], "next": int}
 var _flashes: Array[Dictionary] = []
+## Effect light flashes at once: a third of the dynamic-light budget (spec
+## v2.3 2.3; fires, the cockpit and the monster's core use the rest). A new
+## flash takes over the oldest.
+var max_flashes: int = maxi(int(PerfBudgets.get_budgets().lights_shadowless / 3.0), 1)
 var _rings: Array[Dictionary] = []
 var _waves: Array[Dictionary] = []
 var _pulses: Array[Dictionary] = []  ## pulsing fountains: {p, t, dur, ratio}
@@ -125,6 +129,10 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 			p.emitting = true
 	if fx.has_meta(&"light"):
 		var light: OmniLight3D = fx.get_meta(&"light") as OmniLight3D
+		while _flashes.size() >= max_flashes:
+			var old: OmniLight3D = _flashes.pop_front()["light"] as OmniLight3D
+			if is_instance_valid(old):
+				old.visible = false
 		_flashes.append({"light": light, "t": 0.0, "dur": float(fx.get_meta(&"light_time")),
 			"energy": float(fx.get_meta(&"light_energy")) * sqrt(scale), "range": light.omni_range})
 	if fx.has_meta(&"ring"):
@@ -257,6 +265,12 @@ func clear() -> void:
 
 
 func _process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(delta)
+	PerfProbe.stop(&"vfx_manager.process", probe_t0)
+
+
+func _probed_process(delta: float) -> void:
 	_time += delta
 	var i: int = _budget.size() - 1
 	while i >= 0:

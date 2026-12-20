@@ -178,7 +178,7 @@ func _mount_sculpted_details() -> void:
 
 
 func _attach_detail(slot_id: String, parent: Node3D) -> void:
-	if parent == null or not ContentRegistry.is_real(slot_id):
+	if parent == null or not ContentRegistry.has_asset(slot_id):
 		return
 	var gpath: String = ContentRegistry.resolve_path(slot_id)
 	if gpath == "" or not gpath.ends_with(".glb") or not ResourceLoader.exists(gpath):

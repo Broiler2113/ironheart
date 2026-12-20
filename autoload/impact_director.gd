@@ -132,6 +132,12 @@ func all_profile_ids() -> Array[StringName]:
 
 
 func _process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(delta)
+	PerfProbe.stop(&"impact_director.process", probe_t0)
+
+
+func _probed_process(delta: float) -> void:
 	step_budgets(delta)
 
 

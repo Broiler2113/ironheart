@@ -1,0 +1,214 @@
+extends Scenario
+## Spec v2.3 2.5 perf scenarios. One script, one tiny .tscn per `kind`. Each
+## runs a load for `duration` seconds on the Medium tier, samples every
+## physics frame and writes user://perf/<kind>.csv (one row a second) plus a
+## row in user://perf/summary.csv. The checks are the hardware-independent
+## counts of data/perf/budgets.tres (the CI gate); frame time is reported,
+## not gated, because it needs the reference machine (docs/PERF_REPORT.md).
+## Draw calls, triangles and VRAM read 0 headless: tools/capture.sh measures
+## them on the real renderer.
+
+const STREAM_WORLD: String = "res://scenes/world/stream_world.tscn"
+
+@export var kind: StringName = &""
+@export var duration: float = 30.0
+
+var budgets: PerfBudgets = PerfBudgets.get_budgets()
+var frame_ms: PackedFloat32Array = []
+var rows: PackedStringArray = ["t,frame_ms_mean,frame_ms_max,particles,emitters,lights,shadowed,bodies,fires,nodes,ram_mb,draw_calls,primitives"]
+var peak: Dictionary = {"particles": 0, "emitters": 0, "lights": 0, "shadowed": 0, "bodies": 0, "fires": 0, "nodes": 0, "ram_mb": 0}
+var _second: PackedFloat32Array = []
+var _last: int = 0
+var _sampling: bool = false
+var _t: float = 0.0
+var _counts: Dictionary = {}
+var _own_usec: int = 0  ## this sampler's own time, taken off the next frame
+var probe_sum: Dictionary = {}  ## PerfProbe key -> total usec
+var probe_peak: Dictionary = {}  ## PerfProbe key -> worst frame usec
+
+
+func _enter_tree() -> void:
+	if kind == &"streaming_sprint":
+		scene_path = STREAM_WORLD
+
+
+func configure_arena(a: Arena) -> void:
+	Settings.quality = Settings.Quality.MEDIUM
+	Settings.apply()
+	if kind in [&"dense_forest", &"fire_spread_forest"]:
+		a.biome = BiomeDef.get_def(&"forest")
+	if kind == &"storm_weather":
+		WeatherManager.set_plan(&"storm", &"autumn", &"day")
+
+
+func run() -> void:
+	timeout_sec = duration + 240.0
+	GameState.god_mode = true
+	AudioManager.wait_ready()
+	if arena:
+		while arena.is_loading():
+			await get_tree().process_frame
+	else:
+		var w: StreamWorld = scene as StreamWorld
+		while not w.streamer.idle():
+			await get_tree().process_frame
+	get_tree().physics_frame.connect(_sample)
+	PerfProbe.enabled = true
+	PerfProbe.frame.clear()
+	_sampling = true
+	await _load()
+	while _t < duration:
+		await get_tree().physics_frame
+	_sampling = false
+	_report()
+
+
+## Starts the load this kind measures.
+func _load() -> void:
+	match kind:
+		&"streaming_sprint":
+			var w: StreamWorld = scene as StreamWorld
+			w.mech.set_controller(ScriptedPilot.new())
+			var dir := Vector3(1.0, 0.0, 0.0)
+			get_tree().physics_frame.connect(func() -> void:
+				if _sampling:
+					w.mech.global_position += dir * 100.0 / 60.0)
+			return
+		&"mass_collapse":
+			arena.monster.ai.frozen = true
+			var b: Building = arena.city.tallest()
+			var near: Array[Building] = arena.city.buildings.filter(func(o: Building) -> bool:
+				return o != b and o.global_position.distance_to(b.global_position) < 90.0)
+			_collapse(b)
+			for o: Building in near.slice(0, 4):
+				_collapse(o)
+			return
+		&"persistent_rubble_1m":
+			# Pre-S3 there is no debris record layer; the closest load is
+			# repeated debris storms baking into DebrisPool blocks.
+			arena.monster.ai.frozen = true
+			for i: int in 5:
+				arena.city.debug_debris_storm()
+				await wait(3.0)
+			return
+		&"blood_storm":
+			arena.monster.ai.frozen = true
+			var c: Vector3 = arena.monster.global_position + Vector3.UP * 20.0
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 7
+			get_tree().physics_frame.connect(func() -> void:
+				if _sampling and Engine.get_physics_frames() % 3 == 0:
+					var e: StringName = EffectLibrary.ORGANIC[rng.randi() % EffectLibrary.ORGANIC.size()]
+					VfxManager.spawn(e, c + Vector3(rng.randf_range(-25.0, 25.0), rng.randf_range(-10.0, 15.0), rng.randf_range(-25.0, 25.0)),
+						Vector3(rng.randf_range(-1.0, 1.0), 1.0, rng.randf_range(-1.0, 1.0)).normalized(), 2.0))
+		&"fire_spread_forest":
+			var m: Vector3 = arena.mech.global_position
+			for i: int in 6:
+				arena.city.start_fire(m + Vector3(cos(i * 1.05), 0.0, sin(i * 1.05)) * 120.0, 12.0, 60.0)
+		&"monster_plus_4_mechs":
+			var bank: EnemyMechBank = EnemyMechBank.get_bank()
+			var p: Mech = arena.mech
+			var ids: Array[StringName] = [&"skirmisher", &"assault", &"sniper", &"jammer"]
+			for i: int in ids.size():
+				var pos: Vector3 = p.global_position + Vector3(cos(i * 1.57), 0.0, sin(i * 1.57)) * 180.0
+				pos.y = 0.0
+				Mech.spawn_enemy(arena, bank.get_archetype(ids[i]), bank.get_profile(PilotProfile.Tier.REGULAR), pos, 200 + i, 2, p, false, null, "PERF-%d" % i)
+	arena.mech.set_controller(BotPilot.new())
+
+
+func _sample() -> void:
+	if not _sampling:
+		return
+	var now: int = Time.get_ticks_usec()
+	for k: StringName in PerfProbe.frame:
+		var us: int = PerfProbe.frame[k]
+		probe_sum[k] = int(probe_sum.get(k, 0)) + us
+		probe_peak[k] = maxi(int(probe_peak.get(k, 0)), us)
+	PerfProbe.frame.clear()
+	if _last > 0:
+		var ms: float = float(now - _last - _own_usec) / 1000.0
+		frame_ms.append(ms)
+		_second.append(ms)
+	_last = now
+	_t += 1.0 / 60.0
+	var f: int = Engine.get_physics_frames()
+	if f % 10 == 0 or _counts.is_empty():
+		_counts["particles"] = VfxManager.active_particles()
+		_counts["bodies"] = DebugOverlay.awake_rigid_bodies()
+		_counts["fires"] = arena.city.fire_count() if arena and arena.city else 0
+		_counts["nodes"] = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+		_counts["ram_mb"] = int(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0)
+	if f % 30 == 0 or not _counts.has("lights"):
+		var emitters: int = 0
+		for n: Node in get_tree().root.find_children("*", "GPUParticles3D", true, false):
+			if (n as GPUParticles3D).emitting and (n as GPUParticles3D).is_visible_in_tree():
+				emitters += 1
+		var lights: int = 0
+		var shadowed: int = 0
+		for n: Node in get_tree().root.find_children("*", "Light3D", true, false):
+			var l := n as Light3D
+			if l is DirectionalLight3D or not l.is_visible_in_tree() or l.light_energy <= 0.0:
+				continue
+			lights += 1
+			shadowed += 1 if l.shadow_enabled else 0
+		_counts["emitters"] = emitters
+		_counts["lights"] = lights
+		_counts["shadowed"] = shadowed
+	for k: String in peak.keys():
+		peak[k] = maxi(int(peak[k]), int(_counts.get(k, 0)))
+	if _second.size() >= 60:
+		var mean: float = 0.0
+		var mx: float = 0.0
+		for v: float in _second:
+			mean += v / _second.size()
+			mx = maxf(mx, v)
+		rows.append("%.0f,%.2f,%.2f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d" % [_t, mean, mx, _counts["particles"], _counts["emitters"],
+			_counts["lights"], _counts["shadowed"], _counts["bodies"], _counts["fires"], _counts["nodes"], _counts["ram_mb"],
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))])
+		_second.clear()
+	_own_usec = Time.get_ticks_usec() - now
+
+
+func _report() -> void:
+	var sorted: PackedFloat32Array = frame_ms.duplicate()
+	sorted.sort()
+	var pct: Callable = func(q: float) -> float: return sorted[mini(int(sorted.size() * q), sorted.size() - 1)] if not sorted.is_empty() else 0.0
+	var line: String = "%s,%d,%.2f,%.2f,%.2f,%.2f,%d,%d,%d,%d,%d,%d,%d,%d" % [kind, frame_ms.size(), pct.call(0.5), pct.call(0.95),
+		pct.call(0.99), sorted[sorted.size() - 1] if not sorted.is_empty() else 0.0, peak["particles"], peak["emitters"],
+		peak["lights"], peak["shadowed"], peak["bodies"], peak["fires"], peak["nodes"], peak["ram_mb"]]
+	print("perf %s: frames %d p50 %.2f p95 %.2f p99 %.2f ms; peaks particles %d emitters %d lights %d (%d shadowed) bodies %d fires %d nodes %d RAM %d MB" % [
+		kind, frame_ms.size(), pct.call(0.5), pct.call(0.95), pct.call(0.99), peak["particles"], peak["emitters"],
+		peak["lights"], peak["shadowed"], peak["bodies"], peak["fires"], peak["nodes"], peak["ram_mb"]])
+	var keys: Array = probe_sum.keys()
+	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return int(probe_sum[a]) > int(probe_sum[b]))
+	var top: PackedStringArray = []
+	for k: StringName in keys.slice(0, 12):
+		top.append("%s %.2f/%.1f" % [k, float(probe_sum[k]) / 1000.0 / maxf(frame_ms.size(), 1.0), float(probe_peak[k]) / 1000.0])
+	print("perf %s systems (mean/peak ms per frame): %s" % [kind, ", ".join(top)])
+	DirAccess.make_dir_recursive_absolute("user://perf")
+	FileAccess.open("user://perf/%s.csv" % kind, FileAccess.WRITE).store_string("\n".join(rows) + "\n")
+	var summary: String = "user://perf/summary.csv"
+	var old: String = FileAccess.get_file_as_string(summary) if FileAccess.file_exists(summary) else \
+		"kind,frames,p50,p95,p99,max,particles,emitters,lights,shadowed,bodies,fires,nodes,ram_mb\n"
+	var kept: PackedStringArray = []
+	for l: String in old.split("\n", false):
+		if not l.begins_with(String(kind) + ","):
+			kept.append(l)
+	kept.append(line)
+	FileAccess.open(summary, FileAccess.WRITE).store_string("\n".join(kept) + "\n")
+	check(int(peak["bodies"]) <= budgets.active_bodies, "awake rigid bodies within budget (%d / %d)" % [peak["bodies"], budgets.active_bodies])
+	check(int(peak["particles"]) <= budgets.particles_peak, "particles within the peak budget (%d / %d)" % [peak["particles"], budgets.particles_peak])
+	check(int(peak["lights"]) <= budgets.lights_shadowless + budgets.lights_shadowed, "dynamic lights within budget (%d)" % peak["lights"])
+	check(int(peak["shadowed"]) <= budgets.lights_shadowed, "shadowed lights within budget (%d / %d)" % [peak["shadowed"], budgets.lights_shadowed])
+	check(int(peak["ram_mb"]) <= budgets.ram_mb, "RAM within budget (%d MB)" % peak["ram_mb"])
+
+
+## Shoots out a building's ground floor.
+func _collapse(b: Building) -> void:
+	var g: BuildingGrid = b.grid
+	for z: int in g.nz:
+		for x: int in g.nx:
+			var i: int = g.idx(x, 0, z)
+			if g.is_alive(i):
+				Combat.hit(b, DamageInfo.make(1.0e6, DamageInfo.Type.EXPLOSIVE, b.to_global(g.center(i)), Vector3.FORWARD, null))

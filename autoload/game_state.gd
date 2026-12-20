@@ -73,6 +73,12 @@ func in_fight() -> bool:
 
 
 func _process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_process(delta)
+	PerfProbe.stop(&"game_state.process", probe_t0)
+
+
+func _probed_process(delta: float) -> void:
 	if flow == Flow.FIGHT and not get_tree().paused:
 		fight_time += delta
 

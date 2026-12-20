@@ -165,6 +165,12 @@ func apply_shockwave_sway(away_dir: Vector3, strength: float) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	_probed_physics_process(delta)
+	PerfProbe.stop(&"prop.physics_process", probe_t0)
+
+
+func _probed_physics_process(delta: float) -> void:
 	if _fall >= 0.0:
 		_fall = minf(_fall + delta / FALL_TIME, 1.0)
 		_visual.basis = Basis(_fall_axis, deg_to_rad(86.0) * _fall * _fall)
@@ -276,7 +282,7 @@ static func _mesh(kind: int) -> ArrayMesh:
 
 	# Prefer real A6 Blender GLB merged into our exact 2-surface ArrayMesh batching layout.
 	var slot_id: String = str(PROP_SLOTS.get(kind, ""))
-	if slot_id != "" and ContentRegistry.is_real(slot_id):
+	if slot_id != "" and ContentRegistry.has_asset(slot_id):
 		var gpath: String = ContentRegistry.resolve_path(slot_id)
 		if gpath.ends_with(".glb") and ResourceLoader.exists(gpath):
 			var ps: PackedScene = load(gpath) as PackedScene

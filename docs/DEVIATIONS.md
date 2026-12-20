@@ -822,3 +822,41 @@ Each entry: what the spec asked for, what was built instead, and why.
   behind the ribcage, and four dorsal plate hitboxes shortened below their
   5.6 m spacing so adjacent plates never overlap.
 
+
+## Specs v2.2-v2.4: rework and quality, scale and real-asset passes (0.5.0+)
+
+Order agreed with the owner: audits first (v2.4 R0, v2.2 Q0, v2.3 S0), then
+S1, S2, the v2.1 rework, Q1-Q4, S3-S8, the real assets as they land, then
+S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
+
+- **v2.4.1 The procedural lint skips dev tools.** `tools/lint_procedural.py`
+  does not scan `scripts/dev`, `scripts/lookdev`, `scenes/dev`,
+  `scenes/lookdev` or `autoload/debug_overlay.gd`: those are dev and look-dev
+  tools (the look-dev stage's reference spheres and chart are primitives by
+  design) and never in a shipping scene. Everything else is on the allowlist
+  until replaced.
+- **v2.4.2 Slot status is honest.** The asset pass marked all 508 slots
+  "real"; 494 are bound to files our own scripts generated, so they are now
+  `generated` (v2.4 1.1). Generated assets still load in dev builds
+  (`ContentRegistry.has_asset`); release gating comes with R1.
+- **v2.2.1 Hit telemetry measures a sphere.** `HitTelemetry` records the
+  miss distance as the closest approach of the shot's path to a sphere of
+  `MonsterStats.body_radius` on the monster's origin, not to the nearest
+  part hitbox: cheap, and the same for every body plan. A hit is any part
+  hitbox of the live monster.
+- **v2.2.2 The bot baseline caps fights at 300 s.** `tests/balance/hit_baseline`
+  runs 2 generated monsters per size class for at most 300 s each and records
+  the monster's health left; no starter-loadout fight kills one in that time,
+  so the "before" time-to-kill is "none in 300 s" plus the health left.
+- **v2.3.1 `perf_persistent_rubble_1m` is a stand-in until S3.** Before the
+  persistence layer exists it fills the debris pool with five debris storms;
+  S3 makes it load one million debris records.
+- **v2.3.2 Draw calls and triangles are 0 in headless perf runs.** Headless
+  Godot renders nothing; the perf scenarios log them as 0 and the counts are
+  taken from the real-renderer captures (`tools/capture.sh` prints them).
+  The CI gate checks bodies, particles, lights and RAM headless.
+- **v2.3.3 The monster digs out a perched mech.** Against a perch the
+  monster targets the nearest live cell of the tower's bottom three floors
+  (it used to aim at the footprint edge, where the cells were already gone),
+  and the mech counts as perched by the floor it last slid on as well as a
+  ray down from its centre (its capsule can rest on the rim of a hole).

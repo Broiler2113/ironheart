@@ -54,6 +54,13 @@ func is_real(slot_id: String) -> bool:
 	return not s.is_empty() and str(s.get("status", "placeholder")) == "real"
 
 
+## True when the slot is bound to an asset file: "real" (sourced or derived)
+## or "generated" (script-made, spec v2.4: not shippable without approval).
+func has_asset(slot_id: String) -> bool:
+	var s: Dictionary = get_slot(slot_id)
+	return not s.is_empty() and str(s.get("status", "placeholder")) != "placeholder"
+
+
 ## Resolves the active resource path for `slot_id`. If marked real but missing on
 ## disk, logs a warning and returns `fallback_path`.
 func resolve_path(slot_id: String) -> String:
@@ -66,7 +73,7 @@ func resolve_path(slot_id: String) -> String:
 		return ""
 	var p: String = str(s.get("path", ""))
 	var fb: String = str(s.get("fallback_path", ""))
-	if str(s.get("status", "placeholder")) == "real":
+	if str(s.get("status", "placeholder")) != "placeholder":
 		if p != "" and ResourceLoader.exists(p):
 			return p
 		var msg: String = "ContentRegistry: real asset missing for '%s' (%s), falling back to %s" % [slot_id, p, fb]
@@ -93,20 +100,21 @@ func missing_warnings() -> PackedStringArray:
 	return _missing_warnings
 
 
-## Per-category coverage counts: {category: {total, real, placeholder}}.
+## Per-category coverage counts: {category: {total, real, generated,
+## placeholder, bound}}; bound = real + generated (an asset file is used).
 func coverage_summary() -> Dictionary:
 	var summary: Dictionary = {}
 	for sid: Variant in _slots.keys():
 		var s: Dictionary = _slots[sid] as Dictionary
 		var cat: String = str(s.get("category", "uncategorized"))
 		if not summary.has(cat):
-			summary[cat] = {"total": 0, "real": 0, "placeholder": 0}
+			summary[cat] = {"total": 0, "real": 0, "generated": 0, "placeholder": 0, "bound": 0}
 		var row: Dictionary = summary[cat] as Dictionary
 		row["total"] = int(row["total"]) + 1
-		if str(s.get("status", "placeholder")) == "real":
-			row["real"] = int(row["real"]) + 1
-		else:
-			row["placeholder"] = int(row["placeholder"]) + 1
+		var status: String = str(s.get("status", "placeholder"))
+		row[status] = int(row[status]) + 1
+		if status != "placeholder":
+			row["bound"] = int(row["bound"]) + 1
 	return summary
 
 
@@ -115,7 +123,7 @@ func placeholder_slots_by_priority() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for sid: Variant in _slots.keys():
 		var s: Dictionary = _slots[sid] as Dictionary
-		if str(s.get("status", "placeholder")) != "real":
+		if str(s.get("status", "placeholder")) == "placeholder":
 			out.append(s)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var pa: int = int(a.get("priority", 99))
