@@ -16,6 +16,7 @@ extends Node3D
 const ORGANIC: String = "res://data/monster/organic/%s.tres"
 ## Body plan -> its sculpted body (tools/derive_kaiju.py).
 const MODELS: Dictionary = {BodyPlan.Style.BIPED: "res://data/monster/models/lizard.tres",
+	BodyPlan.Style.QUADRUPED: "res://data/monster/models/tortoise.tres",
 	BodyPlan.Style.FLYER: "res://data/monster/models/fly.tres"}
 ## A model mesh's part index in the skin shader's part_damage[] (tools/derive_kaiju.py PARTS).
 const PARTS: Array[StringName] = [&"core", &"head", &"jaw", &"left_arm", &"right_arm", &"tail", &"plate_1", &"plate_2",
@@ -135,14 +136,7 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 	scale = Vector3.ONE * stats.body_scale
 	match _plan:
 		BodyPlan.Style.QUADRUPED:
-			_torso_rest = -1.35
-			_neck_rest = 0.45
-			_shoulder_rest = 1.35
-			_elbow_rest = 0.15
 			_collapse_tip = 0.1
-		BodyPlan.Style.FLYER:
-			_torso_rest = -0.8
-			_neck_rest = -0.2
 		BodyPlan.Style.SERPENTINE:
 			_pelvis_y = SERPENT_PELVIS_Y
 			_torso_rest = -0.15

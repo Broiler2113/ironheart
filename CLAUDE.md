@@ -251,7 +251,9 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `tools/kaiju/<id>.json`; the biped is the Lizardman sculpt with Antlion
   Demon leg tips as back growths, the flyer the Spy Fly: abdomen as tail,
   proboscis as jaw, wings and middle legs as `rigid` raw pieces on the
-  Wing0/Wing1 and Torso bones). Pivots sit at the bones, `_sync_skeleton`
+  Wing0/Wing1 and Torso bones; the quadruped the upright Tortoise, bent onto
+  all fours by the spec's `pose` (baked in as its rest), with Antlion `barbs`
+  as tusks and horns). Pivots sit at the bones, `_sync_skeleton`
   poses the skeleton from them (plus crook and twitch); bind position, part
   and normal ride in UV, UV2 and CUSTOM0 for MasterOrganic (`skinned`,
   `part_damage`); marks are in bind space; detached pieces are skinned on

@@ -57,6 +57,17 @@
       "approval": "approved"
     },
     {
+      "id": "kaiju_tortoise",
+      "name": "Quadruped kaiju (rigged, from the Tortoise sculpt)",
+      "type": "model",
+      "author": "sunburn",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/tortoise-high-poly",
+      "approval": "approved"
+    },
+    {
       "id": "oga_antlion_demon",
       "name": "Antlion Demon (sculpt)",
       "type": "model",
@@ -87,6 +98,17 @@
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "source_name": "OpenGameArt.org",
       "source_url": "https://opengameart.org/content/spy-fly",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_tortoise",
+      "name": "Tortoise (high poly sculpt)",
+      "type": "model",
+      "author": "sunburn",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/tortoise-high-poly",
       "approval": "approved"
     },
     {

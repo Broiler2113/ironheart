@@ -1068,3 +1068,9 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   The plan's part names follow (forelegs, hind legs, abdomen), its standing
   height is 36 m with the back spikes, and it wears the biped's hides by hue
   (the membrane is for the wings). The primitive wings are gone.
+- **P5.20 The quadruped is a posed tortoise.** The quadruped plan wears the
+  Tortoise sculpt (sunburn, CC-BY 3.0), which stands upright: the derive's
+  `pose` step tips its torso forward onto its arms (now forelegs), crouches
+  its hind legs, lowers and shrinks its head, and bakes that in as the rest
+  pose. Antlion Demon leg tips (`barbs`) make its tusks and brow horns. Its
+  standing height with the spikes puts the plan at 33 m.

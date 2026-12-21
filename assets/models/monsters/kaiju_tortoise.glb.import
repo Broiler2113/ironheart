@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b2ppcksvafntc"
-path="res://.godot/imported/plan_quadruped.glb-b85a99d05e13b304cb10af52c149bafa.scn"
+uid="uid://bebjkh148jp7w"
+path="res://.godot/imported/kaiju_tortoise.glb-e6915b06cf2def81dcdaeac8d0c8a746.scn"
 
 [deps]
 
-source_file="res://assets/models/monsters/plan_quadruped.glb"
-dest_files=["res://.godot/imported/plan_quadruped.glb-b85a99d05e13b304cb10af52c149bafa.scn"]
+source_file="res://assets/models/monsters/kaiju_tortoise.glb"
+dest_files=["res://.godot/imported/kaiju_tortoise.glb-e6915b06cf2def81dcdaeac8d0c8a746.scn"]
 
 [params]
 

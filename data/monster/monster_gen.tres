@@ -43,7 +43,7 @@ banned = Array[StringName]([&"grab"])
 hp_mult = 1.1
 walk_speed_mult = 1.15
 weight = 1.0
-height = 52.5
+height = 33.0
 
 [sub_resource type="Resource" id="plan_serpentine"]
 script = ExtResource("s_plan")

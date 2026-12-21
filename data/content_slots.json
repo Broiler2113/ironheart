@@ -5450,16 +5450,18 @@
       "category": "monsters",
       "fallback_path": "res://data/monster/monster_gen.tres",
       "manifest_ids": [
-        "authored_monster_parts",
+        "kaiju_tortoise",
+        "oga_tortoise",
+        "oga_antlion_demon",
         "ac_leather008",
         "ac_travertine009",
         "ac_ivory001a",
         "ph_leather_red_02"
       ],
-      "path": "res://assets/models/monsters/plan_quadruped.glb",
+      "path": "res://assets/models/monsters/kaiju_tortoise.glb",
       "priority": 4.0,
       "slot_id": "monster.plan.quadruped",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "monsters",

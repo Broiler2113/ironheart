@@ -40,7 +40,10 @@ for i in range(12):
 
 
 def parent_of(b):
-    """MonsterBody's pivot hierarchy."""
+    """MonsterBody's pivot hierarchy (`parents` overrides: a serpent's body chains
+    its coils and tail one after another)."""
+    if b in SPEC.get("parents", {}):
+        return SPEC["parents"][b]
     if b == "Pelvis":
         return None
     if b in ("Torso", "Hip0", "Hip1", "Tail0"):
@@ -58,6 +61,8 @@ def parent_of(b):
 
 def child_of(b, bones):
     """The joint a bone points at, else its tip."""
+    if b in SPEC.get("next", {}):
+        return SPEC["next"][b]
     nxt = {"Pelvis": "Torso", "Torso": "Neck", "Neck": "Head", "Shoulder0": "Elbow0", "Elbow0": "Hand0",
            "Shoulder1": "Elbow1", "Elbow1": "Hand1", "Hip0": "Knee0", "Knee0": "Ankle0", "Hip1": "Knee1",
            "Knee1": "Ankle1"}
@@ -88,6 +93,64 @@ def loose_parts(bm):
                         stack.append(g)
         parts.append(part)
     return parts
+
+
+def cap_holes(bm):
+    edges = [e for e in bm.edges if e.is_boundary]
+    if edges:
+        bmesh.ops.triangulate(bm, faces=bmesh.ops.holes_fill(bm, edges=edges, sides=0)["faces"])
+
+
+def polyline(P):
+    P = np.array(P, dtype=float)
+    seg = P[1:] - P[:-1]
+    ln = np.linalg.norm(seg, axis=1)
+    t = seg / ln[:, None]
+    T = np.vstack([t[:1], t[:-1] + t[1:], t[-1:]])
+    return P, seg, ln, np.concatenate([[0.0], np.cumsum(ln)]), T / np.linalg.norm(T, axis=1)[:, None]
+
+
+def path_at(P, f):
+    P, seg, ln, arc, _ = polyline(P)
+    s = f * arc[-1]
+    k = min(max(int(np.searchsorted(arc, s, side="right")) - 1, 0), len(ln) - 1)
+    return P[k] + seg[k] * min(1.0, (s - arc[k]) / ln[k])
+
+
+def bend_points(V, b):
+    """Lay a tube along `path`: each point keeps its arc length along `spine`
+    (stretched to the path's length) and its offset across it (times `width`),
+    with the spine's frame (tangent, `side`, tangent x side) turned onto the
+    path's (tangent, up x tangent, up). Returns the new points and which to drop
+    (past the spine's start, or farther than `radius` from it)."""
+    S, sseg, sln, sarc, sT = polyline(b["spine"])
+    Q, qseg, qln, qarc, qT = polyline(b["path"])
+    i = np.arange(len(V))
+    t = np.clip(((V[:, None, :] - S[None, :-1]) * sseg[None]).sum(2) / (sln ** 2)[None], 0.0, 1.0)
+    foot = S[None, :-1] + t[..., None] * sseg[None]
+    dist = np.linalg.norm(V[:, None] - foot, axis=2)
+    j = dist.argmin(1)
+    tj, dj, p = t[i, j], dist[i, j], foot[i, j]
+    drop = (dj > b["radius"]) | ((j == 0) & (tj <= 0.0))
+    nrm = lambda X: X / np.maximum(np.linalg.norm(X, axis=1), 1e-9)[:, None]
+    T = nrm(sT[j] * (1.0 - tj)[:, None] + sT[j + 1] * tj[:, None])
+    side = np.array(b.get("side", [1.0, 0.0, 0.0]))
+    B = nrm(side - T * (T @ side)[:, None])
+    U = np.cross(T, B)
+    off = V - p
+    a, c = (off * B).sum(1), (off * U).sum(1)
+    sq = (sarc[j] + tj * sln[j]) * (qarc[-1] / sarc[-1])
+    k = np.clip(np.searchsorted(qarc, sq, side="right") - 1, 0, len(qln) - 1)
+    u = np.clip((sq - qarc[k]) / qln[k], 0.0, 1.0)
+    T2 = nrm(qT[k] * (1.0 - u)[:, None] + qT[k + 1] * u[:, None])
+    B2 = nrm(np.cross(np.array([0.0, 0.0, 1.0]), T2))
+    U2 = np.cross(T2, B2)
+    return Q[k] + u[:, None] * qseg[k] + (a[:, None] * B2 + c[:, None] * U2) * b["width"], drop
+
+
+# Joints along a kit piece's path (`chain`: [name, fraction of its length]).
+for name, f in SPEC.get("chain", []):
+    SPEC["joints"][name] = [float(x) for x in path_at(SPEC["kit"][0]["bend"]["path"], f)]
 
 
 # `rigid` pieces stay out of the remesh (thin wings, extra legs): their faces
@@ -164,6 +227,39 @@ for vg in list(body.vertex_groups):
 for attr in list(body.data.uv_layers):
     body.data.uv_layers.remove(attr)
 body.data.materials.clear()
+
+# Kitbash: plane cuts on the sculpt's own pieces (`slice`: keep where p . normal >
+# offset, capped), then pieces of other real sculpts (`kit`), each maybe laid
+# along a path (`bend`), joined in to be fused by the remesh.
+for sl in SPEC.get("slice", []):
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    n = Vector(sl["normal"]).normalized()
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=n * sl["offset"], plane_no=n,
+                           clear_inner=True)
+    cap_holes(bm)
+    bm.to_mesh(body.data)
+    bm.free()
+for kt in SPEC.get("kit", []):
+    with bpy.data.libraries.load(os.path.join(ROOT, kt["src"])) as (src, dst):
+        dst.objects = [n for n in src.objects if n in kt["objects"]]
+    bm = bmesh.new()
+    for so in dst.objects:
+        me = so.data.copy()
+        me.transform(so.matrix_world)
+        bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
+    if "bend" in kt:
+        bm.verts.ensure_lookup_table()
+        V = np.array([v.co for v in bm.verts])
+        P, drop = bend_points(V, kt["bend"])
+        for v, x in zip(bm.verts, P):
+            v.co = Vector(x)
+        bmesh.ops.delete(bm, geom=[v for v, d in zip(bm.verts, drop) if d], context="VERTS")
+        cap_holes(bm)
+    bm.from_mesh(body.data)
+    bm.to_mesh(body.data)
+    bm.free()
 
 body.data.remesh_voxel_size = max(body.dimensions) * SPEC.get("voxel", 0.004)
 body.data.use_remesh_fix_poles = True
@@ -290,7 +386,7 @@ bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
 bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
 
 # --- pose: a sculpt standing the wrong way for its plan (`pose`: [bone, [x, y, z]
-# degrees about the world axes at its joint], in order) is bent into the stance,
+# degrees about the world axes at its joint, optional scale], in order) is bent into the stance,
 # baked into the mesh and made the rest pose, then scaled back to `height`. Rays
 # that name a bone follow it (PM: rest -> posed, per bone). --------------------------
 
@@ -299,10 +395,11 @@ N2 = Matrix.Identity(4)
 if SPEC.get("pose"):
     bpy.context.view_layer.objects.active = rig
     bpy.ops.object.mode_set(mode="POSE")
-    for b, e in SPEC["pose"]:
+    for b, e, *sc in SPEC["pose"]:
         pb = rig.pose.bones[b]
         h = pb.head.copy()
-        R = turn @ Euler([math.radians(a) for a in e], "XYZ").to_matrix().to_4x4() @ turn.inverted()
+        R = (turn @ Euler([math.radians(a) for a in e], "XYZ").to_matrix().to_4x4()
+             @ Matrix.Scale(sc[0] if sc else 1.0, 4) @ turn.inverted())
         pb.matrix = Matrix.Translation(h) @ R @ Matrix.Translation(-h) @ pb.matrix
         bpy.context.view_layer.update()
     PM = {b: rig.pose.bones[b].matrix @ rig.data.bones[b].matrix_local.inverted() for b in bones}
@@ -537,6 +634,38 @@ for i in range(4):
     mn[ax], mx[ax] = max(mn[ax], ray_z[i] - h), min(mx[ax], ray_z[i] + h)
     sockets["plate_%d" % (i + 1)] = ((mn + mx) / 2, n)
     plate_size["plate_%d" % (i + 1)] = mx - mn
+# Barbs: more of the kitbashed spikes where a ray hits the skin (tusks, horns),
+# aimed between its normal and `aim` (the ray's frame), joined per bone.
+barbs = {}
+for k, b in enumerate(SPEC.get("barbs", [])):
+    at, nn = ray(*b["ray"])
+    M = PM.get(b["ray"][2] if len(b["ray"]) > 2 else None, N2)
+    d = (nn * b.get("normal", 0.3) + (M.to_3x3() @ nd(b["aim"])).normalized()).normalized()
+    L = H * b["length"]
+    src = spikes[b.get("spike", k) % len(spikes)]
+    o = bpy.data.objects.new("barb", src.data.copy())
+    bpy.context.collection.objects.link(o)
+    q = d.to_track_quat("Z", "Y")
+    if "hook" in b:
+        # Roll it so its tip curls toward `hook` (its middle bows away from it).
+        mid = [v.co for v in src.data.vertices if 0.35 < v.co.z < 0.75]
+        c = sum(mid, Vector()) / len(mid)
+        w = q @ Vector((c.x, c.y, 0.0)).normalized()
+        want = -(M.to_3x3() @ nd(b["hook"]))
+        want = (want - d * want.dot(d)).normalized()
+        q = Quaternion(d, math.atan2(d.dot(w.cross(want)), w.dot(want))) @ q
+    o.data.transform(Matrix.Translation(at - d * L * g["sink"]) @ q.to_matrix().to_4x4() @ Matrix.Scale(L, 4))
+    barbs.setdefault(b["bone"], []).append(o)
+for bone, parts in barbs.items():
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in parts:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active
+    o.name = o.data.name = "Barbs_" + bone
+    rigid(o, bone)
+    pieces[o.name] = (o, "plate")
 for o in spikes:
     bpy.data.objects.remove(o, do_unlink=True)
 
