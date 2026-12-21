@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FluidProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/fluid_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+fresh = Color(0.478, 0.039, 0.031, 1)
+venous = Color(0.25, 0.022, 0.02, 1)
+dried = Color(0.16, 0.065, 0.04, 1)
+venous_time = 4.0
+dry_time = 60.0
+fresh_roughness = 0.12
+dry_roughness = 0.6
+specular = 0.5

@@ -154,3 +154,30 @@ the look-dev scene shows scales, parallax depth, wet gums and transmittance
 set barely changes (`docs/audit/q2/biped_before_after.jpg`): the bodies are
 still built from capsules and boxes (diagnosis 2.1), so the silhouette is
 what reads as procedural. The model rework is next, ahead of Q3 and Q4.
+
+## After Q3 (0.9.0)
+
+Gore v2 (diagnosis 3) is on sourced textures (`blood_set`, see DEVIATIONS
+P5.23 for what is short of the required set). In `docs/audit/q3/gore.jpg`
+(same shots as `before/misc.jpg`, plus ground and dried blood):
+
+1. Sprays are lit, normal-mapped drops cut one by one from a real spatter
+   sheet, stretched along their velocity, over a mist of Kenney's puffs;
+   they read as liquid, not red smoke. The capture also found that no
+   particle had ever been drawn at its size (DEVIATIONS P5.27): before the
+   fix every effect, blood included, was a 1 m quad.
+2. Blood, decals, pools, sprites and the glass share `FluidProfile`
+   (fresh, venous, dried colour and gloss by age).
+3. Cut faces show a cross-section (hide, fat, muscle, bone, marrow) on the
+   stump and the severed piece instead of red spheres; wounds open through
+   fat and muscle to bone. No flaps (P5.24).
+4. Ground blood is 14 splats, 7 streaks and 4 pools with normal maps that
+   dry over 60 s (`gore_blood_ground`, `gore_blood_dried`: the
+   difference is a darker, matte stain).
+5. The windshield holds up to 16 splats that run and darken; the wiper
+   leaves a sourced smear.
+
+`docs/audit/q3/effects_lookdev.jpg`: spray, mist, oil, puff and gibs on the
+look-dev kaiju at scale 3. Still weak: dried blood is subtle at fight
+distance, gibs are dark sprites (no meshes), and the remaining flipbooks
+(fire, smoke, explosions) are generated and wait for P7.

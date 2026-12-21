@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1u2pk44wqebk"
-path="res://.godot/imported/fb_blood_mist.png-adbaaff76506e0d781739bc859a9d937.ctex"
+uid="uid://dq8l63pjovs3o"
+path="res://.godot/imported/p_burst.png-57b4ddc0a20e2c3d2efcb97f6e672357.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/vfx/fb_blood_mist.png"
-dest_files=["res://.godot/imported/fb_blood_mist.png-adbaaff76506e0d781739bc859a9d937.ctex"]
+source_file="res://assets/textures/blood/p_burst.png"
+dest_files=["res://.godot/imported/p_burst.png-57b4ddc0a20e2c3d2efcb97f6e672357.ctex"]
 
 [params]
 

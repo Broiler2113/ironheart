@@ -39,7 +39,7 @@ losing.
 | particle_mult | Scales particle amounts of every pooled effect |
 | max_gpu_particles | Budget of simultaneously emitting particles |
 | debris_cap | Hard cap of awake rigid bodies; the debris pool gets this minus `DebrisPool.PART_RESERVE` (8) for severed monster parts and plates |
-| decal_cap | Size of the projected decal pool; older decals bake into flat quads that stay on the map |
+| decal_cap | Size of the projected decal pool (spec v2.2 3.4: 80 / 200 / 400 / 600); older decals bake into flat quads that stay on the map |
 | texture_mipmap_bias | Runtime texture mipmap bias (positive downsizes texture mips on Low/Medium to save VRAM) |
 | mesh_lod_threshold | Viewport mesh LOD pixel threshold (higher switches to coarser LODs earlier) |
 | render_scale | 3D render resolution share of the output; below 1.0 the image is upscaled with FSR2 (spec v2.3 2.1: 0.75 on Medium). The governor's ceiling |
@@ -50,10 +50,10 @@ manager):
 
 | Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | DOF | MSAA | Particles | GPU particle budget | Debris cap | Decal cap | Mip bias | Mesh LOD | Render scale |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.4 | 8000 | 60 | 24 | 1.0 | 3.5 | 0.6 |
-| Medium | off | on | off | off | on | on | 250 | 2048 | 2 | off | 0 | 0.7 | 14000 | 100 | 48 | 0.5 | 2.0 | 0.75 |
-| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.0 | 20000 | 150 | 64 | 0.0 | 1.0 | 1.0 |
-| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 1.3 | 26000 | 220 | 96 | -0.25 | 0.75 | 1.0 |
+| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.4 | 8000 | 60 | 80 | 1.0 | 3.5 | 0.6 |
+| Medium | off | on | off | off | on | on | 250 | 2048 | 2 | off | 0 | 0.7 | 14000 | 100 | 200 | 0.5 | 2.0 | 0.75 |
+| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.0 | 20000 | 150 | 400 | 0.0 | 1.0 | 1.0 |
+| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 1.3 | 26000 | 220 | 600 | -0.25 | 0.75 | 1.0 |
 
 Medium is the default tier (the spec's 60 FPS target on a mid-range GPU).
 Every tier also uses the cheaper renderer settings in `project.godot`
@@ -213,6 +213,7 @@ lands on the sensors.
 | acid_corrode | Armor lost per point of acid damage | 0.002 – 0.01 |
 | armor_flat_cap | Largest share of a hit (after armor_pct) that flat armor can stop | 0.3 – 0.8 |
 | acid_burn_dps, acid_burn_time | Burn after an acid hit (armor does not help) | 5 – 20, 2 – 6 |
+| oil_spray_damage | A hit this big (before armor) on a limb or the torso sprays hydraulic oil (`oil_profile.tres`) and leaves a splat | 80 – 300 |
 | repair_duration | Seconds per repair; no firing meanwhile (spec: about 4) | 3 – 6 |
 | repair_amount | Max HP share one repair restores (the structure gets as much) | 0.25 – 0.5 |
 | repair_cap | HP fraction a repair never goes past (nothing is fully restored) | 0.7 – 0.95 |
@@ -366,6 +367,21 @@ wound shader opens each part by `1 - hp fraction`.
 Effect pools, light flashes and particle layers are in
 `scripts/vfx/effect_library.gd` (`SPECS`, `CONTINUOUS`); the gore setting's
 Reduced ratio is `VfxManager.REDUCED_RATIO`.
+
+### Fluids — `data/vfx/blood_profile.tres`, `oil_profile.tres` (`FluidProfile`)
+
+A fluid's look by age (spec v2.2 3.2): its particles (lit sprites from
+`assets/textures/blood/`), decals, pools and the windshield's blood take
+these colours; decals darken and lose their gloss as they dry. Blood is
+always red: monster skin tints never reach it.
+
+| Field | Purpose |
+|---|---|
+| fresh, venous, dried | Colour when it lands, once it has spread, once dry |
+| venous_time | Seconds from fresh to venous |
+| dry_time | Seconds from venous to dried (30 to 90 for blood) |
+| fresh_roughness, dry_roughness | Gloss wet and dry (decals switch at half dry) |
+| specular | Specular of the lit particles |
 
 ## Attacks — `data/monster/attacks/*.tres` (`AttackStats`)
 

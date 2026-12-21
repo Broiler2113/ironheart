@@ -72,6 +72,7 @@ var cursor := Vector2(0.5, 0.75)
 var hover: PanelControl = null
 
 var _glass_mat: ShaderMaterial = null
+var _splat_count: int = 0
 var _cracks_hash: int = 0
 var _lamps: Array[StandardMaterial3D] = []
 var _hangers: Array[Node3D] = []
@@ -370,6 +371,14 @@ func _build_glass_regions_from_def() -> void:
 	_glass_mat.shader = load("res://shaders/cockpit_glass.gdshader") as Shader
 	_glass_mat.set_shader_parameter(&"aspect", WINDOW_SIZE.x / WINDOW_SIZE.y)
 	_glass_mat.set_shader_parameter(&"residue", GlassState.BLOOD_RESIDUE)
+	var blood: FluidProfile = FluidProfile.get_profile(&"blood")
+	for k: String in ["fresh", "venous", "dried"]:
+		_glass_mat.set_shader_parameter(StringName("blood_" + k), blood.get(k))
+	_glass_mat.set_shader_parameter(&"venous_time", blood.venous_time)
+	_glass_mat.set_shader_parameter(&"dry_time", blood.dry_time)
+	_glass_mat.set_shader_parameter(&"splat_tex", load("res://assets/textures/blood/glass_splats.png"))
+	_glass_mat.set_shader_parameter(&"run_tex", load("res://assets/textures/blood/glass_run.png"))
+	_glass_mat.set_shader_parameter(&"smear_tex", load("res://assets/textures/blood/glass_smear.png"))
 	if ResourceLoader.exists("res://assets/textures/vfx/glass_scratches.png"):
 		_glass_mat.set_shader_parameter(&"scratch_tex", load("res://assets/textures/vfx/glass_scratches.png"))
 		_glass_mat.set_shader_parameter(&"frost_tex", load("res://assets/textures/vfx/glass_frost_mask.png"))
@@ -763,6 +772,15 @@ func _probed_process(delta: float) -> void:
 			_glass_mat.set_shader_parameter(&"cracks", packed)
 			_glass_mat.set_shader_parameter(&"crack_count", g.cracks.size())
 		_glass_mat.set_shader_parameter(&"blood", g.blood)
+		if not g.splats.is_empty() or _splat_count > 0:
+			_splat_count = g.splats.size()
+			var sp: Array[Vector4] = g.splats.duplicate()
+			sp.resize(GlassState.MAX_SPLATS)
+			var ages: PackedFloat32Array = g.splat_ages()
+			ages.resize(GlassState.MAX_SPLATS)
+			_glass_mat.set_shader_parameter(&"splats", sp)
+			_glass_mat.set_shader_parameter(&"splat_age", ages)
+			_glass_mat.set_shader_parameter(&"splat_count", _splat_count)
 		_glass_mat.set_shader_parameter(&"acid", g.acid)
 		_glass_mat.set_shader_parameter(&"dirt", g.dirt)
 		_glass_mat.set_shader_parameter(&"dust", g.dust)

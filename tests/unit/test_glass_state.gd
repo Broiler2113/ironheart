@@ -40,4 +40,20 @@ func test_wipe_clears_films_and_leaves_blood_streaks() -> void:
 	assert_true(g.is_clean())
 	assert_eq(g.wipe, -1.0)
 	assert_almost_eq(g.streaks, 0.6 * GlassState.BLOOD_RESIDUE, 0.001)
+	assert_true(g.splats.is_empty(), "the wipe takes the splats")
 	assert_true(g.start_wipe(), "can wipe again")
+
+
+func test_blood_lands_as_ageing_splats() -> void:
+	var g := GlassState.new()
+	g.splatter(&"blood", 0.5)
+	assert_eq(g.splats.size(), 3, "more blood, more splats")
+	for s: Vector4 in g.splats:
+		assert_true(s.x > 0.0 and s.x < 1.0 and s.y > 0.0 and s.y < 1.0, "on the glass")
+		assert_true(s.w >= 0.0 and s.w < GlassState.SPLAT_CELLS, "an atlas cell")
+	g.tick(5.0)
+	assert_eq(g.splat_ages()[0], 5.0, "ages drive the runs and drying in the shader")
+	for i: int in 20:
+		g.splatter(&"blood", 0.5)
+	assert_eq(g.splats.size(), GlassState.MAX_SPLATS, "the oldest give way")
+	assert_eq(g.splat_born.size(), g.splats.size())

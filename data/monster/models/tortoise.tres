@@ -77,10 +77,13 @@ materials = {
 &"Plate4": &"plate",
 &"Barbs_Jaw": &"plate",
 &"Barbs_Head": &"plate",
+&"Cap_LeftArm": &"wound",
 &"Stump_LeftArm": &"wound",
 &"LeftArm": &"skin",
+&"Cap_RightArm": &"wound",
 &"Stump_RightArm": &"wound",
 &"RightArm": &"skin",
+&"Cap_TailEnd": &"wound",
 &"Stump_TailEnd": &"wound",
 &"TailEnd": &"skin",
 &"Body": &"skin"

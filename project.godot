@@ -1256,6 +1256,7 @@ debug_hitboxes={
 
 [rendering]
 
+limits/cluster_builder/max_clustered_elements=1024.0
 global_illumination/gi/use_half_resolution=true
 environment/ssao/quality=1
 global_illumination/sdfgi/probe_ray_count=0

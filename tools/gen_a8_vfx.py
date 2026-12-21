@@ -309,25 +309,6 @@ def gen_glass_shards():
     return _make_atlas(frame)
 
 
-def gen_blood_mist():
-    rng = np.random.default_rng(1103)
-    droplets = [(rng.uniform(0, 2 * math.pi), rng.uniform(0.2, 0.85), rng.uniform(0.05, 0.13)) for _ in range(18)]
-
-    def frame(xx, yy, rr, ang, t, idx):
-        n = _fbm((xx + 1.8) * 2.8 + t * 0.8, (yy + 1.8) * 2.8 + t * 0.9, 4, 1129)
-        rad = 0.35 + 0.55 * (t ** 0.65)
-        mist = np.clip(1.0 - rr / rad + (n - 0.5) * 0.5, 0.0, 1.0) ** 1.35 * 0.78
-        for a0, spd, r0 in droplets:
-            d = spd * (t ** 0.7)
-            cx, cy = math.cos(a0) * d, math.sin(a0) * d + 0.20 * (t ** 2)
-            dr = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
-            mist = np.maximum(mist, np.clip(1.0 - dr / max(r0 * (1.0 - 0.35 * t), 0.02), 0.0, 1.0) ** 1.4)
-        fade = math.sin(min(1.0, t * 5.0) * math.pi * 0.5) * ((1.0 - t) ** 0.7)
-        lum = 0.68 + 0.32 * n
-        return np.stack([lum, lum, lum, np.clip(mist * fade, 0.0, 1.0)], axis=-1)
-    return _make_atlas(frame)
-
-
 def gen_shockwave_maps():
     lin = np.linspace(-1.0, 1.0, SIZE, dtype=np.float32)
     xx, yy = np.meshgrid(lin, lin)
@@ -361,11 +342,6 @@ VFX_SLOT_TO_FILE = {
     "vfx.muzzle_flash": "fb_muzzle_flash.png",
     "vfx.sparks": "fb_sparks.png",
     "vfx.pale_sparks": "fb_sparks.png",
-    "vfx.blood_puff": "fb_blood_mist.png",
-    "vfx.blood_spray": "fb_blood_mist.png",
-    "vfx.blood_mist": "fb_blood_mist.png",
-    "vfx.gore_chunks": "fb_blood_mist.png",
-    "vfx.bone_shards": "fb_glass_shards.png",
     "vfx.rubble_puff": "fb_dust_cloud.png",
     "vfx.explosion": "fb_explosion.png",
     "vfx.explosion_large": "fb_explosion.png",
@@ -379,7 +355,6 @@ VFX_SLOT_TO_FILE = {
     "vfx.shell_casings": "fb_sparks.png",
     "vfx.cockpit_sparks": "fb_sparks.png",
     "vfx.debris_dust": "fb_dust_cloud.png",
-    "vfx.wound_ooze": "fb_blood_mist.png",
     "vfx.dust_column": "fb_dust_column.png",
     "vfx.bird_scatter": "fb_smoke.png",
     "vfx.missile_trail": "fb_smoke.png",
@@ -387,7 +362,6 @@ VFX_SLOT_TO_FILE = {
     "vfx.thruster": "fb_fire.png",
     "vfx.fire": "fb_fire.png",
     "vfx.smoke_column": "fb_dust_column.png",
-    "vfx.blood_fountain": "fb_blood_mist.png",
     "vfx.spark_fountain": "fb_sparks.png",
     "vfx.coolant_spray": "fb_smoke.png",
     "vfx.rain": "fb_sparks.png",
@@ -410,7 +384,6 @@ def main() -> None:
         "fb_acid_splash.png": gen_acid_splash,
         "fb_electric_arc.png": gen_electric_arc,
         "fb_glass_shards.png": gen_glass_shards,
-        "fb_blood_mist.png": gen_blood_mist,
     }
     files_rel = []
     for fname, fn in generators.items():

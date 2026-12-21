@@ -24,7 +24,7 @@ static func decal(kind: StringName) -> ImageTexture:
 					_line(img, p, q, maxf(2.2 - float(s) * 0.07, 0.6))
 					p = q
 		_:
-			var blobs: int = 14 if kind == &"blood" else 6
+			var blobs: int = 6
 			for y: int in SIZE:
 				for x: int in SIZE:
 					var d: float = Vector2(x, y).distance_to(c) / (SIZE * 0.5)

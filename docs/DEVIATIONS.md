@@ -1091,3 +1091,35 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   marks and stump spheres) is deleted, with the asset pass's ten generated
   part GLBs, their slots and generator, the claw and gum skins only they
   wore, and an ambientCG set (Leather 026) nothing used.
+- **P5.23 Gore v2 is drawn from a sourced blood set.** Splats, streaks,
+  pools, particle sprites and the windshield blood come from OpenGameArt
+  (ExileGL, PWL, TobiasM, overcrafted; Kenney's white puffs for the mist)
+  and ambientCG (Leaking 006 and 001)
+  through `tools/fetch_blood.py` (`blood_set`); colour and drying come from
+  `FluidProfile` at runtime, so the textures are grey shade with alpha.
+  Short of v2.2 3.3's required set: one splash flipbook (3x2) and one burst
+  sprite instead of 4 sprays and 4 bursts (no more CC0/CC-BY ones were
+  realistic enough), and gibs are sprites cut from the flesh and ivory sets,
+  not meshes. Wound normal and height maps are the flesh set's.
+- **P5.24 No flaps or exposed-anatomy meshes.** v2.2 3.5 asks for hanging
+  skin flaps and exposed organs; no sourced model of either fits, so wounds
+  show depth in the shader (fat, muscle, bone) and cut faces show a
+  cross-section (hide, fat, muscle, bone, marrow) on the `Cap_` and `Stump_`
+  meshes `tools/derive_kaiju.py` slices out of the sculpt.
+- **P5.25 Decals land by raycast, not per droplet.** GPU particle collisions
+  do not report back to scripts, so `VfxManager.blood_splat` casts where a
+  spray comes down and places the splat (and a streak along a big one);
+  particles collide with a heightfield that follows the camera
+  (`HEIGHTFIELD_STEP` snaps), so after a collapse or a monster step they hit
+  stale heights until it next moves. No blood rain.
+- **P5.26 Windshield blood is up to 16 splats.** Each runs down the glass as
+  it ages and darkens along the profile; older splats make way. No
+  refraction through the film.
+- **P5.27 Particle sizes were never applied.** Billboard particle materials
+  ignore a particle's scale unless `billboard_keep_scale` is on, and
+  `EffectLibrary` never set it, so since M9 every effect drew 1 m quads
+  whatever its `scale` said. It is on now: effects draw at the sizes their
+  specs give (muzzle flashes and dust bigger, cockpit sparks and rain
+  smaller), which also raises their overdraw. Drops are tall quads aligned
+  to their velocity (`shaders/particle_streak.gdshader`, as a
+  StandardMaterial3D picks atlas frames only for billboards).

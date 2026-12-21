@@ -3,8 +3,8 @@
 - Industrial trim sheet (albedo, normal, ORM) with rivets, hazard stripes, vents, conduits
 - Micro detail normal layers (concrete & metal) for dual-frequency triplanar detail
 - Armoured glass normal & ORM maps
-- 10 decal textures (scorch, crater, crack, bullet_hole, hazard_stripe, stencil_01,
-  rust_patch, blood_splat, acid_burn, road_markings)
+- 9 decal textures (scorch, crater, crack, bullet_hole, hazard_stripe, stencil_01,
+  rust_patch, acid_burn, road_markings)
 - 5 windshield textures (glass_crack_mask, glass_splatter_mask, glass_rain_normal,
   glass_frost_mask, glass_scratches)
 Records every file with SHA-256 in assets/ASSET_MANIFEST.json."""
@@ -247,17 +247,6 @@ def gen_decals(out_dir: str) -> list[str]:
         dr.ellipse([x - s, y - s, x + s, y + s], fill=(104, 44, 18, rng.randint(40, 150)))
     save(im.filter(ImageFilter.GaussianBlur(5.0)), "decal_rust_patch.png")
 
-    # 8. Blood splat (organic gore — suppressed when Gore Off)
-    im = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
-    dr = ImageDraw.Draw(im)
-    for _ in range(90):
-        ang = rng.random() * math.tau
-        rad = abs(rng.gauss(0, 95))
-        x, y = cx + math.cos(ang) * rad, cy + math.sin(ang) * rad
-        s = max(4.0, 44.0 - rad * 0.18 + rng.uniform(-6, 12))
-        dr.ellipse([x - s, y - s, x + s, y + s], fill=(112, 12, 10, rng.randint(150, 235)))
-    save(im.filter(ImageFilter.GaussianBlur(1.5)), "decal_blood_splat.png")
-
     # 9. Acid burn
     im = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
     dr = ImageDraw.Draw(im)
@@ -393,9 +382,9 @@ def main() -> None:
     reg("authored_detail_and_glass", "Micro Detail Normals & Armoured Glass Maps", detail_paths,
         ["material.master.glass", "material.master.concrete", "material.master.metal_bare"],
         "512px micro detail normal layers + glass grime normal/ORM.")
-    reg("authored_decal_library", "Battlefield & Industrial Decal Library (10 decals)", decal_paths,
-        ["vfx.explosion", "vfx.blood_spray", "vfx.acid_splash"],
-        "10x 512px RGBA decals: scorch, crater, crack, bullet hole, hazard stripe, stencil, rust, blood, acid, road markings.")
+    reg("authored_decal_library", "Battlefield & Industrial Decal Library (9 decals)", decal_paths,
+        ["vfx.explosion", "vfx.acid_splash"],
+        "9x 512px RGBA decals: scorch, crater, crack, bullet hole, hazard stripe, stencil, rust, acid, road markings.")
     reg("authored_windshield_maps", "Cockpit Windshield Overlay Texture Set", windshield_paths,
         ["vfx.glass_shards", "vfx.rain"],
         "5x 512px cockpit glass masks/normals: crack, splatter, rain drops, frost, scratches.")

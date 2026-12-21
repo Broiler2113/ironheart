@@ -1,16 +1,40 @@
 class_name EffectLibrary
 extends RefCounted
-## Named particle effects built from primitives (soft round sprites made from
-## gradients, no texture files). Each spec lists particle layers plus an
-## optional light flash and shockwave ring. Spawned through VfxManager pools.
+## Named particle effects. Each spec lists particle layers plus an optional
+## light flash and shockwave ring. Spawned through VfxManager pools.
 ## Layer keys: amount, life, vel [min,max], spread (deg), gravity, scale
 ## [min,max], curve (grow|shrink|puff), colors [..], blend (add|mix), sphere
 ## (emission radius), damping, collide, explosiveness, dir. Spec keys: pool,
 ## light, ring (torus radius), wave (refraction sphere radius); continuous
 ## specs may set pulse (heartbeat surges, see pulse_pressure()).
+## Blood, oil and gibs (spec v2.2 3.2) are lit sprites from the sourced blood
+## set: `sprite` (a SPRITES key), `fluid` (a FluidProfile id: the colour ramp
+## runs from its fresh to its venous colour, `alpha` [start, end]) and
+## `splash` (droplets vanish where they hit the ground, heightfield collision
+## in VfxManager, and a splash plays there).
 
 const ORGANIC: Array[StringName] = [&"blood_puff", &"blood_spray", &"gore_chunks", &"bone_shards", &"blood_fountain", &"wound_ooze", &"blood_mist"]
+## Gibs: none under gore Reduced (spec v2.2 3.10).
+const GIBS: Array[StringName] = [&"gore_chunks", &"bone_shards"]
+const BLOOD_DIR: String = "res://assets/textures/blood/"
+## sprite -> [texture, h frames, v frames, plays as a flipbook (else each
+## particle keeps one random frame), alpha scissor (else blended), stretched
+## along its velocity (a tall quad facing the camera, else a billboard)]
+const SPRITES: Dictionary = {
+	&"drops": ["p_drops", 4, 4, false, true, true],
+	&"burst": ["p_burst", 1, 1, false, false, false],
+	&"mist": ["p_mist", 4, 4, false, false, false],
+	&"splash": ["p_splash", 3, 2, true, false, false],
+	&"chunks": ["p_chunks", 4, 4, false, true, false],
+	&"shards": ["p_shards", 4, 4, false, true, false],
+}
+## A stretched sprite's quad (width, length).
+const STRETCH: Vector2 = Vector2(0.5, 1.5)
+## The splash a droplet leaves where it lands (sub-emitter on collision).
+const SPLASH: Dictionary = {"amount": 24, "life": 0.4, "vel": [0.5, 2.0], "spread": 30.0, "gravity": 4.0,
+	"scale": [0.6, 1.4], "curve": "none", "sprite": &"splash", "alpha": [1.0, 0.8]}
 const WAVE_SHADER: Shader = preload("res://shaders/shockwave.gdshader")
+const STREAK_SHADER: Shader = preload("res://shaders/particle_streak.gdshader")
 
 const SPECS: Dictionary = {
 	&"muzzle_flash": {"pool": 10, "layers": [
@@ -21,16 +45,20 @@ const SPECS: Dictionary = {
 	&"pale_sparks": {"pool": 24, "layers": [
 		{"amount": 18, "life": 0.5, "vel": [8.0, 24.0], "spread": 55.0, "gravity": 20.0, "scale": [0.2, 0.45], "curve": "shrink", "colors": [Color(0.8, 0.9, 1.0), Color(0.4, 0.5, 0.9, 0.0)], "blend": "add"}]},
 	&"blood_puff": {"pool": 24, "layers": [
-		{"amount": 16, "life": 0.7, "vel": [6.0, 20.0], "spread": 45.0, "gravity": 18.0, "scale": [0.8, 2.0], "curve": "puff", "colors": [Color(0.55, 0.02, 0.02, 0.95), Color(0.25, 0.0, 0.0, 0.0)], "blend": "mix", "collide": true}]},
+		{"amount": 16, "life": 0.9, "vel": [6.0, 20.0], "spread": 45.0, "gravity": 18.0, "scale": [0.25, 0.7], "curve": "none", "sprite": &"drops", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true},
+		{"amount": 4, "life": 0.45, "vel": [1.0, 5.0], "spread": 50.0, "gravity": 4.0, "scale": [1.5, 3.5], "curve": "puff", "sprite": &"burst", "fluid": &"blood", "alpha": [0.9, 0.0]}]},
 	&"blood_spray": {"pool": 12, "layers": [
-		{"amount": 70, "life": 1.5, "vel": [14.0, 42.0], "spread": 35.0, "gravity": 26.0, "scale": [0.8, 2.4], "curve": "puff", "colors": [Color(0.6, 0.02, 0.02, 1.0), Color(0.3, 0.0, 0.0, 0.0)], "blend": "mix", "collide": true},
-		{"amount": 14, "life": 2.2, "vel": [2.0, 6.0], "spread": 90.0, "gravity": 2.0, "scale": [4.0, 9.0], "curve": "grow", "colors": [Color(0.4, 0.02, 0.02, 0.5), Color(0.2, 0.0, 0.0, 0.0)], "blend": "mix", "sphere": 2.0}]},
+		{"amount": 70, "life": 1.8, "vel": [14.0, 42.0], "spread": 35.0, "gravity": 26.0, "scale": [0.4, 1.2], "curve": "none", "sprite": &"drops", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true},
+		{"amount": 12, "life": 2.0, "vel": [2.0, 6.0], "spread": 90.0, "gravity": 1.5, "scale": [4.0, 9.0], "curve": "grow", "sprite": &"mist", "fluid": &"blood", "alpha": [0.7, 0.0], "sphere": 2.0}]},
 	&"blood_mist": {"pool": 8, "layers": [
-		{"amount": 20, "life": 2.5, "vel": [1.0, 5.0], "spread": 180.0, "gravity": 1.0, "scale": [6.0, 14.0], "curve": "grow", "colors": [Color(0.45, 0.02, 0.02, 0.45), Color(0.2, 0.0, 0.0, 0.0)], "blend": "mix", "sphere": 4.0}]},
+		{"amount": 20, "life": 2.5, "vel": [1.0, 5.0], "spread": 180.0, "gravity": 1.0, "scale": [6.0, 14.0], "curve": "grow", "sprite": &"mist", "fluid": &"blood", "alpha": [0.65, 0.0], "sphere": 4.0}]},
 	&"gore_chunks": {"pool": 8, "layers": [
-		{"amount": 24, "life": 2.5, "vel": [10.0, 30.0], "spread": 60.0, "gravity": 30.0, "scale": [0.8, 2.0], "curve": "none", "colors": [Color(0.45, 0.05, 0.04), Color(0.3, 0.02, 0.02)], "blend": "mix", "collide": true}]},
+		{"amount": 24, "life": 2.5, "vel": [10.0, 30.0], "spread": 60.0, "gravity": 30.0, "scale": [0.8, 2.0], "curve": "none", "sprite": &"chunks", "colors": [Color(0.9, 0.78, 0.76), Color(0.55, 0.42, 0.4)], "collide": true}]},
 	&"bone_shards": {"pool": 10, "layers": [
-		{"amount": 18, "life": 1.8, "vel": [12.0, 30.0], "spread": 55.0, "gravity": 30.0, "scale": [0.3, 0.9], "curve": "none", "colors": [Color(0.85, 0.8, 0.68), Color(0.6, 0.55, 0.45)], "blend": "mix", "collide": true}]},
+		{"amount": 18, "life": 1.8, "vel": [12.0, 30.0], "spread": 55.0, "gravity": 30.0, "scale": [0.4, 1.1], "curve": "none", "sprite": &"shards", "colors": [Color(1.0, 0.97, 0.9), Color(0.8, 0.76, 0.68)], "collide": true}]},
+	&"oil_spray": {"pool": 12, "layers": [
+		{"amount": 30, "life": 1.2, "vel": [8.0, 22.0], "spread": 30.0, "gravity": 22.0, "scale": [0.2, 0.6], "curve": "none", "sprite": &"drops", "fluid": &"oil", "alpha": [1.0, 1.0], "splash": true},
+		{"amount": 6, "life": 1.4, "vel": [1.0, 4.0], "spread": 60.0, "gravity": 0.5, "scale": [2.0, 5.0], "curve": "grow", "sprite": &"mist", "fluid": &"oil", "alpha": [0.6, 0.0]}]},
 	&"rubble_puff": {"pool": 24, "layers": [
 		{"amount": 10, "life": 1.0, "vel": [2.0, 7.0], "spread": 50.0, "gravity": 2.0, "scale": [1.5, 3.5], "curve": "grow", "colors": [Color(0.55, 0.52, 0.48, 0.7), Color(0.45, 0.43, 0.4, 0.0)], "blend": "mix"},
 		{"amount": 8, "life": 1.2, "vel": [6.0, 16.0], "spread": 55.0, "gravity": 25.0, "scale": [0.3, 0.7], "curve": "none", "colors": [Color(0.3, 0.29, 0.28), Color(0.25, 0.24, 0.23)], "blend": "mix", "collide": true}]},
@@ -72,7 +100,7 @@ const SPECS: Dictionary = {
 	&"debris_dust": {"pool": 16, "layers": [
 		{"amount": 12, "life": 3.0, "vel": [2.0, 8.0], "spread": 90.0, "gravity": 0.5, "scale": [6.0, 14.0], "curve": "grow", "colors": [Color(0.52, 0.48, 0.44, 0.6), Color(0.45, 0.42, 0.38, 0.0)], "blend": "mix", "sphere": 5.0, "damping": 1.5}]},
 	&"wound_ooze": {"pool": 16, "layers": [
-		{"amount": 6, "life": 1.4, "vel": [1.0, 4.0], "spread": 40.0, "gravity": 14.0, "scale": [0.5, 1.2], "curve": "none", "colors": [Color(0.5, 0.03, 0.02, 0.9), Color(0.3, 0.0, 0.0, 0.0)], "blend": "mix"}]},
+		{"amount": 6, "life": 1.4, "vel": [1.0, 4.0], "spread": 40.0, "gravity": 14.0, "scale": [0.3, 0.8], "curve": "none", "sprite": &"drops", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true}]},
 	&"dust_column": {"pool": 8, "layers": [
 		{"amount": 48, "life": 14.0, "vel": [10.0, 24.0], "spread": 24.0, "gravity": -1.4, "scale": [18.0, 46.0], "curve": "grow", "colors": [Color(0.56, 0.52, 0.48, 0.8), Color(0.45, 0.42, 0.39, 0.45), Color(0.38, 0.36, 0.34, 0.0)], "blend": "mix", "sphere": 12.0, "damping": 0.45}],
 		"ring": 45.0},
@@ -87,7 +115,7 @@ const CONTINUOUS: Dictionary = {
 	&"thruster": {"amount": 70, "life": 0.25, "vel": [25.0, 45.0], "spread": 8.0, "gravity": 0.0, "scale": [0.6, 1.4], "curve": "shrink", "colors": [Color(0.85, 0.9, 1.0), Color(0.35, 0.55, 1.0, 0.6), Color(0.2, 0.3, 0.8, 0.0)], "blend": "add", "dir": Vector3(0, 0, 1)},
 	&"fire": {"amount": 60, "life": 1.3, "vel": [3.0, 8.0], "spread": 20.0, "gravity": -6.0, "scale": [2.5, 6.0], "curve": "puff", "colors": [Color(1.0, 0.85, 0.4), Color(1.0, 0.4, 0.08, 0.8), Color(0.2, 0.08, 0.04, 0.0)], "blend": "add", "sphere": 5.0},
 	&"smoke_column": {"amount": 40, "life": 9.0, "vel": [5.0, 9.0], "spread": 12.0, "gravity": -1.0, "scale": [8.0, 22.0], "curve": "grow", "colors": [Color(0.12, 0.11, 0.1, 0.65), Color(0.2, 0.19, 0.18, 0.0)], "blend": "mix", "sphere": 6.0, "damping": 0.2},
-	&"blood_fountain": {"amount": 90, "life": 1.6, "vel": [12.0, 26.0], "spread": 18.0, "gravity": 24.0, "scale": [0.8, 2.0], "curve": "puff", "colors": [Color(0.6, 0.02, 0.02), Color(0.3, 0.0, 0.0, 0.0)], "blend": "mix", "collide": true, "pulse": true},
+	&"blood_fountain": {"amount": 90, "life": 1.8, "vel": [12.0, 26.0], "spread": 18.0, "gravity": 24.0, "scale": [0.4, 1.1], "curve": "none", "sprite": &"drops", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true, "pulse": true},
 	&"spark_fountain": {"amount": 50, "life": 0.6, "vel": [10.0, 22.0], "spread": 25.0, "gravity": 15.0, "scale": [0.2, 0.5], "curve": "shrink", "colors": [Color(0.8, 0.9, 1.0), Color(0.3, 0.5, 1.0, 0.0)], "blend": "add", "pulse": true},
 	&"coolant_spray": {"amount": 70, "life": 0.9, "vel": [14.0, 24.0], "spread": 12.0, "gravity": 4.0, "scale": [0.4, 1.6], "curve": "grow", "colors": [Color(0.8, 0.95, 1.0, 0.8), Color(0.85, 0.9, 0.95, 0.0)], "blend": "mix"},
 	&"rain": {"amount": 2500, "life": 1.2, "vel": [55.0, 65.0], "spread": 3.0, "gravity": 0.0, "scale": [0.08, 0.12], "curve": "none", "colors": [Color(0.7, 0.75, 0.8, 0.45), Color(0.7, 0.75, 0.8, 0.45)], "blend": "mix", "dir": Vector3(0.1, -1, 0), "box": Vector3(90, 2, 90)},
@@ -107,7 +135,6 @@ const FLIPBOOK_PATHS: Dictionary = {
 	&"acid": "res://assets/textures/vfx/fb_acid_splash.png",
 	&"electric": "res://assets/textures/vfx/fb_electric_arc.png",
 	&"glass": "res://assets/textures/vfx/fb_glass_shards.png",
-	&"blood": "res://assets/textures/vfx/fb_blood_mist.png",
 }
 const RING_TEX_PATH: String = "res://assets/textures/vfx/shockwave_ring.png"
 const WAVE_NRM_PATH: String = "res://assets/textures/vfx/shockwave_distort_normal.png"
@@ -125,9 +152,7 @@ static func _flipbook_for(effect: StringName, layer_idx: int) -> StringName:
 			return &"muzzle"
 		&"sparks", &"pale_sparks", &"cockpit_sparks", &"spark_fountain":
 			return &"sparks"
-		&"blood_puff", &"blood_spray", &"blood_mist", &"gore_chunks", &"wound_ooze", &"blood_fountain":
-			return &"blood"
-		&"bone_shards", &"glass_shards":
+		&"glass_shards":
 			return &"glass"
 		&"rubble_puff":
 			return &"dust" if layer_idx == 0 else &"glass"
@@ -196,7 +221,7 @@ static func build(effect: StringName, particle_mult: float) -> Node3D:
 		var p: GPUParticles3D = make_particles(layer, particle_mult, true, _flipbook_for(effect, li))
 		root.add_child(p)
 		life = maxf(life, float(layer["life"]))
-		total += p.amount
+		total += p.amount + (p.get_node(^"Splash") as GPUParticles3D).amount if p.has_node(^"Splash") else p.amount
 	if spec.has("light"):
 		var ls: Dictionary = spec["light"]
 		var light := OmniLight3D.new()
@@ -286,7 +311,10 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 	p.visibility_aabb = AABB(Vector3.ONE * -reach, Vector3.ONE * reach * 2.0)
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-	var fb_tex: Texture2D = flipbook_texture(fb_kind)
+	var sprite: StringName = layer.get("sprite", &"") as StringName
+	var fluid_id: StringName = layer.get("fluid", &"") as StringName
+	var fluid: FluidProfile = FluidProfile.get_profile(fluid_id) if fluid_id != &"" else null
+	var fb_tex: Texture2D = flipbook_texture(fb_kind) if sprite == &"" else null
 	var m := ParticleProcessMaterial.new()
 	m.direction = layer.get("dir", Vector3.UP) as Vector3
 	m.spread = float(layer.get("spread", 30.0))
@@ -297,11 +325,16 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 	m.damping_max = float(layer.get("damping", 0.0))
 	m.scale_min = float((layer["scale"] as Array)[0])
 	m.scale_max = float((layer["scale"] as Array)[1])
+	var stretch: bool = sprite != &"" and bool((SPRITES[sprite] as Array)[5])
 	m.angle_min = 0.0
-	m.angle_max = 360.0
-	if fb_tex != null:
+	m.angle_max = 0.0 if stretch else 360.0
+	if stretch:
+		p.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
+	if fb_tex != null or (sprite != &"" and bool((SPRITES[sprite] as Array)[3])):
 		m.anim_speed_min = 1.0
 		m.anim_speed_max = 1.0
+	elif sprite != &"":
+		m.anim_offset_max = 1.0  # each particle keeps one frame of the atlas
 	if layer.has("box"):
 		m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 		m.emission_box_extents = layer["box"] as Vector3
@@ -325,7 +358,10 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 		var ct := CurveTexture.new()
 		ct.curve = c
 		m.scale_curve = ct
-	var colors: Array = layer["colors"]
+	var colors: Array = layer.get("colors", [])
+	if fluid:
+		var al: Array = layer.get("alpha", [1.0, 1.0])
+		colors = [Color(fluid.fresh, float(al[0])), Color(fluid.venous, float(al[1]))]
 	var g := Gradient.new()
 	g.set_color(0, colors[0] as Color)
 	g.set_color(1, colors[colors.size() - 1] as Color)
@@ -334,22 +370,53 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 	var gt := GradientTexture1D.new()
 	gt.gradient = g
 	m.color_ramp = gt
-	if bool(layer.get("collide", false)):
+	if bool(layer.get("splash", false)):
+		# Droplets vanish where they land and a splash plays there.
+		m.collision_mode = ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT
+		m.sub_emitter_mode = ParticleProcessMaterial.SUB_EMITTER_AT_COLLISION
+		m.sub_emitter_amount_at_collision = 1
+		var sl: Dictionary = SPLASH.duplicate()
+		sl["fluid"] = fluid_id
+		var sub: GPUParticles3D = make_particles(sl, particle_mult, false)
+		sub.name = "Splash"
+		sub.visibility_aabb = p.visibility_aabb
+		sub.emitting = true
+		p.add_child(sub)
+		p.sub_emitter = ^"Splash"
+	elif bool(layer.get("collide", false)):
 		m.collision_mode = ParticleProcessMaterial.COLLISION_RIGID
 		m.collision_bounce = 0.05
 		m.collision_friction = 0.9
 	p.process_material = m
 	m.set_meta(&"base", [m.scale_min, m.scale_max, m.initial_velocity_min, m.initial_velocity_max, m.emission_sphere_radius])
 
-	var key: String = "%s|%s|%s" % [String(layer.get("blend", "mix")), str(layer.get("collide", false)), String(fb_kind) if fb_tex != null else "soft"]
+	var key: String = "%s|%s|%s|%s|%s" % [String(layer.get("blend", "mix")), str(layer.get("collide", false)),
+		String(fb_kind) if fb_tex != null else "soft", sprite, fluid_id]
 	if not _draw_cache.has(key):
 		var q := QuadMesh.new()
-		q.size = Vector2.ONE
+		q.size = STRETCH if stretch else Vector2.ONE
 		var dm := StandardMaterial3D.new()
 		dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		dm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		dm.billboard_keep_scale = true  # else every particle draws at 1 m
 		dm.vertex_color_use_as_albedo = true
-		if fb_tex != null:
+		if sprite != &"":
+			# Lit, glossy, with the sprite's normal map (spec v2.2 3.2).
+			var sp: Array = SPRITES[sprite]
+			dm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+			dm.albedo_texture = load(BLOOD_DIR + String(sp[0]) + ".png") as Texture2D
+			dm.normal_enabled = true
+			dm.normal_texture = load(BLOOD_DIR + String(sp[0]) + "_n.png") as Texture2D
+			dm.particles_anim_h_frames = int(sp[1])
+			dm.particles_anim_v_frames = int(sp[2])
+			dm.particles_anim_loop = false
+			dm.roughness = fluid.fresh_roughness if fluid else 0.55
+			dm.metallic_specular = fluid.specular if fluid else 0.4
+			dm.vertex_color_is_srgb = true
+			if fluid:  # translucent: sunlight comes through from behind
+				dm.backlight_enabled = true
+				dm.backlight = fluid.fresh * 0.8
+		elif fb_tex != null:
 			dm.albedo_texture = fb_tex
 			dm.particles_anim_h_frames = 8
 			dm.particles_anim_v_frames = 8
@@ -357,9 +424,22 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 		else:
 			dm.albedo_texture = soft_texture()
 		dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		if sprite != &"" and bool((SPRITES[sprite] as Array)[4]):
+			dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			dm.alpha_scissor_threshold = 0.4
 		if String(layer.get("blend", "mix")) == "add":
 			dm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		q.material = dm
+		if stretch:
+			var sm := ShaderMaterial.new()
+			sm.shader = STREAK_SHADER
+			sm.set_shader_parameter(&"albedo_tex", dm.albedo_texture)
+			sm.set_shader_parameter(&"normal_tex", dm.normal_texture)
+			sm.set_shader_parameter(&"frames", Vector2i(dm.particles_anim_h_frames, dm.particles_anim_v_frames))
+			sm.set_shader_parameter(&"roughness", dm.roughness)
+			sm.set_shader_parameter(&"specular", dm.metallic_specular)
+			sm.set_shader_parameter(&"scissor", dm.alpha_scissor_threshold)
+			q.material = sm
 		_draw_cache[key] = q
 	p.draw_pass_1 = _draw_cache[key] as Mesh
 	return p

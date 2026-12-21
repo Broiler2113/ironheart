@@ -1,10 +1,13 @@
 extends Node
 ## Named effects -> pooled instances (round-robin), light flashes, shockwave
 ## rings and refraction waves, pulsing fountains and a capped decal pool
-## (blood splats, growing ground pools, cracks, scorch, acid). Respects the
-## gore setting (organic effects are swapped for non-organic ones when Off
-## and thinned when Reduced; organic decals need Full) and the quality
-## tier's particle multiplier, particle budget and decal cap.
+## (blood splats, streaks and growing pools, oil, cracks, scorch, acid).
+## Respects the gore setting (spec v2.2 3.10: organic effects are swapped for
+## non-organic ones when Off; Reduced halves them, drops gibs and leaves no
+## blood decals) and the quality tier's particle multiplier, particle budget
+## and decal cap. Fluid decals (sourced splats with normal maps) take their
+## FluidProfile's colour and gloss as they age; particles collide with a
+## heightfield that follows the camera.
 
 const GORE_SUBSTITUTE: Dictionary = {
 	&"blood_puff": &"pale_sparks",
@@ -15,14 +18,19 @@ const GORE_SUBSTITUTE: Dictionary = {
 	&"wound_ooze": &"",
 	&"blood_fountain": &"spark_fountain",
 }
-const ORGANIC_DECALS: Array[StringName] = [&"blood", &"pool"]
+const ORGANIC_DECALS: Array[StringName] = [&"blood", &"pool", &"streak"]
+## Fluid decals: kind -> [texture name in EffectLibrary.BLOOD_DIR, variants,
+## FluidProfile id].
+const FLUID_DECALS: Dictionary = {
+	&"blood": ["splat", 14, &"blood"], &"streak": ["streak", 7, &"blood"], &"pool": ["pool", 4, &"blood"],
+	&"oil": ["splat", 14, &"oil"],
+}
+## A spray landing at least this big also leaves a streak along its path.
+const STREAK_FROM: float = 8.0
 const DECAL_COLORS: Dictionary = {
-	&"blood": Color(0.5, 0.03, 0.02), &"pool": Color(0.42, 0.02, 0.015), &"crack": Color(0.15, 0.14, 0.13),
-	&"scorch": Color(0.05, 0.04, 0.04), &"acid": Color(0.35, 0.8, 0.1),
+	&"crack": Color(0.15, 0.14, 0.13), &"scorch": Color(0.05, 0.04, 0.04), &"acid": Color(0.35, 0.8, 0.1),
 }
 const REAL_DECAL_PATHS: Dictionary = {
-	&"blood": "res://assets/textures/decals/decal_blood_splat.png",
-	&"pool": "res://assets/textures/decals/decal_blood_splat.png",
 	&"crack": "res://assets/textures/decals/decal_crack.png",
 	&"scorch": "res://assets/textures/decals/decal_scorch.png",
 	&"crater": "res://assets/textures/decals/decal_crater.png",
@@ -35,8 +43,13 @@ const DECAL_DEPTH: float = 4.0
 const BAKED_BLOCK: int = 512
 ## Baked quads sit this far off the surface (avoids z-fighting).
 const BAKED_LIFT: float = 0.04
-const REDUCED_RATIO: float = 0.35
+const REDUCED_RATIO: float = 0.5
 const WAVE_TIME: float = 0.5
+## Particle collision (spec v2.2 3.4): a heightfield this big re-centred on
+## the camera in steps (it re-renders when it moves).
+const HEIGHTFIELD_SIZE: Vector3 = Vector3(384.0, 400.0, 384.0)
+const HEIGHTFIELD_STEP: float = 32.0
+const DRY_TICK: float = 0.25
 
 var _pools: Dictionary = {}  ## effect -> {"nodes": Array[Node3D], "next": int}
 var _flashes: Array[Dictionary] = []
@@ -52,7 +65,11 @@ var _budget: Array[Vector2] = []  ## x = expiry time, y = particle count
 var _decals: Array[Decal] = []
 var _decal_next: int = 0
 var _decal_textures: Dictionary = {}
-var _baked: Dictionary = {}  ## decal kind -> Array of MultiMeshInstance3D blocks
+var _orms: Dictionary = {}  ## "<fluid>|<dry>" -> constant ORM texture
+var _wet: Array[Decal] = []  ## fluid decals still drying
+var _dry_clock: float = 0.0
+var _heightfield: GPUParticlesCollisionHeightField3D = null
+var _baked: Dictionary = {}  ## decal texture path -> Array of MultiMeshInstance3D blocks
 var _quad: PlaneMesh = null
 ## Decals baked so far.
 var baked_decals: int = 0
@@ -70,6 +87,12 @@ var spawned: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	_heightfield = GPUParticlesCollisionHeightField3D.new()
+	_heightfield.size = HEIGHTFIELD_SIZE
+	_heightfield.resolution = GPUParticlesCollisionHeightField3D.RESOLUTION_512
+	_heightfield.update_mode = GPUParticlesCollisionHeightField3D.UPDATE_MODE_WHEN_MOVED
+	_heightfield.heightfield_mask = Layers.RENDER_WORLD
+	add_child(_heightfield)
 	Settings.changed.connect(_on_settings_changed)
 	Events.origin_shifted.connect(_on_origin_shifted)
 	_on_settings_changed()
@@ -86,9 +109,10 @@ func _on_settings_changed() -> void:
 		for d: Decal in _decals:
 			if ORGANIC_DECALS.has(d.get_meta(&"kind", &"") as StringName):
 				d.visible = false
-	for kind: StringName in ORGANIC_DECALS:
-		for mmi: MultiMeshInstance3D in _baked.get(kind, []) as Array:
-			mmi.visible = Settings.gore == Settings.Gore.FULL
+	for blocks: Array in _baked.values():
+		for mmi: MultiMeshInstance3D in blocks:
+			if ORGANIC_DECALS.has(mmi.get_meta(&"kind", &"") as StringName):
+				mmi.visible = Settings.gore == Settings.Gore.FULL
 
 
 ## The streaming world moved everything by -by: marks move with it.
@@ -109,6 +133,8 @@ func gore_scale() -> float:
 func resolve(effect: StringName) -> StringName:
 	if Settings.gore == Settings.Gore.OFF and EffectLibrary.is_organic(effect):
 		return GORE_SUBSTITUTE.get(effect, &"") as StringName
+	if Settings.gore == Settings.Gore.REDUCED and effect in EffectLibrary.GIBS:
+		return &""
 	return effect
 
 
@@ -193,9 +219,11 @@ func active_particles() -> int:
 
 
 ## Places a decal from the capped pool (the oldest is reused). kind:
-## &"blood", &"pool", &"crack", &"scorch", &"acid". Organic kinds need gore
-## Full (Reduced has no persistent decals). Null when refused.
-func decal(kind: StringName, pos: Vector3, normal: Vector3, size: float) -> Decal:
+## &"blood", &"streak", &"pool", &"oil" (fluids: a random sourced shape),
+## &"crack", &"scorch", &"acid". A streak's length runs along `along`.
+## Organic kinds need gore Full (Reduced has no persistent decals). Null
+## when refused.
+func decal(kind: StringName, pos: Vector3, normal: Vector3, size: float, along: Vector3 = Vector3.ZERO) -> Decal:
 	if ORGANIC_DECALS.has(kind) and Settings.gore != Settings.Gore.FULL:
 		return null
 	if _decals.is_empty():
@@ -207,10 +235,35 @@ func decal(kind: StringName, pos: Vector3, normal: Vector3, size: float) -> Deca
 		if _growing[i]["decal"] == d:
 			_growing.remove_at(i)
 			break
-	d.texture_albedo = _decal_texture(kind)
-	d.size = Vector3(size, minf(size * 0.6, DECAL_DEPTH), size)
-	d.modulate = Color(0.88, 0.88, 0.88) if REAL_DECAL_PATHS.has(kind) and ResourceLoader.exists(str(REAL_DECAL_PATHS[kind])) else (DECAL_COLORS.get(kind, Color.WHITE) as Color)
-	d.global_transform = Transform3D(_basis_from_dir(normal).rotated(normal.normalized(), RunRng.stream(&"fx").randf() * TAU), pos)
+	var aspect: float = 1.0
+	if FLUID_DECALS.has(kind):
+		var info: Array = FLUID_DECALS[kind]
+		var name_v: String = "%s_%02d" % [info[0], RunRng.stream(&"fx").randi() % int(info[1])]
+		var fluid: FluidProfile = FluidProfile.get_profile(info[2] as StringName)
+		d.texture_albedo = _blood_texture(name_v)
+		d.texture_normal = _blood_texture(name_v + "_n")
+		d.texture_orm = _orm(fluid, false)
+		d.modulate = fluid.fresh
+		aspect = float(d.texture_albedo.get_width()) / float(d.texture_albedo.get_height())
+		d.set_meta(&"fluid", fluid)
+		d.set_meta(&"born", _time)
+		if not d.get_meta(&"wet", false):
+			_wet.append(d)
+		d.set_meta(&"wet", true)
+	else:
+		d.texture_albedo = _decal_texture(kind)
+		d.texture_normal = null
+		d.texture_orm = null
+		d.modulate = Color(0.88, 0.88, 0.88) if REAL_DECAL_PATHS.has(kind) and ResourceLoader.exists(str(REAL_DECAL_PATHS[kind])) else (DECAL_COLORS.get(kind, Color.WHITE) as Color)
+		d.set_meta(&"wet", false)
+	d.size = Vector3(size, minf(size * 0.6, DECAL_DEPTH), size / aspect)
+	var b: Basis = _basis_from_dir(normal)
+	var flat: Vector3 = along - b.y * along.dot(b.y)
+	if flat.length_squared() > 0.0001:
+		b = Basis(flat.normalized(), b.y, flat.normalized().cross(b.y))
+	else:
+		b = b.rotated(b.y, RunRng.stream(&"fx").randf() * TAU)
+	d.global_transform = Transform3D(b, pos)
 	d.set_meta(&"kind", kind)
 	d.visible = true
 	spawned[StringName("decal_" + String(kind))] = int(spawned.get(StringName("decal_" + String(kind)), 0)) + 1
@@ -218,16 +271,31 @@ func decal(kind: StringName, pos: Vector3, normal: Vector3, size: float) -> Deca
 
 
 ## Where a spray from `from` along `dir` comes down: a splat on the ground or
-## a roof below. Stands in for per-droplet collision callbacks.
+## a roof below, and a big one also leaves a streak along its path. Stands
+## in for per-droplet collision callbacks.
 func blood_splat(from: Vector3, dir: Vector3, size: float) -> Decal:
-	if Settings.gore != Settings.Gore.FULL:
+	return _land(&"blood", from, dir, size)
+
+
+## Hydraulic oil from a mech hit (spec v2.2 3.9), on the ground below.
+func oil_splat(from: Vector3, size: float) -> Decal:
+	return _land(&"oil", from, Vector3.ZERO, size)
+
+
+func _land(kind: StringName, from: Vector3, dir: Vector3, size: float) -> Decal:
+	if ORGANIC_DECALS.has(kind) and Settings.gore != Settings.Gore.FULL:
 		return null
 	var flat := Vector3(dir.x, 0.0, dir.z)
 	var at: Vector3 = from + flat.normalized() * minf(size * 2.0, 12.0) if flat.length_squared() > 0.01 else from
 	var hit: Dictionary = _ray(at + Vector3.UP, at + Vector3.DOWN * 200.0)
 	if hit.is_empty():
 		return null
-	return decal(&"blood", hit["position"] as Vector3, hit["normal"] as Vector3, size)
+	var pos: Vector3 = hit["position"]
+	var nrm: Vector3 = hit["normal"]
+	var d: Decal = decal(kind, pos, nrm, size)
+	if kind == &"blood" and size >= STREAK_FROM and flat.length_squared() > 0.01:
+		decal(&"streak", pos + flat.normalized() * size * 0.9, nrm, size * 2.0, flat)
+	return d
 
 
 ## A ground pool that spreads from a fifth of `size` to `size` over
@@ -270,8 +338,10 @@ func clear() -> void:
 	_waves.clear()
 	_budget.clear()
 	_growing.clear()
+	_wet.clear()
 	for d: Decal in _decals:
 		d.visible = false
+		d.set_meta(&"wet", false)
 	for blocks: Array in _baked.values():
 		for mmi: MultiMeshInstance3D in blocks:
 			mmi.queue_free()
@@ -286,6 +356,15 @@ func _process(delta: float) -> void:
 
 func _probed_process(delta: float) -> void:
 	_time += delta
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam:
+		var c: Vector3 = cam.global_position.snapped(Vector3.ONE * HEIGHTFIELD_STEP)
+		if not c.is_equal_approx(_heightfield.global_position):
+			_heightfield.global_position = c
+	_dry_clock += delta
+	if _dry_clock >= DRY_TICK:
+		_dry_clock = 0.0
+		_dry()
 	var i: int = _budget.size() - 1
 	while i >= 0:
 		if _budget[i].x < _time:
@@ -359,6 +438,25 @@ func _probed_process(delta: float) -> void:
 		i -= 1
 
 
+## Fluid decals darken and lose their gloss as they age (spec v2.2 3.1); a
+## dried one leaves the list.
+func _dry() -> void:
+	var i: int = _wet.size() - 1
+	while i >= 0:
+		var d: Decal = _wet[i]
+		var f: FluidProfile = d.get_meta(&"fluid") as FluidProfile
+		var age: float = _time - float(d.get_meta(&"born"))
+		if not d.get_meta(&"wet", false) or f == null:
+			_wet.remove_at(i)
+		else:
+			d.modulate = f.color_at(age)
+			d.texture_orm = _orm(f, f.dryness(age) >= 0.5)
+			if f.dryness(age) >= 1.0:
+				d.set_meta(&"wet", false)
+				_wet.remove_at(i)
+		i -= 1
+
+
 ## Builds every effect's pool and fires one of each (and each continuous
 ## effect for a moment) at `pos`, behind the loading screen, so their
 ## shaders compile while loading rather than on first use mid-fight. Not
@@ -403,11 +501,12 @@ func _resize_decals(cap: int) -> void:
 	while _decals.size() > cap:
 		var d: Decal = _decals.pop_back() as Decal
 		_bake(d)
+		_wet.erase(d)
 		d.queue_free()
 	while _decals.size() < cap:
 		var d := Decal.new()
 		d.visible = false
-		d.cull_mask = 1
+		d.cull_mask = Layers.RENDER_WORLD
 		d.upper_fade = 0.3
 		d.lower_fade = 0.3
 		add_child(d)
@@ -421,11 +520,12 @@ func _bake(d: Decal) -> void:
 	if not d.visible:
 		return
 	var kind: StringName = d.get_meta(&"kind", &"") as StringName
-	if not _baked.has(kind):
-		_baked[kind] = []
-	var blocks: Array = _baked[kind]
+	var key: String = d.texture_albedo.resource_path
+	if not _baked.has(key):
+		_baked[key] = []
+	var blocks: Array = _baked[key]
 	if blocks.is_empty() or (blocks.back() as MultiMeshInstance3D).multimesh.visible_instance_count >= BAKED_BLOCK:
-		blocks.append(_baked_block(kind))
+		blocks.append(_baked_block(kind, d))
 	var mmi: MultiMeshInstance3D = blocks.back()
 	var mm: MultiMesh = mmi.multimesh
 	var k: int = mm.visible_instance_count
@@ -438,15 +538,21 @@ func _bake(d: Decal) -> void:
 	d.visible = false
 
 
-func _baked_block(kind: StringName) -> MultiMeshInstance3D:
+func _baked_block(kind: StringName, d: Decal) -> MultiMeshInstance3D:
 	if _quad == null:
 		_quad = PlaneMesh.new()
 		_quad.size = Vector2.ONE
 	var m := StandardMaterial3D.new()
-	m.albedo_texture = _decal_texture(kind)
+	m.albedo_texture = d.texture_albedo
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
 	m.roughness = 1.0
+	var fluid: FluidProfile = d.get_meta(&"fluid", null) as FluidProfile if FLUID_DECALS.has(kind) else null
+	if fluid:
+		m.normal_enabled = true
+		m.normal_texture = d.texture_normal
+		m.roughness = fluid.dry_roughness
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -455,11 +561,30 @@ func _baked_block(kind: StringName) -> MultiMeshInstance3D:
 	mm.visible_instance_count = 0
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "Baked_%s" % kind
+	mmi.set_meta(&"kind", kind)
 	mmi.multimesh = mm
 	mmi.material_override = m
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
 	return mmi
+
+
+func _blood_texture(file: String) -> Texture2D:
+	var key := StringName(file)
+	if not _decal_textures.has(key):
+		_decal_textures[key] = load(EffectLibrary.BLOOD_DIR + file + ".png") as Texture2D
+	return _decal_textures[key] as Texture2D
+
+
+## A constant ORM map (AO 1, the fluid's roughness wet or dry, metal 0):
+## decals take gloss only from a texture.
+func _orm(f: FluidProfile, dry: bool) -> Texture2D:
+	var key: String = "%s|%s" % [f.resource_path, dry]
+	if not _orms.has(key):
+		var img := Image.create_empty(4, 4, false, Image.FORMAT_RGB8)
+		img.fill(Color(1.0, f.dry_roughness if dry else f.fresh_roughness, 0.0))
+		_orms[key] = ImageTexture.create_from_image(img)
+	return _orms[key] as Texture2D
 
 
 func _decal_texture(kind: StringName) -> Texture2D:

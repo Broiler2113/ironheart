@@ -242,6 +242,9 @@ func _build_model(stats: MonsterStats) -> void:
 	var piece_root: Dictionary = {&"LeftArm": shoulders[0], &"RightArm": shoulders[1], &"TailEnd": tail[SEVER_TAIL_AT],
 		&"Plate1": plates[&"plate_1"], &"Plate2": plates[&"plate_2"], &"Plate3": plates[&"plate_3"], &"Plate4": plates[&"plate_4"]}
 	var stump_of: Dictionary = {&"Stump_LeftArm": &"left_arm", &"Stump_RightArm": &"right_arm", &"Stump_TailEnd": &"tail"}
+	# The severed piece's own cut face goes with it, hidden until then.
+	for k: StringName in [&"LeftArm", &"RightArm", &"TailEnd"]:
+		piece_root[StringName("Cap_" + k)] = piece_root[k]
 	# Barbs on a severable limb's bones (Barbs_<bone>) go with it.
 	for root: Node3D in [shoulders[0], shoulders[1], tail[SEVER_TAIL_AT]]:
 		var under: Array[Node] = root.find_children("*", "Node3D", true, false)
@@ -277,6 +280,7 @@ func _build_model(stats: MonsterStats) -> void:
 			_:
 				mat = _wound
 		mi.material_override = mat
+		mi.layers = Layers.RENDER_CREATURES
 		mi.set_instance_shader_parameter(&"seed", _skin_seed)
 		if nm == &"Body":
 			body_mesh = mi
@@ -288,12 +292,17 @@ func _build_model(stats: MonsterStats) -> void:
 		if stump_of.has(nm):
 			mi.visible = false
 			_stump_mesh[stump_of[nm]] = mi
+		if String(nm).begins_with("Cap_") or stump_of.has(nm):
+			mi.visible = false
+			mi.set_instance_shader_parameter(&"cap", _cut_disc(mi.mesh))
 	for id: StringName in PARTS:
 		if not String(id).begins_with("plate"):
 			skin_meshes[id] = [body_mesh]
+	var skin_of := func(root: Node3D) -> Array:
+		return (_pieces.get(root, []) as Array).filter(func(mi: MeshInstance3D) -> bool: return mi.material_override in _skin_mats)
 	for i: int in 2:
-		(skin_meshes[ARM_IDS[i]] as Array).append_array(_pieces.get(shoulders[i], []))
-	(skin_meshes[&"tail"] as Array).append_array(_pieces.get(tail[SEVER_TAIL_AT], []))
+		(skin_meshes[ARM_IDS[i]] as Array).append_array(skin_of.call(shoulders[i]))
+	(skin_meshes[&"tail"] as Array).append_array(skin_of.call(tail[SEVER_TAIL_AT]))
 
 
 ## A pivot for skeleton bone `i` (then its children): its parent bone's
@@ -645,7 +654,10 @@ func detach(root: Node3D, container: Node, mass: float, push: Vector3) -> RigidB
 		torn.fill(0.85)
 		mat.set_shader_parameter(&"part_damage", torn)
 		copy.material_override = mat
+		copy.layers = mi.layers
 		copy.set_instance_shader_parameter(&"seed", mi.get_instance_shader_parameter(&"seed"))
+		if mi.get_instance_shader_parameter(&"cap") is Vector4:
+			copy.set_instance_shader_parameter(&"cap", mi.get_instance_shader_parameter(&"cap"))
 		copy.transform = xf.affine_inverse() * mi.global_transform * Transform3D(Basis(), centre)
 		rb.add_child(copy)
 		var cs := CollisionShape3D.new()
@@ -718,6 +730,24 @@ func _posed(mi: MeshInstance3D) -> ArrayMesh:
 	out.set_meta(&"centre", centre)
 	out.set_meta(&"hull", hull)
 	return out
+
+
+## A cut face's centre and radius in bind space (the bind position rides in
+## UV and UV2.x) for MasterOrganic's cross-section rings. Radius: the 80th
+## percentile of the vertices' distances, as cuts are rarely round.
+static func _cut_disc(mesh: Mesh) -> Vector4:
+	var a: Array = mesh.surface_get_arrays(0)
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var uv2: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+	var c := Vector3.ZERO
+	for i: int in uv.size():
+		c += Vector3(uv[i].x, uv[i].y, uv2[i].x)
+	c /= maxf(uv.size(), 1.0)
+	var d: Array[float] = []
+	for i: int in uv.size():
+		d.append(c.distance_to(Vector3(uv[i].x, uv[i].y, uv2[i].x)))
+	d.sort()
+	return Vector4(c.x, c.y, c.z, d[int(d.size() * 0.8)] if not d.is_empty() else 0.0)
 
 
 ## The cap shown where `id` was cut off.

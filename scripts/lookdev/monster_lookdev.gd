@@ -104,7 +104,7 @@ func debug_capture_setup(setup: String) -> void:
 				focus = v
 			"hue":
 				hue = v.to_float()
-			"jaw", "wound", "core", "sever", "walk", "fly":
+			"jaw", "wound", "core", "sever", "walk", "fly", "fx":
 				extra.append(tok)
 	_build()
 	for tok: String in extra:
@@ -123,6 +123,8 @@ func debug_capture_setup(setup: String) -> void:
 				body.sever(StringName(v), self, Vector3.ZERO).freeze = true
 			"walk":
 				body.pose(0.0, 1.0, v.to_float(), Vector3.INF, 0.0, 0.0, 0.0)
+			"fx":  # an effect from the chest at scale 3, toward the camera
+				VfxManager.spawn(StringName(v), (body.aim_nodes[&"core"] as Node3D).global_position, Vector3(0.3, 0.6, 1.0).normalized(), 3.0)
 			"fly":  # wings spread (0..1); the camera frames it where it stands
 				body.flap = v.to_float()
 				body.pose(0.0, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)

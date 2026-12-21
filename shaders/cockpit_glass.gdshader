@@ -2,8 +2,10 @@ shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 
 // Windshield layer (spec 7.2), driven by GlassState through the Cockpit:
-// star cracks, blood / acid / dirt / dust films, blood streaks left by the
-// wiper, the wiper blade while it sweeps, heat shimmer when overheated, a
+// star cracks, acid / dirt / dust films, blood splats (sourced shapes that
+// run down the glass and darken from fresh to dried along the blood
+// FluidProfile), blood smeared by the wiper (a sourced smear in polar
+// coordinates around its pivot), the wiper blade while it sweeps, heat shimmer when overheated, a
 // reflection of the interior light and speed lines at high speed (spec v2
 // 7.1: streaks rushing out from the screen centre). UV (0,0) is the top left as seen
 // from the seat.
@@ -29,6 +31,20 @@ uniform sampler2D scratch_tex : hint_default_black, filter_linear_mipmap, repeat
 uniform sampler2D frost_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
 uniform sampler2D rain_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform bool has_glass_maps = false;
+uniform vec4 splats[16];  // uv.x, uv.y, size (UV height), atlas cell
+uniform float splat_age[16];
+uniform int splat_count = 0;
+uniform sampler2D splat_tex : hint_default_black, filter_linear_mipmap;  // 4x4 atlas
+uniform sampler2D run_tex : hint_default_black, filter_linear_mipmap;
+uniform sampler2D smear_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
+uniform vec3 blood_fresh : source_color = vec3(0.48, 0.04, 0.03);
+uniform vec3 blood_venous : source_color = vec3(0.25, 0.02, 0.02);
+uniform vec3 blood_dried : source_color = vec3(0.16, 0.065, 0.04);
+uniform float venous_time = 4.0;
+uniform float dry_time = 60.0;
+// A run reaches RUN_LEN splat sizes below its splat after RUN_TIME seconds.
+const float RUN_TIME = 8.0;
+const float RUN_LEN = 3.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -74,6 +90,13 @@ float crack(vec2 uv, vec4 c) {
 	return clamp(max(max(line, ring * 0.8), core * 0.85), 0.0, 1.0) * (1.0 - 0.6 * smoothstep(len * 0.6, len, r));
 }
 
+vec3 blood_at(float age) {
+	if (age < venous_time) {
+		return mix(blood_fresh, blood_venous, age / venous_time);
+	}
+	return mix(blood_venous, blood_dried, clamp((age - venous_time) / dry_time, 0.0, 1.0));
+}
+
 void over(inout vec4 dst, vec3 col, float a) {
 	dst.rgb = mix(dst.rgb, col, a);
 	dst.a = a + dst.a * (1.0 - a);
@@ -110,18 +133,39 @@ void fragment() {
 	}
 	float resid = streaks + (1.0 - keep) * blood * residue;
 	if (resid > 0.001) {
-		float arcs = smoothstep(0.55, 0.85, noise(vec2(length(q) * 70.0, 0.5))) * smoothstep(0.3, 0.6, noise(vec2(length(q) * 9.0, ang * 2.0)));
-		over(c, vec3(0.2, 0.02, 0.015), clamp(resid, 0.0, 1.0) * arcs * 0.5);
+		float sm = texture(smear_tex, vec2(length(q) / 1.7, ang / 3.14159)).r;
+		over(c, blood_dried, clamp(resid, 0.0, 1.0) * smoothstep(0.15, 0.7, sm) * 0.6);
 	}
 	if (acid > 0.001) {
 		float am = smoothstep(1.0 - acid * 0.8, 1.06 - acid * 0.8, fbm(p * 3.5 + 11.7)) * keep;
 		over(c, vec3(0.1, 0.42, 0.012), am * 0.6);
 	}
-	if (blood > 0.001) {
-		float bf = fbm(p * 3.0 + 1.7);
-		float bm = smoothstep(1.0 - blood * 0.85, 1.04 - blood * 0.85, bf);
-		bm = max(bm, step(1.0 - blood * 0.05, hash(floor(p * 140.0))) * smoothstep(0.85 - blood * 0.85, 1.0 - blood * 0.85, bf)) * keep;
-		over(c, mix(vec3(0.16, 0.006, 0.005), vec3(0.06, 0.002, 0.002), smoothstep(1.0, 1.15, bf + blood * 0.85 - 0.0)), bm * 0.92);
+	for (int i = 0; i < splat_count; i++) {
+		vec4 s = splats[i];
+		vec2 d = (uv - s.xy) * vec2(aspect, 1.0) / s.z;
+		if (abs(d.x) > 0.5 || d.y < -0.5 || d.y > 0.8 + RUN_LEN) {
+			continue;
+		}
+		float age = splat_age[i];
+		float m = 0.0;
+		if (d.y < 0.5) {
+			vec2 cell = vec2(mod(s.w, 4.0), floor(s.w / 4.0));
+			m = texture(splat_tex, (cell + d + 0.5) * 0.25).r;
+		}
+		// Two drips per splat, each a narrow strip of the sourced run that
+		// slides further down as the splat ages.
+		for (int k = 0; k < 2; k++) {
+			float hk = hash(s.xy + float(k) * 3.7);
+			float w = 0.04 + 0.05 * hk;
+			float dx = d.x - (hk - 0.5) * 0.5;
+			float len = RUN_LEN * clamp(age / RUN_TIME, 0.0, 1.0) * (0.25 + 0.75 * hash(s.yx + float(k) * 1.3));
+			if (abs(dx) < w && d.y > 0.0 && d.y < len) {
+				float r = texture(run_tex, vec2(dx / (2.0 * w) + 0.5, 0.1 + 0.8 * d.y / RUN_LEN)).r;
+				m = max(m, r * (1.0 - smoothstep(len * 0.8, len, d.y)));
+			}
+		}
+		// Thin film glows red against the light, thick blood goes dark.
+		over(c, blood_at(age) * mix(1.0, 0.35, smoothstep(0.5, 1.0, m)), smoothstep(0.08, 0.35, m) * keep * 0.94);
 	}
 	if (wet > 0.001) {
 		// Rain: small beads that flip the view behind them, and a few runs

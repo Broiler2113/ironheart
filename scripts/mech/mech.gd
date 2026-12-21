@@ -951,6 +951,10 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 		comp = integrity.last_hit
 	sync.on_damage(amount)
 	_mark_plate(comp, info, raw)
+	if stats.oil_spray_damage > 0.0 and raw >= stats.oil_spray_damage and comp in [&"left_arm", &"right_arm", &"legs", &"torso"]:
+		var k: float = clampf(raw / stats.oil_spray_damage, 1.0, 3.0)
+		VfxManager.spawn(&"oil_spray", info.position, -info.direction if info.direction != Vector3.ZERO else Vector3.UP, k)
+		VfxManager.oil_splat(info.position, 3.0 * k)
 	if is_enemy:
 		if info.source == GameState.mech and RunState.active:
 			RunState.record_player_damage(info.type, amount)

@@ -8,6 +8,8 @@ extends Resource
 const SHADER: Shader = preload("res://shaders/master_organic.gdshader")
 const MAPS: String = "res://assets/textures/materials/%s_%s.jpg"
 const FLESH_SET: String = "flesh_hide"
+## Bone in deep wounds and cut faces.
+const BONE_SET: String = "bone_travertine"
 
 ## Texture set slug ("" = colour only, like the eyes).
 @export var texture_set: String
@@ -94,6 +96,7 @@ func make() -> ShaderMaterial:
 	if wounds or fissure_amount > 0.0 or flay_amount > 0.0:
 		m.set_shader_parameter(&"flesh_albedo_tex", MeshUtil._cached_tex(MAPS % [FLESH_SET, "albedo"]))
 		m.set_shader_parameter(&"flesh_normal_tex", MeshUtil._cached_tex(MAPS % [FLESH_SET, "normal"]))
+		m.set_shader_parameter(&"bone_albedo_tex", MeshUtil._cached_tex(MAPS % [BONE_SET, "albedo"]))
 		m.set_shader_parameter(&"has_flesh", true)
 	return m
 

@@ -266,6 +266,22 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   vessels, bruises, pustules) are `OrganicMaterialDef` fields. `PostFx`
   adds a pixel filter (`Settings.pixelate`). Look-dev tokens:
   `focus:head`, `hue:0.3`, `fly:1`.
+- P5d Q3 gore v2: blood comes from the sourced `blood_set`
+  (`tools/fetch_blood.py`, `assets/textures/blood/`) tinted by `FluidProfile`
+  (`data/vfx/blood_profile.tres`, `oil_profile.tres`: fresh, venous, dried
+  colour and gloss by age). Organic effects are lit sprite layers (atlas
+  frames or a flipbook; drops are velocity-stretched quads drawn by
+  `particle_streak.gdshader`) whose `splash` layers burst on collision with a
+  camera-following heightfield; fluid decals pick a splat, streak or pool
+  variant with its normal map and dry (`VfxManager._dry`); Reduced drops
+  `EffectLibrary.GIBS` and halves particles; decal caps 80 / 200 / 400 /
+  600. The glass shows up to 16 `GlassState.splats` that run and dry; the
+  wiper smear is a sourced texture. MasterOrganic layers wounds (fat,
+  muscle, bone) and draws cross-sections on cut faces (`instance uniform
+  cap`, set from `MonsterBody._cut_disc`; `Cap_*` go with the severed
+  piece). Big mech hits spray oil (`MechStats.oil_spray_damage`,
+  `VfxManager.oil_splat`). `quality_capture -- --only=gore` captures the
+  gore set alone.
 
 ## Run / test
 
@@ -362,7 +378,10 @@ script, scene and resource so they all get parsed.
   `SoundSynth.VERSION` when the synth itself changes). Medium is the
   default tier.
 - VFX: spawn named effects through `VfxManager` (`spawn`, `attach`,
-  `decal`, `blood_splat`, `blood_pool`); never instance particles directly.
+  `decal`, `blood_splat`, `blood_pool`, `oil_splat`); never instance
+  particles directly.
+  Particle materials keep their particles' scale (`billboard_keep_scale`;
+  without it every billboard draws at 1 m).
   Organic effects are listed in `EffectLibrary.ORGANIC`; anything else that
   shows gore (glass blood, the wound shader, stumps) scales by
   `VfxManager.gore_scale()`. The monster's skin meshes wear

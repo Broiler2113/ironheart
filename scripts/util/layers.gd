@@ -1,6 +1,7 @@
 class_name Layers
 extends RefCounted
-## Physics layer bits (names mirror [layer_names] in project.godot).
+## Physics layer bits (names mirror [layer_names] in project.godot), and
+## render layer bits (VisualInstance3D.layers).
 
 const WORLD: int = 1 << 0
 const BUILDINGS: int = 1 << 1
@@ -18,3 +19,9 @@ const ENEMY_MECH_BODY: int = 1 << 10
 const PLAYER_SHOTS: int = WORLD | BUILDINGS | LOW_BUILDINGS | MONSTER_HITBOX | ENEMY_MECH_HITBOX | DEBRIS | PROPS
 ## What monster and enemy mech projectiles can hit.
 const MONSTER_SHOTS: int = WORLD | BUILDINGS | LOW_BUILDINGS | MECH_HITBOX
+
+## Render layers. Creatures are left out of the particle heightfield (blood
+## sprayed from inside a kaiju would land on its head at once) and out of
+## ground decals.
+const RENDER_WORLD: int = 1 << 0
+const RENDER_CREATURES: int = 1 << 1

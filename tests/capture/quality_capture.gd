@@ -4,9 +4,10 @@ extends Scenario
 ## neutral and in-mission light, then a severing, a weak-point hit, a heavy
 ## blood spray, a stump, blood on the cockpit glass and the mech hit by the
 ## monster. Needs the real renderer:
-##   xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --audio-driver Dummy --resolution 1280x720 \
+##   xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --audio-driver Dummy --fixed-fps 60 --resolution 1280x720 \
 ##     res://tests/capture/quality_capture.tscn -- --quality=medium --capture-out=user://audit/before
 ## tools/contact_sheet.py turns the folder into one sheet per subject.
+## `--only=gore` skips the body plans.
 
 const ARENA: String = "res://scenes/arena/arena.tscn"
 const ANGLES: Array[float] = [0.0, 90.0, 225.0]  ## front, side, three-quarter rear
@@ -14,6 +15,7 @@ const DISTANCES: Array[float] = [1.2, 2.5, 5.0]  ## times the body's height
 const LIGHTS: Array = [["neutral", "clear", "summer", "day"], ["mission", "overcast", "autumn", "dusk"]]
 
 var out: String = "user://audit/before"
+var only_gore: bool = false
 var cam: Camera3D = null
 
 
@@ -22,12 +24,13 @@ func _init() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture-out="):
 			out = arg.get_slice("=", 1)
+		only_gore = only_gore or arg == "--only=gore"
 
 
 func run() -> void:
 	timeout_sec = 1800.0
 	DirAccess.make_dir_recursive_absolute(out)
-	for style: int in BodyPlan.Style.size():
+	for style: int in ([] if only_gore else range(BodyPlan.Style.size())):
 		var plan: String = String(BodyPlan.Style.keys()[style]).to_lower()
 		for light: Array in LIGHTS:
 			await _load(_seed_for(style), light)
@@ -75,7 +78,16 @@ func _gore() -> void:
 	for k: int in 3:
 		VfxManager.spawn(&"blood_spray", spray_at, (front + Vector3.UP * 0.4).normalized(), 3.0)
 		VfxManager.spawn(&"blood_fountain", spray_at, Vector3.UP, 2.0)
-	await shot("gore_blood_spray", spray_at + front * 45.0 + Vector3.UP * 8.0, spray_at, 10)
+	await shot("gore_blood_spray", spray_at + front * 45.0 + Vector3.UP * 8.0, spray_at, 30)
+	var ground: Vector3 = Vector3(spray_at.x, 0.0, spray_at.z) + front * 30.0
+	for k: int in 6:
+		var dir: Vector3 = front.rotated(Vector3.UP, (float(k) - 2.5) * 0.4)
+		VfxManager.blood_splat(ground + Vector3.UP * 20.0 + dir * float(k) * 3.0, dir, 6.0 + float(k) * 2.0)
+	VfxManager.blood_pool(ground, 14.0, 0.5)
+	await shot("gore_blood_ground", ground + front * 40.0 + Vector3.UP * 30.0, ground, 60)
+	VfxManager._time += 120.0
+	VfxManager._dry()
+	await shot("gore_blood_dried", ground + front * 40.0 + Vector3.UP * 30.0, ground, 4)
 	var cockpit: Cockpit = arena.mech.cockpit
 	cockpit.glass_state.splatter(&"blood", 0.8)
 	cam.clear_current()
@@ -85,7 +97,7 @@ func _gore() -> void:
 	var mech_at: Vector3 = arena.mech.global_position + Vector3.UP * 15.0
 	var hb: Area3D = _hitbox(arena.mech)
 	if hb:
-		var info := DamageInfo.make(120.0, DamageInfo.Type.KINETIC, hb.global_position, front * -1.0, m)
+		var info := DamageInfo.make(300.0, DamageInfo.Type.KINETIC, hb.global_position, front * -1.0, m)
 		Combat.hit(hb, info)
 	await shot("mech_hit_by_monster", mech_at + Vector3(30.0, 10.0, 30.0), mech_at, 3)
 
@@ -150,8 +162,12 @@ static func _bounds(n: Node) -> AABB:
 
 
 ## The first hitbox of `n`.
+## A damage hitbox of `n`, its torso's if it has one (a mech: oil sprays there).
 static func _hitbox(n: Node) -> Area3D:
+	var any: Area3D = null
 	for a: Node in n.find_children("*", "Area3D", true, false):
 		if a.has_meta(&"damage_target"):
-			return a as Area3D
-	return null
+			if a.get_meta(&"component", &"") == &"torso":
+				return a as Area3D
+			any = a as Area3D if any == null else any
+	return any

@@ -3,7 +3,9 @@ extends GutTest
 ## and decal out when Off and thins them when Reduced; pools, the particle
 ## budget and the decal pool respect their caps; each quality tier carries
 ## the values documented in docs/TUNING.md into the renderer and the VFX
-## manager; fountain pressure pulses and dies away.
+## manager; fountain pressure pulses and dies away; blood decals dry along
+## the FluidProfile, big splats leave a streak, oil is not gore; billboards
+## keep their particle scale and drops stretch along their velocity.
 
 const TIER_FIELDS: Array[String] = ["sdfgi", "ssao", "ssr", "volumetric_fog", "glow", "fog", "shadow_distance",
 	"shadow_atlas_size", "shadow_splits", "dof", "msaa", "particle_mult", "max_gpu_particles", "debris_cap", "decal_cap",
@@ -82,7 +84,7 @@ func test_full_and_reduced_gore() -> void:
 	_apply(Settings.Gore.REDUCED)
 	assert_eq(VfxManager.gore_scale(), VfxManager.REDUCED_RATIO)
 	for e: StringName in EffectLibrary.ORGANIC:
-		assert_eq(VfxManager.resolve(e), e, "Reduced keeps organic effects, thinned")
+		assert_eq(VfxManager.resolve(e), &"" if e in EffectLibrary.GIBS else e, "Reduced keeps fluids, thinned, and drops gibs")
 	VfxManager.spawn(&"blood_spray", Vector3.ZERO)
 	var pool: Array = VfxManager._pools[&"blood_spray"]["nodes"]
 	var thinned: int = 0
@@ -93,6 +95,31 @@ func test_full_and_reduced_gore() -> void:
 	assert_gt(thinned, 0, "spawned blood emits a fraction of its particles")
 	assert_null(VfxManager.decal(&"blood", Vector3.ZERO, Vector3.UP, 4.0), "no persistent decals on Reduced")
 	assert_eq(VfxManager.active_decals(), 0, "switching away from Full hides placed blood")
+
+
+func test_blood_dries_and_oil_is_not_gore() -> void:
+	_apply(Settings.Gore.FULL)
+	var blood: FluidProfile = FluidProfile.get_profile(&"blood")
+	assert_eq(blood.color_at(0.0), blood.fresh)
+	assert_eq(blood.color_at(blood.venous_time), blood.venous, "spread blood darkens to venous")
+	assert_eq(blood.color_at(blood.venous_time + blood.dry_time), blood.dried)
+	assert_almost_eq(blood.roughness_at(999.0), blood.dry_roughness, 0.001, "dry blood is matte")
+	var d: Decal = VfxManager.decal(&"blood", Vector3.ZERO, Vector3.UP, 4.0)
+	assert_eq(d.modulate, blood.fresh, "fresh blood is bright arterial red")
+	assert_not_null(d.texture_normal, "sourced splats carry their edge normal map")
+	var wet_orm: Texture2D = d.texture_orm
+	VfxManager._time += blood.venous_time + blood.dry_time + 1.0
+	VfxManager._dry()
+	assert_eq(d.modulate, blood.dried)
+	assert_ne(d.texture_orm, wet_orm, "drying swaps the gloss")
+	assert_false(d.get_meta(&"wet"), "dried blood stops ageing")
+	var streak: Decal = VfxManager.decal(&"streak", Vector3.ZERO, Vector3.UP, 8.0, Vector3.RIGHT)
+	assert_almost_eq(streak.global_basis.x.normalized().dot(Vector3.RIGHT), 1.0, 0.001, "a streak runs along the spray")
+	assert_gte(streak.size.x, streak.size.z)
+	_apply(Settings.Gore.REDUCED)
+	assert_not_null(VfxManager.decal(&"oil", Vector3.ZERO, Vector3.UP, 4.0), "hydraulic oil is not gore")
+	_apply(Settings.Gore.OFF)
+	assert_not_null(VfxManager.decal(&"oil", Vector3.ZERO, Vector3.UP, 4.0))
 
 
 func test_pools_and_budgets_respect_caps() -> void:
@@ -200,3 +227,22 @@ func test_fountain_pressure_pulses_and_dies_away() -> void:
 	assert_gt(early, late * 3.0, "pressure decays")
 	assert_eq(EffectLibrary.pulse_pressure(9.5, 9.0), 0.0, "spent at the end")
 	assert_gt(EffectLibrary.pulse_pressure(30.25, 0.0), 0.0, "no duration: keeps pumping")
+
+
+func test_particles_draw_at_their_scale() -> void:
+	for e: StringName in [&"explosion", &"blood_mist", &"blood_spray"]:
+		var fx: Node3D = EffectLibrary.build(e, 1.0)
+		add_child_autofree(fx)
+		for c: Node in fx.get_children():
+			var p := c as GPUParticles3D
+			if p == null:
+				continue
+			var mat: Material = (p.draw_pass_1 as QuadMesh).material
+			if p.transform_align == GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY:
+				assert_true(mat is ShaderMaterial, "%s: stretched drops pick their atlas frame in the streak shader" % e)
+			else:
+				assert_true((mat as StandardMaterial3D).billboard_keep_scale, "%s: billboards keep the particle's scale" % e)
+	var spray: Node3D = EffectLibrary.build(&"blood_spray", 1.0)
+	add_child_autofree(spray)
+	assert_eq((spray.get_child(0) as GPUParticles3D).transform_align, GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY,
+		"drops stretch along their velocity")

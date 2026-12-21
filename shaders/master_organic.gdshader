@@ -51,6 +51,7 @@ uniform float detail_strength = 0.5;
 uniform sampler2D flesh_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D flesh_normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool has_flesh = false;
+uniform sampler2D bone_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 
 group_uniforms layers;
 uniform float scar_amount = 0.0;
@@ -96,6 +97,8 @@ instance uniform float damage : hint_range(0.0, 1.0) = 0.0;
 uniform bool skinned = false;
 uniform float part_damage[12];
 instance uniform float seed = 0.0;
+// A cut face (Cap_ and Stump_ meshes): centre in bind space, radius; w = 0 elsewhere.
+instance uniform vec4 cap = vec4(0.0);
 // Eyes (the eye material): glossy black with a glowing pupil at each
 // centre (bind space, w = pupil radius); emission_energy drives the glow.
 uniform vec4 pupils[2];
@@ -440,8 +443,31 @@ void fragment() {
 				* vec3(0.3, 0.035, 0.028);
 			obj_n = normalize(mix(obj_n, tri_normal(flesh_normal_tex, fx, fy, fz, b, nrm, s, 1.0), open));
 		}
+		// Layers by depth (spec v2.2 3.4): yellow fat just under the rim,
+		// muscle, and bone in the deepest wounds of badly hurt parts.
+		flesh = mix(flesh, vec3(0.5, 0.38, 0.17) * (0.75 + 0.5 * detail), (1.0 - smoothstep(0.02, 0.055, depth)) * 0.75);
+		float bone_l = smoothstep(0.11, 0.14, hp_depth) * smoothstep(0.65, 0.9, d);
+		if (has_flesh && bone_l > 0.0) {
+			vec2 bx; vec2 by; vec2 bz;
+			tri_uv(obj_pos, s, skin_uv_scale * 2.0, bx, by, bz);
+			flesh = mix(flesh, TRI(bone_albedo_tex, bx, by, bz, b).rgb * vec3(0.95, 0.88, 0.75), bone_l);
+		}
 		vec3 scorch = vec3(0.05, 0.045, 0.04) * (0.8 + 0.4 * detail);
 		col = mix(col, mix(scorch, flesh, gore), open);
+	}
+	// A cut's cross-section (spec v2.2 3.5): fat under the hide, muscle,
+	// then bone with dark marrow at the middle.
+	if (cap.w > 0.0) {
+		float r = distance(obj_pos, cap.xyz) / cap.w + (noise(obj_pos * 4.0 / cap.w) - 0.5) * 0.12;
+		vec3 cut = mix(col, vec3(0.5, 0.38, 0.17) * (0.75 + 0.5 * detail), smoothstep(0.74, 0.8, r));
+		cut = mix(cut, vec3(0.07, 0.055, 0.045), smoothstep(0.94, 1.0, r));
+		if (has_flesh) {
+			vec2 bx; vec2 by; vec2 bz;
+			tri_uv(obj_pos, s, skin_uv_scale * 2.0, bx, by, bz);
+			cut = mix(cut, TRI(bone_albedo_tex, bx, by, bz, b).rgb * vec3(0.95, 0.88, 0.75), 1.0 - smoothstep(0.24, 0.28, r));
+		}
+		cut = mix(cut, vec3(0.22, 0.025, 0.02) * (0.7 + 0.6 * detail), 1.0 - smoothstep(0.09, 0.13, r));
+		col = mix(col, cut, gore);
 	}
 	// Glowing fluid: thin veins in the open flesh of badly hurt parts, and
 	// small pools in the deepest pockets.

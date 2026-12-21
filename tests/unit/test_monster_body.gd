@@ -94,6 +94,16 @@ func test_severed_arm_detaches_as_a_falling_rigid_body() -> void:
 	assert_signal_emitted_with_parameters(Events, "monster_part_severed", [&"left_arm", (monster.body.limb_roots[&"left_arm"] as Node3D).global_position])
 	assert_false((monster.body.limb_roots[&"left_arm"] as Node3D).visible, "limb hidden on the monster")
 	assert_true((monster.body.stumps[&"left_arm"] as Node3D).visible, "stump shown")
+	var stump: MeshInstance3D = monster.body.stump_mesh(&"left_arm")
+	assert_true(stump.visible, "the body's cut face shows")
+	var cut: Vector4 = stump.get_instance_shader_parameter(&"cap")
+	assert_gt(cut.w, 0.0, "cut faces carry their cross-section disc")
+	var caps: int = 0
+	for c: Node in rb.get_children():
+		var v: Variant = (c as MeshInstance3D).get_instance_shader_parameter(&"cap") if c is MeshInstance3D else null
+		if v is Vector4 and (v as Vector4).w > 0.0:
+			caps += 1
+	assert_eq(caps, 1, "the severed arm takes its own cut face")
 	for a: Area3D in monster.body.hitboxes[&"left_arm"]:
 		assert_eq(a.collision_layer, 0, "severed hitboxes are off")
 	for c: Dictionary in monster.target_candidates():

@@ -112,6 +112,7 @@ def load_objects(rel, names):
 def cap_holes(bm):
     """Close bm's open ends: fill each hole, and fan the ones holes_fill skips
     (loops that touch themselves at a vertex) from their centre."""
+    deform = bm.verts.layers.deform.active
     edges = [e for e in bm.edges if e.is_boundary]
     if edges:
         bmesh.ops.triangulate(bm, faces=bmesh.ops.holes_fill(bm, edges=edges, sides=0)["faces"])
@@ -127,6 +128,11 @@ def cap_holes(bm):
                         left.discard(e2)
                         stack.append(e2)
         c = bm.verts.new(sum((v.co for e in loop for v in e.verts), Vector()) / (2 * len(loop)))
+        if deform is not None:  # the centre follows the rim's bones
+            rim = {v for e in loop for v in e.verts}
+            for v in rim:
+                for k, w in v[deform].items():
+                    c[deform][k] = c[deform].get(k, 0.0) + w / len(rim)
         for e in loop:
             lp = next(lp for lp in e.link_loops)
             bm.faces.new((lp.link_loop_next.vert, lp.vert, c))
@@ -705,8 +711,8 @@ for o in spikes:
 
 def sever(name, joint, toward, along, radius):
     """Cut `body` on the plane through joint + along*(toward - joint), keep the far
-    side (dominant bones in `limb`) as `name` with a cap, and add the body's cap
-    as Stump_<name> (hidden until the part is severed)."""
+    side (dominant bones in `limb`) as `name`, its cut end as Cap_<name>, and
+    the body's cap as Stump_<name> (both hidden until the part is severed)."""
     a, b = J[joint], J[toward]
     n = (b - a).normalized()
     p0 = a + (b - a) * along
@@ -748,28 +754,29 @@ def sever(name, joint, toward, along, radius):
     bm.free()
     piece = copy_faces(body, far_idx, name)
     stump_src = copy_faces(body, far_idx, "tmp")
+    end_src = copy_faces(body, far_idx, "tmp2")
     bm = bmesh.new()
     bm.from_mesh(body.data)
     bm.faces.ensure_lookup_table()
     bmesh.ops.delete(bm, geom=[bm.faces[i] for i in far_idx], context="FACES")
     bm.to_mesh(body.data)
     bm.free()
-    # Caps: fill the piece's open end, and the same hole on a copy of it whose
-    # original faces then go (the stump the body shows once the part is off).
-    for o, nm in ((piece, None), (stump_src, "Stump_" + name)):
+    # Caps: the hole filled on copies of the part whose original faces then go:
+    # the part's own cut end (Cap_<name>) and, facing the other way, the stump
+    # the body shows once the part is off. Both wear the wound material.
+    for o, nm, flip in ((end_src, "Cap_" + name, False), (stump_src, "Stump_" + name, True)):
         bm = bmesh.new()
         bm.from_mesh(o.data)
         old = list(bm.faces)
         cap_holes(bm)
-        if nm:
-            bmesh.ops.delete(bm, geom=old, context="FACES")
+        bmesh.ops.delete(bm, geom=old, context="FACES")
+        if flip:
             bmesh.ops.reverse_faces(bm, faces=list(bm.faces))
         bm.to_mesh(o.data)
         bm.free()
-        if nm:
-            o.name = nm
-            o.data.name = nm
-            pieces[nm] = (o, "wound")
+        o.name = nm
+        o.data.name = nm
+        pieces[nm] = (o, "wound")
     pieces[name] = (piece, "skin")
 
 

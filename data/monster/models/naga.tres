@@ -85,10 +85,13 @@ materials = {
 &"Barbs_Knee1": &"plate",
 &"Barbs_Ankle1": &"plate",
 &"Barbs_Tail0": &"plate",
+&"Cap_LeftArm": &"wound",
 &"Stump_LeftArm": &"wound",
 &"LeftArm": &"skin",
+&"Cap_RightArm": &"wound",
 &"Stump_RightArm": &"wound",
 &"RightArm": &"skin",
+&"Cap_TailEnd": &"wound",
 &"Stump_TailEnd": &"wound",
 &"TailEnd": &"skin",
 &"Body": &"skin"

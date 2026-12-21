@@ -134,6 +134,28 @@
       "approval": "approved"
     },
     {
+      "id": "blood_set",
+      "name": "Blood decals, particle sprites and windshield blood",
+      "type": "texture",
+      "author": "ExileGL, PWL, TobiasM, overcrafted, Kenney (OpenGameArt.org); Lennart Demes (ambientCG); Rob Tuytel (Poly Haven)",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/blood-splatter",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_blood_pwl",
+      "name": "Blood splats",
+      "type": "texture",
+      "author": "PWL",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/blood-splats",
+      "approval": "approved"
+    },
+    {
       "id": "game_icons_cc_by",
       "name": "Game-Icons.net Tactical & Industrial Icon Set (26 SVGs)",
       "type": "ui",
@@ -455,6 +477,28 @@
       "approval": "approved"
     },
     {
+      "id": "ac_leaking001",
+      "name": "Leaking 001 (decal)",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Leaking001",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_leaking006",
+      "name": "Leaking 006 (decal)",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Leaking006",
+      "approval": "approved"
+    },
+    {
       "id": "ac_leather008",
       "name": "Leather 008 (crocodile skin)",
       "type": "texture",
@@ -478,7 +522,7 @@
     },
     {
       "id": "authored_decal_library",
-      "name": "Battlefield & Industrial Decal Library (10 decals)",
+      "name": "Battlefield & Industrial Decal Library (9 decals)",
       "type": "texture",
       "author": "IRONHEART Project",
       "license": "CC0-1.0",
@@ -518,6 +562,50 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "IRONHEART Project (Procedural PIL Authoring)",
       "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_blood_exilegl",
+      "name": "Blood Splatter",
+      "type": "texture",
+      "author": "ExileGL",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/blood-splatter",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_blood_overcrafted",
+      "name": "Bloodsplatter and Bloodsplash Animation",
+      "type": "texture",
+      "author": "overcrafted",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/bloodsplatter-and-bloodsplash-animation",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_blood_tobiasm",
+      "name": "Blood splat",
+      "type": "texture",
+      "author": "TobiasM",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/blood-splat",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_smoke_kenney",
+      "name": "Smoke particle assets",
+      "type": "texture",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/smoke-particle-assets",
       "approval": "approved"
     },
     {

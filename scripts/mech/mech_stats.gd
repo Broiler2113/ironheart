@@ -185,6 +185,9 @@ extends Resource
 ## Acid hits keep burning the component (armor does not help).
 @export var acid_burn_dps: float
 @export var acid_burn_time: float
+## A hit of at least this much damage (before armor) on a limb or the
+## torso ruptures a hydraulic line: an oil spray and a splat below.
+@export var oil_spray_damage: float
 
 @export_group("Repair")
 @export var repair_duration: float

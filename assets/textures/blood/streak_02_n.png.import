@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddnojaucty7hn"
-path="res://.godot/imported/decal_blood_splat.png-3d3faff165bf3552632b7876e8c36d24.ctex"
+uid="uid://dc3vtr81esifk"
+path="res://.godot/imported/streak_02_n.png-e747c6da7544852f73f3d785e1f3a6b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/decals/decal_blood_splat.png"
-dest_files=["res://.godot/imported/decal_blood_splat.png-3d3faff165bf3552632b7876e8c36d24.ctex"]
+source_file="res://assets/textures/blood/streak_02_n.png"
+dest_files=["res://.godot/imported/streak_02_n.png-e747c6da7544852f73f3d785e1f3a6b6.ctex"]
 
 [params]
 
