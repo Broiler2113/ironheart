@@ -100,7 +100,7 @@ func test_severed_arm_detaches_as_a_falling_rigid_body() -> void:
 		assert_ne(c["id"], &"left_arm", "severed part is no longer targetable")
 	assert_true(monster.model.is_staggered())
 	var com: Vector3 = rb.global_transform * _shape_center(rb)
-	await wait_physics_frames(60)
+	await wait_physics_frames(90)  # thrown up at 3 m/s first
 	assert_lt((rb.global_transform * _shape_center(rb)).y, com.y - 3.0, "it falls")
 
 
@@ -185,7 +185,7 @@ func test_gore_setting_reaches_skin_and_stumps() -> void:
 	assert_eq(float(skin.get_shader_parameter(&"gore")), 0.0, "wounds show no flesh with gore Off")
 	var before: Dictionary = VfxManager.spawned.duplicate()
 	monster.kill_part(&"left_arm")
-	var stump: ShaderMaterial = (monster.body.stumps[&"left_arm"] as MeshInstance3D).material_override as ShaderMaterial
+	var stump: ShaderMaterial = monster.body.stump_mesh(&"left_arm").material_override as ShaderMaterial
 	assert_eq(float(stump.get_shader_parameter(&"emission_energy")), 0.0, "the stump reads as capped carapace")
 	assert_lt((stump.get_shader_parameter(&"base_color") as Color).r, 0.2)
 	for e: StringName in EffectLibrary.ORGANIC:
@@ -220,8 +220,9 @@ func test_badly_hurt_parts_ooze_and_pool() -> void:
 	_gore(saved)
 
 
-## Spec v2 14: hits leave marks on the joint's skin meshes, in each mesh's
-## own space; burns char instead of opening wounds.
+## Spec v2 14: hits leave marks on the part's skin; burns char instead of
+## opening wounds. The biped is a skinned model: marks sit in bind space on
+## every skin material, so they stay put as the body bends.
 func test_hits_mark_the_hide() -> void:
 	var box: Area3D = monster.body.hitboxes[&"left_arm"][0]
 	var at: Vector3 = box.global_position
@@ -229,16 +230,12 @@ func test_hits_mark_the_hide() -> void:
 	Combat.hit(box, DamageInfo.make(60.0, DamageInfo.Type.FIRE, at + Vector3.UP, Vector3.FORWARD, null))
 	assert_eq(monster.body.mark_count(&"left_arm"), 2)
 	assert_eq(monster.body.mark_count(&"right_arm"), 0)
-	var m: DamageMarks = monster.body.marks[box.get_parent()]
-	assert_eq([m.type[0], m.type[1]], [DamageMarks.Type.WOUND, DamageMarks.Type.SCORCH])
-	var mi: MeshInstance3D = null
-	for c: Node in box.get_parent().get_children():
-		if c is MeshInstance3D and c.has_meta(&"skin_part"):
-			mi = c as MeshInstance3D
-	assert_not_null(mi)
-	var mat := mi.material_override as ShaderMaterial
-	assert_eq(int(mat.get_shader_parameter(&"mark_count")), 2)
-	var v: Vector4 = (mat.get_shader_parameter(&"marks") as PackedVector4Array)[0]
-	assert_almost_eq(Vector3(v.x, v.y, v.z), mi.to_local(at), Vector3.ONE * 0.01, "in the mesh's own space")
-	var other: MeshInstance3D = monster.body.skin_meshes[&"right_arm"][0]
-	assert_ne(other.material_override, mat, "every skin mesh has its own material")
+	assert_not_null(monster.body.model, "the biped wears a sculpted model")
+	for mi: MeshInstance3D in monster.body.skin_meshes[&"left_arm"]:
+		var mat := mi.material_override as ShaderMaterial
+		assert_eq(int(mat.get_shader_parameter(&"mark_count")), 2)
+		var info: PackedVector2Array = mat.get_shader_parameter(&"mark_info")
+		assert_eq([int(info[0].y), int(info[1].y)], [DamageMarks.Type.WOUND, DamageMarks.Type.SCORCH])
+		var v: Vector4 = (mat.get_shader_parameter(&"marks") as PackedVector4Array)[0]
+		assert_almost_eq(Vector3(v.x, v.y, v.z), monster.body.to_local(at), Vector3.ONE * 3.0,
+			"in bind space (the body stands near its bind pose)")

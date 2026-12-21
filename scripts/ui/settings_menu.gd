@@ -92,6 +92,7 @@ func _build_rows() -> void:
 		func(i: int) -> void: Settings.target_fps = Settings.TARGET_FPS[i])
 	_slider("Field of view (horizontal)", 60.0, 120.0, 1.0, Settings.fov, func(v: float) -> void: Settings.fov = v)
 	_check("Speed lines", Settings.speed_lines, func(on: bool) -> void: Settings.speed_lines = on)
+	_check("Pixel filter", Settings.pixelate, func(on: bool) -> void: Settings.pixelate = on)
 	_check("Ash and weather", Settings.weather, func(on: bool) -> void: Settings.weather = on)
 	_header("GAME")
 	_option("Difficulty", ["Easy", "Normal", "Hard"], Settings.difficulty, func(i: int) -> void: Settings.difficulty = i)

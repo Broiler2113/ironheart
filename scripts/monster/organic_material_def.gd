@@ -42,8 +42,28 @@ const FLESH_SET: String = "flesh_hide"
 @export var rim_tint: float
 @export var emission_color := Color.BLACK
 @export var emission_energy: float
-## Open wounds show the flesh set.
+## Open wounds (and fissures) show the flesh set.
 @export var wounds: bool
+@export_group("Horror")
+## Tumour lump height (model units) and lumps per model unit.
+@export var tumor_amount: float
+@export var tumor_scale: float
+## Heartbeats per second; swell per beat (model units); how much glow beats.
+@export var pulse_rate: float
+@export var pulse_swell: float
+@export var pulse_glow: float
+## Hide split open on glowing flesh: share, cracked plates per model unit, glow.
+@export var fissure_amount: float
+@export var fissure_scale: float
+@export var fissure_glow: float
+## Share of the hide peeled off in ragged patches of raw muscle.
+@export var flay_amount: float
+@export var vessel_amount: float
+@export var vessel_color := Color.BLACK
+@export var bruise_amount: float
+@export var bruise_color := Color.BLACK
+@export var pustule_amount: float
+@export var pustule_color := Color.BLACK
 
 
 func make() -> ShaderMaterial:
@@ -53,12 +73,14 @@ func make() -> ShaderMaterial:
 			"skin_uv_scale:uv_scale", "detail_uv_scale", "detail_strength", "normal_strength",
 			"parallax_depth", "scar_amount", "dirt_amount", "mucus_amount", "growth_amount",
 			"wetness", "cavity_wetness", "sss_strength", "sss_depth", "rim_amount:rim", "rim_tint",
-			"emission_energy"]:
+			"emission_energy", "tumor_amount", "tumor_scale", "pulse_rate", "pulse_swell", "pulse_glow",
+			"fissure_amount", "fissure_scale", "fissure_glow", "flay_amount", "vessel_amount", "bruise_amount", "pustule_amount"]:
 		var pair: PackedStringArray = k.split(":")
 		m.set_shader_parameter(StringName(pair[0]), get(pair[pair.size() - 1]))
 	# Colours as Color: a Vector3 in a source_color uniform is lost when the
 	# material is duplicated.
-	for k: String in ["base_color", "dirt_color", "growth_color", "sss_color", "emission_color"]:
+	for k: String in ["base_color", "dirt_color", "growth_color", "sss_color", "emission_color", "vessel_color",
+			"bruise_color", "pustule_color"]:
 		m.set_shader_parameter(StringName(k), get(k))
 	if texture_set != "" and _bind(m, texture_set, "skin"):
 		m.set_shader_parameter(&"has_skin_tex", true)
@@ -69,7 +91,7 @@ func make() -> ShaderMaterial:
 		var dn: Texture2D = MeshUtil._cached_tex(MAPS % [detail_set, "normal"])
 		m.set_shader_parameter(&"detail_normal_tex", dn)
 		m.set_shader_parameter(&"has_detail", dn != null)
-	if wounds:
+	if wounds or fissure_amount > 0.0 or flay_amount > 0.0:
 		m.set_shader_parameter(&"flesh_albedo_tex", MeshUtil._cached_tex(MAPS % [FLESH_SET, "albedo"]))
 		m.set_shader_parameter(&"flesh_normal_tex", MeshUtil._cached_tex(MAPS % [FLESH_SET, "normal"]))
 		m.set_shader_parameter(&"has_flesh", true)

@@ -251,14 +251,15 @@ func _bleed(delta: float) -> void:
 	_ooze_t = stats.ooze_interval
 	var oozing: int = 0
 	for id: StringName in body.skin_meshes:
-		var meshes: Array = body.skin_meshes[id]
-		if meshes.is_empty() or not model.alive(id) or model.fraction(id) >= stats.ooze_below:
+		if (body.skin_meshes[id] as Array).is_empty() or not model.alive(id) or model.fraction(id) >= stats.ooze_below:
 			continue
 		oozing += 1
-		var mi: MeshInstance3D = meshes[_rng.randi() % meshes.size()] as MeshInstance3D
-		var half: Vector3 = mi.get_aabb().size * 0.35
-		var off := Vector3(_rng.randf_range(-half.x, half.x), _rng.randf_range(-half.y, half.y), _rng.randf_range(-half.z, half.z))
-		VfxManager.spawn(&"wound_ooze", mi.global_transform * off, Vector3.DOWN, 1.0 + (stats.ooze_below - model.fraction(id)) * 2.0)
+		# From the skin over one of the part's hitboxes.
+		var boxes: Array = body.hitboxes[id]
+		var cs := (boxes[_rng.randi() % boxes.size()] as Node).get_child(0) as CollisionShape3D
+		var r: float = (cs.shape as CapsuleShape3D).radius if cs.shape is CapsuleShape3D else 2.0
+		var dir := Vector3(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-0.3, 0.6), _rng.randf_range(-1.0, 1.0)).normalized()
+		VfxManager.spawn(&"wound_ooze", cs.global_transform * (dir * r), Vector3.DOWN, 1.0 + (stats.ooze_below - model.fraction(id)) * 2.0)
 	if oozing > 0 and _pool_t <= 0.0:
 		_pool_t = stats.pool_interval
 		var at: Vector3 = global_position + Vector3(_rng.randf_range(-6.0, 6.0), 0.1, _rng.randf_range(-6.0, 6.0))

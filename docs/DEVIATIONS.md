@@ -1019,3 +1019,45 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   transmittance: flyer wing membranes glow when backlit. It follows the
   project's SSS quality setting rather than a tier of its own.
 
+- **P5.13 Art direction from the user: tokusatsu body horror.** After Q2
+  the user asked for kaiju that look like real monsters, not blocky
+  primitives, then for the game in a tokusatsu style (a sci-fi industrial
+  mech; realistic city, effects and destruction) with kaiju that read as
+  body horror, not rubber suits. The kaiju model rework (P5c) came ahead of
+  Q3/Q4 for it.
+- **P5.14 Kaiju bodies are derived from real sculpts.** The biped is
+  sunburn's Lizardman sculpt (OpenGameArt, CC-BY 3.0) put through
+  `tools/derive_kaiju.py` (`tools/kaiju/<id>.json`): joined,
+  voxel-remeshed, decimated, scaled, rigged to MonsterBody's pivot names,
+  arms and tail end cut with caps; eyes, core and ribs are copies of its
+  own faces. MonsterBody drives the skeleton from its pivots
+  (`_sync_skeleton`), so animation, hitboxes (capsules along the bones) and
+  the AI are unchanged. Each vertex carries its bind position, part and
+  normal, so MasterOrganic's textures, wounds and marks stay on the skin
+  as it bends; severed pieces are skinned on the CPU at the cut
+  (`_posed`). The quadruped, serpentine and flyer still use the primitive
+  layout until their sculpts are derived.
+- **P5.15 The back plates are kitbashed bone growths.** Each plate is two
+  or three barbed leg tips of sunburn's Antlion Demon sculpt (CC-BY 3.0)
+  splayed out of the back, with the skin around each root copied as a raw
+  gash that stays when the plate is shot off. A plate's hitbox keeps to its
+  band of the back so neighbours never overlap.
+- **P5.16 The horror is in the shader.** No CC0 flesh, tumour or disease
+  sets exist on Poly Haven or ambientCG, so MasterOrganic draws it: tumours
+  pushed out of the mesh in bind space that throb with a heartbeat,
+  bruising, a dark vessel network, the hide torn along warped cell borders
+  onto raw muscle (the flesh set) that glows deep in the cracks, flayed
+  patches, pustule clusters with a few eyes among them. The body holds a
+  crooked asymmetric posture and twitches with spasms that grow with its
+  wounds (model only; hitboxes stay on the pivots).
+- **P5.17 A slight pixel filter over the 3D view.** At the user's request
+  `PostFx` snaps the view to 2-pixel blocks (3 above 1080p), with a
+  "Pixel filter" switch in the video settings (on by default). Menus stay
+  sharp.
+- **P5.18 Missiles and the spiked back.** The biped's plates stack up an
+  upright back with spikes several metres long, so a diving salvo would
+  meet the plates above its target: a top-attack missile passes the other
+  plates' spike boxes (sparse growths, not a wall). HitProxy no longer
+  redirects a guided shot that is still homing; it only forgives misses.
+  A detached model piece gets a convex hull from about 100 of its points
+  (the full-mesh hull cost 60-90 ms in one frame).

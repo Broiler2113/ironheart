@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="KaijuModel" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/kaiju_model.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/monsters/kaiju_lizard.glb" id="2_scene"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"lizard"
+scene = ExtResource("2_scene")
+plan = 0
+height = 60.000
+radii = {
+&"Pelvis": 5.8780,
+&"Torso": 9.0051,
+&"Neck": 7.8495,
+&"Head": 5.1769,
+&"Jaw": 2.5790,
+&"Hip0": 5.2985,
+&"Knee0": 3.5083,
+&"Ankle0": 3.5710,
+&"Hip1": 5.2087,
+&"Knee1": 3.4485,
+&"Ankle1": 3.5629,
+&"Shoulder0": 4.7651,
+&"Elbow0": 2.3833,
+&"Hand0": 1.9453,
+&"Shoulder1": 5.2390,
+&"Elbow1": 2.4071,
+&"Hand1": 3.0743,
+&"Tail0": 4.0875,
+&"Tail1": 3.7560,
+&"Tail2": 3.6502,
+&"Tail3": 3.0915,
+&"Tail4": 2.0633,
+&"Tail5": 1.1437,
+&"RibL": 2.4000,
+&"RibR": 2.4000
+}
+tips = {
+&"Head": Vector3(0.0000, 51.8214, -20.1028),
+&"Jaw": Vector3(0.0000, 47.6094, -17.2310),
+&"Hand0": Vector3(-15.6994, 32.2929, -20.1028),
+&"Hand1": Vector3(15.6994, 32.2929, -20.1028),
+&"Ankle0": Vector3(-12.4446, 0.7028, -8.9984),
+&"Ankle1": Vector3(12.4446, 0.7028, -8.9984),
+&"Tail5": Vector3(-0.0000, 9.8926, 36.3766)
+}
+sockets = {
+&"eye_l": Vector3(-3.2547, 55.1478, -17.7889),
+&"eye_r": Vector3(3.2547, 54.7669, -16.5194),
+&"core": Vector3(0.0000, 40.9084, -9.1918),
+&"plate_1": Vector3(-0.0088, 44.7375, 11.5869),
+&"plate_2": Vector3(1.9835, 39.7570, 9.3746),
+&"plate_3": Vector3(-1.2449, 34.2333, 11.2941),
+&"plate_4": Vector3(2.0503, 29.6260, 10.4884),
+&"plate_1_size": Vector3(6.0367, 4.3608, -11.4756),
+&"plate_2_size": Vector3(5.3797, 3.4089, -6.7453),
+&"plate_3_size": Vector3(4.6431, 4.1177, -7.8360),
+&"plate_4_size": Vector3(5.9680, 2.9936, -4.1464)
+}
+materials = {
+&"Eye_L": &"eye",
+&"Eye_R": &"eye",
+&"Core": &"core",
+&"RibL": &"bone",
+&"RibR": &"bone",
+&"Gash1_0": &"wound",
+&"Gash1_1": &"wound",
+&"Gash1_2": &"wound",
+&"Plate1": &"plate",
+&"Gash2_0": &"wound",
+&"Gash2_1": &"wound",
+&"Plate2": &"plate",
+&"Gash3_0": &"wound",
+&"Gash3_1": &"wound",
+&"Gash3_2": &"wound",
+&"Plate3": &"plate",
+&"Gash4_0": &"wound",
+&"Gash4_1": &"wound",
+&"Plate4": &"plate",
+&"Stump_LeftArm": &"wound",
+&"LeftArm": &"skin",
+&"Stump_RightArm": &"wound",
+&"RightArm": &"skin",
+&"Stump_TailEnd": &"wound",
+&"TailEnd": &"skin",
+&"Body": &"skin"
+}

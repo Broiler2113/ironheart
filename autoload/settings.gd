@@ -43,6 +43,8 @@ var hotkeys_only: bool = false
 var fov: float = 100.0
 ## Windshield speed lines at high speed (spec v2 7.1).
 var speed_lines: bool = true
+## A slight pixel filter over the 3D view (user art direction after P5c).
+var pixelate: bool = true
 var head_bob: float = 1.0
 var camera_shake: float = 1.0
 var flash_intensity: float = 1.0
@@ -138,6 +140,7 @@ func save_settings() -> void:
 	cfg.set_value("video", "resolution", resolution)
 	cfg.set_value("video", "fov_h", fov)
 	cfg.set_value("video", "speed_lines", speed_lines)
+	cfg.set_value("video", "pixelate", pixelate)
 	cfg.set_value("video", "governor", governor)
 	cfg.set_value("video", "target_fps", target_fps)
 	cfg.set_value("video", "weather", weather)
@@ -180,6 +183,7 @@ func load_settings() -> void:
 	resolution = cfg.get_value("video", "resolution", resolution) as Vector2i
 	fov = float(cfg.get_value("video", "fov_h", fov))  # v1 saved a vertical "fov"
 	speed_lines = bool(cfg.get_value("video", "speed_lines", speed_lines))
+	pixelate = bool(cfg.get_value("video", "pixelate", pixelate))
 	governor = bool(cfg.get_value("video", "governor", governor))
 	target_fps = int(cfg.get_value("video", "target_fps", target_fps))
 	if not TARGET_FPS.has(target_fps):

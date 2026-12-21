@@ -31,7 +31,7 @@ banned = Array[StringName]([])
 hp_mult = 1.0
 walk_speed_mult = 1.0
 weight = 1.0
-height = 65.0
+height = 60.0
 
 [sub_resource type="Resource" id="plan_quadruped"]
 script = ExtResource("s_plan")

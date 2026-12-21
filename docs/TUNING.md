@@ -1455,7 +1455,8 @@ Spec v2.2 4.5. Every monster surface wears `shaders/master_organic.gdshader`
 built from one of these (`hide_scaled`, `hide_rock`, `hide_volcanic`,
 `hide_membrane`, `belly`, `bone`, `claw`, `plate`, `gum`, `wound`, `core`,
 `eye`). Texture sets are real CC0 maps in `assets/textures/materials/`
-(`tools/fetch_organic.py`). The skin hue replaces `base_color` on the hide
+(`tools/fetch_organic.py`); `base_color` is the set's mean colour (the
+shader divides the map by its 1x1 mip). The skin hue replaces `base_color` on the hide
 and belly; the biome adds dirt and wetness, an elemental ability recolours
 the wound veins. Tune them in `scenes/lookdev/monster_lookdev.tscn`.
 
@@ -1473,4 +1474,11 @@ the wound veins. Tune them in `scenes/lookdev/monster_lookdev.tscn`.
 | rim, rim_tint | Rim light from each light (backlit sun, fires) | 0 – 0.4, 0 – 1 |
 | emission_color, emission_energy | Glow (eyes 4.5, core 1.4) | 0 – 5 |
 | wounds | Open wounds show the `flesh_hide` set | — |
+| tumor_amount, tumor_scale | Body horror: lumps pushed out of the mesh in bind space (height in model units, lumps per unit), in clusters, throbbing with the beat | 0 – 3.5, 0.1 – 0.3 |
+| pulse_rate, pulse_swell, pulse_glow | Heartbeats per second; whole-surface swell per beat (the core 0.5); how much glow follows the beat | 0.5 – 1.2, 0 – 0.6, 0 – 1 |
+| fissure_amount, fissure_scale, fissure_glow | Hide torn along warped cell borders onto raw flesh; cracked plates per model unit; glow deep in the cracks in the vein colour (the element's) | 0 – 0.8, 0.2 – 0.5, 0 – 2.5 |
+| flay_amount | Share of the hide peeled off in ragged patches of fibrous muscle | 0 – 0.5 |
+| vessel_amount, vessel_color | Dark vessel network under the skin | 0 – 1 |
+| bruise_amount, bruise_color | Bruised mottling | 0 – 0.6 |
+| pustule_amount, pustule_color | Clusters of glossy pustules; a few are wet black eyes with a glowing pupil in this colour | 0 – 0.6 |
 

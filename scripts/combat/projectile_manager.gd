@@ -203,6 +203,12 @@ func _step(i: int, delta: float, space: PhysicsDirectSpaceState3D) -> bool:
 	if telemetry:
 		telemetry.step(i, p, np)
 	var hit: Dictionary = space.intersect_ray(_query)
+	# A top-attack missile threads past the spikes of the plates stacked
+	# above its own (sparse growths, not a wall).
+	if not hit.is_empty() and _target[i] != null and (hit["collider"] as Object).has_meta(&"top_attack") and hit["collider"] != _target[i]:
+		_query.exclude = [hit["rid"]]
+		hit = space.intersect_ray(_query)
+		_query.exclude = []
 	if not _caps.is_empty() and _try_proxy(i, np, v, hit, space):
 		return false
 	if not hit.is_empty():
@@ -228,7 +234,8 @@ func _step(i: int, delta: float, space: PhysicsDirectSpaceState3D) -> bool:
 func _try_proxy(i: int, np: Vector3, v: Vector3, hit: Dictionary, space: PhysicsDirectSpaceState3D) -> bool:
 	var info: DamageInfo = _info[i]
 	var shooter := info.source as Node3D
-	if shooter == null or shooter != GameState.mech or (_mask[i] & HitProxy.TARGET_MASK) == 0:
+	# A guided shot still homing on its target is not a miss to forgive.
+	if shooter == null or shooter != GameState.mech or (_mask[i] & HitProxy.TARGET_MASK) == 0 or _target[i] != null:
 		return false
 	if not hit.is_empty():
 		var co := hit["collider"] as CollisionObject3D

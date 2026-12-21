@@ -1,16 +1,28 @@
 class_name MonsterBody
 extends Node3D
-## Procedural monster rig (about 60 m tall at scale 1) built from
-## primitives: pelvis, two legs, a forward-leaning torso with four back
-## plates over a glowing chest core, neck, head with eyes and a hinged jaw,
-## two clawed arms and a six-segment tail. Body plans (BodyPlan.Style) lay
-## the same parts out differently: a quadruped's torso lies level on its
-## arms as forelegs, a serpent rises from two ground coils (its legs) with a
-## longer tail. The whole rig scales by MonsterStats.body_scale. Part hitboxes (Area3D on MONSTER_HITBOX) ride on the
-## joints. Local -Z is forward. pose() drives breathing, gait, stagger,
-## collapse and head tracking; sever()/detach() turn parts into rigid bodies.
+## Monster rig (about 60 m tall at scale 1): pelvis, two legs, a torso with
+## four back plates over a glowing chest core, neck, head with eyes and a
+## hinged jaw, two arms and a tail. A plan with a KaijuModel (MODELS) wears a
+## sourced sculpt, skinned to bones that carry the pivots' names: the pivots
+## are laid out at its joints, every frame each bone follows its pivot, and
+## hitboxes are capsules along its bones. Plans without one still build the
+## old primitive layout: a quadruped's torso lies level on its arms as
+## forelegs, a serpent rises from two ground coils (its legs) with a longer
+## tail. The whole rig scales by MonsterStats.body_scale. Part hitboxes
+## (Area3D on MONSTER_HITBOX) ride on the joints. Local -Z is forward. pose()
+## drives breathing, gait, stagger, collapse and head tracking;
+## sever()/detach() turn parts into rigid bodies.
 
 const ORGANIC: String = "res://data/monster/organic/%s.tres"
+## Body plan -> its sculpted body (tools/derive_kaiju.py).
+const MODELS: Dictionary = {BodyPlan.Style.BIPED: "res://data/monster/models/lizard.tres"}
+## A model mesh's part index in the skin shader's part_damage[] (tools/derive_kaiju.py PARTS).
+const PARTS: Array[StringName] = [&"core", &"head", &"jaw", &"left_arm", &"right_arm", &"tail", &"plate_1", &"plate_2",
+	&"plate_3", &"plate_4", &"left_leg", &"right_leg"]
+## A model bone -> the joint its hitbox capsule runs to (else KaijuModel.tips).
+const NEXT_JOINT: Dictionary = {&"Pelvis": &"Torso", &"Torso": &"Neck", &"Neck": &"Head", &"Shoulder0": &"Elbow0",
+	&"Elbow0": &"Hand0", &"Shoulder1": &"Elbow1", &"Elbow1": &"Hand1", &"Hip0": &"Knee0", &"Knee0": &"Ankle0",
+	&"Hip1": &"Knee1", &"Knee1": &"Ankle1"}
 ## Vein glow by an ability's element (DamageInfo.Type): the hide's ability variant.
 const VEIN_COLORS: Dictionary = {DamageInfo.Type.ACID: Color(0.45, 1.0, 0.1), DamageInfo.Type.SHOCK: Color(0.3, 0.6, 1.0),
 	DamageInfo.Type.PLASMA: Color(0.7, 0.3, 1.0)}
@@ -90,6 +102,28 @@ var _flinch: Vector3 = Vector3.ZERO
 var _flinch_vel: Vector3 = Vector3.ZERO
 var _limb_kick: Array[float] = [0.0, 0.0]
 var _limb_kick_vel: Array[float] = [0.0, 0.0]
+## 1 on the primitive layout (its pose() angles bend straight limbs into a
+## stance); 0 on a model, whose sculpted pose is the stance.
+var _rest_k: float = 1.0
+
+## The sculpted body, when the plan has one.
+var model: KaijuModel
+var skeleton: Skeleton3D
+var _bones: Array[Node3D] = []  ## pivot per skeleton bone
+var _bone_a: Array[Transform3D] = []
+var _bone_c: Array[Transform3D] = []
+var _pivots: Dictionary = {}  ## bone name -> pivot
+var _rest_pos: Dictionary = {}  ## pivot -> its bind-space position
+var _pieces: Dictionary = {}  ## pivot -> model meshes that go with it when it detaches
+var _stump_mesh: Dictionary = {}  ## severable part -> its hidden cap mesh
+var _part_damage := PackedFloat32Array()
+var _skin_marks: DamageMarks
+var _part_marks: Dictionary = {}  ## part -> marks it took
+var _crook := PackedVector3Array()  ## per bone: the body's constant asymmetric bend
+var _twitch_w := PackedFloat32Array()  ## per bone: how hard it twitches
+var _skin_seed: float = 0.0
+var _core_light: OmniLight3D
+var _core_glow: float = 1.0
 
 
 func build(damage_target: Node, stats: MonsterStats) -> void:
@@ -113,9 +147,10 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 			_torso_rest = -0.15
 			_collapse_tip = 1.0
 	var hue: float = stats.skin_hue
-	_hide = _organic(_pick_hide(_plan, hue), Color.from_hsv(hue, 0.45, 0.24) if hue > 0.0 else Color.TRANSPARENT)
+	# Sickly, washed-out hues: diseased skin, not a painted suit.
+	_hide = _organic(_pick_hide(_plan, hue), Color.from_hsv(hue, 0.15, 0.4) if hue > 0.0 else Color.TRANSPARENT)
 	_belly = _organic(&"hide_membrane" if _plan == BodyPlan.Style.FLYER else &"belly",
-		Color.from_hsv(fposmod(hue + 0.08, 1.0), 0.35, 0.38) if hue > 0.0 else Color.TRANSPARENT)
+		Color.from_hsv(fposmod(hue + 0.08, 1.0), 0.14, 0.48) if hue > 0.0 else Color.TRANSPARENT)
 	_variants(stats, [_hide, _belly])
 	_bone = _organic(&"bone")
 	_claw = _organic(&"claw")
@@ -124,7 +159,21 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 	_wound = _organic(&"wound")
 	_core_mat = _organic(&"core")
 	_eye_mat = _organic(&"eye")
+	if MODELS.has(_plan):
+		model = load(MODELS[_plan]) as KaijuModel
+		_build_model(stats)
+	else:
+		_build_primitives(stats)
+	_size_parts(stats.part_scale)
+	if model == null:
+		_map_skin()
+	Settings.changed.connect(_apply_gore)
+	_apply_gore()
+	_core_light = torso.get_node("CoreLight") as OmniLight3D
+	pose(0.0, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
 
+
+func _build_primitives(stats: MonsterStats) -> void:
 	pelvis = MeshUtil.pivot("Pelvis", self, Vector3(0.0, _pelvis_y, 0.0))
 	MeshUtil.capsule(7.0, 19.0, _hide, pelvis, Vector3.ZERO, Vector3(0.0, 0.0, 90.0))
 	_hitbox(&"core", pelvis, _capsule(7.0, 19.0), Vector3.ZERO, Vector3(0.0, 0.0, 90.0), stats.torso_mult, DamageInfo.Hit.ARMOR)
@@ -136,11 +185,201 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 	if _plan == BodyPlan.Style.FLYER:
 		_build_wings()
 	_mount_sculpted_details()
-	_size_parts(stats.part_scale)
-	_map_skin()
-	Settings.changed.connect(_apply_gore)
-	_apply_gore()
-	pose(0.0, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
+
+
+## The plan's sculpted body: pivots at its joints (rest rotation zero, so
+## every pivot frame lines up with the model's), hitboxes along its bones,
+## a material per mesh by KaijuModel.materials.
+func _build_model(stats: MonsterStats) -> void:
+	_rest_k = 0.0
+	_torso_rest = 0.0
+	_neck_rest = 0.0
+	_shoulder_rest = 0.0
+	_elbow_rest = 0.0
+	var inst: Node3D = model.scene.instantiate() as Node3D
+	inst.name = "Model"
+	add_child(inst)
+	skeleton = inst.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var n: int = skeleton.get_bone_count()
+	_bones.resize(n)
+	_bone_a.resize(n)
+	_bone_c.resize(n)
+	for r: int in skeleton.get_parentless_bones():
+		_add_bone(r)
+	pelvis = _pivots[&"Pelvis"]
+	torso = _pivots[&"Torso"]
+	neck = _pivots[&"Neck"]
+	head = _pivots[&"Head"]
+	jaw = _pivots[&"Jaw"]
+	for i: int in 2:
+		hips.append(_pivots[StringName("Hip%d" % i)])
+		knees.append(_pivots[StringName("Knee%d" % i)])
+		ankles.append(_pivots[StringName("Ankle%d" % i)])
+		shoulders.append(_pivots[StringName("Shoulder%d" % i)])
+		elbows.append(_pivots[StringName("Elbow%d" % i)])
+		hands.append(_pivots[StringName("Hand%d" % i)])
+	while _pivots.has(StringName("Tail%d" % tail.size())):
+		tail.append(_pivots[StringName("Tail%d" % tail.size())])
+	for rib: StringName in [&"RibL", &"RibR"]:
+		if _pivots.has(rib):
+			(_pivots[rib] as Node3D).set_meta(&"side", -1.0 if rib == &"RibL" else 1.0)
+			ribs.append(_pivots[rib])
+	_pelvis_y = pelvis.position.y
+	_part_damage.resize(PARTS.size())
+	_skin_marks = DamageMarks.new(4.0)
+
+	var sk: Dictionary = model.sockets
+	var core_at: Vector3 = sk[&"core"] - _rest_pos[torso]
+	var light := OmniLight3D.new()
+	light.name = "CoreLight"
+	light.light_color = Color(1.0, 0.45, 0.15)
+	light.omni_range = 26.0
+	light.light_energy = 1.0
+	light.position = core_at + Vector3(0.0, 0.0, -2.0)
+	torso.add_child(light)
+	for i: int in PLATE_IDS.size():
+		var id: StringName = PLATE_IDS[i]
+		var p := MeshUtil.pivot("Plate%d" % (i + 1), torso, sk[id] - _rest_pos[torso])
+		_rest_pos[p] = sk[id]
+		plates[id] = p
+
+	var tm: float = stats.torso_mult
+	_bone_hitbox(&"core", &"Pelvis", tm, DamageInfo.Hit.ARMOR)
+	_bone_hitbox(&"core", &"Torso", tm, DamageInfo.Hit.ARMOR)
+	aim_nodes[&"core"] = _hitbox(&"core", torso, _sphere(model.height * 0.07), core_at)
+	for i: int in 2:
+		var leg: StringName = LEG_IDS[i]
+		aim_nodes[leg] = _bone_hitbox(leg, StringName("Hip%d" % i))
+		_bone_hitbox(leg, StringName("Knee%d" % i))
+		_bone_hitbox(leg, StringName("Ankle%d" % i))
+		var arm: StringName = ARM_IDS[i]
+		_bone_hitbox(arm, StringName("Shoulder%d" % i))
+		aim_nodes[arm] = _bone_hitbox(arm, StringName("Elbow%d" % i))
+		_bone_hitbox(arm, StringName("Hand%d" % i))
+		limb_roots[arm] = shoulders[i]
+	_bone_hitbox(&"head", &"Neck")
+	aim_nodes[&"head"] = _bone_hitbox(&"head", &"Head")
+	for e: StringName in [&"eye_l", &"eye_r"]:
+		_hitbox(&"head", head, _sphere(model.height * 0.03), sk[e] - _rest_pos[head], Vector3.ZERO, stats.eye_mult,
+			DamageInfo.Hit.WEAK)
+	aim_nodes[&"jaw"] = _bone_hitbox(&"jaw", &"Jaw")
+	for i: int in tail.size():
+		var hb: Area3D = _bone_hitbox(&"tail", StringName("Tail%d" % i))
+		if i == 2:
+			aim_nodes[&"tail"] = hb
+	limb_roots[&"tail"] = tail[SEVER_TAIL_AT]
+	for id: StringName in PLATE_IDS:
+		var size: Vector3 = (sk.get(StringName(String(id) + "_size"), Vector3.ONE * 4.0) as Vector3).abs()
+		aim_nodes[id] = _hitbox(id, plates[id], _box(size + Vector3.ONE * 0.8), Vector3.ZERO)
+		(aim_nodes[id] as Node3D).set_meta(&"top_attack", stats.plate_missile_climb)
+	for id: StringName in [&"left_arm", &"right_arm", &"tail"]:
+		var root: Node3D = limb_roots[id]
+		var st := MeshUtil.pivot("Stump_" + String(id), root.get_parent() as Node3D, root.position)
+		st.visible = false
+		stumps[id] = st
+
+	for m: ShaderMaterial in [_hide, _belly, _bone, _claw, _osteoderm, _gum, _wound, _core_mat, _eye_mat]:
+		m.set_shader_parameter(&"skinned", true)
+	_eye_mat.set_shader_parameter(&"pupils", [Vector4(sk[&"eye_l"].x, sk[&"eye_l"].y, sk[&"eye_l"].z, model.height * 0.008),
+		Vector4(sk[&"eye_r"].x, sk[&"eye_r"].y, sk[&"eye_r"].z, model.height * 0.008)])
+	_eye_mat.set_shader_parameter(&"has_pupils", true)
+	var piece_root: Dictionary = {&"LeftArm": shoulders[0], &"RightArm": shoulders[1], &"TailEnd": tail[SEVER_TAIL_AT],
+		&"Plate1": plates[&"plate_1"], &"Plate2": plates[&"plate_2"], &"Plate3": plates[&"plate_3"], &"Plate4": plates[&"plate_4"]}
+	var stump_of: Dictionary = {&"Stump_LeftArm": &"left_arm", &"Stump_RightArm": &"right_arm", &"Stump_TailEnd": &"tail"}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(stats.display_name) ^ hash(stats.skin_hue)
+	_skin_seed = rng.randf() * 10.0
+	_crook.resize(n)
+	_twitch_w.resize(n)
+	for i: int in n:
+		var bn: String = skeleton.get_bone_name(i)
+		var legs: bool = bn.begins_with("Pelvis") or bn.begins_with("Hip") or bn.begins_with("Knee") or bn.begins_with("Ankle")
+		_twitch_w[i] = 0.15 if legs else (0.5 if bn == "Torso" else 1.0)
+		if not legs:
+			_crook[i] = Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * 0.09
+	var body_mesh: MeshInstance3D = null
+	for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+		var nm := StringName(mi.name)
+		var mat: ShaderMaterial
+		match model.materials.get(nm, &"skin"):
+			&"skin", &"plate":
+				mat = (_osteoderm if model.materials.get(nm) == &"plate" else _hide).duplicate() as ShaderMaterial
+				_skin_mats.append(mat)
+			&"eye":
+				mat = _eye_mat
+			&"core":
+				mat = _core_mat
+			&"bone":
+				mat = _bone
+			_:
+				mat = _wound
+		mi.material_override = mat
+		mi.set_instance_shader_parameter(&"seed", _skin_seed)
+		if nm == &"Body":
+			body_mesh = mi
+		if piece_root.has(nm):
+			var root: Node3D = piece_root[nm]
+			if not _pieces.has(root):
+				_pieces[root] = []
+			(_pieces[root] as Array).append(mi)
+		if stump_of.has(nm):
+			mi.visible = false
+			_stump_mesh[stump_of[nm]] = mi
+	for id: StringName in PARTS:
+		if not String(id).begins_with("plate"):
+			skin_meshes[id] = [body_mesh]
+	for i: int in 2:
+		(skin_meshes[ARM_IDS[i]] as Array).append_array(_pieces.get(shoulders[i], []))
+	(skin_meshes[&"tail"] as Array).append_array(_pieces.get(tail[SEVER_TAIL_AT], []))
+
+
+## A pivot for skeleton bone `i` (then its children): its parent bone's
+## pivot, at the joint; and the transforms that turn the pivot's into the
+## bone's pose (bone_local = A * pivot.transform * C).
+func _add_bone(i: int) -> void:
+	var rest: Transform3D = skeleton.get_bone_global_rest(i)
+	var p: int = skeleton.get_bone_parent(i)
+	var parent_rest: Transform3D = skeleton.get_bone_global_rest(p) if p >= 0 else Transform3D.IDENTITY
+	var parent_node: Node3D = _bones[p] if p >= 0 else self
+	var piv := MeshUtil.pivot(skeleton.get_bone_name(i), parent_node, rest.origin - (parent_rest.origin if p >= 0 else Vector3.ZERO))
+	_bones[i] = piv
+	_pivots[StringName(skeleton.get_bone_name(i))] = piv
+	_rest_pos[piv] = rest.origin
+	_bone_a[i] = parent_rest.affine_inverse() * Transform3D(Basis(), parent_rest.origin) if p >= 0 else Transform3D.IDENTITY
+	_bone_c[i] = Transform3D(Basis(), -rest.origin) * rest
+	for c: int in skeleton.get_bone_children(i):
+		_add_bone(c)
+
+
+## A capsule along a model bone, from its joint to the next joint or its tip.
+func _bone_hitbox(part: StringName, bone: StringName, zone_mult: float = 1.0, zone_kind: int = -1) -> Area3D:
+	var piv: Node3D = _pivots[bone]
+	var from: Vector3 = _rest_pos[piv]
+	var to: Vector3 = _rest_pos[_pivots[NEXT_JOINT[bone]]] if NEXT_JOINT.has(bone) else model.tips.get(bone, from + Vector3.UP)
+	if bone.begins_with("Tail") and _pivots.has(StringName("Tail%d" % (int(String(bone).substr(4)) + 1))):
+		to = _rest_pos[_pivots[StringName("Tail%d" % (int(String(bone).substr(4)) + 1))]]
+	var r: float = float(model.radii.get(bone, 3.0)) * 1.1
+	var d: Vector3 = to - from
+	var a: Area3D = _hitbox(part, piv, _capsule(r, d.length() + r * 2.0), d * 0.5, Vector3.ZERO, zone_mult, zone_kind)
+	if d.length() > 0.01:
+		a.basis = Basis(Quaternion(Vector3.UP, d.normalized()))
+	return a
+
+
+## Bones follow their pivots (after pose()), bent by the body's crook, a
+## tremor and rare violent spasms, worse as it gets hurt. Only the model
+## twitches: hitboxes stay on the pivots.
+func _sync_skeleton() -> void:
+	var hurt: float = 0.0
+	for v: float in _part_damage:
+		hurt += v
+	var k: float = 1.0 + 2.5 * hurt / float(_part_damage.size())
+	for i: int in _bones.size():
+		var ph: float = float(i) * 2.399
+		var spasm: float = pow(maxf(sin(_t * 0.61 + ph) * sin(_t * 1.53 + ph * 1.7), 0.0), 10.0)
+		var shake := Vector3(sin(_t * 23.0 + ph), sin(_t * 19.0 + ph * 2.1), sin(_t * 29.0 + ph * 0.7))
+		var e: Vector3 = _crook[i] + shake * (0.004 + spasm * 0.11) * k * _twitch_w[i]
+		skeleton.set_bone_pose(i, _bone_a[i] * _bones[i].transform * Transform3D(Basis.from_euler(e)) * _bone_c[i])
 
 
 static func _pick_hide(plan: BodyPlan.Style, hue: float) -> StringName:
@@ -283,7 +522,7 @@ func _map_skin() -> void:
 					var m := (mi.material_override as ShaderMaterial).duplicate() as ShaderMaterial
 					mi.material_override = m
 					_skin_mats.append(m)
-					mi.set_instance_shader_parameter(&"seed", rng.randf() * 10.0)
+					mi.set_instance_shader_parameter(&"seed", _skin_seed)
 					mi.set_instance_shader_parameter(&"damage", 0.0)
 					list.append(mi)
 		skin_meshes[id] = list
@@ -293,6 +532,18 @@ func _map_skin() -> void:
 ## every skin mesh of that joint.
 func add_mark(hitbox: Node3D, world: Vector3, radius: float, depth: float, kind: int) -> void:
 	var joint: Node3D = hitbox.get_parent() as Node3D
+	if model:
+		# In bind space: the joint's rest position plus the hit in its frame
+		# (pivot frames line up with the model's at rest).
+		_skin_marks.add(_rest_pos.get(joint, Vector3.ZERO) + joint.to_local(world), radius, depth, kind)
+		var part: StringName = hitbox.get_meta(&"part_id")
+		_part_marks[part] = int(_part_marks.get(part, 0)) + 1
+		var bu: Array = _skin_marks.uniforms(Transform3D.IDENTITY)
+		for mat: ShaderMaterial in _skin_mats:
+			mat.set_shader_parameter(&"mark_count", _skin_marks.size())
+			mat.set_shader_parameter(&"marks", bu[0])
+			mat.set_shader_parameter(&"mark_info", bu[1])
+		return
 	if not marks.has(joint):
 		marks[joint] = DamageMarks.new(4.0)
 	var m: DamageMarks = marks[joint]
@@ -309,6 +560,8 @@ func add_mark(hitbox: Node3D, world: Vector3, radius: float, depth: float, kind:
 
 ## Marks on a part, over all its joints.
 func mark_count(id: StringName) -> int:
+	if model:
+		return int(_part_marks.get(id, 0))
 	var joints: Dictionary = {}
 	for a: Area3D in hitboxes.get(id, []):
 		joints[a.get_parent()] = true
@@ -320,11 +573,21 @@ func mark_count(id: StringName) -> int:
 
 ## Opens the wound shader on a part (0 = intact, 1 = torn open).
 func set_wound(id: StringName, amount: float) -> void:
+	if model:
+		var i: int = PARTS.find(id)
+		if i >= 0:
+			_part_damage[i] = clampf(amount, 0.0, 1.0)
+			for mat: ShaderMaterial in _skin_mats:
+				mat.set_shader_parameter(&"part_damage", _part_damage)
+		return
 	for mi: MeshInstance3D in skin_meshes.get(id, []):
 		mi.set_instance_shader_parameter(&"damage", clampf(amount, 0.0, 1.0))
 
 
 func wound(id: StringName) -> float:
+	if model:
+		var i: int = PARTS.find(id)
+		return _part_damage[i] if i >= 0 else 0.0
 	var list: Array = skin_meshes.get(id, [])
 	var v: Variant = (list[0] as MeshInstance3D).get_instance_shader_parameter(&"damage") if not list.is_empty() else null
 	return float(v) if v != null else 0.0
@@ -556,8 +819,8 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 			knees[i].rotation = Vector3(0.0, 0.0, -side * (1.1 + sin(ph + 1.2) * 0.4 * gait))
 			ankles[i].rotation = Vector3(0.0, 0.0, -side * 0.7)
 		else:
-			var a: float = 0.35 + swing + collapse * 1.2 + stomp * 0.75
-			var b: float = -0.7 - lift * 0.55 - collapse * 1.9 - stomp * 0.9
+			var a: float = 0.35 * _rest_k + swing + collapse * 1.2 + stomp * 0.75
+			var b: float = -0.7 * _rest_k - lift * 0.55 - collapse * 1.9 - stomp * 0.9
 			hips[i].rotation.x = a
 			knees[i].rotation.x = b
 			ankles[i].rotation.x = -(a + b) - pelvis.rotation.x
@@ -566,7 +829,7 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 		var raise: float = _act[Act.RAISE_L + i]
 		var reach: float = _act[Act.REACH_L + i]
 		shoulders[i].rotation = Vector3(_shoulder_rest + arm_swing - stagger * 1.1 + collapse * 0.6 + raise * 0.4 + reach * 1.1 - _limb_kick[i],
-			_act[Act.SWEEP_L + i] * 0.9, side * (0.22 + stagger * 0.35 + collapse * 0.3 + raise * 1.0 + _limb_kick[i] * 0.4))
+			_act[Act.SWEEP_L + i] * 0.9, side * (0.22 * _rest_k + stagger * 0.35 + collapse * 0.3 + raise * 1.0 + _limb_kick[i] * 0.4))
 		elbows[i].rotation.x = _elbow_rest - stagger * 0.5 - collapse * 0.4 + raise * 0.3 - minf(reach, 1.0) * 0.7 + _limb_kick[i] * 0.5
 	for i: int in wings.size():
 		var side: float = -1.0 if i == 0 else 1.0
@@ -574,17 +837,23 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 		wings[i].rotation = Vector3(0.0, side * (0.9 - flap * 0.7), side * (0.35 - flap * 0.25 + beat) + stagger * 0.4 + collapse * 0.6)
 	for i: int in tail.size():
 		var sway: float = sin(_t * 0.9 - float(i) * 0.6) * (0.08 + 0.06 * gait)
-		tail[i].rotation = Vector3((-0.12 if i == 0 else 0.07) + collapse * 0.04, sway + _act[Act.TAIL] * (0.28 + 0.03 * float(i)), 0.0)
+		tail[i].rotation = Vector3((-0.12 if i == 0 else 0.07) * _rest_k + collapse * 0.04, sway + _act[Act.TAIL] * (0.28 + 0.03 * float(i)), 0.0)
 	neck.rotation = Vector3(_neck_rest + stagger * 0.3 + collapse * 0.45 - _act[Act.REAR] * 0.3 + _act[Act.LUNGE] * 0.35,
 		_act[Act.THRASH] * 0.6, _act[Act.THRASH] * 0.3)
 	jaw.rotation.x = -(0.9 if _jaw_broken else jaw_open * 0.65)
 	jaw.rotation.z = 0.25 if _jaw_broken else 0.0
 	_look(delta, look)
 	if not _blind:
-		_eye_mat.set_shader_parameter(&"emission_energy", 4.5 + eye_flare * 10.0)
+		_eye_mat.set_shader_parameter(&"emission_energy", 1.2 + eye_flare * 10.0)
 	_core_open = move_toward(_core_open, 1.0 if _core_open_target else 0.0, delta * 0.8)
+	# The heart's light beats with MasterOrganic's beat() (shader TIME ~ ticks).
+	var f: float = fposmod(fmod(Time.get_ticks_msec() * 0.001, 3600.0) * 0.75 + _skin_seed, 1.0)
+	var heart: float = exp(-f * 11.0) + (0.6 * exp(-(f - 0.24) * 13.0) if f >= 0.24 else 0.0)
+	_core_light.light_energy = _core_glow * (0.35 + 1.1 * heart)
 	for rib: Node3D in ribs:
 		rib.rotation.y = -float(rib.get_meta(&"side")) * _core_open * 1.3
+	if skeleton:
+		_sync_skeleton()
 
 
 func _look(delta: float, look: Vector3) -> void:
@@ -618,7 +887,7 @@ func _exit_tree() -> void:
 ## Glow and rib opening follow how exposed the core is (0..1, 1 = open).
 func set_core_exposure(exposure: float, forced_open: bool) -> void:
 	_core_mat.set_shader_parameter(&"emission_energy", lerpf(0.8, 7.0, exposure))
-	(torso.get_node("CoreLight") as OmniLight3D).light_energy = lerpf(0.6, 5.0, exposure)
+	_core_glow = lerpf(0.6, 5.0, exposure)
 	_core_open_target = forced_open
 
 
@@ -645,7 +914,10 @@ func sever(id: StringName, container: Node, push: Vector3) -> RigidBody3D:
 	var root: Node3D = limb_roots[id]
 	var rb: RigidBody3D = detach(root, container, 45000.0, push)
 	rb.set_meta(&"severed_part", id)
-	MeshUtil.sphere(3.6 if id != &"tail" else 4.6, _wound, rb, Vector3.ZERO, 12)
+	if model:
+		(_stump_mesh[id] as Node3D).visible = true
+	else:
+		MeshUtil.sphere(3.6 if id != &"tail" else 4.6, _wound, rb, Vector3.ZERO, 12)
 	(stumps[id] as Node3D).visible = true
 	set_part_enabled(id, false)
 	return rb
@@ -677,6 +949,28 @@ func detach(root: Node3D, container: Node, mass: float, push: Vector3) -> RigidB
 		cs.shape = mi.mesh.create_convex_shape(true, false)
 		cs.transform = copy.transform
 		rb.add_child(cs)
+	# Model pieces (an arm, the tail end, a plate) leave in the pose they had.
+	for mi: MeshInstance3D in _pieces.get(root, []):
+		var copy := MeshInstance3D.new()
+		var baked: ArrayMesh = _posed(mi)
+		var centre: Vector3 = baked.get_meta(&"centre")
+		copy.mesh = baked
+		var mat := (mi.material_override as ShaderMaterial).duplicate() as ShaderMaterial
+		var torn := PackedFloat32Array()
+		torn.resize(PARTS.size())
+		torn.fill(0.85)
+		mat.set_shader_parameter(&"part_damage", torn)
+		copy.material_override = mat
+		copy.set_instance_shader_parameter(&"seed", mi.get_instance_shader_parameter(&"seed"))
+		copy.transform = xf.affine_inverse() * mi.global_transform * Transform3D(Basis(), centre)
+		rb.add_child(copy)
+		var cs := CollisionShape3D.new()
+		var hull := ConvexPolygonShape3D.new()
+		hull.points = baked.get_meta(&"hull")
+		cs.shape = hull
+		cs.transform = copy.transform
+		rb.add_child(cs)
+		mi.visible = false
 	container.add_child(rb)
 	rb.global_transform = xf
 	rb.linear_velocity = push
@@ -685,6 +979,66 @@ func detach(root: Node3D, container: Node, mass: float, push: Vector3) -> RigidB
 	rb.angular_velocity = tip * 0.6 + Vector3(0.0, RunRng.stream(&"fx").randf_range(-0.3, 0.3), 0.0)
 	root.visible = false
 	return rb
+
+
+## A skinned model piece's mesh in its current pose, centred on its box
+## (meta `centre`: where that centre was in the piece's space; meta `hull`:
+## about 100 of its points for the collider, as a full-mesh hull costs
+## 60-90 ms). CPU skinning: the renderer's bake needs a GPU skin, which
+## headless runs do not have.
+func _posed(mi: MeshInstance3D) -> ArrayMesh:
+	var skin: Skin = mi.skin
+	var to_mi: Transform3D = mi.global_transform.affine_inverse() * skeleton.global_transform
+	var mats: Array[Transform3D] = []
+	for i: int in skin.get_bind_count():
+		var b: int = skin.get_bind_bone(i)
+		if b < 0:
+			b = skeleton.find_bone(skin.get_bind_name(i))
+		mats.append(to_mi * skeleton.get_bone_global_pose(b) * skin.get_bind_pose(i))
+	var out := ArrayMesh.new()
+	var centre: Vector3 = mi.mesh.get_aabb().get_center()
+	var hull := PackedVector3Array()
+	for s: int in mi.mesh.get_surface_count():
+		var a: Array = mi.mesh.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		var bones: PackedInt32Array = a[Mesh.ARRAY_BONES]
+		var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+		@warning_ignore("integer_division")
+		var k: int = bones.size() / v.size()
+		for i: int in v.size():
+			var p := Vector3.ZERO
+			var q := Vector3.ZERO
+			for j: int in k:
+				var t: Transform3D = mats[bones[i * k + j]]
+				var wt: float = w[i * k + j]
+				p += t * v[i] * wt
+				q += t.basis * n[i] * wt
+			v[i] = p
+			n[i] = q.normalized()
+		if s == 0:
+			var box := AABB(v[0], Vector3.ZERO)
+			for x: Vector3 in v:
+				box = box.expand(x)
+			centre = box.get_center()
+		for i: int in v.size():
+			v[i] -= centre
+		for i: int in range(0, v.size(), ceili(v.size() / 100.0)):
+			hull.append(v[i])
+		a[Mesh.ARRAY_VERTEX] = v
+		a[Mesh.ARRAY_NORMAL] = n
+		a[Mesh.ARRAY_BONES] = null
+		a[Mesh.ARRAY_WEIGHTS] = null
+		var custom: int = mi.mesh.surface_get_format(s) & (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, custom)
+	out.set_meta(&"centre", centre)
+	out.set_meta(&"hull", hull)
+	return out
+
+
+## The cap shown where `id` was cut off.
+func stump_mesh(id: StringName) -> MeshInstance3D:
+	return _stump_mesh[id] as MeshInstance3D if model else stumps[id] as MeshInstance3D
 
 
 static func _meshes(root: Node) -> Array[MeshInstance3D]:

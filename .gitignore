@@ -3,3 +3,6 @@
 *.tmp
 tests/screens/*.png
 !tests/screens/.gitkeep
+
+# Extracted from the committed source archives by hand before tools/derive_kaiju.py
+assets/_source/oga_*/*.blend

@@ -2,7 +2,8 @@ class_name PostFx
 extends CanvasLayer
 ## Full-screen camera effects drawn over the 3D view and under the HUD:
 ## aberration pulses from heavy hits on the mech, a vignette that deepens as
-## structure drops below half, constant lens dirt (shader).
+## structure drops below half, constant lens dirt (shader), and a slight
+## pixel filter (`Settings.pixelate`): blocks of 2 px up to 1080p, more above.
 
 const SHADER: Shader = preload("res://shaders/post_fx.gdshader")
 const PULSE_DECAY: float = 2.5  ## aberration lost per second
@@ -43,3 +44,5 @@ func _probed_process(delta: float) -> void:
 	vignette = clampf(1.0 - s.structure / (s.stats.structure_max * 0.5), 0.0, 1.0) if s else 0.0
 	_mat.set_shader_parameter(&"aberration", aberration)
 	_mat.set_shader_parameter(&"vignette", vignette)
+	_mat.set_shader_parameter(&"pixel", maxf(2.0, roundf(get_viewport().get_visible_rect().size.y / 540.0))
+		if Settings.pixelate else 1.0)

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b1nfo7bler8pt"
-path="res://.godot/imported/plan_biped.glb-5627b43e2d9c028469bd2382cc08ca6d.scn"
+uid="uid://elx4w0s6677m"
+path="res://.godot/imported/kaiju_lizard.glb-b7d0f9658daef5fd56cca55ac98675d0.scn"
 
 [deps]
 
-source_file="res://assets/models/monsters/plan_biped.glb"
-dest_files=["res://.godot/imported/plan_biped.glb-5627b43e2d9c028469bd2382cc08ca6d.scn"]
+source_file="res://assets/models/monsters/kaiju_lizard.glb"
+dest_files=["res://.godot/imported/kaiju_lizard.glb-b7d0f9658daef5fd56cca55ac98675d0.scn"]
 
 [params]
 

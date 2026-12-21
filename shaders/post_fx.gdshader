@@ -1,12 +1,14 @@
 shader_type canvas_item;
 // Camera effects over the 3D view (under the HUD): chromatic aberration
 // pulses on heavy hits, a red vignette as structure runs low, and lens dirt
-// lit by bright light (explosions, fires, the low sun).
+// lit by bright light (explosions, fires, the low sun). `pixel` > 1 snaps the
+// whole view to blocks that many pixels wide.
 
-uniform sampler2D screen : hint_screen_texture, filter_linear;
+uniform sampler2D screen : hint_screen_texture, filter_nearest;
 uniform float aberration = 0.0;
 uniform float vignette = 0.0;
 uniform float dirt = 0.6;
+uniform float pixel = 1.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -20,7 +22,7 @@ float noise(vec2 p) {
 }
 
 void fragment() {
-	vec2 uv = SCREEN_UV;
+	vec2 uv = pixel > 1.0 ? (floor(FRAGCOORD.xy / pixel) + 0.5) * pixel * SCREEN_PIXEL_SIZE : SCREEN_UV;
 	vec2 dir = uv - 0.5;
 	float ab = aberration * 0.012;
 	vec3 col = texture(screen, uv).rgb;

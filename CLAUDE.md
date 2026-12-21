@@ -224,7 +224,8 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   shot that misses every hitbox but crosses a proxy before what its ray hit
   takes a sphere cast of `WeaponStats.projectile_radius`, else hits the
   nearest live part at `proxy_damage_mult` (`DamageInfo.proxy`, telemetry
-  `proxy_share`); hits on broken parts redirect the same way. `AimAssist`
+  `proxy_share`); hits on broken parts redirect the same way; a missile
+  still homing is never redirected. `AimAssist`
   (`data/balance/aim_assist.tres`; `Settings.aim_assist_mouse` / `_pad`,
   `using_pad`): fire-time bend and stickiness. `TorsoAim.damp` (critically
   damped, `MechStats.torso_response` <= 0.08 s). `MechWeapons.intercept`
@@ -244,6 +245,19 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   Look-dev: `scenes/lookdev/monster_lookdev.tscn` (presets day, dusk,
   night_fire, storm, overcast). Material textures import VRAM-compressed
   with mipmaps.
+- P5c kaiju models (user art direction: tokusatsu body horror): a plan in
+  `MonsterBody.MODELS` builds from a `KaijuModel` (`data/monster/models/`,
+  written with its GLB by `tools/derive_kaiju.py` from a real sculpt and
+  `tools/kaiju/<id>.json`; the biped is the Lizardman sculpt with Antlion
+  Demon leg tips as back growths). Pivots sit at the bones, `_sync_skeleton`
+  poses the skeleton from them (plus crook and twitch); bind position, part
+  and normal ride in UV, UV2 and CUSTOM0 for MasterOrganic (`skinned`,
+  `part_damage`); marks are in bind space; detached pieces are skinned on
+  the CPU (`_posed`). A top-attack missile passes the other plates' boxes.
+  MasterOrganic's horror layers (tumours, pulse, fissures, flaying,
+  vessels, bruises, pustules) are `OrganicMaterialDef` fields. `PostFx`
+  adds a pixel filter (`Settings.pixelate`). Look-dev tokens:
+  `focus:head`, `hue:0.3`.
 
 ## Run / test
 

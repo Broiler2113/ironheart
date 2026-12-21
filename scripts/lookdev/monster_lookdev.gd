@@ -22,6 +22,8 @@ const PRESETS: Dictionary = {
 var preset: StringName = &"day"
 var angle: float = 30.0  ## camera around the monster, degrees from its front
 var dist: float = 1.6  ## camera distance in body heights
+var focus: String = ""  ## "" = the whole body, else a body node: head, torso, pelvis
+var hue: float = -1.0  ## skin hue override (picks the hide too), -1 = the seed's
 var monster_seed: int = 4100
 var size_class: int = 0
 var body: MonsterBody = null
@@ -72,8 +74,12 @@ func _ready() -> void:
 	_apply()
 
 
-## "preset:dusk,size:0,plan:biped,angle:30,dist:1.6" (or seed:4100)
+## "preset:dusk,size:0,plan:biped,angle:30,dist:1.6" (or seed:4100); also
+## jaw:1, wound:0.6 (every part), core:1 (ribs open), sever:left_arm, walk:0.8
+## (stride phase in rad), focus:head (frame the head; dist still in body heights),
+## hue:0.3 (skin hue; under 0.45 a biped wears hide_scaled, else hide_volcanic).
 func debug_capture_setup(setup: String) -> void:
+	var extra: Array[String] = []
 	for tok: String in setup.split(","):
 		var k: String = tok.get_slice(":", 0)
 		var v: String = tok.get_slice(":", 1)
@@ -93,7 +99,31 @@ func debug_capture_setup(setup: String) -> void:
 				angle = v.to_float()
 			"dist":
 				dist = v.to_float()
+			"focus":
+				focus = v
+			"hue":
+				hue = v.to_float()
+			"jaw", "wound", "core", "sever", "walk":
+				extra.append(tok)
 	_build()
+	for tok: String in extra:
+		var v: String = tok.get_slice(":", 1)
+		match tok.get_slice(":", 0):
+			"jaw":
+				body.jaw_open = v.to_float()
+			"wound":
+				for id: StringName in MonsterBody.PARTS:
+					body.set_wound(id, v.to_float())
+			"core":
+				body.set_core_exposure(1.0, true)
+				for i: int in 30:
+					body.pose(0.1, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
+			"sever":
+				body.sever(StringName(v), self, Vector3.ZERO).freeze = true
+			"walk":
+				body.pose(0.0, 1.0, v.to_float(), Vector3.INF, 0.0, 0.0, 0.0)
+	if extra.any(func(t: String) -> bool: return t.begins_with("jaw")):
+		body.pose(0.0, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
 	_apply()
 
 
@@ -102,7 +132,10 @@ func _build() -> void:
 		body.queue_free()
 	body = MonsterBody.new()
 	add_child(body)
-	body.build(self, MonsterGenerator.generate(monster_seed, size_class))
+	var st: MonsterStats = MonsterGenerator.generate(monster_seed, size_class)
+	if hue >= 0.0:
+		st.skin_hue = hue
+	body.build(self, st)
 	_box = AABB()
 	for n: Node in body.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
@@ -129,9 +162,9 @@ func _apply() -> void:
 	RenderingServer.global_shader_parameter_set(&"monster_under_glow",
 		Vector4(MonsterBody.FIRE_GLOW.r, MonsterBody.FIRE_GLOW.g, MonsterBody.FIRE_GLOW.b, fire))
 	var h: float = maxf(_box.size.y, 10.0)
-	var c: Vector3 = _box.get_center()
+	var c: Vector3 = _box.get_center() if focus == "" else (body.get(focus) as Node3D).global_position
 	var dir := Vector3(sin(deg_to_rad(angle)), 0.0, -cos(deg_to_rad(angle)))
-	_cam.look_at_from_position(c + dir * h * dist + Vector3.UP * h * 0.15, c)
+	_cam.look_at_from_position(c + dir * h * dist + Vector3.UP * h * 0.1 * minf(dist, 1.5), c)
 
 
 func _unhandled_input(e: InputEvent) -> void:

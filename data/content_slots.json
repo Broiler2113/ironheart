@@ -5434,16 +5434,17 @@
       "category": "monsters",
       "fallback_path": "res://data/monster/monster_gen.tres",
       "manifest_ids": [
-        "authored_monster_parts",
+        "kaiju_lizard",
+        "oga_lizardman",
+        "oga_antlion_demon",
         "ac_leather008",
-        "ac_travertine009",
-        "ac_ivory001a",
-        "ph_leather_red_02"
+        "ph_leather_red_02",
+        "ac_ivory001a"
       ],
-      "path": "res://assets/models/monsters/plan_biped.glb",
+      "path": "res://assets/models/monsters/kaiju_lizard.glb",
       "priority": 4.0,
       "slot_id": "monster.plan.biped",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "monsters",

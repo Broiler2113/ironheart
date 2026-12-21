@@ -35,6 +35,39 @@
       "approval": "approved"
     },
     {
+      "id": "kaiju_lizard",
+      "name": "Biped kaiju (rigged, from the Lizardman sculpt)",
+      "type": "model",
+      "author": "sunburn",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/lizardman",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_antlion_demon",
+      "name": "Antlion Demon (sculpt)",
+      "type": "model",
+      "author": "sunburn",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/antlion-demon",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_lizardman",
+      "name": "Lizardman (sculpt)",
+      "type": "model",
+      "author": "sunburn",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/lizardman",
+      "approval": "approved"
+    },
+    {
       "id": "game_icons_cc_by",
       "name": "Game-Icons.net Tactical & Industrial Icon Set (26 SVGs)",
       "type": "ui",
