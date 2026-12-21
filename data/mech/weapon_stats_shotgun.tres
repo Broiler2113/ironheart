@@ -29,3 +29,4 @@ alt_count = 1
 alt_damage_mult = 1.1
 alt_spread_mult = 1.0
 alt_heat_mult = 1.0
+projectile_radius = 0.2

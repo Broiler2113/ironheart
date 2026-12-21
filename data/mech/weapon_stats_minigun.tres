@@ -24,3 +24,4 @@ spread_min_deg = 0.5
 spread_max_deg = 3.5
 spread_growth_deg = 0.9
 spread_recovery_deg = 2.5
+projectile_radius = 0.15

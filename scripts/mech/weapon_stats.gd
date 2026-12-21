@@ -43,6 +43,8 @@ enum Alt { NONE, FOCUS, ZOOM, AIRBURST, SLUG, BUNKER }
 @export var nth_shot: int
 @export var nth_mult: float
 @export var projectile_speed: float
+## Sphere radius of the shot's precise test near a target (m, spec v2.2 2.5).
+@export var projectile_radius: float
 @export var max_range: float
 @export var blast_radius: float
 

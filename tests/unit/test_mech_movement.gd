@@ -42,12 +42,17 @@ func test_torso_yaw_and_pitch_limits() -> void:
 	assert_almost_eq(t.pitch, deg_to_rad(stats.torso_pitch_min_deg), 0.01)
 
 
-func test_torso_has_inertia() -> void:
+## Spec v2.2 2.4: aim feels direct (lag at most about 80 ms), but a flick
+## still takes a few frames rather than snapping.
+func test_torso_follows_a_flick_quickly_without_snapping() -> void:
 	var t := TorsoAim.new()
 	t.configure(stats)
 	t.add_input(deg_to_rad(90.0), 0.0)
 	t.update(1.0 / 60.0)
-	assert_lt(t.yaw, deg_to_rad(5.0), "a flick should not snap the torso")
+	assert_lt(t.yaw, deg_to_rad(90.0) * 0.2, "a flick should not snap the torso")
+	for i: int in 14:
+		t.update(1.0 / 60.0)
+	assert_gt(t.yaw, deg_to_rad(90.0) * 0.95, "most of the way there in a quarter second")
 	for i: int in 180:
 		t.update(1.0 / 60.0)
 	assert_almost_eq(t.yaw, deg_to_rad(90.0), deg_to_rad(1.0), "settles on target")

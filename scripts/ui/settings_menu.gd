@@ -99,6 +99,10 @@ func _build_rows() -> void:
 	_header("CAMERA AND CONTROLS")
 	_slider("Mouse sensitivity", 0.1, 3.0, 0.05, Settings.mouse_sensitivity, func(v: float) -> void: Settings.mouse_sensitivity = v)
 	_slider("Stick sensitivity", 0.1, 3.0, 0.05, Settings.stick_sensitivity, func(v: float) -> void: Settings.stick_sensitivity = v)
+	# Aim assist bends a shot at most a degree or two toward a target near the
+	# reticle when it fires (not homing) and slows aim slightly on a target.
+	_option("Aim assist (mouse)", ["Off", "Low", "Medium", "High"], Settings.aim_assist_mouse, func(i: int) -> void: Settings.aim_assist_mouse = i)
+	_option("Aim assist (gamepad)", ["Off", "Low", "Medium", "High"], Settings.aim_assist_pad, func(i: int) -> void: Settings.aim_assist_pad = i)
 	_check("Invert Y", Settings.invert_y, func(on: bool) -> void: Settings.invert_y = on)
 	_check("Hotkeys only (no panel mode)", Settings.hotkeys_only, func(on: bool) -> void: Settings.hotkeys_only = on)
 	_slider("Head bob", 0.0, 1.0, 0.05, Settings.head_bob, func(v: float) -> void: Settings.head_bob = v)

@@ -555,8 +555,7 @@ func _draw_targets(pri: Color, alert_c: Color, crit_c: Color, tier: SensorTierDe
 	var t: Node3D = mech.target_node
 	var speed: float = mech.weapons.lead_speed()
 	if t and is_instance_valid(t) and _target_vel.length() > 0.5 and speed > 0.0 and not lock_broken:
-		var dist: float = mech.aim_origin().distance_to(t.global_position)
-		var lead_proj: Dictionary = _project(t.global_position + _target_vel * (dist / speed))
+		var lead_proj: Dictionary = _project(MechWeapons.intercept(mech.aim_origin(), mech.velocity, t.global_position, _target_vel, speed))
 		if bool(lead_proj["visible"]):
 			HudDraw.glyph(self, &"lead", (lead_proj["uv"] as Vector2) * size, 26.0, pri)
 

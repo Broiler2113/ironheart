@@ -33,6 +33,7 @@ var _ooze_t: float = 0.0
 var _pool_t: float = 0.0
 var _rng := RandomNumberGenerator.new()
 var _shape: CollisionShape3D = null
+var _proxy_local: Array = []  ## HitProxy.local_capsule, measured on first use
 
 const DEATH_LEAN: float = 1.25  ## rad the body tips over when it falls
 
@@ -117,7 +118,15 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 		return DamageInfo.Hit.NONE
 	var id: StringName = collider.get_meta(&"part_id", &"core") as StringName
 	if not model.alive(id):
-		return DamageInfo.Hit.NONE
+		# A broken part keeps its hitbox (it is still body): the hit goes to
+		# the nearest live part like a proxy hit (spec v2.2 Q1).
+		var hb: Area3D = proxy_hitbox(info.position)
+		if hb == null:
+			return DamageInfo.Hit.NONE
+		var redirected: DamageInfo = info.copy()
+		redirected.amount *= HitProxy.config().proxy_damage_mult
+		info.proxy = true
+		return take_hit(redirected, hb)
 	var kind: int = int(collider.get_meta(&"zone_kind", -1))
 	if kind < 0:
 		kind = part_hit_kind(id)
@@ -359,6 +368,39 @@ func _land() -> void:
 
 
 # --- queries for targeting, HUD, AI ------------------------------------------
+
+## The hit proxy (HitProxy): [end, end, radius, min angular size] in world space.
+func proxy_capsule() -> Array:
+	if _proxy_local.is_empty():
+		var areas: Array = []
+		for id: StringName in body.hitboxes:
+			areas.append_array(body.hitboxes[id] as Array)
+		_proxy_local = HitProxy.local_capsule(self, areas)
+		var up := Vector3(0.0, hover, 0.0)
+		_proxy_local[0] = (_proxy_local[0] as Vector3) - up
+		_proxy_local[1] = (_proxy_local[1] as Vector3) - up
+	var lift := Vector3(0.0, hover, 0.0)
+	var cfg: HitProxyConfig = HitProxy.config()
+	return [global_transform * ((_proxy_local[0] as Vector3) + lift), global_transform * ((_proxy_local[1] as Vector3) + lift),
+		float(_proxy_local[2]), cfg.min_angular_deg_large if stats.size_class == &"large" else cfg.min_angular_deg_standard]
+
+
+## The live, enabled, non-weak hitbox nearest `at`: where a proxy hit lands.
+func proxy_hitbox(at: Vector3) -> Area3D:
+	var best: Area3D = null
+	var best_d: float = INF
+	for id: StringName in body.hitboxes:
+		if not model.alive(id) or part_hit_kind(id) == DamageInfo.Hit.WEAK:
+			continue
+		for a: Area3D in body.hitboxes[id]:
+			if a.collision_layer == 0 or int(a.get_meta(&"zone_kind", -1)) == DamageInfo.Hit.WEAK:
+				continue
+			var d: float = a.global_position.distance_squared_to(at)
+			if d < best_d:
+				best_d = d
+				best = a
+	return best
+
 
 ## Lockable parts in cycling order: {id, node, alive}.
 func target_candidates() -> Array[Dictionary]:

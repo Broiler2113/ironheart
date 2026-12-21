@@ -60,8 +60,8 @@ top of the v1 code one v2 milestone at a time (progress below);
 - M10 audio: done (v1's M10 plus rain on the hull and thunder from
   `WeatherManager.rain` / `storm`, and cockpit damage opening the External
   low-pass).
-- M11 vertical slice: done. Monster part HP at 0.7 of v1's, so the bot
-  wins in 5 to 8 minutes (`playthrough_win` checks 4:00 to 9:00);
+- M11 vertical slice: done. Monster part HP at 0.91 of v1's (0.7 until
+  Q1's hit proxies), so the bot wins in 5 to 8 minutes (`playthrough_win` checks 4:00 to 9:00);
   `playthrough_idle` loses; `soak` runs 15 minutes of fight.
 - User fixes after M11: the monster handles a mech above `reach_height`
   (ranged only, or topples the building it stands on: `MonsterBrain.reaches`,
@@ -219,6 +219,17 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   enemy mech. `Arena.enemy_squad` replaces the monster with a lance;
   `tests/balance/mech_duels` (bot vs every tier and archetype) and the
   `mech_duel` scenario; `MechStats.armor_flat_cap`, `PilotProfile.fire_duty`.
+- P5 Q1 hit-ability: `HitProxy` (`data/balance/hit_proxy.tres`): targets
+  answer `proxy_capsule()` and `proxy_hitbox(at)` (Monster, Mech); a player
+  shot that misses every hitbox but crosses a proxy before what its ray hit
+  takes a sphere cast of `WeaponStats.projectile_radius`, else hits the
+  nearest live part at `proxy_damage_mult` (`DamageInfo.proxy`, telemetry
+  `proxy_share`); hits on broken parts redirect the same way. `AimAssist`
+  (`data/balance/aim_assist.tres`; `Settings.aim_assist_mouse` / `_pad`,
+  `using_pad`): fire-time bend and stickiness. `TorsoAim.damp` (critically
+  damped, `MechStats.torso_response` <= 0.08 s). `MechWeapons.intercept`
+  (HUD lead, bot aim). Burst bloom (`spread_growth_deg` per shot). F12 shows
+  hitboxes and proxies; F3 shows hit rate and proxy share.
 
 ## Run / test
 

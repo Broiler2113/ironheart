@@ -26,3 +26,4 @@ launch_interval = 0.0
 weight = 20.0
 power_draw = 18.0
 projectile_kind = 1
+projectile_radius = 0.5

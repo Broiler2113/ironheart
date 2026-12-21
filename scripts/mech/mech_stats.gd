@@ -26,8 +26,10 @@ extends Resource
 @export var torso_yaw_limit_deg: float
 @export var torso_pitch_min_deg: float
 @export var torso_pitch_max_deg: float
-@export var torso_stiffness: float
-@export var torso_damping: float
+## Seconds the torso trails a steady aim turn (spec v2.2 2.4: <= 0.08 for
+## baseline builds); heavy builds multiply it by heavy_torso_mult.
+@export var torso_response: float
+@export var heavy_torso_mult: float
 @export var mouse_deg_per_px: float
 @export var stick_deg_per_sec: float
 @export var head_yaw_limit_deg: float

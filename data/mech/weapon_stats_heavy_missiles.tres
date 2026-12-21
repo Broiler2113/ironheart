@@ -25,3 +25,4 @@ homing_turn_rate = 2.6
 launch_interval = 0.06
 weight = 18.0
 power_draw = 15.0
+projectile_radius = 0.5

@@ -26,3 +26,4 @@ magazine = 6
 reload_time = 2.0
 nth_shot = 6
 nth_mult = 5.0
+projectile_radius = 0.35

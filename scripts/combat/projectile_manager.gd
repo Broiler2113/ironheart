@@ -45,6 +45,11 @@ var _trail_free: Array[int] = []
 var _trail_nodes: Array[GPUParticles3D] = []
 
 var _query := PhysicsRayQueryParameters3D.new()
+## Hit proxies (spec v2.2 2.2): HitProxy.capsules() once per physics frame,
+## and the sphere cast that gives a shot its radius near a target (2.5).
+var _caps: Array = []
+var _sphere := SphereShape3D.new()
+var _thick_q := PhysicsShapeQueryParameters3D.new()
 var _mm: Array[MultiMesh] = []
 var _counts := PackedInt32Array()
 
@@ -72,6 +77,10 @@ func _ready() -> void:
 	_free_top = MAX
 	_query.collide_with_areas = true
 	_query.collide_with_bodies = true
+	_thick_q.shape = _sphere
+	_thick_q.collide_with_areas = true
+	_thick_q.collide_with_bodies = false
+	_thick_q.collision_mask = HitProxy.TARGET_MASK
 	_build_visuals()
 
 
@@ -146,6 +155,7 @@ func _physics_process(delta: float) -> void:
 func _probed_physics_process(delta: float) -> void:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	_push = WeatherManager.projectile_push() * delta
+	_caps = HitProxy.capsules() if _active_count > 0 else []
 	var w: int = 0
 	for r: int in _active_count:
 		var i: int = _active[r]
@@ -193,6 +203,8 @@ func _step(i: int, delta: float, space: PhysicsDirectSpaceState3D) -> bool:
 	if telemetry:
 		telemetry.step(i, p, np)
 	var hit: Dictionary = space.intersect_ray(_query)
+	if not _caps.is_empty() and _try_proxy(i, np, v, hit, space):
+		return false
 	if not hit.is_empty():
 		_impact(i, hit["position"] as Vector3, hit["normal"] as Vector3, hit["collider"] as Object, space, false)
 		return false
@@ -206,6 +218,46 @@ func _step(i: int, delta: float, space: PhysicsDirectSpaceState3D) -> bool:
 	_vel[i] = v
 	if _trail[i] >= 0:
 		_trail_nodes[_trail[i]].global_position = np
+	return true
+
+
+## A player shot whose ray found no hitbox: if it passes through a target's
+## hit proxy before whatever the ray hit, a sphere of the shot's radius looks
+## for a real hitbox first (a precise hit); else the target's nearest live
+## part takes a proxy hit at proxy_damage_mult (spec v2.2 2.2, 2.5).
+func _try_proxy(i: int, np: Vector3, v: Vector3, hit: Dictionary, space: PhysicsDirectSpaceState3D) -> bool:
+	var info: DamageInfo = _info[i]
+	var shooter := info.source as Node3D
+	if shooter == null or shooter != GameState.mech or (_mask[i] & HitProxy.TARGET_MASK) == 0:
+		return false
+	if not hit.is_empty():
+		var co := hit["collider"] as CollisionObject3D
+		if co != null and (co.collision_layer & HitProxy.TARGET_MASK) != 0:
+			return false
+	var a: Vector3 = _query.from
+	var seg: float = a.distance_to(np)
+	var limit: float = 1.0 if hit.is_empty() or seg <= 0.0 else a.distance_to(hit["position"] as Vector3) / seg
+	var ph: Dictionary = HitProxy.find(_caps, a, np, shooter.global_position, limit)
+	if ph.is_empty():
+		return false
+	if info.shot_radius > 0.0:
+		_sphere.radius = info.shot_radius
+		_thick_q.transform = Transform3D(Basis.IDENTITY, a)
+		_thick_q.motion = np - a
+		var f: PackedFloat32Array = space.cast_motion(_thick_q)
+		if f[1] < 1.0 and f[1] <= limit:
+			_thick_q.transform.origin = a + (np - a) * f[1]
+			_thick_q.motion = Vector3.ZERO
+			var touching: Array[Dictionary] = space.intersect_shape(_thick_q, 1)
+			if not touching.is_empty():
+				_impact(i, _thick_q.transform.origin, -v.normalized(), touching[0]["collider"] as Object, space, false)
+				return true
+	var hb: Area3D = (ph["target"] as Node3D).call(&"proxy_hitbox", ph["at"]) as Area3D
+	if hb == null:
+		return false
+	info.amount *= HitProxy.config().proxy_damage_mult
+	info.proxy = true
+	_impact(i, ph["at"] as Vector3, -v.normalized(), hb, space, false)
 	return true
 
 
@@ -253,7 +305,7 @@ func _impact(i: int, pos: Vector3, normal: Vector3, collider: Object, space: Phy
 	_impact_feedback(kind, pos, normal, hit_kind, info)
 	impacted.emit(kind, collider, pos, hit_kind)
 	if telemetry:
-		telemetry.resolve(i, collider, hit_kind)
+		telemetry.resolve(i, collider, hit_kind, info.proxy)
 
 
 func _impact_feedback(kind: int, pos: Vector3, normal: Vector3, hit_kind: int, info: DamageInfo) -> void:

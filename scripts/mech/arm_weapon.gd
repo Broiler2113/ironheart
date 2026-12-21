@@ -22,6 +22,7 @@ var firing: bool = false  ## a stream or burst is coming out this frame
 var shot_alt: bool = false
 var shot_pellets: int = 1
 var shot_spread_deg: float = 0.0
+var _bloom: float = 0.0  ## burst weapons: cone added by sustained fire (deg)
 var shot_damage_mult: float = 1.0
 ## Rounds fired so far (nth_shot weapons).
 var fired: int = 0
@@ -107,9 +108,14 @@ func _auto(delta: float, fire: bool, rate: float) -> int:
 	return n
 
 
+## Bursts start tight (spread_min_deg) and bloom by spread_growth_deg a shot
+## up to spread_max_deg under sustained fire, recovering between bursts at
+## spread_recovery_deg a second (spec v2.2 2.5).
 func _burst(delta: float, fire: bool, rate: float) -> int:
 	var s: WeaponStats = stats
-	spread_deg = s.spread_min_deg * (s.alt_spread_mult if zoomed else 1.0)
+	if _burst_left == 0:
+		_bloom = maxf(_bloom - s.spread_recovery_deg * delta, 0.0)
+	spread_deg = (s.spread_min_deg + _bloom) * (s.alt_spread_mult if zoomed else 1.0)
 	cooldown = maxf(cooldown - delta, 0.0)
 	if fire and _burst_left == 0 and cooldown <= 0.0:
 		_burst_left = maxi(s.burst_count, 1)
@@ -126,6 +132,7 @@ func _burst(delta: float, fire: bool, rate: float) -> int:
 		_burst_wait += s.burst_interval
 	shot_alt = zoomed
 	shot_spread_deg = spread_deg
+	_bloom = minf(_bloom + s.spread_growth_deg * float(n), maxf(s.spread_max_deg - s.spread_min_deg, 0.0))
 	shot_damage_mult = s.alt_damage_mult if zoomed else 1.0
 	heat_out = s.heat_per_shot * float(n)
 	return n

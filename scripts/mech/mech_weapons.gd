@@ -32,6 +32,8 @@ var aim_point: Vector3 = Vector3.ZERO
 var aim_hit: bool = false  ## the aim ray found something within 1500 m
 ## Monster part under the crosshair (from the aim ray), or &"".
 var aim_part: StringName = &""
+## The aim ray is on a monster or enemy mech hitbox (aim stickiness).
+var aim_on_target: bool = false
 var ammo: float = 0.0
 var salvo: int = 0
 
@@ -152,6 +154,8 @@ func _update_aim_point() -> void:
 	aim_point = hit["position"] as Vector3 if aim_hit else _ray.to
 	var col: Object = hit.get("collider", null) as Object
 	aim_part = col.get_meta(&"part_id", &"") as StringName if col else &""
+	var co := col as CollisionObject3D
+	aim_on_target = co != null and (co.collision_layer & HitProxy.TARGET_MASK) != 0
 
 
 # --- arm weapons ---------------------------------------------------------
@@ -163,6 +167,8 @@ func _fire(side: int, w: ArmWeapon, n: int) -> void:
 	var s: WeaponStats = w.stats
 	var muzzle: Vector3 = mech.body.mount(side).muzzle.global_position
 	var aim: Vector3 = (aim_point - muzzle).normalized()
+	if not mech.is_enemy and not aim_on_target:
+		aim = AimAssist.bend(aim, muzzle, mech.aim_origin(), mech.aim_direction(), AimAssist.level())
 	var cone: float = deg_to_rad(w.shot_spread_deg * mech.weapon_spread_mult(arm_id(side)))
 	var airburst: bool = w.shot_alt and s.alt == WeaponStats.Alt.AIRBURST
 	var life: float = s.max_range / s.projectile_speed
@@ -188,6 +194,7 @@ func _fire(side: int, w: ArmWeapon, n: int) -> void:
 			info.weapon = s.id
 			mech.module_effects(info)
 			info.pierce = s.pierce
+			info.shot_radius = s.projectile_radius
 			pm.fire(s.projectile_kind, muzzle, dir * s.projectile_speed + mech.velocity, info, mask, life, s.projectile_gravity)
 			if not mech.is_enemy:
 				GameState.stats["shots_fired"] = int(GameState.stats["shots_fired"]) + 1
@@ -253,6 +260,28 @@ func lead_speed() -> float:
 	return right.stats.projectile_speed if right.stats.projectile_speed > 0.0 else left.stats.projectile_speed
 
 
+## Where to aim from `origin` so a round of `speed` (which also carries the
+## shooter's velocity) meets a target moving at constant velocity (spec
+## v2.2 2.5). The target itself if no intercept exists.
+static func intercept(origin: Vector3, shooter_vel: Vector3, target: Vector3, target_vel: Vector3, speed: float) -> Vector3:
+	var d: Vector3 = target - origin
+	var v: Vector3 = target_vel - shooter_vel
+	var a: float = v.dot(v) - speed * speed
+	var b: float = 2.0 * d.dot(v)
+	var c: float = d.dot(d)
+	var t: float = -1.0
+	if absf(a) < 0.0001:
+		t = -c / b if absf(b) > 0.0001 else -1.0
+	else:
+		var disc: float = b * b - 4.0 * a * c
+		if disc >= 0.0:
+			var r: float = sqrt(disc)
+			var t1: float = (-b - r) / (2.0 * a)
+			var t2: float = (-b + r) / (2.0 * a)
+			t = minf(t1, t2) if minf(t1, t2) > 0.0 else maxf(t1, t2)
+	return target + v * t if t > 0.0 else target
+
+
 # --- missiles ------------------------------------------------------------
 
 func lock_time() -> float:
@@ -302,6 +331,7 @@ func _launch_one(wmult: float) -> void:
 	info.radius = missiles.blast_radius
 	info.building_mult = missiles.building_mult
 	info.weapon = missiles.id
+	info.shot_radius = missiles.projectile_radius
 	var tgt: Node3D = _launch_target if is_instance_valid(_launch_target) else null
 	var vel: Vector3
 	if tgt:

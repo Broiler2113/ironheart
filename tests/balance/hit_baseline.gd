@@ -49,14 +49,14 @@ func _fight(size: int, p_seed: int) -> Dictionary:
 	var s: MonsterStats = arena.monster.stats
 	var t: Vector2i = tel.shots.get(s.size_class, Vector2i.ZERO) as Vector2i
 	var row: Dictionary = {"size": SIZES[size], "plan": String(BodyPlan.Style.keys()[s.plan]).to_lower(), "name": s.display_name,
-		"shots": t.x, "hits": t.y, "rate": tel.hit_rate(s.size_class), "killed": arena.monster.dead,
+		"shots": t.x, "hits": t.y, "rate": tel.hit_rate(s.size_class), "proxy": tel.proxy_share(s.size_class), "killed": arena.monster.dead,
 		"ttk": GameState.fight_time, "taken": _taken, "health": arena.monster.model.overall_health()}
 	if _csv.is_empty():
 		_csv.append("seed," + HitTelemetry.HEADER)
 	for r: String in tel.rows:
 		_csv.append("%d,%s" % [p_seed, r])
-	print("hit_baseline: %s %s: %d/%d hits (%.0f%%), %s at %.0f s (health %.0f%%), taken %.0f" % [row["size"], row["plan"], t.y, t.x,
-		100.0 * float(row["rate"]), "killed" if row["killed"] else "alive", row["ttk"], 100.0 * float(row["health"]), _taken])
+	print("hit_baseline: %s %s: %d/%d hits (%.0f%%, %.0f%% through the proxy), %s at %.0f s (health %.0f%%), taken %.0f" % [row["size"], row["plan"], t.y, t.x,
+		100.0 * float(row["rate"]), 100.0 * float(row["proxy"]), "killed" if row["killed"] else "alive", row["ttk"], 100.0 * float(row["health"]), _taken])
 	check(t.x > 0, "%s fight fired shots" % row["size"])
 	GameState.god_mode = false
 	arena.queue_free()
@@ -68,10 +68,10 @@ func _fight(size: int, p_seed: int) -> Dictionary:
 func _report() -> void:
 	var out: PackedStringArray = ["# Hit baseline (spec v2.2 Q0)", "",
 		"BotPilot, starter loadout, god mode, %d generated monsters per size class, %d s limit." % [seeds, int(limit)],
-		"", "| Size | Plan | Monster | Shots | Hits | Hit rate | Killed | Time | Health left | Damage taken |", "|---|---|---|---|---|---|---|---|---|---|"]
+		"", "| Size | Plan | Monster | Shots | Hits | Hit rate | Proxy share | Killed | Time | Health left | Damage taken |", "|---|---|---|---|---|---|---|---|---|---|---|"]
 	for r: Dictionary in rows:
-		out.append("| %s | %s | %s | %d | %d | %.0f%% | %s | %.0f s | %.0f%% | %.0f |" % [r["size"], r["plan"], r["name"], r["shots"],
-			r["hits"], 100.0 * float(r["rate"]), "yes" if r["killed"] else "no", r["ttk"], 100.0 * float(r["health"]), r["taken"]])
+		out.append("| %s | %s | %s | %d | %d | %.0f%% | %.0f%% | %s | %.0f s | %.0f%% | %.0f |" % [r["size"], r["plan"], r["name"], r["shots"],
+			r["hits"], 100.0 * float(r["rate"]), 100.0 * float(r["proxy"]), "yes" if r["killed"] else "no", r["ttk"], 100.0 * float(r["health"]), r["taken"]])
 	out.append_array(["", "| Size | Hit rate | Median time to kill |", "|---|---|---|"])
 	for size: String in SIZES:
 		var sel: Array = rows.filter(func(r: Dictionary) -> bool: return r["size"] == size)

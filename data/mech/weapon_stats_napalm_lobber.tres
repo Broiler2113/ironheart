@@ -31,3 +31,4 @@ alt_damage_mult = 0.8
 alt_spread_mult = 1.0
 alt_heat_mult = 1.0
 alt_blast_radius = 18.0
+projectile_radius = 0.35

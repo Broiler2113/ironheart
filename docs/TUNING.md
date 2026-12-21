@@ -88,7 +88,7 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 | gravity | Fall acceleration (m/s²); above g so the mech lands heavily | 20 – 40 |
 | stride_length | Metres per step: footstep sound, shake and crush rhythm, leg swing | 10 – 18 |
 | torso_yaw_limit_deg, torso_pitch_min_deg, torso_pitch_max_deg | How far the torso aims off the legs; 180 or more turns the cockpit all the way round (the default, 360) | 90 – 360, -35 – -15, 25 – 45 |
-| torso_stiffness, torso_damping | Spring that drags the torso toward the aim (heavier below ~40) | 35 – 80, 9 – 18 |
+| torso_response, heavy_torso_mult | Seconds the torso trails a steady aim turn (critically damped; spec v2.2 2.4 caps baseline builds at 0.08), and its multiplier for heavy builds | 0.04 – 0.08, 1.0 – 1.33 |
 | mouse_deg_per_px, stick_deg_per_sec | Aim speed before the settings menu's sensitivity | 0.04 – 0.15, 70 – 160 |
 | head_yaw_limit_deg, head_pitch_limit_deg, head_return_speed | Free look (Alt) limits and how fast the head recentres | 50 – 90, 25 – 50, 3 – 10 |
 | panel_pitch_deg, panel_ease_time | Panel mode (hold Ctrl): how far the head looks down at the console, and how fast | 20 – 40, 0.15 – 0.4 |
@@ -244,12 +244,13 @@ ammo and salvo).
 | recoil_deg | arm weapons | Camera kick per shot (degrees) |
 | behavior | arm weapons | `WeaponStats.Behavior`: AUTO (held stream), BURST (bursts of `burst_count`; 1 for single shots), SHOTGUN (pellet blasts from a magazine), CHARGE (charge on hold, fire on release) |
 | projectile_kind | arm weapons | `ProjectileManager.Kind` drawn and how it detonates: BULLET, MISSILE, PLASMA, ACID, SHELL (shells explode on impact and at the end of their life) |
-| projectile_speed, max_range, blast_radius | firing weapons | Travel speed (m/s), range (m), splash radius (m) |
+| projectile_speed, max_range, blast_radius | firing weapons | Travel speed (m/s; spec v2.2 2.5: rifles and coilguns about 800, autocannon about 600, rotary about 700; rockets, mortars and plasma stay slow), range (m), splash radius (m) |
+| projectile_radius | firing weapons | Sphere radius of the shot's precise test near a target (m): rifles 0.15, cannons and shells 0.35, pellets and coilguns 0.2, bolts 0.5-0.6, flames 1.0 |
 | pierce | firing weapons | Share of the monster's armor ignored (0 – 0.8) |
 | projectile_gravity | lobbed rounds | Drop (m/s²); 0 flies straight |
 | nth_shot, nth_mult | firing weapons | Every nth_shot-th round deals nth_mult times the damage (0: off) |
 | fire_rate, spin_up | firing weapons | AUTO: rounds per second (at full spin); BURST: bursts per second; SHOTGUN: blasts per second; spin-up seconds (0: fires at once) |
-| spread_min_deg, spread_max_deg, spread_growth_deg, spread_recovery_deg | firing weapons | Cone growth under sustained fire and recovery; a shotgun's pellets use `spread_max_deg` |
+| spread_min_deg, spread_max_deg, spread_growth_deg, spread_recovery_deg | firing weapons | Cone growth under sustained fire (per second for AUTO, per shot for BURST: bursts start at `spread_min_deg`) and recovery per second; a shotgun's pellets use `spread_max_deg` |
 | burst_count, burst_interval | BURST | Rounds per burst and seconds between them |
 | pellets, magazine, reload_time | SHOTGUN | Pellets per blast; blasts before the reload; reload seconds |
 | alt | arm weapons | `WeaponStats.Alt` on the alt button: FOCUS (a tight burst), ZOOM (held: narrower view, tighter and harder shots), AIRBURST (a shell bursting short of the aim point), SLUG (one pellet worth the whole blast), BUNKER (the pile bunker in `alt_stats`) |
@@ -1418,3 +1419,30 @@ test checks).
 | budgets_ms | Queue name to milliseconds a physics frame | 0.2 – 2 each |
 | default_ms | Budget of a queue not listed | 0.5 |
 
+
+## Hit proxy — `data/balance/hit_proxy.tres` (`HitProxyConfig`)
+
+Spec v2.2 2.2 with v2.3 3.3's sizes. A player shot whose ray misses every
+hitbox but passes through the target's proxy capsule (the bounds of its
+hitboxes, along their longest side) hits the nearest live, non-weak part at
+`proxy_damage_mult`. A hit on a broken part's hitbox does the same. Enemy
+shots at the player are never inflated.
+
+| Field | Meaning | Range |
+|---|---|---|
+| min_angular_deg_standard, min_angular_deg_large, min_angular_deg_mech | Smallest angular size of the proxy seen from the shooter (degrees): Standard 0.7, Large 0 (no inflation), enemy mechs 0.7 | 0 – 1.2 |
+| fade_near, fade_far | No inflation under `fade_near` m, full from `fade_far` m (close combat stays precise) | 20 – 30, 40 – 80 |
+| proxy_damage_mult | Damage of a proxy hit (precise hits and weak points deal full damage) | 0.6 – 0.85 |
+
+## Aim assist — `data/balance/aim_assist.tres` (`AimAssistConfig`)
+
+Spec v2.2 2.3 with v2.3 3.3's cones. Applied at fire time to the player's
+arm weapons (never homing, never enemy shots). Levels Off / Low / Medium /
+High are settings per device (`Settings.aim_assist_mouse` default Low,
+`aim_assist_pad` default Medium).
+
+| Field | Meaning | Range |
+|---|---|---|
+| cone_deg_standard, cone_deg_large, cone_deg_mech | Cone around the reticle a target's centre must be in (degrees) | 0.5 – 3 |
+| max_deg | Largest bend toward the target's centre per level (degrees; Medium 1.5) | 0 – 2.5 |
+| sticky | Share of aim input removed while the reticle is on a target, per level | 0 – 0.35 |

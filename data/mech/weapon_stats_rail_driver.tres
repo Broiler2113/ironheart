@@ -27,3 +27,4 @@ alt = 2
 alt_damage_mult = 1.0
 alt_spread_mult = 0.1
 zoom_fov_mult = 0.3
+projectile_radius = 0.2

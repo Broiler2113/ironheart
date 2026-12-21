@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AimAssistConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/aim_assist_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+cone_deg_standard = 2.0
+cone_deg_large = 1.0
+cone_deg_mech = 2.0
+max_deg = PackedFloat32Array(0, 0.75, 1.5, 2.25)
+sticky = PackedFloat32Array(0, 0.1, 0.2, 0.3)

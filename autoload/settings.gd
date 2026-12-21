@@ -30,6 +30,11 @@ var fullscreen: bool = false
 var resolution: Vector2i = Vector2i(1600, 900)
 var mouse_sensitivity: float = 1.0
 var stick_sensitivity: float = 1.0
+## Aim assist level per device, 0 Off .. 3 High (spec v2.2 2.3: Low for the
+## mouse, Medium for the gamepad); `using_pad` (not saved) picks one.
+var aim_assist_mouse: int = 1
+var aim_assist_pad: int = 2
+var using_pad: bool = false
 var invert_y: bool = false
 ## Spec v2 7.3: no panel mode; every panel action through its hotkey.
 var hotkeys_only: bool = false
@@ -140,6 +145,8 @@ func save_settings() -> void:
 	cfg.set_value("game", "difficulty", difficulty)
 	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	cfg.set_value("controls", "stick_sensitivity", stick_sensitivity)
+	cfg.set_value("controls", "aim_assist_mouse", aim_assist_mouse)
+	cfg.set_value("controls", "aim_assist_pad", aim_assist_pad)
 	cfg.set_value("controls", "invert_y", invert_y)
 	cfg.set_value("controls", "hotkeys_only", hotkeys_only)
 	cfg.set_value("accessibility", "head_bob", head_bob)
@@ -182,6 +189,8 @@ func load_settings() -> void:
 	difficulty = int(cfg.get_value("game", "difficulty", difficulty))
 	mouse_sensitivity = float(cfg.get_value("controls", "mouse_sensitivity", mouse_sensitivity))
 	stick_sensitivity = float(cfg.get_value("controls", "stick_sensitivity", stick_sensitivity))
+	aim_assist_mouse = clampi(int(cfg.get_value("controls", "aim_assist_mouse", aim_assist_mouse)), 0, 3)
+	aim_assist_pad = clampi(int(cfg.get_value("controls", "aim_assist_pad", aim_assist_pad)), 0, 3)
 	invert_y = bool(cfg.get_value("controls", "invert_y", invert_y))
 	hotkeys_only = bool(cfg.get_value("controls", "hotkeys_only", hotkeys_only))
 	head_bob = float(cfg.get_value("accessibility", "head_bob", head_bob))

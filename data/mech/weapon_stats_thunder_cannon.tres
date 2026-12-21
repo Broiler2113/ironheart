@@ -24,3 +24,4 @@ spread_max_deg = 0.2
 pellets = 1
 magazine = 6
 reload_time = 2.2
+projectile_radius = 0.35

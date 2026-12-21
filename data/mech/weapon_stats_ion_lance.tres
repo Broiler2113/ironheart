@@ -26,3 +26,4 @@ projectile_kind = 2
 spread_min_deg = 0.3
 alt = 5
 alt_stats = ExtResource("2")
+projectile_radius = 0.6

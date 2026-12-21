@@ -57,6 +57,7 @@ const DEFAULTS: Dictionary = {
 	"debug_god_mode": ["key:F9"],
 	"debug_pause": ["key:F10"],
 	"debug_step": ["key:F11"],
+	"debug_hitboxes": ["key:F12"],
 }
 
 

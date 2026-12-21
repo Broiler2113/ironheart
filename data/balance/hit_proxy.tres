@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HitProxyConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_proxy_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+min_angular_deg_standard = 0.7
+min_angular_deg_large = 0.0
+min_angular_deg_mech = 0.7
+fade_near = 25.0
+fade_far = 50.0
+proxy_damage_mult = 0.75

@@ -46,6 +46,11 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not enabled:
 		return
+	# The last device used picks the aim assist level (AimAssist.level).
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.4):
+		Settings.using_pad = true
+	elif event is InputEventMouseMotion or event is InputEventMouseButton or event is InputEventKey:
+		Settings.using_pad = false
 	var motion := event as InputEventMouseMotion
 	if motion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_mouse_delta += motion.screen_relative

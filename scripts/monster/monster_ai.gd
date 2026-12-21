@@ -44,7 +44,7 @@ var _rings: Array[Dictionary] = []
 ## Where the monster heads and faces: the mech, or the nearest wall of the
 ## building a high mech stands on.
 var _target: Vector3 = Vector3.ZERO
-var _pools: Array[AcidPool] = []
+var _pools: Array = []  # AcidPools; untyped because a pool frees itself when it dries
 var _acid: AttackStats = null
 var _roar: AttackStats = null
 var _beam: MeshInstance3D = null
@@ -537,9 +537,9 @@ func _on_projectile_impact(kind: int, collider: Object, pos: Vector3, _hit: int)
 	pool.global_position = Vector3(pos.x, 0.0, pos.z)
 	_pools.append(pool)
 	while _pools.size() > MAX_POOLS:
-		var old: AcidPool = _pools.pop_front()
+		var old: Variant = _pools.pop_front()
 		if is_instance_valid(old):
-			old.queue_free()
+			(old as Node).queue_free()
 
 
 ## Line rush that ploughs through what is in the way (see _crush); a tall
@@ -865,9 +865,9 @@ func active_danger_zone() -> DangerZone:
 
 func active_pools() -> Array[AcidPool]:
 	var out: Array[AcidPool] = []
-	for p: AcidPool in _pools:
+	for p: Variant in _pools:
 		if is_instance_valid(p):
-			out.append(p)
+			out.append(p as AcidPool)
 	return out
 
 

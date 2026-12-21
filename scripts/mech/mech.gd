@@ -41,6 +41,7 @@ var emergency_power := EmergencyPower.new()
 var scan := AnalysisScan.new()
 var sync_ratio: float = 80.0
 var emergency_power_left: float = -1.0
+var _proxy_local: Array = []  ## HitProxy.local_capsule, measured on first use
 var _aim_smooth: Vector2 = Vector2.ZERO
 var integrity: MechIntegrity = null
 var grapple: MechGrapple = null
@@ -302,6 +303,31 @@ func _probed_physics_process(delta: float) -> void:
 		rig.update_rig(delta, input.look_delta, input.free_look, absf(speed) + absf(strafe_speed) < 0.2)
 
 
+# --- hit proxy (spec v2.2 2.2; enemy mechs only) ----------------------------
+
+## [end, end, radius, min angular size] in world space (HitProxy).
+func proxy_capsule() -> Array:
+	if _proxy_local.is_empty():
+		_proxy_local = HitProxy.local_capsule(self, body.hitboxes.values())
+	return [global_transform * (_proxy_local[0] as Vector3), global_transform * (_proxy_local[1] as Vector3),
+		float(_proxy_local[2]), HitProxy.config().min_angular_deg_mech]
+
+
+## The non-weak hitbox nearest `at` (not the cockpit or reactor).
+func proxy_hitbox(at: Vector3) -> Area3D:
+	var best: Area3D = null
+	var best_d: float = INF
+	for comp: StringName in body.hitboxes:
+		if comp == &"cockpit" or comp == &"reactor":
+			continue
+		var a: Area3D = body.hitboxes[comp] as Area3D
+		var d: float = a.global_position.distance_squared_to(at)
+		if d < best_d:
+			best_d = d
+			best = a
+	return best
+
+
 # --- aim ---------------------------------------------------------------------
 
 func aim_origin() -> Vector3:
@@ -324,14 +350,16 @@ func _update_aim(delta: float) -> void:
 		var pitch: float = atan2(to.y, Vector2(to.x, to.z).length())
 		torso.set_target(wrapf(world_yaw - legs_heading, -PI, PI), pitch)
 	else:
+		# Aim stickiness (spec v2.2 2.3): input slows on a target.
+		var look: Vector2 = input.aim_delta * (1.0 - AimAssist.sticky() if not is_enemy and weapons.aim_on_target else 1.0)
 		var lag: float = sync.aim_latency_sec()
 		if lag > 0.001 and delta > 0.0:
 			var alpha: float = clampf(delta / maxf(lag, delta), 0.1, 1.0)
-			_aim_smooth = _aim_smooth.lerp(input.aim_delta, alpha)
+			_aim_smooth = _aim_smooth.lerp(look, alpha)
 			torso.add_input(_aim_smooth.x, _aim_smooth.y)
 		else:
-			_aim_smooth = input.aim_delta
-			torso.add_input(input.aim_delta.x, input.aim_delta.y)
+			_aim_smooth = look
+			torso.add_input(look.x, look.y)
 	torso.update(delta)
 
 

@@ -15,7 +15,10 @@ static func hit(collider: Object, info: DamageInfo) -> int:
 	var target: Object = collider.get_meta(&"damage_target") as Object
 	if not is_instance_valid(target):
 		return DamageInfo.Hit.NONE
-	return int(target.call(&"take_hit", weathered(info), collider))
+	var d: DamageInfo = weathered(info)
+	var kind: int = int(target.call(&"take_hit", d, collider))
+	info.proxy = info.proxy or d.proxy  # a weathered copy took a redirected hit
+	return kind
 
 
 ## `info`, or a copy scaled by WeatherManager.damage_mult for its type.

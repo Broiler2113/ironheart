@@ -961,7 +961,32 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   in 10-20 s. Duel contracts always field an Ace, also in region 1.
   Q4 (time to kill) retunes this with the monster side.
 - **P4.8 The playthrough fight is shorter than 5 minutes.** Headless
-  `playthrough_win` runs take 3:55 to 4:30 against KORVAN (spec v2 M11:
-  5 to 8 minutes); the scenario accepts 3:30 to 9:00 until Q1's hit
-  changes (proxy hits, hits on broken parts) land and the part HP is
-  retuned once for both.
+  `playthrough_win` runs took 3:55 to 4:30 against KORVAN in 0.8.0 (spec
+  v2 M11: 5 to 8 minutes; the scenario accepted 3:30 to 9:00). Q1 (P5)
+  raised KORVAN's part HP by 1.3 (0.91 of v1's): the fight takes 5:53 and
+  the window is back to 4:00 to 9:00.
+- **P5.1 The hit proxy is one capsule per target.** Spec v2.2 2.2 calls it
+  "an invisible volume"; `HitProxy.local_capsule` fits a capsule around the
+  bounds of the target's hitboxes along their longest side, measured once
+  in the pose the body was built in. It turns with the body but does not
+  bend with a serpent's coils or a raised arm.
+- **P5.2 A shot's radius is tested only near a target.** v2.2 2.5 asks for
+  sphere casts with a per-weapon radius. A sphere cast costs several rays,
+  so each projectile step stays a ray; only a player shot that passes
+  through a target's hit proxy is swept again as a sphere of its
+  `projectile_radius` against the hitboxes (a precise hit) before it
+  counts as a proxy hit. Walls and the ground take zero-width rays, and
+  enemy shots at the player keep the existing rules (v2.2 2.2).
+- **P5.3 Broken parts are proxy targets too.** A hit on a broken part's
+  hitbox goes to the nearest live, non-weak part at `proxy_damage_mult`
+  (QUALITY_AUDIT 1.1: 33-42% of hits used to do nothing).
+- **P5.4 Aim magnetism skips shots already on target.** A shot whose aim
+  ray is on a monster or enemy-mech hitbox leaves straight; bending it
+  toward the centre would only pull it off the part the player chose.
+- **P5.5 Lock-on is unchanged.** Part-level lock already applied to every
+  monster and the pods' cones (12-16 degrees) are wider than v2.2's 4
+  degree small-target cone, so v2.3's "lock cone defaults adjusted" needed
+  no change. The Small-only rules (body lock, duelists, `anti_small`, the
+  shop guarantee, the briefing hint) are gone with the class (v2.3).
+- **P5.6 Hit telemetry covers the monster only.** Proxy hits on enemy mechs
+  work the same way but are not in the CSV or the overlay's hit line.

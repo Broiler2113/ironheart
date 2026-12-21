@@ -4,7 +4,9 @@ extends CanvasLayer
 ## weather) and debug hotkeys: F1 / F2 next left / right arm weapon, F4
 ## teleport to the crosshair, F5 heal, F6
 ## kill targeted part, F7 next phase, F8 debris storm, F9 god mode, F10
-## pause, F11 step one physics frame while paused (spec v2: no slow motion).
+## pause, F11 step one physics frame while paused (spec v2: no slow motion),
+## F12 show the monster's and enemy mechs' hitboxes and hit proxies (spec
+## v2.2 2.9). Hit telemetry by size class is on the overlay.
 
 const REFRESH: float = 0.25
 
@@ -17,6 +19,7 @@ var _budgets: PerfBudgets = PerfBudgets.get_budgets()
 var _capture_path: String = ""
 var _capture_frames: int = 0
 var _capture_setup: String = ""
+var _hitbox_view: bool = false
 
 
 ## Spec v2.1 0 & 1.2: the F3 debug overlay is only allowed in debug builds.
@@ -79,6 +82,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		(GameState.mech as Mech).debug_cycle_weapon(MechWeapons.LEFT)
 	elif event.is_action_pressed(&"debug_cycle_right") and GameState.mech is Mech:
 		(GameState.mech as Mech).debug_cycle_weapon(MechWeapons.RIGHT)
+	elif event.is_action_pressed(&"debug_hitboxes"):
+		_hitbox_view = not _hitbox_view
+		show_hitboxes(_hitbox_view)
 	elif event.is_action_pressed(&"debug_god_mode"):
 		GameState.god_mode = not GameState.god_mode
 	elif event.is_action_pressed(&"debug_pause"):
@@ -133,10 +139,57 @@ func lines() -> PackedStringArray:
 		"run seed %d  depth %d  weather %s" % [RunRng.run_seed, RunState.depth, WeatherManager.forecast()],
 	])
 	out.append_array(budget_lines())
+	var tel: HitTelemetry = GameState.projectiles.telemetry if GameState.projectiles else null
+	if tel:
+		for size: StringName in tel.shots:
+			var t: Vector2i = tel.shots[size] as Vector2i
+			out.append("hits vs %s: %d of %d (%.0f%%), proxy %.0f%% of hits" % [size, t.y, t.x,
+				tel.hit_rate(size) * 100.0, tel.proxy_share(size) * 100.0])
 	for n: Node in [GameState.mech, GameState.monster, GameState.city]:
 		if n and n.has_method(&"debug_lines"):
 			out.append_array(n.call(&"debug_lines") as PackedStringArray)
 	return out
+
+
+## Draws (or removes) every target hitbox and each target's hit proxy.
+func show_hitboxes(on: bool) -> void:
+	for t: Node3D in HitProxy.targets():
+		for n: Node in t.find_children("DebugHitbox*", "MeshInstance3D", true, false):
+			n.queue_free()
+		if not on:
+			continue
+		for n: Node in t.find_children("*", "CollisionShape3D", true, false):
+			var area := n.get_parent() as Area3D
+			if area == null or (area.collision_layer & HitProxy.TARGET_MASK) == 0:
+				continue
+			var mi := MeshInstance3D.new()
+			mi.name = "DebugHitbox"
+			mi.mesh = (n as CollisionShape3D).shape.get_debug_mesh()
+			mi.material_override = _debug_mat(Color(1.0, 0.25, 0.2, 0.4))
+			n.add_child(mi)
+		var cap: Array = t.call(&"proxy_capsule") as Array
+		var a: Vector3 = t.to_local(cap[0] as Vector3)
+		var b: Vector3 = t.to_local(cap[1] as Vector3)
+		var mesh := CapsuleMesh.new()
+		mesh.radius = float(cap[2])
+		mesh.height = a.distance_to(b) + mesh.radius * 2.0
+		var pm := MeshInstance3D.new()
+		pm.name = "DebugHitboxProxy"
+		pm.mesh = mesh
+		pm.material_override = _debug_mat(Color(0.3, 0.6, 1.0, 0.15))
+		pm.position = (a + b) * 0.5
+		if a.distance_to(b) > 0.01:
+			pm.basis = Basis(Quaternion(Vector3.UP, (b - a).normalized()))
+		t.add_child(pm)
+
+
+static func _debug_mat(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.no_depth_test = true
+	m.albedo_color = c
+	return m
 
 
 ## Spec v2.3 2.2: measured against data/perf/budgets.tres, and the governor.

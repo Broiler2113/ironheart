@@ -70,6 +70,8 @@ static func resolve(base: MechStats, loadout: Loadout, relics: Array[StringName]
 		s.leg_turn_rate_deg *= base.light_turn_mult if light else base.heavy_turn_mult
 		s.boost_charges = maxi(s.boost_charges + (base.class_boost_charges if light else -base.class_boost_charges), 1)
 		s.stagger_mult = base.light_stagger_mult if light else base.heavy_stagger_mult
+		if not light:
+			s.torso_response *= base.heavy_torso_mult
 	var strain: float = overweight_strain(ratio, base.overweight_penalty)
 	if strain > 0.0:
 		var keep: float = 1.0 - strain

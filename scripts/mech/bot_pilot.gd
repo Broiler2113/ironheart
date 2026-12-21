@@ -246,11 +246,10 @@ func _aim(c: MechInput, mon: Monster) -> void:
 	var node: Node3D = mon.part_node(aim_part)
 	if node == null:
 		return
-	# Lead the shot's flight time plus the torso spring's lag (damping /
-	# stiffness seconds behind a target moving across the view).
-	var lead: float = node.global_position.distance_to(mech.aim_origin()) / mech.weapons.lead_speed() \
-		+ mech.stats.torso_damping / mech.stats.torso_stiffness
-	_aim_point = node.global_position + mon.velocity * lead
+	# Lead the shot's intercept plus the torso's lag (torso_response seconds
+	# behind a target moving across the view).
+	_aim_point = MechWeapons.intercept(mech.aim_origin(), mech.velocity, node.global_position, mon.velocity,
+		mech.weapons.lead_speed()) + mon.velocity * mech.stats.torso_response
 	c.aim_target = _aim_point
 	# Steer the mech's own target selection (missile lock, grapple prompt).
 	if mech.target_id != aim_part and not mech.integrity.menu_open and int(_t * 10.0) % 2 == 0:

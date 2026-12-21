@@ -133,3 +133,14 @@ Confirmed (see `gore_*` in `docs/audit/before/misc.jpg`):
 
 Re-run both tools after each of Q1 to Q4 and S1 with `--capture-out=user://audit/after`
 and compare against these numbers and sheets.
+
+## After Q1 (0.9.0)
+
+`hit_rate` (bot, starter loadout, 60 s per class): 100% of shots hit a
+Standard biped (36% of them through the hit proxy) and 98% a Large
+serpentine (61% through the proxy); the floors are 55% and 70%. Diagnosis
+items 1.1 (broken parts), 1.3 (zero-width shots), 1.4 (no proxy), 1.5 (aim
+lag: 60 ms now, was 265 ms to 63%) and 1.6 (projectile speeds) are fixed;
+1.2 (weak points) is helped by the shot radius only; 1.7 and 1.8 went with
+the Small class. KORVAN's part HP rose by 1.3 so the playthrough stays
+within 5 to 8 minutes (5:53).

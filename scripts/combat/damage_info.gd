@@ -25,6 +25,11 @@ var weapon: StringName = &""
 var pierce: float = 0.0
 var weak_mult: float = 1.0
 var ignite: float = 0.0
+## Projectile radius for the precise test near a target (spec v2.2 2.5).
+var shot_radius: float = 0.0
+## Set when the hit landed through a hit proxy or a broken part's hitbox
+## (spec v2.2 2.2): telemetry counts those apart.
+var proxy: bool = false
 
 
 static func make(p_amount: float, p_type: int, p_position: Vector3, p_direction: Vector3, p_source: Node) -> DamageInfo:
@@ -49,6 +54,7 @@ func copy() -> DamageInfo:
 	d.pierce = pierce
 	d.weak_mult = weak_mult
 	d.ignite = ignite
+	d.shot_radius = shot_radius
 	return d
 
 
