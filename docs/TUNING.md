@@ -1498,3 +1498,24 @@ the wound veins. Tune them in `scenes/lookdev/monster_lookdev.tscn`.
 | bruise_amount, bruise_color | Bruised mottling | 0 – 0.6 |
 | pustule_amount, pustule_color | Clusters of glossy pustules; a few are wet black eyes with a glowing pupil in this colour | 0 – 0.6 |
 
+
+## Monster motion — `data/monster/motion/<plan>.tres` (`MotionProfile`)
+
+Spec v2.2 4.6, one per body plan (biped, quadruped, serpentine, flyer).
+Lengths are in the plan's leg lengths, so bigger monsters step farther at a
+slower cadence; the gait cycle runs by distance walked, standing feet stay
+where they landed (`MonsterBody.walk`, two-bone IK in `_reach`). Steps are
+capped by what every leg can reach; a plan whose legs are sculpted straight
+crouches a little (at most 15% of its hip height) to get the bend.
+`test_monster_motion` checks no foot slides.
+
+| Field | Meaning | Range |
+|---|---|---|
+| stride | One step's length in leg lengths (a cycle is two steps) | 0.4 – 0.65 |
+| swing | Share of a cycle each foot is in the air | 0.3 – 0.45 |
+| lift | Foot lift mid-swing, in leg lengths | 0 – 0.2 |
+| bob, sway | Pelvis drop mid-step and sideways shift over the carrying foot, in leg lengths | 0 – 0.06 |
+| accel_time, brake_time | Seconds from a stand to walk speed and back at body scale 1 (times sqrt(scale)) | 0.5 – 1.2 |
+| breath_rate, breath_rate_hurt | Breaths per second unhurt and with half its parts' HP gone | 0.15 – 0.35, 0.5 – 0.8 |
+| tail_lag, tail_hz | Tail swing behind a turn (rad per rad/s) and its spring frequency (Hz) | 0.3 – 0.7, 0.6 – 1.3 |
+| idle_look | How far the head wanders while idle (rad) | 0.2 – 0.5 |

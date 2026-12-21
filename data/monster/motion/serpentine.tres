@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MotionProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/motion_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+stride = 0.6
+swing = 0.4
+lift = 0.0
+bob = 0.0
+sway = 0.0
+accel_time = 0.8
+brake_time = 0.6
+breath_rate = 0.2
+breath_rate_hurt = 0.55
+tail_lag = 0.7
+tail_hz = 0.7
+idle_look = 0.4

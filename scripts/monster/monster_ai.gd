@@ -50,6 +50,7 @@ var _roar: AttackStats = null
 var _beam: MeshInstance3D = null
 var _spark_cd: float = 0.0
 var _crush_wait: float = 0.0
+var _last_move: Vector3 = Vector3.ZERO  ## horizontal velocity asked for last frame
 var _ray := PhysicsRayQueryParameters3D.new()
 
 
@@ -100,12 +101,27 @@ func tick(delta: float) -> void:
 	monster.look_target = _mech.global_position + Vector3(0.0, 16.0, 0.0)
 	var move: Vector3 = _act(delta)
 	_sync()
+	if brain.state in [MonsterBrain.State.IDLE, MonsterBrain.State.REPOSITION, MonsterBrain.State.TELEGRAPH]:
+		move = _ease_move(move, delta)  # walking eases in and out; attacks lunge at once
+	_last_move = move
 	monster.velocity.x = move.x
 	monster.velocity.z = move.z
 	monster.gait = clampf(Vector2(move.x, move.z).length() / monster.stats.walk_speed, 0.0, 1.6)
+	b.idle = monster.gait < 0.05 and brain.state in [MonsterBrain.State.IDLE, MonsterBrain.State.REPOSITION, MonsterBrain.State.RECOVER]
+	b.rage = clampf(float(brain.phase - 1) / float(maxi(monster.stats.final_phase() - 1, 1)), 0.0, 1.0)
 	_crush(delta, move)
 	_update_rings(delta)
 	monster.model.invulnerable = brain.state == MonsterBrain.State.PHASE_TRANSITION
+
+
+## Walking speeds up and slows down over the body's MotionProfile ramp
+## times (longer for bigger bodies) instead of jumping (spec v2.2 4.6).
+func _ease_move(move: Vector3, delta: float) -> Vector3:
+	var want := Vector2(move.x, move.z)
+	var cur := Vector2(_last_move.x, _last_move.z)
+	var ramp: float = monster.body.motion.ramp_time(monster.stats.body_scale, want.length() < cur.length())
+	cur = cur.move_toward(want, monster.stats.walk_speed / maxf(ramp, 0.01) * delta)
+	return Vector3(cur.x, move.y, cur.y)
 
 
 ## The monster died: drop everything.
@@ -199,14 +215,17 @@ func _act(delta: float) -> Vector3:
 			var track: float = a.tracking_deg * (monster.stats.broken_head_tracking_mult if bool(monster.model.broken[&"head"]) else 1.0)
 			_turn_toward(_to_mech(), track, delta)
 			b.eye_flare = t
-			_pose(a, false, t)
+			_attack_pose(a, 0.0)
 			if _is_contact(a) and sense.distance > a.reach * 0.75:
 				return _forward() * _walk_speed() * 0.6
 		MonsterBrain.State.ATTACK:
 			var t: float = clampf(brain.state_time / maxf(a.active, 0.01), 0.0, 1.0)
 			b.eye_flare = 1.0
-			_pose(a, true, t)
+			_attack_pose(a, t)
 			return _attack(a, t, delta)
+		MonsterBrain.State.RECOVER:
+			if a:
+				_attack_pose(a, 1.0)
 		MonsterBrain.State.GRABBING:
 			_grab(a, delta)
 		MonsterBrain.State.ROAR_INTRO, MonsterBrain.State.PHASE_TRANSITION:
@@ -675,6 +694,26 @@ func _drop_point() -> Vector3:
 
 
 # --- poses -------------------------------------------------------------------
+
+## An attack's body motion (AttackMotion): its wound-up pose and its strike
+## pose (the active window at `t` 0..1) blended by the curve weights for
+## the brain's state, set exactly so the strike lands on the hit frame.
+func _attack_pose(a: AttackStats, t: float) -> void:
+	var b: MonsterBody = monster.body
+	var w: Vector2 = AttackMotion.weights(brain.state, brain.state_time, brain.windup_time(), a.active, brain.recovery_time())
+	var look: Vector3 = monster.look_target
+	_pose(a, false, 0.0)
+	var wound: PackedFloat32Array = b.act_target.duplicate()
+	var wound_jaw: float = b.jaw_open
+	b.act_target.fill(0.0)
+	_pose(a, true, t)
+	for i: int in b.act_target.size():
+		b.act_target[i] = wound[i] * w.x + b.act_target[i] * w.y
+	b.jaw_open = clampf(wound_jaw * w.x + b.jaw_open * w.y, 0.0, 1.0)
+	if w.y <= 0.0:
+		monster.look_target = look
+	b.act_snap = true
+
 
 ## Body pose for an attack: windup (active = false, t 0..1) or active window.
 func _pose(a: AttackStats, active: bool, t: float) -> void:

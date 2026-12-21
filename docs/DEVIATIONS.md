@@ -1123,3 +1123,26 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   smaller), which also raises their overdraw. Drops are tall quads aligned
   to their velocity (`shaders/particle_streak.gdshader`, as a
   StandardMaterial3D picks atlas frames only for billboards).
+- **P5.28 Monster animation is procedural, on the pivots.** No sourced
+  sculpt ships clips for its rig, so there is no `AnimationTree`: the pose
+  library is `MonsterAI._pose` (a rest and a strike pose per attack act),
+  blended by `AttackMotion`'s curves (smoothstep anticipation, a quadratic
+  strike landing on the hit frame, a sine follow-through, smoothstep
+  recovery), and `MonsterBody.pose` adds the gait, springs and reactions.
+  The hit frame is the end of `AttackStats.windup` (which includes the
+  telegraph), so `test_monster_motion` checks the strike against that.
+- **P5.29 Foot IK is planar.** Each leg solves in the plane of its pivots'
+  X axis; sideways offsets are left to the sculpt, so the weight-shift sway
+  moves a standing foot a few centimetres sideways (well under the
+  foot-slide test's 5% of walk speed). Steps are capped by what every leg
+  can reach; the tortoise's forelegs are sculpted straight, so the
+  quadruped crouches up to 15% of its hip height to step with them. A
+  standing foot that falls behind its reach (setting off, pushed, turned)
+  lifts early.
+- **P5.30 Secondary motion and idles are a subset.** Springs on the tail
+  (lag behind turns) and jaw, breathing in the pelvis and rib cage (faster
+  hurt), a knee buckle and head snap on hits, idle head wander and a rage
+  stance (lower, shoulders spread). No muscle jiggle, loose-plate or sac
+  springs (the sculpts have no separate pieces for them), no idle flex or
+  roar, and no turning radius in `MotionProfile` (turning stays
+  `MonsterStats.turn_rate_deg`).

@@ -181,3 +181,26 @@ P5.23 for what is short of the required set). In `docs/audit/q3/gore.jpg`
 look-dev kaiju at scale 3. Still weak: dried blood is subtle at fight
 distance, gibs are dark sprites (no meshes), and the remaining flipbooks
 (fire, smoke, explosions) are generated and wait for P7.
+
+## After Q4 (0.9.0)
+
+Monster motion (diagnosis 4) runs on `MotionProfile`s, foot planting and
+`AttackMotion` (DEVIATIONS P5.28 to P5.30 for what is procedural or short).
+Frame strips from the look-dev scene (`walk:`, `swipe:`, `hit:` tokens):
+
+1. `docs/audit/q4/walk.jpg`: the biped from the side, 0.4 s apart over one
+   cycle at walk speed. The gait runs by distance, so standing feet stay
+   where they landed (`test_monster_motion`: under 5% of walk speed for the
+   biped and the quadruped) and footfalls fire on real contacts; the pelvis
+   bobs and shifts over the carrying foot.
+2. `docs/audit/q4/swipe.jpg`: a claw swipe at rest, anticipation (arm
+   drawn back), strike building, the hit frame (end of the windup, checked
+   against every attack's timing at both telegraph multipliers),
+   follow-through and recovery.
+3. `docs/audit/q4/hit.jpg`: a heavy hit on the head from the camera's side
+   at 0, 0.07, 0.15, 0.25, 0.4 and 0.8 s: the head snaps away, the torso
+   twists, and both spring back.
+
+Still weak: idle is head wander only (no flex or roar), there are no flesh
+or plate springs, and the quadruped crouches a little to step with its
+straight-sculpted forelegs.

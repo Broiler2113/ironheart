@@ -22,7 +22,6 @@ var dead: bool = false
 ## Where severed parts go (defaults to the monster's parent).
 var debris_parent: Node = null
 
-var _stride_phase: float = 0.0
 var _stagger_blend: float = 0.0
 var _collapse_blend: float = 0.0
 var _death_time: float = 0.0
@@ -74,7 +73,7 @@ func _probed_physics_process(delta: float) -> void:
 	if dead:
 		_death_time += delta
 		_collapse_blend = move_toward(_collapse_blend, 1.0, delta * 0.6)
-		body.pose(delta, 0.0, _stride_phase, Vector3.INF, 0.0, _collapse_blend, 0.0)
+		body.pose(delta, 0.0, Vector3.INF, 0.0, _collapse_blend, 0.0)
 		_death_sequence()
 		return
 	var r: Dictionary = model.update(delta)
@@ -87,17 +86,15 @@ func _probed_physics_process(delta: float) -> void:
 	ai.tick(delta)
 	_stagger_blend = move_toward(_stagger_blend, 1.0 if model.is_staggered() else 0.0, delta * 2.5)
 	_collapse_blend = move_toward(_collapse_blend, 1.0 if model.is_collapsed() else 0.0, delta * (0.9 if model.is_collapsed() else 0.35))
-	var step: int = floori((_stride_phase - PI * 0.5) / PI)
-	_stride_phase += gait * delta * 1.6
-	# MonsterBody.pose lifts a foot while cos(phase) > 0, so one plants each
-	# time the stride passes PI/2 + k*PI (even k: leg 0, odd: leg 1).
-	var planted: int = floori((_stride_phase - PI * 0.5) / PI)
-	if planted != step and gait > 0.1 and hover < 1.0:
-		var foot: Vector3 = body.ankles[posmod(planted, 2)].global_position
-		Events.monster_footstep.emit(Vector3(foot.x, 0.0, foot.z), gait)
+	# Footfalls (shake, dust, sound) on the frame a foot touches down.
+	var landed: int = body.walk(delta, get_real_velocity() if hover < 1.0 else Vector3.ZERO)
+	if landed >= 0 and hover < 1.0:
+		var foot: Vector3 = body.foot(landed)
+		var g: float = clampf(gait, 0.3, 1.6)
+		Events.monster_footstep.emit(Vector3(foot.x, 0.0, foot.z), g)
 		ImpactDirector.trigger(&"footfall", &"footstep_monster", Vector3(foot.x, 0.0, foot.z), Vector3.DOWN,
-			ImpactDirector.get_profile(&"footstep_monster").base_energy * gait * stats.body_scale, &"ground", self)
-	body.pose(delta, gait, _stride_phase, look_target, _stagger_blend, _collapse_blend, model.limp())
+			ImpactDirector.get_profile(&"footstep_monster").base_energy * g * stats.body_scale, &"ground", self)
+	body.pose(delta, gait, look_target, _stagger_blend, _collapse_blend, model.limp())
 	body.position.y = hover
 	body.flap = clampf(hover / maxf(stats.fly_height, 1.0), 0.0, 1.0)
 	if _shape.disabled != (hover > 1.0):

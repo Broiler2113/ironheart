@@ -282,6 +282,18 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   piece). Big mech hits spray oil (`MechStats.oil_spray_damage`,
   `VfxManager.oil_splat`). `quality_capture -- --only=gore` captures the
   gore set alone.
+- P5e Q4 monster animation: `MotionProfile` per plan
+  (`data/monster/motion/<plan>.tres`). `MonsterBody.walk(delta, velocity)`
+  runs the gait cycle by distance (a quadruped's forelegs a quarter cycle off
+  its hind legs), plants standing feet on the ground or rubble, swings the
+  others to their next spot, steps feet back under itself when it stops, and
+  returns the leg that touched down (footfalls and their impact come from
+  that); `_reach` is planar two-bone IK about each leg's X. `pose()` adds
+  weight shift, breathing by hurt, tail lag and jaw springs, a knee buckle
+  on leg hits, idle head wander (`idle`) and a rage stance (`rage`).
+  `AttackMotion.weights` blends `MonsterAI._pose`'s rest and strike poses
+  (anticipation, strike on the hit frame, follow-through, recovery);
+  `test_monster_motion` checks foot slide and hit-frame timing.
 
 ## Run / test
 

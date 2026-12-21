@@ -111,6 +111,41 @@ var _twitch_w := PackedFloat32Array()  ## per bone: how hard it twitches
 var _skin_seed: float = 0.0
 var _core_light: OmniLight3D
 var _core_glow: float = 1.0
+## Spec v2.2 4.6 motion: the plan's MotionProfile, the gait cycle (0..1, two
+## steps; walk() runs it by distance), whether the monster stands idle (the
+## head wanders; the AI sets it), how enraged its stance is by phase (0..1)
+## and whether act_target holds exact attack poses (AttackMotion: no easing).
+var motion: MotionProfile
+var cycle: float = 0.0
+var idle: bool = false
+var rage: float = 0.0
+var act_snap: bool = false
+var _legs: Array = []  ## standing legs: [root, mid, end] pivots
+var _leg_off := PackedFloat32Array()  ## each leg's place in the cycle
+var _leg_len := PackedFloat32Array()  ## model units
+var _plant := PackedVector3Array()  ## world ankle where a standing foot is
+var _from := PackedVector3Array()  ## world ankle where a swing began
+var _in_air: Array[bool] = []
+var _feet_ready: bool = false
+var _step_len: float = 1.0  ## world metres, from the last walk()
+var _max_step: float = INF  ## model units: the longest step every leg can reach through
+var _crouch: float = 0.0  ## model units the pelvis sits lower on its feet, so straight legs can step
+var _lift := PackedFloat32Array()  ## gait phase at which each swinging foot left the ground
+var _ahead: float = 0.0  ## how far ahead of its rest spot a foot lands now
+var _heading: Vector3 = Vector3.FORWARD
+var _ray := PhysicsRayQueryParameters3D.new()
+var _hurt: float = 0.0
+var _breath_ph: float = 0.0
+var _yaw_prev: float = NAN
+var _tail_off: float = 0.0
+var _tail_vel: float = 0.0
+var _jaw: float = 0.0
+var _jaw_vel: float = 0.0
+var _leg_kick: Array[float] = [0.0, 0.0]
+var _leg_kick_vel: Array[float] = [0.0, 0.0]
+var _head_kick: float = 0.0
+var _head_kick_vel: float = 0.0
+var _idle_w: float = 0.0
 
 
 func build(damage_target: Node, stats: MonsterStats) -> void:
@@ -136,12 +171,14 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 	_core_mat = _organic(&"core")
 	_eye_mat = _organic(&"eye")
 	model = load(MODELS[_plan]) as KaijuModel
+	motion = MotionProfile.for_plan(_plan)
 	_build_model(stats)
+	_setup_legs()
 	_size_parts(stats.part_scale)
 	Settings.changed.connect(_apply_gore)
 	_apply_gore()
 	_core_light = torso.get_node("CoreLight") as OmniLight3D
-	pose(0.0, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
+	pose(0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
 
 
 ## The plan's sculpted body: pivots at its joints (rest rotation zero, so
@@ -342,10 +379,7 @@ func _bone_hitbox(part: StringName, bone: StringName, zone_mult: float = 1.0, zo
 ## tremor and rare violent spasms, worse as it gets hurt. Only the model
 ## twitches: hitboxes stay on the pivots.
 func _sync_skeleton() -> void:
-	var hurt: float = 0.0
-	for v: float in _part_damage:
-		hurt += v
-	var k: float = 1.0 + 2.5 * hurt / float(_part_damage.size())
+	var k: float = 1.0 + 2.5 * _hurt
 	for i: int in _bones.size():
 		var ph: float = float(i) * 2.399
 		var spasm: float = pow(maxf(sin(_t * 0.61 + ph) * sin(_t * 1.53 + ph * 1.7), 0.0), 10.0)
@@ -482,20 +516,27 @@ func apply_joint_kick(part_id: StringName, impulse_dir: Vector3, strength: float
 	var local_dir: Vector3 = global_basis.inverse() * impulse_dir.normalized() if impulse_dir.length_squared() > 0.001 else Vector3.BACK
 	var s: float = clampf(strength, 0.0, 2.5)
 	_flinch_vel += Vector3(-local_dir.z * 0.45, -local_dir.x * 0.55, local_dir.x * 0.35) * s * 6.0
-	if part_id == &"left_arm":
-		_limb_kick_vel[0] += s * 8.0
-	elif part_id == &"right_arm":
-		_limb_kick_vel[1] += s * 8.0
+	match part_id:
+		&"left_arm", &"right_arm":
+			_limb_kick_vel[ARM_IDS.find(part_id)] += s * 8.0
+		&"left_leg", &"right_leg":  # the knee buckles
+			_leg_kick_vel[LEG_IDS.find(part_id)] += s * 7.0
+		&"head", &"jaw":  # the head snaps back
+			_head_kick_vel += s * 9.0
 
 
-## gait: 0..1 walk amount; stride_phase: radians; look: world point to face
-## (INF = straight ahead); stagger and collapse: 0..1 blends; limp: 0..1.
-func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger: float, collapse: float, limp: float) -> void:
+## gait: 0..1 walk amount (the legs follow `cycle`); look: world point to
+## face (INF = straight ahead); stagger and collapse: 0..1 blends; limp: 0..1.
+## Standing feet then reach their planted spots (walk(), _reach()).
+func pose(delta: float, gait: float, look: Vector3, stagger: float, collapse: float, limp: float) -> void:
 	_t += delta
 	_glow_clock -= delta
 	if _glow_clock <= 0.0 and GameState.city != null:
 		_glow_clock = 0.5
 		_fire_glow()
+	_hurt = 0.0
+	for v: float in _part_damage:
+		_hurt += v / float(_part_damage.size())
 	if delta > 0.0:
 		const FK: float = 55.0
 		const FC: float = 10.0
@@ -504,16 +545,30 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 		for k: int in 2:
 			_limb_kick_vel[k] += (-FK * _limb_kick[k] - FC * _limb_kick_vel[k]) * delta
 			_limb_kick[k] = clampf(_limb_kick[k] + _limb_kick_vel[k] * delta, -0.5, 0.6)
+			_leg_kick_vel[k] += (-FK * _leg_kick[k] - FC * _leg_kick_vel[k]) * delta
+			_leg_kick[k] = clampf(_leg_kick[k] + _leg_kick_vel[k] * delta, 0.0, 0.5)
+		_head_kick_vel += (-FK * _head_kick - FC * _head_kick_vel) * delta
+		_head_kick = clampf(_head_kick + _head_kick_vel * delta, -0.2, 0.45)
+		_springs(delta)
 	for i: int in Act.COUNT:
-		_act[i] = move_toward(_act[i], act_target[i], delta * 7.0) if delta > 0.0 else act_target[i]
-	var breath: float = sin(_t * 1.3)
-	var bob: float = absf(sin(stride_phase)) * gait
+		_act[i] = act_target[i] if act_snap or delta <= 0.0 else move_toward(_act[i], act_target[i], delta * 7.0)
+	act_snap = false
+	# Breathing quickens as the body gets hurt (MotionProfile rates).
+	_breath_ph += TAU * lerpf(motion.breath_rate, motion.breath_rate_hurt, minf(_hurt * 2.0, 1.0)) * delta
+	var breath: float = sin(_breath_ph)
+	var stride_phase: float = TAU * cycle
+	var leg: float = _leg_len[0] if not _leg_len.is_empty() else _pelvis_y
+	var bob: float = absf(sin(stride_phase)) * minf(gait, 1.0)
 	# A coiled body stays on the ground: the pelvis carries all of it.
 	var upright: float = 0.0 if _coiled else 1.0
-	pelvis.position.y = _pelvis_y * (1.0 - collapse * 0.67 * upright) - bob * 1.2 * upright + breath * 0.15
+	var crouch: float = _crouch if _feet_ready else 0.0
+	pelvis.position.y = _pelvis_y * (1.0 - collapse * 0.67 * upright) - (bob * motion.bob + rage * 0.04) * leg * upright - crouch + breath * 0.15
+	# Weight shifts over the foot that carries it.
+	pelvis.position.x = sin(stride_phase) * motion.sway * leg * minf(gait, 1.0) * upright
 	pelvis.rotation.x = (-collapse * 0.25 + stagger * 0.12) * upright
-	pelvis.rotation.z = (limp * 0.07 * sin(stride_phase) + stagger * 0.05 * sin(_t * 5.0) + _flinch.z) * upright
-	torso.rotation.x = breath * 0.015 + stagger * 0.4 - collapse * _collapse_tip + _act[Act.REAR] * 0.5 - _act[Act.LUNGE] * 0.25 + _flinch.x
+	pelvis.rotation.z = (limp * 0.07 * sin(stride_phase) + stagger * 0.05 * sin(_t * 5.0) + _flinch.z
+		- sin(stride_phase) * motion.sway * minf(gait, 1.0)) * upright
+	torso.rotation.x = breath * 0.015 + stagger * 0.4 - collapse * _collapse_tip + _act[Act.REAR] * 0.5 - _act[Act.LUNGE] * 0.25 + _flinch.x + rage * 0.12
 	torso.rotation.y = -_act[Act.TAIL] * 0.3 + _act[Act.THRASH] * 0.15 + _flinch.y
 	for i: int in 2:
 		var ph: float = stride_phase + PI * float(i)
@@ -533,13 +588,21 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 			hips[i].rotation.x = a
 			knees[i].rotation.x = b
 			ankles[i].rotation.x = -(a + b) - pelvis.rotation.x
-		# Forelegs walk opposite their hind legs; arms swing a little.
+		# Forelegs walk opposite their hind legs; arms swing a little and
+		# spread as the monster grows enraged.
 		var arm_swing: float = (sin(ph + PI) * 0.4 * gait if _quad() else -swing * 0.5) + sin(_t * 0.7 + float(i)) * 0.04
 		var raise: float = _act[Act.RAISE_L + i]
 		var reach: float = _act[Act.REACH_L + i]
 		shoulders[i].rotation = Vector3(arm_swing - stagger * 1.1 + collapse * 0.6 + raise * 0.4 + reach * 1.1 - _limb_kick[i],
-			_act[Act.SWEEP_L + i] * 0.9, side * (stagger * 0.35 + collapse * 0.3 + raise * 1.0 + _limb_kick[i] * 0.4))
+			_act[Act.SWEEP_L + i] * 0.9, side * (stagger * 0.35 + collapse * 0.3 + raise * 1.0 + _limb_kick[i] * 0.4 + rage * 0.2))
 		elbows[i].rotation.x = -stagger * 0.5 - collapse * 0.4 + raise * 0.3 - minf(reach, 1.0) * 0.7 + _limb_kick[i] * 0.5
+		hands[i].rotation.x = 0.0
+	if _feet_ready:
+		_stand(collapse)
+	for i: int in 2:  # a hit leg buckles at the knee
+		if not _coiled:
+			hips[i].rotation.x += _leg_kick[i] * 0.4
+			knees[i].rotation.x -= _leg_kick[i] * 0.8
 	for i: int in wings.size():
 		var side: float = -1.0 if i == 0 else 1.0
 		var beat: float = sin(_t * 4.5) * 0.55 * flap
@@ -547,11 +610,13 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 		wings[i].rotation = Vector3(0.0, side * flap * 0.75, side * beat + stagger * 0.4 + collapse * 0.6)
 	for i: int in tail.size():
 		var sway: float = sin(_t * 0.9 - float(i) * 0.6) * (0.08 + 0.06 * gait)
-		tail[i].rotation = Vector3(collapse * 0.04, sway + _act[Act.TAIL] * (0.28 + 0.03 * float(i)), 0.0)
-	neck.rotation = Vector3(stagger * 0.3 + collapse * 0.45 - _act[Act.REAR] * 0.3 + _act[Act.LUNGE] * 0.35,
+		var lag: float = _tail_off * float(i + 1) / float(tail.size())
+		tail[i].rotation = Vector3(collapse * 0.04, sway + lag + _act[Act.TAIL] * (0.28 + 0.03 * float(i)), 0.0)
+	neck.rotation = Vector3(stagger * 0.3 + collapse * 0.45 - _act[Act.REAR] * 0.3 + _act[Act.LUNGE] * 0.35 - _head_kick + rage * 0.1,
 		_act[Act.THRASH] * 0.6, _act[Act.THRASH] * 0.3)
-	jaw.rotation.x = -(0.9 if _jaw_broken else jaw_open * 0.65)
+	jaw.rotation.x = -_jaw
 	jaw.rotation.z = 0.25 if _jaw_broken else 0.0
+	_idle_w = move_toward(_idle_w, 1.0 if idle else 0.0, delta * 0.5)
 	_look(delta, look)
 	if not _blind:
 		_eye_mat.set_shader_parameter(&"emission_energy", 1.2 + eye_flare * 10.0)
@@ -560,16 +625,217 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 	var f: float = fposmod(fmod(Time.get_ticks_msec() * 0.001, 3600.0) * 0.75 + _skin_seed, 1.0)
 	var heart: float = exp(-f * 11.0) + (0.6 * exp(-(f - 0.24) * 13.0) if f >= 0.24 else 0.0)
 	_core_light.light_energy = _core_glow * (0.35 + 1.1 * heart)
+	# The rib cage heaves with each breath.
 	for rib: Node3D in ribs:
-		rib.rotation.y = -float(rib.get_meta(&"side")) * _core_open * 1.3
+		rib.rotation.y = -float(rib.get_meta(&"side")) * (_core_open * 1.3 + (breath * 0.5 + 0.5) * (0.03 + 0.04 * _hurt))
 	if skeleton:
 		_sync_skeleton()
+
+
+## The tail lags behind turns and swings back past centre; the jaw snaps
+## open and shut with a little overshoot (spec v2.2 4.6 secondary motion).
+func _springs(delta: float) -> void:
+	var yaw: float = global_rotation.y
+	var turn: float = 0.0 if is_nan(_yaw_prev) else wrapf(yaw - _yaw_prev, -PI, PI) / delta
+	_yaw_prev = yaw
+	var w: float = TAU * motion.tail_hz
+	_tail_vel += (w * w * (clampf(-turn * motion.tail_lag, -0.6, 0.6) - _tail_off) - 0.7 * w * _tail_vel) * delta
+	_tail_off = clampf(_tail_off + _tail_vel * delta, -0.7, 0.7)
+	var jaw_to: float = 0.9 if _jaw_broken else jaw_open * 0.65
+	_jaw_vel += (144.0 * (jaw_to - _jaw) - 9.6 * _jaw_vel) * delta
+	_jaw = clampf(_jaw + _jaw_vel * delta, -0.05, 1.0)
+
+
+# --- locomotion (spec v2.2 4.6) -------------------------------------------
+
+## Legs that stand on the ground: both hind legs, and a quadruped's forelegs
+## a quarter cycle after them (a walk: left hind, left fore, right hind,
+## right fore). A coiled body has none.
+func _setup_legs() -> void:
+	if _coiled:
+		return
+	for i: int in 2:
+		_legs.append([hips[i], knees[i], ankles[i]])
+		_leg_off.append(0.5 * float(i))
+	if _quad():
+		for i: int in 2:
+			_legs.append([shoulders[i], elbows[i], hands[i]])
+			_leg_off.append(0.25 + 0.5 * float(i))
+	for leg: Array in _legs:
+		_leg_len.append((leg[1] as Node3D).position.length() + (leg[2] as Node3D).position.length())
+	# A standing foot travels (1 - swing) steps each side of its hip. Keep
+	# that within every leg's reach in its plane, with bend to spare: legs
+	# sculpted straight get it from the pelvis sitting a little lower.
+	const SPARE: float = 0.85
+	var half: float = (1.0 - motion.swing) * motion.stride * _leg_len[0] / SPARE
+	var reach: Array[Vector2] = []  # (planar length, rest height) per leg
+	for leg: Array in _legs:
+		var mid: Vector3 = (leg[1] as Node3D).position
+		var end: Vector3 = (leg[2] as Node3D).position
+		var r := Vector2(Vector2(mid.y, mid.z).length() + Vector2(end.y, end.z).length(), _rest_pos[leg[0]].y - _rest_pos[leg[2]].y)
+		reach.append(r)
+		_crouch = maxf(_crouch, r.y - sqrt(maxf(r.x * r.x - half * half, 0.0)))
+	_crouch = minf(_crouch, _pelvis_y * 0.15)
+	for r: Vector2 in reach:
+		var h: float = r.y - _crouch
+		_max_step = minf(_max_step, SPARE * sqrt(maxf(r.x * r.x - h * h, 0.0)) / (1.0 - motion.swing))
+	_plant.resize(_legs.size())
+	_from.resize(_legs.size())
+	_in_air.resize(_legs.size())
+	_lift.resize(_legs.size())
+	_ray.collision_mask = Layers.WORLD | Layers.DEBRIS
+
+
+## Runs the gait cycle by the distance walked (a step is MotionProfile.stride
+## leg lengths, so feet keep pace with the ground). A foot that carries
+## weight stays where it landed, on the ground or rubble under it; a
+## swinging one arcs to its next landing spot ahead of its hip. Standing
+## with a foot out of place (turned, pushed), the body steps it back under
+## itself. Returns the leg that touched down this frame (-1: none); a
+## coiled body thumps the ground every step (leg 0).
+func walk(delta: float, velocity: Vector3) -> int:
+	if delta <= 0.0:
+		return -1
+	var s: float = global_basis.get_scale().y
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	var speed: float = flat.length()
+	if speed > 0.5:
+		_heading = flat / speed
+	if _legs.is_empty():
+		_step_len = motion.stride * model.height * 0.25 * s
+		var c0: float = cycle
+		cycle = fposmod(cycle + speed * delta / (2.0 * _step_len), 1.0)
+		return 0 if speed > 0.5 and floorf(c0 * 2.0) != floorf(cycle * 2.0) else -1
+	_step_len = minf(motion.stride * _leg_len[0], _max_step) * s
+	_ahead = (1.0 - motion.swing) * _step_len if speed > 0.5 else 0.0
+	if not _feet_ready:
+		_feet_ready = true
+		for i: int in _legs.size():
+			_plant[i] = _landing(i, 0.0)
+	var settling: bool = speed <= 0.5
+	var out := PackedFloat32Array()  # how far each foot stands from its spot
+	for i: int in _legs.size():
+		out.append(_plant[i].distance_to(_landing(i, 0.0)))
+	if settling:
+		speed = 0.0
+		for i: int in _legs.size():
+			if _in_air[i] or out[i] > _step_len * 0.3:
+				speed = _step_len * 1.5
+	cycle = fposmod(cycle + speed * delta / (2.0 * _step_len), 1.0)
+	var landed: int = -1
+	for i: int in _legs.size():
+		var ph: float = fposmod(cycle + _leg_off[i], 1.0)
+		var air: bool = false
+		if _in_air[i]:  # up until its stance begins, however early it lifted
+			air = fposmod(ph - _lift[i], 1.0) < fposmod(motion.swing - _lift[i], 1.0)
+		elif speed > 0.0:
+			# Lifts at its phase; settling, only if out of place; walking,
+			# also early if it has fallen behind its reach (starting off,
+			# turned, pushed).
+			air = ph < motion.swing and (not settling or out[i] > _step_len * 0.3) or not settling and out[i] > _ahead * 1.15
+		if air and not _in_air[i]:
+			_from[i] = _plant[i]
+			_lift[i] = ph
+		elif not air and _in_air[i]:
+			_plant[i] = _landing(i, _ahead)
+			landed = i
+		_in_air[i] = air
+	return landed
+
+
+## World position of foot `i` (a coiled body: under its pelvis).
+func foot(i: int) -> Vector3:
+	if _legs.is_empty():
+		return pelvis.global_position
+	return ((_legs[i] as Array)[2] as Node3D).global_position
+
+
+## Whether foot `i` is on the ground (carrying weight).
+func standing(i: int) -> bool:
+	return not _in_air[i]
+
+
+func leg_count() -> int:
+	return _legs.size()
+
+
+## Where foot `i` lands: beside its hip (the sculpt's stance, moved level
+## with the hip), `ahead` metres along the heading, on the ground or rubble
+## there.
+func _landing(i: int, ahead: float) -> Vector3:
+	var leg: Array = _legs[i]
+	var at_rest: Vector3 = _rest_pos[leg[2]]
+	var rest: Vector3 = to_global(Vector3(at_rest.x, at_rest.y, (_rest_pos[leg[0]] as Vector3).z))
+	var at: Vector3 = rest + _heading * ahead
+	var reach: float = _leg_len[i] * global_basis.get_scale().y
+	var base: float = global_position.y
+	var ground: float = base
+	if is_inside_tree():
+		_ray.from = Vector3(at.x, base + reach * 0.4, at.z)
+		_ray.to = Vector3(at.x, base - reach * 0.5, at.z)
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(_ray)
+		if hit:
+			ground = (hit["position"] as Vector3).y
+	return Vector3(at.x, ground + rest.y - base, at.z)
+
+
+## Standing legs reach for their feet (swinging ones along their arc),
+## less as the body collapses or flies, and a quadruped's foreleg not while
+## it strikes.
+func _stand(collapse: float) -> void:
+	var w: float = (1.0 - collapse) * (1.0 - flap)
+	if w <= 0.0:
+		return
+	for i: int in _legs.size():
+		var lw: float = w
+		if i >= 2:
+			lw *= 1.0 - clampf(_act[Act.RAISE_L + i - 2] + _act[Act.REACH_L + i - 2] + absf(_act[Act.SWEEP_L + i - 2]), 0.0, 1.0)
+		elif i == 1:
+			lw *= 1.0 - _act[Act.STOMP]
+		if lw <= 0.0:
+			continue
+		var target: Vector3 = _plant[i]
+		if _in_air[i]:
+			var span: float = fposmod(motion.swing - _lift[i], 1.0)
+			var p: float = clampf(fposmod(fposmod(cycle + _leg_off[i], 1.0) - _lift[i], 1.0) / maxf(span, 0.001), 0.0, 1.0)
+			var land: Vector3 = _landing(i, _ahead)
+			target = _from[i].lerp(land, smoothstep(0.0, 1.0, p))
+			target.y += sin(PI * p) * motion.lift * _leg_len[i] * global_basis.get_scale().y
+		_reach(i, target, lw)
+
+
+## Two-bone IK in the leg's plane (about its pivots' X axis): root and mid
+## angles that put the end joint on `target` (world), bending the way the
+## sculpt's rest pose bends, the foot kept level; blended over the FK pose
+## by `w`. Sideways offsets are left as they are.
+func _reach(i: int, target: Vector3, w: float) -> void:
+	var leg: Array = _legs[i]
+	var root: Node3D = leg[0]
+	var mid: Node3D = leg[1]
+	var end: Node3D = leg[2]
+	var t: Vector3 = (root.get_parent() as Node3D).global_transform.affine_inverse() * target - root.position
+	# (y, z) as complex numbers: a turn about X multiplies by e^(i angle).
+	var u := Vector2(mid.position.y, mid.position.z)
+	var v := Vector2(end.position.y, end.position.z)
+	var to := Vector2(t.y, t.z)
+	var lu: float = u.length()
+	var lv: float = v.length()
+	var d: float = clampf(to.length(), absf(lu - lv) + 0.01, lu + lv - 0.01)
+	var rest_bend: float = wrapf(u.angle() - v.angle(), -PI, PI)
+	var side: float = signf(rest_bend) if absf(rest_bend) > 0.01 else 1.0
+	var bend: float = rest_bend - side * acos(clampf((d * d - lu * lu - lv * lv) / (2.0 * lu * lv), -1.0, 1.0))
+	var swing: float = wrapf(to.angle() - (u + v.rotated(bend)).angle(), -PI, PI)
+	root.rotation.x = lerp_angle(root.rotation.x, swing, w)
+	mid.rotation.x = lerp_angle(mid.rotation.x, bend, w)
+	end.rotation.x = lerpf(end.rotation.x, -(root.rotation.x + mid.rotation.x) - pelvis.rotation.x, w)
 
 
 func _look(delta: float, look: Vector3) -> void:
 	var fwd: Vector3 = -global_basis.z.normalized()
 	var dir: Vector3 = fwd if not look.is_finite() else (look - head.global_position).normalized()
 	var yaw: float = clampf(fwd.signed_angle_to(Vector3(dir.x, 0.0, dir.z), Vector3.UP), -1.0, 1.0)
+	# Standing idle, the head wanders, now and then looking well aside.
+	yaw += _idle_w * motion.idle_look * (sin(_t * 0.31) + 0.6 * sin(_t * 0.83 + 1.7))
 	var pitch: float = clampf(asin(clampf(dir.y, -1.0, 1.0)), -0.7, 0.35)
 	var want := Basis.from_euler(Vector3(pitch, atan2(-fwd.x, -fwd.z) + yaw, 0.0))
 	var head_scale: Vector3 = head.global_basis.get_scale()

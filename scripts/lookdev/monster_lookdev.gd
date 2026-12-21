@@ -30,6 +30,7 @@ var body: MonsterBody = null
 var _env: Environment
 var _sun: DirectionalLight3D
 var _cam: Camera3D
+var _stats: MonsterStats
 var _fires: Array[OmniLight3D] = []
 var _box := AABB()
 
@@ -75,8 +76,10 @@ func _ready() -> void:
 
 
 ## "preset:dusk,size:0,plan:biped,angle:30,dist:1.6" (or seed:4100); also
-## jaw:1, wound:0.6 (every part), core:1 (ribs open), sever:left_arm, walk:0.8
-## (stride phase in rad), focus:head (frame the head; dist still in body heights),
+## jaw:1, wound:0.6 (every part), core:1 (ribs open), sever:left_arm,
+## walk:2.4 (seconds walked from a stand; the camera follows), swipe:1.2
+## (seconds into a claw swipe: telegraph, strike on the hit frame, recovery),
+## hit:0.15 (seconds after a hit on the head from the camera), focus:head (frame the head; dist still in body heights),
 ## hue:0.3 (skin hue; under 0.45 a biped wears hide_scaled, else hide_volcanic),
 ## fly:1 (a flyer's wings spread).
 func debug_capture_setup(setup: String) -> void:
@@ -104,7 +107,7 @@ func debug_capture_setup(setup: String) -> void:
 				focus = v
 			"hue":
 				hue = v.to_float()
-			"jaw", "wound", "core", "sever", "walk", "fly", "fx":
+			"jaw", "wound", "core", "sever", "walk", "swipe", "hit", "fly", "fx":
 				extra.append(tok)
 	_build()
 	for tok: String in extra:
@@ -118,19 +121,56 @@ func debug_capture_setup(setup: String) -> void:
 			"core":
 				body.set_core_exposure(1.0, true)
 				for i: int in 30:
-					body.pose(0.1, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
+					body.pose(0.1, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
 			"sever":
 				body.sever(StringName(v), self, Vector3.ZERO).freeze = true
-			"walk":
-				body.pose(0.0, 1.0, v.to_float(), Vector3.INF, 0.0, 0.0, 0.0)
+			"walk":  # eases up to walk speed along -Z, as the AI does
+				var top: float = _stats.walk_speed
+				var ramp: float = body.motion.ramp_time(body.global_basis.get_scale().y, false)
+				for f: int in roundi(v.to_float() * 60.0):
+					var vel := Vector3(0.0, 0.0, -minf(top, top * float(f) / 60.0 / ramp))
+					body.global_position += vel / 60.0
+					body.walk(1.0 / 60.0, vel)
+					body.pose(1.0 / 60.0, vel.length() / top, Vector3.INF, 0.0, 0.0, 0.0)
+			"swipe":
+				_swipe(v.to_float())
+			"hit":  # a heavy hit on the head from the camera's side
+				var from := Vector3(sin(deg_to_rad(angle)), 0.0, -cos(deg_to_rad(angle)))
+				body.apply_joint_kick(&"head", -from, 1.0)
+				for f: int in roundi(v.to_float() * 60.0):
+					body.pose(1.0 / 60.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
 			"fx":  # an effect from the chest at scale 3, toward the camera
 				VfxManager.spawn(StringName(v), (body.aim_nodes[&"core"] as Node3D).global_position, Vector3(0.3, 0.6, 1.0).normalized(), 3.0)
 			"fly":  # wings spread (0..1); the camera frames it where it stands
 				body.flap = v.to_float()
-				body.pose(0.0, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
+				body.pose(0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
 	if extra.any(func(t: String) -> bool: return t.begins_with("jaw")):
-		body.pose(0.0, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
+		body.pose(0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
 	_apply()
+
+
+## `claw_swipe` with the left arm, posed as `MonsterAI._pose` does (rest,
+## windup and strike blended by `AttackMotion`), `t` seconds in.
+func _swipe(t: float) -> void:
+	var a: AttackStats = load("res://data/monster/attacks/claw_swipe.tres") as AttackStats
+	for f: int in roundi(t * 60.0) + 1:
+		var at: float = float(f) / 60.0
+		var state: int = MonsterBrain.State.TELEGRAPH
+		var st: float = at
+		if at >= a.windup + a.active:
+			state = MonsterBrain.State.RECOVER
+			st = at - a.windup - a.active
+		elif at >= a.windup:
+			state = MonsterBrain.State.ATTACK
+			st = at - a.windup
+		var w: Vector2 = AttackMotion.weights(state, st, a.windup, a.active, a.recovery)
+		var k: float = clampf(st / a.active, 0.0, 1.0) if state == MonsterBrain.State.ATTACK else (1.0 if state == MonsterBrain.State.RECOVER else 0.0)
+		body.act_target.fill(0.0)
+		body.act_target[MonsterBody.Act.RAISE_L] = w.x * 1.0 + w.y * 0.6
+		body.act_target[MonsterBody.Act.SWEEP_L] = w.x * -1.0 + w.y * lerpf(-1.0, 1.0, smoothstep(0.0, 1.0, k))
+		body.act_target[MonsterBody.Act.LUNGE] = w.y * 0.3
+		body.act_snap = true
+		body.pose(1.0 / 60.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
 
 
 func _build() -> void:
@@ -138,10 +178,10 @@ func _build() -> void:
 		body.queue_free()
 	body = MonsterBody.new()
 	add_child(body)
-	var st: MonsterStats = MonsterGenerator.generate(monster_seed, size_class)
+	_stats = MonsterGenerator.generate(monster_seed, size_class)
 	if hue >= 0.0:
-		st.skin_hue = hue
-	body.build(self, st)
+		_stats.skin_hue = hue
+	body.build(self, _stats)
 	_box = AABB()
 	for n: Node in body.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
@@ -168,7 +208,7 @@ func _apply() -> void:
 	RenderingServer.global_shader_parameter_set(&"monster_under_glow",
 		Vector4(MonsterBody.FIRE_GLOW.r, MonsterBody.FIRE_GLOW.g, MonsterBody.FIRE_GLOW.b, fire))
 	var h: float = maxf(_box.size.y, 10.0)
-	var c: Vector3 = _box.get_center() if focus == "" else (body.get(focus) as Node3D).global_position
+	var c: Vector3 = _box.get_center() + body.global_position if focus == "" else (body.get(focus) as Node3D).global_position
 	var dir := Vector3(sin(deg_to_rad(angle)), 0.0, -cos(deg_to_rad(angle)))
 	_cam.look_at_from_position(c + dir * h * dist + Vector3.UP * h * 0.1 * minf(dist, 1.5), c)
 
