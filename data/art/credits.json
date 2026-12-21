@@ -356,6 +356,50 @@
       "approval": "approved"
     },
     {
+      "id": "ac_ivory001a",
+      "name": "Ivory 001 A",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://docs.ambientcg.com/license/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Ivory001A",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_leather008",
+      "name": "Leather 008 (crocodile skin)",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://docs.ambientcg.com/license/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Leather008",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_leather026",
+      "name": "Leather 026 (smooth black)",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://docs.ambientcg.com/license/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Leather026",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_travertine009",
+      "name": "Travertine 009",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://docs.ambientcg.com/license/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Travertine009",
+      "approval": "approved"
+    },
+    {
       "id": "authored_decal_library",
       "name": "Battlefield & Industrial Decal Library (10 decals)",
       "type": "texture",
@@ -375,17 +419,6 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "IRONHEART Project (Procedural PIL Authoring)",
       "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_monster_skins",
-      "name": "IRONHEART Organic Kaiju PBR Skin Library (Scaled, Chitin, Bone)",
-      "type": "texture",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a7_monster_skins.py",
       "approval": "approved"
     },
     {
@@ -463,6 +496,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/hangar_concrete_floor",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_leather_red_02",
+      "name": "Leather Red 02",
+      "type": "texture",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/leather_red_02",
       "approval": "approved"
     },
     {

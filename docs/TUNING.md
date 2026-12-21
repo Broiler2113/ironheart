@@ -722,6 +722,8 @@ numbers below are the shipped biomes'.
 | weathers | Weather weights set over the season's; sandstorm and ash only come this way | 0 – 4 |
 | moisture_add | Added to ground moisture (fire spread) | -0.1 – 0.4 |
 | trait_weights | Monster trait weight multipliers | 1 – 4 |
+| organic_dirt | Grime on the monsters' hide here: rgb colour, alpha amount (MasterOrganic dirt layer) | a 0 – 0.6 |
+| organic_wetness | Wetness added to the hide (swamp 0.4, desert -0.08) | -0.1 – 0.5 |
 | step_force | Impact force of a full monster footstep (times body scale) on ice and slabs | 45 – 70 |
 | peaks, peak_height, peak_top | Rock peaks (outermost blocks first), height range (m), top's share of the base | 10 – 12, 30 – 80, 0.3 – 0.4 |
 | slabs, slab_size | Snow slabs per peak, their size (m) | 2, 12 × 2.5 × 9 |
@@ -1446,3 +1448,29 @@ High are settings per device (`Settings.aim_assist_mouse` default Low,
 | cone_deg_standard, cone_deg_large, cone_deg_mech | Cone around the reticle a target's centre must be in (degrees) | 0.5 – 3 |
 | max_deg | Largest bend toward the target's centre per level (degrees; Medium 1.5) | 0 – 2.5 |
 | sticky | Share of aim input removed while the reticle is on a target, per level | 0 – 0.35 |
+
+## Organic materials — `data/monster/organic/*.tres` (`OrganicMaterialDef`)
+
+Spec v2.2 4.5. Every monster surface wears `shaders/master_organic.gdshader`
+built from one of these (`hide_scaled`, `hide_rock`, `hide_volcanic`,
+`hide_membrane`, `belly`, `bone`, `claw`, `plate`, `gum`, `wound`, `core`,
+`eye`). Texture sets are real CC0 maps in `assets/textures/materials/`
+(`tools/fetch_organic.py`). The skin hue replaces `base_color` on the hide
+and belly; the biome adds dirt and wetness, an elemental ability recolours
+the wound veins. Tune them in `scenes/lookdev/monster_lookdev.tscn`.
+
+| Field | Meaning | Range |
+|---|---|---|
+| texture_set | Map set slug (`croc_scales`, `rock_face_03`, `chitin_smooth`...); "" = colour only | — |
+| detail_set | Set whose normal is layered over at `detail_uv_scale` | — |
+| base_color, tint_strength | Colour and how much it tints the albedo map | tint 0.4 – 0.9 |
+| roughness, specular | Base roughness (the ORM map spreads it) and dry specular | 0.3 – 0.95, 0.4 – 0.6 |
+| uv_scale, detail_uv_scale, detail_strength, normal_strength | Tiling per metre of the body's object space; detail normal weight | 0.05 – 0.4, 0.3 – 1.5, 0.2 – 0.6, 0.6 – 1.4 |
+| parallax_depth | Parallax shift from the height map (UV units) | 0 – 0.05 |
+| scar_amount, dirt_amount, dirt_color, mucus_amount, growth_amount, growth_color | Layer masks: pale scars, grime in cavities and low on the body, glossy mucus, lichen-like growths | 0 – 1 |
+| wetness, cavity_wetness | Base wetness and extra wetness in folds (rain adds `weather_wetness` on top faces) | 0 – 1 |
+| sss_strength, sss_color, sss_depth | Subsurface scattering, transmittance colour and the thickness (m) light still passes (membranes 2.5) | 0 – 0.9, —, 0.3 – 3 |
+| rim, rim_tint | Rim light from each light (backlit sun, fires) | 0 – 0.4, 0 – 1 |
+| emission_color, emission_energy | Glow (eyes 4.5, core 1.4) | 0 – 5 |
+| wounds | Open wounds show the `flesh_hide` set | — |
+

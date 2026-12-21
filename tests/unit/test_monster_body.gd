@@ -185,9 +185,9 @@ func test_gore_setting_reaches_skin_and_stumps() -> void:
 	assert_eq(float(skin.get_shader_parameter(&"gore")), 0.0, "wounds show no flesh with gore Off")
 	var before: Dictionary = VfxManager.spawned.duplicate()
 	monster.kill_part(&"left_arm")
-	var stump: StandardMaterial3D = (monster.body.stumps[&"left_arm"] as MeshInstance3D).material_override as StandardMaterial3D
-	assert_false(stump.emission_enabled, "the stump reads as capped carapace")
-	assert_lt(stump.albedo_color.r, 0.2)
+	var stump: ShaderMaterial = (monster.body.stumps[&"left_arm"] as MeshInstance3D).material_override as ShaderMaterial
+	assert_eq(float(stump.get_shader_parameter(&"emission_energy")), 0.0, "the stump reads as capped carapace")
+	assert_lt((stump.get_shader_parameter(&"base_color") as Color).r, 0.2)
 	for e: StringName in EffectLibrary.ORGANIC:
 		assert_eq(_grew(before, e), 0, "no %s when severing with gore Off" % e)
 	assert_eq(_grew(before, &"decal_pool"), 0)

@@ -57,3 +57,5 @@ flood_depth = 0.0
 flood_rise = 0.0
 flood_dps = 0.0
 flood_move_mult = 0.0
+organic_dirt = Color(0.03, 0.028, 0.025, 0.6)
+organic_wetness = -0.05

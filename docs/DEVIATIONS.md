@@ -990,3 +990,32 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   shop guarantee, the briefing hint) are gone with the class (v2.3).
 - **P5.6 Hit telemetry covers the monster only.** Proxy hits on enemy mechs
   work the same way but are not in the CSV or the overlay's hit line.
+- **P5.7 The organic sets are leather and stone stand-ins.** Poly Haven and
+  ambientCG have no CC0 creature skins, so Q2's "scales, hide, chitin,
+  rock-skin, bone, flesh" are: scales ambientCG Leather008 (crocodile
+  leather), chitin Leather026 (smooth black leather), bone Travertine009,
+  claws and teeth Ivory001A, flesh Poly Haven leather_red_02, hide
+  brown_leather, rock-skin rock_face_03 and volcanic_rock_tiles. The
+  generated `kaiju_*` sets and their generator are gone. Real creature
+  scans come with the part library (Q5/Q6, P7).
+- **P5.8 Layer masks are shader noise.** Scars, dirt and soot, mucus and
+  growths (v2.2 4.5 "layered details") are noise masks in
+  `master_organic.gdshader` that blend over the real maps; v2.4 bans
+  procedural art assets, not masks in a shader.
+- **P5.9 Fire glow from below is a uniform, not a light.** The monster sums
+  the city's fires within 90 m twice a second into the global
+  `monster_under_glow`, which the hide adds on downward faces and the low
+  body. Dust and smoke on the body stay the existing particles.
+- **P5.10 Material textures were never VRAM-compressed.** Every map in
+  `assets/textures/materials/` was imported lossless with no mipmaps (the
+  editor's "detect 3D" step never runs headless), so surfaces shimmered at
+  range and cost full RGBA8 memory. They are now VRAM-compressed with
+  mipmaps (normal maps as two-channel BC5, z rebuilt in the shaders).
+- **P5.11 Parallax is one offset per projection.** Each triplanar plane
+  shifts its UVs once by the height map (no steep or occlusion parallax),
+  enough at kaiju scale.
+- **P5.12 Subsurface scattering shows on thin parts.** Godot's screen-space
+  SSS works at centimetre scale, so on a 40 m body the visible part is
+  transmittance: flyer wing membranes glow when backlit. It follows the
+  project's SSS quality setting rather than a tier of its own.
+

@@ -12,7 +12,8 @@ func test_every_tunable_is_documented() -> void:
 		TraitDef, RunMapConfig, MissionDef, EventDef, EventChoice, BiomeDef, HorizonDef, MetaConfig, MetaUnlock, ApexDef,
 		ImpactConfig, ImpactBank, ImpactProfile, HudWidgetDef, ConditionEvent, ConditionEventBank,
 		CockpitDef, CockpitBank, SensorTierDef, SensorTierBank, SyncConfig, EmergencyPowerConfig,
-		PilotProfile, EnemyMechDef, EnemyMechBank, DropConfig, ArtPalette, GradingPreset, PerfBudgets, GovernorConfig, WorkSchedulerConfig]
+		PilotProfile, EnemyMechDef, EnemyMechBank, DropConfig, ArtPalette, GradingPreset, PerfBudgets, GovernorConfig, WorkSchedulerConfig,
+		HitProxyConfig, AimAssistConfig, OrganicMaterialDef]
 	var doc: String = FileAccess.get_file_as_string("res://docs/TUNING.md")
 	var missing: Array[String] = []
 	for s: Script in classes:

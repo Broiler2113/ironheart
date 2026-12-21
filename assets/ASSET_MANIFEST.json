@@ -349,39 +349,6 @@
       "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_monster_parts.py"
     },
     {
-      "id": "authored_monster_skins",
-      "name": "IRONHEART Organic Kaiju PBR Skin Library (Scaled, Chitin, Bone)",
-      "type": "texture",
-      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a7_monster_skins.py",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-16",
-      "sha256": "5eca2fa8fb1dd4dc883d584ce7b019fc77f1eb9d202a2046c52357c6eb743b28",
-      "local_paths": [
-        "assets/textures/materials/kaiju_bone_albedo.png",
-        "assets/textures/materials/kaiju_bone_normal.png",
-        "assets/textures/materials/kaiju_bone_orm.png",
-        "assets/textures/materials/kaiju_chitin_albedo.png",
-        "assets/textures/materials/kaiju_chitin_normal.png",
-        "assets/textures/materials/kaiju_chitin_orm.png",
-        "assets/textures/materials/kaiju_scaled_albedo.png",
-        "assets/textures/materials/kaiju_scaled_normal.png",
-        "assets/textures/materials/kaiju_scaled_orm.png"
-      ],
-      "modifications": "3x 512px seamless PBR sets (albedo/normal/ORM) for scaled hide, chitin carapace, and striated bone.",
-      "used_in_slots": [
-        "monster.part.head",
-        "monster.part.torso",
-        "monster.part.plate"
-      ],
-      "approval": "approved",
-      "provenance": "generated",
-      "derived_from": [],
-      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a7_monster_skins.py"
-    },
-    {
       "id": "authored_music_stems",
       "name": "IRONHEART Adaptive Combat Music & Stingers (7 OGG tracks)",
       "type": "music",
@@ -1297,13 +1264,14 @@
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
       "date_downloaded": "2026-12-16",
-      "sha256": "7e9e1d6566d1fd91d4ceb4966c4820361e85d53a7a828b6bab3b2a093a876cd1",
+      "sha256": "00fe213ba67ca6dd40d1ff6e831d68473a6b6b02db7124c6975d6acbfb3a74ea",
       "local_paths": [
         "assets/textures/materials/brown_leather_albedo.jpg",
         "assets/textures/materials/brown_leather_normal.jpg",
-        "assets/textures/materials/brown_leather_orm.jpg"
+        "assets/textures/materials/brown_leather_orm.jpg",
+        "assets/textures/materials/brown_leather_height.jpg"
       ],
-      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention. 1K disp map added as _height (Q2 parallax).",
       "used_in_slots": [
         "material.master.organic"
       ],
@@ -1573,13 +1541,14 @@
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
       "date_downloaded": "2026-12-16",
-      "sha256": "ea48e0e47ad42c8bd312476178b1248ec66f0eb19156a26a1c222f2a40caaf2d",
+      "sha256": "33bfe99580352ed856f273fbc8e6c595bdb5cc9f88afaa5f2c80df2bc40ee939",
       "local_paths": [
         "assets/textures/materials/rock_face_03_albedo.jpg",
         "assets/textures/materials/rock_face_03_normal.jpg",
-        "assets/textures/materials/rock_face_03_orm.jpg"
+        "assets/textures/materials/rock_face_03_orm.jpg",
+        "assets/textures/materials/rock_face_03_height.jpg"
       ],
-      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention. 1K disp map added as _height (Q2 parallax).",
       "used_in_slots": [
         "biome.mountains.kit",
         "biome.dam.kit"
@@ -1694,13 +1663,14 @@
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
       "date_downloaded": "2026-12-16",
-      "sha256": "fc0de61673330dd57e9414332d9fe5da377aebafca24f560ceb9b29f3efec1d2",
+      "sha256": "ddba9d908010b24989c0fac83805743f5cfed32797de12d2d0a1e2fbc62d4899",
       "local_paths": [
         "assets/textures/materials/volcanic_rock_tiles_albedo.jpg",
         "assets/textures/materials/volcanic_rock_tiles_normal.jpg",
-        "assets/textures/materials/volcanic_rock_tiles_orm.jpg"
+        "assets/textures/materials/volcanic_rock_tiles_orm.jpg",
+        "assets/textures/materials/volcanic_rock_tiles_height.jpg"
       ],
-      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
+      "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention. 1K disp map added as _height (Q2 parallax).",
       "used_in_slots": [
         "biome.volcanic.kit"
       ],
@@ -1727,6 +1697,137 @@
       "modifications": "1K Diffuse/NormalGL/ARM maps renamed to IRONHEART _albedo/_normal/_orm naming convention.",
       "used_in_slots": [
         "material.master.asphalt"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ac_leather008",
+      "name": "Leather 008 (crocodile skin)",
+      "type": "texture",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Leather008",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://docs.ambientcg.com/license/",
+      "date_downloaded": "2026-12-21",
+      "sha256": "939f044fe719ca9a3c101c05df5a4805038a4f4ba29f94967abfdb80020db41d",
+      "local_paths": [
+        "assets/textures/materials/croc_scales_albedo.jpg",
+        "assets/textures/materials/croc_scales_normal.jpg",
+        "assets/textures/materials/croc_scales_orm.jpg",
+        "assets/textures/materials/croc_scales_height.jpg"
+      ],
+      "modifications": "2K Color/NormalGL/Displacement maps renamed to _albedo/_normal(GL)/_height; ORM packed from AmbientOcclusion and Roughness.",
+      "used_in_slots": [
+        "material.master.organic",
+        "monster.part.head",
+        "monster.part.torso"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ac_leather026",
+      "name": "Leather 026 (smooth black)",
+      "type": "texture",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Leather026",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://docs.ambientcg.com/license/",
+      "date_downloaded": "2026-12-21",
+      "sha256": "c96f8b62647621cc0fff059ae02e06166b161993f147ead335393510645714ba",
+      "local_paths": [
+        "assets/textures/materials/chitin_smooth_albedo.jpg",
+        "assets/textures/materials/chitin_smooth_normal.jpg",
+        "assets/textures/materials/chitin_smooth_orm.jpg",
+        "assets/textures/materials/chitin_smooth_height.jpg"
+      ],
+      "modifications": "2K Color/NormalGL/Displacement maps renamed to _albedo/_normal(GL)/_height; ORM packed from AmbientOcclusion and Roughness.",
+      "used_in_slots": [
+        "monster.part.plate"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ac_travertine009",
+      "name": "Travertine 009",
+      "type": "texture",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Travertine009",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://docs.ambientcg.com/license/",
+      "date_downloaded": "2026-12-21",
+      "sha256": "c4d2d563042de63c595d36a30cf91c26c93b2c4646da42a1b848e75a4aaf9567",
+      "local_paths": [
+        "assets/textures/materials/bone_travertine_albedo.jpg",
+        "assets/textures/materials/bone_travertine_normal.jpg",
+        "assets/textures/materials/bone_travertine_orm.jpg",
+        "assets/textures/materials/bone_travertine_height.jpg"
+      ],
+      "modifications": "2K Color/NormalGL/Displacement maps renamed to _albedo/_normal(GL)/_height; ORM packed from AmbientOcclusion and Roughness.",
+      "used_in_slots": [
+        "monster.part.plate",
+        "monster.part.jaw"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ac_ivory001a",
+      "name": "Ivory 001 A",
+      "type": "texture",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Ivory001A",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://docs.ambientcg.com/license/",
+      "date_downloaded": "2026-12-21",
+      "sha256": "763a04bfc4197c16b9c730b42a071598c73f2c652e0dc233d151893ecffeea3f",
+      "local_paths": [
+        "assets/textures/materials/ivory_enamel_albedo.jpg",
+        "assets/textures/materials/ivory_enamel_normal.jpg",
+        "assets/textures/materials/ivory_enamel_orm.jpg",
+        "assets/textures/materials/ivory_enamel_height.jpg"
+      ],
+      "modifications": "2K Color/NormalGL/Displacement maps renamed to _albedo/_normal(GL)/_height; ORM packed from AmbientOcclusion and Roughness.",
+      "used_in_slots": [
+        "monster.part.jaw",
+        "monster.part.left_arm",
+        "monster.part.right_arm"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_leather_red_02",
+      "name": "Leather Red 02",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/leather_red_02",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-21",
+      "sha256": "b8d9a801c9fea78d70b779ce8e1f689c723a02da9cfe9d7addb1d17bcbfdaa55",
+      "local_paths": [
+        "assets/textures/materials/flesh_hide_albedo.jpg",
+        "assets/textures/materials/flesh_hide_normal.jpg",
+        "assets/textures/materials/flesh_hide_orm.jpg",
+        "assets/textures/materials/flesh_hide_height.jpg"
+      ],
+      "modifications": "2K coll1/nor_gl/disp maps renamed to _albedo/_normal(GL)/_height; ORM packed from the ARM map's AO and roughness.",
+      "used_in_slots": [
+        "material.master.organic",
+        "monster.part.core"
       ],
       "approval": "approved",
       "provenance": "sourced",

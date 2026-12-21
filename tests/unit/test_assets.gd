@@ -175,7 +175,8 @@ func test_a2_materials_skies_decals_and_texture_budgets() -> void:
 		var mat: ShaderMaterial = load(mp) as ShaderMaterial
 		assert_not_null(mat, "A2 material loads: %s" % mp)
 		var has_tex: bool = mat.get_shader_parameter(&"has_textures") == true
-		var has_det: bool = mat.get_shader_parameter(&"has_detail_normal") == true
+		var has_det: bool = mat.get_shader_parameter(&"has_detail_normal") == true \
+			or mat.get_shader_parameter(&"has_skin_tex") == true
 		assert_true(has_tex or has_det, "A2 material '%s' binds real textures" % mname)
 
 	# Unique material library cap <= 40 (Asset Spec 5.3 / 10).
@@ -462,11 +463,12 @@ func test_a7_monsters_skins_parts_stumps_and_gore_off() -> void:
 		assert_true(names.has("Visual") and names.has("Joint_Attach") and names.has("Stump"), "%s has Visual + Joint_Attach + Stump" % pid)
 		assert_lte(tris, 8000, "%s within monster part tri budget (%d)" % [pid, tris])
 
-	# All 6 organic skin PBR texture trios load cleanly.
-	for pair: Array in [["kaiju_scaled", "png"], ["kaiju_chitin", "png"], ["kaiju_bone", "png"],
-			["brown_leather", "jpg"], ["rock_face_03", "jpg"], ["volcanic_rock_tiles", "jpg"]]:
-		var bp: String = "res://assets/textures/materials/%s_albedo.%s" % [pair[0], pair[1]]
-		assert_not_null(load(bp) as Texture2D, "organic skin albedo loads: %s" % bp)
+	# The real organic sets MasterOrganic uses (maps and height) load.
+	for slug: String in ["croc_scales", "chitin_smooth", "bone_travertine", "ivory_enamel", "flesh_hide",
+			"brown_leather", "rock_face_03", "volcanic_rock_tiles"]:
+		for map: String in ["albedo", "normal", "orm", "height"]:
+			var bp: String = "res://assets/textures/materials/%s_%s.jpg" % [slug, map]
+			assert_not_null(load(bp) as Texture2D, "organic skin map loads: %s" % bp)
 
 	# MonsterBody builds cleanly with real PBR skin bound and respects Gore Off.
 	var saved_gore: int = Settings.gore

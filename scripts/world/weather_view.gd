@@ -131,6 +131,7 @@ func _apply() -> void:
 	var stamp: String = "%s%s%s%.2f%.2f" % [w.weather, w.next_weather, w.time_of_day, w.blend, light]
 	if stamp != _stamp:
 		_stamp = stamp
+		RenderingServer.global_shader_parameter_set(&"weather_wetness", w.rain)  # MasterOrganic: rain on the hide
 		var active_w: StringName = w.next_weather if w.blend >= 0.5 else w.weather
 		var sky_key: StringName = _pick_hdri_key(active_w, w.time_of_day)
 		var used_hdri: bool = _apply_hdri_sky(sky_key, light)

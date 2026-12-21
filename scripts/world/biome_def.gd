@@ -42,6 +42,10 @@ const DIR: String = "res://data/world/biomes/"
 @export_group("Monsters")
 ## Trait weight multipliers for this biome's monsters (swamp ambushers).
 @export var trait_weights: Dictionary[StringName, float]
+## Grime on the monsters' hide (rgb colour, alpha amount; MasterOrganic
+## dirt layer) and extra wetness (0..1) in this biome.
+@export var organic_dirt: Color
+@export var organic_wetness: float
 
 @export_group("Triggers")
 ## Impact force of a monster footstep at full stride (times its body scale)

@@ -144,3 +144,13 @@ lag: 60 ms now, was 265 ms to 63%) and 1.6 (projectile speeds) are fixed;
 1.2 (weak points) is helped by the shot radius only; 1.7 and 1.8 went with
 the Small class. KORVAN's part HP rose by 1.3 so the playthrough stays
 within 5 to 8 minutes (5:53).
+
+## After Q2 (0.9.0)
+
+Every monster surface now wears `master_organic.gdshader` on real CC0 sets
+(diagnosis 2.2 and 2.3; the generated `kaiju_*` skins are gone). Up close
+the look-dev scene shows scales, parallax depth, wet gums and transmittance
+(`docs/audit/q2/lookdev_biped_close.jpg`). At fight distance the capture
+set barely changes (`docs/audit/q2/biped_before_after.jpg`): the bodies are
+still built from capsules and boxes (diagnosis 2.1), so the silhouette is
+what reads as procedural. The model rework is next, ahead of Q3 and Q4.

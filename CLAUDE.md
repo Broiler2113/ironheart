@@ -230,6 +230,20 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   damped, `MechStats.torso_response` <= 0.08 s). `MechWeapons.intercept`
   (HUD lead, bot aim). Burst bloom (`spread_growth_deg` per shot). F12 shows
   hitboxes and proxies; F3 shows hit rate and proxy share.
+- P5 Q2 organic materials: every monster surface wears
+  `shaders/master_organic.gdshader` from an `OrganicMaterialDef`
+  (`data/monster/organic/*.tres`: hide per plan, belly or membrane, bone,
+  claw, plate, gum, wound, core, eye) on real CC0 sets
+  (`tools/fetch_organic.py`: triplanar with parallax, a detail normal,
+  noise-masked scars, dirt, mucus, growths, wetness, SSS and transmittance,
+  rim). Globals `weather_wetness` (WeatherView, rain) and
+  `monster_under_glow` (MonsterBody, nearby fires) in `[shader_globals]`;
+  `BiomeDef.organic_dirt` / `organic_wetness` and the first elemental
+  ability's vein colour are the variants. Set `source_color` uniforms with
+  `Color`, not `Vector3` (a duplicated material loses Vector3 ones).
+  Look-dev: `scenes/lookdev/monster_lookdev.tscn` (presets day, dusk,
+  night_fire, storm, overcast). Material textures import VRAM-compressed
+  with mipmaps.
 
 ## Run / test
 
@@ -330,7 +344,7 @@ script, scene and resource so they all get parsed.
   Organic effects are listed in `EffectLibrary.ORGANIC`; anything else that
   shows gore (glass blood, the wound shader, stumps) scales by
   `VfxManager.gore_scale()`. The monster's skin meshes wear
-  `monster_skin.gdshader` (each its own material copy);
+  `master_organic.gdshader` (each its own material copy);
   `MonsterBody.set_wound(part, amount)` opens them by HP, damage marks
   open them where hits land. Mech hits mark `MechBody.plates` through
   `Mech._mark_plate`.
@@ -433,8 +447,8 @@ script, scene and resource so they all get parsed.
 ## Asset Pipeline Pass (A0–A12)
 
 The asset pass bound all 508 slots in `data/content_slots.json`, but under
-spec v2.4 only **14 are real** (Poly Haven materials and HDRIs, OFL fonts);
-**494 are generated** by our own scripts (`bpy` models, PIL/NumPy textures,
+spec v2.4 only **15 are real** (Poly Haven materials and HDRIs, OFL fonts, MasterOrganic);
+**493 are generated** by our own scripts (`bpy` models, PIL/NumPy textures,
 DSP audio) and get replaced in the v2.4 R phases (`docs/PROCEDURAL_AUDIT.md`).
 Manifest entries carry `provenance` (sourced / derived / generated /
 placeholder) and `derived_from`; `ContentRegistry.has_asset(slot)` is true
@@ -448,7 +462,7 @@ milestone added:
 - **A4 Cockpit & HUD:** 6 Blender-authored cockpit interior GLBs (`assets/models/cockpit/`) with required mounts/hotspots + 26 CC-BY-3.0 Game-Icons SVG/PNG HUD glyphs.
 - **A5 Mech Modules:** 37 hard-surface GLBs (arm weapons, shoulder/back/torso/head/leg modules, 9 enemy chassis silhouettes) with muzzle/socket nodes and tessellated damage-mark armor plates.
 - **A6 City & Industrial Kit:** 27 modular grid-compliant (4 × 3.5 × 4 m) city/roof/industrial/vehicle/prop GLBs + PBR concrete/facade/rubble materials.
-- **A7 Monsters:** 6 organic triplanar kaiju PBR skin sets (`scaled`, `chitin`, `bone`), 10 sculpted part GLBs + 5 body-plan showcase GLBs (`assets/models/monsters/`), `monster_skin.gdshader`, Gore-Off safe caps, and 3-size-class lineup (`scenes/lookdev/monster_lineup.tscn`).
+- **A7 Monsters:** generated kaiju skin sets (`scaled`, `chitin`, `bone`; replaced by real CC0 sets in P5 Q2), 10 sculpted part GLBs + 5 body-plan showcase GLBs (`assets/models/monsters/`), `monster_skin.gdshader` (now `master_organic.gdshader`, P5 Q2), Gore-Off safe caps, and 3-size-class lineup (`scenes/lookdev/monster_lineup.tscn`).
 - **A8 VFX Assets:** 11 animated 8×8 flipbook sprite sheets (`assets/textures/vfx/fb_*.png`), `shockwave_ring.png`, `shockwave_distort_normal.png`, `shockwave.gdshader` distortion, `EffectLibrary` integration.
 - **A9 Biome Kits & Weather:** 12 low-poly inland tree (with `LOD_Billboard`) and biome landmark GLBs (`assets/models/nature/`), `shaders/river_water.gdshader`, biome-keyed ground/edge/peak/vent PBR materials.
 - **A10 Music, Ambience & Comms:** 3 bar-aligned synced 16.0 s (120 BPM D-minor) stereo OGG music stems + 4 stingers (-18 LUFS), 5 weather/world ambience events (-24 LUFS, multi-variant `thunder`/`distant_boom`), 3 retro VHF radio-blip WAV variants (-3 dBFS, zero TTS).

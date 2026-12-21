@@ -1,0 +1,152 @@
+extends Node3D
+## Spec v2.2 4.5 look-dev scene for MasterOrganic: one generated monster
+## under lighting presets (day, dusk backlight, night over a burning city,
+## storm rain, overcast haze) on a ground plane, with a turntable camera.
+## Keys: 1-5 presets, Left/Right turn, Up/Down distance.
+## Capture: tools/capture.sh res://scenes/lookdev/monster_lookdev.tscn
+##   user://x.png 90 "preset:dusk,size:0,plan:biped,angle:30,dist:1.6" (size before plan)
+
+const PRESETS: Dictionary = {
+	&"day": {"sky": "sky.hdri.day", "sky_energy": 1.0, "sun": Color(1.0, 0.97, 0.92), "sun_energy": 1.5,
+		"sun_angle": Vector2(-48.0, 30.0), "fog": 0.0006, "fog_color": Color(0.62, 0.68, 0.76), "wet": 0.0, "fire": 0.0},
+	&"dusk": {"sky": "sky.hdri.dusk", "sky_energy": 0.8, "sun": Color(1.0, 0.62, 0.36), "sun_energy": 2.2,
+		"sun_angle": Vector2(-7.0, 180.0), "fog": 0.0012, "fog_color": Color(0.75, 0.5, 0.36), "wet": 0.0, "fire": 0.0},
+	&"night_fire": {"sky": "sky.hdri.night", "sky_energy": 0.35, "sun": Color(0.55, 0.62, 0.85), "sun_energy": 0.25,
+		"sun_angle": Vector2(-35.0, -60.0), "fog": 0.0015, "fog_color": Color(0.12, 0.07, 0.05), "wet": 0.0, "fire": 1.0},
+	&"storm": {"sky": "sky.hdri.storm", "sky_energy": 0.55, "sun": Color(0.8, 0.84, 0.9), "sun_energy": 0.6,
+		"sun_angle": Vector2(-60.0, 20.0), "fog": 0.0025, "fog_color": Color(0.34, 0.37, 0.4), "wet": 1.0, "fire": 0.0},
+	&"overcast": {"sky": "sky.hdri.overcast", "sky_energy": 0.9, "sun": Color(0.9, 0.92, 0.95), "sun_energy": 0.7,
+		"sun_angle": Vector2(-65.0, 60.0), "fog": 0.003, "fog_color": Color(0.6, 0.62, 0.64), "wet": 0.25, "fire": 0.0},
+}
+
+var preset: StringName = &"day"
+var angle: float = 30.0  ## camera around the monster, degrees from its front
+var dist: float = 1.6  ## camera distance in body heights
+var monster_seed: int = 4100
+var size_class: int = 0
+var body: MonsterBody = null
+var _env: Environment
+var _sun: DirectionalLight3D
+var _cam: Camera3D
+var _fires: Array[OmniLight3D] = []
+var _box := AABB()
+
+
+func _ready() -> void:
+	_env = Environment.new()
+	_env.background_mode = Environment.BG_SKY
+	_env.sky = Sky.new()
+	_env.sky.sky_material = PanoramaSkyMaterial.new()
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	_env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	_env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	_env.fog_enabled = true
+	_env.fog_aerial_perspective = 0.6
+	_env.ssao_enabled = true
+	_env.glow_enabled = true
+	var we := WorldEnvironment.new()
+	we.environment = _env
+	add_child(we)
+	_sun = DirectionalLight3D.new()
+	_sun.shadow_enabled = true
+	_sun.directional_shadow_max_distance = 600.0
+	add_child(_sun)
+	var ground := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(1200.0, 1200.0)
+	ground.mesh = plane
+	ground.material_override = MeshUtil.pbr_mat("worn_asphalt", Color(0.8, 0.8, 0.8), 0.9, 0.0, 0.05)
+	add_child(ground)
+	for i: int in 5:
+		var f := OmniLight3D.new()
+		f.light_color = MonsterBody.FIRE_GLOW
+		f.omni_range = 70.0
+		f.position = Vector3(cos(i * 1.3) * 40.0, 3.0, sin(i * 1.3) * 40.0 - 10.0)
+		add_child(f)
+		_fires.append(f)
+	_cam = Camera3D.new()
+	_cam.far = 4000.0
+	add_child(_cam)
+	_cam.make_current()
+	_build()
+	_apply()
+
+
+## "preset:dusk,size:0,plan:biped,angle:30,dist:1.6" (or seed:4100)
+func debug_capture_setup(setup: String) -> void:
+	for tok: String in setup.split(","):
+		var k: String = tok.get_slice(":", 0)
+		var v: String = tok.get_slice(":", 1)
+		match k:
+			"preset":
+				preset = StringName(v)
+			"seed":
+				monster_seed = v.to_int()
+			"plan":  # the first seed from 4100 with this body plan
+				var style: int = BodyPlan.Style.keys().find(v.to_upper())
+				monster_seed = 4100
+				while MonsterGenerator.generate(monster_seed, size_class).plan != style and monster_seed < 4400:
+					monster_seed += 1
+			"size":
+				size_class = v.to_int()
+			"angle":
+				angle = v.to_float()
+			"dist":
+				dist = v.to_float()
+	_build()
+	_apply()
+
+
+func _build() -> void:
+	if body != null:
+		body.queue_free()
+	body = MonsterBody.new()
+	add_child(body)
+	body.build(self, MonsterGenerator.generate(monster_seed, size_class))
+	_box = AABB()
+	for n: Node in body.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var b: AABB = mi.global_transform * mi.get_aabb()
+		_box = b if _box.size == Vector3.ZERO else _box.merge(b)
+
+
+func _apply() -> void:
+	var p: Dictionary = PRESETS.get(preset, PRESETS[&"day"])
+	var path: String = ContentRegistry.resolve_path(String(p["sky"]))
+	(_env.sky.sky_material as PanoramaSkyMaterial).panorama = load(path) as Texture2D
+	(_env.sky.sky_material as PanoramaSkyMaterial).energy_multiplier = float(p["sky_energy"])
+	_env.fog_density = float(p["fog"])
+	_env.fog_light_color = p["fog_color"]
+	var sa: Vector2 = p["sun_angle"]
+	_sun.rotation_degrees = Vector3(sa.x, sa.y, 0.0)
+	_sun.light_color = p["sun"]
+	_sun.light_energy = float(p["sun_energy"])
+	var fire: float = float(p["fire"])
+	for f: OmniLight3D in _fires:
+		f.light_energy = 6.0 * fire
+		f.visible = fire > 0.0
+	RenderingServer.global_shader_parameter_set(&"weather_wetness", float(p["wet"]))
+	RenderingServer.global_shader_parameter_set(&"monster_under_glow",
+		Vector4(MonsterBody.FIRE_GLOW.r, MonsterBody.FIRE_GLOW.g, MonsterBody.FIRE_GLOW.b, fire))
+	var h: float = maxf(_box.size.y, 10.0)
+	var c: Vector3 = _box.get_center()
+	var dir := Vector3(sin(deg_to_rad(angle)), 0.0, -cos(deg_to_rad(angle)))
+	_cam.look_at_from_position(c + dir * h * dist + Vector3.UP * h * 0.15, c)
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	var k := e as InputEventKey
+	if k == null or not k.pressed:
+		return
+	var keys: Array = PRESETS.keys()
+	if k.keycode >= KEY_1 and k.keycode < KEY_1 + keys.size():
+		preset = keys[k.keycode - KEY_1]
+	elif k.keycode == KEY_LEFT:
+		angle -= 15.0
+	elif k.keycode == KEY_RIGHT:
+		angle += 15.0
+	elif k.keycode == KEY_UP:
+		dist = maxf(dist - 0.2, 0.4)
+	elif k.keycode == KEY_DOWN:
+		dist += 0.2
+	_apply()

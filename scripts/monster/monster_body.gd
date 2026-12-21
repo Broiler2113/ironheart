@@ -10,7 +10,11 @@ extends Node3D
 ## joints. Local -Z is forward. pose() drives breathing, gait, stagger,
 ## collapse and head tracking; sever()/detach() turn parts into rigid bodies.
 
-const SKIN_SHADER: Shader = preload("res://shaders/monster_skin.gdshader")
+const ORGANIC: String = "res://data/monster/organic/%s.tres"
+## Vein glow by an ability's element (DamageInfo.Type): the hide's ability variant.
+const VEIN_COLORS: Dictionary = {DamageInfo.Type.ACID: Color(0.45, 1.0, 0.1), DamageInfo.Type.SHOCK: Color(0.3, 0.6, 1.0),
+	DamageInfo.Type.PLASMA: Color(0.7, 0.3, 1.0)}
+const FIRE_GLOW := Color(1.0, 0.42, 0.12)
 const PELVIS_Y: float = 29.0
 const SERPENT_PELVIS_Y: float = 6.0
 const SEVER_TAIL_AT: int = 1
@@ -56,13 +60,14 @@ var _owner_target: Node = null
 var _hide: ShaderMaterial
 var _belly: ShaderMaterial
 var _skin_mats: Array[ShaderMaterial] = []  ## one per skin mesh, for its marks
-var _bone: StandardMaterial3D
-var _claw: StandardMaterial3D
-var _osteoderm: StandardMaterial3D
-var _gum: StandardMaterial3D
-var _wound: StandardMaterial3D
-var _core_mat: StandardMaterial3D
-var _eye_mat: StandardMaterial3D
+var _bone: ShaderMaterial
+var _claw: ShaderMaterial
+var _osteoderm: ShaderMaterial
+var _gum: ShaderMaterial
+var _wound: ShaderMaterial
+var _core_mat: ShaderMaterial
+var _eye_mat: ShaderMaterial
+var _glow_clock: float = 0.0
 var _t: float = 0.0
 var _jaw_broken: bool = false
 var _core_open: float = 0.0
@@ -108,16 +113,17 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 			_torso_rest = -0.15
 			_collapse_tip = 1.0
 	var hue: float = stats.skin_hue
-	var skin_slug: String = _pick_skin_slug(_plan, hue)
-	_hide = _skin(Color(0.22, 0.24, 0.21) if hue <= 0.0 else Color.from_hsv(hue, 0.45, 0.24), 0.85, skin_slug)
-	_belly = _skin(Color(0.36, 0.31, 0.25) if hue <= 0.0 else Color.from_hsv(fposmod(hue + 0.08, 1.0), 0.35, 0.38), 0.8, "brown_leather")
-	_bone = MeshUtil.pbr_mat("kaiju_bone", Color(0.66, 0.62, 0.54), 0.58, 0.08, 0.16, true, false, "png")
-	_claw = MeshUtil.pbr_mat("kaiju_bone", Color(0.86, 0.82, 0.72), 0.42, 0.10, 0.22, true, false, "png")
-	_osteoderm = MeshUtil.pbr_mat("kaiju_bone", Color(0.43, 0.39, 0.32), 0.72, 0.04, 0.10, true, false, "png")
-	_gum = MeshUtil.mat(Color(0.26, 0.10, 0.09), 0.68, 0.0, Color.BLACK, 0.0)
-	_wound = MeshUtil.mat(Color(0.4, 0.03, 0.03), 0.3, 0.0, Color(0.5, 0.02, 0.0), 0.4)
-	_core_mat = MeshUtil.mat(Color(1.0, 0.45, 0.15), 0.3, 0.0, Color(1.0, 0.35, 0.08), 1.4)
-	_eye_mat = MeshUtil.mat(Color(1.0, 0.85, 0.3), 0.3, 0.0, Color(1.0, 0.75, 0.2), 4.5)
+	_hide = _organic(_pick_hide(_plan, hue), Color.from_hsv(hue, 0.45, 0.24) if hue > 0.0 else Color.TRANSPARENT)
+	_belly = _organic(&"hide_membrane" if _plan == BodyPlan.Style.FLYER else &"belly",
+		Color.from_hsv(fposmod(hue + 0.08, 1.0), 0.35, 0.38) if hue > 0.0 else Color.TRANSPARENT)
+	_variants(stats, [_hide, _belly])
+	_bone = _organic(&"bone")
+	_claw = _organic(&"claw")
+	_osteoderm = _organic(&"plate")
+	_gum = _organic(&"gum")
+	_wound = _organic(&"wound")
+	_core_mat = _organic(&"core")
+	_eye_mat = _organic(&"eye")
 
 	pelvis = MeshUtil.pivot("Pelvis", self, Vector3(0.0, _pelvis_y, 0.0))
 	MeshUtil.capsule(7.0, 19.0, _hide, pelvis, Vector3.ZERO, Vector3(0.0, 0.0, 90.0))
@@ -137,16 +143,16 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 	pose(0.0, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
 
 
-static func _pick_skin_slug(plan: BodyPlan.Style, hue: float) -> String:
+static func _pick_hide(plan: BodyPlan.Style, hue: float) -> StringName:
 	match plan:
 		BodyPlan.Style.QUADRUPED:
-			return "volcanic_rock_tiles" if hue > 0.5 else "rock_face_03"
+			return &"hide_volcanic" if hue > 0.5 else &"hide_rock"
 		BodyPlan.Style.SERPENTINE:
-			return "kaiju_scaled"
+			return &"hide_scaled"
 		BodyPlan.Style.FLYER:
-			return "brown_leather"
+			return &"hide_membrane"
 		_:
-			return "kaiju_scaled" if hue <= 0.0 or hue < 0.45 else "volcanic_rock_tiles"
+			return &"hide_scaled" if hue < 0.45 else &"hide_volcanic"
 
 
 func _mount_sculpted_details() -> void:
@@ -214,7 +220,9 @@ func _rebind_monster_mats(n: Node) -> void:
 				mi.material_override = _claw
 			elif mname.contains("core"):
 				mi.material_override = _core_mat
-			elif mname.contains("hide"):
+			elif mname.contains("wound"):
+				mi.material_override = _wound
+			else:
 				mi.material_override = _hide
 	for c: Node in n.get_children():
 		_rebind_monster_mats(c)
@@ -231,22 +239,33 @@ func _size_parts(sizes: Dictionary) -> void:
 			n.scale = Vector3.ONE * float(sizes.get(slot, 1.0))
 
 
-static func _skin(color: Color, roughness: float, slug: String = "kaiju_scaled") -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = SKIN_SHADER
-	m.set_shader_parameter(&"base_color", color)
-	m.set_shader_parameter(&"base_roughness", roughness)
-	var ext: String = "png" if slug.begins_with("kaiju_") else "jpg"
-	var base: String = "res://assets/textures/materials/%s" % slug
-	var alb: Texture2D = load("%s_albedo.%s" % [base, ext]) as Texture2D if ResourceLoader.exists("%s_albedo.%s" % [base, ext]) else null
-	var nrm: Texture2D = load("%s_normal.%s" % [base, ext]) as Texture2D if ResourceLoader.exists("%s_normal.%s" % [base, ext]) else null
-	var orm: Texture2D = load("%s_orm.%s" % [base, ext]) as Texture2D if ResourceLoader.exists("%s_orm.%s" % [base, ext]) else null
-	if alb != null and nrm != null and orm != null:
-		m.set_shader_parameter(&"has_skin_tex", true)
-		m.set_shader_parameter(&"skin_albedo_tex", alb)
-		m.set_shader_parameter(&"skin_normal_tex", nrm)
-		m.set_shader_parameter(&"skin_orm_tex", orm)
+## A MasterOrganic material from data/monster/organic/<id>.tres; `tint`
+## (alpha > 0) replaces its base colour (the monster's skin hue).
+static func _organic(id: StringName, tint: Color = Color.TRANSPARENT) -> ShaderMaterial:
+	var m: ShaderMaterial = (load(ORGANIC % id) as OrganicMaterialDef).make()
+	if tint.a > 0.0:
+		m.set_shader_parameter(&"base_color", Color(tint, 1.0))
 	return m
+
+
+## Biome and ability variants (spec v2.2 4.5) through material parameters:
+## the biome's dirt, soot or frost and wetness, veins in the element of the
+## monster's first elemental ability.
+func _variants(stats: MonsterStats, mats: Array[ShaderMaterial]) -> void:
+	var b: BiomeDef = GameState.biome.def if GameState.biome else null
+	var vein := Color(1.0, 0.3, 0.05)
+	var gen: MonsterGenConfig = MonsterGenConfig.get_config()
+	for ab: AbilityDef in gen.abilities:
+		if stats.abilities.has(ab.id) and VEIN_COLORS.has(ab.element):
+			vein = VEIN_COLORS[ab.element]
+			break
+	for m: ShaderMaterial in mats:
+		m.set_shader_parameter(&"vein_color", vein)
+		if b != null and b.organic_dirt.a > 0.0:
+			m.set_shader_parameter(&"dirt_color", Color(b.organic_dirt, 1.0))
+			m.set_shader_parameter(&"dirt_amount", b.organic_dirt.a)
+		if b != null:
+			m.set_shader_parameter(&"wetness", float(m.get_shader_parameter(&"wetness")) + b.organic_wetness)
 
 
 ## Skin meshes belong to the part whose hitbox shares their joint. Each
@@ -326,10 +345,11 @@ func set_thermal(on: bool) -> void:
 ## Gore Off: no flesh in wounds and stumps read as capped carapace.
 func _apply_gore() -> void:
 	var g: float = VfxManager.gore_scale()
-	for m: ShaderMaterial in _skin_mats + [_hide, _belly]:
+	for m: ShaderMaterial in _skin_mats + [_hide, _belly, _gum, _wound, _core_mat]:
 		m.set_shader_parameter(&"gore", g)
-	_wound.albedo_color = Color(0.4, 0.03, 0.03) if g > 0.0 else Color(0.1, 0.095, 0.09)
-	_wound.emission_enabled = g > 0.0
+	_wound.set_shader_parameter(&"base_color", Color(0.45, 0.05, 0.05) if g > 0.0 else Color(0.1, 0.095, 0.09))
+	_wound.set_shader_parameter(&"emission_energy", 0.4 if g > 0.0 else 0.0)
+	_wound.set_shader_parameter(&"has_skin_tex", g > 0.0)
 
 
 func _build_legs() -> void:
@@ -503,6 +523,10 @@ func apply_joint_kick(part_id: StringName, impulse_dir: Vector3, strength: float
 ## (INF = straight ahead); stagger and collapse: 0..1 blends; limp: 0..1.
 func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger: float, collapse: float, limp: float) -> void:
 	_t += delta
+	_glow_clock -= delta
+	if _glow_clock <= 0.0 and GameState.city != null:
+		_glow_clock = 0.5
+		_fire_glow()
 	if delta > 0.0:
 		const FK: float = 55.0
 		const FC: float = 10.0
@@ -557,7 +581,7 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 	jaw.rotation.z = 0.25 if _jaw_broken else 0.0
 	_look(delta, look)
 	if not _blind:
-		_eye_mat.emission_energy_multiplier = 4.0 + eye_flare * 10.0
+		_eye_mat.set_shader_parameter(&"emission_energy", 4.5 + eye_flare * 10.0)
 	_core_open = move_toward(_core_open, 1.0 if _core_open_target else 0.0, delta * 0.8)
 	for rib: Node3D in ribs:
 		rib.rotation.y = -float(rib.get_meta(&"side")) * _core_open * 1.3
@@ -575,9 +599,25 @@ func _look(delta: float, look: Vector3) -> void:
 	head.global_basis = rot_basis * Basis.from_scale(head_scale)
 
 
+## Burning city under the monster lights its underside (MasterOrganic's
+## global `monster_under_glow`): fires within 90 m, nearer ones brighter.
+func _fire_glow() -> void:
+	var sum: float = 0.0
+	var at := Vector2(global_position.x, global_position.z)
+	for f: Fire in (GameState.city as City).fires():
+		var d: float = at.distance_to(Vector2(f.global_position.x, f.global_position.z))
+		sum += maxf(1.0 - d / 90.0, 0.0) * 0.35
+	RenderingServer.global_shader_parameter_set(&"monster_under_glow",
+		Vector4(FIRE_GLOW.r, FIRE_GLOW.g, FIRE_GLOW.b, minf(sum, 1.2)))
+
+
+func _exit_tree() -> void:
+	RenderingServer.global_shader_parameter_set(&"monster_under_glow", Vector4.ZERO)
+
+
 ## Glow and rib opening follow how exposed the core is (0..1, 1 = open).
 func set_core_exposure(exposure: float, forced_open: bool) -> void:
-	_core_mat.emission_energy_multiplier = lerpf(0.8, 7.0, exposure)
+	_core_mat.set_shader_parameter(&"emission_energy", lerpf(0.8, 7.0, exposure))
 	(torso.get_node("CoreLight") as OmniLight3D).light_energy = lerpf(0.6, 5.0, exposure)
 	_core_open_target = forced_open
 
@@ -588,8 +628,8 @@ func break_jaw() -> void:
 
 func blind() -> void:
 	_blind = true
-	_eye_mat.emission_energy_multiplier = 0.15
-	_eye_mat.albedo_color = Color(0.2, 0.15, 0.1)
+	_eye_mat.set_shader_parameter(&"emission_energy", 0.15)
+	_eye_mat.set_shader_parameter(&"base_color", Color(0.2, 0.15, 0.1))
 
 
 # --- parts ---------------------------------------------------------------

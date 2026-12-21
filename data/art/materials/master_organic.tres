@@ -1,43 +1,56 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://shaders/master_surface.gdshader" id="1_d54s7"]
-[ext_resource type="Texture2D" path="res://assets/textures/materials/brown_leather_albedo.jpg" id="2_3n6ku"]
-[ext_resource type="Texture2D" path="res://assets/textures/materials/detail_concrete_normal.png" id="3_6yc4l"]
-[ext_resource type="Texture2D" path="res://assets/textures/materials/brown_leather_normal.jpg" id="4_6c0rm"]
-[ext_resource type="Texture2D" path="res://assets/textures/materials/brown_leather_orm.jpg" id="5_eugn4"]
+[ext_resource type="Shader" path="res://shaders/master_organic.gdshader" id="1_6c0rm"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/brown_leather_normal.jpg" id="2_eugn4"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/flesh_hide_albedo.jpg" id="3_umvfn"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/flesh_hide_normal.jpg" id="4_wmrhf"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/croc_scales_albedo.jpg" id="5_6b6ph"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/croc_scales_height.jpg" id="6_p5n7p"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/croc_scales_normal.jpg" id="7_450cq"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/croc_scales_orm.jpg" id="8_cs7ey"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_d54s7")
-shader_parameter/albedo_tint = Color(0.54, 0.46, 0.42, 1)
-shader_parameter/albedo_tex = ExtResource("2_3n6ku")
-shader_parameter/normal_tex = ExtResource("4_6c0rm")
-shader_parameter/orm_tex = ExtResource("5_eugn4")
-shader_parameter/has_textures = true
-shader_parameter/detail_normal_tex = ExtResource("3_6yc4l")
-shader_parameter/has_detail_normal = true
-shader_parameter/detail_normal_scale = 4.5
-shader_parameter/detail_normal_strength = 0.42
-shader_parameter/use_triplanar = true
-shader_parameter/uv_scale = 0.4
-shader_parameter/normal_strength = null
-shader_parameter/roughness_base = 0.55
-shader_parameter/roughness_min = 0.22
-shader_parameter/roughness_max = 0.82
-shader_parameter/metallic_base = 0.02
-shader_parameter/metallic_scale = 0.05
-shader_parameter/ao_strength = null
-shader_parameter/detail_scale = null
-shader_parameter/macro_variation = null
-shader_parameter/grime_amount = 0.45
-shader_parameter/grime_height = null
-shader_parameter/grime_color = Color(0.1, 0.095, 0.085, 1)
-shader_parameter/rust_amount = 0.15
-shader_parameter/rust_color = Color(0.38, 0.16, 0.07, 1)
-shader_parameter/edge_wear = 0.04
-shader_parameter/wetness = 0.35
-shader_parameter/emissive_color = null
-shader_parameter/emissive_energy = null
+shader = ExtResource("1_6c0rm")
+shader_parameter/base_color = null
+shader_parameter/tint_strength = 0.78
+shader_parameter/base_roughness = 0.82
+shader_parameter/specular_level = 0.5
+shader_parameter/gore = null
+shader_parameter/pattern_scale = null
+shader_parameter/skin_albedo_tex = ExtResource("5_6b6ph")
+shader_parameter/skin_normal_tex = ExtResource("7_450cq")
+shader_parameter/skin_orm_tex = ExtResource("8_cs7ey")
+shader_parameter/skin_height_tex = ExtResource("6_p5n7p")
+shader_parameter/has_skin_tex = true
+shader_parameter/has_height = true
+shader_parameter/skin_uv_scale = 0.11
+shader_parameter/normal_strength = 1.0
+shader_parameter/parallax_depth = 0.035
+shader_parameter/detail_normal_tex = ExtResource("2_eugn4")
+shader_parameter/has_detail = true
+shader_parameter/detail_uv_scale = 1.1
+shader_parameter/detail_strength = 0.45
+shader_parameter/flesh_albedo_tex = ExtResource("3_umvfn")
+shader_parameter/flesh_normal_tex = ExtResource("4_wmrhf")
+shader_parameter/has_flesh = true
+shader_parameter/scar_amount = 0.5
+shader_parameter/dirt_amount = 0.25
+shader_parameter/dirt_color = null
+shader_parameter/mucus_amount = 0.0
+shader_parameter/growth_amount = 0.15
+shader_parameter/growth_color = null
+shader_parameter/wetness = 0.1
+shader_parameter/cavity_wetness = 0.5
+shader_parameter/sss_strength = 0.35
+shader_parameter/sss_color = null
+shader_parameter/sss_depth = 0.6
+shader_parameter/rim_amount = 0.25
+shader_parameter/rim_tint = 0.5
+shader_parameter/emission_color = null
+shader_parameter/emission_energy = 0.0
+shader_parameter/vein_color = null
+shader_parameter/thermal = null
 shader_parameter/mark_count = null
 shader_parameter/marks = null
 shader_parameter/mark_info = null
