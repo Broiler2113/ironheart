@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://drje6c1r18d3g"
-path="res://.godot/imported/plan_serpentine.glb-bfd8d7229484b2cec5022a50b4eb7874.scn"
+uid="uid://fwf6kbxnlydg"
+path="res://.godot/imported/kaiju_naga.glb-37b7bb1e96e9e17a1eddeaf1702ed4ff.scn"
 
 [deps]
 
-source_file="res://assets/models/monsters/plan_serpentine.glb"
-dest_files=["res://.godot/imported/plan_serpentine.glb-bfd8d7229484b2cec5022a50b4eb7874.scn"]
+source_file="res://assets/models/monsters/kaiju_naga.glb"
+dest_files=["res://.godot/imported/kaiju_naga.glb-37b7bb1e96e9e17a1eddeaf1702ed4ff.scn"]
 
 [params]
 

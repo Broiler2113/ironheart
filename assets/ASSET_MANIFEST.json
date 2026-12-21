@@ -320,7 +320,7 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "e71b49141177819a994ea0b84b86da6e15b76c38501a5f1dba88af34ece121f5",
+      "sha256": "01c0fff6b1850d2370023be92b12dbe8cbd9683ab3b95906e789ff6a64621771",
       "local_paths": [
         "assets/models/monsters/part_core.glb",
         "assets/models/monsters/part_head.glb",
@@ -331,8 +331,7 @@
         "assets/models/monsters/part_right_arm.glb",
         "assets/models/monsters/part_right_leg.glb",
         "assets/models/monsters/part_tail.glb",
-        "assets/models/monsters/part_torso.glb",
-        "assets/models/monsters/plan_serpentine.glb"
+        "assets/models/monsters/part_torso.glb"
       ],
       "modifications": "10 sculpted severable part kits (Visual, Joint_Attach, WeakPoint_0, Wound_0, Stump) + 5 body-plan feature crests.",
       "used_in_slots": [
@@ -1868,7 +1867,8 @@
       "used_in_slots": [
         "monster.plan.biped",
         "monster.plan.flyer",
-        "monster.plan.quadruped"
+        "monster.plan.quadruped",
+        "monster.plan.serpentine"
       ],
       "approval": "approved",
       "provenance": "sourced",
@@ -1993,6 +1993,53 @@
         "oga_antlion_demon"
       ],
       "sha256": "022a24d1159804986add56c1310ee5126700b596ce539dbbbe3ac54d98730fea"
+    },
+    {
+      "id": "oga_scorpion",
+      "name": "Scorpion (sculpt)",
+      "type": "model",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/scorpion",
+      "author": "sunburn",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-21",
+      "local_paths": [
+        "assets/_source/oga_scorpion/scorpion.7z"
+      ],
+      "modifications": "None (raw source pack).",
+      "used_in_slots": [
+        "monster.plan.serpentine"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "08b717d9d5e7a5a89349997c366fa7769028ca06175589f084816ae2f03eee39"
+    },
+    {
+      "id": "kaiju_naga",
+      "name": "Serpentine kaiju (rigged naga, kitbashed from the Antlion Demon and Scorpion sculpts)",
+      "type": "model",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/antlion-demon",
+      "author": "sunburn",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-21",
+      "local_paths": [
+        "assets/models/monsters/kaiju_naga.glb"
+      ],
+      "modifications": "tools/derive_kaiju.py with tools/kaiju/naga.json: the Antlion Demon's upper body cut at the waist (capped); the Scorpion's plated abdomen and segmented tail cut from its body and laid along an S-shaped path on the ground as the serpent body (tapering width, stinger raised at its end); fused by a voxel remesh, decimated, rigged and weighted to MonsterBody's bones with the body and tail as one chain, posed (torso hunched, arms reaching) and scaled to 47 m; arms and body end cut with caps, eyes and core as copies of its own faces; back growths, tusks, horns, talons, dorsal spines and side claws are the barbed leg tips of the Antlion Demon.",
+      "used_in_slots": [
+        "monster.plan.serpentine"
+      ],
+      "approval": "approved",
+      "provenance": "derived",
+      "derived_from": [
+        "oga_antlion_demon",
+        "oga_scorpion"
+      ],
+      "sha256": "1973d8760bf6a6020c3c4422fa5e15cf2e396a8191d15db7be32653d891e7744"
     }
   ]
 }

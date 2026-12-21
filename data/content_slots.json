@@ -5467,16 +5467,18 @@
       "category": "monsters",
       "fallback_path": "res://data/monster/monster_gen.tres",
       "manifest_ids": [
-        "authored_monster_parts",
+        "kaiju_naga",
+        "oga_antlion_demon",
+        "oga_scorpion",
         "ac_leather008",
         "ac_travertine009",
         "ac_ivory001a",
         "ph_leather_red_02"
       ],
-      "path": "res://assets/models/monsters/plan_serpentine.glb",
+      "path": "res://assets/models/monsters/kaiju_naga.glb",
       "priority": 4.0,
       "slot_id": "monster.plan.serpentine",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "monsters",

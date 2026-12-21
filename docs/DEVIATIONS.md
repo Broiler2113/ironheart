@@ -1074,3 +1074,15 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   its hind legs, lowers and shrinks its head, and bakes that in as the rest
   pose. Antlion Demon leg tips (`barbs`) make its tusks and brow horns. Its
   standing height with the spikes puts the plan at 33 m.
+- **P5.21 The serpentine is a kitbashed naga.** No free serpent sculpt fit
+  the CC0 / CC-BY rule (the few on OpenGameArt are low-poly, share-alike or
+  GPL), so the serpentine plan joins two real sculpts by sunburn (CC-BY 3.0):
+  the Antlion Demon's upper body, cut at the waist, and the Scorpion's plated
+  abdomen and tail, laid by the derive's `kit` / `bend` step along an S on the
+  ground (widening it so the body tapers from the waist to the stinger). Its
+  chain of leg and tail bones runs down that body (`chain`, `parents`,
+  `next`), and MonsterBody keeps a sculpted serpent's pelvis on the ground
+  and runs a yaw wave down the chain as it moves (`_coiled`, `_wave`).
+  Antlion Demon leg tips (`barbs`, placed on the skin `near` a point) give
+  it tusks, horns, talons, a row of dorsal spines and side claws; barbs on a
+  severable limb's bones leave with it.

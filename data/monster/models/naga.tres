@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="KaijuModel" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/kaiju_model.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/monsters/kaiju_naga.glb" id="2_scene"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"naga"
+scene = ExtResource("2_scene")
+plan = 2
+height = 47.000
+radii = {
+&"Pelvis": 5.0359,
+&"Torso": 5.0937,
+&"Neck": 2.8633,
+&"Head": 4.3334,
+&"Jaw": 1.2909,
+&"Shoulder0": 2.8422,
+&"Elbow0": 2.0913,
+&"Hand0": 1.9610,
+&"Shoulder1": 2.4726,
+&"Elbow1": 1.9640,
+&"Hand1": 1.9759,
+&"Hip0": 5.6161,
+&"Knee0": 5.9242,
+&"Ankle0": 5.2834,
+&"Hip1": 4.2601,
+&"Knee1": 4.0019,
+&"Ankle1": 3.8591,
+&"Tail0": 3.4521,
+&"Tail1": 3.4733,
+&"Tail2": 3.4670,
+&"Tail3": 2.9405,
+&"Tail4": 4.0561,
+&"Tail5": 1.3492
+}
+tips = {
+&"Head": Vector3(0.0000, 45.8219, -7.8173),
+&"Jaw": Vector3(0.0000, 33.9962, -6.2077),
+&"Hand0": Vector3(-14.0143, 30.5603, -11.3329),
+&"Hand1": Vector3(14.0143, 30.5603, -11.3329),
+&"Ankle0": Vector3(6.7741, 4.6201, 15.7125),
+&"Ankle1": Vector3(-5.0273, 4.6201, 32.4583),
+&"Tail5": Vector3(2.0084, 22.4445, 50.7117)
+}
+sockets = {
+&"eye_l": Vector3(-1.2552, 44.7878, -9.0240),
+&"eye_r": Vector3(1.2552, 44.7878, -9.1511),
+&"core": Vector3(0.0000, 31.9844, -5.7455),
+&"plate_1": Vector3(0.7766, 35.4990, 4.2266),
+&"plate_2": Vector3(-0.2905, 32.7375, 5.2247),
+&"plate_3": Vector3(0.8481, 29.9760, 4.8112),
+&"plate_4": Vector3(-0.6691, 27.2144, 5.4305),
+&"plate_1_size": Vector3(3.2198, 1.7615, -4.2828),
+&"plate_2_size": Vector3(3.3958, 1.7615, -4.1966),
+&"plate_3_size": Vector3(4.0982, 1.7615, -3.0092),
+&"plate_4_size": Vector3(2.4080, 1.7615, -3.3348)
+}
+materials = {
+&"Eye_L": &"eye",
+&"Eye_R": &"eye",
+&"Core": &"core",
+&"Gash1_0": &"wound",
+&"Gash1_1": &"wound",
+&"Gash1_2": &"wound",
+&"Plate1": &"plate",
+&"Gash2_0": &"wound",
+&"Gash2_1": &"wound",
+&"Gash2_2": &"wound",
+&"Plate2": &"plate",
+&"Gash3_0": &"wound",
+&"Gash3_1": &"wound",
+&"Plate3": &"plate",
+&"Gash4_0": &"wound",
+&"Gash4_1": &"wound",
+&"Plate4": &"plate",
+&"Barbs_Jaw": &"plate",
+&"Barbs_Head": &"plate",
+&"Barbs_Hand0": &"plate",
+&"Barbs_Hand1": &"plate",
+&"Barbs_Hip0": &"plate",
+&"Barbs_Knee0": &"plate",
+&"Barbs_Ankle0": &"plate",
+&"Barbs_Hip1": &"plate",
+&"Barbs_Knee1": &"plate",
+&"Barbs_Ankle1": &"plate",
+&"Barbs_Tail0": &"plate",
+&"Stump_LeftArm": &"wound",
+&"LeftArm": &"skin",
+&"Stump_RightArm": &"wound",
+&"RightArm": &"skin",
+&"Stump_TailEnd": &"wound",
+&"TailEnd": &"skin",
+&"Body": &"skin"
+}

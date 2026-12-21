@@ -17,7 +17,7 @@ TEXCOORD_2/3), so MasterOrganic textures, wounds and marks stay on the skin as
 it bends. Writes data/monster/models/<id>.tres (KaijuModel: hitbox radii, bone
 tips, sockets).
 """
-import bpy, bmesh, sys, json, math, os
+import bpy, bmesh, sys, json, math, os, shutil, tempfile
 import numpy as np
 from mathutils import Vector, Matrix, Quaternion, Euler
 from mathutils.bvhtree import BVHTree
@@ -95,10 +95,41 @@ def loose_parts(bm):
     return parts
 
 
+def load_objects(rel, names):
+    """Objects `names` of the blend at `rel` (from a copy when it is the open one:
+    Blender cannot load the open file as a library)."""
+    path = os.path.join(ROOT, rel)
+    tmp = None
+    if os.path.abspath(path) == os.path.abspath(bpy.data.filepath):
+        path = tmp = shutil.copy(path, os.path.join(tempfile.gettempdir(), "lib_" + os.path.basename(path)))
+    with bpy.data.libraries.load(path) as (src, dst):
+        dst.objects = [n for n in src.objects if n in names]
+    if tmp:
+        os.remove(tmp)
+    return dst.objects
+
+
 def cap_holes(bm):
+    """Close bm's open ends: fill each hole, and fan the ones holes_fill skips
+    (loops that touch themselves at a vertex) from their centre."""
     edges = [e for e in bm.edges if e.is_boundary]
     if edges:
         bmesh.ops.triangulate(bm, faces=bmesh.ops.holes_fill(bm, edges=edges, sides=0)["faces"])
+    left = {e for e in bm.edges if e.is_boundary}
+    while left:
+        loop, stack = set(), [left.pop()]
+        while stack:
+            e = stack.pop()
+            loop.add(e)
+            for v in e.verts:
+                for e2 in v.link_edges:
+                    if e2 in left:
+                        left.discard(e2)
+                        stack.append(e2)
+        c = bm.verts.new(sum((v.co for e in loop for v in e.verts), Vector()) / (2 * len(loop)))
+        for e in loop:
+            lp = next(lp for lp in e.link_loops)
+            bm.faces.new((lp.link_loop_next.vert, lp.vert, c))
 
 
 def polyline(P):
@@ -119,7 +150,8 @@ def path_at(P, f):
 
 def bend_points(V, b):
     """Lay a tube along `path`: each point keeps its arc length along `spine`
-    (stretched to the path's length) and its offset across it (times `width`),
+    (stretched to the path's length) and its offset across it (times `width`, or
+    the `width` list's value at the spine point, interpolated along it),
     with the spine's frame (tangent, `side`, tangent x side) turned onto the
     path's (tangent, up x tangent, up). Returns the new points and which to drop
     (past the spine's start, or farther than `radius` from it)."""
@@ -145,7 +177,8 @@ def bend_points(V, b):
     T2 = nrm(qT[k] * (1.0 - u)[:, None] + qT[k + 1] * u[:, None])
     B2 = nrm(np.cross(np.array([0.0, 0.0, 1.0]), T2))
     U2 = np.cross(T2, B2)
-    return Q[k] + u[:, None] * qseg[k] + (a[:, None] * B2 + c[:, None] * U2) * b["width"], drop
+    w = np.interp(sarc[j] + tj * sln[j], sarc, np.broadcast_to(np.array(b["width"], dtype=float), sarc.shape))
+    return Q[k] + u[:, None] * qseg[k] + (a[:, None] * B2 + c[:, None] * U2) * w[:, None], drop
 
 
 # Joints along a kit piece's path (`chain`: [name, fraction of its length]).
@@ -241,10 +274,8 @@ for sl in SPEC.get("slice", []):
     bm.to_mesh(body.data)
     bm.free()
 for kt in SPEC.get("kit", []):
-    with bpy.data.libraries.load(os.path.join(ROOT, kt["src"])) as (src, dst):
-        dst.objects = [n for n in src.objects if n in kt["objects"]]
     bm = bmesh.new()
-    for so in dst.objects:
+    for so in load_objects(kt["src"], kt["objects"]):
         me = so.data.copy()
         me.transform(so.matrix_world)
         bm.from_mesh(me)
@@ -525,11 +556,8 @@ def spike_sources(g):
     """Kitbash parts: the barbed leg tips of another real sculpt (`growths`), each
     cut a `keep` share of the object's height from its tip, capped, decimated,
     and set with its base at the origin, pointing up +Z, 1 long."""
-    path = os.path.join(ROOT, g["src"])
-    with bpy.data.libraries.load(path) as (src, dst):
-        dst.objects = [n for n in src.objects if n in g["objects"]]
     out = []
-    for so in dst.objects:
+    for so in load_objects(g["src"], g["objects"]):
         me = so.data.copy()
         me.transform(so.matrix_world)
         co = np.zeros(len(me.vertices) * 3, dtype=np.float32)
@@ -635,11 +663,16 @@ for i in range(4):
     sockets["plate_%d" % (i + 1)] = ((mn + mx) / 2, n)
     plate_size["plate_%d" % (i + 1)] = mx - mn
 # Barbs: more of the kitbashed spikes where a ray hits the skin (tusks, horns),
-# aimed between its normal and `aim` (the ray's frame), joined per bone.
+# or on the skin nearest a point (`near`: [point, bone]), aimed between its
+# normal and `aim` (the ray's frame), joined per bone.
 barbs = {}
 for k, b in enumerate(SPEC.get("barbs", [])):
-    at, nn = ray(*b["ray"])
-    M = PM.get(b["ray"][2] if len(b["ray"]) > 2 else None, N2)
+    if "near" in b:
+        M = PM.get(b["near"][1], N2)
+        at, nn = bvh.find_nearest(M @ (N @ Vector(b["near"][0])))[:2]
+    else:
+        at, nn = ray(*b["ray"])
+        M = PM.get(b["ray"][2] if len(b["ray"]) > 2 else None, N2)
     d = (nn * b.get("normal", 0.3) + (M.to_3x3() @ nd(b["aim"])).normalized()).normalized()
     L = H * b["length"]
     src = spikes[b.get("spike", k) % len(spikes)]
@@ -727,8 +760,7 @@ def sever(name, joint, toward, along, radius):
         bm = bmesh.new()
         bm.from_mesh(o.data)
         old = list(bm.faces)
-        new = bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)["faces"]
-        bmesh.ops.triangulate(bm, faces=new)
+        cap_holes(bm)
         if nm:
             bmesh.ops.delete(bm, geom=old, context="FACES")
             bmesh.ops.reverse_faces(bm, faces=list(bm.faces))

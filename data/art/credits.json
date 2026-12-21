@@ -57,6 +57,17 @@
       "approval": "approved"
     },
     {
+      "id": "kaiju_naga",
+      "name": "Serpentine kaiju (rigged naga, kitbashed from the Antlion Demon and Scorpion sculpts)",
+      "type": "model",
+      "author": "sunburn",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/antlion-demon",
+      "approval": "approved"
+    },
+    {
       "id": "kaiju_tortoise",
       "name": "Quadruped kaiju (rigged, from the Tortoise sculpt)",
       "type": "model",
@@ -87,6 +98,17 @@
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "source_name": "OpenGameArt.org",
       "source_url": "https://opengameart.org/content/lizardman",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_scorpion",
+      "name": "Scorpion (sculpt)",
+      "type": "model",
+      "author": "sunburn",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/scorpion",
       "approval": "approved"
     },
     {

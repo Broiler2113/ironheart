@@ -17,6 +17,7 @@ const ORGANIC: String = "res://data/monster/organic/%s.tres"
 ## Body plan -> its sculpted body (tools/derive_kaiju.py).
 const MODELS: Dictionary = {BodyPlan.Style.BIPED: "res://data/monster/models/lizard.tres",
 	BodyPlan.Style.QUADRUPED: "res://data/monster/models/tortoise.tres",
+	BodyPlan.Style.SERPENTINE: "res://data/monster/models/naga.tres",
 	BodyPlan.Style.FLYER: "res://data/monster/models/fly.tres"}
 ## A model mesh's part index in the skin shader's part_damage[] (tools/derive_kaiju.py PARTS).
 const PARTS: Array[StringName] = [&"core", &"head", &"jaw", &"left_arm", &"right_arm", &"tail", &"plate_1", &"plate_2",
@@ -107,6 +108,7 @@ var _limb_kick_vel: Array[float] = [0.0, 0.0]
 ## 1 on the primitive layout (its pose() angles bend straight limbs into a
 ## stance); 0 on a model, whose sculpted pose is the stance.
 var _rest_k: float = 1.0
+var _coiled: bool = false  ## a sculpted serpent: its body lies on the ground from the pelvis
 
 ## The sculpted body, when the plan has one.
 var model: KaijuModel
@@ -185,6 +187,7 @@ func _build_primitives(stats: MonsterStats) -> void:
 ## a material per mesh by KaijuModel.materials.
 func _build_model(stats: MonsterStats) -> void:
 	_rest_k = 0.0
+	_coiled = _plan == BodyPlan.Style.SERPENTINE
 	_torso_rest = 0.0
 	_neck_rest = 0.0
 	_shoulder_rest = 0.0
@@ -282,6 +285,12 @@ func _build_model(stats: MonsterStats) -> void:
 	var piece_root: Dictionary = {&"LeftArm": shoulders[0], &"RightArm": shoulders[1], &"TailEnd": tail[SEVER_TAIL_AT],
 		&"Plate1": plates[&"plate_1"], &"Plate2": plates[&"plate_2"], &"Plate3": plates[&"plate_3"], &"Plate4": plates[&"plate_4"]}
 	var stump_of: Dictionary = {&"Stump_LeftArm": &"left_arm", &"Stump_RightArm": &"right_arm", &"Stump_TailEnd": &"tail"}
+	# Barbs on a severable limb's bones (Barbs_<bone>) go with it.
+	for root: Node3D in [shoulders[0], shoulders[1], tail[SEVER_TAIL_AT]]:
+		var under: Array[Node] = root.find_children("*", "Node3D", true, false)
+		under.append(root)
+		for p: Node in under:
+			piece_root[StringName("Barbs_" + p.name)] = root
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(stats.display_name) ^ hash(stats.skin_hue)
 	_skin_seed = rng.randf() * 10.0
@@ -465,7 +474,9 @@ func _rebind_monster_mats(n: Node) -> void:
 ## Part types' model sizes (MonsterStats.part_scale, by slot). Legs, and
 ## a quadruped's forelegs, keep theirs: the feet must stay on the ground.
 func _size_parts(sizes: Dictionary) -> void:
-	var joints: Dictionary = {&"head": [head], &"tail": [tail[0]], &"plate": plates.values()}
+	var joints: Dictionary = {&"head": [head], &"plate": plates.values()}
+	if not _coiled:
+		joints[&"tail"] = [tail[0]]
 	if not _quad():
 		joints[&"arm"] = shoulders
 	for slot: StringName in joints:
@@ -746,6 +757,12 @@ func _build_tail() -> void:
 		pos = Vector3(0.0, 0.0, length)
 
 
+## A coiled body's yaw at chain joint `j` (from the pelvis): a wave that runs
+## down it as it moves, and a slow sway at rest.
+func _wave(j: float, stride_phase: float, gait: float) -> float:
+	return sin(stride_phase - j * 0.9) * 0.12 * gait + sin(_t * 0.9 - j * 0.6) * 0.04
+
+
 func _quad() -> bool:
 	return _plan == BodyPlan.Style.QUADRUPED
 
@@ -785,9 +802,11 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 		_act[i] = move_toward(_act[i], act_target[i], delta * 7.0) if delta > 0.0 else act_target[i]
 	var breath: float = sin(_t * 1.3)
 	var bob: float = absf(sin(stride_phase)) * gait
-	pelvis.position.y = _pelvis_y * (1.0 - collapse * 0.67) - bob * 1.2 + breath * 0.15
-	pelvis.rotation.x = -collapse * 0.25 + stagger * 0.12
-	pelvis.rotation.z = limp * 0.07 * sin(stride_phase) + stagger * 0.05 * sin(_t * 5.0) + _flinch.z
+	# A coiled body stays on the ground: the pelvis carries all of it.
+	var upright: float = 0.0 if _coiled else 1.0
+	pelvis.position.y = _pelvis_y * (1.0 - collapse * 0.67 * upright) - bob * 1.2 * upright + breath * 0.15
+	pelvis.rotation.x = (-collapse * 0.25 + stagger * 0.12) * upright
+	pelvis.rotation.z = (limp * 0.07 * sin(stride_phase) + stagger * 0.05 * sin(_t * 5.0) + _flinch.z) * upright
 	torso.rotation.x = _torso_rest + breath * 0.015 + stagger * 0.4 - collapse * _collapse_tip + _act[Act.REAR] * 0.5 - _act[Act.LUNGE] * 0.25 + _flinch.x
 	torso.rotation.y = -_act[Act.TAIL] * 0.3 + _act[Act.THRASH] * 0.15 + _flinch.y
 	for i: int in 2:
@@ -796,7 +815,13 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 		var lift: float = maxf(0.0, cos(ph)) * gait
 		var stomp: float = _act[Act.STOMP] if i == 1 else 0.0
 		var side: float = -1.0 if i == 0 else 1.0
-		if _plan == BodyPlan.Style.SERPENTINE:
+		if _coiled:
+			# The sculpted S of the body: a wave runs down it as it moves.
+			var j: float = float(i * 3)
+			hips[i].rotation = Vector3(0.0, _wave(j, stride_phase, gait), 0.0)
+			knees[i].rotation = Vector3(0.0, _wave(j + 1.0, stride_phase, gait), 0.0)
+			ankles[i].rotation = Vector3(0.0, _wave(j + 2.0, stride_phase, gait), 0.0)
+		elif _plan == BodyPlan.Style.SERPENTINE:
 			# Coils lie on the ground and undulate as it moves.
 			hips[i].rotation = Vector3(-PI * 0.5, side * (0.55 + sin(ph) * 0.3 * gait + breath * 0.02), 0.0)
 			knees[i].rotation = Vector3(0.0, 0.0, -side * (1.1 + sin(ph + 1.2) * 0.4 * gait))

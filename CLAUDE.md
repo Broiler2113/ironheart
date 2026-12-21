@@ -253,7 +253,10 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   proboscis as jaw, wings and middle legs as `rigid` raw pieces on the
   Wing0/Wing1 and Torso bones; the quadruped the upright Tortoise, bent onto
   all fours by the spec's `pose` (baked in as its rest), with Antlion `barbs`
-  as tusks and horns). Pivots sit at the bones, `_sync_skeleton`
+  as tusks and horns; the serpentine a naga: the Antlion's upper body on the
+  Scorpion's abdomen and tail, laid along an S by the spec's `kit` / `bend`,
+  its leg and tail bones a `chain` down that body, which MonsterBody keeps on
+  the ground and waves as it moves (`_coiled`)). Pivots sit at the bones, `_sync_skeleton`
   poses the skeleton from them (plus crook and twitch); bind position, part
   and normal ride in UV, UV2 and CUSTOM0 for MasterOrganic (`skinned`,
   `part_damage`); marks are in bind space; detached pieces are skinned on
