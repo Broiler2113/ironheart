@@ -79,6 +79,17 @@
       "approval": "approved"
     },
     {
+      "id": "mech_chassis",
+      "name": "Player mech chassis (kitbashed from UNIT 666 and the Mech Character model)",
+      "type": "model",
+      "author": "Esteban Lopez (elopez7); Colorado Stark",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/unit-666-mech",
+      "approval": "approved"
+    },
+    {
       "id": "oga_antlion_demon",
       "name": "Antlion Demon (sculpt)",
       "type": "model",
@@ -131,6 +142,17 @@
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "source_name": "OpenGameArt.org",
       "source_url": "https://opengameart.org/content/tortoise-high-poly",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_unit666",
+      "name": "UNIT 666 mech",
+      "type": "model",
+      "author": "Esteban Lopez (elopez7)",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/unit-666-mech",
       "approval": "approved"
     },
     {
@@ -353,6 +375,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
       "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_mech_character",
+      "name": "Mech Character Model",
+      "type": "model",
+      "author": "Colorado Stark",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/mech-character-model",
       "approval": "approved"
     },
     {

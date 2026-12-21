@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "slot_count": 496,
+  "slot_count": 497,
   "slots": [
     {
       "category": "materials",
@@ -5900,6 +5900,19 @@
       "priority": 5,
       "slot_id": "biome.volcanic.kit",
       "status": "generated"
+    },
+    {
+      "category": "mech",
+      "fallback_path": "res://scripts/mech/mech_body.gd",
+      "manifest_ids": [
+        "mech_chassis",
+        "oga_unit666",
+        "oga_mech_character"
+      ],
+      "path": "res://assets/models/mech/chassis.glb",
+      "priority": 1,
+      "slot_id": "mech.player.chassis",
+      "status": "real"
     }
   ]
 }

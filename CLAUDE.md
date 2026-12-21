@@ -294,6 +294,17 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `AttackMotion.weights` blends `MonsterAI._pose`'s rest and strike poses
   (anticipation, strike on the hit frame, follow-through, recovery);
   `test_monster_motion` checks foot slide and hit-frame timing.
+- Mech redesign (user art direction: a sci-fi industrial mech): `MechBody`
+  builds on `assets/models/mech/chassis.glb` (`tools/fetch_mech.py`, then
+  `tools/derive_mech.py`: UNIT 666's hull, pelvis and legs with the Mech
+  Character's forearms, fists, punch rods and thigh struts; one node per
+  piece with its origin on its pivot). Pieces wear `armor_plate.gdshader` on
+  their texture set (`assets/textures/mech/<set>_<map>.png`) tinted by the
+  paint. `MechBody.plates` wear a component's marks, `MechBody.armor` flies
+  off when its armor is gone, `hull_meshes` are on `Layers.RENDER_OWN_HULL`
+  for the player (the pilot's camera leaves them out). The arms pitch at the
+  shoulders; the hull only turns. Look-dev: `monster_lookdev` token
+  `mech:1` (or `mech:<hex paint>`, with `punch`, `pitch`, `twist`).
 
 ## Run / test
 

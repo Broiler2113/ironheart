@@ -348,27 +348,31 @@ func test_repair_choice_via_number_key_and_schematic_click() -> void:
 	assert_eq(mech.integrity.repairing, &"sensors")
 
 
-## Spec v2 14: hits mark the part's plate; a destroyed part's plate flies
-## off and a repair puts it back with fewer marks.
+## Spec v2 14: hits mark the part's piece where they land; a destroyed part's
+## armor flies off and a repair puts it back with fewer marks.
 func test_hits_mark_plates_and_lost_plates_fly_off() -> void:
 	var plate: MeshInstance3D = mech.body.plates[&"left_arm"]
-	var at: Vector3 = plate.global_position + plate.global_basis.y * 0.5
+	var pad: MeshInstance3D = mech.body.armor[&"left_arm"][0]
+	var mid: Vector3 = plate.mesh.get_aabb().get_center()
+	var at: Vector3 = plate.global_transform * mid + Vector3.UP * 6.0
 	Combat.hit(mech.body.hitboxes[&"left_arm"], DamageInfo.make(80.0, DamageInfo.Type.KINETIC, at, Vector3.DOWN, null))
 	var marks: DamageMarks = mech.integrity.marks[&"left_arm"]
 	assert_eq(marks.size(), 1)
 	assert_eq(marks.type[0], DamageMarks.Type.DENT)
-	assert_almost_eq(marks.pos[0].y, 0.2, 0.001, "on the plate's top face")
-	var mat := plate.material_override as ShaderMaterial
+	var hit: Vector3 = plate.global_transform * marks.pos[0]
+	assert_almost_eq(Vector2(hit.x, hit.z), Vector2(at.x, at.z), Vector2.ONE * 0.01, "straight under the shot")
+	assert_between(marks.pos[0].y, mid.y, plate.mesh.get_aabb().end.y + 0.001, "on the forearm's top")
+	var mat := plate.get_surface_override_material(0) as ShaderMaterial
 	assert_eq(int(mat.get_shader_parameter(&"mark_count")), 1, "the shader shows it")
 	_cripple(&"left_arm", 0.01)
 	Combat.hit(mech.body.hitboxes[&"left_arm"], DamageInfo.make(400.0, DamageInfo.Type.KINETIC, at, Vector3.DOWN, null))
 	assert_true(mech.integrity.destroyed(&"left_arm"))
 	assert_false(mech.destroyed)
-	assert_false(plate.visible, "the plate flew off")
-	assert_true(mech.body.plates[&"torso"].visible)
+	assert_false(pad.visible, "the shoulder pad flew off")
+	assert_true(mech.body.armor[&"torso"][0].visible)
 	mech.integrity.start_repair(&"left_arm")
 	_run(mech.stats.repair_duration + 0.1)
-	assert_true(plate.visible, "repaired")
+	assert_true(pad.visible, "repaired")
 	assert_eq(int(mat.get_shader_parameter(&"mark_count")), marks.size())
 
 

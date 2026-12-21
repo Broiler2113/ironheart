@@ -2308,6 +2308,86 @@
       "approval": "approved",
       "provenance": "sourced",
       "derived_from": []
+    },
+    {
+      "id": "oga_unit666",
+      "name": "UNIT 666 mech",
+      "type": "model",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/unit-666-mech",
+      "author": "Esteban Lopez (elopez7)",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-21",
+      "local_paths": [
+        "assets/_source/oga_unit666/unit666_low.zip"
+      ],
+      "modifications": "Repacked: only the files the derived chassis uses (UNIT_666/Mech_low).",
+      "used_in_slots": [
+        "mech.player.chassis"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "27a743196478cefcbf5057ef3e9a73b4c824b8c61116a351c4b8e98dc6ce1200"
+    },
+    {
+      "id": "oga_mech_character",
+      "name": "Mech Character Model",
+      "type": "model",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/mech-character-model",
+      "author": "Colorado Stark",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-21",
+      "local_paths": [
+        "assets/_source/oga_mech_character/mech_character.zip"
+      ],
+      "modifications": "Repacked: only the files the derived chassis uses (Mech/Mech.FBX, Mech/Mech_D.tga, Mech/Mech_N.tga, Mech/Mech_S.tga).",
+      "used_in_slots": [
+        "mech.player.chassis"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "2013c252ed3ad15f19f806a6e75ed37a5c8091e36e5d63771e48689a0586f3b7"
+    },
+    {
+      "id": "mech_chassis",
+      "name": "Player mech chassis (kitbashed from UNIT 666 and the Mech Character model)",
+      "type": "model",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/unit-666-mech",
+      "author": "Esteban Lopez (elopez7); Colorado Stark",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-21",
+      "local_paths": [
+        "assets/models/mech/chassis.glb",
+        "assets/textures/mech/unit_body_albedo.png",
+        "assets/textures/mech/unit_body_orm.png",
+        "assets/textures/mech/unit_body_emission.png",
+        "assets/textures/mech/unit_body_normal.png",
+        "assets/textures/mech/unit_attach_albedo.png",
+        "assets/textures/mech/unit_attach_orm.png",
+        "assets/textures/mech/unit_attach_emission.png",
+        "assets/textures/mech/unit_attach_normal.png",
+        "assets/textures/mech/mech_char_albedo.png",
+        "assets/textures/mech/mech_char_normal.png",
+        "assets/textures/mech/mech_char_orm.png"
+      ],
+      "modifications": "tools/derive_mech.py: UNIT 666 turned, scaled x3, hull cut at the waist and capped, guns left out, pieces grouped per joint; the Mech Character's fingers curled into fists and its forearms, hands, upper arms and thighs cut out by bone and fitted onto the joints; normal maps' green flipped to OpenGL; the Mech Character's albedo desaturated to 35% and its ORM map derived from its specular map.",
+      "used_in_slots": [
+        "mech.player.chassis"
+      ],
+      "approval": "approved",
+      "provenance": "derived",
+      "derived_from": [
+        "oga_unit666",
+        "oga_mech_character"
+      ],
+      "sha256": "ffe3d996e8480bf9521cd48e5469406576d1468709ec3e7f8c96b5d6887abc42"
     }
   ]
 }

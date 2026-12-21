@@ -31,8 +31,8 @@ scripts/mech/cockpit.gd	MeshUtil.flat_material	6
 scripts/mech/cockpit.gd	MeshUtil.primitive	21
 scripts/mech/cockpit.gd	StandardMaterial3D	1
 scripts/mech/mech.gd	SphereMesh	1
-scripts/mech/mech_body.gd	MeshUtil.flat_material	3
-scripts/mech/mech_body.gd	MeshUtil.primitive	44
+scripts/mech/mech_body.gd	MeshUtil.flat_material	2
+scripts/mech/mech_body.gd	MeshUtil.primitive	22
 scripts/mech/panel_control.gd	MeshUtil.flat_material	4
 scripts/mech/panel_control.gd	MeshUtil.primitive	6
 scripts/monster/acid_pool.gd	CylinderMesh	1

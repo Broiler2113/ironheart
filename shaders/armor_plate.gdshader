@@ -1,12 +1,15 @@
 shader_type spatial;
-// Mech armor plate with damage marks (spec v2 14), object space: dents and
-// cracks push the subdivided surface in and tilt its normals, scorches
-// darken and roughen it, chips knock the paint off to bare metal, cracks
-// draw dark lines across the dent.
+// Mech armor on its real texture set (albedo, normal, ORM, emission) tinted by
+// the paint, with damage marks (spec v2 14) in object space: dents and cracks
+// darken the surface and tilt it toward the bowl's middle, scorches darken and
+// roughen it, chips knock the paint off to bare metal, cracks draw dark lines.
 
-uniform vec3 base_color : source_color = vec3(0.32, 0.34, 0.36);
-uniform float base_roughness = 0.55;
-uniform float base_metallic = 0.6;
+uniform sampler2D albedo_tex : source_color, hint_default_white, filter_linear_mipmap_anisotropic;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap_anisotropic;
+uniform sampler2D emission_tex : source_color, hint_default_black, filter_linear_mipmap;
+uniform vec3 tint : source_color = vec3(1.0);
+uniform float emission_energy = 1.0;
 uniform int mark_count = 0;
 uniform vec4 marks[32];      // xyz position, w radius
 uniform vec2 mark_info[32];  // x depth (m), y type: 0 dent, 1 scorch, 2 crack, 3 chip
@@ -30,33 +33,15 @@ float noise(vec3 x) {
 }
 
 void vertex() {
-	vec3 v = VERTEX;
-	vec3 n = NORMAL;
-	for (int i = 0; i < mark_count; i++) {
-		int t = int(mark_info[i].y + 0.5);
-		if (t != 0 && t != 2) {
-			continue;
-		}
-		vec3 o = v - marks[i].xyz;
-		float d = length(o);
-		float r = marks[i].w;
-		if (d >= r) {
-			continue;
-		}
-		float f = 1.0 - smoothstep(0.0, r, d);
-		float dep = mark_info[i].x;
-		VERTEX -= NORMAL * dep * f;
-		// The bowl's slope faces its middle.
-		n -= (o / max(d, 0.001)) * (dep / r) * 6.0 * f * (1.0 - f);
-	}
-	NORMAL = normalize(n);
-	obj_pos = v;
+	obj_pos = VERTEX;
 }
 
 void fragment() {
-	vec3 col = base_color * (0.9 + 0.2 * noise(obj_pos * 1.3));
-	float rough = base_roughness;
-	float metal = base_metallic;
+	vec3 orm = texture(orm_tex, UV).rgb;
+	vec3 col = texture(albedo_tex, UV).rgb * tint;
+	float rough = orm.g;
+	float metal = orm.b;
+	vec3 bend = vec3(0.0);
 	for (int i = 0; i < mark_count; i++) {
 		vec3 o = obj_pos - marks[i].xyz;
 		float d = length(o);
@@ -77,14 +62,21 @@ void fragment() {
 			metal = mix(metal, 1.0, c);
 			rough = mix(rough, 0.3, c);
 		} else {
-			col *= 1.0 - 0.3 * f;
+			float g = 1.0 - smoothstep(0.0, r, d);
+			col *= 1.0 - 0.35 * f;
+			// The bowl's slope faces its middle.
+			bend -= (o / max(d, 0.001)) * (mark_info[i].x / r) * 6.0 * g * (1.0 - g);
 			if (t == 2) {
 				float line = (1.0 - smoothstep(0.0, 0.035, abs(noise(q * 2.5) - 0.5))) * f;
 				col = mix(col, vec3(0.02), line);
 			}
 		}
 	}
+	NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * bend);
+	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	ALBEDO = col;
 	ROUGHNESS = rough;
 	METALLIC = metal;
+	AO = orm.r;
+	EMISSION = texture(emission_tex, UV).rgb * emission_energy;
 }

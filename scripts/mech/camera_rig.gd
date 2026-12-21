@@ -33,6 +33,7 @@ func setup(mech_stats: MechStats, eye_pos: Vector3) -> void:
 	camera.name = "Camera"
 	camera.near = 0.05
 	camera.far = 4000.0
+	camera.cull_mask &= ~Layers.RENDER_OWN_HULL
 	camera.fov = Settings.vertical_fov(Settings.fov)
 	add_child(camera)
 	camera.make_current()

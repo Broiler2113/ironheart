@@ -25,3 +25,6 @@ const MONSTER_SHOTS: int = WORLD | BUILDINGS | LOW_BUILDINGS | MECH_HITBOX
 ## ground decals.
 const RENDER_WORLD: int = 1 << 0
 const RENDER_CREATURES: int = 1 << 1
+## The player's own hull, which the pilot's camera leaves out (it would fill
+## the windows).
+const RENDER_OWN_HULL: int = 1 << 2

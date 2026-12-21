@@ -1146,3 +1146,36 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   springs (the sculpts have no separate pieces for them), no idle flex or
   roar, and no turning radius in `MotionProfile` (turning stays
   `MonsterStats.turn_rate_deg`).
+- **P5.31 The mech is a kitbash of two sourced models (user art direction:
+  a sci-fi industrial mech).** `tools/derive_mech.py` builds
+  `assets/models/mech/chassis.glb` from UNIT 666 (CC-BY 4.0: hull, pelvis,
+  legs, shoulder pads; scaled x3 to 26.6 m, its guns left out) and the Mech
+  Character model (CC0: forearms, fists curled from its rig, upper arms as
+  the punch rods, thighs as the struts under UNIT 666's thigh shells). The
+  hull is cut at its waist (15 m) into the turning hull and the fixed
+  pelvis. The rig follows the model: hips 10.8 m (were 14), knees 5.9 m,
+  shoulders 10.85 m out at 19.6 m (were 7.4 m out at 23.3 m); the cockpit
+  anchor, the torso pivot and the elbow and fist offsets are unchanged.
+  The hull no longer pitches: the cockpit (upper pivot) pitches and the arms
+  pitch at their shoulders, so the pads stay on their sockets. A punch
+  swings the arm 0.5 rad inward and 0.5 rad up (were 0.32 and 0.26), so a
+  thrown fist crosses the windshield (21 degrees aside, 11 down) and lands
+  higher on a kaiju. The legs and hull are wider than the 5.5 m collision
+  capsule, which is unchanged (the mech plows through buildings, and a
+  wider capsule would change how it moves in the packed streets).
+- **P5.32 Marks and flying armor are separate pieces.** `MechBody.plates`
+  is the piece that wears a component's marks (the hull carries cockpit,
+  torso and reactor marks together, up to the shader's 32), `MechBody.armor`
+  what flies off when the component's armor is gone (shoulder pads, thigh
+  shells, the front hose cluster, the sensor mast; the cockpit and reactor
+  have none). A mark lands where the hit's line meets the piece
+  (`TriangleMesh.intersect_ray`). Dents shade and tilt the surface in the
+  fragment shader instead of pushing vertices (the low-poly pieces have too
+  few to bend).
+- **P5.33 Enemy chassis kits are no longer mounted.** The nine generated
+  silhouette kits (boxes stacked on the hull) clashed with the real model
+  and are generated art under v2.4; enemy mechs differ by paint (the texture
+  tint) and chassis scale. The kit GLBs stay until the P7 purge.
+- The pilot's camera leaves out the own hull, sensor mast and front hoses
+  (`Layers.RENDER_OWN_HULL`), which would fill the windows; they still cast
+  shadows.

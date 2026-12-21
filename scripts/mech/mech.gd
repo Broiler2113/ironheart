@@ -187,7 +187,6 @@ func _ready() -> void:
 		body.paint = faction_paint
 		body.accent_color = faction_accent
 		body.chassis_scale = chassis_scale
-		body.chassis_id = enemy_def.chassis_id if enemy_def != null else &""
 		body.hitbox_layer = Layers.ENEMY_MECH_HITBOX
 	elif RunState.active:
 		body.paint = RunState.paint_color()
@@ -209,6 +208,8 @@ func _ready() -> void:
 		_thrusters.append(flame)
 
 	if not is_enemy:
+		for mi: MeshInstance3D in body.hull_meshes:
+			mi.layers = Layers.RENDER_OWN_HULL
 		cockpit = Cockpit.new()
 		cockpit.name = "Cockpit"
 		cockpit.mech = self
@@ -1013,29 +1014,29 @@ func _mark_plate(comp: StringName, info: DamageInfo, amount: float) -> void:
 	if not body.plates.has(comp) or amount <= 0.0:
 		return
 	var m: DamageMarks = integrity.marks[comp]
-	m.add(body.plate_point(comp, info.position), clampf(0.3 + sqrt(amount) * 0.05, 0.3, 1.6),
+	m.add(body.plate_point(comp, info.position, info.direction), clampf(0.3 + sqrt(amount) * 0.05, 0.3, 1.6),
 			clampf(amount / 1500.0, 0.03, 0.3), DamageMarks.kind_for(info.type, amount, false))
 	body.show_marks(comp, m)
 
 
-## Plates fly off when their part loses its armor or is destroyed, and come
-## back with a repair (spec v2 14). `fly` throws them as debris.
+## Armor flies off when its part loses its armor or is destroyed, and comes
+## back with a repair (spec v2 14). `fly` throws it as debris.
 func _sync_plates(fly: bool) -> void:
-	for c: StringName in body.plates:
-		var mi: MeshInstance3D = body.plates[c]
+	for c: StringName in body.armor:
 		var gone: bool = integrity.plate_gone(c)
-		if gone != mi.visible:
-			continue
-		mi.visible = not gone
-		if not (gone and fly):
-			continue
-		var at: Vector3 = mi.global_position
-		var out: Vector3 = _flat(at - global_position).normalized()
-		VfxManager.spawn(&"electric_arcs", at, out, 1.0)
-		var city := GameState.city as City
-		if city and city.debris:
-			city.debris.spawn(at + out, (mi.mesh as BoxMesh).size, velocity + out * 10.0 + Vector3.UP * 8.0,
-					((mi.material_override as ShaderMaterial).get_shader_parameter(&"base_color") as Color), self)
+		for mi: MeshInstance3D in body.armor[c]:
+			if gone != mi.visible:
+				continue
+			mi.visible = not gone
+			if not (gone and fly):
+				continue
+			var box: AABB = mi.global_transform * mi.mesh.get_aabb()
+			var at: Vector3 = box.get_center()
+			var out: Vector3 = _flat(at - global_position).normalized()
+			VfxManager.spawn(&"electric_arcs", at, out, 1.0)
+			var city := GameState.city as City
+			if city and city.debris:
+				city.debris.spawn(at + out, box.size, velocity + out * 10.0 + Vector3.UP * 8.0, body.paint, self)
 
 
 ## Glass cracks spread from where the hit lands, as seen from the seat
@@ -1369,10 +1370,10 @@ func debug_capture_setup(setup: String) -> void:
 	if names.has("marks"):
 		var r: RandomNumberGenerator = RunRng.stream(&"fx")
 		for c: StringName in body.plates:
-			var half: Vector3 = ((body.plates[c] as MeshInstance3D).mesh as BoxMesh).size * 0.5
+			var mi: MeshInstance3D = body.plates[c]
+			var box: AABB = mi.mesh.get_aabb()
 			for i: int in 12:
-				var p := Vector3(r.randf_range(-half.x, half.x), r.randf_range(-half.y, half.y), r.randf_range(-half.z, half.z))
-				var at: Vector3 = (body.plates[c] as MeshInstance3D).global_transform * (p * 1.5)
+				var at: Vector3 = mi.global_transform * (box.position + box.size * Vector3(r.randf(), r.randf(), r.randf()))
 				_mark_plate(c, DamageInfo.make(0.0, [0, 5, 2][i % 3], at, Vector3.ZERO, null), r.randf_range(40.0, 400.0))
 	if names.has("sensors"):
 		integrity.hp[&"sensors"] = integrity.max_hp(&"sensors") * 0.1

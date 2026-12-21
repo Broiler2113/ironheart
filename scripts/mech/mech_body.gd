@@ -1,31 +1,43 @@
 class_name MechBody
 extends Node3D
-## Visual rig of the mech built from primitives: legs (rotated to the legs
-## heading), torso twist pivot, pitch pivot carrying the cockpit, missile
-## pods and two arms (shoulder, elbow, forearm, fist; mount_weapon() puts the
-## loadout's weapon on each forearm), plus one Area3D hitbox per damage
-## component, and one armor plate per component that wears its damage marks
+## Visual rig of the mech on its real model (assets/models/mech/chassis.glb,
+## tools/derive_mech.py): legs (rotated to the legs heading), the hull turning
+## on its waist ring (torso pivot), a pitch pivot carrying the cockpit, two arms
+## that pitch at their shoulders (pad, elbow, forearm carrying the loadout's
+## weapon from mount_weapon(), fist, punch rod), one Area3D hitbox per damage
+## component, the mesh that wears each component's damage marks (`plates`) and
+## the armor that flies off when the component loses its armor (`armor`)
 ## (spec v2 14). -Z is forward.
 
 const COMPONENT_HITBOXES: Dictionary = {
-	# component: [parent ("upper" or "legs"), position, box size]
-	&"cockpit": ["upper", Vector3(0.0, 3.0, -3.6), Vector3(5.5, 3.6, 4.5)],
-	&"sensors": ["upper", Vector3(0.0, 5.6, -1.2), Vector3(3.0, 1.6, 3.0)],
-	&"torso": ["upper", Vector3(0.0, -0.2, 1.2), Vector3(10.0, 6.6, 7.6)],
-	&"reactor": ["upper", Vector3(0.0, 0.2, 5.4), Vector3(5.0, 4.0, 2.6)],
-	&"right_arm": ["upper", Vector3(7.8, -0.8, -5.4), Vector3(5.0, 6.0, 14.5)],
-	&"left_arm": ["upper", Vector3(-7.8, -0.8, -5.4), Vector3(5.0, 6.0, 14.5)],
-	&"legs": ["legs", Vector3(0.0, 7.5, 0.0), Vector3(9.0, 15.0, 6.5)],
+	# component: [parent ("torso", "legs" or "arm": that side's shoulder), position, box size]
+	&"cockpit": ["torso", Vector3(0.0, 7.0, -6.5), Vector3(6.0, 4.0, 5.0)],
+	&"sensors": ["torso", Vector3(-4.0, 9.1, 0.5), Vector3(3.0, 2.4, 3.0)],
+	&"torso": ["torso", Vector3(0.0, 4.0, 0.0), Vector3(12.0, 7.0, 10.0)],
+	&"reactor": ["torso", Vector3(0.0, 4.5, 7.0), Vector3(6.0, 5.0, 3.0)],
+	&"right_arm": ["arm", Vector3(0.0, -1.5, -3.5), Vector3(5.0, 8.0, 13.0)],
+	&"left_arm": ["arm", Vector3(0.0, -1.5, -3.5), Vector3(5.0, 8.0, 13.0)],
+	&"legs": ["legs", Vector3(0.0, 7.2, 0.0), Vector3(18.0, 14.0, 7.0)],
 }
+const CHASSIS: PackedScene = preload("res://assets/models/mech/chassis.glb")
 const PLATE_SHADER: Shader = preload("res://shaders/armor_plate.gdshader")
-## Plates are subdivided about this often (m) so dents bend them.
-const PLATE_STEP: float = 0.5
-## Elbow position under the shoulder in the guard pose, and how far the
-## forearm pistons forward on a punch.
+## Model pieces that wear each component's marks (several components may
+## share one), and those that fly off when its armor is gone.
+const MARKS_ON: Dictionary[StringName, String] = {&"cockpit": "Hull", &"torso": "Hull", &"reactor": "Hull",
+	&"sensors": "Sensors", &"legs": "Pelvis", &"left_arm": "Forearm_L", &"right_arm": "Forearm_R"}
+const ARMOR: Dictionary = {&"torso": ["TorsoArmor"], &"sensors": ["Sensors"],
+	&"legs": ["Shell_L", "Shell_R"], &"left_arm": ["Pad_L"], &"right_arm": ["Pad_R"]}
+## Elbow position under the shoulder in the guard pose, the forearm's length,
+## and how far the forearm pistons forward on a punch.
 const ELBOW: Vector3 = Vector3(0.0, -2.6, -1.8)
+const FOREARM: float = 9.2
 const PUNCH_REACH: float = 5.5
 ## Forearms tilt up a little at guard so the fists show in the side windows.
 const GUARD_TILT: float = 0.08
+## How far a punch swings the arm inward and up (rad) to meet the aim line
+## (and cross the windshield).
+const PUNCH_INWARD: float = 0.5
+const PUNCH_RISE: float = 0.5
 const SPIKE_REST_Z: float = -6.0
 const TORSO_Y: float = 15.5
 const HULL_COLOR: Color = Color(0.32, 0.34, 0.36)
@@ -34,7 +46,6 @@ const HULL_COLOR: Color = Color(0.32, 0.34, 0.36)
 var paint: Color = HULL_COLOR
 var accent_color: Color = Color(0.85, 0.42, 0.12)
 var chassis_scale: Vector3 = Vector3.ONE
-var chassis_id: StringName = &""
 var hitbox_layer: int = Layers.MECH_HITBOX
 var legs_pivot: Node3D
 var torso_pivot: Node3D
@@ -45,11 +56,16 @@ var mounts: Array[Mount] = [null, null]
 var missile_ports: Array[Marker3D] = []
 var thrusters: Array[Node3D] = []
 var hitboxes: Dictionary = {}  ## component -> Area3D
-## component -> armor plate (MeshInstance3D wearing armor_plate.gdshader).
+## component -> the model piece wearing its damage marks (armor_plate.gdshader).
 var plates: Dictionary = {}
+## component -> Array of model pieces that fly off when its armor is gone.
+var armor: Dictionary = {}
+## The hull pieces around the cockpit (Mech hides them from the pilot's camera).
+var hull_meshes: Array[MeshInstance3D] = []
 ## Module visual attachments (show_modules), by slot.
 var module_looks: Dictionary[StringName, Node3D] = {}
 
+static var _tri: Dictionary = {}  ## Mesh -> TriangleMesh (plate_point)
 var _hips: Array[Node3D] = []
 var _knees: Array[Node3D] = []
 var _shoulders: Array[Node3D] = []  ## left, right
@@ -57,6 +73,8 @@ var _elbows: Array[Node3D] = []
 var _fists: Array[Node3D] = []
 var _rods: Array[MeshInstance3D] = []
 var _arm_recoil: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
+var _pitch: float = 0.0
+var _marks: Dictionary = {}  ## component -> DamageMarks last shown
 var _hull: StandardMaterial3D
 var _dark: StandardMaterial3D
 var _accent: StandardMaterial3D
@@ -64,8 +82,8 @@ var _accent: StandardMaterial3D
 
 ## Where a module's look sits (on upper_pivot; legs on legs_pivot). Arm and
 ## shoulder modules show as their weapons and pods.
-const MODULE_SPOTS: Dictionary[StringName, Vector3] = {&"head": Vector3(0.0, 6.2, -1.0), &"torso": Vector3(0.0, -1.0, -3.3),
-	&"back": Vector3(0.0, 2.0, 5.8), &"utility": Vector3(5.5, -1.5, 2.0), &"legs": Vector3(0.0, 13.0, 3.6)}
+const MODULE_SPOTS: Dictionary[StringName, Vector3] = {&"head": Vector3(0.0, 4.6, -1.0), &"torso": Vector3(0.0, -4.5, -10.0),
+	&"back": Vector3(0.0, 0.5, 8.0), &"utility": Vector3(7.5, -6.0, 5.5), &"legs": Vector3(0.0, 12.0, 8.5)}
 
 
 ## A weapon mesh on one forearm.
@@ -82,77 +100,80 @@ func build() -> void:
 	_hull = MeshUtil.pbr_mat("green_metal_rust", paint.lerp(Color.WHITE, 0.25), 0.56, 0.52, 0.22)
 	_dark = MeshUtil.pbr_mat("metal_plate_02", Color(0.28, 0.30, 0.32), 0.48, 0.76, 0.28)
 	_accent = MeshUtil.pbr_mat("trim_industrial", accent_color.lerp(Color.WHITE, 0.28), 0.50, 0.35, 0.45, true, false, "png")
-	var hull: StandardMaterial3D = _hull
-	var dark: StandardMaterial3D = _dark
-	var accent: StandardMaterial3D = _accent
-	var glow := MeshUtil.mat(Color(1.0, 0.5, 0.2), 0.4, 0.0, Color(1.0, 0.45, 0.15), 3.0)
+	var top: float = maxf(paint.r, maxf(paint.g, paint.b))
+	var tint: Color = Color.WHITE.lerp(paint / top if top > 0.0 else Color.WHITE, 0.5)
+	var kit: Node3D = CHASSIS.instantiate()
+	var parts: Dictionary[String, MeshInstance3D] = {}
+	var sets: Dictionary[String, ShaderMaterial] = {}
+	for mi: MeshInstance3D in kit.find_children("*", "MeshInstance3D", true, false):
+		parts[String(mi.name)] = mi
+		for i: int in mi.mesh.get_surface_count():
+			var tex: String = mi.mesh.surface_get_material(i).resource_name
+			if not sets.has(tex):
+				sets[tex] = _material(tex, tint)
+			mi.set_surface_override_material(i, sets[tex])
 
 	legs_pivot = MeshUtil.pivot("Legs", self)
-	MeshUtil.box(Vector3(8.0, 3.0, 6.0), hull, legs_pivot, Vector3(0.0, 14.5, 0.0))
-	_plate(&"legs", Vector3(7.0, 2.4, 0.4), hull, legs_pivot, Vector3(0.0, 14.5, -3.2))
-	for side: int in [-1, 1]:
-		var hip := MeshUtil.pivot("Hip", legs_pivot, Vector3(3.8 * side, 14.0, 0.0))
-		MeshUtil.box(Vector3(2.8, 8.0, 3.2), hull, hip, Vector3(0.0, -4.0, 0.0))
-		MeshUtil.box(Vector3(3.2, 1.2, 3.6), accent, hip, Vector3(0.0, -0.4, 0.0))
-		var knee := MeshUtil.pivot("Knee", hip, Vector3(0.0, -7.8, 0.0))
-		MeshUtil.box(Vector3(2.4, 6.4, 2.6), dark, knee, Vector3(0.0, -3.0, 0.0))
-		MeshUtil.box(Vector3(4.4, 1.4, 7.0), hull, knee, Vector3(0.0, -5.6, -0.6))
+	_put(parts["Pelvis"], legs_pivot)
+	for s: String in ["L", "R"]:
+		var hip := MeshUtil.pivot("Hip", legs_pivot, parts["Shell_" + s].position)
+		_put(parts["Shell_" + s], hip)
+		_put(parts["Strut_" + s], hip)
+		var knee := MeshUtil.pivot("Knee", hip, parts["Shin_" + s].position - hip.position)
+		_put(parts["Shin_" + s], knee)
 		_hips.append(hip)
 		_knees.append(knee)
 
 	torso_pivot = MeshUtil.pivot("Torso", self, Vector3(0.0, TORSO_Y, 0.0))
-	MeshUtil.cylinder(2.6, 3.0, 3.0, dark, torso_pivot, Vector3(0.0, 1.5, 0.0))
+	for n: String in ["Hull", "TorsoArmor", "Sensors"]:
+		hull_meshes.append(_put(parts[n], torso_pivot))
 	upper_pivot = MeshUtil.pivot("Upper", torso_pivot, Vector3(0.0, 7.0, 0.0))
-	MeshUtil.box(Vector3(10.0, 6.6, 7.6), hull, upper_pivot, Vector3(0.0, -0.2, 1.2))
-	MeshUtil.box(Vector3(6.0, 2.0, 2.4), dark, upper_pivot, Vector3(0.0, -2.6, 5.4))
-	_plate(&"torso", Vector3(8.0, 4.0, 0.5), hull, upper_pivot, Vector3(0.0, -1.3, -2.85))
-	_plate(&"reactor", Vector3(5.0, 3.0, 0.4), dark, upper_pivot, Vector3(0.0, 1.0, 5.2))
-	_plate(&"sensors", Vector3(3.0, 0.4, 3.0), hull, upper_pivot, Vector3(0.0, 3.3, 0.6))
-	MeshUtil.sphere(1.3, accent, upper_pivot, Vector3(0.0, 5.4, -1.2), 12)
 	cockpit_anchor = MeshUtil.pivot("CockpitAnchor", upper_pivot, Vector3(0.0, 3.0, -3.6))
-	_plate(&"cockpit", Vector3(5.6, 0.5, 4.6), hull, upper_pivot, Vector3(0.0, 5.0, -3.5))
 
-	# Arms: shoulder, upper arm, elbow, forearm carrying a weapon, fist.
-	for side: int in [-1, 1]:
-		var shoulder := MeshUtil.pivot("LeftShoulder" if side < 0 else "RightShoulder", upper_pivot, Vector3(7.4 * side, 0.8, 0.0))
-		MeshUtil.box(Vector3(3.8, 3.8, 4.4), hull, shoulder)
-		MeshUtil.box(Vector3(4.6, 1.0, 5.0), accent, shoulder, Vector3(0.5 * side, 2.3, 0.0))
-		MeshUtil.box(Vector3(2.6, 3.8, 2.8), dark, shoulder, Vector3(0.0, -1.3, -0.9), Vector3(35.0, 0.0, 0.0))
+	# Arms: shoulder (pad), elbow and forearm carrying a weapon, fist, and the
+	# punch rod bridging shoulder and forearm (hidden inside it at guard).
+	for s: String in ["L", "R"]:
+		var shoulder := MeshUtil.pivot("LeftShoulder" if s == "L" else "RightShoulder", torso_pivot, parts["Pad_" + s].position - torso_pivot.position)
+		_put(parts["Pad_" + s], shoulder)
 		var elbow := MeshUtil.pivot("Elbow", shoulder, ELBOW)
-		# Piston rod bridging the shoulder and the forearm thrown forward;
-		# hidden inside the forearm in the guard pose.
-		_rods.append(MeshUtil.cylinder(0.7, 0.7, PUNCH_REACH, dark, shoulder, ELBOW + Vector3(0.0, 0.0, -PUNCH_REACH * 0.5), Vector3(90.0, 0.0, 0.0), 8))
-		MeshUtil.sphere(1.6, dark, elbow, Vector3.ZERO, 10)
-		MeshUtil.box(Vector3(3.0, 2.8, 8.0), hull, elbow, Vector3(0.0, 0.0, -4.4))
-		_plate(&"left_arm" if side < 0 else &"right_arm", Vector3(3.2, 0.4, 7.0), hull, elbow, Vector3(0.0, 1.6, -4.4))
-		var hand := MeshUtil.pivot("Fist", elbow, Vector3(0.0, 0.0, -9.2))
-		MeshUtil.box(Vector3(3.2, 3.2, 2.6), dark, hand, Vector3(0.0, -0.1, -0.6))
-		MeshUtil.box(Vector3(3.4, 0.9, 0.7), accent, hand, Vector3(0.0, 0.8, -1.8))
-		MeshUtil.box(Vector3(1.0, 1.6, 1.6), dark, hand, Vector3(-1.9 * side, -0.4, -0.2))
+		_put(parts["Forearm_" + s], elbow)
+		_rods.append(_put(parts["Rod_" + s], shoulder, ELBOW))
+		var hand := MeshUtil.pivot("Fist", elbow, Vector3(0.0, 0.0, -FOREARM))
+		_put(parts["Fist_" + s], hand)
 		_shoulders.append(shoulder)
 		_elbows.append(elbow)
 		_fists.append(hand)
+	kit.free()
 
-	# Shoulder missile pods.
+	for comp: StringName in MARKS_ON:
+		plates[comp] = parts[MARKS_ON[comp]]
+	for mi: MeshInstance3D in plates.values():  # each marked piece its own copy
+		if mi.get_surface_override_material(0) == sets.get(mi.mesh.surface_get_material(0).resource_name):
+			for i: int in mi.mesh.get_surface_count():
+				mi.set_surface_override_material(i, mi.get_surface_override_material(i).duplicate())
+	for comp: StringName in ARMOR:
+		var list: Array[MeshInstance3D] = []
+		for n: String in ARMOR[comp]:
+			list.append(parts[n])
+		armor[comp] = list
+
+	# Missile ports on the shoulder pads' tops, jets low on the hull's back.
 	for side: int in [-1, 1]:
-		var pod := MeshUtil.box(Vector3(3.0, 2.4, 4.2), hull, upper_pivot, Vector3(4.4 * side, 4.4, 1.2))
+		var pad: Vector3 = _shoulders[0 if side < 0 else 1].position - upper_pivot.position
 		for i: int in 6:
 			var port := Marker3D.new()
-			port.position = Vector3(4.4 * side + (float(i % 3) - 1.0) * 0.8, 4.0 + floorf(float(i) / 3.0) * 0.8, -1.0)
+			port.position = Vector3(pad.x + (float(i % 3) - 1.0) * 0.8, pad.y + 4.2 + floorf(float(i) / 3.0) * 0.8, -1.0)
 			upper_pivot.add_child(port)
 			missile_ports.append(port)
-		MeshUtil.box(Vector3(2.6, 1.8, 0.2), glow, pod, Vector3(0.0, 0.0, -2.15))
-
-	for side: int in [-1, 1]:
-		var t := MeshUtil.pivot("Thruster", upper_pivot, Vector3(3.0 * side, -1.6, 5.4))
-		MeshUtil.cylinder(1.0, 1.3, 2.2, dark, t, Vector3.ZERO, Vector3(90.0, 0.0, 0.0))
-		thrusters.append(t)
+		thrusters.append(MeshUtil.pivot("Thruster", torso_pivot, Vector3(3.5 * side, 1.5, 7.6)))
 
 	pose_arms(0.0, 0.0, 0.0)
 
 	for comp: StringName in COMPONENT_HITBOXES:
 		var spec: Array = COMPONENT_HITBOXES[comp]
-		var parent: Node3D = upper_pivot if spec[0] == "upper" else legs_pivot
+		var parent: Node3D = torso_pivot if spec[0] == "torso" else legs_pivot
+		if spec[0] == "arm":
+			parent = _shoulders[0 if comp == &"left_arm" else 1]
 		var area := Area3D.new()
 		area.name = "Hitbox_" + String(comp)
 		area.collision_layer = hitbox_layer
@@ -167,26 +188,27 @@ func build() -> void:
 		area.position = spec[1]
 		parent.add_child(area)
 		hitboxes[comp] = area
-	MeshUtil.batch_tree(self, _rods)
-	if chassis_id != &"":
-		mount_chassis_silhouette(chassis_id)
 
 
-func mount_chassis_silhouette(cid: StringName) -> Node3D:
-	var slot_id: String = "enemy_mech.silhouette.%s.mesh" % String(cid)
-	var path: String = ContentRegistry.resolve_path(slot_id)
-	if path == "" or not path.ends_with(".glb") or not ResourceLoader.exists(path):
-		return null
-	var ps: PackedScene = load(path) as PackedScene
-	if ps == null:
-		return null
-	var kit: Node3D = ps.instantiate() as Node3D
-	if kit == null:
-		return null
-	kit.name = "ChassisSilhouette_%s" % String(cid)
-	upper_pivot.add_child(kit)
-	_rebind_mech_materials(kit, null)
-	return kit
+## Moves a model piece from the imported scene onto `parent` at `pos`.
+func _put(mi: MeshInstance3D, parent: Node3D, pos: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	mi.owner = null
+	mi.get_parent().remove_child(mi)
+	parent.add_child(mi)
+	mi.transform = Transform3D(Basis.IDENTITY, pos)
+	return mi
+
+
+## One texture set (unit_body, unit_attach, mech_char) on the armor shader.
+func _material(tex: String, tint: Color) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = PLATE_SHADER
+	m.set_shader_parameter(&"tint", tint)
+	for map: String in ["albedo", "normal", "orm", "emission"]:
+		var path: String = "res://assets/textures/mech/%s_%s.png" % [tex, map]
+		if ResourceLoader.exists(path):
+			m.set_shader_parameter(StringName(map + "_tex"), load(path))
+	return m
 
 
 func _rebind_mech_materials(node: Node, glow_mat: StandardMaterial3D) -> void:
@@ -207,47 +229,49 @@ func _rebind_mech_materials(node: Node, glow_mat: StandardMaterial3D) -> void:
 		_rebind_mech_materials(c, glow_mat)
 
 
-## An armor plate: its own material so it carries its own damage marks,
-## subdivided so dents can push it in.
-func _plate(comp: StringName, size: Vector3, like: StandardMaterial3D, parent: Node3D, pos: Vector3) -> void:
-	var m := ShaderMaterial.new()
-	m.shader = PLATE_SHADER
-	m.set_shader_parameter(&"base_color", like.albedo_color)
-	m.set_shader_parameter(&"base_roughness", like.roughness)
-	m.set_shader_parameter(&"base_metallic", like.metallic)
-	var mi := MeshUtil.box(size, m, parent, pos)
-	var bm := mi.mesh as BoxMesh
-	bm.subdivide_width = ceili(size.x / PLATE_STEP)
-	bm.subdivide_height = ceili(size.y / PLATE_STEP)
-	bm.subdivide_depth = ceili(size.z / PLATE_STEP)
-	plates[comp] = mi
-
-
-## Shows a plate's damage marks.
+## Shows a component's damage marks on its piece, with those of the other
+## components sharing that piece.
 func show_marks(comp: StringName, marks: DamageMarks) -> void:
 	var mi: MeshInstance3D = plates.get(comp)
 	if mi == null:
 		return
-	var m := mi.material_override as ShaderMaterial
-	var u: Array = marks.uniforms()
-	m.set_shader_parameter(&"mark_count", marks.size())
-	m.set_shader_parameter(&"marks", u[0])
-	m.set_shader_parameter(&"mark_info", u[1])
+	_marks[comp] = marks
+	var a := PackedVector4Array()
+	var b := PackedVector2Array()
+	for c: StringName in plates:
+		if plates[c] == mi and _marks.has(c):
+			var u: Array = (_marks[c] as DamageMarks).uniforms()
+			var n: int = (_marks[c] as DamageMarks).size()
+			a.append_array((u[0] as PackedVector4Array).slice(0, n))
+			b.append_array((u[1] as PackedVector2Array).slice(0, n))
+	# ponytail: a shared piece shows the first 32 of its components' marks; grow the shader's arrays if hulls fill up.
+	var count: int = mini(a.size(), DamageMarks.MAX)
+	a.resize(DamageMarks.MAX)
+	b.resize(DamageMarks.MAX)
+	for i: int in mi.mesh.get_surface_count():
+		var m := mi.get_surface_override_material(i) as ShaderMaterial
+		m.set_shader_parameter(&"mark_count", count)
+		m.set_shader_parameter(&"marks", a)
+		m.set_shader_parameter(&"mark_info", b)
 
 
-## Where a hit at `world` marks a plate: on the plate face nearest to it,
-## in the plate's own space.
-func plate_point(comp: StringName, world: Vector3) -> Vector3:
+## Where a hit at `world` heading along `dir` marks a component's piece: where
+## that line (else the line to the piece's middle) meets its surface, in the
+## piece's own space.
+func plate_point(comp: StringName, world: Vector3, dir: Vector3 = Vector3.ZERO) -> Vector3:
 	var mi: MeshInstance3D = plates[comp]
-	var half: Vector3 = (mi.mesh as BoxMesh).size * 0.5
-	var p: Vector3 = mi.to_local(world).clamp(-half, half)
-	var axis: int = 0
-	var gap: float = INF
-	for a: int in 3:
-		if half[a] - absf(p[a]) < gap:
-			gap = half[a] - absf(p[a])
-			axis = a
-	p[axis] = signf(p[axis]) * half[axis] if p[axis] != 0.0 else half[axis]
+	if not _tri.has(mi.mesh):
+		_tri[mi.mesh] = mi.mesh.generate_triangle_mesh()
+	var tm: TriangleMesh = _tri[mi.mesh]
+	var p: Vector3 = mi.to_local(world)
+	var mid: Vector3 = mi.mesh.get_aabb().get_center()
+	for d: Vector3 in [mi.global_basis.inverse() * dir, mid - p]:
+		if d.length_squared() < 1e-6:
+			continue
+		d = d.normalized()
+		var hit: Dictionary = tm.intersect_ray(p - d * 20.0, d)
+		if not hit.is_empty():
+			return hit.position
 	return p
 
 
@@ -260,6 +284,7 @@ func pose(legs_heading: float, torso_world_yaw: float, pitch: float, stride_phas
 	torso_pivot.rotation.y = torso_world_yaw
 	torso_pivot.position.y = TORSO_Y - drop
 	upper_pivot.rotation.x = pitch
+	_pitch = pitch
 	var k: float = clampf(drop / 6.0, 0.0, 1.0)
 	for i: int in 2:
 		var s: float = sin(stride_phase + PI * float(i))
@@ -281,8 +306,8 @@ func tick_arm_recoil(delta: float) -> void:
 
 ## Arm extension per arm (-1 drawn back, 0 guard, 1 punch thrown) and the
 ## bunker stake on `spike_side`'s arm (-0.5 loaded back, 0 rest, 1 driven
-## out). The punch swings the arm forward and inward to meet the aim line
-## ahead of the cockpit.
+## out). The arms pitch with the cockpit at their shoulders; the punch swings
+## the arm forward and inward to meet the aim line ahead of the cockpit.
 func pose_arms(ext_left: float, ext_right: float, spike: float, spike_side: int = -1) -> void:
 	for i: int in 2:
 		var side: float = -1.0 if i == 0 else 1.0
@@ -290,7 +315,7 @@ func pose_arms(ext_left: float, ext_right: float, spike: float, spike_side: int 
 		var out: float = maxf(e, 0.0)
 		var back: float = maxf(-e, 0.0)
 		var rec: float = _arm_recoil[i]
-		_shoulders[i].rotation = Vector3(out * 0.26 - back * 0.3 + rec * 0.08, side * (out * 0.32 - back * 0.12), 0.0)
+		_shoulders[i].rotation = Vector3(_pitch + out * PUNCH_RISE - back * 0.3 + rec * 0.08, side * (out * PUNCH_INWARD - back * 0.12), 0.0)
 		_elbows[i].rotation.x = lerpf(GUARD_TILT, -0.12, out) + back * 0.6 + rec * 0.12
 		_elbows[i].position = ELBOW + Vector3(0.0, 0.0, back * 1.4 + rec * 0.7 - out * PUNCH_REACH)
 		_rods[i].visible = out > 0.0

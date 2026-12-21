@@ -27,6 +27,8 @@ var hue: float = -1.0  ## skin hue override (picks the hide too), -1 = the seed'
 var monster_seed: int = 4100
 var size_class: int = 0
 var body: MonsterBody = null
+var mech: String = ""  ## "" = the monster, else the player's mech in this paint ("1" default, or hex)
+var mech_body: MechBody = null
 var _env: Environment
 var _sun: DirectionalLight3D
 var _cam: Camera3D
@@ -81,7 +83,8 @@ func _ready() -> void:
 ## (seconds into a claw swipe: telegraph, strike on the hit frame, recovery),
 ## hit:0.15 (seconds after a hit on the head from the camera), focus:head (frame the head; dist still in body heights),
 ## hue:0.3 (skin hue; under 0.45 a biped wears hide_scaled, else hide_volcanic),
-## fly:1 (a flyer's wings spread).
+## fly:1 (a flyer's wings spread); mech:1 (the mech instead, or mech:c04030 painted),
+## punch:1 (its right arm thrown), pitch:-0.3, twist:0.6 (torso yaw), marks:1.
 func debug_capture_setup(setup: String) -> void:
 	var extra: Array[String] = []
 	for tok: String in setup.split(","):
@@ -107,9 +110,32 @@ func debug_capture_setup(setup: String) -> void:
 				focus = v
 			"hue":
 				hue = v.to_float()
+			"mech":
+				mech = v
 			"jaw", "wound", "core", "sever", "walk", "swipe", "hit", "fly", "fx":
 				extra.append(tok)
 	_build()
+	if mech_body != null:
+		var arm: Vector3 = Vector3.ZERO  # punch, pitch, twist
+		for tok: String in setup.split(","):
+			var i: int = ["punch", "pitch", "twist"].find(tok.get_slice(":", 0))
+			if i >= 0:
+				arm[i] = tok.get_slice(":", 1).to_float()
+		mech_body.pose(0.0, arm.z, arm.y, 0.0, 0.0)
+		mech_body.pose_arms(0.0, arm.x, 0.0)
+		if setup.contains("marks"):  # a dozen hits of every kind on each part, shot from the camera's side
+			var r := RandomNumberGenerator.new()
+			var from := Vector3(sin(deg_to_rad(angle)), 0.3, -cos(deg_to_rad(angle))).normalized()
+			for c: StringName in mech_body.plates:
+				var m := DamageMarks.new()
+				var mi: MeshInstance3D = mech_body.plates[c]
+				var box: AABB = mi.mesh.get_aabb()
+				for i: int in 12:
+					var at: Vector3 = mi.global_transform * (box.position + box.size * Vector3(r.randf(), r.randf(), r.randf()))
+					m.add(mech_body.plate_point(c, at, -from), r.randf_range(0.6, 1.6), r.randf_range(0.05, 0.3), i % 4)
+				mech_body.show_marks(c, m)
+		_apply()
+		return
 	for tok: String in extra:
 		var v: String = tok.get_slice(":", 1)
 		match tok.get_slice(":", 0):
@@ -176,14 +202,28 @@ func _swipe(t: float) -> void:
 func _build() -> void:
 	if body != null:
 		body.queue_free()
+	if mech != "":
+		mech_body = MechBody.new()
+		if mech.is_valid_html_color():
+			mech_body.paint = Color.html(mech)
+		add_child(mech_body)
+		mech_body.build()
+		mech_body.mount_weapon(-1, load("res://data/mech/weapon_stats_rotary.tres") as WeaponStats)
+		mech_body.mount_weapon(1, load("res://data/mech/weapon_stats_autocannon.tres") as WeaponStats)
+		_frame(mech_body)
+		return
 	body = MonsterBody.new()
 	add_child(body)
 	_stats = MonsterGenerator.generate(monster_seed, size_class)
 	if hue >= 0.0:
 		_stats.skin_hue = hue
 	body.build(self, _stats)
+	_frame(body)
+
+
+func _frame(subject: Node3D) -> void:
 	_box = AABB()
-	for n: Node in body.find_children("*", "MeshInstance3D", true, false):
+	for n: Node in subject.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		var b: AABB = mi.global_transform * mi.get_aabb()
 		_box = b if _box.size == Vector3.ZERO else _box.merge(b)
@@ -208,7 +248,10 @@ func _apply() -> void:
 	RenderingServer.global_shader_parameter_set(&"monster_under_glow",
 		Vector4(MonsterBody.FIRE_GLOW.r, MonsterBody.FIRE_GLOW.g, MonsterBody.FIRE_GLOW.b, fire))
 	var h: float = maxf(_box.size.y, 10.0)
-	var c: Vector3 = _box.get_center() + body.global_position if focus == "" else (body.get(focus) as Node3D).global_position
+	var subject: Node3D = body
+	if mech_body != null:
+		subject = mech_body
+	var c: Vector3 = _box.get_center() + subject.global_position if focus == "" else (subject.get(focus) as Node3D).global_position
 	var dir := Vector3(sin(deg_to_rad(angle)), 0.0, -cos(deg_to_rad(angle)))
 	_cam.look_at_from_position(c + dir * h * dist + Vector3.UP * h * 0.1 * minf(dist, 1.5), c)
 
