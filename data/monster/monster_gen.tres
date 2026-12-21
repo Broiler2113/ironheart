@@ -62,12 +62,12 @@ script = ExtResource("s_plan")
 id = &"flyer"
 display_name = "Flyer"
 style = 3
-part_names = Dictionary[StringName, String]({&"left_arm": "L wing claw", &"right_arm": "R wing claw", &"left_leg": "L talon", &"right_leg": "R talon"})
+part_names = Dictionary[StringName, String]({&"left_arm": "L foreleg", &"right_arm": "R foreleg", &"left_leg": "L hind leg", &"right_leg": "R hind leg", &"tail": "abdomen"})
 banned = Array[StringName]([&"stomp"])
 hp_mult = 0.85
 walk_speed_mult = 1.25
 weight = 0.6
-height = 59.5
+height = 36.0
 fly_height = 30.0
 
 [sub_resource type="Resource" id="size_standard"]

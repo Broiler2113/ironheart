@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ujhtbi3cg0la"
-path="res://.godot/imported/plan_flyer.glb-1e18c6d304251ffeffa3c405e6c42b43.scn"
+uid="uid://cgi4lieryks0m"
+path="res://.godot/imported/kaiju_fly.glb-91550715a342ce6b29bd9c2f79609887.scn"
 
 [deps]
 
-source_file="res://assets/models/monsters/plan_flyer.glb"
-dest_files=["res://.godot/imported/plan_flyer.glb-1e18c6d304251ffeffa3c405e6c42b43.scn"]
+source_file="res://assets/models/monsters/kaiju_fly.glb"
+dest_files=["res://.godot/imported/kaiju_fly.glb-91550715a342ce6b29bd9c2f79609887.scn"]
 
 [params]
 

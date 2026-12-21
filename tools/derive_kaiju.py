@@ -19,7 +19,7 @@ tips, sockets).
 """
 import bpy, bmesh, sys, json, math, os
 import numpy as np
-from mathutils import Vector, Matrix, Quaternion
+from mathutils import Vector, Matrix, Quaternion, Euler
 from mathutils.bvhtree import BVHTree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -69,11 +69,76 @@ def child_of(b, bones):
 # --- load and merge -----------------------------------------------------------
 
 bpy.ops.wm.open_mainfile(filepath=os.path.join(ROOT, SPEC["src"]))
+
+
+def loose_parts(bm):
+    seen, parts = set(), []
+    for f0 in bm.faces:
+        if f0.index in seen:
+            continue
+        stack, part = [f0], []
+        seen.add(f0.index)
+        while stack:
+            f = stack.pop()
+            part.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g.index not in seen:
+                        seen.add(g.index)
+                        stack.append(g)
+        parts.append(part)
+    return parts
+
+
+# `rigid` pieces stay out of the remesh (thin wings, extra legs): their faces
+# (only the loose parts wholly on `side` of x = 0, when given) become a
+# decimated piece bound whole to `bone`, and leave their source object.
+rigid_src = []
+for r in SPEC.get("rigid", []):
+    src = bpy.data.objects[r["object"]]
+    bm = bmesh.new()
+    bm.from_mesh(src.data)
+    bm.transform(src.matrix_world)
+    bm.faces.ensure_lookup_table()
+    side = r.get("side", 0)
+    take = set()
+    for part in loose_parts(bm):
+        xs = [v.co.x for f in part for v in f.verts]
+        if side == 0 or (side > 0 and min(xs) > 0.0) or (side < 0 and max(xs) < 0.0):
+            take.update(f.index for f in part)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in take], context="FACES")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    me = bpy.data.meshes.new(r["name"])
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(r["name"], me)
+    bpy.context.collection.objects.link(o)
+    tri = sum(len(p.vertices) - 2 for p in me.polygons)
+    m = o.modifiers.new("dec", "DECIMATE")
+    m.ratio = min(1.0, r["tris"] / max(1, tri))
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    bpy.ops.object.modifier_apply(modifier="dec")
+    o.select_set(False)
+    rigid_src.append((o, r))
+    if src.name in SPEC["objects"] and side != 0:
+        bm = bmesh.new()
+        bm.from_mesh(src.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in take], context="FACES")
+        bm.to_mesh(src.data)
+        bm.free()
+
 keep = [o for o in bpy.data.objects if o.name in SPEC["objects"]]
 for o in list(bpy.data.objects):
-    if o not in keep:
+    if o not in keep and o not in [x for x, _ in rigid_src]:
         bpy.data.objects.remove(o, do_unlink=True)
 for o in keep:
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(o.data)
+    bm.free()
     o.hide_set(False)
     o.hide_viewport = False
     bpy.context.view_layer.objects.active = o
@@ -117,6 +182,8 @@ s = SPEC["height"] / (hi - lo)
 turn = Matrix.Rotation(math.radians(SPEC.get("turn_deg", 180.0)), 4, "Z")
 N = turn @ Matrix.Scale(s, 4) @ Matrix.Translation(Vector((-J["Pelvis"].x, -J["Pelvis"].y, -lo)))
 body.data.transform(N)
+for o, _ in rigid_src:
+    o.data.transform(N)
 J = {k: N @ v for k, v in J.items()}
 R3 = turn.to_3x3()
 
@@ -182,43 +249,96 @@ def dominant(v):
     return max(w, key=w.get) if w else "Pelvis"
 
 
-# Jaw: below a line from the hinge to the mouth's front gap, ahead of the hinge.
+# Jaw: below a line from the hinge to the mouth's front gap, ahead of the hinge;
+# or (`centre`, `radius`) a ball, for mouthparts that hang below the head.
 jr = SPEC["regions"]["jaw"]
 hinge = J["Jaw"]
-front = N @ Vector(jr["gap"])
-fwd = (front - hinge).normalized()
-up = Vector((0, 0, 1))
-side = fwd.cross(up).normalized()
-mouth_up = side.cross(fwd).normalized()
-blend = jr["blend"] * s
-reach = (front - hinge).length * 1.35
 jaw_g = body.vertex_groups["Jaw"]
-for v in body.data.vertices:
-    rel = v.co - hinge
-    ahead = rel.dot(fwd)
-    below = -rel.dot(mouth_up)
-    if ahead < -blend or rel.length > reach or below > jr["depth"] * s:
-        continue
-    w = max(0.0, min(1.0, (ahead + blend) / (2 * blend))) * max(0.0, min(1.0, (below + 0.15 * blend) / (0.3 * blend)))
-    if w <= 0.0:
-        continue
-    for g in v.groups:
-        g.weight *= (1.0 - w)
-    jaw_g.add([v.index], w, "ADD")
+if "centre" in jr:
+    jc, jrad = N @ Vector(jr["centre"]), jr["radius"] * s
+    for v in body.data.vertices:
+        d = (v.co - jc).length
+        if d < jrad:
+            w = min(1.0, (jrad - d) / (0.3 * jrad))
+            for g in v.groups:
+                g.weight *= (1.0 - w)
+            jaw_g.add([v.index], w, "ADD")
+else:
+    front = N @ Vector(jr["gap"])
+    fwd = (front - hinge).normalized()
+    up = Vector((0, 0, 1))
+    side = fwd.cross(up).normalized()
+    mouth_up = side.cross(fwd).normalized()
+    blend = jr["blend"] * s
+    reach = (front - hinge).length * 1.35
+    for v in body.data.vertices:
+        rel = v.co - hinge
+        ahead = rel.dot(fwd)
+        below = -rel.dot(mouth_up)
+        if ahead < -blend or rel.length > reach or below > jr["depth"] * s:
+            continue
+        w = max(0.0, min(1.0, (ahead + blend) / (2 * blend))) * max(0.0, min(1.0, (below + 0.15 * blend) / (0.3 * blend)))
+        if w <= 0.0:
+            continue
+        for g in v.groups:
+            g.weight *= (1.0 - w)
+        jaw_g.add([v.index], w, "ADD")
 
 bpy.context.view_layer.objects.active = body
 body.select_set(True)
 bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
 bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
 
+# --- pose: a sculpt standing the wrong way for its plan (`pose`: [bone, [x, y, z]
+# degrees about the world axes at its joint], in order) is bent into the stance,
+# baked into the mesh and made the rest pose, then scaled back to `height`. Rays
+# that name a bone follow it (PM: rest -> posed, per bone). --------------------------
+
+PM = {}
+N2 = Matrix.Identity(4)
+if SPEC.get("pose"):
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="POSE")
+    for b, e in SPEC["pose"]:
+        pb = rig.pose.bones[b]
+        h = pb.head.copy()
+        R = turn @ Euler([math.radians(a) for a in e], "XYZ").to_matrix().to_4x4() @ turn.inverted()
+        pb.matrix = Matrix.Translation(h) @ R @ Matrix.Translation(-h) @ pb.matrix
+        bpy.context.view_layer.update()
+    PM = {b: rig.pose.bones[b].matrix @ rig.data.bones[b].matrix_local.inverted() for b in bones}
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    bpy.context.view_layer.objects.active = body
+    body.select_set(True)
+    bpy.ops.object.modifier_apply(modifier=[m for m in body.modifiers if m.type == "ARMATURE"][0].name)
+    body.select_set(False)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="POSE")
+    bpy.ops.pose.armature_apply(selected=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    zs = [v.co.z for v in body.data.vertices]
+    k = SPEC["height"] / (max(zs) - min(zs))
+    N2 = Matrix.Scale(k, 4) @ Matrix.Translation(Vector((0, 0, -min(zs))))
+    body.data.transform(N2)
+    rig.data.transform(N2)
+    PM = {b: N2 @ m for b, m in PM.items()}
+    for o, r in rigid_src:
+        o.data.transform(PM[r["bone"]])
+    J.update({b: PM[b] @ J[b] for b in bones})
+    tips = {b: PM[b] @ t for b, t in tips.items()}
+    s *= k
+
 # --- sockets by ray against the skin ------------------------------------------------
 
 bvh = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
 
 
-def ray(origin, direction):
+def ray(origin, direction, bone=None):
     o = N @ Vector(origin)
     d = nd(direction)
+    M = PM.get(bone, N2)
+    o, d = M @ o, (M.to_3x3() @ d).normalized()
     hit = bvh.ray_cast(o - d * SPEC["height"], d)
     if hit[0] is None:
         raise RuntimeError("ray missed %s" % (origin,))
@@ -227,7 +347,7 @@ def ray(origin, direction):
 
 sockets = {}
 for k, r in SPEC["rays"].items():
-    sockets[k] = ray(r[0], r[1])
+    sockets[k] = ray(*r)
 
 # --- pieces -------------------------------------------------------------------------
 
@@ -282,7 +402,8 @@ reg = SPEC["regions"]
 H = SPEC["height"]
 
 for k in ("eye_l", "eye_r"):
-    c, _ = sockets[k]
+    c, en = sockets[k]
+    c = c - en * reg.get("eye_in", 0.0) * H  # a big eye's region is centred inside it
     o = copy_faces(body, faces_where(body, lambda me, p: (p.center - c).length < reg["eye_r"] * H), "Eye_" + k[-1].upper())
     thicken(o, 0.004 * H, 0.0)
     rigid(o, "Head")
@@ -293,7 +414,7 @@ o = copy_faces(body, faces_where(body, lambda me, p: (p.center - core_c).length 
 thicken(o, 0.002 * H, 0.0)
 rigid(o, "Torso")
 pieces["Core"] = (o, "core")
-for rib, sgn in (("RibL", -1.0), ("RibR", 1.0)):
+for rib, sgn in (("RibL", -1.0), ("RibR", 1.0)) if "rib_r" in reg else ():
     o = copy_faces(body, faces_where(body, lambda me, p: (p.center - core_c).length < reg["rib_r"] * H
                                      and (p.center - core_c).x * sgn > 0.0), rib)
     thicken(o, 0.004 * H, 0.012 * H)
@@ -372,7 +493,10 @@ def spike_sources(g):
 g = SPEC["growths"]
 spikes = spike_sources(g)
 rng = __import__("random").Random(g.get("seed", 1))
-ray_z = [sockets["plate_%d" % (i + 1)][0].z for i in range(4)]
+# The axis the plates line up along (z up a biped's back, y along a flyer's).
+lay = sockets["plate_4"][0] - sockets["plate_1"][0]
+ax = max(range(3), key=lambda a: abs(lay[a]))
+ray_z = [sockets["plate_%d" % (i + 1)][0][ax] for i in range(4)]
 for i in range(4):
     c, n = sockets["plate_%d" % (i + 1)]
     side = Vector((1.0, 0.0, 0.0))
@@ -410,7 +534,7 @@ for i in range(4):
     # The hitbox keeps to the plate's own band of the back (with MonsterBody's
     # 0.4 m padding) so neighbours never overlap: shots there hit the roots.
     h = min(abs(ray_z[i] - ray_z[j]) for j in (i - 1, i + 1) if 0 <= j < 4) / 2.0 - 0.5
-    mn.z, mx.z = max(mn.z, ray_z[i] - h), min(mx.z, ray_z[i] + h)
+    mn[ax], mx[ax] = max(mn[ax], ray_z[i] - h), min(mx[ax], ray_z[i] + h)
     sockets["plate_%d" % (i + 1)] = ((mn + mx) / 2, n)
     plate_size["plate_%d" % (i + 1)] = mx - mn
 for o in spikes:
@@ -490,6 +614,9 @@ def sever(name, joint, toward, along, radius):
 
 for name, (joint, toward, along, radius) in SPEC["sever"].items():
     sever(name, joint, toward, along, radius)
+for o, r in rigid_src:
+    rigid(o, r["bone"])
+    pieces[o.name] = (o, r["material"])
 pieces["Body"] = (body, "skin")
 body.name = "Body"
 print("STEP pieces", list(pieces), flush=True)

@@ -320,7 +320,7 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "13e20f3bd3c8078b158864860d6cdeb53cece91e74120b4c3044e4c9baaee5bf",
+      "sha256": "550a056490067dce06d0c1c675b25fd691218a86e2afd2dc3a7d71859c40180d",
       "local_paths": [
         "assets/models/monsters/part_core.glb",
         "assets/models/monsters/part_head.glb",
@@ -332,7 +332,6 @@
         "assets/models/monsters/part_right_leg.glb",
         "assets/models/monsters/part_tail.glb",
         "assets/models/monsters/part_torso.glb",
-        "assets/models/monsters/plan_flyer.glb",
         "assets/models/monsters/plan_quadruped.glb",
         "assets/models/monsters/plan_serpentine.glb"
       ],
@@ -1868,7 +1867,8 @@
       ],
       "modifications": "None (raw source pack).",
       "used_in_slots": [
-        "monster.plan.biped"
+        "monster.plan.biped",
+        "monster.plan.flyer"
       ],
       "approval": "approved",
       "provenance": "sourced",
@@ -1899,6 +1899,53 @@
         "oga_antlion_demon"
       ],
       "sha256": "1757e03ed97d5426360e6e530df7bddee62f073eec3cabf8d406d789e6bc37e4"
+    },
+    {
+      "id": "oga_spyfly",
+      "name": "Spy Fly (sculpt)",
+      "type": "model",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/spy-fly",
+      "author": "sunburn",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-21",
+      "local_paths": [
+        "assets/_source/oga_spyfly/spyfly.7z"
+      ],
+      "modifications": "None (raw source pack).",
+      "used_in_slots": [
+        "monster.plan.flyer"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "f01567b4791d234fe9580f525b35487bbdba82c6dfbd118082ce67da78150ba5"
+    },
+    {
+      "id": "kaiju_fly",
+      "name": "Flyer kaiju (rigged, from the Spy Fly sculpt)",
+      "type": "model",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/spy-fly",
+      "author": "sunburn",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-21",
+      "local_paths": [
+        "assets/models/monsters/kaiju_fly.glb"
+      ],
+      "modifications": "tools/derive_kaiju.py with tools/kaiju/fly.json: Spy Fly body, head and front and hind legs joined, voxel-remeshed, decimated, scaled to 30 m, rigged and weighted to MonsterBody's bones (the abdomen as the tail, the proboscis as the jaw), forelegs and abdomen end cut with caps, eyes and core as copies of its own faces; the wings and middle legs kept as decimated rigid pieces; the camera rig left out; back growths are the barbed leg tips of the Antlion Demon sculpt.",
+      "used_in_slots": [
+        "monster.plan.flyer"
+      ],
+      "approval": "approved",
+      "provenance": "derived",
+      "derived_from": [
+        "oga_spyfly",
+        "oga_antlion_demon"
+      ],
+      "sha256": "6b1e02210c020dd4029be65454eb463a566d031159d7851aa139d12b75254257"
     }
   ]
 }

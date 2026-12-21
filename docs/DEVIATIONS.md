@@ -1061,3 +1061,10 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   redirects a guided shot that is still homing; it only forgives misses.
   A detached model piece gets a convex hull from about 100 of its points
   (the full-mesh hull cost 60-90 ms in one frame).
+- **P5.19 The flyer is a giant fly.** The flyer plan wears the Spy Fly
+  sculpt (sunburn, CC-BY 3.0, camera rig left out): its front legs are the
+  "arms", its hind legs the legs, its abdomen the tail and its proboscis the
+  jaw; the wings and middle legs stay raw (no remesh) on their own bones.
+  The plan's part names follow (forelegs, hind legs, abdomen), its standing
+  height is 36 m with the back spikes, and it wears the biped's hides by hue
+  (the membrane is for the wings). The primitive wings are gone.

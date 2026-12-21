@@ -15,7 +15,8 @@ extends Node3D
 
 const ORGANIC: String = "res://data/monster/organic/%s.tres"
 ## Body plan -> its sculpted body (tools/derive_kaiju.py).
-const MODELS: Dictionary = {BodyPlan.Style.BIPED: "res://data/monster/models/lizard.tres"}
+const MODELS: Dictionary = {BodyPlan.Style.BIPED: "res://data/monster/models/lizard.tres",
+	BodyPlan.Style.FLYER: "res://data/monster/models/fly.tres"}
 ## A model mesh's part index in the skin shader's part_damage[] (tools/derive_kaiju.py PARTS).
 const PARTS: Array[StringName] = [&"core", &"head", &"jaw", &"left_arm", &"right_arm", &"tail", &"plate_1", &"plate_2",
 	&"plate_3", &"plate_4", &"left_leg", &"right_leg"]
@@ -182,8 +183,6 @@ func _build_primitives(stats: MonsterStats) -> void:
 	_build_head(stats)
 	_build_arms()
 	_build_tail()
-	if _plan == BodyPlan.Style.FLYER:
-		_build_wings()
 	_mount_sculpted_details()
 
 
@@ -220,6 +219,9 @@ func _build_model(stats: MonsterStats) -> void:
 		hands.append(_pivots[StringName("Hand%d" % i)])
 	while _pivots.has(StringName("Tail%d" % tail.size())):
 		tail.append(_pivots[StringName("Tail%d" % tail.size())])
+	for w: StringName in [&"Wing0", &"Wing1"]:
+		if _pivots.has(w):
+			wings.append(_pivots[w])
 	for rib: StringName in [&"RibL", &"RibR"]:
 		if _pivots.has(rib):
 			(_pivots[rib] as Node3D).set_meta(&"side", -1.0 if rib == &"RibL" else 1.0)
@@ -301,9 +303,10 @@ func _build_model(stats: MonsterStats) -> void:
 	for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
 		var nm := StringName(mi.name)
 		var mat: ShaderMaterial
-		match model.materials.get(nm, &"skin"):
-			&"skin", &"plate":
-				mat = (_osteoderm if model.materials.get(nm) == &"plate" else _hide).duplicate() as ShaderMaterial
+		var slot: StringName = model.materials.get(nm, &"skin")
+		match slot:
+			&"skin", &"plate", &"membrane":
+				mat = ({&"plate": _osteoderm, &"membrane": _belly}.get(slot, _hide) as ShaderMaterial).duplicate() as ShaderMaterial
 				_skin_mats.append(mat)
 			&"eye":
 				mat = _eye_mat
@@ -388,8 +391,6 @@ static func _pick_hide(plan: BodyPlan.Style, hue: float) -> StringName:
 			return &"hide_volcanic" if hue > 0.5 else &"hide_rock"
 		BodyPlan.Style.SERPENTINE:
 			return &"hide_scaled"
-		BodyPlan.Style.FLYER:
-			return &"hide_membrane"
 		_:
 			return &"hide_scaled" if hue < 0.45 else &"hide_volcanic"
 
@@ -755,18 +756,6 @@ func _quad() -> bool:
 	return _plan == BodyPlan.Style.QUADRUPED
 
 
-## Flyer: two membrane wings off the upper back (no hitboxes: the arms
-## below them are the parts). Folded on the ground, beating in the air.
-func _build_wings() -> void:
-	for i: int in 2:
-		var side: float = -1.0 if i == 0 else 1.0
-		var w := MeshUtil.pivot("Wing%d" % i, torso, Vector3(6.0 * side, 20.0, 3.0))
-		MeshUtil.capsule(1.4, 30.0, _bone, w, Vector3(15.0 * side, 1.5, 0.0), Vector3(0.0, 0.0, 90.0))
-		MeshUtil.box(Vector3(30.0, 0.5, 16.0), _belly, w, Vector3(15.0 * side, 0.0, 7.0))
-		MeshUtil.box(Vector3(18.0, 0.5, 10.0), _belly, w, Vector3(26.0 * side, 0.0, 12.0), Vector3(0.0, -side * 25.0, 0.0))
-		wings.append(w)
-
-
 
 
 # --- animation -----------------------------------------------------------
@@ -834,7 +823,8 @@ func pose(delta: float, gait: float, stride_phase: float, look: Vector3, stagger
 	for i: int in wings.size():
 		var side: float = -1.0 if i == 0 else 1.0
 		var beat: float = sin(_t * 4.5) * 0.55 * flap
-		wings[i].rotation = Vector3(0.0, side * (0.9 - flap * 0.7), side * (0.35 - flap * 0.25 + beat) + stagger * 0.4 + collapse * 0.6)
+		# Folded back as sculpted on the ground, spread out to fly.
+		wings[i].rotation = Vector3(0.0, side * flap * 0.75, side * beat + stagger * 0.4 + collapse * 0.6)
 	for i: int in tail.size():
 		var sway: float = sin(_t * 0.9 - float(i) * 0.6) * (0.08 + 0.06 * gait)
 		tail[i].rotation = Vector3((-0.12 if i == 0 else 0.07) * _rest_k + collapse * 0.04, sway + _act[Act.TAIL] * (0.28 + 0.03 * float(i)), 0.0)

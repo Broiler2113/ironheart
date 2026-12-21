@@ -11,11 +11,15 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
   - Modifications: None; unmodified SIL OFL TTF copied from _source.
 - **Share Tech Mono** (`font`) — by Ralph Oliver du Carrois. License: [OFL-1.1](https://raw.githubusercontent.com/google/fonts/main/ofl/sharetechmono/OFL.txt). Source: [Google Fonts (github.com/google/fonts)](https://github.com/google/fonts/tree/main/ofl/sharetechmono).
   - Modifications: None; unmodified SIL OFL TTF copied from _source.
+- **Flyer kaiju (rigged, from the Spy Fly sculpt)** (`model`) — by sunburn. License: [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/). Source: [OpenGameArt.org](https://opengameart.org/content/spy-fly).
+  - Modifications: tools/derive_kaiju.py with tools/kaiju/fly.json: Spy Fly body, head and front and hind legs joined, voxel-remeshed, decimated, scaled to 30 m, rigged and weighted to MonsterBody's bones (the abdomen as the tail, the proboscis as the jaw), forelegs and abdomen end cut with caps, eyes and core as copies of its own faces; the wings and middle legs kept as decimated rigid pieces; the camera rig left out; back growths are the barbed leg tips of the Antlion Demon sculpt.
 - **Biped kaiju (rigged, from the Lizardman sculpt)** (`model`) — by sunburn. License: [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/). Source: [OpenGameArt.org](https://opengameart.org/content/lizardman).
   - Modifications: tools/derive_kaiju.py with tools/kaiju/lizard.json: Lizardman joined, voxel-remeshed, decimated, scaled to 60 m, rigged and weighted to MonsterBody's bones, arms and tail end cut with caps, eyes/core/ribs as copies of its own faces; back growths are the barbed leg tips of the Antlion Demon sculpt, set on the back plate sockets.
 - **Antlion Demon (sculpt)** (`model`) — by sunburn. License: [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/). Source: [OpenGameArt.org](https://opengameart.org/content/antlion-demon).
   - Modifications: None (raw source pack).
 - **Lizardman (sculpt)** (`model`) — by sunburn. License: [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/). Source: [OpenGameArt.org](https://opengameart.org/content/lizardman).
+  - Modifications: None (raw source pack).
+- **Spy Fly (sculpt)** (`model`) — by sunburn. License: [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/). Source: [OpenGameArt.org](https://opengameart.org/content/spy-fly).
   - Modifications: None (raw source pack).
 - **Game-Icons.net Tactical & Industrial Icon Set (26 SVGs)** (`ui`) — by Delapouite, Lorc, Skoll (via Game-Icons.net). License: [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/). Source: [Game-Icons.net (github.com/game-icons/icons)](https://github.com/game-icons/icons).
   - Modifications: Background set transparent and foreground tinted #f4e6c8 for amber/slate diegetic HUD tinting; unmodified originals preserved in assets/_source/game_icons/.

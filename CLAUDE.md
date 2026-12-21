@@ -249,7 +249,9 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `MonsterBody.MODELS` builds from a `KaijuModel` (`data/monster/models/`,
   written with its GLB by `tools/derive_kaiju.py` from a real sculpt and
   `tools/kaiju/<id>.json`; the biped is the Lizardman sculpt with Antlion
-  Demon leg tips as back growths). Pivots sit at the bones, `_sync_skeleton`
+  Demon leg tips as back growths, the flyer the Spy Fly: abdomen as tail,
+  proboscis as jaw, wings and middle legs as `rigid` raw pieces on the
+  Wing0/Wing1 and Torso bones). Pivots sit at the bones, `_sync_skeleton`
   poses the skeleton from them (plus crook and twitch); bind position, part
   and normal ride in UV, UV2 and CUSTOM0 for MasterOrganic (`skinned`,
   `part_damage`); marks are in bind space; detached pieces are skinned on
@@ -257,7 +259,7 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   MasterOrganic's horror layers (tumours, pulse, fissures, flaying,
   vessels, bruises, pustules) are `OrganicMaterialDef` fields. `PostFx`
   adds a pixel filter (`Settings.pixelate`). Look-dev tokens:
-  `focus:head`, `hue:0.3`.
+  `focus:head`, `hue:0.3`, `fly:1`.
 
 ## Run / test
 

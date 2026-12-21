@@ -35,6 +35,17 @@
       "approval": "approved"
     },
     {
+      "id": "kaiju_fly",
+      "name": "Flyer kaiju (rigged, from the Spy Fly sculpt)",
+      "type": "model",
+      "author": "sunburn",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/spy-fly",
+      "approval": "approved"
+    },
+    {
       "id": "kaiju_lizard",
       "name": "Biped kaiju (rigged, from the Lizardman sculpt)",
       "type": "model",
@@ -65,6 +76,17 @@
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "source_name": "OpenGameArt.org",
       "source_url": "https://opengameart.org/content/lizardman",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_spyfly",
+      "name": "Spy Fly (sculpt)",
+      "type": "model",
+      "author": "sunburn",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/spy-fly",
       "approval": "approved"
     },
     {

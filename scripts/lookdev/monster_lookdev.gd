@@ -77,7 +77,8 @@ func _ready() -> void:
 ## "preset:dusk,size:0,plan:biped,angle:30,dist:1.6" (or seed:4100); also
 ## jaw:1, wound:0.6 (every part), core:1 (ribs open), sever:left_arm, walk:0.8
 ## (stride phase in rad), focus:head (frame the head; dist still in body heights),
-## hue:0.3 (skin hue; under 0.45 a biped wears hide_scaled, else hide_volcanic).
+## hue:0.3 (skin hue; under 0.45 a biped wears hide_scaled, else hide_volcanic),
+## fly:1 (a flyer's wings spread).
 func debug_capture_setup(setup: String) -> void:
 	var extra: Array[String] = []
 	for tok: String in setup.split(","):
@@ -103,7 +104,7 @@ func debug_capture_setup(setup: String) -> void:
 				focus = v
 			"hue":
 				hue = v.to_float()
-			"jaw", "wound", "core", "sever", "walk":
+			"jaw", "wound", "core", "sever", "walk", "fly":
 				extra.append(tok)
 	_build()
 	for tok: String in extra:
@@ -122,6 +123,9 @@ func debug_capture_setup(setup: String) -> void:
 				body.sever(StringName(v), self, Vector3.ZERO).freeze = true
 			"walk":
 				body.pose(0.0, 1.0, v.to_float(), Vector3.INF, 0.0, 0.0, 0.0)
+			"fly":  # wings spread (0..1); the camera frames it where it stands
+				body.flap = v.to_float()
+				body.pose(0.0, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
 	if extra.any(func(t: String) -> bool: return t.begins_with("jaw")):
 		body.pose(0.0, 0.0, 0.0, Vector3.INF, 0.0, 0.0, 0.0)
 	_apply()

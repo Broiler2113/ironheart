@@ -1,0 +1,80 @@
+{
+  "id": "fly",
+  "plan": 3,
+  "src": "assets/_source/oga_spyfly/spyfly.blend",
+  "objects": ["body_mouth-01", "fly_leg", "fly_leg.001"],
+  "rigid": [
+    {"object": "body_mouth-01", "side": 1, "bone": "Wing0", "material": "membrane", "tris": 8000, "name": "WingMesh0"},
+    {"object": "body_mouth-01", "side": -1, "bone": "Wing1", "material": "membrane", "tris": 8000, "name": "WingMesh1"},
+    {"object": "fly_leg - Copy", "bone": "Torso", "material": "skin", "tris": 6000, "name": "MidLegs"}
+  ],
+  "voxel": 0.0035,
+  "tris": 110000,
+  "height": 30.0,
+  "joints": {
+    "Pelvis": [0, 0.55, 1.3],
+    "Torso": [0, -0.35, 1.45],
+    "Neck": [0, -1.3, 1.55],
+    "Head": [0, -1.75, 1.6],
+    "Jaw": [0, -2.42, 1.02],
+    "Hip0": [0.9, 0.95, 0.75],
+    "Knee0": [1.32, 1.65, 0.9],
+    "Ankle0": [1.85, 2.65, 0.68],
+    "Hip1": [-0.9, 0.95, 0.75],
+    "Knee1": [-1.32, 1.65, 0.9],
+    "Ankle1": [-1.85, 2.65, 0.68],
+    "Shoulder0": [0.85, -1.02, 0.66],
+    "Elbow0": [1.35, -1.95, 0.85],
+    "Hand0": [1.75, -2.95, 0.55],
+    "Shoulder1": [-0.85, -1.02, 0.66],
+    "Elbow1": [-1.35, -1.95, 0.85],
+    "Hand1": [-1.75, -2.95, 0.55],
+    "Tail0": [0, 0.95, 1.3],
+    "Tail1": [0, 1.3, 1.3],
+    "Tail2": [0, 1.65, 1.28],
+    "Tail3": [0, 2.0, 1.25],
+    "Tail4": [0, 2.3, 1.2],
+    "Tail5": [0, 2.55, 1.15],
+    "Wing0": [0.25, -0.15, 2.15],
+    "Wing1": [-0.25, -0.15, 2.15],
+    "snout": [0, -2.78, 1.55],
+    "chin": [0, -2.5, 0.68],
+    "finger0": [2.0, -3.55, 0.02],
+    "finger1": [-2.0, -3.55, 0.02],
+    "toe0": [2.05, 3.3, 0.02],
+    "toe1": [-2.05, 3.3, 0.02],
+    "tailtip": [0, 2.84, 1.1],
+    "wingtip0": [2.9, 3.35, 1.6],
+    "wingtip1": [-2.9, 3.35, 1.6]
+  },
+  "tips": {
+    "Head": "snout", "Jaw": "chin", "Hand0": "finger0", "Hand1": "finger1", "Ankle0": "toe0", "Ankle1": "toe1",
+    "Tail5": "tailtip", "Wing0": "wingtip0", "Wing1": "wingtip1"
+  },
+  "rays": {
+    "eye_l": [[0.62, -2.15, 1.6], [-1, 0, 0]],
+    "eye_r": [[-0.62, -2.15, 1.6], [1, 0, 0]],
+    "core": [[0, -0.35, 0.75], [0, 0, 1]],
+    "plate_1": [[0, -0.95, 2.3], [0, 0, -1]],
+    "plate_2": [[0, -0.3, 2.35], [0, 0, -1]],
+    "plate_3": [[0, 1.4, 1.95], [0, 0, -1]],
+    "plate_4": [[0, 2.15, 1.8], [0, 0, -1]]
+  },
+  "regions": {
+    "jaw": {"centre": [0, -2.44, 0.85], "radius": 0.2},
+    "eye_r": 0.23,
+    "eye_in": 0.2,
+    "core_r": 0.06
+  },
+  "sever": {
+    "LeftArm": ["Shoulder0", "Elbow0", 0.35, 0.25],
+    "RightArm": ["Shoulder1", "Elbow1", 0.35, 0.25],
+    "TailEnd": ["Tail1", "Tail2", 0.3, 1.0]
+  },
+  "growths": {
+    "src": "assets/_source/oga_antlion/antlion_demon.blend",
+    "objects": ["legs_model", "legs_model.001"],
+    "keep": 0.32, "per_object": 2, "tris": 3000, "seed": 5,
+    "per_plate": [3, 3, 3, 2], "length": 0.28, "spread": 0.05, "rake": 0.5, "sink": 0.15, "gash": 0.2
+  }
+}

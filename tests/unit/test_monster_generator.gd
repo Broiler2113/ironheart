@@ -128,7 +128,7 @@ func test_plans_ban_attacks_and_name_parts() -> void:
 			assert_eq(s.part_name(&"left_arm"), "L FORELEG")
 		elif s.plan == BodyPlan.Style.FLYER:
 			assert_false(_ids(s).has(&"stomp"), "flyers do not stomp")
-			assert_eq(s.part_name(&"left_arm"), "L WING CLAW")
+			assert_eq(s.part_name(&"left_arm"), "L FORELEG")
 		elif s.plan == BodyPlan.Style.SERPENTINE:
 			assert_false(_ids(s).has(&"stomp"), "serpents do not stomp")
 			assert_eq(s.part_name(&"left_leg"), "FORE COIL")
