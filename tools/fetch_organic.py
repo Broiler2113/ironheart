@@ -22,18 +22,15 @@ OUT = os.path.join(ROOT, "assets", "textures", "materials")
 MANIFEST = os.path.join(ROOT, "assets", "ASSET_MANIFEST.json")
 PH = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg"
 
+PLANS = ["monster.plan.biped", "monster.plan.quadruped", "monster.plan.serpentine", "monster.plan.flyer"]
 # id, slug, source, name, author, maps or ambientCG asset, slots
 SETS = [
     ("ac_leather008", "croc_scales", "ambientcg", "Leather 008 (crocodile skin)", "Leather008",
-        ["material.master.organic", "monster.part.head", "monster.part.torso"]),
-    ("ac_leather026", "chitin_smooth", "ambientcg", "Leather 026 (smooth black)", "Leather026",
-        ["monster.part.plate"]),
-    ("ac_travertine009", "bone_travertine", "ambientcg", "Travertine 009", "Travertine009",
-        ["monster.part.plate", "monster.part.jaw"]),
-    ("ac_ivory001a", "ivory_enamel", "ambientcg", "Ivory 001 A", "Ivory001A",
-        ["monster.part.jaw", "monster.part.left_arm", "monster.part.right_arm"]),
+        ["material.master.organic"] + PLANS),
+    ("ac_travertine009", "bone_travertine", "ambientcg", "Travertine 009", "Travertine009", PLANS),
+    ("ac_ivory001a", "ivory_enamel", "ambientcg", "Ivory 001 A", "Ivory001A", PLANS),
     ("ph_leather_red_02", "flesh_hide", "polyhaven", "Leather Red 02", "leather_red_02",
-        ["material.master.organic", "monster.part.core"]),
+        ["material.master.organic"] + PLANS),
 ]
 # Height maps for sets that are already in the game (same 1K size as theirs).
 HEIGHTS = [("ph_brown_leather", "brown_leather"), ("ph_rock_face_03", "rock_face_03"),

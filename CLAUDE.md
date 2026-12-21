@@ -256,7 +256,8 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   as tusks and horns; the serpentine a naga: the Antlion's upper body on the
   Scorpion's abdomen and tail, laid along an S by the spec's `kit` / `bend`,
   its leg and tail bones a `chain` down that body, which MonsterBody keeps on
-  the ground and waves as it moves (`_coiled`)). Pivots sit at the bones, `_sync_skeleton`
+  the ground and waves as it moves (`_coiled`)). Every plan has one: the old
+  primitive layout is gone. Pivots sit at the bones, `_sync_skeleton`
   poses the skeleton from them (plus crook and twitch); bind position, part
   and normal ride in UV, UV2 and CUSTOM0 for MasterOrganic (`skinned`,
   `part_damage`); marks are in bind space; detached pieces are skinned on
@@ -483,7 +484,7 @@ milestone added:
 - **A4 Cockpit & HUD:** 6 Blender-authored cockpit interior GLBs (`assets/models/cockpit/`) with required mounts/hotspots + 26 CC-BY-3.0 Game-Icons SVG/PNG HUD glyphs.
 - **A5 Mech Modules:** 37 hard-surface GLBs (arm weapons, shoulder/back/torso/head/leg modules, 9 enemy chassis silhouettes) with muzzle/socket nodes and tessellated damage-mark armor plates.
 - **A6 City & Industrial Kit:** 27 modular grid-compliant (4 × 3.5 × 4 m) city/roof/industrial/vehicle/prop GLBs + PBR concrete/facade/rubble materials.
-- **A7 Monsters:** generated kaiju skin sets (`scaled`, `chitin`, `bone`; replaced by real CC0 sets in P5 Q2), 10 sculpted part GLBs + 5 body-plan showcase GLBs (`assets/models/monsters/`), `monster_skin.gdshader` (now `master_organic.gdshader`, P5 Q2), Gore-Off safe caps, and 3-size-class lineup (`scenes/lookdev/monster_lineup.tscn`).
+- **A7 Monsters:** generated kaiju skin sets (`scaled`, `chitin`, `bone`; replaced by real CC0 sets in P5 Q2), 10 sculpted part GLBs + 5 body-plan showcase GLBs (`assets/models/monsters/`; all deleted in P5c, replaced by the kaiju models), `monster_skin.gdshader` (now `master_organic.gdshader`, P5 Q2), Gore-Off safe caps, and 3-size-class lineup (`scenes/lookdev/monster_lineup.tscn`).
 - **A8 VFX Assets:** 11 animated 8×8 flipbook sprite sheets (`assets/textures/vfx/fb_*.png`), `shockwave_ring.png`, `shockwave_distort_normal.png`, `shockwave.gdshader` distortion, `EffectLibrary` integration.
 - **A9 Biome Kits & Weather:** 12 low-poly inland tree (with `LOD_Billboard`) and biome landmark GLBs (`assets/models/nature/`), `shaders/river_water.gdshader`, biome-keyed ground/edge/peak/vent PBR materials.
 - **A10 Music, Ambience & Comms:** 3 bar-aligned synced 16.0 s (120 BPM D-minor) stereo OGG music stems + 4 stingers (-18 LUFS), 5 weather/world ambience events (-24 LUFS, multi-variant `thunder`/`distant_boom`), 3 retro VHF radio-blip WAV variants (-3 dBFS, zero TTS).

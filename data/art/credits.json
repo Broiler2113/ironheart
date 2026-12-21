@@ -312,17 +312,6 @@
       "approval": "approved"
     },
     {
-      "id": "authored_monster_parts",
-      "name": "IRONHEART Sculpted Kaiju Part & Body-Plan Kit (15 GLBs)",
-      "type": "model",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Blender 4.0.2 Sculpted Kaiju Kit)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_monster_parts.py",
-      "approval": "approved"
-    },
-    {
       "id": "authored_vehicles_props",
       "name": "IRONHEART Vehicles, Support Craft & Street Props (9 GLBs)",
       "type": "model",
@@ -474,17 +463,6 @@
       "license_url": "https://docs.ambientcg.com/license/",
       "source_name": "ambientCG",
       "source_url": "https://ambientcg.com/view?id=Leather008",
-      "approval": "approved"
-    },
-    {
-      "id": "ac_leather026",
-      "name": "Leather 026 (smooth black)",
-      "type": "texture",
-      "author": "Lennart Demes (ambientCG)",
-      "license": "CC0-1.0",
-      "license_url": "https://docs.ambientcg.com/license/",
-      "source_name": "ambientCG",
-      "source_url": "https://ambientcg.com/view?id=Leather026",
       "approval": "approved"
     },
     {

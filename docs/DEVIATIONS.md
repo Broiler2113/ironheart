@@ -1086,3 +1086,8 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   Antlion Demon leg tips (`barbs`, placed on the skin `near` a point) give
   it tusks, horns, talons, a row of dorsal spines and side claws; barbs on a
   severable limb's bones leave with it.
+- **P5.22 No primitive monster layout.** With a sculpted model for every
+  plan, MonsterBody's capsule-and-box layout (and its rest angles, per-joint
+  marks and stump spheres) is deleted, with the asset pass's ten generated
+  part GLBs, their slots and generator, the claw and gum skins only they
+  wore, and an ambientCG set (Leather 026) nothing used.

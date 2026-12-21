@@ -41,12 +41,13 @@ func run() -> void:
 		core_mult = mon.model.core_mult()
 	check(mon.model.core_exposed(), "all plates broken exposes the core")
 
+	var stand: float = mon.body.pelvis.position.y
 	for id: StringName in MonsterDamageModel.LEGS:
 		await wait(mon.model.collapse_left + mon.model.stagger_left + 0.5)
 		await _destroy(mon, id)
 		check(mon.model.is_collapsed(), "%s loss collapses the monster" % id)
 		await wait(2.0)
-		check(mon.body.pelvis.position.y < MonsterBody.PELVIS_Y - 12.0, "the body goes down")
+		check(mon.body.pelvis.position.y < stand * 0.7, "the body goes down")
 	await wait(mon.model.collapse_left + 0.5)
 	check(not mon.model.is_collapsed() and mon.model.alive(&"left_leg"), "it gets back up on regrown legs")
 	check(mon.overall_health() < health, "overall health dropped (%.2f)" % mon.overall_health())

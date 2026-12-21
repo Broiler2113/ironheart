@@ -1462,7 +1462,7 @@ the wound veins. Tune them in `scenes/lookdev/monster_lookdev.tscn`.
 
 | Field | Meaning | Range |
 |---|---|---|
-| texture_set | Map set slug (`croc_scales`, `rock_face_03`, `chitin_smooth`...); "" = colour only | — |
+| texture_set | Map set slug (`croc_scales`, `rock_face_03`, `flesh_hide`...); "" = colour only | — |
 | detail_set | Set whose normal is layered over at `detail_uv_scale` | — |
 | base_color, tint_strength | Colour and how much it tints the albedo map | tint 0.4 – 0.9 |
 | roughness, specular | Base roughness (the ORM map spreads it) and dry specular | 0.3 – 0.95, 0.4 – 0.6 |

@@ -105,8 +105,6 @@ def main() -> None:
         add(f"city.prop.{name}", "city_props", 3, f"res://data/city/props/{os.path.basename(p)}")
 
     # 11. Monsters (A7)
-    for part in ["head", "jaw", "torso", "left_arm", "right_arm", "left_leg", "right_leg", "tail", "plate", "core"]:
-        add(f"monster.part.{part}", "monsters", 4, "res://data/monster/monster_stats.tres")
     for plan in ["biped", "quadruped", "serpentine", "flyer"]:
         add(f"monster.plan.{plan}", "monsters", 4, "res://data/monster/monster_gen.tres")
 

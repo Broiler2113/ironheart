@@ -86,7 +86,7 @@ HUD are the bulk; dev and look-dev scenes (`scripts/dev`, `scripts/lookdev`,
 | authored_industrial_hazards | 5 | gen_city_kit.py | Kenney / Quaternius industrial props | R6 |
 | authored_vehicles_props | 9 | gen_city_kit.py | Kenney Car Kit, City Kit props | R6 |
 | authored_biome_kits | 12 | gen_biome_kits.py (bpy) | Quaternius nature packs, Poly Haven rocks | R6 |
-| authored_monster_parts | 15 | gen_monster_parts.py (bpy) | Sketchfab CC0/CC-BY creature parts, kitbashed (Q5) | R7 |
+| authored_monster_parts | 15 | gen_monster_parts.py (bpy) | replaced in P5c: four kaiju derived from OpenGameArt sculpts (CC-BY), the parts and their generator deleted | R7 |
 | authored_monster_skins | 9 | gen_a7_monster_skins.py (PIL) | ambientCG / Poly Haven organic sets | R7 |
 
 Sourced and kept: 23 entries, 75 files (Poly Haven PBR sets and HDRIs,

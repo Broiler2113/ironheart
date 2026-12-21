@@ -311,39 +311,6 @@
       "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py"
     },
     {
-      "id": "authored_monster_parts",
-      "name": "IRONHEART Sculpted Kaiju Part & Body-Plan Kit (15 GLBs)",
-      "type": "model",
-      "source_name": "IRONHEART Project (Blender 4.0.2 Sculpted Kaiju Kit)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_monster_parts.py",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-16",
-      "sha256": "01c0fff6b1850d2370023be92b12dbe8cbd9683ab3b95906e789ff6a64621771",
-      "local_paths": [
-        "assets/models/monsters/part_core.glb",
-        "assets/models/monsters/part_head.glb",
-        "assets/models/monsters/part_jaw.glb",
-        "assets/models/monsters/part_left_arm.glb",
-        "assets/models/monsters/part_left_leg.glb",
-        "assets/models/monsters/part_plate.glb",
-        "assets/models/monsters/part_right_arm.glb",
-        "assets/models/monsters/part_right_leg.glb",
-        "assets/models/monsters/part_tail.glb",
-        "assets/models/monsters/part_torso.glb"
-      ],
-      "modifications": "10 sculpted severable part kits (Visual, Joint_Attach, WeakPoint_0, Wound_0, Stump) + 5 body-plan feature crests.",
-      "used_in_slots": [
-        "monster.part.head",
-        "monster.part.plate"
-      ],
-      "approval": "approved",
-      "provenance": "generated",
-      "derived_from": [],
-      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_monster_parts.py"
-    },
-    {
       "id": "authored_music_stems",
       "name": "IRONHEART Adaptive Combat Music & Stingers (7 OGG tracks)",
       "type": "music",
@@ -1717,33 +1684,10 @@
       "modifications": "2K Color/NormalGL/Displacement maps renamed to _albedo/_normal(GL)/_height; ORM packed from AmbientOcclusion and Roughness.",
       "used_in_slots": [
         "material.master.organic",
-        "monster.part.head",
-        "monster.part.torso"
-      ],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": []
-    },
-    {
-      "id": "ac_leather026",
-      "name": "Leather 026 (smooth black)",
-      "type": "texture",
-      "source_name": "ambientCG",
-      "source_url": "https://ambientcg.com/view?id=Leather026",
-      "author": "Lennart Demes (ambientCG)",
-      "license": "CC0-1.0",
-      "license_url": "https://docs.ambientcg.com/license/",
-      "date_downloaded": "2026-12-21",
-      "sha256": "c96f8b62647621cc0fff059ae02e06166b161993f147ead335393510645714ba",
-      "local_paths": [
-        "assets/textures/materials/chitin_smooth_albedo.jpg",
-        "assets/textures/materials/chitin_smooth_normal.jpg",
-        "assets/textures/materials/chitin_smooth_orm.jpg",
-        "assets/textures/materials/chitin_smooth_height.jpg"
-      ],
-      "modifications": "2K Color/NormalGL/Displacement maps renamed to _albedo/_normal(GL)/_height; ORM packed from AmbientOcclusion and Roughness.",
-      "used_in_slots": [
-        "monster.part.plate"
+        "monster.plan.biped",
+        "monster.plan.quadruped",
+        "monster.plan.serpentine",
+        "monster.plan.flyer"
       ],
       "approval": "approved",
       "provenance": "sourced",
@@ -1768,8 +1712,10 @@
       ],
       "modifications": "2K Color/NormalGL/Displacement maps renamed to _albedo/_normal(GL)/_height; ORM packed from AmbientOcclusion and Roughness.",
       "used_in_slots": [
-        "monster.part.plate",
-        "monster.part.jaw"
+        "monster.plan.biped",
+        "monster.plan.quadruped",
+        "monster.plan.serpentine",
+        "monster.plan.flyer"
       ],
       "approval": "approved",
       "provenance": "sourced",
@@ -1794,9 +1740,10 @@
       ],
       "modifications": "2K Color/NormalGL/Displacement maps renamed to _albedo/_normal(GL)/_height; ORM packed from AmbientOcclusion and Roughness.",
       "used_in_slots": [
-        "monster.part.jaw",
-        "monster.part.left_arm",
-        "monster.part.right_arm"
+        "monster.plan.biped",
+        "monster.plan.quadruped",
+        "monster.plan.serpentine",
+        "monster.plan.flyer"
       ],
       "approval": "approved",
       "provenance": "sourced",
@@ -1822,7 +1769,10 @@
       "modifications": "2K coll1/nor_gl/disp maps renamed to _albedo/_normal(GL)/_height; ORM packed from the ARM map's AO and roughness.",
       "used_in_slots": [
         "material.master.organic",
-        "monster.part.core"
+        "monster.plan.biped",
+        "monster.plan.quadruped",
+        "monster.plan.serpentine",
+        "monster.plan.flyer"
       ],
       "approval": "approved",
       "provenance": "sourced",
