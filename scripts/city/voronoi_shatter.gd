@@ -3,7 +3,9 @@ extends RefCounted
 ## Spec v2.3 6.3 hero set pieces: a box cut at runtime into convex Voronoi
 ## cells around random seeds. Each cell is the box clipped by the bisector
 ## planes to its nearest seeds, nearest first, until no farther seed's
-## bisector can reach the cell's farthest corner (exact). Pure geometry.
+## bisector can reach the cell's farthest corner (exact). Pure geometry:
+## runtime cuts of a real building section (derived, spec v2.4 1.3), worn
+## with its sourced rubble material; no authored art.
 
 const FIRST: int = 8  ## bisectors cut before the first check
 
@@ -41,20 +43,26 @@ static func cell(half: Vector3, seeds: PackedVector3Array, k: int) -> Array:
 ## (returned in meta "centroid").
 static func mesh(pts: PackedVector3Array, cell_faces: Array) -> ArrayMesh:
 	var c: Vector3 = centroid(pts)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
 	for f: Array in cell_faces:
 		var n: Vector3 = f[0]
 		var ring: PackedVector3Array = f[1]
 		var u: Vector3 = n.cross(Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT).normalized()
 		var v: Vector3 = n.cross(u)
-		st.set_normal(n)
 		for t: int in range(1, ring.size() - 1):
 			for p: Vector3 in [ring[0], ring[t + 1], ring[t]]:  # clockwise seen from outside: Godot's front face
-				st.set_uv(Vector2(p.dot(u), p.dot(v)) * 0.25)
-				st.add_vertex(p - c)
-	st.generate_tangents()
-	var m: ArrayMesh = st.commit()
+				verts.append(p - c)
+				normals.append(n)
+				uvs.append(Vector2(p.dot(u), p.dot(v)) * 0.25)
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = verts
+	a[Mesh.ARRAY_NORMAL] = normals
+	a[Mesh.ARRAY_TEX_UV] = uvs
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	m.set_meta(&"centroid", c)
 	return m
 
