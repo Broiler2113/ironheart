@@ -1133,6 +1133,17 @@ static func prewarm() -> void:
 	for kit: String in BuildingArchetype.KIT_ALBEDO:
 		load(KIT_PATH % kit)
 		_kit_shader(kit)
+	# Every archetype's pieces at the grid's size (merging a piece and its LODs
+	# takes a millisecond or two: too long for the streamer's main-thread steps).
+	var size: float = (load("res://data/city/city_layout.tres") as CityLayout).cell_size
+	for f: String in DirAccess.get_files_at("res://data/city"):
+		if f.begins_with("building_archetype_") and f.ends_with(".tres"):
+			var arch := load("res://data/city/" + f) as BuildingArchetype
+			for p: int in PART_COUNT:
+				_mesh(p, Vector3(size, arch.floor_height, size), arch.kit, arch.windows_per_cell > 0)
+	for kind: int in Prop.PROP_SLOTS:  # and the street props' (PropField builds tiles on the main thread)
+		for model: int in (Prop.CAR_VARIANTS if kind == PropStats.Kind.CAR else 1):
+			Prop._mesh(kind, model)
 	_roof_prop(BuildingArchetype.Roof.WATER_TOWER, 0)
 	for h: int in range(14, 25):
 		_roof_prop(BuildingArchetype.Roof.ANTENNA, h)
