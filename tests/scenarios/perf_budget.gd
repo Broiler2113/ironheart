@@ -74,10 +74,10 @@ func run() -> void:
 		top.append("%s %.2f" % [k, float(_slow_sum[k]) / 1000.0 / maxf(_slow, 1.0)])
 	print("%d frames over 16.7 ms, mean by system (ms): %s" % [_slow, ", ".join(top)])
 	print("peaks: rigid bodies %d/%d  particles %d/%d  integrity %.2f ms (worst job %.2f)  collider rebuilds %.2f ms" % [
-		peak_bodies, q.debris_cap, peak_particles, q.max_gpu_particles, peak_integrity,
+		peak_bodies, q.debris_cap, peak_particles, int(VfxManager.budget.peak), peak_integrity,
 		float(WorkScheduler.job_peak.get(&"integrity", 0)) / 1000.0, Building.rebuild_usec_peak / 1000.0])
 	check(peak_bodies <= q.debris_cap, "active rigid bodies within the High cap (%d / %d)" % [peak_bodies, q.debris_cap])
-	check(peak_particles <= q.max_gpu_particles, "emitting particles within budget (%d / %d)" % [peak_particles, q.max_gpu_particles])
+	check(peak_particles <= int(VfxManager.budget.peak), "emitting particles within budget (%d / %d)" % [peak_particles, int(VfxManager.budget.peak)])
 	var slices: PackedFloat32Array = _integrity.duplicate()
 	slices.sort()
 	var slice_p99: float = slices[int(slices.size() * 0.99)] if not slices.is_empty() else 0.0

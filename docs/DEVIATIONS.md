@@ -1386,3 +1386,27 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   this machine's software renderer; its trees are still the asset pass's
   120-triangle models (about 1 M triangles a km² of forest), so it gets
   measured on hardware when P7 brings the real trees.
+- P6.33 Effect density (spec v2.3 7.1, S7): the literal multiples are not
+  met. Against the S0 baseline on Medium, particles reach 2.2x to 10x on
+  average and 1.2x to 7.3x at peak (table in `PERF_REPORT.md` "After S7"),
+  not 15x sustained and 50x at peak; emitters stay about 1x to 2.7x. The
+  budgets bind first: 50x the sustained-combat peak (12,162) would be about
+  600,000 particles against the 150,000 peak budget, 15x its average about
+  58,000 against the 40,000 sustained one, and the overdraw cap (6
+  transparent layers at p95) is what stops more cards in collapses and
+  fires (mass_collapse sits at 5.5). So the density went where it reads:
+  layered explosions (fireball, smoke, glowing streak sparks that bounce,
+  colliding debris, embers, a column and a ground skirt), fires in four
+  layers with heat haze, the collapse dust wave and street surges. Fire and
+  smoke sources are not multiplied either: neighbouring fires share one
+  smoke column (`smoke_merge`, 45 m) and fires past `flames_far` (250 m)
+  show only their column and light, which is what kept fire_spread_forest
+  under the layer cap. Effect pixel coverage has no S0 value to multiply
+  (the baseline did not measure it); it is now 4.5% average and 13% peak in
+  sustained combat. Coverage and overdraw are estimated on the CPU from the
+  live emitters (`EffectMetrics`: each emitter a screen disc, its cards
+  averaged over a 64x36 grid), not read back from the GPU, so they also run
+  headless; S9 re-checks them on hardware. Emitter counts leave out
+  sub-emitters, which the S0 count included, so the emitter multiples read
+  low. `perf_budget`'s hitch gate is flaky on this VM (29 to 65 ms worst
+  frame across runs of the same commit, before and after S7).

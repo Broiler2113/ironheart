@@ -195,6 +195,7 @@ func _pulse(k: int) -> void:
 			light.shadow_enabled = false
 			add_child(light)
 			light.global_position = target + Vector3.UP * 60.0
+			VfxManager.lights.add(light, 4.0)
 		SupportDef.Effect.DRONES:
 			var mon := GameState.monster as Monster
 			if mon and is_instance_valid(mon) and not mon.dead:

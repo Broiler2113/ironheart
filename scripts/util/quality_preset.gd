@@ -15,7 +15,6 @@ extends Resource
 @export var dof: bool  ## far depth-of-field blur
 @export var msaa: int
 @export var particle_mult: float
-@export var max_gpu_particles: int
 @export var debris_cap: int
 @export var decal_cap: int
 @export var texture_mipmap_bias: float = 0.0  ## runtime mip bias (0=full, +0.5/+1.0 downsizes textures on Medium/Low)

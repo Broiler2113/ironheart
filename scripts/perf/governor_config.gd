@@ -14,7 +14,7 @@ extends Resource
 @export_group("Knob floors")
 @export var render_scale_min: float = 0.0
 @export var particles_min: float = 0.0  ## particle spawn multiplier
-@export var effect_lod_min: float = 0.0  ## reach of small effects (x VfxManager.EFFECT_LOD_RANGE)
+@export var effect_lod_min: float = 0.0  ## share of the EffectBudget's LOD distances effects keep
 @export var shadow_min: float = 0.0  ## share of the tier's shadow distance
 @export var volumetric_min: float = 0.0  ## share of the volumetric fog froxel grid
 @export var ambient_min: float = 0.0  ## ambient life density (birds, traffic; S6)

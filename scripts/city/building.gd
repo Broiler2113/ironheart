@@ -606,6 +606,13 @@ func _enter_collapse_stage(stage: StringName) -> void:
 				city.shockwaves.spawn_dust_column(_collapse_origin, plume_scale)
 			else:
 				VfxManager.spawn(&"dust_column", _collapse_origin, Vector3.UP, plume_scale)
+			# Spec v2.3 7.4: a ground-hugging wave rolls out, and surges down the streets on each side.
+			var ground := Vector3(_collapse_origin.x, global_position.y + 2.0, _collapse_origin.z)
+			VfxManager.spawn(&"dust_wave", ground, Vector3.UP, plume_scale)
+			var half: Vector2 = footprint_size() * 0.5
+			for d: Vector3 in [global_basis.x, -global_basis.x, global_basis.z, -global_basis.z]:
+				var reach: float = half.x if absf(d.dot(global_basis.x)) > 0.5 else half.y
+				VfxManager.spawn(&"dust_surge", ground + Vector3(d.x, 0.0, d.z).normalized() * (reach + 2.0), Vector3(d.x, 0.0, d.z).normalized(), plume_scale)
 
 
 func _step_timeline(delta: float) -> void:

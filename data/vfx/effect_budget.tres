@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EffectBudgetConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/effect_budget_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+shares = {
+&"blood": 0.4,
+&"dust": 0.35,
+&"fire": 0.3,
+&"smoke": 0.35,
+&"sparks": 0.25,
+&"trails": 0.15,
+&"weather": 0.15
+}
+peak_time = 4.0
+low_share = 0.6
+min_grant = 0.25
+lod_near = 80.0
+lod_far = 700.0
+lod_min = 0.3
+smoke_merge = 45.0
+flames_far = 250.0

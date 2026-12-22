@@ -8,7 +8,7 @@ extends GutTest
 ## keep their particle scale and drops stretch along their velocity.
 
 const TIER_FIELDS: Array[String] = ["sdfgi", "ssao", "ssr", "volumetric_fog", "glow", "fog", "shadow_distance",
-	"shadow_atlas_size", "shadow_splits", "dof", "msaa", "particle_mult", "max_gpu_particles", "debris_cap", "decal_cap",
+	"shadow_atlas_size", "shadow_splits", "dof", "msaa", "particle_mult", "debris_cap", "decal_cap",
 	"texture_mipmap_bias", "mesh_lod_threshold", "render_scale"]
 
 var _gore: int
@@ -131,7 +131,8 @@ func test_pools_and_budgets_respect_caps() -> void:
 	assert_eq((VfxManager._pools[&"sparks"]["nodes"] as Array).size(), size, "a pool never grows past its size")
 	for i: int in 400:
 		VfxManager.spawn(&"explosion", Vector3.ZERO)
-	assert_lte(VfxManager.active_particles(), q.max_gpu_particles, "particle budget holds")
+	assert_lte(VfxManager.active_particles(), int(VfxManager.budget.peak), "particle budget holds")
+	assert_gt(VfxManager.budget.refused, 0, "past it new effects are refused")
 	assert_eq(VfxManager.decal_capacity(), q.decal_cap)
 	var baked: int = VfxManager.baked_decals
 	for i: int in q.decal_cap + 20:
@@ -184,18 +185,18 @@ func test_quality_tiers_change_the_documented_parameters() -> void:
 	# The spec's tier table.
 	var low: QualityPreset = presets[0]
 	assert_true(not low.sdfgi and not low.ssao and not low.ssr and not low.volumetric_fog)
-	assert_eq(low.particle_mult, 0.4)
+	assert_eq(low.particle_mult, 0.35, "spec v2.3 7.6: Low x0.35")
 	assert_eq(low.debris_cap, 60)
 	assert_eq(Settings.Quality.MEDIUM, 1)
 	assert_true(presets[1].ssao and presets[1].fog and not presets[1].volumetric_fog)
 	assert_eq(presets[1].render_scale, 0.75, "spec v2.3 2.1: Medium renders at 0.75 and upscales")
-	assert_eq(presets[1].particle_mult, 0.7)
+	assert_eq(presets[1].particle_mult, 1.0, "Medium is the reference")
 	var high: QualityPreset = presets[2]
 	assert_true(high.sdfgi and high.ssr and high.ssao and high.volumetric_fog and high.glow)
-	assert_eq(high.particle_mult, 1.0)
+	assert_eq(high.particle_mult, 1.5)
 	var ultra: QualityPreset = presets[3]
 	assert_gt(ultra.shadow_atlas_size, high.shadow_atlas_size)
-	assert_gt(ultra.particle_mult, high.particle_mult)
+	assert_eq(ultra.particle_mult, 2.5)
 	assert_gt(ultra.debris_cap, high.debris_cap)
 	for tier: int in 3:
 		assert_lt(presets[tier].shadow_distance, presets[tier + 1].shadow_distance, "shadow reach grows with the tier")

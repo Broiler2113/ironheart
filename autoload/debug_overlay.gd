@@ -226,7 +226,8 @@ func budget_lines() -> PackedStringArray:
 
 func _tick_capture() -> void:
 	_capture_frames -= 1
-	if _capture_frames == 30 and _capture_setup != "":
+	# "after:<frames>": the staged setup runs that many frames before the shot (default 30).
+	if _capture_frames == maxi(setup_value("after").to_int(), 30) and _capture_setup != "":
 		var skip := InputEventAction.new()  # a staged shot starts the fight
 		skip.action = &"skip_intro"
 		skip.pressed = true

@@ -27,6 +27,14 @@ var probe_sum: Dictionary = {}  ## PerfProbe key -> total usec
 var probe_peak: Dictionary = {}  ## PerfProbe key -> worst frame usec
 var unready_min: float = INF  ## streaming_sprint: closest a near chunk without its buildings came
 const KEEP_UP: float = 40.0  ## m: unbuilt chunks stay at least this far off at 100 m/s (80 to 163 measured)
+## Spec v2.3 7.1: the S0 baseline (docs/PERF_REPORT.md: particles and emitters
+## average / peak) each scene's effect density is measured against.
+const BASELINE: Dictionary = {
+	&"monster_plus_4_mechs": [3890.0, 12162.0, 18.0, 38.0], &"mass_collapse": [394.0, 3929.0, 17.9, 20.0],
+	&"blood_storm": [1118.0, 2367.0, 1.9, 14.0], &"fire_spread_forest": [389.0, 1299.0, 20.8, 33.0],
+	&"dense_downtown": [432.0, 1546.0, 1.0, 13.0], &"storm_weather": [446.0, 1550.0, 2.0, 14.0],
+}
+var fx := {"particles": [], "emitters": [], "coverage": [], "overdraw": []}  ## Arrays: a packed one read out of a Dictionary is a copy
 
 
 func _enter_tree() -> void:
@@ -152,7 +160,8 @@ func _sample() -> void:
 	if f % 30 == 0 or not _counts.has("lights"):
 		var emitters: int = 0
 		for n: Node in get_tree().root.find_children("*", "GPUParticles3D", true, false):
-			if (n as GPUParticles3D).emitting and (n as GPUParticles3D).is_visible_in_tree():
+			# A sub-emitter (a splash) stays "emitting" while it waits for its parent's drops.
+			if (n as GPUParticles3D).emitting and (n as GPUParticles3D).is_visible_in_tree() and not n.get_parent() is GPUParticles3D:
 				emitters += 1
 		var lights: int = 0
 		var shadowed: int = 0
@@ -168,6 +177,13 @@ func _sample() -> void:
 	for k: String in peak.keys():
 		peak[k] = maxi(int(peak[k]), int(_counts.get(k, 0)))
 	if _second.size() >= 60:
+		var cam: Camera3D = get_viewport().get_camera_3d()
+		if cam:
+			var m: Dictionary = EffectMetrics.sample(cam, Vector2(get_viewport().get_visible_rect().size), VfxManager.live_emitters())
+			(fx["particles"] as Array).append(VfxManager.active_particles())
+			(fx["emitters"] as Array).append(float(_counts["emitters"]))  # counted as the S0 baseline was
+			(fx["coverage"] as Array).append(float(m["coverage"]))
+			(fx["overdraw"] as Array).append(float(m["overdraw_p95"]))
 		var mean: float = 0.0
 		var mx: float = 0.0
 		for v: float in _second:
@@ -220,6 +236,7 @@ func _report() -> void:
 	if int(peak["primitives"]) > 0:  # a real renderer
 		check(int(peak["draw_calls"]) <= budgets.draw_calls, "main view draw calls within budget (peak %d / %d)" % [peak["draw_calls"], budgets.draw_calls])
 		check(int(peak["primitives"]) <= budgets.triangles, "triangles within budget (peak %d / %d)" % [peak["primitives"], budgets.triangles])
+	_effect_report()
 	if kind == &"streaming_sprint":  # spec v2.3 4.5: the hitch test at 100 m/s
 		var st: ChunkStreamer = (scene as StreamWorld).streamer
 		check(st.commit_usec_peak <= 4000, "loading takes at most 4 ms of a frame (peak %.2f ms: %s)" % [st.commit_usec_peak / 1000.0, st.step_peak_what])
@@ -231,6 +248,31 @@ func _report() -> void:
 		check(pool.colliders <= budgets.static_colliders, "rubble colliders within budget (%d / %d)" % [pool.colliders, budgets.static_colliders])
 		if kind == &"persistent_rubble_1m":
 			check(reg.records() + reg.active >= 1000000, "a million records kept (%d)" % reg.records())
+
+
+## Spec v2.3 7.1: effect density against the S0 baseline (multiples of its
+## average and peak particles and emitters), coverage and overdraw estimates
+## (EffectMetrics); overdraw is gated by the layer budget.
+func _effect_report() -> void:
+	var stat := func(k: String) -> Vector2:
+		var a: Array = fx[k]
+		var s: float = 0.0
+		var mx: float = 0.0
+		for v: float in a:
+			s += v
+			mx = maxf(mx, v)
+		return Vector2(s / maxf(a.size(), 1.0), mx)
+	var p: Vector2 = stat.call("particles")
+	var e: Vector2 = stat.call("emitters")
+	var c: Vector2 = stat.call("coverage")
+	var o: Vector2 = stat.call("overdraw")
+	var line: String = "effects %s: particles avg %.0f peak %.0f, emitters avg %.1f peak %.0f, coverage avg %.1f%% peak %.1f%%, overdraw p95 peak %.1f layers" % [
+		kind, p.x, p.y, e.x, e.y, c.x * 100.0, c.y * 100.0, o.y]
+	if BASELINE.has(kind):
+		var b: Array = BASELINE[kind]
+		line += "; x baseline: particles %.1f avg / %.1f peak, emitters %.1f avg / %.1f peak" % [p.x / float(b[0]), p.y / float(b[1]), e.x / float(b[2]), e.y / float(b[3])]
+	print(line)
+	check(o.y <= budgets.overdraw_layers, "effect overdraw within the layer budget (p95 peak %.1f / %d)" % [o.y, budgets.overdraw_layers])
 
 
 ## Spec v2.3 5.10: `n` rubble records over the city (5% big enough for their

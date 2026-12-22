@@ -333,8 +333,8 @@ func _add_fire(at: Vector2, radius: float, time: float) -> void:
 	f.radius = radius
 	f.life = time
 	f.dps = layout.fire_dps
+	f.position = to_local(Vector3(at.x, 0.0, at.y))  # placed before _ready, which looks for neighbours' smoke
 	add_child(f)
-	f.global_position = Vector3(at.x, 0.0, at.y)
 	_fires.append(f)
 
 
@@ -575,6 +575,18 @@ func debug_capture_setup(setup: String) -> void:
 		_debug_collapse(false)
 	if setup.split(",").has("shatter"):
 		_debug_collapse(true)
+	if setup.split(",").has("effects"):  # spec v2.3 S7 review: fires, an explosion, sparks
+		var c: Vector3 = GameState.mech.global_position if GameState.mech else Vector3.ZERO
+		var at := Vector3(c.x - 45.0, 0.0, c.z - 45.0)
+		for o: Vector3 in [Vector3(-14.0, 0.0, 6.0), Vector3(16.0, 0.0, -10.0)]:
+			start_fire(at + o, 6.0, 60.0)
+		VfxManager.spawn(&"explosion_large", at + Vector3(0.0, 4.0, -6.0), Vector3.UP, 1.5)
+		VfxManager.spawn(&"sparks", at + Vector3(-6.0, 3.0, 4.0), Vector3.UP, 2.0)
+		var cam := Camera3D.new()
+		cam.far = 3000.0
+		add_child(cam)
+		cam.look_at_from_position(at + Vector3(-45.0, 22.0, 35.0), at + Vector3(0.0, 8.0, 0.0))
+		cam.make_current()
 	if setup.split(",").has("decals"):
 		var c: Vector3 = GameState.mech.global_position if GameState.mech else Vector3.ZERO
 		var kinds: Array[StringName] = [&"scorch", &"blood", &"acid", &"crack"]

@@ -185,6 +185,30 @@ tests and at the end of every perf scene. The worst frame in this scene is
 `projectile_manager.physics_process` (38 ms once, 18 ms without records):
 a shot's sweep ray tests a cell's ring colliders; to watch in S4.
 
+## After S7 (0.10.0 work)
+
+Each perf scene now prints its effect density next to the S0 baseline
+above (Medium, headless, 30 s, per-second samples; coverage and overdraw
+from `EffectMetrics`, DEVIATIONS P6.33) and fails if the p95 overdraw peak
+passes `budgets.overdraw_layers` (6).
+
+| Scenario | Particles avg / peak | x S0 avg / peak | Emitters avg / peak | Coverage avg / peak | Overdraw p95 peak |
+|---|---|---|---|---|---|
+| monster_plus_4_mechs | 9,761 / 14,672 | 2.5 / 1.2 | 15.3 / 33 | 4.5% / 13.2% | 2.8 |
+| mass_collapse | 1,533 / 6,220 | 3.9 / 1.6 | 20.5 / 29 | 5.1% / 7.5% | 5.5 |
+| blood_storm | 2,484 / 5,631 | 2.2 / 2.4 | 1.6 / 20 | 0.2% / 4.7% | 0.0 |
+| fire_spread_forest | 2,266 / 5,152 | 5.8 / 4.0 | 27.7 / 55 | 1.3% / 17.4% | 2.8 |
+| dense_downtown | 2,010 / 11,266 | 4.7 / 7.3 | 2.7 / 17 | 0.2% / 1.6% | 0.7 |
+| storm_weather | 4,441 / 11,363 | 10.0 / 7.3 | 3.7 / 17 | 0.2% / 1.5% | 1.1 |
+
+Frame p95 in these runs: 6.5 to 11.6 ms. What holds it there:
+`EffectBudget` grants every spawn against per-category shares of the
+sustained and peak caps (a scale-2 blast is HIGH, one behind the camera
+LOW) and thins far ones by distance; attached emitters thin by distance
+every 0.1 s; `LightBudget` keeps 24 lights (2 shadowed) on by priority
+over distance; neighbouring fires share a smoke column and far fires drop
+their flames. blood_storm's sprays are S8's.
+
 ## Governor and tiers
 
 - **Tiers** are `data/settings/quality_*.tres` (`QualityPreset`, DEVIATIONS

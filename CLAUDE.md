@@ -371,6 +371,27 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   100 m/s hitch test; `perf_dense_*` gate main-view draw calls and
   triangles only under a display (`xvfb-run godot --path . <scene>`).
   Captures turn the governor off (software rendering would degrade it all).
+- P6e S7 effects core: `EffectBudget` (`VfxManager.budget`: live particles
+  by category against per-category shares of the sustained and peak caps,
+  priority (behind the camera is LOW, scale 2+ HIGH), distance LOD, a peak
+  allowance of `peak_time`; `data/vfx/effect_budget.tres`) grants or thins
+  every `spawn`; attached emitters are counted (by instance id) and thinned
+  by distance every 0.1 s; `LightBudget` (`VfxManager.lights`) switches
+  registered lights (fires, flares, the core) by priority over distance
+  within the 24 + 2 budget, `VfxManager.hazes` the heat haze cards.
+  Quality tiers' `particle_mult` 0.35 / 1 / 1.5 / 2.5. Effect layers take
+  `streak` (glowing velocity-aligned quads, `particle_streak_glow`), `flat`
+  (ground rings), `bounce`, `fb` (flipbook override). Explosions are
+  fireball, smoke, streak sparks, bouncing debris, embers, a column and a
+  dust skirt; a fire is core, tongues, embers, a smoke column (one per
+  `smoke_merge` cluster), heat haze and a light, only smoke and light past
+  `flames_far`; a collapse rolls a `dust_wave` and four `dust_surge`s down
+  the streets. `EffectMetrics` estimates coverage and overdraw from the live
+  emitters (headless too); each perf scene prints effect density against
+  the S0 baseline and gates overdraw (6 layers). Capture token "effects"
+  (fires, an explosion, sparks) and "after:<frames>" (when the staged setup
+  runs); pass `--fixed-fps 60` to `capture.sh` for one-shot effects, or a
+  slow software frame skips their whole life.
 
 ## Run / test
 

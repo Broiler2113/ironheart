@@ -36,8 +36,7 @@ losing.
 | shadow_splits | Sun shadow cascades (2 or 4): each cascade draws every caster in it again |
 | dof | Far depth-of-field blur |
 | msaa | 0 = off, 1 = 2x, 2 = 4x |
-| particle_mult | Scales particle amounts of every pooled effect |
-| max_gpu_particles | Budget of simultaneously emitting particles |
+| particle_mult | Scales particle amounts of every effect and the EffectBudget (spec v2.3 7.6: Low 0.35, Medium 1, High 1.5, Ultra 2.5) |
 | debris_cap | Hard cap of awake rigid bodies; the debris pool gets this minus `DebrisPool.PART_RESERVE` (8) for severed monster parts and plates |
 | decal_cap | Size of the projected decal pool (spec v2.2 3.4: 80 / 200 / 400 / 600); older decals bake into flat quads that stay on the map |
 | texture_mipmap_bias | Runtime texture mipmap bias (positive downsizes texture mips on Low/Medium to save VRAM) |
@@ -49,12 +48,12 @@ Shipped values (checked against the `.tres` files by `tests/unit/test_vfx.gd`,
 which also checks that applying a tier sets them on the renderer and the VFX
 manager):
 
-| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | DOF | MSAA | Particles | GPU particle budget | Debris cap | Decal cap | Mip bias | Mesh LOD | Render scale |
+| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | DOF | MSAA | Particles | Debris cap | Decal cap | Mip bias | Mesh LOD | Render scale |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.4 | 8000 | 60 | 80 | 1.0 | 3.5 | 0.6 |
-| Medium | off | on | off | off | on | on | 250 | 2048 | 2 | off | 0 | 0.7 | 14000 | 100 | 200 | 0.5 | 2.0 | 0.75 |
-| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.0 | 20000 | 150 | 400 | 0.0 | 1.0 | 1.0 |
-| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 1.3 | 26000 | 220 | 600 | -0.25 | 0.75 | 1.0 |
+| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.35 | 60 | 80 | 1.0 | 3.5 | 0.6 |
+| Medium | off | on | off | off | on | on | 250 | 2048 | 2 | off | 0 | 1.0 | 100 | 200 | 0.5 | 2.0 | 0.75 |
+| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.5 | 150 | 400 | 0.0 | 1.0 | 1.0 |
+| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 2.5 | 220 | 600 | -0.25 | 0.75 | 1.0 |
 
 Medium is the default tier (the spec's 60 FPS target on a mid-range GPU).
 Every tier also uses the cheaper renderer settings in `project.godot`
@@ -62,11 +61,12 @@ Every tier also uses the cheaper renderer settings in `project.godot`
 48^3 volumetric fog) and `EnvironmentBuilder`'s coarse SDFGI cells
 (0.8 m, no occlusion) and 32 SSR steps.
 
-`debris_cap` and `max_gpu_particles` are the spec's performance budgets (at
-most 150 awake rigid bodies and 20k GPU particles on High, 60 bodies on Low);
+`debris_cap` is a performance budget (at most 150 awake rigid bodies on High,
+60 on Low); live particles are the EffectBudget's (`data/vfx/effect_budget.tres`:
+`PerfBudgets` sustained and peak times `particle_mult`);
 raise them only together with the target hardware. `tests/scenarios/perf_budget.tscn`
 fights on High through three building collapses and a debris storm and fails
-if either cap, the 2 ms integrity and collider budgets, or the frame-time
+if either budget, the 2 ms integrity and collider budgets, or the frame-time
 limits are broken (see the README's Performance section).
 
 ## Mech — `data/mech/mech_stats.tres` (`MechStats`)
@@ -1500,10 +1500,34 @@ hysteresis.
 | steps | Steps from a knob's tier value to its floor | 3 – 6 |
 | render_scale_min | Render scale floor (spec: 0.6) | 0.5 – 0.7 |
 | particles_min | Particle spawn multiplier floor (spec: 0.4) | 0.3 – 0.6 |
-| effect_lod_min | Small effects (scale under 1.5) spawn only within this share of `VfxManager.EFFECT_LOD_RANGE` (600 m) of the camera | 0.3 – 0.7 |
+| effect_lod_min | Lowest effect LOD: the effect budget's distances (`lod_near`, `lod_far`, `flames_far`) are divided by it, so effects thin and drop out sooner | 0.3 – 0.7 |
 | shadow_min | Share of the tier's shadow distance | 0.4 – 0.8 |
 | volumetric_min | Share of the volumetric fog froxel grid (`project.godot` volume size) | 0.25 – 0.5 |
 | ambient_min | Ambient life density (birds, traffic; read once S6 adds them) | 0.2 – 0.5 |
+
+## Effect budget — `data/vfx/effect_budget.tres` (`EffectBudgetConfig`)
+
+Spec v2.3 7.2: `VfxManager.budget` (`EffectBudget`) counts live particles by
+category (smoke, fire, dust, sparks, trails, blood, weather; effects map to
+one in `EffectLibrary.CATEGORY`). The sustained and peak counts are
+`PerfBudgets` `particles_sustained` / `particles_peak` times the tier's
+`particle_mult`. A burst may run between them for `peak_time`; effects out
+of view are low priority, ones spawned at scale 2+ high. Emitters attached to
+an owner (fires, stumps, thrusters, weather) are counted but never refused.
+`VfxManager.lights` (`LightBudget`) keeps `lights_shadowless` on, flashes
+first, then registered lights by priority over distance; the nearest fires
+take the `lights_shadowed` shadows.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| shares | Each category's share of the cap (they may add up past 1) | 0.1 – 0.5 each |
+| peak_time | Seconds a burst may stay over the sustained budget | 2 – 8 |
+| low_share | Out-of-view effects stop once live particles pass this share of sustained | 0.4 – 0.8 |
+| min_grant | A thinned effect below this share of its particles is refused | 0.1 – 0.5 |
+| lod_near, lod_far | Full count within lod_near; past lod_far only high-priority effects (m, over the governor's effect LOD) | 50 – 250, 600 – 1200 |
+| lod_min | Particle share at lod_far | 0.2 – 0.5 |
+| smoke_merge | A fire this close (m) to one with its own smoke column shares that column | 15 – 50 |
+| flames_far | Past this distance (m, times the governor's effect LOD) a fire shows only its smoke column and light | 150 – 500 |
 
 ## Work scheduler — `data/perf/work_scheduler.tres` (`WorkSchedulerConfig`)
 

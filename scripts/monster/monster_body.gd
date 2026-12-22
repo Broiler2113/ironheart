@@ -230,6 +230,7 @@ func _build_model(stats: MonsterStats) -> void:
 	light.light_energy = 1.0
 	light.position = core_at + Vector3(0.0, 0.0, -2.0)
 	torso.add_child(light)
+	VfxManager.lights.add(light, 8.0)
 	for i: int in PLATE_IDS.size():
 		var id: StringName = PLATE_IDS[i]
 		var p := MeshUtil.pivot("Plate%d" % (i + 1), torso, sk[id] - _rest_pos[torso])

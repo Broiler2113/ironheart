@@ -61,7 +61,6 @@ var _rings: Array[Dictionary] = []
 var _waves: Array[Dictionary] = []
 var _pulses: Array[Dictionary] = []  ## pulsing fountains: {p, t, dur, ratio}
 var _growing: Array[Dictionary] = []  ## spreading pools: {decal, t, dur, size}
-var _budget: Array[Vector2] = []  ## x = expiry time, y = particle count
 var _decals: Array[Decal] = []
 var _decal_next: int = 0
 var _decal_textures: Dictionary = {}
@@ -78,12 +77,19 @@ var stains: StainLayer = null
 var baked_decals: int = 0
 var _time: float = 0.0
 var _particle_mult: float = 1.0
-var _max_particles: int = 20000
 ## PerfGovernor knobs (spec v2.3 2.4): share of each spawn's particles, and
-## of EFFECT_LOD_RANGE within which small effects still spawn (1 = no cull).
+## of the budget's LOD distances effects keep (1 = all of them).
 var governor_particles: float = 1.0
 var effect_lod: float = 1.0
-const EFFECT_LOD_RANGE: float = 600.0
+## Spec v2.3 7.2: live particles by category (sustained and peak from
+## PerfBudgets times the tier's particle_mult) and the pooled dynamic lights.
+var budget := EffectBudget.new(load("res://data/vfx/effect_budget.tres") as EffectBudgetConfig, 0.0, 0.0)
+var lights := LightBudget.new(PerfBudgets.get_budgets().lights_shadowless, PerfBudgets.get_budgets().lights_shadowed)
+var hazes := LightBudget.new(MAX_HAZES, 0)  ## heat haze cards over fires, the nearest drawn
+const MAX_HAZES: int = 8
+var _light_clock: float = 0.0
+var _haze_mat: ShaderMaterial = null
+var _haze_quad: QuadMesh = null
 ## Counters for tests and the debug overlay.
 var spawned: Dictionary = {}
 
@@ -112,7 +118,8 @@ func _on_settings_changed() -> void:
 	if not is_equal_approx(q.particle_mult, _particle_mult):
 		clear()
 	_particle_mult = q.particle_mult
-	_max_particles = q.max_gpu_particles
+	budget.sustained = PerfBudgets.get_budgets().particles_sustained * q.particle_mult
+	budget.peak = PerfBudgets.get_budgets().particles_peak * q.particle_mult
 	_resize_decals(q.decal_cap)
 	if Settings.gore != Settings.Gore.FULL:
 		for d: Decal in _decals:
@@ -156,12 +163,16 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 	var fx: Node3D = nodes[int(pool["next"])] as Node3D
 	pool["next"] = (int(pool["next"]) + 1) % nodes.size()
 	var count: int = int(fx.get_meta(&"particles"))
-	if active_particles() + count > _max_particles and scale < 2.0:
-		return
-	if effect_lod < 1.0 and scale < 1.5 and _beyond_lod(pos):
-		return
 	var ratio: float = REDUCED_RATIO if Settings.gore == Settings.Gore.REDUCED and EffectLibrary.is_organic(name_resolved) else 1.0
 	ratio *= governor_particles
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	var pri: EffectBudget.Priority = EffectBudget.Priority.HIGH if scale >= 2.0 else \
+			(EffectBudget.Priority.LOW if cam and cam.is_position_behind(pos) else EffectBudget.Priority.NORMAL)
+	var share: float = budget.grant(EffectLibrary.category(name_resolved), count * ratio, float(fx.get_meta(&"life")), pri,
+		cam.global_position.distance_to(pos) / maxf(effect_lod, 0.05) if cam else 0.0)
+	if share <= 0.0:
+		return
+	ratio *= share
 	fx.global_transform = Transform3D(_basis_from_dir(dir), pos)
 	for c: Node in fx.get_children():
 		var p := c as GPUParticles3D
@@ -182,14 +193,7 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 		_rings.append({"ring": fx.get_meta(&"ring"), "t": 0.0, "radius": float(fx.get_meta(&"ring_radius")) * scale})
 	if fx.has_meta(&"wave"):
 		_waves.append({"wave": fx.get_meta(&"wave"), "t": 0.0, "radius": float(fx.get_meta(&"wave_radius")) * scale})
-	_budget.append(Vector2(_time + float(fx.get_meta(&"life")), float(count) * ratio))
 	spawned[name_resolved] = int(spawned.get(name_resolved, 0)) + 1
-
-
-## Past the governor's effect LOD reach from the camera (small effects only).
-func _beyond_lod(pos: Vector3) -> bool:
-	var cam: Camera3D = get_viewport().get_camera_3d()
-	return cam != null and cam.global_position.distance_to(pos) > EFFECT_LOD_RANGE * effect_lod
 
 
 ## Continuous effect (stump fountains, fires, steam) parented to `parent` at
@@ -206,12 +210,24 @@ func attach(effect: StringName, parent: Node3D, local_pos: Vector3 = Vector3.ZER
 	p.basis = _basis_from_dir(dir)
 	parent.add_child(p)
 	p.emitting = true
+	budget.add(EffectLibrary.category(e), p.amount * p.amount_ratio, duration, p)  # its owner's: counted, never refused
 	spawned[e] = int(spawned.get(e, 0)) + 1
 	if duration > 0.0:
 		get_tree().create_timer(duration, false).timeout.connect(_stop_emitting.bind(p))
 	if bool((EffectLibrary.CONTINUOUS[e] as Dictionary).get("pulse", false)):
 		_pulses.append({"p": p, "t": 0.0, "dur": duration, "ratio": p.amount_ratio})
+	else:
+		p.set_meta(&"ratio", p.amount_ratio)  # thinned by distance (_lod_attached)
 	return p
+
+
+## Spec v2.3 7.2 distance LOD for attached emitters (fires, smoke columns):
+## fewer cards the farther they are.
+func _lod_attached(eye: Vector3) -> void:
+	for o: Object in budget.emitters():
+		var p := o as GPUParticles3D
+		if p.has_meta(&"ratio"):
+			p.amount_ratio = float(p.get_meta(&"ratio")) * budget.lod(eye.distance_to(p.global_position) / maxf(effect_lod, 0.05))
 
 
 ## Variant: the emitter may be freed with its parent before the timer fires.
@@ -221,10 +237,22 @@ func _stop_emitting(p: Variant) -> void:
 
 
 func active_particles() -> int:
-	var total: float = 0.0
-	for b: Vector2 in _budget:
-		total += b.y
-	return int(total)
+	return int(budget.total)
+
+
+## Every emitting particle system: pooled effects playing and attached
+## emitters (EffectMetrics reads them).
+func live_emitters() -> Array[GPUParticles3D]:
+	var out: Array[GPUParticles3D] = []
+	for pool: Dictionary in _pools.values():
+		for fx: Node3D in (pool["nodes"] as Array):
+			for c: Node in fx.get_children():
+				if c is GPUParticles3D and (c as GPUParticles3D).emitting:
+					out.append(c as GPUParticles3D)
+	for e: Object in budget.emitters():
+		if (e as GPUParticles3D).is_visible_in_tree():
+			out.append(e as GPUParticles3D)
+	return out
 
 
 ## Places a decal from the capped pool (the oldest is reused). kind:
@@ -345,7 +373,7 @@ func clear() -> void:
 	_flashes.clear()
 	_rings.clear()
 	_waves.clear()
-	_budget.clear()
+	budget.clear()
 	_growing.clear()
 	_wet.clear()
 	for d: Decal in _decals:
@@ -375,12 +403,14 @@ func _probed_process(delta: float) -> void:
 	if _dry_clock >= DRY_TICK:
 		_dry_clock = 0.0
 		_dry()
-	var i: int = _budget.size() - 1
-	while i >= 0:
-		if _budget[i].x < _time:
-			_budget.remove_at(i)
-		i -= 1
-	i = _flashes.size() - 1
+	budget.step(delta)
+	_light_clock -= delta
+	if _light_clock <= 0.0 and cam:
+		_light_clock = 0.1
+		lights.update(cam.global_position, _flashes.size())
+		hazes.update(cam.global_position, 0)
+		_lod_attached(cam.global_position)
+	var i: int = _flashes.size() - 1
 	while i >= 0:
 		var f: Dictionary = _flashes[i]
 		var light: OmniLight3D = f["light"] as OmniLight3D
@@ -608,6 +638,34 @@ func _orm(f: FluidProfile, dry: bool) -> Texture2D:
 
 ## Paints a permanent ground stain of `kind`'s decal texture straight into
 ## the stain layer (collapse dust, ash): no live decal first.
+## A heat haze card over a fire of `radius` (spec v2.3 7.2), parented to
+## `parent`; only the nearest MAX_HAZES draw.
+func heat_haze(parent: Node3D, radius: float) -> MeshInstance3D:
+	if _haze_mat == null:
+		_haze_mat = ShaderMaterial.new()
+		_haze_mat.shader = load("res://shaders/heat_haze.gdshader") as Shader
+		_haze_mat.set_shader_parameter(&"distort_tex", load(EffectLibrary.WAVE_NRM_PATH) as Texture2D)
+		# The screen copy holds only opaque geometry: drawn first among the
+		# transparents, the haze bends the background and flames and smoke draw over it.
+		_haze_mat.render_priority = Material.RENDER_PRIORITY_MIN
+	var mi := MeshInstance3D.new()
+	mi.mesh = _quad_upright()
+	mi.material_override = _haze_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.scale = Vector3(radius * 2.0 + 4.0, radius * 3.0 + 6.0, 1.0)
+	mi.position = Vector3(0.0, (radius * 3.0 + 6.0) * 0.5 + 0.5, 0.0)
+	parent.add_child(mi)
+	hazes.add(mi)
+	return mi
+
+
+func _quad_upright() -> QuadMesh:
+	if _haze_quad == null:
+		_haze_quad = QuadMesh.new()
+		_haze_quad.size = Vector2.ONE
+	return _haze_quad
+
+
 func ground_stain(kind: StringName, pos: Vector3, size: float, tint: Color) -> void:
 	stains.paint(pos, Vector2(size, size), _decal_texture(kind), tint, Vector3(cos(pos.x), 0.0, sin(pos.z)))
 
