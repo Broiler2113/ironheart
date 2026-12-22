@@ -94,6 +94,20 @@ func test_content_registry_slots_and_v21_categories() -> void:
 				assert_true(m_ids.has(str(mid)), "real slot '%s' manifest_id '%s' exists" % [sid, mid])
 
 
+## Spec v2.4 R1: a release build never falls back to a placeholder; a debug
+## build does, with a warning.
+func test_release_builds_refuse_placeholders() -> void:
+	ContentRegistry.reload()
+	assert_eq(ContentRegistry.strict, not OS.is_debug_build(), "strict in release builds only")
+	var s: Dictionary = (ContentRegistry.get_slot(str(ContentRegistry.all_slots().keys()[0]))).duplicate()
+	assert_false((ContentRegistry.get_script() as GDScript).call("refuses", s), "a bound slot resolves")
+	s["status"] = "placeholder"
+	assert_true((ContentRegistry.get_script() as GDScript).call("refuses", s), "release: a placeholder resolves to nothing")
+	s["status"] = "real"
+	s["path"] = "res://does/not/exist.glb"
+	assert_true((ContentRegistry.get_script() as GDScript).call("refuses", s), "release: a missing file resolves to nothing")
+
+
 func test_lookdev_scenes_and_credits_file_exist() -> void:
 	assert_true(FileAccess.file_exists("res://CREDITS.md"), "CREDITS.md exists")
 	assert_true(FileAccess.file_exists("res://data/art/credits.json"), "data/art/credits.json exists")

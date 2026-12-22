@@ -111,6 +111,10 @@ PY
 echo "--- [assets] no procedural art (spec v2.4 R0) ---"
 python3 tools/lint_procedural.py || FAIL=1
 
+echo "--- [assets] small-gap policy (spec v2.4 R1) ---"
+python3 tools/asset_policy.py --selftest || FAIL=1
+python3 tools/asset_policy.py || FAIL=1
+
 echo "--- [assets] credits freshness ---"
 python3 tools/gen_credits.py --check || FAIL=1
 

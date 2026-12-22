@@ -1428,3 +1428,19 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   room for a Large death on top. Rain spreads pools (`RAIN_SPREAD`) rather
   than mixing fluids. `EffectMetrics` now counts box emission (storms,
   curtains) in an emitter's screen disc; it treated them as points.
+
+### P7a R1 asset policy (v2.4 sections 3, 4, 7)
+
+- P7.1 `tools/asset_policy.py` holds the small-gap rules (5% of a
+  category's files and 2% of shipping bytes generated, the generated
+  fields, none in a forbidden category, no placeholder) and builds
+  `docs/ASSET_COMPROMISES.md` and `docs/GENERATED_ASSETS.md` from the
+  manifest; `check_assets.sh` runs its selftest and fails on stale logs.
+  The `--release` gate (every slot real) is reported, not enforced, until
+  R10 (509 problems at R1: every generated entry and slot). The spec's
+  `approval: human` is the field `gen_approval`, because `approval` already
+  holds the review state (proposed / approved / shipping). Categories for
+  the caps go by manifest type (HDRIs count as textures, icons and fonts as
+  UI). Release builds (`ContentRegistry.strict`, not a debug build) resolve
+  a placeholder or missing slot to nothing with an error rather than its
+  v2 fallback.

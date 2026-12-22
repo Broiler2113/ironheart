@@ -410,6 +410,11 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   Gore Off: no sprays; Reduced: halved, no strands, curtains, storms or
   chunks. `test_sprays`, `perf_blood_storm` (gates 15,000 / 60,000 blood
   particles), capture token "sprays".
+- P7a R1 asset policy: `tools/asset_policy.py` (small-gap caps and fields,
+  forbidden categories; `--write` rebuilds `docs/ASSET_COMPROMISES.md` and
+  `docs/GENERATED_ASSETS.md` from the manifest's `compromise` and generated
+  entries, `--release` is the R10 gate); release builds never fall back to
+  a placeholder (`ContentRegistry.strict`).
 
 ## Run / test
 

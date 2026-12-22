@@ -7,6 +7,9 @@ extends Node
 const REGISTRY_PATH: String = "res://data/content_slots.json"
 const MANIFEST_PATH: String = "res://assets/ASSET_MANIFEST.json"
 
+## Release builds (spec v2.4 7.2 rule 6): a placeholder or missing slot is an
+## error and resolves to nothing, never to its v2 fallback.
+var strict: bool = not OS.is_debug_build()
 var _slots: Dictionary = {}  ## slot_id (String) -> Dictionary
 var _cache: Dictionary = {}  ## slot_id -> Resource
 var _missing_warnings: PackedStringArray = PackedStringArray()
@@ -61,10 +64,20 @@ func has_asset(slot_id: String) -> bool:
 	return not s.is_empty() and str(s.get("status", "placeholder")) != "placeholder"
 
 
+## True when a release build must refuse slot `s`: a placeholder, or a file
+## that is not there.
+static func refuses(s: Dictionary) -> bool:
+	return not s.is_empty() and (str(s.get("status", "placeholder")) == "placeholder"
+			or not ResourceLoader.exists(str(s.get("path", ""))))
+
+
 ## Resolves the active resource path for `slot_id`. If marked real but missing on
 ## disk, logs a warning and returns `fallback_path`.
 func resolve_path(slot_id: String) -> String:
 	var s: Dictionary = get_slot(slot_id)
+	if strict and refuses(s):
+		push_error("ContentRegistry: '%s' has no real asset; release builds never fall back to a placeholder" % slot_id)
+		return ""
 	if s.is_empty():
 		var msg: String = "ContentRegistry: unknown slot '%s'" % slot_id
 		if not _missing_warnings.has(msg):
