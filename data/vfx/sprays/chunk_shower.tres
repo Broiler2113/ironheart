@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SprayProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/spray_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = &"chunks"
+pool = 6
+droplets = 60
+arc_length = 14.0
+gravity = 24.0
+spread = 50.0
+size_min = 0.3
+size_max = 0.8
+drag = 0.4
+wind = 0.2
+chunks = 30
+splats = 3
+splat_size = 4.0

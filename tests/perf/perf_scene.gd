@@ -34,7 +34,7 @@ const BASELINE: Dictionary = {
 	&"blood_storm": [1118.0, 2367.0, 1.9, 14.0], &"fire_spread_forest": [389.0, 1299.0, 20.8, 33.0],
 	&"dense_downtown": [432.0, 1546.0, 1.0, 13.0], &"storm_weather": [446.0, 1550.0, 2.0, 14.0],
 }
-var fx := {"particles": [], "emitters": [], "coverage": [], "overdraw": []}  ## Arrays: a packed one read out of a Dictionary is a copy
+var fx := {"particles": [], "emitters": [], "coverage": [], "overdraw": [], "blood": []}  ## Arrays: a packed one read out of a Dictionary is a copy
 
 
 func _enter_tree() -> void:
@@ -107,16 +107,24 @@ func _load() -> void:
 				arena.city.debug_debris_storm()
 				await wait(3.0)
 			return
-		&"blood_storm":
-			arena.monster.ai.frozen = true
-			var c: Vector3 = arena.monster.global_position + Vector3.UP * 20.0
+		&"blood_storm":  # spec v2.3 8.5: every spray kind at once, jets and storms on top
+			var mon: Monster = arena.monster
+			mon.ai.frozen = true
+			var c: Vector3 = mon.global_position + Vector3.UP * mon.stats.height * 0.6
 			var rng := RandomNumberGenerator.new()
 			rng.seed = 7
+			var bursts: Array[StringName] = [&"fan", &"exit", &"strands", &"curtain", &"mist", &"chunk_shower"]
 			get_tree().physics_frame.connect(func() -> void:
-				if _sampling and Engine.get_physics_frames() % 3 == 0:
-					var e: StringName = EffectLibrary.ORGANIC[rng.randi() % EffectLibrary.ORGANIC.size()]
-					VfxManager.spawn(e, c + Vector3(rng.randf_range(-25.0, 25.0), rng.randf_range(-10.0, 15.0), rng.randf_range(-25.0, 25.0)),
-						Vector3(rng.randf_range(-1.0, 1.0), 1.0, rng.randf_range(-1.0, 1.0)).normalized(), 2.0))
+				var f: int = Engine.get_physics_frames()
+				if not _sampling:
+					return
+				if f % 6 == 0:
+					VfxManager.spray(bursts[rng.randi() % bursts.size()], c + Vector3(rng.randf_range(-20.0, 20.0), rng.randf_range(-15.0, 15.0), rng.randf_range(-20.0, 20.0)),
+						Vector3(rng.randf_range(-1.0, 1.0), 1.0, rng.randf_range(-1.0, 1.0)).normalized(), rng.randf_range(1.0, 2.5), null, arena.mech.global_position)
+				if f % 240 == 0:
+					VfxManager.spray(&"arterial", c, Vector3(rng.randf_range(-1.0, 1.0), 0.4, rng.randf_range(-1.0, 1.0)).normalized(), mon.spray_scale(), mon)
+				if f % 480 == 0:
+					VfxManager.spray(&"blood_storm", mon.global_position, Vector3.DOWN, mon.spray_scale()))
 		&"fire_spread_forest":
 			var m: Vector3 = arena.mech.global_position
 			for i: int in 6:
@@ -184,6 +192,7 @@ func _sample() -> void:
 			(fx["emitters"] as Array).append(float(_counts["emitters"]))  # counted as the S0 baseline was
 			(fx["coverage"] as Array).append(float(m["coverage"]))
 			(fx["overdraw"] as Array).append(float(m["overdraw_p95"]))
+			(fx["blood"] as Array).append(VfxManager.budget.by_category[EffectBudget.CATEGORIES.find(&"blood")])
 		var mean: float = 0.0
 		var mx: float = 0.0
 		for v: float in _second:
@@ -271,6 +280,13 @@ func _effect_report() -> void:
 	if BASELINE.has(kind):
 		var b: Array = BASELINE[kind]
 		line += "; x baseline: particles %.1f avg / %.1f peak, emitters %.1f avg / %.1f peak" % [p.x / float(b[0]), p.y / float(b[1]), e.x / float(b[2]), e.y / float(b[3])]
+	if kind == &"blood_storm":  # spec v2.3 8.3: blood droplets 15,000 sustained, up to 60,000 at peak (Medium)
+		var bl: Vector2 = stat.call("blood")
+		var cap: float = budgets.particles_sustained * float(VfxManager.budget.cfg.shares[&"blood"])
+		line += "; blood avg %.0f peak %.0f" % [bl.x, bl.y]
+		check(bl.x <= cap * 1.05, "blood droplets sustained within %.0f (%.0f)" % [cap, bl.x])
+		check(bl.y <= 60000.0, "blood droplets at peak within 60,000 (%.0f)" % bl.y)
+		check(int(VfxManager.spawned.get(&"spray_blood_storm", 0)) >= 3, "blood storms fell")
 	print(line)
 	check(o.y <= budgets.overdraw_layers, "effect overdraw within the layer budget (p95 peak %.1f / %d)" % [o.y, budgets.overdraw_layers])
 

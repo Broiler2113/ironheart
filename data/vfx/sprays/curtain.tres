@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SprayProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/spray_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = &"curtain"
+pool = 4
+droplets = 900
+arc_length = 14.0
+gravity = 24.0
+spread = 10.0
+size_min = 0.3
+size_max = 1.0
+drag = 0.5
+wind = 0.5
+sheet = 24.0
+ribbons = 10
+ribbon_time = 0.4
+mist = 14
+splats = 6
+splat_size = 6.0
+glass = 0.6

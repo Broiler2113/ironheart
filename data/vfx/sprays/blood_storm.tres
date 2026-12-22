@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SprayProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/spray_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = &"storm"
+pool = 0
+droplets = 5000
+arc_length = 0.0
+gravity = 24.0
+size_min = 0.45
+size_max = 1.1
+drag = 0.0
+wind = 0.6
+duration = 8.0
+pulse_hz = 0.0
+decay = 0.8
+area = 45.0
+height = 55.0
+mist = 28
+splats = 14
+splat_size = 5.0
+glass = 0.35

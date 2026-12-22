@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 shares = {
-&"blood": 0.4,
+&"blood": 0.375,
 &"dust": 0.35,
 &"fire": 0.3,
 &"smoke": 0.35,

@@ -674,7 +674,7 @@ func _escape(a: AttackStats) -> void:
 	var info := DamageInfo.make(a.escape_damage, DamageInfo.Type.KINETIC, hand, -_forward(), _mech)
 	info.poise = 200.0
 	Combat.hit((monster.body.hitboxes[arm_id] as Array)[0] as Object, info)
-	VfxManager.spawn(&"blood_spray", hand, Vector3.UP, 2.0)
+	VfxManager.spray(&"fan", hand, Vector3.UP, 2.0 * monster.spray_scale())
 	brain.end_grab()
 
 

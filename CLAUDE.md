@@ -392,6 +392,24 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   (fires, an explosion, sparks) and "after:<frames>" (when the staged setup
   runs); pass `--fixed-fps 60` to `capture.sh` for one-shot effects, or a
   slow software frame skips their whole life.
+- P6f S8 blood sprays: `SprayProfile` (`data/vfx/sprays/<id>.tres`:
+  arterial, fan, exit, strands, curtain, mist, chunk_shower, blood_storm)
+  through `VfxManager.spray(id, pos, dir, scale, parent, shooter,
+  duration)`: layers Drops (lit stretched drops splashing on collision),
+  Ribbons (particle trails), Mist, Chunks (dripping a blood trail through a
+  constant sub-emitter); scale grows drops, speed by its square root;
+  wind pushes them through the process material's gravity; jets pulse
+  (`pulse_hz`, `decay`) on their parent; the blood share is 0.375 of the
+  effect budget. Landings are traced on the CPU (`_trace_landings`, the
+  profile's `splats` sample drops) and land when the drops would: splats,
+  pools in the lowest ground nearby, streaks down walls, `Mech.splash_blood`
+  (a BLOOD damage mark that runs down the plate) and glass splatter.
+  `Monster.spray_scale()` (height / 40 m) sizes them; weak points spray
+  exit wounds, heavy flesh hits fans, severings jets + curtain + chunks
+  (Large: a storm too), deaths jets + curtain + mist (Large: a storm).
+  Gore Off: no sprays; Reduced: halved, no strands, curtains, storms or
+  chunks. `test_sprays`, `perf_blood_storm` (gates 15,000 / 60,000 blood
+  particles), capture token "sprays".
 
 ## Run / test
 

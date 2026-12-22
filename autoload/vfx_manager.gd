@@ -27,6 +27,12 @@ const FLUID_DECALS: Dictionary = {
 }
 ## A spray landing at least this big also leaves a streak along its path.
 const STREAK_FROM: float = 8.0
+## A traced spray landing at least this big (m) pools in the low ground instead of splatting.
+const POOL_FROM: float = 7.0
+## How much wider blood pools spread in full rain.
+const RAIN_SPREAD: float = 0.8
+## Time step (s) of a traced spray drop's arc.
+const LANDING_STEP: float = 0.15
 const DECAL_COLORS: Dictionary = {
 	&"crack": Color(0.15, 0.14, 0.13), &"scorch": Color(0.05, 0.04, 0.04), &"acid": Color(0.35, 0.8, 0.1),
 }
@@ -59,6 +65,7 @@ var _flashes: Array[Dictionary] = []
 var max_flashes: int = maxi(int(PerfBudgets.get_budgets().lights_shadowless / 3.0), 1)
 var _rings: Array[Dictionary] = []
 var _waves: Array[Dictionary] = []
+var _landing_gen: int = 0  ## bumped by clear(): sprays still in the air land nowhere
 var _pulses: Array[Dictionary] = []  ## pulsing fountains: {p, t, dur, ratio}
 var _growing: Array[Dictionary] = []  ## spreading pools: {decal, t, dur, size}
 var _decals: Array[Decal] = []
@@ -194,6 +201,176 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 	if fx.has_meta(&"wave"):
 		_waves.append({"wave": fx.get_meta(&"wave"), "t": 0.0, "radius": float(fx.get_meta(&"wave_radius")) * scale})
 	spawned[name_resolved] = int(spawned.get(name_resolved, 0)) + 1
+
+
+## A blood spray (spec v2.3 8): SprayProfile `id` at `pos` along `dir`
+## (world). `scale` is the wound's size and the hit's energy (1: a standard
+## hit): drops grow with it, launch speed with its square root (so arcs grow
+## with it), and a spray shows its whole droplet count from
+## SprayProfile.FULL_SCALE. A jet or shower (`duration`, else the profile's)
+## is its own node on `parent` (a stump's jet follows the body) and pulses
+## out; a burst is pooled. `shooter`: where the shot came from, for an exit
+## spray's back-splash. Null when the gore setting or the budget leaves it out.
+func spray(id: StringName, pos: Vector3, dir: Vector3, scale: float = 1.0, parent: Node3D = null,
+		shooter: Vector3 = Vector3.INF, duration: float = -1.0) -> Node3D:
+	var prof: SprayProfile = SprayProfile.get_profile(id)
+	var reduced: bool = Settings.gore == Settings.Gore.REDUCED
+	if prof == null or Settings.gore == Settings.Gore.OFF or (reduced and prof.kind in SprayProfile.FULL_ONLY):
+		return null
+	var dur: float = prof.duration if duration < 0.0 else duration
+	var fx: Node3D = _spray_node(id, prof, dur, parent)
+	var storm: bool = prof.kind == &"storm"
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	var pri: EffectBudget.Priority = EffectBudget.Priority.HIGH if scale >= 2.0 else \
+			(EffectBudget.Priority.LOW if cam and cam.is_position_behind(pos) else EffectBudget.Priority.NORMAL)
+	var ratio: float = clampf(scale / SprayProfile.FULL_SCALE, 0.25, 1.0) * governor_particles * (REDUCED_RATIO if reduced else 1.0)
+	var share: float = budget.grant(&"blood", float(fx.get_meta(&"particles")) * ratio, dur + float(fx.get_meta(&"life")), pri,
+		cam.global_position.distance_to(pos) / maxf(effect_lod, 0.05) if cam else 0.0, fx.get_child(0) if dur > 0.0 else null)
+	if share <= 0.0:
+		if dur > 0.0:
+			fx.queue_free()
+		return null
+	ratio *= share
+	fx.global_transform = Transform3D(_basis_from_dir(Vector3.DOWN if storm else dir), pos + Vector3.UP * prof.height)
+	var w: Vector2 = WeatherManager.wind
+	for c: Node in fx.get_children():
+		var p := c as GPUParticles3D
+		if p == null:
+			continue
+		var off: bool = reduced and (p.name == &"Ribbons" or p.name == &"Chunks")  # Reduced: no strands, no gibs
+		var m := p.process_material as ParticleProcessMaterial
+		EffectLibrary.set_layer_scale(p, scale)
+		EffectLibrary.set_layer_velocity(p, sqrt(scale))
+		m.spread = float(m.get_meta(&"spread")) if storm else minf(float(m.get_meta(&"spread")) * sqrt(scale), 85.0)
+		if m.emission_shape == ParticleProcessMaterial.EMISSION_SHAPE_BOX:
+			m.emission_box_extents = (m.get_meta(&"box") as Vector3) * sqrt(scale)
+		var k: float = float(m.get_meta(&"wind"))
+		m.gravity = Vector3(w.x * k, m.gravity.y, w.y * k)
+		p.amount_ratio = 0.0 if off else ratio
+		if dur > 0.0:
+			_pulses.append({"p": p, "t": 0.0, "dur": dur, "ratio": p.amount_ratio, "hz": prof.pulse_hz, "decay": prof.decay, "v": sqrt(scale)})
+		else:
+			p.restart()
+		p.emitting = not off
+	if prof.back_splash > 0.0 and shooter != Vector3.INF and pos.distance_to(shooter) < prof.back_range:
+		spray(&"fan", pos, (shooter - pos).normalized(), scale * prof.back_splash)
+	_trace_landings(prof, pos, dir, scale, dur)
+	if storm and prof.glass > 0.0 and GameState.mech:
+		var to: Vector3 = GameState.mech.global_position - pos
+		if Vector2(to.x, to.z).length() < prof.area * sqrt(scale):  # under it: the glass keeps catching it
+			for i: int in maxi(int(dur / 0.6), 1):
+				get_tree().create_timer(prof.flight() + 0.6 * i, false).timeout.connect(Events.glass_splatter.emit.bind(&"blood", prof.glass))
+			(GameState.mech as Mech).splash_blood(GameState.mech.global_position + Vector3.UP * 30.0, 1.2)
+	var key := StringName("spray_" + String(id))
+	spawned[key] = int(spawned.get(key, 0)) + 1
+	return fx
+
+
+## A pooled burst, or a new jet on `parent` (here when none) that stops
+## after `dur` and goes once its last drops land.
+func _spray_node(id: StringName, prof: SprayProfile, dur: float, parent: Node3D) -> Node3D:
+	if dur > 0.0:
+		var jet: Node3D = prof.build(_particle_mult, false)
+		if parent:
+			parent.add_child(jet)
+		else:
+			add_child(jet)
+		var jid: int = jet.get_instance_id()  # an id, not the node: its parent may free it first
+		get_tree().create_timer(dur, false).timeout.connect(func() -> void:
+			var j := instance_from_id(jid) as Node3D
+			if j:
+				for c: Node in j.get_children():
+					if c is GPUParticles3D:
+						(c as GPUParticles3D).emitting = false)
+		get_tree().create_timer(dur + float(jet.get_meta(&"life")) + 0.5, false).timeout.connect(func() -> void:
+			var j := instance_from_id(jid) as Node3D
+			if j:
+				j.queue_free())
+		return jet
+	var key := StringName("spray_" + String(id))
+	if not _pools.has(key):
+		var nodes: Array[Node3D] = []
+		for i: int in maxi(prof.pool, 1):
+			var n: Node3D = prof.build(_particle_mult, true)
+			add_child(n)
+			nodes.append(n)
+		_pools[key] = {"nodes": nodes, "next": 0}
+	var pool: Dictionary = _pools[key]
+	var nodes_p: Array = pool["nodes"]
+	pool["next"] = (int(pool["next"]) + 1) % nodes_p.size()
+	return nodes_p[(int(pool["next"]) + nodes_p.size() - 1) % nodes_p.size()] as Node3D
+
+
+## Where a spray comes down (spec v2.3 8.2), traced on the CPU for the
+## profile's `splats` sample drops, since GPU collisions report nothing back.
+## Each lands when its drop would: a splat on the ground (baked into the stain
+## layer when it leaves the decal pool), a pool in the lowest ground nearby
+## for a big one, a streak running down a wall, blood on the mech and its glass.
+func _trace_landings(prof: SprayProfile, from: Vector3, dir: Vector3, scale: float, dur: float) -> void:
+	if prof.splats <= 0 or Settings.gore != Settings.Gore.FULL:
+		return
+	var rng: RandomNumberGenerator = RunRng.stream(&"fx")
+	var g := Vector3(WeatherManager.wind.x * prof.wind, -prof.gravity, WeatherManager.wind.y * prof.wind)
+	var v0: float = prof.speed() * sqrt(scale)
+	var cone: float = deg_to_rad(minf(prof.spread * sqrt(scale), 85.0))
+	var b: Basis = _basis_from_dir(dir)
+	for i: int in prof.splats:
+		var at: Vector3 = from
+		var t: float = 0.0
+		var hit: Dictionary = {}
+		if prof.area > 0.0:  # a storm's drops fall straight from its disc
+			var r: float = prof.area * sqrt(scale) * sqrt(rng.randf())
+			var a: float = rng.randf() * TAU
+			at += Vector3(cos(a) * r, prof.height, sin(a) * r)
+			hit = _ray(at, at + Vector3.DOWN * (prof.height + 60.0), true)
+			if not hit.is_empty():
+				t = sqrt(2.0 * (at.y - (hit["position"] as Vector3).y) / maxf(prof.gravity, 0.1))
+		else:
+			var a: float = rng.randf() * TAU
+			var c: float = rng.randf() * cone
+			var vel: Vector3 = b * Vector3(sin(c) * cos(a), cos(c), sin(c) * sin(a)) * v0 * rng.randf_range(0.7, 1.0)
+			while t < 8.0 and hit.is_empty():
+				var nv: Vector3 = vel + g * LANDING_STEP
+				nv -= nv.normalized() * minf(prof.drag * LANDING_STEP, nv.length())
+				var nxt: Vector3 = at + (vel + nv) * 0.5 * LANDING_STEP
+				hit = _ray(at, nxt, true)
+				at = nxt
+				vel = nv
+				t += LANDING_STEP
+		if not hit.is_empty():
+			get_tree().create_timer(t + (rng.randf() * dur if dur > 0.0 else 0.0), false).timeout.connect(
+				_spray_lands.bind(hit, prof.splat_size * scale, prof.glass, _landing_gen))
+
+
+func _spray_lands(hit: Dictionary, size: float, glass: float, gen: int) -> void:
+	if Settings.gore != Settings.Gore.FULL or gen != _landing_gen:  # cleared since: another map
+		return
+	var cid: int = int(hit.get("collider_id", 0))  # by id: the collider may be gone by now
+	var col: Object = instance_from_id(cid) if is_instance_id_valid(cid) else null
+	var pos: Vector3 = hit["position"]
+	var n: Vector3 = hit["normal"]
+	if col is Area3D and is_instance_valid(GameState.mech) \
+			and (col as Node).get_meta(&"damage_target", null) == GameState.mech:
+		(GameState.mech as Mech).splash_blood(pos, size * 0.25)
+		if glass > 0.0:
+			Events.glass_splatter.emit(&"blood", glass)
+	elif absf(n.y) < 0.5:
+		decal(&"streak", pos, n, size, Vector3.DOWN)  # runs down the wall
+	elif size >= POOL_FROM:
+		blood_pool(_low_point(pos, size * 0.5), size, 3.0)
+	else:
+		decal(&"blood", pos, n, size)
+
+
+## The lowest ground within `r` of `pos`, rubble heightfields included:
+## where blood pools.
+func _low_point(pos: Vector3, r: float) -> Vector3:
+	var best: Vector3 = pos
+	for o: Vector3 in [Vector3(r, 0.0, 0.0), Vector3(-r, 0.0, 0.0), Vector3(0.0, 0.0, r), Vector3(0.0, 0.0, -r)]:
+		var h: Dictionary = _ray(pos + o + Vector3.UP * 6.0, pos + o + Vector3.DOWN * 20.0)
+		if not h.is_empty() and (h["position"] as Vector3).y < best.y - 0.2:
+			best = h["position"]
+	return best
 
 
 ## Continuous effect (stump fountains, fires, steam) parented to `parent` at
@@ -338,6 +515,7 @@ func _land(kind: StringName, from: Vector3, dir: Vector3, size: float) -> Decal:
 ## A ground pool that spreads from a fifth of `size` to `size` over
 ## `grow_time` seconds.
 func blood_pool(pos: Vector3, size: float, grow_time: float) -> Decal:
+	size *= 1.0 + RAIN_SPREAD * clampf(WeatherManager.rain, 0.0, 1.0)  # on rain-wet ground it mixes and runs wider
 	var d: Decal = decal(&"pool", pos, Vector3.UP, size)
 	if d:
 		_growing.append({"decal": d, "t": 0.0, "dur": maxf(grow_time, 0.01), "size": size})
@@ -357,15 +535,18 @@ static func _grow(d: Decal, s: float) -> void:
 	d.size = Vector3(s, minf(s * 0.6, DECAL_DEPTH), s)
 
 
-func _ray(a: Vector3, b: Vector3) -> Dictionary:
+func _ray(a: Vector3, b: Vector3, mech: bool = false) -> Dictionary:
 	var world: World3D = get_viewport().get_world_3d()
 	if world == null:
 		return {}
-	var q := PhysicsRayQueryParameters3D.create(a, b, Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.RUBBLE)
+	var q := PhysicsRayQueryParameters3D.create(a, b, Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.RUBBLE
+		| (Layers.MECH_HITBOX if mech else 0))
+	q.collide_with_areas = mech
 	return world.direct_space_state.intersect_ray(q)
 
 
 func clear() -> void:
+	_landing_gen += 1
 	for effect: StringName in _pools:
 		for n: Node3D in (_pools[effect]["nodes"] as Array):
 			n.queue_free()
@@ -463,9 +644,9 @@ func _probed_process(delta: float) -> void:
 			_pulses.remove_at(i)
 		else:
 			var p: GPUParticles3D = f["p"] as GPUParticles3D
-			var pressure: float = EffectLibrary.pulse_pressure(float(f["t"]), float(f["dur"]))
+			var pressure: float = EffectLibrary.pulse_pressure(float(f["t"]), float(f["dur"]), float(f.get("hz", 1.2)), float(f.get("decay", 1.5)))
 			p.amount_ratio = float(f["ratio"]) * maxf(pressure, 0.05)
-			EffectLibrary.set_layer_velocity(p, 0.3 + 0.7 * pressure)
+			EffectLibrary.set_layer_velocity(p, float(f.get("v", 1.0)) * sqrt(maxf(pressure, 0.09)))  # speed by sqrt(pressure): reach goes with pressure
 		i -= 1
 	i = _growing.size() - 1
 	while i >= 0:
@@ -517,6 +698,14 @@ func prewarm(pos: Vector3) -> void:
 			if p:
 				p.restart()
 				p.emitting = true
+	for id: StringName in SprayProfile.IDS:
+		var prof: SprayProfile = SprayProfile.get_profile(id)
+		var fx: Node3D = _spray_node(id, prof, 0.5 if prof.duration > 0.0 else 0.0, null)
+		fx.global_position = pos
+		for c: Node in fx.get_children():
+			if c is GPUParticles3D:
+				(c as GPUParticles3D).restart()
+				(c as GPUParticles3D).emitting = true
 	for effect: StringName in EffectLibrary.CONTINUOUS:
 		if resolve(effect) != effect:
 			continue

@@ -27,7 +27,8 @@ static func sample(cam: Camera3D, view: Vector2, emitters: Array) -> Dictionary:
 			continue
 		var dist: float = maxf(cam.global_position.distance_to(at), 1.0)
 		var size: float = (m.scale_min + m.scale_max) * 0.5
-		var spread: float = m.emission_sphere_radius + (m.initial_velocity_min + m.initial_velocity_max) * 0.25 * e.lifetime / (1.0 + m.damping_max * e.lifetime * 0.5)
+		var box: Vector3 = m.emission_box_extents if m.emission_shape == ParticleProcessMaterial.EMISSION_SHAPE_BOX else Vector3.ZERO
+		var spread: float = m.emission_sphere_radius + maxf(box.x, maxf(box.y, box.z)) + (m.initial_velocity_min + m.initial_velocity_max) * 0.25 * e.lifetime / (1.0 + m.damping_max * e.lifetime * 0.5)
 		var r: float = maxf((spread + size) / dist * focal, 1.0)
 		var quad: float = minf(size / dist * focal, r * 2.0)
 		var density: float = n * quad * quad / (PI * r * r)  # quads over a pixel of the disc

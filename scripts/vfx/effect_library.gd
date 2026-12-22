@@ -44,6 +44,9 @@ const STRETCH: Vector2 = Vector2(0.5, 1.5)
 ## The splash a droplet leaves where it lands (sub-emitter on collision).
 const SPLASH: Dictionary = {"amount": 24, "life": 0.4, "vel": [0.5, 2.0], "spread": 30.0, "gravity": 4.0,
 	"scale": [0.6, 1.4], "curve": "none", "sprite": &"splash", "alpha": [1.0, 0.8]}
+## The blood a flying chunk drips behind it (sub-emitter at a constant rate).
+const DRIP: Dictionary = {"life": 0.6, "vel": [0.2, 1.5], "spread": 180.0, "gravity": 20.0, "scale": [0.12, 0.3],
+	"curve": "none", "sprite": &"drops", "fluid": &"blood", "alpha": [1.0, 0.7]}
 const WAVE_SHADER: Shader = preload("res://shaders/shockwave.gdshader")
 const STREAK_SHADER: Shader = preload("res://shaders/particle_streak.gdshader")
 const GLOW_STREAK_SHADER: Shader = preload("res://shaders/particle_streak_glow.gdshader")
@@ -171,6 +174,7 @@ static var _fb_cache: Dictionary = {}
 static var _ring_tex: Texture2D = null
 static var _wave_mat: ShaderMaterial = null
 static var _draw_cache: Dictionary = {}
+static var _ribbon_mesh: RibbonTrailMesh = null
 
 
 static func _flipbook_for(effect: StringName, layer_idx: int) -> StringName:
@@ -424,8 +428,24 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 		m.collision_mode = ParticleProcessMaterial.COLLISION_RIGID
 		m.collision_bounce = float(layer.get("bounce", 0.05))
 		m.collision_friction = 0.9
+	if float(layer.get("drip", 0.0)) > 0.0:  # chunks: a blood trail behind each
+		m.sub_emitter_mode = ParticleProcessMaterial.SUB_EMITTER_CONSTANT
+		m.sub_emitter_frequency = float(layer["drip"])
+		var dl: Dictionary = DRIP.duplicate()
+		dl["amount"] = maxi(8, int(float(layer["amount"]) * float(layer["drip"]) * 0.5))
+		var drip: GPUParticles3D = make_particles(dl, particle_mult, false)
+		drip.name = "Drip"
+		drip.visibility_aabb = p.visibility_aabb
+		drip.emitting = true
+		p.add_child(drip)
+		p.sub_emitter = ^"Drip"
 	p.process_material = m
 	m.set_meta(&"base", [m.scale_min, m.scale_max, m.initial_velocity_min, m.initial_velocity_max, m.emission_sphere_radius])
+	if float(layer.get("trail", 0.0)) > 0.0:  # strands: lit ribbons that stretch behind their heads and break when they die
+		p.trail_enabled = true
+		p.trail_lifetime = float(layer["trail"])
+		p.draw_pass_1 = _ribbon(fluid)
+		return p
 
 	var key: String = "%s|%s|%s|%s|%s|%s" % [String(layer.get("blend", "mix")), str(layer.get("collide", false)),
 		String(fb_kind) if fb_tex != null else "soft", sprite, fluid_id, streak]
@@ -490,9 +510,35 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 
 ## Fountain pressure: heartbeat surges that die away over `duration` (0 =
 ## steady surges).
-static func pulse_pressure(t: float, duration: float) -> float:
-	var decay: float = pow(clampf(1.0 - t / duration, 0.0, 1.0), 1.5) if duration > 0.0 else 1.0
-	return decay * (0.35 + 0.65 * pow(maxf(sin(t * TAU * 1.2), 0.0), 2.0))
+static func pulse_pressure(t: float, duration: float, hz: float = 1.2, decay: float = 1.5) -> float:
+	var d: float = pow(clampf(1.0 - t / duration, 0.0, 1.0), decay) if duration > 0.0 else 1.0
+	return d if hz <= 0.0 else d * (0.35 + 0.65 * pow(maxf(sin(t * TAU * hz), 0.0), 2.0))
+
+
+## The strand mesh: a crossed ribbon tapering at both ends, lit and glossy.
+static func _ribbon(fluid: FluidProfile) -> RibbonTrailMesh:
+	if _ribbon_mesh == null:
+		var rm := RibbonTrailMesh.new()
+		rm.shape = RibbonTrailMesh.SHAPE_CROSS
+		rm.size = 1.0
+		rm.sections = 6
+		rm.section_segments = 1
+		var c := Curve.new()
+		c.add_point(Vector2(0.0, 0.1))
+		c.add_point(Vector2(0.3, 1.0))
+		c.add_point(Vector2(1.0, 0.15))
+		rm.curve = c
+		var mat := StandardMaterial3D.new()
+		mat.use_particle_trails = true
+		mat.vertex_color_use_as_albedo = true
+		mat.vertex_color_is_srgb = true
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.roughness = fluid.fresh_roughness if fluid else 0.2
+		mat.metallic_specular = fluid.specular if fluid else 0.6
+		rm.material = mat
+		_ribbon_mesh = rm
+	return _ribbon_mesh
 
 
 ## Rescales a layer's launch speed only (fountain pressure).

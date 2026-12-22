@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SprayProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/spray_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = &"exit"
+pool = 12
+droplets = 200
+arc_length = 16.0
+gravity = 24.0
+spread = 14.0
+size_min = 0.3
+size_max = 0.9
+drag = 0.6
+wind = 0.3
+ribbons = 4
+ribbon_time = 0.25
+mist = 4
+back_splash = 0.5
+back_range = 60.0
+splats = 2
+splat_size = 4.0
+glass = 0.5

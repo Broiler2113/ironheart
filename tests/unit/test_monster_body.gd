@@ -8,6 +8,7 @@ var debris: Node3D
 
 
 func before_each() -> void:
+	VfxManager.clear()  # sprays from the last test still in the air land nowhere
 	var ground := StaticBody3D.new()
 	ground.collision_layer = Layers.WORLD
 	var cs := CollisionShape3D.new()
@@ -214,8 +215,7 @@ func test_hits_scale_their_gore_with_damage() -> void:
 	assert_eq(_grew(before, &"bone_shards"), 0, "light hits only puff")
 	Combat.hit(head, DamageInfo.make(600.0, DamageInfo.Type.KINETIC, head.global_position, Vector3.FORWARD, null))
 	assert_eq(_grew(before, &"bone_shards"), 1, "heavy hits break bone")
-	assert_eq(_grew(before, &"blood_spray"), 1)
-	assert_eq(_grew(before, &"decal_blood"), 1, "the spray comes down on the ground")
+	assert_eq(_grew(before, &"spray_fan") + _grew(before, &"spray_exit"), 1, "heavy hits spray")
 	_gore(saved)
 
 

@@ -1529,6 +1529,50 @@ take the `lights_shadowed` shadows.
 | smoke_merge | A fire this close (m) to one with its own smoke column shares that column | 15 – 50 |
 | flames_far | Past this distance (m, times the governor's effect LOD) a fire shows only its smoke column and light | 150 – 500 |
 
+The blood share is 0.375: 15,000 sustained and 56,250 at peak on Medium
+(spec v2.3 8.3: 15,000 and up to 60,000).
+
+## Blood sprays — `data/vfx/sprays/<id>.tres` (`SprayProfile`)
+
+Spec v2.3 8. `VfxManager.spray(id, pos, dir, scale, parent, shooter,
+duration)`: scale is the wound and the hit's energy (the monster passes
+its height over 40 m times the hit's); drops grow with it, launch speed
+with its square root, and a spray shows all its drops from scale 2. Jets
+and storms are built per use and pulse out; bursts are pooled. Gore Off
+removes every spray; Reduced halves them and drops strands, curtains,
+storms and chunks. Profiles: `arterial` (stump and core jets), `fan`
+(heavy flesh hits, broken jaw, head and legs), `exit` (weak points; a fan
+back at a shooter in range), `strands`, `curtain` (severings, death
+bursts, the finisher), `mist`, `chunk_shower`, `blood_storm` (Large deaths
+and severings).
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| kind | arc, fan, exit, strands, curtain, mist, chunks or storm (Reduced gore leaves out strands, curtain, storm) | — |
+| pool | Pooled copies of a burst; jets and storms are built per use (0) | 4 – 16 |
+| droplets | Drops per burst, or in the air at once for a jet or storm | 30 – 1500; storm 2000 – 8000 |
+| arc_length | m a drop carries on flat ground at 45 degrees (launch speed sqrt(arc_length * gravity)) | 3 – 24 |
+| gravity | m/s2 on the drops | 18 – 30 |
+| spread | Cone (deg) at scale 1; widens with sqrt(scale) up to 85 | 5 – 60 |
+| size_min, size_max | Drop sizes (m) at scale 1 | 0.15 – 1.2 |
+| drag | Per-drop slowing (m/s2) | 0 – 2 |
+| wind | Push per m/s of wind (m/s2); mist takes three times it | 0.1 – 0.8 |
+| duration | 0: one burst; else a jet or shower this many seconds long | 0; jets 10 – 20; storms 4 – 10 |
+| pulse_hz | Heartbeat surges per second (0: steady) | 1 – 2 |
+| decay | Pressure falls as (1 - t / duration) ^ decay; a jet's speed goes with its square root, so its reach with pressure | 0.5 – 2.5 |
+| sheet | Curtain width (m): drops leave along a line across the spray | 10 – 40 |
+| area | Storm radius (m) | 30 – 70 |
+| height | Storm: drop height above the spawn point (m) | 40 – 80 |
+| ribbons | Strands per burst (trails that stretch and break) | 0 – 30 |
+| ribbon_time | How long a strand trails behind its head (s) | 0.2 – 0.8 |
+| mist | Aerosol cards (a storm's sink through its area as a haze) | 0 – 30 |
+| chunks | Flesh and bone fragments, each dripping a blood trail | 0 – 40 |
+| back_splash | Exit sprays: scale of the fan thrown back at a shooter within back_range | 0.3 – 0.8 |
+| back_range | m | 30 – 100 |
+| splats | Landing points traced per burst: ground splats (pools in low ground from 7 m), streaks down walls, the mech | 0 – 16 |
+| splat_size | Landing size (m) at scale 1 | 2 – 8 |
+| glass | Splatter on the mech's glass when the spray reaches it | 0.2 – 0.8 |
+
 ## Work scheduler — `data/perf/work_scheduler.tres` (`WorkSchedulerConfig`)
 
 Spec v2.3 2.6 rule 3. Non-critical work asks `WorkScheduler.allow(queue)`

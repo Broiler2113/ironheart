@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SprayProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/spray_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = &"fan"
+pool = 16
+droplets = 220
+arc_length = 10.0
+gravity = 24.0
+spread = 28.0
+size_min = 0.25
+size_max = 0.8
+drag = 0.8
+wind = 0.4
+mist = 6
+splats = 2
+splat_size = 3.5
+glass = 0.4

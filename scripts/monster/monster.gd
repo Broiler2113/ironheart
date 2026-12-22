@@ -148,8 +148,10 @@ func _mark(hitbox: Node3D, info: DamageInfo, dmg: float) -> void:
 			clampf(0.2 + dmg / 800.0, 0.2, 0.38), DamageMarks.kind_for(info.type, dmg, true))
 
 
-## Impact gore scaled by damage: puffs on flesh, and for heavy hits a spray,
-## bone shards and a splat where the blood comes down.
+## Impact gore scaled by damage (spec v2.3 8.1): a puff on flesh, a fan
+## spray from heavy flesh hits, an exit spray through a weak point (back at a
+## close shooter, strands when heavy), bone shards from heavy hits. The
+## sprays trace where their blood lands.
 func _hit_gore(kind: int, info: DamageInfo, dmg: float) -> void:
 	if dmg <= 0.0:
 		return
@@ -158,11 +160,21 @@ func _hit_gore(kind: int, info: DamageInfo, dmg: float) -> void:
 	var back: Vector3 = -info.direction if info.direction.length_squared() > 0.01 else Vector3.UP
 	if kind == DamageInfo.Hit.FLESH or kind == DamageInfo.Hit.WEAK:
 		VfxManager.spawn(&"blood_puff", info.position, back, s)
+	if kind == DamageInfo.Hit.WEAK:
+		var src := info.source as Node3D
+		VfxManager.spray(&"exit", info.position, -back, s * spray_scale(), null,
+			src.global_position if is_instance_valid(src) else Vector3.INF)
 		if heavy:
-			VfxManager.spawn(&"blood_spray", info.position, back, s * 0.8)
-			VfxManager.blood_splat(info.position, info.direction, s * 4.0)
+			VfxManager.spray(&"strands", info.position, back, s * spray_scale())
+	elif kind == DamageInfo.Hit.FLESH and heavy:
+		VfxManager.spray(&"fan", info.position, back, s * spray_scale())
 	if heavy:
 		VfxManager.spawn(&"bone_shards", info.position, back, s)
+
+
+## Sprays grow with the monster (spec v2.3 8.2): 1 at 40 m tall.
+func spray_scale() -> float:
+	return clampf(stats.height / 40.0, 0.75, 2.2) if stats else 1.0
 
 
 ## Hit feedback kind for a part: armor plates and the protected core read
@@ -199,9 +211,11 @@ func _on_part_broken(id: StringName, severed: bool, dir: Vector3) -> void:
 		var root: Node3D = body.limb_roots[id]
 		var cut: Vector3 = root.global_position
 		var push: Vector3 = (dir * Vector3(1.0, 0.0, 1.0)).normalized() * 6.0 + Vector3.UP * 3.0 + velocity
-		_sever_gore(id, body.sever(id, debris_parent if debris_parent else get_parent(), push), 9.0)
-		VfxManager.spawn(&"gore_chunks", cut, Vector3.UP, 2.0)
-		VfxManager.spawn(&"blood_spray", cut, dir * -1.0, 2.5)
+		_sever_gore(id, body.sever(id, debris_parent if debris_parent else get_parent(), push), -1.0)
+		VfxManager.spray(&"curtain", cut, (Vector3.UP - dir).normalized(), spray_scale())
+		VfxManager.spray(&"chunk_shower", cut, Vector3.UP, spray_scale())
+		if stats.size_class == &"large":  # a big severing rains down on the street
+			VfxManager.spray(&"blood_storm", Vector3(cut.x, global_position.y, cut.z), Vector3.DOWN, spray_scale() * 0.6, null, Vector3.INF, 4.0)
 		VfxManager.blood_pool(Vector3(cut.x, global_position.y + 0.1, cut.z), stats.sever_pool_size, stats.pool_grow_time)
 		Events.monster_part_severed.emit(id, cut)
 		Events.condition_event.emit(&"PART_SEVERED", part_label)
@@ -218,24 +232,28 @@ func _on_part_broken(id: StringName, severed: bool, dir: Vector3) -> void:
 			Events.condition_event.emit(&"CORE_EXPOSED", GameInfo.monster_name())
 	elif id == &"jaw":
 		body.break_jaw()
-		VfxManager.spawn(&"blood_spray", at, Vector3.DOWN, 2.0)
+		VfxManager.spray(&"fan", at, Vector3.DOWN, 2.0 * spray_scale())
 		Events.condition_event.emit(&"ARMOR_BREACH", part_label)
 	elif id == &"head":
 		body.blind()
-		VfxManager.spawn(&"blood_spray", at, dir * -1.0, 2.0)
+		VfxManager.spray(&"fan", at, dir * -1.0, 2.0 * spray_scale())
+		VfxManager.spray(&"mist", at, dir * -1.0, 2.0 * spray_scale())
 		Events.condition_event.emit(&"ARMOR_BREACH", part_label)
 	elif MonsterDamageModel.LEGS.has(id):
 		body.set_part_enabled(id, false)
-		VfxManager.spawn(&"blood_spray", at, Vector3.UP, 2.0)
+		VfxManager.spray(&"fan", at, Vector3.UP, 2.0 * spray_scale())
 		Events.condition_event.emit(&"LEG_DISABLED", part_label)
 
 
-## Pulsing fountains from the stump and from the cut end of the falling part.
+## Arterial jets pulsing from the stump and from the cut end of the falling
+## part; `stump_time` < 0: the profile's duration.
 func _sever_gore(id: StringName, limb: RigidBody3D, stump_time: float) -> void:
 	var stump: Node3D = body.stumps[id]
 	var out_dir := Vector3(0.0, 0.4, 1.0) if id == &"tail" else Vector3(signf(stump.position.x), 0.4, -0.2)
-	VfxManager.attach(&"blood_fountain", stump, Vector3.ZERO, out_dir.normalized(), stump_time)
-	VfxManager.attach(&"blood_fountain", limb, Vector3.ZERO, Vector3.FORWARD if id == &"tail" else Vector3.UP, stump_time * 0.45)
+	var t: float = stump_time if stump_time > 0.0 else SprayProfile.get_profile(&"arterial").duration
+	VfxManager.spray(&"arterial", stump.global_position, stump.global_basis * out_dir.normalized(), spray_scale(), stump, Vector3.INF, t)
+	VfxManager.spray(&"arterial", limb.global_position, limb.global_basis * (Vector3.FORWARD if id == &"tail" else Vector3.UP),
+		spray_scale() * 0.6, limb, Vector3.INF, t * 0.45)
 
 
 ## Open wounds ooze while their part is under `ooze_below`, and pools
@@ -282,9 +300,12 @@ func _die() -> void:
 		body.set_part_enabled(id, false)
 	var core: Node3D = body.aim_nodes[&"core"] as Node3D
 	VfxManager.spawn(&"explosion_large", core.global_position, Vector3.UP, 1.5)
-	VfxManager.spawn(&"blood_mist", core.global_position, Vector3.UP, 2.0)
-	VfxManager.attach(&"blood_fountain", core, Vector3(0.0, 0.0, -3.0), Vector3(0.0, 0.3, -1.0).normalized(),
-		stats.death_fall_start + stats.death_fall_time + 3.0)
+	VfxManager.spray(&"mist", core.global_position, Vector3.UP, 2.0 * spray_scale())
+	VfxManager.spray(&"curtain", core.global_position, Vector3.UP, 1.5 * spray_scale())
+	VfxManager.spray(&"arterial", core.global_position, core.global_basis * Vector3(0.0, 0.3, -1.0).normalized(), 1.3 * spray_scale(),
+		core, Vector3.INF, stats.death_fall_start + stats.death_fall_time + 3.0)
+	if stats.size_class == &"large":  # spec 8.1: a Large death rains blood over the streets
+		VfxManager.spray(&"blood_storm", global_position, Vector3.DOWN, spray_scale())
 	_fall_side = _fall_side_toward_city()
 	Events.camera_trauma.emit(1.0, global_position)
 	Events.monster_died.emit()
@@ -313,9 +334,8 @@ func _burst_wound(step: int) -> void:
 	var id: StringName = ids[(step * 5) % ids.size()]
 	var at: Vector3 = (body.aim_nodes[id] as Node3D).global_position
 	body.set_wound(id, 1.0)
-	VfxManager.spawn(&"blood_spray", at, Vector3.UP, 3.0)
-	VfxManager.spawn(&"gore_chunks", at, Vector3.UP, 2.5)
-	VfxManager.blood_splat(at, Vector3.UP, 10.0)
+	VfxManager.spray(&"curtain", at, Vector3.UP, spray_scale())
+	VfxManager.spray(&"chunk_shower", at, Vector3.UP, 1.25 * spray_scale())
 	Events.camera_trauma.emit(0.35, at)
 	if step == 2:
 		_tear_limb()
@@ -330,7 +350,7 @@ func _tear_limb() -> void:
 		var cut: Vector3 = root.global_position
 		model.severed[id] = true
 		_sever_gore(id, body.sever(id, debris_parent if debris_parent else get_parent(), global_basis.x * _fall_side * 5.0 + Vector3.UP * 4.0), 5.0)
-		VfxManager.spawn(&"gore_chunks", cut, Vector3.UP, 2.5)
+		VfxManager.spray(&"chunk_shower", cut, Vector3.UP, 1.25 * spray_scale())
 		return
 
 
@@ -434,9 +454,9 @@ func kill_part(id: StringName, dir: Vector3 = Vector3.ZERO) -> void:
 func finish(from: Vector3) -> bool:
 	var core: Node3D = body.aim_nodes[&"core"] as Node3D
 	var toward: Vector3 = (from - core.global_position).normalized()
-	VfxManager.spawn(&"blood_spray", core.global_position, toward, 4.0)
-	VfxManager.spawn(&"blood_mist", core.global_position, toward, 2.5)
-	VfxManager.blood_splat(core.global_position, -toward, 14.0)
+	VfxManager.spray(&"exit", core.global_position, toward, 2.0 * spray_scale(), null, from)
+	VfxManager.spray(&"curtain", core.global_position, (toward + Vector3.UP).normalized(), 1.5 * spray_scale())
+	VfxManager.spray(&"mist", core.global_position, toward, 2.5 * spray_scale())
 	kill_part(&"core", -toward)
 	return dead
 

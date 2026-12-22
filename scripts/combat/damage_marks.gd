@@ -5,7 +5,7 @@ extends RefCounted
 ## handed to the plate and skin shaders as uniform arrays. When full, a new
 ## mark merges into the nearest one. Saved compactly with to_array().
 
-enum Type { DENT, SCORCH, CRACK, CHIP, WOUND }
+enum Type { DENT, SCORCH, CRACK, CHIP, WOUND, BLOOD }  ## BLOOD: a spray on mech armor, running down (spec v2.3 8.2)
 
 const MAX: int = 32
 ## Kinetic hits at least this big crack a plate instead of denting it.
@@ -55,7 +55,8 @@ func add(p: Vector3, r: float, d: float, t: int) -> void:
 	pos[i] = pos[i].lerp(p, r / (r + radius[i]))
 	radius[i] = minf(big + gap * 0.5, max_radius)
 	depth[i] = maxf(depth[i], d)
-	type[i] = maxi(type[i], t)
+	if t != Type.BLOOD:  # damage shows through blood merged over it
+		type[i] = t if type[i] == Type.BLOOD else maxi(type[i], t)
 
 
 func nearest(p: Vector3) -> int:

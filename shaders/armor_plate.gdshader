@@ -12,7 +12,7 @@ uniform vec3 tint : source_color = vec3(1.0);
 uniform float emission_energy = 1.0;
 uniform int mark_count = 0;
 uniform vec4 marks[32];      // xyz position, w radius
-uniform vec2 mark_info[32];  // x depth (m), y type: 0 dent, 1 scorch, 2 crack, 3 chip
+uniform vec2 mark_info[32];  // x depth (m), y type: 0 dent, 1 scorch, 2 crack, 3 chip, 5 blood
 
 varying vec3 obj_pos;
 
@@ -46,13 +46,20 @@ void fragment() {
 		vec3 o = obj_pos - marks[i].xyz;
 		float d = length(o);
 		float r = marks[i].w;
-		if (d > r * 1.5) {
+		int t = int(mark_info[i].y + 0.5);
+		if (d > r * (t == 5 ? 4.5 : 1.5)) {
 			continue;
 		}
-		int t = int(mark_info[i].y + 0.5);
 		vec3 q = obj_pos + marks[i].xyz * 1.7;
 		float f = 1.0 - smoothstep(r * (0.4 + 0.4 * noise(q * 3.0)), r * 1.5, d);
-		if (t == 1) {
+		if (t == 5) {
+			// Blood: a wet splash whose runs stretch down the plate, thinning as they go.
+			vec3 ob = vec3(o.x * (1.0 + 2.5 * step(o.y, 0.0) * noise(vec3(q.x * 9.0, 0.0, q.z * 9.0))), max(o.y, 0.0) + min(o.y, 0.0) * 0.3, o.z);
+			float fb = 1.0 - smoothstep(r * (0.35 + 0.4 * noise(q * 5.0)), r * 1.2, length(ob));
+			col = mix(col, vec3(0.2, 0.012, 0.01), fb * 0.9);
+			rough = mix(rough, 0.1, fb);
+			metal = mix(metal, 0.0, fb);
+		} else if (t == 1) {
 			col = mix(col, vec3(0.035, 0.03, 0.028), f * 0.9);
 			rough = mix(rough, 0.95, f);
 			metal = mix(metal, 0.2, f);

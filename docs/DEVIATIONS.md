@@ -1410,3 +1410,21 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   sub-emitters, which the S0 count included, so the emitter multiples read
   low. `perf_budget`'s hitch gate is flaky on this VM (29 to 65 ms worst
   frame across runs of the same commit, before and after S7).
+- P6.34 Blood sprays (spec v2.3 8, S8): drops collide with the GPU's
+  camera-following heightfield and burst into splash sub-emitters, but the
+  splats they leave come from CPU traces, not GPU collision callbacks
+  (Godot has none): each spray traces `splats` sample drops along their
+  arc (gravity, wind, drag) and lands them when those drops would, as
+  ground splats (baked into the stain layer when they leave the decal pool),
+  pools at the lowest point nearby from 7 m, streaks running down walls,
+  BLOOD marks on the mech's plates and glass splatter. Ribbons are particle
+  trails with a crossed ribbon mesh, not simulated strands that stretch and
+  break. Arterial arcs reach 20 m at scale 1 and 40 m for a Large monster
+  (scale 2 doubles the launch energy). Reduced also turns chunk showers'
+  chunks off, with strands, curtains and storms. The blood share of the
+  effect budget is 0.375: 15,000 sustained and 56,250 at peak on Medium
+  (spec: up to 60,000). `perf_blood_storm` peaks at about 15,000 blood
+  particles, as its sprays fall and are replaced; the peak allowance is
+  room for a Large death on top. Rain spreads pools (`RAIN_SPREAD`) rather
+  than mixing fluids. `EffectMetrics` now counts box emission (storms,
+  curtains) in an emitter's screen disc; it treated them as points.

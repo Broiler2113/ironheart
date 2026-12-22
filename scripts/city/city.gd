@@ -575,6 +575,28 @@ func debug_capture_setup(setup: String) -> void:
 		_debug_collapse(false)
 	if setup.split(",").has("shatter"):
 		_debug_collapse(true)
+	if setup.split(",").has("sprays"):  # spec v2.3 8.5 review: every spray kind on the monster, a storm beside it
+		var mon := GameState.monster as Monster
+		if mon:
+			mon.ai.frozen = true
+			await get_tree().create_timer(0.3).timeout  # once the skipped intro has placed it
+			var k: float = mon.spray_scale()
+			var top: Vector3 = mon.global_position + Vector3.UP * mon.stats.height * 0.6
+			var b: Basis = mon.global_basis.orthonormalized()  # the body is scaled
+			var side: Vector3 = b.x
+			top -= b.z * (mon.stats.body_radius + 3.0)  # on the front of the body, not inside it
+			VfxManager.spray(&"arterial", top + side * 8.0, (side - b.z * 0.5 + Vector3.UP * 0.5).normalized(), k, mon)
+			VfxManager.spray(&"curtain", top, (Vector3.UP - b.z).normalized(), k)
+			VfxManager.spray(&"exit", top - side * 6.0, (-side - b.z * 0.5).normalized(), 2.0 * k)
+			VfxManager.spray(&"strands", top + Vector3.UP * 6.0, Vector3.UP, 2.0 * k)
+			VfxManager.spray(&"chunk_shower", top - side * 10.0, Vector3.UP, k)
+			VfxManager.spray(&"mist", top, Vector3.UP, 2.0 * k)
+			VfxManager.spray(&"blood_storm", mon.global_position + side * 60.0, Vector3.DOWN, k)
+			var cam := Camera3D.new()
+			cam.far = 3000.0
+			add_child(cam)
+			cam.look_at_from_position(mon.global_position - b.z * 130.0 + side * 30.0 + Vector3.UP * 25.0, top + side * 20.0)
+			cam.make_current()
 	if setup.split(",").has("effects"):  # spec v2.3 S7 review: fires, an explosion, sparks
 		var c: Vector3 = GameState.mech.global_position if GameState.mech else Vector3.ZERO
 		var at := Vector3(c.x - 45.0, 0.0, c.z - 45.0)
