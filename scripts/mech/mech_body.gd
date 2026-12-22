@@ -99,7 +99,7 @@ func build() -> void:
 	scale = chassis_scale
 	_hull = MeshUtil.pbr_mat("green_metal_rust", paint.lerp(Color.WHITE, 0.25), 0.56, 0.52, 0.22)
 	_dark = MeshUtil.pbr_mat("metal_plate_02", Color(0.28, 0.30, 0.32), 0.48, 0.76, 0.28)
-	_accent = MeshUtil.pbr_mat("trim_industrial", accent_color.lerp(Color.WHITE, 0.28), 0.50, 0.35, 0.45, true, false, "png")
+	_accent = MeshUtil.pbr_mat("metal_plate_02", accent_color.lerp(Color.WHITE, 0.28), 0.50, 0.35, 0.45, true, false)
 	var top: float = maxf(paint.r, maxf(paint.g, paint.b))
 	var tint: Color = Color.WHITE.lerp(paint / top if top > 0.0 else Color.WHITE, 0.5)
 	var kit: Node3D = CHASSIS.instantiate()

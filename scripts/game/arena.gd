@@ -270,9 +270,12 @@ func _exit_tree() -> void:
 
 ## DebugOverlay --capture-setup hook: "aerial" looks over the map from high
 ## above its south edge; "street" down a street of the core from a lamp
-## post's height (the traffic and crowds).
+## post's height (the traffic and crowds); "cracks" breaks the windshield.
 func debug_capture_setup(setup: String) -> void:
 	var toks: PackedStringArray = setup.split(",")
+	if toks.has("cracks") and GameState.mech and GameState.mech.cockpit:  # spec v2.4 R3 review: the glass's real cracks
+		for uv: Vector2 in [Vector2(0.3, 0.45), Vector2(0.68, 0.35), Vector2(0.55, 0.7)]:
+			GameState.mech.cockpit.glass_state.impact(uv, 0.9)
 	if toks.has("aerial") or (toks.has("street") and city and city.ambient):
 		var cam := Camera3D.new()
 		cam.far = 6000.0

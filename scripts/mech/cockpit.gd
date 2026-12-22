@@ -112,7 +112,7 @@ func build(p_def: CockpitDef = null) -> void:
 
 	var shell := MeshUtil.pbr_mat("green_metal_rust", Color(0.28, 0.30, 0.28), 0.75, 0.35, 0.55)
 	var frame := MeshUtil.pbr_mat("metal_plate_02", Color(0.42, 0.44, 0.46), 0.50, 0.72, 0.65)
-	var trim := MeshUtil.pbr_mat("trim_industrial", Color(0.95, 0.92, 0.85), 0.52, 0.40, 1.0, false, false, "png")
+	var trim := MeshUtil.pbr_mat("metal_plate_02", Color(0.95, 0.92, 0.85), 0.52, 0.40, 1.0, false, false)
 	var seat_mat := MeshUtil.pbr_mat("rubber_tiles", Color(0.24, 0.25, 0.26), 0.90, 0.05, 0.8)
 
 	camera_eye = Marker3D.new()
@@ -383,6 +383,7 @@ func _build_glass_regions_from_def() -> void:
 		_glass_mat.set_shader_parameter(&"scratch_tex", load("res://assets/textures/vfx/glass_scratches.png"))
 		_glass_mat.set_shader_parameter(&"frost_tex", load("res://assets/textures/vfx/glass_frost_mask.png"))
 		_glass_mat.set_shader_parameter(&"rain_normal_tex", load("res://assets/textures/vfx/glass_rain_normal.png"))
+		_glass_mat.set_shader_parameter(&"crack_tex", load("res://assets/textures/vfx/glass_cracks.png"))
 		_glass_mat.set_shader_parameter(&"has_glass_maps", true)
 
 	if def and not def.glass_panes.is_empty():

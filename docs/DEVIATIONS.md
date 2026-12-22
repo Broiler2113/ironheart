@@ -1444,3 +1444,28 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   UI). Release builds (`ContentRegistry.strict`, not a debug build) resolve
   a placeholder or missing slot to nothing with an error rather than its
   v2 fallback.
+
+### P7b R3 VFX and texture sets (v2.4 6.2, 6.4)
+
+- P7.2 `tools/fetch_vfx.py` replaces the generated flipbooks, decal library,
+  windshield maps, detail normals and the industrial trim with sourced sets
+  (Kenney's particle pack, StumpyStrust's explosion, highwizard's
+  fire, ohyhei's smoke, Keith333's cracked glass (CC-BY), ambientCG surface
+  imperfections, ice and asphalt damage, Poly Haven burned ground) and
+  the `vfx_texture_set` derived from them. Most of Kenney's sprites are
+  single frames, so `EffectLibrary.FLIPBOOKS` gives each kind its own grid
+  and whether it plays over the particle's life (explosion, fire, column,
+  acid) or keeps one random frame per particle (smoke, dust, muzzle, sparks,
+  arcs, glints, chips); smoke and dust share the pack's eight smoke puffs
+  (its two ring-shaped ones left out). Closest-asset choices: sparks are Kenney's traces,
+  glass shards its star glints, rubble chips its dirt; acid splashes use the
+  blood set's splash frames; the windshield frost is the crystal edges of
+  ambientCG's ice; rain drops on the glass are the blood sheet's drop shapes
+  laid on a wrapping tile (a layout of sourced pieces); the ground crack
+  decal is Keith333's radial cracks darkened. The windshield's cracks are
+  the two photographed impacts (`glass_cracks.png`), turned and sized per
+  crack, instead of the shader's drawn star. The industrial trim is Poly
+  Haven's Metal Plate 02. The soft particle dot is Kenney's circle 05, not
+  a gradient. `ProceduralTextures` (runtime decal fallback), the unused
+  decals (hazard stripe, stencil, rust, road markings) and the two A2/A8
+  generators are gone.

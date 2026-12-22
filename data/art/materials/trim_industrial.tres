@@ -1,10 +1,10 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://shaders/master_surface.gdshader" id="1_7ubtl"]
-[ext_resource type="Texture2D" path="res://assets/textures/materials/trim_industrial_albedo.png" id="2_4l2wt"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/metal_plate_02_albedo.jpg" id="2_4l2wt"]
 [ext_resource type="Texture2D" path="res://assets/textures/materials/detail_metal_normal.png" id="3_mifsp"]
-[ext_resource type="Texture2D" path="res://assets/textures/materials/trim_industrial_normal.png" id="4_v4dup"]
-[ext_resource type="Texture2D" path="res://assets/textures/materials/trim_industrial_orm.png" id="5_s2lru"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/metal_plate_02_normal.jpg" id="4_v4dup"]
+[ext_resource type="Texture2D" path="res://assets/textures/materials/metal_plate_02_orm.jpg" id="5_s2lru"]
 
 [resource]
 render_priority = 0

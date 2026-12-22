@@ -415,6 +415,11 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `docs/GENERATED_ASSETS.md` from the manifest's `compromise` and generated
   entries, `--release` is the R10 gate); release builds never fall back to
   a placeholder (`ContentRegistry.strict`).
+- P7b R3 VFX and textures: `tools/fetch_vfx.py` (sourced particle sprites,
+  windshield maps, decals, detail normals; manifest `vfx_texture_set`);
+  `EffectLibrary.FLIPBOOKS` (kind -> texture, grid, plays over life or one
+  random frame per particle); the glass shader stamps `glass_cracks.png`;
+  capture token "cracks" (arena).
 
 ## Run / test
 

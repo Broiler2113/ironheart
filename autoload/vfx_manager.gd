@@ -33,10 +33,8 @@ const POOL_FROM: float = 7.0
 const RAIN_SPREAD: float = 0.8
 ## Time step (s) of a traced spray drop's arc.
 const LANDING_STEP: float = 0.15
-const DECAL_COLORS: Dictionary = {
-	&"crack": Color(0.15, 0.14, 0.13), &"scorch": Color(0.05, 0.04, 0.04), &"acid": Color(0.35, 0.8, 0.1),
-}
-const REAL_DECAL_PATHS: Dictionary = {
+## Sourced decal sets (tools/fetch_vfx.py).
+const DECAL_PATHS: Dictionary = {
 	&"crack": "res://assets/textures/decals/decal_crack.png",
 	&"scorch": "res://assets/textures/decals/decal_scorch.png",
 	&"crater": "res://assets/textures/decals/decal_crater.png",
@@ -468,7 +466,7 @@ func decal(kind: StringName, pos: Vector3, normal: Vector3, size: float, along: 
 		d.texture_albedo = _decal_texture(kind)
 		d.texture_normal = null
 		d.texture_orm = null
-		d.modulate = Color(0.88, 0.88, 0.88) if REAL_DECAL_PATHS.has(kind) and ResourceLoader.exists(str(REAL_DECAL_PATHS[kind])) else (DECAL_COLORS.get(kind, Color.WHITE) as Color)
+		d.modulate = Color(0.88, 0.88, 0.88)
 		d.set_meta(&"wet", false)
 	d.size = Vector3(size, minf(size * 0.6, DECAL_DEPTH), size / aspect)
 	var b: Basis = _basis_from_dir(normal)
@@ -861,9 +859,7 @@ func ground_stain(kind: StringName, pos: Vector3, size: float, tint: Color) -> v
 
 func _decal_texture(kind: StringName) -> Texture2D:
 	if not _decal_textures.has(kind):
-		var real_p: String = str(REAL_DECAL_PATHS.get(kind, ""))
-		var tex: Texture2D = load(real_p) as Texture2D if real_p != "" and ResourceLoader.exists(real_p) else null
-		_decal_textures[kind] = tex if tex != null else ProceduralTextures.decal(kind)
+		_decal_textures[kind] = load(str(DECAL_PATHS[kind])) as Texture2D
 	return _decal_textures[kind] as Texture2D
 
 

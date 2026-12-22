@@ -61,24 +61,24 @@
       "category": "materials",
       "fallback_path": "res://shaders/armor_plate.gdshader",
       "manifest_ids": [
-        "authored_detail_and_glass"
+        "vfx_texture_set"
       ],
       "path": "res://data/art/materials/master_glass.tres",
       "priority": 1,
       "slot_id": "material.master.glass",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "materials",
       "fallback_path": "res://shaders/armor_plate.gdshader",
       "manifest_ids": [
         "ph_rubber_tiles",
-        "authored_detail_and_glass"
+        "vfx_texture_set"
       ],
       "path": "res://data/art/materials/master_rubber.tres",
       "priority": 1,
       "slot_id": "material.master.rubber",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "materials",
@@ -901,8 +901,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -917,8 +916,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -933,8 +931,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -949,8 +946,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -965,8 +961,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -981,8 +976,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -997,8 +991,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1013,8 +1006,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1029,8 +1021,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1045,8 +1036,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1061,8 +1051,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1077,8 +1066,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1093,8 +1081,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1109,8 +1096,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1125,8 +1111,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1141,8 +1126,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1157,8 +1141,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1173,8 +1156,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1189,8 +1171,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1205,8 +1186,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1221,8 +1201,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1237,8 +1216,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1253,8 +1231,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1269,8 +1246,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1285,8 +1261,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1301,8 +1276,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1317,8 +1291,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1333,8 +1306,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1349,8 +1321,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1365,8 +1336,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1381,8 +1351,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1397,8 +1366,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1413,8 +1381,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1429,8 +1396,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1445,8 +1411,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1461,8 +1426,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1477,8 +1441,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1493,8 +1456,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1509,8 +1471,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1525,8 +1486,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1541,8 +1501,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1557,8 +1516,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1573,8 +1531,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1589,8 +1546,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1605,8 +1561,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1621,8 +1576,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1637,8 +1591,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1653,8 +1606,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1669,8 +1621,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1685,8 +1636,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1701,8 +1651,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1717,8 +1666,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1733,8 +1681,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1749,8 +1696,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1765,8 +1711,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1781,8 +1726,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1797,8 +1741,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1813,8 +1756,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1829,8 +1771,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1845,8 +1786,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1861,8 +1801,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1877,8 +1816,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1893,8 +1831,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1909,8 +1846,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -1925,8 +1861,7 @@
       "category": "impact_profiles",
       "fallback_path": "res://data/impact/impact_bank.tres",
       "manifest_ids": [
-        "authored_vfx_flipbooks",
-        "authored_decal_library",
+        "vfx_texture_set",
         "authored_sfx_weapons",
         "authored_sfx_impacts",
         "authored_sfx_monsters",
@@ -5362,34 +5297,34 @@
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_muzzle_flash.png",
       "priority": 4,
       "slot_id": "vfx.muzzle_flash",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_sparks.png",
       "priority": 4,
       "slot_id": "vfx.sparks",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_sparks.png",
       "priority": 4,
       "slot_id": "vfx.pale_sparks",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
@@ -5461,144 +5396,144 @@
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_dust_cloud.png",
+      "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4,
       "slot_id": "vfx.rubble_puff",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_explosion.png",
       "priority": 4,
       "slot_id": "vfx.explosion",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_explosion.png",
       "priority": 4,
       "slot_id": "vfx.explosion_large",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_electric_arc.png",
       "priority": 4,
       "slot_id": "vfx.plasma_burst",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_acid_splash.png",
+      "path": "res://assets/textures/blood/p_splash.png",
       "priority": 4,
       "slot_id": "vfx.acid_splash",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_dust_cloud.png",
+      "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4,
       "slot_id": "vfx.dust_cloud",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_dust_cloud.png",
+      "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4,
       "slot_id": "vfx.footstep_dust",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_electric_arc.png",
       "priority": 4,
       "slot_id": "vfx.shield_hit",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_electric_arc.png",
       "priority": 4,
       "slot_id": "vfx.electric_arcs",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_glass_shards.png",
       "priority": 4,
       "slot_id": "vfx.glass_shards",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_sparks.png",
       "priority": 4,
       "slot_id": "vfx.shell_casings",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_sparks.png",
       "priority": 4,
       "slot_id": "vfx.cockpit_sparks",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_dust_cloud.png",
+      "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4,
       "slot_id": "vfx.debris_dust",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
@@ -5615,78 +5550,78 @@
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_dust_column.png",
       "priority": 4,
       "slot_id": "vfx.dust_column",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4,
       "slot_id": "vfx.bird_scatter",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4,
       "slot_id": "vfx.missile_trail",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4,
       "slot_id": "vfx.steam",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_fire.png",
       "priority": 4,
       "slot_id": "vfx.thruster",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_fire.png",
       "priority": 4,
       "slot_id": "vfx.fire",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_dust_column.png",
       "priority": 4,
       "slot_id": "vfx.smoke_column",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
@@ -5703,67 +5638,67 @@
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_sparks.png",
       "priority": 4,
       "slot_id": "vfx.spark_fountain",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4,
       "slot_id": "vfx.coolant_spray",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_sparks.png",
       "priority": 4,
       "slot_id": "vfx.rain",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_dust_cloud.png",
+      "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4,
       "slot_id": "vfx.snow",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_dust_cloud.png",
+      "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4,
       "slot_id": "vfx.sand",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "authored_vfx_flipbooks"
+        "vfx_texture_set"
       ],
       "path": "res://assets/textures/vfx/fb_smoke.png",
       "priority": 4,
       "slot_id": "vfx.ash",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "biomes",

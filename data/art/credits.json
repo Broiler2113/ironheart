@@ -178,6 +178,17 @@
       "approval": "approved"
     },
     {
+      "id": "oga_broken_glass",
+      "name": "Broken glass: batch of 7 seamless textures with normal maps",
+      "type": "texture",
+      "author": "Keith333",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/broken-glass-batch-of-7-seamless-textures-with-normalmaps",
+      "approval": "approved"
+    },
+    {
       "id": "game_icons_cc_by",
       "name": "Game-Icons.net Tactical & Industrial Icon Set (26 SVGs)",
       "type": "ui",
@@ -186,6 +197,17 @@
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "source_name": "Game-Icons.net (github.com/game-icons/icons)",
       "source_url": "https://github.com/game-icons/icons",
+      "approval": "approved"
+    },
+    {
+      "id": "vfx_texture_set",
+      "name": "Particle flipbooks, windshield maps, decals and detail maps",
+      "type": "vfx",
+      "author": "Kenney, StumpyStrust, ohyhei, highwizard, Keith333, PWL, ExileGL (OpenGameArt.org); Lennart Demes (ambientCG); Rob Tuytel (Poly Haven)",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/particle-pack-80-sprites",
       "approval": "approved"
     }
   ],
@@ -763,6 +785,28 @@
       "approval": "approved"
     },
     {
+      "id": "ac_asphaltdamageset002",
+      "name": "Asphalt Damage Set 002",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=AsphaltDamageSet002",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_ice002",
+      "name": "Ice 002",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Ice002",
+      "approval": "approved"
+    },
+    {
       "id": "ac_ivory001a",
       "name": "Ivory 001 A",
       "type": "texture",
@@ -807,6 +851,28 @@
       "approval": "approved"
     },
     {
+      "id": "ac_surfaceimperfections003",
+      "name": "Surface Imperfections 003",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=SurfaceImperfections003",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_surfaceimperfections013",
+      "name": "Surface Imperfections 013",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=SurfaceImperfections013",
+      "approval": "approved"
+    },
+    {
       "id": "ac_travertine009",
       "name": "Travertine 009",
       "type": "texture",
@@ -815,50 +881,6 @@
       "license_url": "https://docs.ambientcg.com/license/",
       "source_name": "ambientCG",
       "source_url": "https://ambientcg.com/view?id=Travertine009",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_decal_library",
-      "name": "Battlefield & Industrial Decal Library (9 decals)",
-      "type": "texture",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_detail_and_glass",
-      "name": "Micro Detail Normals & Armoured Glass Maps",
-      "type": "texture",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_trim_industrial",
-      "name": "Industrial Hull Trim Sheet",
-      "type": "texture",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_windshield_maps",
-      "name": "Cockpit Windshield Overlay Texture Set",
-      "type": "texture",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Procedural PIL Authoring)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a2_textures.py",
       "approval": "approved"
     },
     {
@@ -895,6 +917,39 @@
       "approval": "approved"
     },
     {
+      "id": "oga_fire_sheet",
+      "name": "Animated flame fire sprite sheet",
+      "type": "texture",
+      "author": "highwizard",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/animated-flame-fire-sprite-sheet",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_kenney_particle_pack",
+      "name": "Particle Pack",
+      "type": "texture",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/particle-pack-80-sprites",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_more_explosions",
+      "name": "More explosions",
+      "type": "texture",
+      "author": "StumpyStrust",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/more-explosions",
+      "approval": "approved"
+    },
+    {
       "id": "oga_smoke_kenney",
       "name": "Smoke particle assets",
       "type": "texture",
@@ -903,6 +958,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "OpenGameArt.org",
       "source_url": "https://opengameart.org/content/smoke-particle-assets",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_smoke_sheet",
+      "name": "Smoke sprite sheet",
+      "type": "texture",
+      "author": "ohyhei",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/smoke-sprite-sheet",
       "approval": "approved"
     },
     {
@@ -925,6 +991,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/brown_mud_02",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_burned_ground_01",
+      "name": "Burned Ground 01",
+      "type": "texture",
+      "author": "Rob Tuytel (Poly Haven)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/burned_ground_01",
       "approval": "approved"
     },
     {
@@ -1068,17 +1145,6 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "kenney.nl",
       "source_url": "https://kenney.nl/assets/crosshair-pack",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_vfx_flipbooks",
-      "name": "IRONHEART Authored 8x8 VFX Flipbooks & Shockwave Maps",
-      "type": "vfx",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Procedural NumPy Authoring)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a8_vfx.py",
       "approval": "approved"
     }
   ]

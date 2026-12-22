@@ -6,3 +6,4 @@ tests/screens/*.png
 
 # Extracted from the committed source archives by hand before tools/derive_kaiju.py
 assets/_source/oga_*/*.blend
+__pycache__/

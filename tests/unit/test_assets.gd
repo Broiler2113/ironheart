@@ -492,7 +492,7 @@ func test_a8_vfx_flipbooks_shockwave_and_gore_off() -> void:
 	assert_eq(int(icat["bound"]), int(icat["total"]), "all 66 impact_profiles slots marked real")
 
 	# Every flipbook texture + shockwave map loads cleanly and obeys <= 1024px budget.
-	for k: StringName in EffectLibrary.FLIPBOOK_PATHS:
+	for k: StringName in EffectLibrary.FLIPBOOKS:
 		var tex: Texture2D = EffectLibrary.flipbook_texture(k)
 		assert_not_null(tex, "flipbook loads: %s" % k)
 		var sz: Vector2 = tex.get_size()

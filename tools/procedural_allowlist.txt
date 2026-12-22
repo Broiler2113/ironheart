@@ -53,12 +53,10 @@ scripts/util/mesh_util.gd	SphereMesh	1
 scripts/util/mesh_util.gd	StandardMaterial3D	3
 scripts/util/mesh_util.gd	code_geometry	1
 scripts/vfx/effect_library.gd	GradientTexture1D	1
-scripts/vfx/effect_library.gd	GradientTexture2D	1
 scripts/vfx/effect_library.gd	MeshUtil.flat_material	1
 scripts/vfx/effect_library.gd	PlaneMesh	1
 scripts/vfx/effect_library.gd	SphereMesh	1
 scripts/vfx/effect_library.gd	StandardMaterial3D	1
-scripts/vfx/effect_library.gd	TorusMesh	1
 scripts/world/biome_world.gd	MeshUtil.flat_material	3
 scripts/world/chunk_streamer.gd	StandardMaterial3D	1
 scripts/world/horizon_world.gd	MeshUtil.flat_material	1

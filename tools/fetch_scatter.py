@@ -39,10 +39,16 @@ def get(url: str) -> bytes:
 
 
 def main() -> None:
+    fetch(MODELS, "Decimated into assets/models/scatter/%s.glb by tools/derive_scatter.py.", "world.scatter.%s")
+
+
+def fetch(models: dict, note: str, slot: str) -> None:
+    """Fetches each Poly Haven id's 1K glTF and writes its manifest entry
+    (`note` and `slot` take the slug)."""
     manifest = json.load(open(MANIFEST, encoding="utf-8"))
     entries = {e["id"]: e for e in manifest["entries"]}
     today = datetime.date.today().isoformat()
-    for pid, slug in MODELS.items():
+    for pid, slug in models.items():
         folder = os.path.join(SRC, "ph_" + pid)
         os.makedirs(folder, exist_ok=True)
         gltf = json.loads(get("%s/files/%s" % (API, pid)))["gltf"]["1k"]["gltf"]
@@ -66,9 +72,8 @@ def main() -> None:
             "license": "CC0-1.0", "license_url": "https://polyhaven.com/license",
             "date_downloaded": entries.get("ph_" + pid, {}).get("date_downloaded", today),
             "sha256": digest.hexdigest(), "local_paths": [os.path.relpath(p, ROOT) for p in paths],
-            "modifications": "1K glTF; no aged or displacement maps. Decimated into "
-                "assets/models/scatter/%s.glb by tools/derive_scatter.py." % slug,
-            "used_in_slots": ["world.scatter.%s" % slug], "approval": "approved", "provenance": "sourced",
+            "modifications": "1K glTF; no aged or displacement maps. " + note % slug,
+            "used_in_slots": [slot % slug], "approval": "approved", "provenance": "sourced",
             "derived_from": [],
         }
         print(pid, "->", slug, sum(os.path.getsize(p) for p in paths) // 1024, "KB")

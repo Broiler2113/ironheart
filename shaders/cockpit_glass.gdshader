@@ -30,6 +30,7 @@ uniform sampler2D screen : hint_screen_texture, filter_linear;
 uniform sampler2D scratch_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
 uniform sampler2D frost_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
 uniform sampler2D rain_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D crack_tex : hint_default_black, filter_linear_mipmap;  // 2x1 atlas
 uniform bool has_glass_maps = false;
 uniform vec4 splats[16];  // uv.x, uv.y, size (UV height), atlas cell
 uniform float splat_age[16];
@@ -68,26 +69,18 @@ float fbm(vec2 p) {
 	return v;
 }
 
-// A star crack: wandering spokes, two broken rings and a frosted core.
+// A crack: one of two photographed impacts (Keith333's broken glass, crack
+// lines cut by tools/fetch_vfx.py), turned and sized by its seed.
 float crack(vec2 uv, vec4 c) {
 	vec2 d = (uv - c.xy) * vec2(aspect, 1.0);
-	float r = length(d);
 	float len = 0.12 + 0.5 * c.z;
-	if (r > len) {
+	if (length(d) > len) {
 		return 0.0;
 	}
-	float spokes = 6.0 + floor(c.w * 6.0);
-	float a = atan(d.y, d.x) / 6.28318 * spokes + c.w * 17.0;
-	float idx = floor(a + 0.5);
-	float off = (noise(vec2(idx * 7.31 + c.w * 53.0, r * 14.0)) - 0.5) * 0.45;
-	float arc = abs(a - idx - off) * 6.28318 * r / spokes;
-	float w = 0.0022 * (1.0 - r / len) + 0.0007;
-	float line = 1.0 - smoothstep(w * 0.4, w, arc);
-	float wob = (noise(vec2(a * 3.0, c.w * 9.0)) - 0.5) * 0.02;
-	float rr = min(abs(r - len * (0.3 + 0.08 * c.w) - wob), abs(r - len * (0.62 - 0.05 * c.w) + wob));
-	float ring = (1.0 - smoothstep(0.0008, 0.002, rr)) * step(0.4, noise(vec2(a * 2.0, 3.0 + c.w * 11.0)));
-	float core = 1.0 - smoothstep(0.004, 0.02 * (0.5 + c.z), r);
-	return clamp(max(max(line, ring * 0.8), core * 0.85), 0.0, 1.0) * (1.0 - 0.6 * smoothstep(len * 0.6, len, r));
+	float a = c.w * 6.28318;
+	vec2 q = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * d / len;
+	vec2 t = (q * 0.5 + 0.5) * vec2(0.5, 1.0) + vec2(step(0.5, fract(c.w * 7.0)) * 0.5, 0.0);
+	return texture(crack_tex, t).r;
 }
 
 vec3 blood_at(float age) {

@@ -72,11 +72,11 @@ HUD are the bulk; dev and look-dev scenes (`scripts/dev`, `scripts/lookdev`,
 | authored_radio_comms | 3 | gen_a10_audio.py | radio squelch recordings (CC0) | R2 |
 | authored_ambience_beds | 9 | gen_a10_audio.py | Freesound CC0 city, wind, rain ambience | R2 |
 | authored_music_stems | 7 | gen_a10_audio.py | Incompetech (CC-BY) / FMA CC0 tracks | R2 |
-| authored_decal_library | 10 | gen_a2_textures.py (PIL) | ambientCG / Poly Haven decals; the blood splat replaced in P5d by the sourced `blood_set` | R3 |
-| authored_detail_and_glass | 4 | gen_a2_textures.py | ambientCG detail normals, glass dirt | R3 |
-| authored_windshield_maps | 5 | gen_a2_textures.py | ambientCG cracks, splatter, grime | R3 |
-| authored_trim_industrial | 3 | gen_a2_textures.py | ambientCG trim sheets | R3 |
-| authored_vfx_flipbooks | 13 | gen_a8_vfx.py | OpenGameArt / Kenney CC0 particle and smoke sheets; the blood mist replaced in P5d by OpenGameArt blood sprites (`blood_set`) | R3 |
+| authored_decal_library | 10 | gen_a2_textures.py (PIL) | ambientCG / Poly Haven decals; the blood splat replaced in P5d by the sourced `blood_set` | R3: done (P7b, `vfx_texture_set`) |
+| authored_detail_and_glass | 4 | gen_a2_textures.py | ambientCG detail normals, glass dirt | R3: done (P7b, `vfx_texture_set`) |
+| authored_windshield_maps | 5 | gen_a2_textures.py | ambientCG cracks, splatter, grime | R3: done (P7b, `vfx_texture_set`) |
+| authored_trim_industrial | 3 | gen_a2_textures.py | ambientCG trim sheets | R3: done (P7b, `vfx_texture_set`) |
+| authored_vfx_flipbooks | 13 | gen_a8_vfx.py | OpenGameArt / Kenney CC0 particle and smoke sheets; the blood mist replaced in P5d by OpenGameArt blood sprites (`blood_set`) | R3: done (P7b, `vfx_texture_set`) |
 | authored_hud_overlays | 6 | fetch_a4_icons_and_hud.py | Kenney UI pack, game-icons (CC-BY) frames | R4 |
 | authored_cockpit_kits | 6 | gen_cockpits.py (bpy) | kitbashed real sci-fi interior pieces | R5 |
 | authored_mech_modules | 12 | gen_mech_assets.py (bpy) | Quaternius / Kenney mech and robot parts, kitbashed | R5 |

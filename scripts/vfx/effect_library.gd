@@ -154,22 +154,25 @@ const CONTINUOUS: Dictionary = {
 	&"ash": {"amount": 1500, "life": 8.0, "vel": [1.0, 3.0], "spread": 60.0, "gravity": 0.6, "scale": [0.12, 0.3], "curve": "none", "colors": [Color(0.3, 0.28, 0.26, 0.8), Color(0.5, 0.3, 0.2, 0.6)], "blend": "mix", "box": Vector3(110, 40, 110)},
 }
 
-const FLIPBOOK_PATHS: Dictionary = {
-	&"smoke": "res://assets/textures/vfx/fb_smoke.png",
-	&"fire": "res://assets/textures/vfx/fb_fire.png",
-	&"explosion": "res://assets/textures/vfx/fb_explosion.png",
-	&"dust": "res://assets/textures/vfx/fb_dust_cloud.png",
-	&"column": "res://assets/textures/vfx/fb_dust_column.png",
-	&"muzzle": "res://assets/textures/vfx/fb_muzzle_flash.png",
-	&"sparks": "res://assets/textures/vfx/fb_sparks.png",
-	&"acid": "res://assets/textures/vfx/fb_acid_splash.png",
-	&"electric": "res://assets/textures/vfx/fb_electric_arc.png",
-	&"glass": "res://assets/textures/vfx/fb_glass_shards.png",
+## kind -> [texture, h frames, v frames, plays over the particle's life (else
+## each particle keeps one random frame)]; sourced sets cut by tools/fetch_vfx.py.
+const FLIPBOOKS: Dictionary = {
+	&"smoke": ["res://assets/textures/vfx/fb_smoke.png", 4, 2, false],
+	&"fire": ["res://assets/textures/vfx/fb_fire.png", 5, 5, true],
+	&"explosion": ["res://assets/textures/vfx/fb_explosion.png", 8, 8, true],
+	&"dust": ["res://assets/textures/vfx/fb_smoke.png", 4, 2, false],
+	&"column": ["res://assets/textures/vfx/fb_dust_column.png", 5, 5, true],
+	&"muzzle": ["res://assets/textures/vfx/fb_muzzle_flash.png", 5, 1, false],
+	&"sparks": ["res://assets/textures/vfx/fb_sparks.png", 7, 1, false],
+	&"acid": ["res://assets/textures/blood/p_splash.png", 3, 2, true],
+	&"electric": ["res://assets/textures/vfx/fb_electric_arc.png", 7, 1, false],
+	&"glass": ["res://assets/textures/vfx/fb_glass_shards.png", 4, 1, false],
+	&"chips": ["res://assets/textures/vfx/fb_chips.png", 3, 1, false],
+	&"soft": ["res://assets/textures/vfx/fb_soft.png", 1, 1, false],
 }
 const RING_TEX_PATH: String = "res://assets/textures/vfx/shockwave_ring.png"
 const WAVE_NRM_PATH: String = "res://assets/textures/vfx/shockwave_distort_normal.png"
 
-static var _soft_tex: Texture2D = null
 static var _fb_cache: Dictionary = {}
 static var _ring_tex: Texture2D = null
 static var _wave_mat: ShaderMaterial = null
@@ -185,13 +188,13 @@ static func _flipbook_for(effect: StringName, layer_idx: int) -> StringName:
 		&"glass_shards":
 			return &"glass"
 		&"rubble_puff":
-			return &"dust" if layer_idx == 0 else &"glass"
+			return &"dust" if layer_idx == 0 else &"chips"
 		&"explosion", &"explosion_large":
 			return [&"explosion", &"smoke", &"sparks"][mini(layer_idx, 2)] as StringName
 		&"plasma_burst", &"shield_hit", &"electric_arcs":
 			return &"electric"
 		&"acid_splash":
-			return &"acid"
+			return &"acid" if layer_idx == 0 else &"smoke"
 		&"dust_cloud", &"footstep_dust", &"debris_dust", &"sand", &"snow":
 			return &"dust"
 		&"dust_column", &"smoke_column":
@@ -205,29 +208,16 @@ static func _flipbook_for(effect: StringName, layer_idx: int) -> StringName:
 
 
 static func flipbook_texture(kind: StringName) -> Texture2D:
-	if kind == &"" or not FLIPBOOK_PATHS.has(kind):
+	if kind == &"" or not FLIPBOOKS.has(kind):
 		return null
 	if not _fb_cache.has(kind):
-		var p: String = str(FLIPBOOK_PATHS[kind])
-		_fb_cache[kind] = load(p) as Texture2D if ResourceLoader.exists(p) else null
+		_fb_cache[kind] = load(str((FLIPBOOKS[kind] as Array)[0])) as Texture2D
 	return _fb_cache[kind] as Texture2D
 
 
+## Kenney's soft dot: the sprite of layers without a flipbook.
 static func soft_texture() -> Texture2D:
-	if _soft_tex == null:
-		var g := Gradient.new()
-		g.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
-		g.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
-		g.add_point(0.45, Color(1.0, 1.0, 1.0, 0.55))
-		var t := GradientTexture2D.new()
-		t.gradient = g
-		t.fill = GradientTexture2D.FILL_RADIAL
-		t.fill_from = Vector2(0.5, 0.5)
-		t.fill_to = Vector2(1.0, 0.5)
-		t.width = 64
-		t.height = 64
-		_soft_tex = t
-	return _soft_tex
+	return flipbook_texture(&"soft")
 
 
 static func has_effect(effect: StringName) -> bool:
@@ -271,24 +261,15 @@ static func build(effect: StringName, particle_mult: float) -> Node3D:
 		root.set_meta(&"light_time", float(ls["time"]))
 	if spec.has("ring"):
 		var ring := MeshInstance3D.new()
-		if _ring_tex == null and ResourceLoader.exists(RING_TEX_PATH):
+		if _ring_tex == null:
 			_ring_tex = load(RING_TEX_PATH) as Texture2D
-		if _ring_tex != null:
-			var pm := PlaneMesh.new()
-			pm.size = Vector2(2.0, 2.0)
-			ring.mesh = pm
-		else:
-			var tm := TorusMesh.new()
-			tm.inner_radius = 0.92
-			tm.outer_radius = 1.0
-			tm.rings = 24
-			tm.ring_segments = 6
-			ring.mesh = tm
+		var pm := PlaneMesh.new()  # a card for Kenney's ring sprite
+		pm.size = Vector2(2.0, 2.0)
+		ring.mesh = pm
 		var rm := MeshUtil.unshaded(Color(1.0, 0.85, 0.62, 0.55), true)
 		rm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		rm.cull_mode = BaseMaterial3D.CULL_DISABLED
-		if _ring_tex != null:
-			rm.albedo_texture = _ring_tex
+		rm.albedo_texture = _ring_tex
 		ring.material_override = rm
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		ring.visible = false
@@ -370,10 +351,10 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 		p.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
 	if streak:
 		m.angle_max = 0.0
-	if fb_tex != null or (sprite != &"" and bool((SPRITES[sprite] as Array)[3])):
+	if (fb_tex != null and bool((FLIPBOOKS[fb_kind] as Array)[3])) or (sprite != &"" and bool((SPRITES[sprite] as Array)[3])):
 		m.anim_speed_min = 1.0
 		m.anim_speed_max = 1.0
-	elif sprite != &"":
+	elif sprite != &"" or fb_tex != null:
 		m.anim_offset_max = 1.0  # each particle keeps one frame of the atlas
 	if layer.has("box"):
 		m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
@@ -488,8 +469,8 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 				dm.backlight = fluid.fresh * 0.8
 		elif fb_tex != null:
 			dm.albedo_texture = fb_tex
-			dm.particles_anim_h_frames = 8
-			dm.particles_anim_v_frames = 8
+			dm.particles_anim_h_frames = int((FLIPBOOKS[fb_kind] as Array)[1])
+			dm.particles_anim_v_frames = int((FLIPBOOKS[fb_kind] as Array)[2])
 			dm.particles_anim_loop = false
 		else:
 			dm.albedo_texture = soft_texture()
