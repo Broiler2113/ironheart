@@ -39,7 +39,8 @@ static func explode(space: PhysicsDirectSpaceState3D, pos: Vector3, radius: floa
 	_sphere.radius = radius
 	_params.shape = _sphere
 	_params.transform = Transform3D(Basis.IDENTITY, pos)
-	_params.collision_mask = mask
+	# Rubble never takes hits; its colliders would only fill the 128 results.
+	_params.collision_mask = mask & ~Layers.RUBBLE
 	_params.collide_with_areas = true
 	_params.collide_with_bodies = true
 	var best: Dictionary = {}  # target -> [collider, distance]

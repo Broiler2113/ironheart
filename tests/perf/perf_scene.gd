@@ -25,6 +25,8 @@ var _counts: Dictionary = {}
 var _own_usec: int = 0  ## this sampler's own time, taken off the next frame
 var probe_sum: Dictionary = {}  ## PerfProbe key -> total usec
 var probe_peak: Dictionary = {}  ## PerfProbe key -> worst frame usec
+var unready_min: float = INF  ## streaming_sprint: closest a near chunk without its buildings came
+const KEEP_UP: float = 40.0  ## m: unbuilt chunks stay at least this far off at 100 m/s (80 to 163 measured)
 
 
 func _enter_tree() -> void:
@@ -75,7 +77,9 @@ func _load() -> void:
 			var dir := Vector3(1.0, 0.0, 0.0)
 			get_tree().physics_frame.connect(func() -> void:
 				if _sampling:
-					w.mech.global_position += dir * 100.0 / 60.0)
+					w.mech.global_position += dir * 100.0 / 60.0
+					var at: Vector3 = WorldOrigin.to_map(w.mech.global_position)
+					unready_min = minf(unready_min, w.streamer.unready_distance(Vector2(at.x, at.z))))
 			return
 		&"mass_collapse":
 			arena.monster.ai.frozen = true
@@ -219,7 +223,7 @@ func _report() -> void:
 	if kind == &"streaming_sprint":  # spec v2.3 4.5: the hitch test at 100 m/s
 		var st: ChunkStreamer = (scene as StreamWorld).streamer
 		check(st.commit_usec_peak <= 4000, "loading takes at most 4 ms of a frame (peak %.2f ms: %s)" % [st.commit_usec_peak / 1000.0, st.step_peak_what])
-		check(st.near_ready(), "loading keeps up: real buildings all around")
+		check(unready_min >= KEEP_UP, "loading keeps up: real buildings within %.0f m all the way (closest gap %.0f m)" % [KEEP_UP, unready_min])
 	if arena and arena.city:
 		var pool: DebrisPool = arena.city.debris
 		var reg: DebrisRegistry = pool.registry

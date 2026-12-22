@@ -116,6 +116,16 @@ func near_ready() -> bool:
 	return true
 
 
+## How close to `p` a chunk that should have real buildings still lacks
+## them (INF when none does): the sprint test's measure of keeping up.
+func unready_distance(p: Vector2) -> float:
+	var d: float = INF
+	for c: Chunk in chunks.values():
+		if c.want == Ring.NEAR and (c.dirty or c.data.is_empty()):
+			d = minf(d, _distance(gen.chunk_rect(c.key), p))
+	return d
+
+
 static func _distance(r: Rect2, p: Vector2) -> float:
 	return p.clamp(r.position, r.end).distance_to(p)
 
