@@ -34,12 +34,14 @@ var props: Array[Prop] = []  ## prop_field.props
 var prop_field: PropField = null
 ## The dressing (spec v2.3 4.2): the core's and the streamed chunks'.
 var scatter: ScatterField = null
+var ambient: AmbientLife = null  ## the core's traffic and crowds
 var plan: Dictionary = {}
 var city_seed: int = 0
 ## Buildings shorter than this are LOW_BUILDINGS (the mech's wading height).
 var low_height: float = 0.0
 ## Milliseconds the last frame's integrity passes took (debug overlay).
 var integrity_ms: float = 0.0
+var integrity_frame: int = -1  ## the physics frame integrity_ms is from
 
 var fire: FireGrid = null
 var smoke: SmokeGrid = null
@@ -79,6 +81,7 @@ func build(p_layout: CityLayout = null, p_biome: BiomeDef = null) -> void:
 		buildings.append(b)
 	_build_props()
 	_build_scatter()
+	_build_ambient()
 	_build_sims()
 	Events.power_failure.connect(_on_power_failure)
 	Events.hazard_triggered.connect(_on_hazard)
@@ -118,6 +121,16 @@ func _base(p_layout: CityLayout) -> void:
 
 ## The core's dressing (ScatterGen per block, the biome's `density` or the
 ## district's `scatter`), blocks placed in parallel.
+func _build_ambient() -> void:
+	var blocks: Array[Rect2] = plan["blocks"]
+	if layout.ambient == null or blocks.is_empty():
+		return
+	ambient = AmbientLife.new()
+	ambient.name = "Ambient"
+	add_child(ambient)
+	ambient.setup(blocks, layout.street_width, layout.ambient, city_seed + 11, Settings.quality_preset().ambient_life)
+
+
 func _build_scatter() -> void:
 	var defs: Array[ScatterDef] = biome.density if biome and not biome.density.is_empty() else layout.scatter
 	if defs.is_empty():
@@ -260,7 +273,10 @@ func _probed_process(delta: float) -> void:
 func _fire_step(dt: float) -> void:
 	fire.wind = WeatherManager.wind
 	fire.spread_rate = layout.fire_spread_rate * WeatherManager.fire_spread_mult()
-	for i: int in fire.step(dt):
+	var probe_t0: int = PerfProbe.start()
+	var lit: PackedInt32Array = fire.step(dt)
+	PerfProbe.stop(&"city.fire_grid", probe_t0)
+	for i: int in lit:
 		var at: Vector2 = fire.center(i)
 		if not _fire_near(at, layout.fire_cell * 2.5):
 			_add_fire(at, layout.fire_cell * 2.0, fire.fuel[i] / maxf(layout.fire_burn_rate, 0.001))
@@ -268,8 +284,15 @@ func _fire_step(dt: float) -> void:
 		smoke.add(fire.center(i), layout.smoke_per_fire)
 		_smoke_live = true
 	if not fire.burning.is_empty():
+		var hot := Rect2(fire.center(fire.burning[0]), Vector2.ZERO)
+		for i: int in fire.burning:
+			hot = hot.expand(fire.center(i))
+		probe_t0 = PerfProbe.start()
 		for b: Building in buildings:  # spec v2.3 6.2: fire-weakened steel
-			b.burn_from(fire, dt)
+			var fp: Vector2 = b.footprint_size()
+			if hot.grow(layout.fire_cell + maxf(fp.x, fp.y) * 0.75).has_point(_xz(b.global_position)):
+				b.burn_from(fire, dt)
+		PerfProbe.stop(&"city.burn", probe_t0)
 
 
 func _fire_near(at: Vector2, reach: float) -> bool:
@@ -393,11 +416,14 @@ func _probed_physics_process(_delta: float) -> void:
 	var start: int = Time.get_ticks_usec()
 	while not _pending.is_empty() and WorkScheduler.allow(&"integrity"):
 		var t0: int = Time.get_ticks_usec()
-		var b: Building = _pending.pop_front()
+		var b: Variant = _pending.pop_front()  # untyped: a streamed building may be freed while queued
 		if is_instance_valid(b):
-			b.run_integrity()
+			(b as Building).run_integrity()
 		WorkScheduler.charge(&"integrity", Time.get_ticks_usec() - t0)
+		if is_instance_valid(b) and (b as Building).solved:
+			break  # its results next frame
 	integrity_ms = float(Time.get_ticks_usec() - start) / 1000.0
+	integrity_frame = Engine.get_physics_frames()
 	if _pending.is_empty():
 		set_physics_process(false)
 

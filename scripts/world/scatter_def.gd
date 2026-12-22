@@ -29,3 +29,6 @@ enum Rule { SIDEWALK, LOT, PARK, ROOF }
 @export var shadow: bool
 ## Drawn out to this far (m); past the near ring only if farther than it.
 @export var visibility: float
+## Past this far (m) a group draws the model's LOD_ stand-ins (spec v2.3 4.3
+## impostors; 0: none). Groups switch as one, so keep it past 180 m.
+@export var impostor: float

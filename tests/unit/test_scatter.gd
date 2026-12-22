@@ -139,6 +139,19 @@ func test_field_crushes_tips_and_drops() -> void:
 	assert_eq(field.crushed_count, 3)
 
 
+func test_far_trees_are_impostors() -> void:
+	var field := ScatterField.new()
+	add_child_autofree(field)
+	var tree: ScatterDef = load("res://data/world/scatter/park_tree.tres")
+	field.add_core({tree: PackedFloat32Array([0, 0, 0, 0, 1, 40, 0, 0, 0, 1])})
+	var slot: ScatterField.Slot = field.slots[0]
+	assert_not_null(slot.far, "a stand-in MultiMesh past the impostor distance")
+	assert_lt(slot.far.mesh.get_faces().size(), floori(slot.mm.mesh.get_faces().size() / 10.0), "the billboard, not the tree")
+	assert_eq(slot.mmi.visibility_range_end, tree.impostor)
+	field.crush(Vector3.ZERO, 3.0)
+	assert_eq(slot.far.get_instance_transform(0), slot.mm.get_instance_transform(0), "a felled tree's stand-in falls too")
+
+
 static func _hash(placed: Dictionary) -> int:
 	var flat: Array = []
 	var keys: Array = placed.keys()

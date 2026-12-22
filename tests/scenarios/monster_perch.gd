@@ -16,7 +16,7 @@ func run() -> void:
 	monster = arena.monster
 	mech = arena.mech
 	mech.set_controller(ScriptedPilot.new())
-	Events.monster_attack_started.connect(_on_attack)
+	Events.monster_telegraph.connect(_on_attack)  # when it picks one (the strike may come once the perch gave way)
 	Events.mech_damaged.connect(_on_damaged)
 	var best: Building = null
 	for b: Building in arena.city.buildings:
@@ -41,7 +41,7 @@ func _high() -> bool:
 	return mech.global_position.y - monster.global_position.y > monster.stats.reach_height
 
 
-func _on_attack(id: StringName) -> void:
+func _on_attack(id: StringName, _at: Vector3) -> void:
 	var a: AttackStats = monster.ai.brain.current
 	if _high() and (a == null or not MonsterBrain.reaches(a, monster.ai.sense)):
 		bad.append(String(id))

@@ -69,6 +69,10 @@ var _owners: Dictionary = {}  ## collision box (AABB) -> its shape owner
 var _hurt := PackedInt32Array()  ## damaged cells of a restored record
 var _burst_windows: Dictionary = {}  ## cell index -> true once shattered by shockwave
 var _occluder: OccluderInstance3D = null
+var solved: bool = false  ## its solve is done; the results wait for the next integrity job
+var _burn_at := Vector3.INF  ## where it stood when _burn_xz was found
+var _burn_cells := PackedInt32Array()  ## its columns within the fire floors
+var _burn_xz := PackedVector2Array()  ## and where they stand
 var _outline := PackedVector2Array()
 var _outline_at := Vector3.INF
 var _walls := PackedInt32Array()  ## WALL cells and their local ground spots, for window bursts
@@ -360,26 +364,44 @@ func burst_count() -> int:
 ## City's time-sliced pass: cells that lost support start to collapse.
 func run_integrity() -> void:
 	_build_stress()
+	if solved:
+		solved = false
+		_apply_solve()
+		return
 	var f: int = Engine.get_physics_frames()
 	if not stress.solving():
 		var dt: float = float(f - _stress_frame) / float(Engine.physics_ticks_per_second)
 		if _stress_frame >= 0 and dt < layout.stress_step_time:
 			# Between passes: the support pass alone.
 			_wait_restress(layout.stress_step_time - dt)
+			var probe_t1: int = PerfProbe.start()
 			var gone: PackedInt32Array = grid.unsupported()
+			PerfProbe.stop(&"building.support_pass", probe_t1)
 			if not gone.is_empty():
+				probe_t1 = PerfProbe.start()
 				collapse(gone)
+				PerfProbe.stop(&"building.support_collapse", probe_t1)
 			return
 		_pass_dt = 0.0 if _stress_frame < 0 else minf(dt, 1.0)
 		_pass_failures = 0
 		_stress_frame = f
 		stress.begin()
-	if not stress.step(layout.stress_cells_per_job):
-		city.queue_integrity(self)  # a tall building's solve goes on in a later job
-		return
+	var probe_t0: int = PerfProbe.start()
+	var done: bool = stress.step(layout.stress_cells_per_job)
+	PerfProbe.stop(&"building.stress_step", probe_t0)
+	solved = done
+	city.queue_integrity(self)  # the solve goes on, or its results take a job of their own (a collapse costs as much)
+
+
+## A finished solve's results: the sections it left unsupported fall, then
+## the worst overloaded column fails (and the solve runs again) or buckles.
+func _apply_solve() -> void:
+	var probe_t0: int
 	var lost: PackedInt32Array = stress.unsupported()
 	if not lost.is_empty():
+		probe_t0 = PerfProbe.start()
 		collapse(lost)
+		PerfProbe.stop(&"building.stress_collapse", probe_t0)
 	var worst: int = stress.worst_column(_pass_dt)
 	_pass_dt = 0.0
 	_show_buckling()
@@ -448,16 +470,23 @@ func burn(at: Vector3, r: float, dt: float) -> void:
 func burn_from(fire: FireGrid, dt: float) -> void:
 	if stress == null or structure.fire != MaterialDef.Burn.WEAKENS or grid.alive_count == 0:
 		return
-	var top: int = mini(layout.fire_floors, grid.ny) * grid.nx * grid.nz
+	if _burn_at != global_position:  # where its low columns stand, kept (an origin shift moves them)
+		_burn_at = global_position
+		_burn_cells.clear()
+		_burn_xz.clear()
+		var top: int = mini(layout.fire_floors, grid.ny) * grid.nx * grid.nz
+		var xf: Transform3D = global_transform
+		for i: int in stress.columns():
+			if i < top:
+				var p: Vector3 = xf * grid.center(i)
+				_burn_cells.append(i)
+				_burn_xz.append(Vector2(p.x, p.z))
 	var warmed: bool = false
-	for i: int in stress.columns():
-		if i >= top:
-			break
-		if grid.is_alive(i):
-			var p: Vector3 = to_global(grid.center(i))
-			if fire.is_burning(Vector2(p.x, p.z)):
-				stress.warm(i, dt)
-				warmed = true
+	for j: int in _burn_cells.size():
+		var i: int = _burn_cells[j]
+		if grid.is_alive(i) and fire.is_burning(_burn_xz[j]):
+			stress.warm(i, dt)
+			warmed = true
 	if warmed:
 		city.queue_integrity(self)
 
@@ -754,6 +783,8 @@ func _land(s: Dictionary) -> void:
 	city.fog_burst(at, size)
 	if city.scatter:
 		city.scatter.crush(at, size + 4.0)
+		if city.ambient:
+			city.ambient.crush(at, size + 4.0)
 	VfxManager.ground_stain(&"scorch", Vector3(at.x, 0.0, at.z), maxf(half.x, half.y) * 2.0 + 8.0, Color(0.62, 0.58, 0.52, 0.45))  # its dust settles for good
 	# The section breaks along a pre-baked fracture pattern scaled to its
 	# footprint (spec v2 13.2).

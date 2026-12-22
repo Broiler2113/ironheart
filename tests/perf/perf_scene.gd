@@ -52,6 +52,7 @@ func run() -> void:
 		var w: StreamWorld = scene as StreamWorld
 		while not w.streamer.idle():
 			await get_tree().process_frame
+		w.streamer.commit_usec_peak = 0
 	get_tree().physics_frame.connect(_sample)
 	if kind == &"persistent_rubble_1m":
 		_fill_rubble(1000000)
@@ -210,6 +211,10 @@ func _report() -> void:
 	check(int(peak["lights"]) <= budgets.lights_shadowless + budgets.lights_shadowed, "dynamic lights within budget (%d)" % peak["lights"])
 	check(int(peak["shadowed"]) <= budgets.lights_shadowed, "shadowed lights within budget (%d / %d)" % [peak["shadowed"], budgets.lights_shadowed])
 	check(int(peak["ram_mb"]) <= budgets.ram_mb, "RAM within budget (%d MB)" % peak["ram_mb"])
+	if kind == &"streaming_sprint":  # spec v2.3 4.5: the hitch test at 100 m/s
+		var st: ChunkStreamer = (scene as StreamWorld).streamer
+		check(st.commit_usec_peak <= 4000, "loading takes at most 4 ms of a frame (peak %.2f ms: %s)" % [st.commit_usec_peak / 1000.0, st.step_peak_what])
+		check(st.near_ready(), "loading keeps up: real buildings all around")
 	if arena and arena.city:
 		var pool: DebrisPool = arena.city.debris
 		var reg: DebrisRegistry = pool.registry

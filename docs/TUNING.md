@@ -43,6 +43,7 @@ losing.
 | texture_mipmap_bias | Runtime texture mipmap bias (positive downsizes texture mips on Low/Medium to save VRAM) |
 | mesh_lod_threshold | Viewport mesh LOD pixel threshold (higher switches to coarser LODs earlier) |
 | render_scale | 3D render resolution share of the output; below 1.0 the image is upscaled with FSR2 (spec v2.3 2.1: 0.75 on Medium). The governor's ceiling |
+| ambient_life | Share of `AmbientConfig`'s traffic and crowds (0.3 / 0.6 / 1 / 1); the governor's AMBIENT knob scales it further at runtime |
 
 Shipped values (checked against the `.tres` files by `tests/unit/test_vfx.gd`,
 which also checks that applying a tier sets them on the renderer and the VFX
@@ -602,6 +603,7 @@ the monster, buildings and other props, so fuel tanks and pumps chain.
 | Field | Purpose | Safe range |
 |---|---|---|
 | scatter | The district's dressing (`ScatterDef`s, below; a biome's `density` replaces it) | — |
+| ambient | Traffic and crowds on its streets (`AmbientConfig`, below) | — |
 | max_fires, fire_dps | Fires burning at once (the oldest goes out); damage per second to mech, monster and props in a fire | 6 – 16, 5 – 25 |
 | collapse_fire_chance, collapse_fire_time, collapse_fire_radius | Fire on a destroyed building's rubble | 0.3 – 1 |
 | gas_line_chance, gas_line_fire_time | Chance a shot-out ground-floor cell breaks a gas line and starts a fire | 0.01 – 0.1 |
@@ -690,6 +692,27 @@ and building archetypes come from `CityLayout`.
 | pad_color | The block's paving colour in the chunk mesh | — |
 | scatter | Its dressing (`ScatterDef`s): kerbs, yards, parks, roofs | — |
 
+### Ambient life — `data/city/ambient.tres` (`AmbientConfig`)
+
+Spec v2.3 4.4: `AmbientSim` runs cars and people on the fight core's street
+lines (no physics, no nodes); `AmbientLife` draws them as two MultiMeshes,
+the people through `crowd.gdshader` from poses baked off the civilian model
+(`tools/derive_civilian.py`). The counts are at full density: times
+`QualityPreset.ambient_life` and the governor's AMBIENT knob. Wrecks and
+the fallen always stay drawn.
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| cars, people | Driving cars and people on the streets at full density (spec: 25+ vehicles a km of road; the core has about 42 km) | 0 – 2000 |
+| car_speed, walk_speed, run_speed | m/s | 6 – 20, 1 – 2, 3 – 6 |
+| car_lane | A car's offset right of the street's centre line (m) | 2 – 5 |
+| sidewalk | People's offset either side of the centre line (m; inside the street's half width) | 6 – 10 |
+| turn_chance | Chance of turning at a crossing when not fleeing | 0 – 0.6 |
+| walk_rate, run_rate | Animation cycles a second | 0.8 – 1.2, 1.2 – 2 |
+| abandon_radius | Cars this close to the monster stop for good (inside `flee_radius`) | 60 – 200 |
+| flee_radius | Cars and people this close flee it along the streets (evacuating cars form convoys) and leave the map at its edge | 200 – 600 |
+| car_colors | Paints picked per car | — |
+
 ### Dressing — `data/world/scatter/*.tres` (`ScatterDef`)
 
 Spec v2.3 4.1 / 4.2: listed per `ZoneDef.scatter`, `CityLayout.scatter` (the
@@ -712,6 +735,7 @@ lot, forest parks 8,000 trees a km² (8 per 1,000 m²).
 | scale | Uniform scale range | 0.5 – 20 |
 | shadow | Casts shadows (keep off for small dressing) | — |
 | visibility | Drawn out to this (m); in a streamed chunk past the near ring only if farther | 80 – 700 |
+| impostor | Past this (m) a 256 m group draws the model's `LOD_` stand-ins (trees' billboards; 0: none). Groups switch as one, so keep it past 180 | 0, 200 – 400 |
 
 ## Weather — `data/weather/weather_table.tres` (`WeatherTable`, `WeatherDef`, `SeasonDef`, `TimeOfDayDef`)
 

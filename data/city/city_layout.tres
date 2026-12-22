@@ -18,6 +18,7 @@
 [ext_resource type="Resource" path="res://data/city/props/transformer.tres" id="p_transformer"]
 [ext_resource type="Resource" path="res://data/city/props/shop.tres" id="p_shop"]
 [ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="s_scatter"]
+[ext_resource type="Resource" path="res://data/city/ambient.tres" id="ambient"]
 [ext_resource type="Resource" path="res://data/world/scatter/kerb_trash_bag.tres" id="sc_kerb_trash_bag"]
 [ext_resource type="Resource" path="res://data/world/scatter/kerb_box.tres" id="sc_kerb_box"]
 [ext_resource type="Resource" path="res://data/world/scatter/kerb_trash_can.tres" id="sc_kerb_trash_can"]
@@ -76,7 +77,7 @@ debris_damage = 30.0
 debris_damage_max = 150.0
 stress_step_time = 0.25
 stress_failures_per_pass = 1
-stress_cells_per_job = 400
+stress_cells_per_job = 200
 damaged_strength = 0.5
 fire_floors = 3
 topple_accel = 1.4
@@ -90,6 +91,7 @@ span_sag = 1.2
 hero_spread = 4.0
 props = Array[ExtResource("3")]([ExtResource("p_car"), ExtResource("p_lamp_post"), ExtResource("p_tree"), ExtResource("p_fuel_tank"), ExtResource("p_fuel_pump"), ExtResource("p_canopy"), ExtResource("p_transformer"), ExtResource("p_shop")])
 scatter = Array[ExtResource("s_scatter")]([ExtResource("sc_kerb_trash_bag"), ExtResource("sc_kerb_box"), ExtResource("sc_kerb_trash_can"), ExtResource("sc_kerb_hydrant"), ExtResource("sc_kerb_bench"), ExtResource("sc_kerb_barrier"), ExtResource("sc_kerb_planter"), ExtResource("sc_roof_tank"), ExtResource("sc_roof_barrel"), ExtResource("sc_roof_crate"), ExtResource("sc_park_tree"), ExtResource("sc_park_shrub"), ExtResource("sc_park_bench"), ExtResource("sc_park_trash_can")])
+ambient = ExtResource("ambient")
 cars = 40
 trees_min = 3
 trees_max = 6

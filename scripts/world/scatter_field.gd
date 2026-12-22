@@ -25,6 +25,7 @@ class Slot:
 	var crushed: PackedByteArray
 	var mm: MultiMesh
 	var mmi: MultiMeshInstance3D
+	var far: MultiMesh  ## the impostors past def.impostor, or null
 
 
 var biome: StringName = &"city"
@@ -34,6 +35,15 @@ var _by_key: Dictionary = {}  ## Vector2i -> Array[int] (streamed slots)
 var _cells: Dictionary = {}  ## Vector2i -> Array of [slot, PackedInt32Array pieces]
 var _sweep: int = 0
 static var _meshes: Dictionary = {}  ## model path or tree biome -> Mesh
+static var _pending: Dictionary = {}  ## model paths requested but not yet taken
+
+
+## Takes every model still loading: a threaded load never taken leaks its
+## token at exit (short fights never reach some zones).
+func _exit_tree() -> void:
+	for path: String in _pending:
+		ResourceLoader.load_threaded_get(path)
+	_pending.clear()
 
 
 func _ready() -> void:
@@ -152,7 +162,10 @@ func _crush(slot: Slot, i: int, away: float) -> void:
 	slot.crushed[i] = 1
 	if slot.def.tier == ScatterDef.Tier.CRUSHABLE:
 		slot.data[i * ScatterGen.STRIDE + 3] = away  # it lies the way it was pushed
-	slot.mm.set_instance_transform(i, _xform(slot.def, slot.data, i * ScatterGen.STRIDE, true))
+	var xf: Transform3D = _xform(slot.def, slot.data, i * ScatterGen.STRIDE, true)
+	slot.mm.set_instance_transform(i, xf)
+	if slot.far:
+		slot.far.set_instance_transform(i, xf)
 	crushed_count += 1
 
 
@@ -192,6 +205,25 @@ func _add_slot(d: ScatterDef, key: Vector2i, pinned: bool, prepared: Array) -> i
 	slot.mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	slot.mmi.visible = pinned
 	add_child(slot.mmi)
+	var stand_in: Mesh = mesh_for(d, biome, true) if d.impostor > 0.0 else null
+	if stand_in:  # spec v2.3 4.3: past `impostor` the group draws its stand-ins
+		slot.far = MultiMesh.new()
+		slot.far.transform_format = MultiMesh.TRANSFORM_3D
+		slot.far.mesh = stand_in
+		slot.far.instance_count = slot.crushed.size()
+		slot.far.buffer = prepared[1]
+		var far := MultiMeshInstance3D.new()
+		far.name = slot.mmi.name + "_far"
+		far.multimesh = slot.far
+		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		far.visibility_range_begin = d.impostor
+		far.visibility_range_begin_margin = d.impostor * 0.1
+		far.visibility_range_end = slot.mmi.visibility_range_end
+		far.visibility_range_end_margin = slot.mmi.visibility_range_end_margin
+		far.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		slot.mmi.visibility_range_end = d.impostor
+		slot.mmi.visibility_range_end_margin = d.impostor * 0.1
+		slot.mmi.add_child(far)  # shown and hidden with it
 	var s: int = slots.size()
 	slots.append(slot)
 	var cells: Dictionary = prepared[2]
@@ -248,24 +280,29 @@ static func pieces(data: PackedFloat32Array) -> int:
 
 ## The kind's mesh: its GLB (the biome's tree for a tree) with every piece
 ## but the LOD_ stand-ins merged, one surface per material.
-static func mesh_for(d: ScatterDef, p_biome: StringName) -> Mesh:
+static func mesh_for(d: ScatterDef, p_biome: StringName, stand_in: bool = false) -> Mesh:
 	var path: String = str(Prop.BIOME_TREES.get(p_biome, Prop.BIOME_TREES[&"city"])) if d.tree else d.model
-	var mesh: Mesh = _meshes.get(path) as Mesh
-	if mesh:
-		return mesh
-	var requested: bool = ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
-	var parts: Array = _parts(((ResourceLoader.load_threaded_get(path) if requested else load(path)) as PackedScene).get_state())
+	if not _meshes.has(path):
+		var requested: bool = _pending.erase(path)
+		var st: SceneState = ((ResourceLoader.load_threaded_get(path) if requested else load(path)) as PackedScene).get_state()
+		_meshes[path] = _merge(_parts(st, false))
+		_meshes[path + "#lod"] = _merge(_parts(st, true))
+	return _meshes[path + ("#lod" if stand_in else "")] as Mesh
+
+
+## One mesh of the parts, one surface per material (the part itself when it
+## is the only one and untransformed); null for none.
+static func _merge(parts: Array) -> Mesh:
+	if parts.is_empty():
+		return null
 	if parts.size() == 1 and (parts[0][1] as Transform3D).is_equal_approx(Transform3D.IDENTITY):
-		mesh = parts[0][0]
-	else:
-		var am := ArrayMesh.new()
-		for p: Array in parts:
-			var m: Mesh = p[0]
-			for surf: int in m.get_surface_count():
-				MeshUtil.merged([[_surface(m, surf), p[1]]], m.surface_get_material(surf), am)
-		mesh = am
-	_meshes[path] = mesh
-	return mesh
+		return parts[0][0]
+	var am := ArrayMesh.new()
+	for p: Array in parts:
+		var m: Mesh = p[0]
+		for surf: int in m.get_surface_count():
+			MeshUtil.merged([[_surface(m, surf), p[1]]], m.surface_get_material(surf), am)
+	return am
 
 
 ## Starts loading the kinds' models on the loader's own threads, so
@@ -275,11 +312,12 @@ static func request(defs: Array[ScatterDef]) -> void:
 		if not d.tree and not _meshes.has(d.model) and not ResourceLoader.has_cached(d.model) \
 				and ResourceLoader.load_threaded_get_status(d.model) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			ResourceLoader.load_threaded_request(d.model)
+			_pending[d.model] = true
 
 
 ## [mesh, transform] of every MeshInstance3D in the scene but the LOD_
-## stand-ins, read from its state: nodes made on a worker thread leak.
-static func _parts(st: SceneState) -> Array:
+## stand-ins (only those with `stand_ins`), read from its state.
+static func _parts(st: SceneState, stand_ins: bool) -> Array:
 	var parts: Array = []
 	var xf: Dictionary = {}  ## node path -> transform under the root
 	for i: int in st.get_node_count():
@@ -295,7 +333,7 @@ static func _parts(st: SceneState) -> Array:
 		var up: NodePath = st.get_node_path(i, true)
 		t = (xf.get(up, Transform3D.IDENTITY) as Transform3D) * t if i > 0 else Transform3D.IDENTITY
 		xf[path] = t
-		if mesh and st.get_node_type(i) == &"MeshInstance3D" and not String(st.get_node_name(i)).begins_with("LOD_"):
+		if mesh and st.get_node_type(i) == &"MeshInstance3D" and String(st.get_node_name(i)).begins_with("LOD_") == stand_ins:
 			parts.append([mesh, t])
 	return parts
 

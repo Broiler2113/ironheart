@@ -84,6 +84,7 @@ extends Resource
 @export var props: Array[PropStats]
 ## The district's dressing (spec v2.3 4.1; a biome's `density` replaces it).
 @export var scatter: Array[ScatterDef]
+@export var ambient: AmbientConfig  ## traffic and crowds on the core's streets (spec v2.3 4.4)
 @export var cars: int
 @export var trees_min: int
 @export var trees_max: int

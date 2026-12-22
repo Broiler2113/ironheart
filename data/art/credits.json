@@ -378,6 +378,17 @@
       "approval": "approved"
     },
     {
+      "id": "oga_animated_human",
+      "name": "Animated Human",
+      "type": "model",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/animated-human-low-poly",
+      "approval": "approved"
+    },
+    {
       "id": "oga_mech_character",
       "name": "Mech Character Model",
       "type": "model",

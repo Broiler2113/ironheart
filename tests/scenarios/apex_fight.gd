@@ -24,13 +24,14 @@ func run() -> void:
 	check(director != null, "the arena runs its set pieces")
 	Events.phase_changed.connect(func(_o: int, n: int) -> void: phases.append(n))
 	Events.comms.connect(func(text: String, _d: float) -> void: said.append(text))
-	var standing: int = _standing()
+	var core: Array = arena.city.buildings.duplicate()  # streamed outskirts join the list later
+	var standing: int = _standing(core)
 	arena.mech.set_controller(BotPilot.new())
 	while GameState.flow != GameState.Flow.WON and GameState.fight_time < 1200.0:
 		await wait(1.0)
 		if director.fired.size() == 1 and standing >= 0:
 			await wait(5.5)
-			check(_standing() < standing, "the quake brings buildings down (%d -> %d)" % [standing, _standing()])
+			check(_standing(core) < standing, "the quake brings buildings down (%d -> %d)" % [standing, _standing(core)])
 			standing = -1
 	var t: int = int(GameState.fight_time)
 	var clock: String = "%d:%02d" % [floori(t / 60.0), t % 60]
@@ -42,5 +43,5 @@ func run() -> void:
 	check(GameState.flow == GameState.Flow.WON, "the bot kills the apex (%s)" % clock)
 
 
-func _standing() -> int:
-	return arena.city.buildings.filter(func(b: Building) -> bool: return not b.destroyed).size()
+func _standing(core: Array) -> int:
+	return core.filter(func(b: Building) -> bool: return not b.destroyed).size()

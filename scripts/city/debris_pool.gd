@@ -21,6 +21,7 @@ const CONFIG_PATH: String = "res://data/city/rubble.tres"
 const PART_RESERVE: int = 8
 ## Cells per side of a big-piece render block.
 const BLOCK: int = 4
+const BODY_WAIT: int = 20  ## physics frames a cell's collider waits for more pieces to settle
 
 var cap: int = 0
 var layout: CityLayout = null
@@ -50,6 +51,7 @@ var _rubble_mat: StandardMaterial3D = null
 var _cell_mmi: Dictionary = {}  ## cell -> MultiMeshInstance3D (small pieces)
 var _block_mmi: Dictionary = {}  ## block -> MultiMeshInstance3D (big pieces)
 var _cell_body: Dictionary = {}  ## cell -> body RID
+var _body_due: Dictionary = {}  ## cell -> physics frame its collider rebuilds at (pieces settling meanwhile share it)
 var _cell_shapes: Dictionary = {}  ## cell -> Array of shape RIDs
 var _dirty: Dictionary = {}  ## cells to rebuild
 var _dirty_blocks: Dictionary = {}
@@ -345,12 +347,14 @@ func _probed_physics_process(delta: float) -> void:
 			if 0.5 * material.density * dv * dv >= _toughness(i):
 				_breaks.append(Vector2i(i, _gen[i]))
 		_vel[i] = b.linear_velocity
+	var probe_f: int = PerfProbe.start()
 	var broke: int = 0
 	while not _breaks.is_empty() and broke < cfg.fracture_per_frame:
 		var e: Vector2i = _breaks.pop_front()
 		if _gen[e.x] == e.y and _life[e.x] > 0.0:
 			fracture(e.x)
 			broke += 1
+	PerfProbe.stop(&"debris_pool.fracture", probe_f)
 	_step_hangs(delta)
 	var started: int = 0
 	while not _queue.is_empty() and started < cfg.spawn_per_frame:
@@ -368,9 +372,13 @@ func _probed_physics_process(delta: float) -> void:
 		var size: Vector3 = q["size"]
 		var xf: Transform3D = q["xf"]
 		_mark(registry.put_new(_on_surface(Transform3D(xf.basis * Basis.from_scale(size), xf.origin)), q["color"] as Color))
+	var probe_t0: int = PerfProbe.start()
 	_rebuild()
+	PerfProbe.stop(&"debris_pool.rebuild", probe_t0)
 	if Engine.get_physics_frames() % 30 == 0:
+		probe_t0 = PerfProbe.start()
 		_update_ring()
+		PerfProbe.stop(&"debris_pool.ring", probe_t0)
 
 
 ## Holds up to `n` body slots for hero shards (spec 6.3), freezing the
@@ -587,9 +595,19 @@ func _rebuild() -> void:
 		_dirty_blocks.erase(bk)
 		_build_block(bk)
 		WorkScheduler.charge(&"rubble", Time.get_ticks_usec() - t0)
+	var now: int = Engine.get_physics_frames()
+	for k: Vector2i in _body_due.keys():
+		if int(_body_due[k]) > now:
+			continue
+		if not WorkScheduler.allow(&"rubble"):
+			break
+		var t0: int = Time.get_ticks_usec()
+		_body_due.erase(k)
+		_settle_body(k)
+		WorkScheduler.charge(&"rubble", Time.get_ticks_usec() - t0)
 
 
-## Builds every dirty cell and block now (a load, a test).
+## Builds every dirty cell, block and collider now (a load, a test).
 func flush() -> void:
 	for k: Vector2i in _dirty.keys():
 		_build_cell(k)
@@ -597,6 +615,18 @@ func flush() -> void:
 	for bk: Vector2i in _dirty_blocks.keys():
 		_build_block(bk)
 	_dirty_blocks.clear()
+	for k: Vector2i in _body_due.keys():
+		_settle_body(k)
+	_body_due.clear()
+
+
+## Cell k's collider as its records stand now (none out of the ring).
+func _settle_body(k: Vector2i) -> void:
+	var c: DebrisRegistry.Cell = registry.cells.get(k) as DebrisRegistry.Cell
+	if c != null and _in_ring(k) and not _away(k):
+		_build_body(k, c)
+	else:
+		_drop_body(k)
 
 
 func _build_cell(k: Vector2i) -> void:
@@ -616,10 +646,10 @@ func _build_cell(k: Vector2i) -> void:
 			_cell_mmi[k] = mmi
 		mmi.multimesh.instance_count = n
 		mmi.multimesh.buffer = c.small
-	if _in_ring(k):
-		_build_body(k, c)
-	else:
+	if not _in_ring(k):
 		_drop_body(k)
+	elif not _body_due.has(k):
+		_body_due[k] = Engine.get_physics_frames() + BODY_WAIT
 
 
 func _build_block(bk: Vector2i) -> void:

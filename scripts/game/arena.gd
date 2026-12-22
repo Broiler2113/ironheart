@@ -223,8 +223,8 @@ func _build_outskirts() -> void:
 
 ## Streams around the mech and the monster (both stand on real buildings).
 func _stream() -> void:
-	if streamer == null:
-		return
+	if streamer == null or Engine.get_process_frames() % 6 != 0:
+		return  # re-ranking every chunk is a few hundred lookups: a tenth of a second is soon enough
 	var extra: Array[Vector2] = []
 	var m: Node3D = GameState.monster
 	if is_instance_valid(m):
@@ -246,6 +246,8 @@ func _process(_delta: float) -> void:
 
 func _probed_process(_delta: float) -> void:
 	governor.tick(_delta, get_viewport(), env_nodes)
+	if city and city.ambient:
+		city.ambient.density = governor.value(PerfGovernor.Knob.AMBIENT)
 	_stream()
 	if _loading == null:
 		return

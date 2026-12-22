@@ -14,3 +14,4 @@ clump = 0.4
 scale = Vector2(0.7, 1.3)
 shadow = true
 visibility = 700.0
+impostor = 260.0

@@ -78,8 +78,23 @@ func spawn_shockwave(origin: Vector3, radius: float, energy: float, speed: float
 		"tremor_sent": false,
 		"birds_sent": false,
 		"hit_props": {},
+		"buildings": _buildings_within(origin, eff_radius + 4.0),
 	})
 	rings_launched += 1
+
+
+## The standing buildings a ring of `radius` reaches, found once (the city
+## lists every streamed building too).
+func _buildings_within(origin: Vector3, radius: float) -> Array[Building]:
+	var out: Array[Building] = []
+	if city == null or not is_instance_valid(city):
+		return out
+	for b: Building in city.buildings:
+		if is_instance_valid(b) and not b.destroyed:
+			var fp: Vector2 = b.footprint_size()
+			if Vector2(b.global_position.x - origin.x, b.global_position.z - origin.z).length() - maxf(fp.x, fp.y) * 0.75 <= radius:
+				out.append(b)
+	return out
 
 
 ## Schedules `count` (at most 3) secondary low-energy aftershocks after a big
@@ -208,11 +223,12 @@ func _dispatch_band(ring: Dictionary, r_prev: float, r_now: float) -> void:
 
 	# 3. Window burst cascade across buildings in the expanding band.
 	var win_budget: int = MAX_WINDOWS_PER_STEP
-	for b: Building in city.buildings:
+	for o: Variant in ring["buildings"] as Array:  # untyped: a streamed one may be freed since
 		if win_budget <= 0:
 			break
-		if b == null or not is_instance_valid(b) or b.destroyed:
+		if not is_instance_valid(o) or (o as Building).destroyed:
 			continue
+		var b: Building = o
 		var fp: Vector2 = b.footprint_size()
 		var b_rad: float = maxf(fp.x, fp.y) * 0.75
 		var bd: float = Vector2(b.global_position.x - origin.x, b.global_position.z - origin.z).length()

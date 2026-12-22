@@ -1339,3 +1339,27 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   coverage is below 60%. Industrial yards carry barrels, tanks and crates:
   no free shipping containers, silos or cranes were found (P7). Trees reuse
   the generated asset-pass tree models until P7 replaces them.
+- P6.30 Ambient life (spec v2.3 4.4): `AmbientSim` (RefCounted) runs the
+  fight core's traffic and crowds on its street lines (1,000 cars, about 24
+  a km of road, and 800 people at full density); `AmbientLife` draws them
+  as two MultiMeshes the GPU moves between crossings (`ambient_motion`:
+  each instance is an anchor, a velocity and a start time on the
+  `ambient_now` clock), so the CPU wakes each agent every sixth frame or at
+  a crossing (0.3 ms a frame for 1,800 agents). People are the Quaternius
+  CC0 animated human posed by `tools/derive_civilian.py` into four walk,
+  four run and one fallen frame, played back from a pose texture (vertex
+  animation, no skeletons). Within `flee_radius` of the monster everyone
+  flees along the streets away from it and leaves the map at its edge
+  (evacuating cars bunch into convoys on the outbound streets); cars
+  within `abandon_radius` stop for good. "Ragdoll-lite" is a fallen pose:
+  feet, blasts and landing sections knock people down and flatten cars into
+  wrecks, which stay (spec 5). Counts scale with `QualityPreset.ambient_life`
+  and the governor's AMBIENT knob, which hide agents but never wrecks. The
+  streamed outskirts have no ambient life. The car is still the asset
+  pass's generated model until P7.
+- P6.31 Impostors (spec v2.3 4.3): tree kinds draw their models'
+  `LOD_Billboard` stand-ins past `ScatterDef.impostor` (260 m) in place of
+  the full tree, per 256 m group (a group switches as one). The billboards
+  are the asset pass's generated ones until P7 replaces the trees. HLOD
+  (chunk merges) and visibility ranges were already in place; city
+  occluders are the intact buildings' own boxes (`Building._add_occluder`).

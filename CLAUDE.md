@@ -357,6 +357,16 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   make a chunk's dressing; `ScatterField.request` loads the models on the
   loader's threads (a load from a pool worker leaks its token at exit).
   `test_scatter` counts the density targets.
+- P6d S6c ambient life and impostors: `AmbientSim` (RefCounted: cars and
+  people on the core's street lines, in straight legs from `t` at `since`;
+  flee, evacuate, abandon, `crush`) and `AmbientLife` (the city's
+  `ambient`: two MultiMeshes whose shaders move each agent from its anchor
+  on the `ambient_now` global, `ambient_motion.gdshaderinc`; the crowd's
+  poses baked from `civilian.glb`, `tools/derive_civilian.py`), tuned in
+  `data/city/ambient.tres` (`AmbientConfig`), shown at
+  `QualityPreset.ambient_life` times the governor's AMBIENT knob. Tree
+  kinds draw their `LOD_` billboards past `ScatterDef.impostor`.
+  `perf_streaming_sprint` is the 100 m/s hitch test.
 
 ## Run / test
 
