@@ -2405,7 +2405,14 @@
         "assets/_source/ph_fire_hydrant/fire_hydrant.bin",
         "assets/_source/ph_fire_hydrant/textures/fire_hydrant_nor_gl_1k.jpg",
         "assets/_source/ph_fire_hydrant/textures/fire_hydrant_diff_1k.jpg",
-        "assets/_source/ph_fire_hydrant/textures/fire_hydrant_arm_1k.jpg"
+        "assets/_source/ph_fire_hydrant/textures/fire_hydrant_arm_1k.jpg",
+        "assets/models/scatter/hydrant.glb",
+        "assets/models/scatter/hydrant_fire_hydrant_aged_arm_1k.jpg",
+        "assets/models/scatter/hydrant_fire_hydrant_aged_diff_1k.jpg",
+        "assets/models/scatter/hydrant_fire_hydrant_aged_nor_gl_1k.jpg",
+        "assets/models/scatter/hydrant_fire_hydrant_arm_1k.jpg",
+        "assets/models/scatter/hydrant_fire_hydrant_diff_1k.jpg",
+        "assets/models/scatter/hydrant_fire_hydrant_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/hydrant.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2431,7 +2438,11 @@
         "assets/_source/ph_concrete_road_barrier_02/concrete_road_barrier_02.bin",
         "assets/_source/ph_concrete_road_barrier_02/textures/concrete_road_barrier_02_arm_1k.jpg",
         "assets/_source/ph_concrete_road_barrier_02/textures/concrete_road_barrier_02_nor_gl_1k.jpg",
-        "assets/_source/ph_concrete_road_barrier_02/textures/concrete_road_barrier_02_diff_1k.jpg"
+        "assets/_source/ph_concrete_road_barrier_02/textures/concrete_road_barrier_02_diff_1k.jpg",
+        "assets/models/scatter/barrier.glb",
+        "assets/models/scatter/barrier_concrete_road_barrier_02_arm_1k.jpg",
+        "assets/models/scatter/barrier_concrete_road_barrier_02_diff_1k.jpg",
+        "assets/models/scatter/barrier_concrete_road_barrier_02_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/barrier.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2460,7 +2471,14 @@
         "assets/_source/ph_metal_trash_can/textures/metal_trash_can_rust_nor_gl_1k.jpg",
         "assets/_source/ph_metal_trash_can/textures/metal_trash_can_nor_gl_1k.jpg",
         "assets/_source/ph_metal_trash_can/metal_trash_can.bin",
-        "assets/_source/ph_metal_trash_can/textures/metal_trash_can_rust_arm_1k.jpg"
+        "assets/_source/ph_metal_trash_can/textures/metal_trash_can_rust_arm_1k.jpg",
+        "assets/models/scatter/trash_can.glb",
+        "assets/models/scatter/trash_can_metal_trash_can_arm_1k.jpg",
+        "assets/models/scatter/trash_can_metal_trash_can_diff_1k.jpg",
+        "assets/models/scatter/trash_can_metal_trash_can_nor_gl_1k.jpg",
+        "assets/models/scatter/trash_can_metal_trash_can_rust_arm_1k.jpg",
+        "assets/models/scatter/trash_can_metal_trash_can_rust_diff_1k.jpg",
+        "assets/models/scatter/trash_can_metal_trash_can_rust_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/trash_can.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2486,7 +2504,11 @@
         "assets/_source/ph_painted_wooden_bench/textures/painted_wooden_bench_diff_1k.jpg",
         "assets/_source/ph_painted_wooden_bench/textures/painted_wooden_bench_nor_gl_1k.jpg",
         "assets/_source/ph_painted_wooden_bench/textures/painted_wooden_bench_arm_1k.jpg",
-        "assets/_source/ph_painted_wooden_bench/painted_wooden_bench.bin"
+        "assets/_source/ph_painted_wooden_bench/painted_wooden_bench.bin",
+        "assets/models/scatter/bench.glb",
+        "assets/models/scatter/bench_painted_wooden_bench_arm_1k.jpg",
+        "assets/models/scatter/bench_painted_wooden_bench_diff_1k.jpg",
+        "assets/models/scatter/bench_painted_wooden_bench_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/bench.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2512,7 +2534,11 @@
         "assets/_source/ph_trashbag/textures/trashbag_nor_gl_1k.jpg",
         "assets/_source/ph_trashbag/textures/trashbag_diff_1k.jpg",
         "assets/_source/ph_trashbag/textures/trashbag_arm_1k.jpg",
-        "assets/_source/ph_trashbag/trashbag.bin"
+        "assets/_source/ph_trashbag/trashbag.bin",
+        "assets/models/scatter/trash_bag.glb",
+        "assets/models/scatter/trash_bag_trashbag_arm_1k.jpg",
+        "assets/models/scatter/trash_bag_trashbag_diff_1k.jpg",
+        "assets/models/scatter/trash_bag_trashbag_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/trash_bag.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2538,7 +2564,11 @@
         "assets/_source/ph_cardboard_box_01/textures/cardboard_box_01_arm_1k.jpg",
         "assets/_source/ph_cardboard_box_01/cardboard_box_01.bin",
         "assets/_source/ph_cardboard_box_01/textures/cardboard_box_01_diff_1k.jpg",
-        "assets/_source/ph_cardboard_box_01/textures/cardboard_box_01_nor_gl_1k.jpg"
+        "assets/_source/ph_cardboard_box_01/textures/cardboard_box_01_nor_gl_1k.jpg",
+        "assets/models/scatter/box.glb",
+        "assets/models/scatter/box_cardboard_box_01_arm_1k.jpg",
+        "assets/models/scatter/box_cardboard_box_01_diff_1k.jpg",
+        "assets/models/scatter/box_cardboard_box_01_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/box.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2564,7 +2594,11 @@
         "assets/_source/ph_wooden_crate_02/textures/wooden_crate_02_diff_1k.jpg",
         "assets/_source/ph_wooden_crate_02/textures/wooden_crate_02_arm_1k.jpg",
         "assets/_source/ph_wooden_crate_02/wooden_crate_02.bin",
-        "assets/_source/ph_wooden_crate_02/textures/wooden_crate_02_nor_gl_1k.jpg"
+        "assets/_source/ph_wooden_crate_02/textures/wooden_crate_02_nor_gl_1k.jpg",
+        "assets/models/scatter/crate.glb",
+        "assets/models/scatter/crate_wooden_crate_02_arm_1k.jpg",
+        "assets/models/scatter/crate_wooden_crate_02_diff_1k.jpg",
+        "assets/models/scatter/crate_wooden_crate_02_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/crate.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2590,7 +2624,11 @@
         "assets/_source/ph_Barrel_01/Barrel_01.bin",
         "assets/_source/ph_Barrel_01/textures/Barrel_01_explosive_diff_1k.jpg",
         "assets/_source/ph_Barrel_01/textures/Barrel_01_explosive_nor_gl_1k.jpg",
-        "assets/_source/ph_Barrel_01/textures/Barrel_01_explosive_arm_1k.jpg"
+        "assets/_source/ph_Barrel_01/textures/Barrel_01_explosive_arm_1k.jpg",
+        "assets/models/scatter/barrel.glb",
+        "assets/models/scatter/barrel_Barrel_01_explosive_arm_1k.jpg",
+        "assets/models/scatter/barrel_Barrel_01_explosive_diff_1k.jpg",
+        "assets/models/scatter/barrel_Barrel_01_explosive_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/barrel.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2616,7 +2654,11 @@
         "assets/_source/ph_plastic_crate_03/textures/plastic_crate_03_nor_gl_1k.jpg",
         "assets/_source/ph_plastic_crate_03/textures/plastic_crate_03_diff_1k.jpg",
         "assets/_source/ph_plastic_crate_03/textures/plastic_crate_03_arm_1k.jpg",
-        "assets/_source/ph_plastic_crate_03/plastic_crate_03.bin"
+        "assets/_source/ph_plastic_crate_03/plastic_crate_03.bin",
+        "assets/models/scatter/plastic_crate.glb",
+        "assets/models/scatter/plastic_crate_plastic_crate_03_arm_1k.jpg",
+        "assets/models/scatter/plastic_crate_plastic_crate_03_diff_1k.jpg",
+        "assets/models/scatter/plastic_crate_plastic_crate_03_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/plastic_crate.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2642,7 +2684,11 @@
         "assets/_source/ph_propane_tank/textures/propane_tank_nor_gl_1k.jpg",
         "assets/_source/ph_propane_tank/textures/propane_tank_diff_1k.jpg",
         "assets/_source/ph_propane_tank/textures/propane_tank_arm_1k.jpg",
-        "assets/_source/ph_propane_tank/propane_tank.bin"
+        "assets/_source/ph_propane_tank/propane_tank.bin",
+        "assets/models/scatter/propane_tank.glb",
+        "assets/models/scatter/propane_tank_propane_tank_arm_1k.jpg",
+        "assets/models/scatter/propane_tank_propane_tank_diff_1k.jpg",
+        "assets/models/scatter/propane_tank_propane_tank_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/propane_tank.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2668,7 +2714,11 @@
         "assets/_source/ph_small_lpg_tank/textures/small_lpg_tank_nor_gl_1k.jpg",
         "assets/_source/ph_small_lpg_tank/textures/small_lpg_tank_diff_1k.jpg",
         "assets/_source/ph_small_lpg_tank/textures/small_lpg_tank_arm_1k.jpg",
-        "assets/_source/ph_small_lpg_tank/small_lpg_tank.bin"
+        "assets/_source/ph_small_lpg_tank/small_lpg_tank.bin",
+        "assets/models/scatter/lpg_tank.glb",
+        "assets/models/scatter/lpg_tank_small_lpg_tank_arm_1k.jpg",
+        "assets/models/scatter/lpg_tank_small_lpg_tank_diff_1k.jpg",
+        "assets/models/scatter/lpg_tank_small_lpg_tank_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/lpg_tank.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2694,7 +2744,11 @@
         "assets/_source/ph_rusted_wheel_rim_01/textures/rusted_wheel_rim_01_arm_1k.jpg",
         "assets/_source/ph_rusted_wheel_rim_01/rusted_wheel_rim_01.bin",
         "assets/_source/ph_rusted_wheel_rim_01/textures/rusted_wheel_rim_01_nor_gl_1k.jpg",
-        "assets/_source/ph_rusted_wheel_rim_01/textures/rusted_wheel_rim_01_diff_1k.jpg"
+        "assets/_source/ph_rusted_wheel_rim_01/textures/rusted_wheel_rim_01_diff_1k.jpg",
+        "assets/models/scatter/wheel_rim.glb",
+        "assets/models/scatter/wheel_rim_rusted_wheel_rim_01_arm_1k.jpg",
+        "assets/models/scatter/wheel_rim_rusted_wheel_rim_01_diff_1k.jpg",
+        "assets/models/scatter/wheel_rim_rusted_wheel_rim_01_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/wheel_rim.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2720,7 +2774,11 @@
         "assets/_source/ph_planter_box_01/textures/planter_box_01_nor_gl_1k.jpg",
         "assets/_source/ph_planter_box_01/textures/planter_box_01_arm_1k.jpg",
         "assets/_source/ph_planter_box_01/planter_box_01.bin",
-        "assets/_source/ph_planter_box_01/textures/planter_box_01_diff_1k.jpg"
+        "assets/_source/ph_planter_box_01/textures/planter_box_01_diff_1k.jpg",
+        "assets/models/scatter/planter.glb",
+        "assets/models/scatter/planter_planter_box_01_arm_1k.jpg",
+        "assets/models/scatter/planter_planter_box_01_diff_1k.jpg",
+        "assets/models/scatter/planter_planter_box_01_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/planter.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2749,7 +2807,14 @@
         "assets/_source/ph_modular_chainlink_fence/textures/modular_chainlink_fence_wire_nor_gl_1k.jpg",
         "assets/_source/ph_modular_chainlink_fence/textures/modular_chainlink_fence_wire_diff_1k.jpg",
         "assets/_source/ph_modular_chainlink_fence/textures/modular_chainlink_fence_posts_arm_1k.jpg",
-        "assets/_source/ph_modular_chainlink_fence/textures/modular_chainlink_fence_posts_diff_1k.jpg"
+        "assets/_source/ph_modular_chainlink_fence/textures/modular_chainlink_fence_posts_diff_1k.jpg",
+        "assets/models/scatter/fence.glb",
+        "assets/models/scatter/fence_modular_chainlink_fence_posts_arm_1k.jpg",
+        "assets/models/scatter/fence_modular_chainlink_fence_posts_diff_1k.jpg",
+        "assets/models/scatter/fence_modular_chainlink_fence_posts_nor_gl_1k.jpg",
+        "assets/models/scatter/fence_modular_chainlink_fence_wire_arm_1k.jpg",
+        "assets/models/scatter/fence_modular_chainlink_fence_wire_diff_1k.png",
+        "assets/models/scatter/fence_modular_chainlink_fence_wire_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/fence.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2775,7 +2840,11 @@
         "assets/_source/ph_rock_moss_set_01/textures/rock_moss_set_01_nor_gl_1k.jpg",
         "assets/_source/ph_rock_moss_set_01/rock_moss_set_01.bin",
         "assets/_source/ph_rock_moss_set_01/textures/rock_moss_set_01_rough_1k.jpg",
-        "assets/_source/ph_rock_moss_set_01/textures/rock_moss_set_01_diff_1k.jpg"
+        "assets/_source/ph_rock_moss_set_01/textures/rock_moss_set_01_diff_1k.jpg",
+        "assets/models/scatter/rock_moss.glb",
+        "assets/models/scatter/rock_moss_rock_moss_set_01_diff_1k.jpg",
+        "assets/models/scatter/rock_moss_rock_moss_set_01_nor_gl_1k.jpg",
+        "assets/models/scatter/rock_moss_rock_moss_set_01_rough_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/rock_moss.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2801,7 +2870,11 @@
         "assets/_source/ph_rock_07/rock_07.bin",
         "assets/_source/ph_rock_07/textures/rock_07_arm_1k.jpg",
         "assets/_source/ph_rock_07/textures/rock_07_diff_1k.jpg",
-        "assets/_source/ph_rock_07/textures/rock_07_nor_gl_1k.jpg"
+        "assets/_source/ph_rock_07/textures/rock_07_nor_gl_1k.jpg",
+        "assets/models/scatter/rock.glb",
+        "assets/models/scatter/rock_rock_07_arm_1k.jpg",
+        "assets/models/scatter/rock_rock_07_diff_1k.jpg",
+        "assets/models/scatter/rock_rock_07_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/rock.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2827,7 +2900,11 @@
         "assets/_source/ph_rock_09/textures/rock_09_arm_1k.jpg",
         "assets/_source/ph_rock_09/textures/rock_09_nor_gl_1k.jpg",
         "assets/_source/ph_rock_09/textures/rock_09_diff_1k.jpg",
-        "assets/_source/ph_rock_09/rock_09.bin"
+        "assets/_source/ph_rock_09/rock_09.bin",
+        "assets/models/scatter/rock_flat.glb",
+        "assets/models/scatter/rock_flat_rock_09_arm_1k.jpg",
+        "assets/models/scatter/rock_flat_rock_09_diff_1k.jpg",
+        "assets/models/scatter/rock_flat_rock_09_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/rock_flat.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2853,7 +2930,11 @@
         "assets/_source/ph_boulder_01/textures/boulder_01_arm_1k.jpg",
         "assets/_source/ph_boulder_01/textures/boulder_01_diff_1k.jpg",
         "assets/_source/ph_boulder_01/boulder_01.bin",
-        "assets/_source/ph_boulder_01/textures/boulder_01_nor_gl_1k.jpg"
+        "assets/_source/ph_boulder_01/textures/boulder_01_nor_gl_1k.jpg",
+        "assets/models/scatter/boulder.glb",
+        "assets/models/scatter/boulder_boulder_01_arm_1k.jpg",
+        "assets/models/scatter/boulder_boulder_01_diff_1k.jpg",
+        "assets/models/scatter/boulder_boulder_01_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/boulder.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2879,7 +2960,11 @@
         "assets/_source/ph_shrub_02/textures/shrub_02_arm_1k.jpg",
         "assets/_source/ph_shrub_02/textures/shrub_02_nor_gl_1k.jpg",
         "assets/_source/ph_shrub_02/shrub_02.bin",
-        "assets/_source/ph_shrub_02/textures/shrub_02_diff_1k.jpg"
+        "assets/_source/ph_shrub_02/textures/shrub_02_diff_1k.jpg",
+        "assets/models/scatter/shrub.glb",
+        "assets/models/scatter/shrub_shrub_02_arm_1k.jpg",
+        "assets/models/scatter/shrub_shrub_02_diff_1k.png",
+        "assets/models/scatter/shrub_shrub_02_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/shrub.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2905,7 +2990,11 @@
         "assets/_source/ph_shrub_04/textures/shrub_04_nor_gl_1k.jpg",
         "assets/_source/ph_shrub_04/textures/shrub_04_diff_1k.jpg",
         "assets/_source/ph_shrub_04/textures/shrub_04_arm_1k.jpg",
-        "assets/_source/ph_shrub_04/shrub_04.bin"
+        "assets/_source/ph_shrub_04/shrub_04.bin",
+        "assets/models/scatter/shrub_tall.glb",
+        "assets/models/scatter/shrub_tall_shrub_04_arm_1k.jpg",
+        "assets/models/scatter/shrub_tall_shrub_04_diff_1k.png",
+        "assets/models/scatter/shrub_tall_shrub_04_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/shrub_tall.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2931,7 +3020,11 @@
         "assets/_source/ph_fern_02/textures/fern_02_arm_1k.jpg",
         "assets/_source/ph_fern_02/textures/fern_02_diff_1k.jpg",
         "assets/_source/ph_fern_02/textures/fern_02_nor_gl_1k.jpg",
-        "assets/_source/ph_fern_02/fern_02.bin"
+        "assets/_source/ph_fern_02/fern_02.bin",
+        "assets/models/scatter/fern.glb",
+        "assets/models/scatter/fern_fern_02_arm_1k.jpg",
+        "assets/models/scatter/fern_fern_02_diff_1k.png",
+        "assets/models/scatter/fern_fern_02_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/fern.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2957,7 +3050,11 @@
         "assets/_source/ph_tree_stump_01/tree_stump_01.bin",
         "assets/_source/ph_tree_stump_01/textures/tree_stump_01_diff_1k.jpg",
         "assets/_source/ph_tree_stump_01/textures/tree_stump_01_nor_gl_1k.jpg",
-        "assets/_source/ph_tree_stump_01/textures/tree_stump_01_arm_1k.jpg"
+        "assets/_source/ph_tree_stump_01/textures/tree_stump_01_arm_1k.jpg",
+        "assets/models/scatter/stump.glb",
+        "assets/models/scatter/stump_tree_stump_01_arm_1k.jpg",
+        "assets/models/scatter/stump_tree_stump_01_diff_1k.jpg",
+        "assets/models/scatter/stump_tree_stump_01_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/stump.glb by tools/derive_scatter.py.",
       "used_in_slots": [
@@ -2983,7 +3080,11 @@
         "assets/_source/ph_dead_tree_trunk/textures/dead_tree_trunk_arm_1k.jpg",
         "assets/_source/ph_dead_tree_trunk/textures/dead_tree_trunk_nor_gl_1k.jpg",
         "assets/_source/ph_dead_tree_trunk/textures/dead_tree_trunk_diff_1k.jpg",
-        "assets/_source/ph_dead_tree_trunk/dead_tree_trunk.bin"
+        "assets/_source/ph_dead_tree_trunk/dead_tree_trunk.bin",
+        "assets/models/scatter/log.glb",
+        "assets/models/scatter/log_dead_tree_trunk_arm_1k.jpg",
+        "assets/models/scatter/log_dead_tree_trunk_diff_1k.jpg",
+        "assets/models/scatter/log_dead_tree_trunk_nor_gl_1k.jpg"
       ],
       "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/log.glb by tools/derive_scatter.py.",
       "used_in_slots": [

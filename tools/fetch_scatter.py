@@ -5,7 +5,8 @@
 Each model's 1K glTF (the mesh buffer and the diffuse, normal and ARM maps)
 goes to assets/_source/ph_<id>/ (skipped when already there) and gets an
 ASSET_MANIFEST.json entry. Then run tools/derive_scatter.py (Blender:
-decimated game meshes) and tools/gen_credits.py.
+decimated game meshes), the Godot import, `fetch_scatter.py --derived` (lists
+the derived files in the entries) and tools/gen_credits.py.
 """
 import datetime
 import hashlib
@@ -75,5 +76,27 @@ def main() -> None:
     json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=2)
 
 
+def add_derived() -> None:
+    """Lists each model's derived GLB and the textures Godot's import pulled
+    out of it (<slug>_<image>) in its manifest entry. Run after the import."""
+    manifest = json.load(open(MANIFEST, encoding="utf-8"))
+    entries = {e["id"]: e for e in manifest["entries"]}
+    slug_of = {slug: "ph_" + pid for pid, slug in MODELS.items()}
+    out = os.path.join("assets", "models", "scatter")
+    owned = {}
+    for f in sorted(os.listdir(os.path.join(ROOT, out))):
+        if f.endswith(".import"):
+            continue
+        owner = max((s for s in slug_of if f == s + ".glb" or f.startswith(s + "_")), key=len)
+        owned.setdefault(slug_of[owner], []).append(os.path.join(out, f))
+    for eid, files in owned.items():
+        e = entries[eid]
+        e["local_paths"] = [p for p in e["local_paths"] if not p.startswith(out)] + files
+    json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=2)
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--derived" not in sys.argv:
+        main()
+    add_derived()
