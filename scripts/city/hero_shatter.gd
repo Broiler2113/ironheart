@@ -12,6 +12,7 @@ static var busy: HeroShatter = null
 const REST_SPEED: float = 0.5  ## m/s under which a shard counts as resting
 const REST_TIME: float = 1.0  ## s at rest before it freezes
 const MAX_AWAKE: float = 15.0  ## s after which it freezes wherever it is
+const MIN_SHARDS: int = 8  ## fewer free bodies than this: the section falls as baked chunks
 
 var shards: Array[RigidBody3D] = []
 var _seeds := PackedVector3Array()

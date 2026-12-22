@@ -1297,3 +1297,12 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
 - P6.26 Tanks spill as a scorch stain under the fire they start; props in a
   fire char (vehicles become dark wrecks, trees burn through and fall); a
   lit lamp post that falls throws sparks. No separate pole prop.
+- P6.27 A structural solve runs over several integrity jobs: `StressGraph`
+  `begin` / `step(cells)` solve whole floors top down into scratch arrays and
+  swap them in when done (`CityLayout.stress_cells_per_job`), so a 1,000-cell
+  tower no longer takes 1.5 ms in one job; one column fails per finished solve
+  and the next solve starts at once, up to `stress_failures_per_pass`.
+  Collider rebuilds replace only the boxes that changed. Scenarios count jobs
+  over the simulation budget (`WorkScheduler.jobs_fit`: one in 200, none over
+  three times it) instead of failing on one wall-clock outlier. The flood
+  puts out fires lit in its water every frame, not once.

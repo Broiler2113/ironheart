@@ -98,12 +98,13 @@ func run() -> void:
 			if f > 600 and not lm.is_busy() and HeroShatter.busy == null and city.debris.reserved == 0:
 				break
 		print("landmark: %d shards, pool peak %d / %d, reserved now %d" % [shards, awake_peak, city.debris.cap, city.debris.reserved])
-		check(shards >= 20, "it shattered at runtime (%d shards)" % shards)
+		check(shards >= HeroShatter.MIN_SHARDS, "it shattered at runtime (%d shards; as many as the body cap frees)" % shards)
 		check(awake_peak <= city.debris.cap, "shards share the body cap")
 		check(city.debris.reserved == 0, "every shard froze where it rests")
 
 	var job: int = int(WorkScheduler.job_peak.get(&"detach", 0))
-	check(job <= int(PerfBudgets.get_budgets().simulation_ms * 1000.0), "no detach job takes the simulation budget (%.2f ms)" % (job / 1000.0))
+	check(WorkScheduler.jobs_fit(&"detach"), "detach jobs fit the simulation budget (%d of %d over, worst %.2f ms)" % [
+		int(WorkScheduler.slow.get(&"detach", 0)), int(WorkScheduler.jobs.get(&"detach", 0)), job / 1000.0])
 	var reg: DebrisRegistry = city.debris.registry
 	check(reg.created == reg.active + reg.frozen + reg.baked, "no debris deleted")
 

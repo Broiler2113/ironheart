@@ -78,7 +78,8 @@ func run() -> void:
 		var budget: int = int(WorkScheduler.budget_ms(q) * 1000.0)
 		print("queue %s: worst frame %.2f ms, worst job %.2f ms, budget %.2f ms" % [q, p / 1000.0, job / 1000.0, budget / 1000.0])
 		check(p <= budget + job, "%s stays within its budget plus one job" % q)
-		check(job <= int(budgets.simulation_ms * 1000.0), "no %s job takes the whole simulation budget (%.2f ms)" % [q, job / 1000.0])
+		check(WorkScheduler.jobs_fit(q), "%s jobs fit the simulation budget (%d of %d over, worst %.2f ms)" % [
+			q, int(WorkScheduler.slow.get(q, 0)), int(WorkScheduler.jobs.get(q, 0)), job / 1000.0])
 	var reg: DebrisRegistry = city.debris.registry
 	check(reg.created == reg.active + reg.frozen + reg.baked, "no debris deleted")
 

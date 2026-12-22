@@ -143,8 +143,11 @@ extends Resource
 @export_group("Structure (spec v2.3 6.1-6.2)")
 ## Seconds between a building's structural passes while columns fail or buckle.
 @export var stress_step_time: float
-## Columns that may fail in one pass.
+## Columns that may fail in one pass (each after the next solve).
 @export var stress_failures_per_pass: int
+## Cells a structural solve covers in one integrity job (whole floors; a
+## taller building's solve runs over several jobs).
+@export var stress_cells_per_job: int
 ## Share of its strength a column keeps as its HP runs out (strength goes
 ## from this at 0 HP to 1 at full HP).
 @export var damaged_strength: float

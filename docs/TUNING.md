@@ -571,7 +571,8 @@ falloff `1 - 0.75 * d / radius` for area hits.
 | Field | Meaning | Range |
 |---|---|---|
 | stress_step_time | s between a building's structural passes while columns fail or buckle | 0.2 – 0.6 |
-| stress_failures_per_pass | columns that may fail in one pass (each more is another solve in the same job) | 1 – 2 |
+| stress_failures_per_pass | columns that may fail in one pass (each after another solve) | 1 – 2 |
+| stress_cells_per_job | cells a structural solve covers in one integrity job, in whole floors (a tall building solves over several jobs; ~1.2 µs a cell) | 200 – 800 |
 | damaged_strength | share of its strength a column keeps as its HP runs out (strength runs from it at 0 HP to 1 at full) | 0.3 – 0.8 |
 | fire_floors | floors whose columns a fire under the building heats | 1 – 5 |
 | topple_accel | rad/s^2 (times 0.25 + sin lean) a toppling section turns | 0.6 – 3 |

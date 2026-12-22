@@ -61,6 +61,7 @@ debris_damage = 30.0
 debris_damage_max = 150.0
 stress_step_time = 0.25
 stress_failures_per_pass = 1
+stress_cells_per_job = 400
 damaged_strength = 0.5
 fire_floors = 3
 topple_accel = 1.4

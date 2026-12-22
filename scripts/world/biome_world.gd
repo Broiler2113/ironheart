@@ -105,8 +105,8 @@ func _probed_physics_process(delta: float) -> void:
 		var level: float = sim.flood_level()
 		_water.position.y = level - 0.5
 		_water.visible = level > 0.05
-		if level > DOUSE_DEPTH and not _doused:
-			_douse()
+		if level > DOUSE_DEPTH:
+			_douse()  # every frame: the water spreads as it rises and puts out fires lit since
 	_tick -= delta
 	if _tick > 0.0:
 		return
@@ -195,10 +195,12 @@ func _erupt(v: int) -> void:
 
 
 func _douse() -> void:
-	_doused = true
 	for f: Fire in city.fires():
 		if sim.water_depth(f.global_position) > 0.0:
 			f.queue_free()
+	if _doused:
+		return
+	_doused = true
 	if city.fire:
 		var wet: PackedFloat32Array = city.fire.moisture
 		wet.fill(1.0)

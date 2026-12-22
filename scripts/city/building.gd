@@ -65,6 +65,7 @@ var _initial: int = 0
 var _rng := RandomNumberGenerator.new()
 var _bufs: Array[PackedFloat32Array] = []  ## per Part: instance data from prepare(), until drawn
 var _boxes: Array[AABB] = []  ## first collision boxes from prepare()
+var _owners: Dictionary = {}  ## collision box (AABB) -> its shape owner
 var _hurt := PackedInt32Array()  ## damaged cells of a restored record
 var _burst_windows: Dictionary = {}  ## cell index -> true once shattered by shockwave
 var _occluder: OccluderInstance3D = null
@@ -85,6 +86,8 @@ var stress: StressGraph = null
 var failed_columns: int = 0
 var toppled: int = 0
 var _stress_frame: int = -1
+var _pass_dt: float = 0.0  ## seconds the running structural pass adds to buckling
+var _pass_failures: int = 0  ## columns failed in the running pass
 var _restress: float = 0.0  ## seconds to the next structural pass (progressive collapse)
 var _cascade: Array[Vector2] = []  ## (wall cell, seconds left): glass bursting in a cascade
 var _buckled: Dictionary = {}  ## column -> true once shown bent
@@ -357,28 +360,43 @@ func burst_count() -> int:
 func run_integrity() -> void:
 	_build_stress()
 	var f: int = Engine.get_physics_frames()
-	var dt: float = float(f - _stress_frame) / float(Engine.physics_ticks_per_second)
-	var solved: bool = false
-	if _stress_frame < 0 or dt >= layout.stress_step_time:
-		solved = true
-		var first: bool = _stress_frame < 0
+	if not stress.solving():
+		var dt: float = float(f - _stress_frame) / float(Engine.physics_ticks_per_second)
+		if _stress_frame >= 0 and dt < layout.stress_step_time:
+			# Between passes: the support pass alone.
+			_wait_restress(layout.stress_step_time - dt)
+			var gone: PackedInt32Array = grid.unsupported()
+			if not gone.is_empty():
+				collapse(gone)
+			return
+		_pass_dt = 0.0 if _stress_frame < 0 else minf(dt, 1.0)
+		_pass_failures = 0
 		_stress_frame = f
-		var failed: PackedInt32Array = stress.failures(0.0 if first else minf(dt, 1.0), layout.stress_failures_per_pass)
-		_show_buckling()
-		if not failed.is_empty():
-			failed_columns += failed.size()
-			var at: Vector3 = to_global(grid.center(failed[0]))
-			AudioManager.play_world_delayed(structure.break_sound, at, float(failed.size()) * 40.0)
-			_wait_restress(layout.stress_step_time)
-			_on_cells_destroyed(failed, at)
-			return  # the support pass runs in the job that queued (one solve per job)
-		if not _buckled.is_empty():
-			_wait_restress(layout.stress_step_time)
-	else:
-		_wait_restress(layout.stress_step_time - dt)
-	var lost: PackedInt32Array = stress.unsupported() if solved else grid.unsupported()
+		stress.begin()
+	if not stress.step(layout.stress_cells_per_job):
+		city.queue_integrity(self)  # a tall building's solve goes on in a later job
+		return
+	var lost: PackedInt32Array = stress.unsupported()
 	if not lost.is_empty():
 		collapse(lost)
+	var worst: int = stress.worst_column(_pass_dt)
+	_pass_dt = 0.0
+	_show_buckling()
+	if worst >= 0 and grid.is_alive(worst):
+		grid.kill(worst)
+		failed_columns += 1
+		_pass_failures += 1
+		var at: Vector3 = to_global(grid.center(worst))
+		AudioManager.play_world_delayed(structure.break_sound, at, 40.0)
+		_on_cells_destroyed(PackedInt32Array([worst]), at)
+		if _pass_failures < layout.stress_failures_per_pass:
+			stress.begin()  # its load moves to the neighbours: solve again
+			city.queue_integrity(self)
+		else:
+			_wait_restress(layout.stress_step_time)
+		return
+	if not _buckled.is_empty():
+		_wait_restress(layout.stress_step_time)
 
 
 func _wait_restress(t: float) -> void:
@@ -739,7 +757,7 @@ func _land(s: Dictionary) -> void:
 	var pat: int = _rng.randi() % f.patterns.size()
 	var box := Vector3(half.x * 2.0, 6.0, half.y * 2.0)
 	var shards: int = city.debris.reserve(archetype.hero_shards) if archetype.hero_shards > 0 and HeroShatter.busy == null else 0
-	if shards < 8:
+	if shards < HeroShatter.MIN_SHARDS:
 		city.debris.reserved -= shards
 	else:
 		# Spec 6.3 hero set piece: cut at runtime instead of the baked patterns.
@@ -805,16 +823,25 @@ func _rebuild_collision() -> void:
 	var start: int = Time.get_ticks_usec()
 	_collision_dirty = false
 	_collision_wait = layout.collision_interval
-	for owner_id: int in get_shape_owners():
-		remove_shape_owner(owner_id)
 	var list: Array[AABB] = _boxes if not _boxes.is_empty() else grid.boxes()
 	_boxes = []
+	# Only the boxes that changed: damage usually splits a few of them.
+	var keep: Dictionary = {}
 	for box: AABB in list:
+		keep[box] = true
+	for box: AABB in _owners.keys():
+		if not keep.has(box):
+			remove_shape_owner(int(_owners[box]))
+			_owners.erase(box)
+	for box: AABB in list:
+		if _owners.has(box):
+			continue
 		var shape := BoxShape3D.new()
 		shape.size = box.size
 		var owner_id: int = create_shape_owner(self)
 		shape_owner_add_shape(owner_id, shape)
 		shape_owner_set_transform(owner_id, Transform3D(Basis.IDENTITY, box.get_center()))
+		_owners[box] = owner_id
 	var frame: int = Engine.get_physics_frames()
 	if frame != _rebuild_frame:
 		_rebuild_frame = frame

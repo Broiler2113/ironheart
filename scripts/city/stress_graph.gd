@@ -29,6 +29,12 @@ var buckling := PackedFloat32Array()  ## seconds a column has buckled
 var residual: float = 0.0
 var supported := PackedByteArray()  ## live cells with a load path (last solve): BuildingGrid.supported's rule
 var _cols := PackedInt32Array()  ## column cells, lowest floor first
+## A solve in progress (begin / step): the next floor down, -1 when none
+## runs; it fills the _next arrays, which replace the last solve's when done.
+var _y: int = -1
+var _next_carried := PackedFloat32Array()
+var _next_grounded := PackedByteArray()
+var _next_supported := PackedByteArray()
 
 
 static func build(g: BuildingGrid, p_structure: MaterialDef, facade: MaterialDef) -> StressGraph:
@@ -53,104 +59,153 @@ static func build(g: BuildingGrid, p_structure: MaterialDef, facade: MaterialDef
 	return s
 
 
-## Loads of the grid as it stands now.
+## Loads of the grid as it stands now, in one go.
 func solve() -> void:
+	begin()
+	step(grid.size())
+
+
+func solving() -> bool:
+	return _y >= 0
+
+
+## Starts a solve that step() carries on, a few floors at a time (spec v2.3
+## 2.6: a tall building's solve is spread over frames). Until it ends,
+## carried, grounded and supported keep the last solve's values.
+func begin() -> void:
+	var n: int = grid.size()
+	var layer: int = grid.nx * grid.nz
+	_next_carried.resize(n)
+	_next_carried.fill(0.0)
+	_next_grounded.resize(n)
+	_next_grounded.fill(0)
+	_next_supported.resize(n)
+	_next_supported.fill(0)
+	var alive: PackedByteArray = grid.alive
+	for i: int in _cols:
+		if alive[i] != 0 and (i < layer or _next_grounded[i - layer] != 0):
+			_next_grounded[i] = 1
+	_y = grid.ny - 1
+
+
+## Solves floors from the top down until at least `cells` cells are done;
+## true when the solve is finished (its results are then current).
+func step(cells: int) -> bool:
+	var layer: int = grid.nx * grid.nz
+	var done: int = 0
+	while _y >= 0 and done < cells:
+		_floor(_y)
+		_y -= 1
+		done += layer
+	if _y >= 0:
+		return false
+	var t: PackedFloat32Array = carried
+	carried = _next_carried
+	_next_carried = t
+	var g: PackedByteArray = grounded
+	grounded = _next_grounded
+	_next_grounded = g
+	var u: PackedByteArray = supported
+	supported = _next_supported
+	_next_supported = u
+	return true
+
+
+## Floor y's loads: its cells' own weight plus what the grounded columns
+## above hand down, routed to its grounded columns.
+func _floor(y: int) -> void:
 	var g: BuildingGrid = grid
 	var nx: int = g.nx
-	var ny: int = g.ny
 	var span: int = g.max_span
 	var layer: int = g.nx * g.nz
-	var n: int = g.size()
 	# Read-only locals: a member lookup per cell doubles the cost.
 	var alive: PackedByteArray = g.alive
 	var own: PackedFloat32Array = mass
-	carried.fill(0.0)
-	grounded.resize(n)
-	grounded.fill(0)
-	supported.resize(n)
-	supported.fill(0)
-	for i: int in _cols:
-		if alive[i] != 0 and (i < layer or grounded[i - layer] != 0):
-			grounded[i] = 1
+	var carried_n: PackedFloat32Array = _next_carried
+	var grounded_n: PackedByteArray = _next_grounded
+	var supported_n: PackedByteArray = _next_supported
 	var acc := PackedFloat32Array()
 	acc.resize(layer)
+	var base: int = y * layer
+	var top: bool = y == g.ny - 1
+	for k: int in layer:
+		var i: int = base + k
+		if alive[i] != 0:
+			acc[k] = own[i] + (carried_n[i + layer] if not top and grounded_n[i + layer] != 0 else 0.0)
+	if y == 0:
+		for k: int in layer:
+			carried_n[k] = acc[k]
+			supported_n[k] = alive[k]
+		_next_carried = carried_n
+		_next_supported = supported_n
+		return
+	# Distance field from the floor's grounded columns through live cells.
 	var dist := PackedInt32Array()
 	dist.resize(layer)
+	dist.fill(-1)
 	var queue := PackedInt32Array()
 	queue.resize(layer)
-	for y: int in range(ny - 1, -1, -1):
-		var base: int = y * layer
-		var top: bool = y == ny - 1
-		for k: int in layer:
-			var i: int = base + k
-			acc[k] = 0.0
-			if alive[i] != 0:
-				acc[k] = own[i] + (carried[i + layer] if not top and grounded[i + layer] != 0 else 0.0)
-		if y == 0:
-			for k: int in layer:
-				carried[k] = acc[k]
-				supported[k] = alive[k]
-			break
-		# Distance field from the floor's grounded columns through live cells.
-		dist.fill(-1)
-		var tail: int = 0
-		for k: int in layer:
-			if grounded[base + k] != 0:
-				dist[k] = 0
-				queue[tail] = k
-				tail += 1
-		var head: int = 0
-		while head < tail:
-			var k: int = queue[head]
-			head += 1
-			var d: int = dist[k] + 1
-			if d > span:
-				continue
-			var x: int = k % nx
-			var j: int = k - nx
-			if j >= 0 and dist[j] < 0 and alive[base + j] != 0:
-				dist[j] = d
-				queue[tail] = j
-				tail += 1
-			j = k + nx
-			if j < layer and dist[j] < 0 and alive[base + j] != 0:
-				dist[j] = d
-				queue[tail] = j
-				tail += 1
-			j = k - 1
-			if x > 0 and dist[j] < 0 and alive[base + j] != 0:
-				dist[j] = d
-				queue[tail] = j
-				tail += 1
-			j = k + 1
-			if x < nx - 1 and dist[j] < 0 and alive[base + j] != 0:
-				dist[j] = d
-				queue[tail] = j
-				tail += 1
-		# Farthest first, each cell's load down the field to its nearer
-		# neighbours (hot path: no calls or allocations).
-		for q: int in range(tail - 1, -1, -1):
-			var k: int = queue[q]
-			supported[base + k] = 1
-			var want: int = dist[k] - 1
-			if want < 0:
-				carried[base + k] = acc[k]
-				continue
-			var x: int = k % nx
-			var up: bool = k >= nx and dist[k - nx] == want
-			var down: bool = k + nx < layer and dist[k + nx] == want
-			var left: bool = x > 0 and dist[k - 1] == want
-			var right: bool = x < nx - 1 and dist[k + 1] == want
-			var share: float = acc[k] / float(int(up) + int(down) + int(left) + int(right))
-			if up:
-				acc[k - nx] += share
-			if down:
-				acc[k + nx] += share
-			if left:
-				acc[k - 1] += share
-			if right:
-				acc[k + 1] += share
-			carried[base + k] = acc[k]
+	var tail: int = 0
+	for k: int in layer:
+		if grounded_n[base + k] != 0:
+			dist[k] = 0
+			queue[tail] = k
+			tail += 1
+	var head: int = 0
+	while head < tail:
+		var k: int = queue[head]
+		head += 1
+		var d: int = dist[k] + 1
+		if d > span:
+			continue
+		var x: int = k % nx
+		var j: int = k - nx
+		if j >= 0 and dist[j] < 0 and alive[base + j] != 0:
+			dist[j] = d
+			queue[tail] = j
+			tail += 1
+		j = k + nx
+		if j < layer and dist[j] < 0 and alive[base + j] != 0:
+			dist[j] = d
+			queue[tail] = j
+			tail += 1
+		j = k - 1
+		if x > 0 and dist[j] < 0 and alive[base + j] != 0:
+			dist[j] = d
+			queue[tail] = j
+			tail += 1
+		j = k + 1
+		if x < nx - 1 and dist[j] < 0 and alive[base + j] != 0:
+			dist[j] = d
+			queue[tail] = j
+			tail += 1
+	# Farthest first, each cell's load down the field to its nearer
+	# neighbours (hot path: no calls or allocations).
+	for q: int in range(tail - 1, -1, -1):
+		var k: int = queue[q]
+		supported_n[base + k] = 1
+		var want: int = dist[k] - 1
+		if want < 0:
+			carried_n[base + k] = acc[k]
+			continue
+		var x: int = k % nx
+		var up: bool = k >= nx and dist[k - nx] == want
+		var down: bool = k + nx < layer and dist[k + nx] == want
+		var left: bool = x > 0 and dist[k - 1] == want
+		var right: bool = x < nx - 1 and dist[k + 1] == want
+		var share: float = acc[k] / float(int(up) + int(down) + int(left) + int(right))
+		if up:
+			acc[k - nx] += share
+		if down:
+			acc[k + nx] += share
+		if left:
+			acc[k - 1] += share
+		if right:
+			acc[k + 1] += share
+		carried_n[base + k] = acc[k]
+	# Packed arrays copy on write: put the filled ones back.
+	_next_carried = carried_n
+	_next_supported = supported_n
 
 
 ## Load over what column i holds now (damage and fire taken off).
@@ -163,32 +218,36 @@ func ratio(i: int) -> float:
 ## killed on the grid). `dt`: seconds since the last call, for buckling.
 func failures(dt: float, max_n: int) -> PackedInt32Array:
 	var out := PackedInt32Array()
-	var first: bool = true
 	while out.size() < max_n:
 		solve()
-		var worst: int = -1
-		var worst_r: float = 1.0
-		for i: int in _cols:
-			if grounded[i] == 0:
-				continue
-			var hp: float = lerpf(residual, 1.0, clampf(grid.hp[i] / grid.max_hp[i], 0.05, 1.0)) if grid.max_hp[i] > 0.0 else 1.0
-			var r: float = carried[i] / maxf(capacity[i] * hp * (1.0 - heat[i]), 0.001)
-			if r <= 1.0:
-				continue
-			if structure.ductility > 0.0 and r <= 1.0 + structure.ductility:
-				if first:
-					buckling[i] += dt
-				if buckling[i] < structure.buckle_time:
-					continue
-			if r > worst_r:
-				worst = i
-				worst_r = r
-		first = false
+		var worst: int = worst_column(dt if out.is_empty() else 0.0)
 		if worst < 0:
 			break
 		grid.kill(worst)
 		out.append(worst)
 	return out
+
+
+## The column that fails first on the last solve, or -1; buckling columns
+## count `dt` more seconds.
+func worst_column(dt: float) -> int:
+	var worst: int = -1
+	var worst_r: float = 1.0
+	for i: int in _cols:
+		if grounded[i] == 0:
+			continue
+		var hp: float = lerpf(residual, 1.0, clampf(grid.hp[i] / grid.max_hp[i], 0.05, 1.0)) if grid.max_hp[i] > 0.0 else 1.0
+		var r: float = carried[i] / maxf(capacity[i] * hp * (1.0 - heat[i]), 0.001)
+		if r <= 1.0:
+			continue
+		if structure.ductility > 0.0 and r <= 1.0 + structure.ductility:
+			buckling[i] += dt
+			if buckling[i] < structure.buckle_time:
+				continue
+		if r > worst_r:
+			worst = i
+			worst_r = r
+	return worst
 
 
 ## Live cells without a load path as of the last solve, lowest first (the
