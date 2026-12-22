@@ -533,6 +533,11 @@ seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
 
 ### Buildings — `data/city/building_archetype_*.tres` (`BuildingArchetype`)
 
+`structure` and `facade` are `MaterialDef`s (see Materials): offices and the
+landmark are steel frames with glass, residential blocks concrete with
+masonry, houses wood with masonry, warehouses steel with masonry, the
+highway and dam concrete throughout.
+
 | Field | Purpose |
 |---|---|
 | kind | TOWER (piers, window walls, slabs) or ELEVATED (deck on a row of pillars) |
@@ -559,6 +564,22 @@ Buildings under `MechStats.low_building_height` are on the LOW_BUILDINGS
 layer: the mech wades through them and the monster's charge ploughs through
 them; a charge that meets a taller one at full speed stops and stuns it. Damage to a cell is `amount * building_mult * weakness`, with
 falloff `1 - 0.75 * d / radius` for area hits.
+
+### Structure — `CityLayout` "Structure" group (spec v2.3 6.1-6.2, `StressGraph`)
+
+| Field | Meaning | Range |
+|---|---|---|
+| stress_step_time | s between a building's structural passes while columns fail or buckle | 0.2 – 0.6 |
+| stress_failures_per_pass | columns that may fail in one pass (each more is another solve in the same job) | 1 – 2 |
+| damaged_strength | share of its strength a column keeps as its HP runs out (strength runs from it at 0 HP to 1 at full) | 0.3 – 0.8 |
+| fire_floors | floors whose columns a fire under the building heats | 1 – 5 |
+| topple_accel | rad/s^2 (times 0.25 + sin lean) a toppling section turns | 0.6 – 3 |
+| topple_angle | rad of lean where it lets go and falls | 0.4 – 1.2 |
+| rebar_chance | share of reinforced cells whose chunk hangs from rebar | 0.1 – 0.6 |
+| rebar_hold_min | s a chunk hangs at least | 0.5 – 3 |
+| rebar_hold_max | s at most | 2 – 10 |
+| cascade_reach | cells from a broken panel that burst | 1 – 5 |
+| cascade_step | s per cell of distance before a panel bursts | 0.03 – 0.15 |
 
 ### Props and hazards — `CityLayout` "Props and hazards" group, `data/city/props/*.tres` (`PropStats`)
 
@@ -1466,6 +1487,44 @@ back into bodies.
 | blast_wake_max | m/s | 10 – 40 |
 | footstep_wake | m/s a footstep kicks small pieces | 2 – 8 |
 | footstep_pieces | small pieces one footstep may kick | 0 – 12 |
+| material | `MaterialDef` id debris breaks as (density, fracture energy) | reinforced_concrete |
+| l0_size | m: pieces this big and up break into L1 bodies | 3 – 6 |
+| l1_size | m: pieces this big and up break into L2 pebble records; smaller ones never break | 0.6 – 1.5 |
+| l1_toughness | times the material's fracture energy an L1 piece needs | 1 – 4 |
+| fracture_spread | m/s the children of a broken L0 piece fly apart | 1 – 6 |
+| fracture_per_frame | pieces broken a physics frame (the rest wait their turn) | 2 – 12 |
+| blast_fracture | J/m^3 of blast per point of its damage at the centre (falls off to 0 at its radius) | 400 – 2000 |
+| rebar_color | colour of the bars a hanging chunk dangles from | dark rust |
+| rebar_bars | bars drawn per hanging chunk | 2 – 4 |
+
+## Materials — `data/city/materials/*.tres` (`MaterialDef`)
+
+Spec v2.3 6.1. What a building's structure (columns, slabs) and facade
+(walls) are made of; `BuildingArchetype.structure` / `facade` pick them,
+`RubbleConfig.material` is the debris'. Mass and design loads come from
+density and fill; a column fails when its load passes its capacity (design
+load times safety_factor, scaled by its HP and fire weakening).
+
+| Field | Meaning | Range |
+|---|---|---|
+| id | the file's name | |
+| density | kg/m^3 of the solid material | 500 – 7850 |
+| fill | share of a cell's volume that is solid | 0.02 – 0.3 |
+| safety_factor | capacity over the intact design load | 1.2 – 2.5 |
+| ductility | how far over capacity a column buckles instead of breaking (0 brittle) | 0 – 0.5 |
+| buckle_time | s a buckling column holds before it gives | 1 – 8 |
+| energy_per_hp | J of debris impact per point of cell damage | 3000 – 20000 |
+| fracture_energy | J/m^3 that breaks a debris piece of it | 2e4 – 6e5 |
+| rebar | reinforced: broken chunks may hang from bars | |
+| cascade | panels: one broken bursts its neighbours in turn | |
+| break_effect | VfxManager effect where a cell breaks | |
+| break_scale | its scale | 0.5 – 2 |
+| dust_amount | rubble puff scale too (0 none) | 0 – 2 |
+| dust_color | its dust | |
+| break_sound | AudioManager event when columns fail | |
+| fire | NONE, BURNS, WEAKENS (heat takes strength), EXPLODES | |
+| fire_weaken_rate | strength lost per second of fire under it | 0.001 – 0.02 |
+| fire_loss_max | most strength fire takes | 0.3 – 0.8 |
 
 
 ## Hit proxy — `data/balance/hit_proxy.tres` (`HitProxyConfig`)

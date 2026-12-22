@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="BuildingArchetype" format=3]
 
 [ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="1"]
+[ext_resource type="Resource" path="res://data/city/materials/steel_frame.tres" id="2"]
+[ext_resource type="Resource" path="res://data/city/materials/glass.tres" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -21,6 +23,8 @@ glass_color = Color(0.22, 0.32, 0.42, 1)
 windows_per_cell = 2
 lit_chance = 0.3
 roof = 2
+structure = ExtResource("2")
+facade = ExtResource("3")
 weakness = 1.0
 column_hp = 500.0
 wall_hp = 120.0

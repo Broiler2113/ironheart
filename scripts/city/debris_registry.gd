@@ -45,6 +45,13 @@ func spawned() -> void:
 	active += 1
 
 
+## A piece in flight broke into its next fracture level: its children are
+## counted as they are made (spawned / put_new), so it is taken off.
+func replaced() -> void:
+	created -= 1
+	active -= 1
+
+
 ## A resting piece becomes a record; its cell's key.
 func add(xf: Transform3D, color: Color) -> Vector2i:
 	active -= 1

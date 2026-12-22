@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/material_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fuel_tank"
+density = 7850.0
+fill = 0.02
+safety_factor = 2.0
+ductility = 0.2
+buckle_time = 1.5
+energy_per_hp = 10000.0
+fracture_energy = 300000.0
+rebar = false
+cascade = false
+break_effect = &"sparks"
+break_scale = 1.2
+dust_amount = 0.3
+dust_color = Color(0.4, 0.38, 0.36, 1)
+break_sound = &"debris_impact"
+fire = 3
+fire_weaken_rate = 0.01
+fire_loss_max = 1.0

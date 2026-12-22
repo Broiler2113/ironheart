@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/material_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"reinforced_concrete"
+density = 2400.0
+fill = 0.18
+safety_factor = 1.6
+ductility = 0.0
+buckle_time = 0.0
+energy_per_hp = 12000.0
+fracture_energy = 180000.0
+rebar = true
+cascade = false
+break_effect = &"rubble_puff"
+break_scale = 1.6
+dust_amount = 1.6
+dust_color = Color(0.62, 0.6, 0.56, 1)
+break_sound = &"building_crack"
+fire = 0
+fire_weaken_rate = 0.0
+fire_loss_max = 0.0

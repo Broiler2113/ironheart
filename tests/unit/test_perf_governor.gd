@@ -119,6 +119,12 @@ func test_work_scheduler_spends_each_queue_budget_once_per_frame() -> void:
 	assert_true(WorkScheduler.allow(&"integrity"), "queues have their own budgets")
 	await get_tree().physics_frame
 	assert_true(WorkScheduler.allow(&"colliders"), "a new frame, a new budget")
+	var b: int = int(WorkScheduler.budget_ms(&"integrity") * 1000.0)
+	WorkScheduler.charge(&"integrity", int(b * 0.6))
+	assert_false(WorkScheduler.allow(&"integrity"), "another job as long as the last would overrun")
+	await get_tree().physics_frame
+	WorkScheduler.charge(&"integrity", int(b * 0.1))
+	assert_true(WorkScheduler.allow(&"integrity"), "a short one still fits")
 	var total: float = 0.0
 	var cfg: WorkSchedulerConfig = load("res://data/perf/work_scheduler.tres")
 	for q: StringName in cfg.budgets_ms:

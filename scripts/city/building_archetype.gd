@@ -33,6 +33,9 @@ enum Roof { FLAT, WATER_TOWER, ANTENNA }
 @export var roof: Roof
 ## Damage multiplier for its cells ("weakness").
 @export var weakness: float
+## Spec v2.3 6.1: columns and slabs, and walls (window panels or masonry).
+@export var structure: MaterialDef
+@export var facade: MaterialDef
 @export var column_hp: float
 @export var wall_hp: float
 @export var slab_hp: float

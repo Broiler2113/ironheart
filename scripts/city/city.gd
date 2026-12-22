@@ -228,6 +228,9 @@ func _fire_step(dt: float) -> void:
 	for i: int in fire.burning:
 		smoke.add(fire.center(i), layout.smoke_per_fire)
 		_smoke_live = true
+	if not fire.burning.is_empty():
+		for b: Building in buildings:  # spec v2.3 6.2: fire-weakened steel
+			b.burn_from(fire, dt)
 
 
 func _fire_near(at: Vector2, reach: float) -> bool:
@@ -500,12 +503,38 @@ func debug_capture_setup(setup: String) -> void:
 		add_child(cam)
 		cam.look_at_from_position(c + Vector3(30.0, 35.0, 10.0), c + Vector3(0.0, 0.0, -50.0))
 		cam.make_current()
+	if setup.split(",").has("collapse"):
+		_debug_collapse()
 	if setup.split(",").has("decals"):
 		var c: Vector3 = GameState.mech.global_position if GameState.mech else Vector3.ZERO
 		var kinds: Array[StringName] = [&"scorch", &"blood", &"acid", &"crack"]
 		for i: int in VfxManager.decal_capacity() + 60:
 			var p := Vector3(c.x + _rng.randf_range(-40.0, 40.0), 0.0, c.z + _rng.randf_range(-90.0, -25.0))
 			VfxManager.decal(kinds[i % kinds.size()], p, Vector3.UP, _rng.randf_range(5.0, 12.0))
+
+
+## Capture "collapse" (spec v2.3 S4 review): the nearest concrete block of
+## five floors or more loses its ground columns on one side; a camera 90 m
+## off watches the progressive collapse.
+func _debug_collapse() -> void:
+	var c: Vector3 = GameState.mech.global_position if GameState.mech else Vector3.ZERO
+	var best: Building = null
+	for b: Building in buildings:
+		if b.archetype.structure and b.archetype.structure.rebar and b.grid.ny >= 5 and b.archetype.kind == BuildingArchetype.Kind.TOWER \
+				and (best == null or b.global_position.distance_to(c) < best.global_position.distance_to(c)):
+			best = b
+	if best == null:
+		return
+	var g: BuildingGrid = best.grid
+	for i: int in g.size():
+		if g.type[i] == BuildingGrid.Cell.COLUMN and g.coords(i).y == 0 and g.coords(i).x >= g.nx - 2:
+			Combat.hit(best, DamageInfo.make(1.0e6, DamageInfo.Type.EXPLOSIVE, best.to_global(g.center(i)), Vector3.FORWARD, null))
+	var cam := Camera3D.new()
+	cam.far = 3000.0
+	add_child(cam)
+	var mid: Vector3 = best.global_position + Vector3(0.0, best.height() * 0.4, 0.0)
+	cam.look_at_from_position(mid + best.global_basis.x * 70.0 + best.global_basis.z * 55.0 + Vector3(0.0, 10.0, 0.0), mid)
+	cam.make_current()
 
 
 func debug_lines() -> PackedStringArray:

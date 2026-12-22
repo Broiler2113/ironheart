@@ -315,6 +315,21 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   tile per 256 m chunk; `VfxManager.ground_stain`). `ChunkStreamer` packs
   both when a chunk leaves the near ring. `perf_persistent_rubble_1m` fills
   a million records; `stream_persistence` checks a 2 km round trip.
+  Settled rubble colliders are on `Layers.RUBBLE` (the monster's body wades
+  through, its feet plant on them).
+- P6b S4 destruction sim: `MaterialDef` (`data/city/materials/`:
+  density, fill, safety factor, ductility, fracture energy, rebar, glass
+  cascade, fire weakening); `BuildingArchetype.structure` / `facade`.
+  `StressGraph` (RefCounted, a building's `stress`): column capacities from
+  the intact grid, `solve()` routes loads to the ground, `failures(dt, n)`
+  breaks the worst (steel buckles first), `warm()` for fire,
+  `topple()` for sections resting on one side. `Building.run_integrity`
+  runs it every `stress_step_time` (progressive collapse), then the support
+  pass; `Building.burn` (from `City._fire_step`). `DebrisPool.fracture`
+  (L0 to L1 bodies, L1 to L2 records, `FracturePatterns.split` keeps
+  volume), `hang` (rebar pins), building hits by energy; `structural_collapse`
+  scenario, `test_destruction`. `WorkScheduler` runs a queue's next job in a
+  frame only if one like its last still fits. Capture token "collapse".
 
 ## Run / test
 

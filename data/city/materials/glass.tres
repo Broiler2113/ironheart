@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/material_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"glass"
+density = 2500.0
+fill = 0.02
+safety_factor = 1.2
+ductility = 0.0
+buckle_time = 0.0
+energy_per_hp = 3000.0
+fracture_energy = 20000.0
+rebar = false
+cascade = true
+break_effect = &"glass_shards"
+break_scale = 1.4
+dust_amount = 0.2
+dust_color = Color(0.75, 0.8, 0.82, 1)
+break_sound = &"glass_burst"
+fire = 0
+fire_weaken_rate = 0.0
+fire_loss_max = 0.0

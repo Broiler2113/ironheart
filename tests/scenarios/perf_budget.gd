@@ -60,8 +60,9 @@ func run() -> void:
 	for k: StringName in keys.slice(0, 8):
 		top.append("%s %.1f" % [k, float(_probe_peak[k]) / 1000.0])
 	print("worst frame per system (ms): ", ", ".join(top))
-	print("peaks: rigid bodies %d/%d  particles %d/%d  integrity %.2f ms  collider rebuilds %.2f ms" % [
-		peak_bodies, q.debris_cap, peak_particles, q.max_gpu_particles, peak_integrity, Building.rebuild_usec_peak / 1000.0])
+	print("peaks: rigid bodies %d/%d  particles %d/%d  integrity %.2f ms (worst job %.2f)  collider rebuilds %.2f ms" % [
+		peak_bodies, q.debris_cap, peak_particles, q.max_gpu_particles, peak_integrity,
+		float(WorkScheduler.job_peak.get(&"integrity", 0)) / 1000.0, Building.rebuild_usec_peak / 1000.0])
 	check(peak_bodies <= q.debris_cap, "active rigid bodies within the High cap (%d / %d)" % [peak_bodies, q.debris_cap])
 	check(peak_particles <= q.max_gpu_particles, "emitting particles within budget (%d / %d)" % [peak_particles, q.max_gpu_particles])
 	check(peak_integrity <= 2.5, "integrity slice stays near 2 ms (%.2f ms)" % peak_integrity)

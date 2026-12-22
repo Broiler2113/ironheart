@@ -1229,3 +1229,52 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
 - **P6.11 Rubble slows by depth.** The mech's rubble penalty and the
   monster's `monster_slow` scale by the heap depth under them over
   `full_slow_depth` (2.5 m).
+
+### P6b S4 destruction sim core
+
+- P6.12 Load paths (6.1): `StressGraph` per building, built from the intact
+  grid. A column's capacity is its intact design load times the structure's
+  `safety_factor` (the spec gives no section sizes to compute one from).
+  Load runs down each floor along a distance field from its grounded
+  columns, split evenly between the nearer neighbours: no beam bending or
+  moments.
+- P6.13 Progressive collapse (6.2): at most `stress_failures_per_pass`
+  columns fail a pass, worst ratio first, passes `stress_step_time` apart;
+  then the support pass drops what lost its path to the ground. A ductile
+  column (steel) buckles within `1 + ductility` of capacity and gives after
+  `buckle_time`; buckling shows as a darkened cell and dust, not a bent mesh
+  (no bendable column asset until P7).
+- P6.14 Toppling: a falling section whose cells still rest on part of the
+  floor below pivots about the far edge of that support (`StressGraph.topple`)
+  until `topple_angle`, then falls on with what it gained. No section lands
+  on another building: it falls to the rubble height as before.
+- P6.15 Fracture (6.3): one debris material for the pool (`RubbleConfig
+  .material`, concrete); a piece breaks when its energy per cubic metre
+  (landing: 0.5 rho dv^2; a blast: damage times `blast_fracture`, falling
+  off to the radius) passes the material's `fracture_energy` (L1 pieces
+  `l1_toughness` times it). L0 children are bodies, L1 children are L2
+  pebbles laid as records on the surface below; children fill the parent's
+  volume exactly (`FracturePatterns.split`), so L2 sizes come from the
+  pattern scale, not a fixed 0.3 m.
+- P6.16 Debris energy (6.4) is applied only to buildings a chunk hits
+  (`energy_per_hp` of the building's structure); the mech and monster keep
+  the capped hit from M6.
+- P6.17 Rebar (6.1): a broken reinforced cell's chunk may hang on a pin
+  joint at the face it shared with a live neighbour, drawn as thin boxes
+  (no rebar asset yet), and snaps after `rebar_hold_min`-`max` s.
+- P6.18 Glass cascades (6.1) burst panels within `cascade_reach` cells,
+  nearest first, with the sourced shard effect and the existing glass
+  burst sound; material break sounds reuse the bank's events.
+- P6.19 Fire (6.2 secondary collapse): burning `FireGrid` cells under a
+  steel-frame building heat its lower `fire_floors` columns (`MaterialDef
+  .fire_weaken_rate`), which can then fail under their own load.
+- P6.20 Settled rubble colliders moved to their own layer (`Layers.RUBBLE`):
+  the mech, debris, shots and ground rays hit them; the monster's body
+  wades through (its feet still plant on them), so heaps no longer stop it
+  from digging out a perched mech.
+- P6.21 `WorkScheduler` admits a queue's next job in a frame only if one as
+  long as its last job still fits the budget (the first job always runs),
+  so a frame overruns by at most one job.
+- P6.22 `BotPilot` keeps clear of intact hazards whose blast would reach
+  it: its own footfalls set off a gas station under it, and the chain
+  killed it in `playthrough_win`.

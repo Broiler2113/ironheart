@@ -140,3 +140,23 @@ extends Resource
 ## after this delay each.
 @export var gas_chain_hops: int
 @export var gas_chain_delay: float
+@export_group("Structure (spec v2.3 6.1-6.2)")
+## Seconds between a building's structural passes while columns fail or buckle.
+@export var stress_step_time: float
+## Columns that may fail in one pass.
+@export var stress_failures_per_pass: int
+## Share of its strength a column keeps as its HP runs out (strength goes
+## from this at 0 HP to 1 at full HP).
+@export var damaged_strength: float
+## Floors whose columns a fire under the building heats.
+@export var fire_floors: int
+## A toppling section's angular acceleration (rad/s^2, times 0.25 + sin of its lean) and the lean where it lets go.
+@export var topple_accel: float
+@export var topple_angle: float
+## Share of reinforced cells whose chunk hangs from rebar, and how long it hangs.
+@export var rebar_chance: float
+@export var rebar_hold_min: float
+@export var rebar_hold_max: float
+## Glass cascades: panels within this many cells of a broken one burst, this many seconds per cell of distance later.
+@export var cascade_reach: int
+@export var cascade_step: float

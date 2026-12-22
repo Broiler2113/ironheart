@@ -77,6 +77,17 @@ var _timeline_t: float = 0.0
 var _collapse_origin: Vector3 = Vector3.ZERO
 var _collapse_mass: float = 0.0
 var _dust_pulsed: bool = false
+## Spec v2.3 6.1-6.2: what it is built of and its load paths.
+var structure: MaterialDef = null
+var facade: MaterialDef = null
+var stress: StressGraph = null
+## Columns that failed under load, sections that toppled (tests, F3).
+var failed_columns: int = 0
+var toppled: int = 0
+var _stress_frame: int = -1
+var _restress: float = 0.0  ## seconds to the next structural pass (progressive collapse)
+var _cascade: Array[Vector2] = []  ## (wall cell, seconds left): glass bursting in a cascade
+var _buckled: Dictionary = {}  ## column -> true once shown bent
 
 
 ## spec: {archetype, pos, nx, ny, nz, seed, rot} from CityGenerator.plan.
@@ -138,6 +149,7 @@ func prepare(spec: Dictionary, width: float) -> void:
 	var j: float = archetype.color_jitter
 	base_color = archetype.facade_color * Color(1.0 + _rng.randf_range(-j, j), 1.0 + _rng.randf_range(-j, j), 1.0 + _rng.randf_range(-j, j))
 	_initial = grid.alive_count
+	_build_stress()  # design loads from the intact grid, before any saved damage
 	if spec.has("record"):
 		grid.restore(spec["record"] as Dictionary)
 		for i: int in grid.size():
@@ -145,6 +157,15 @@ func prepare(spec: Dictionary, width: float) -> void:
 				_hurt.append(i)
 	_visual_data()
 	_boxes = grid.boxes()
+
+
+func _build_stress() -> void:
+	if stress != null or archetype == null:
+		return
+	structure = archetype.structure
+	facade = archetype.facade
+	stress = StressGraph.build(grid, structure, facade)
+	stress.residual = layout.damaged_strength if layout else 0.0  # unit tests build without one
 
 
 func height() -> float:
@@ -232,18 +253,28 @@ func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3) -> void:
 	for i: int in killed:
 		_hide_cell(i)
 		var at: Vector3 = to_global(grid.center(i))
-		if fx < FX_PER_HIT:
+		var m: MaterialDef = _material_of(i)
+		if fx < FX_PER_HIT and m != null:
 			fx += 1
-			VfxManager.spawn(&"rubble_puff", at, (at - from).normalized(), 1.6)
-			if _part[i] == Part.PANEL:
-				VfxManager.spawn(&"glass_shards", at, (at - from).normalized(), 1.0)
+			VfxManager.spawn(m.break_effect, at, (at - from).normalized(), m.break_scale)
+			if m.dust_amount >= 1.0:
+				VfxManager.spawn(&"rubble_puff", at, Vector3.UP, m.dust_amount)
+		if _part[i] == Part.PANEL and facade != null and facade.cascade:
+			_start_cascade(i)
 		if _rng.randf() < layout.debris_per_cell:
 			var out: Vector3 = (at - from).normalized() if at.distance_squared_to(from) > 1.0 else Vector3.UP
 			var vel: Vector3 = out * _rng.randf_range(4.0, 12.0) + Vector3.UP * _rng.randf_range(2.0, 7.0)
 			var f: FracturePatterns = layout.fracture
 			var pat: int = _rng.randi() % f.patterns.size()
 			var shard: int = _rng.randi() % f.shard_count(pat)
-			city.debris.spawn(at + f.center(pat, shard) * grid.cell, (f.half_size(pat, shard) * 2.0 * grid.cell).clamp(Vector3.ONE * 1.0, Vector3.ONE * 2.4), vel, _cell_color(i))
+			var size: Vector3 = (f.half_size(pat, shard) * 2.0 * grid.cell).clamp(Vector3.ONE * 1.0, Vector3.ONE * 2.4)
+			var anchor: Vector3 = _rebar_anchor(i)
+			if anchor.is_finite():
+				# Spec 6.1: the chunk hangs from the rebar of the cell it tore from.
+				var b: int = city.debris.spawn(anchor + Vector3.DOWN * (size.y * 0.5 + 0.6), size, out * 1.5, _cell_color(i))
+				city.debris.hang(b, anchor, _rng.randf_range(layout.rebar_hold_min, layout.rebar_hold_max))
+			else:
+				city.debris.spawn(at + f.center(pat, shard) * grid.cell, size, vel, _cell_color(i))
 		_drop_prop(i)
 		if not gas and grid.coords(i).y == 0 and _rng.randf() < layout.gas_line_chance:
 			gas = true
@@ -254,13 +285,162 @@ func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3) -> void:
 	set_physics_process(true)
 
 
+func _material_of(i: int) -> MaterialDef:
+	_build_stress()
+	return facade if grid.type[i] == BuildingGrid.Cell.WALL else structure
+
+
+## Where a broken cell's chunk hangs from rebar: the face it shares with a
+## live neighbour above or beside it (rebar_chance of reinforced cells), else
+## INF.
+func _rebar_anchor(i: int) -> Vector3:
+	if structure == null or not structure.rebar or _rng.randf() >= layout.rebar_chance:
+		return Vector3.INF
+	var c: Vector3i = grid.coords(i)
+	for d: Vector3i in [Vector3i(0, 1, 0), Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
+		var q: Vector3i = c + d
+		if grid.inside(q.x, q.y, q.z) and grid.is_alive(grid.idx(q.x, q.y, q.z)):
+			var face: Vector3 = grid.center(i) + Vector3(d) * grid.cell * 0.5
+			if d.y == 0:
+				face.y += grid.cell.y * 0.4  # bars along the slab edge
+			return to_global(face)
+	return Vector3.INF
+
+
+## Spec 6.1 glass: a curtain wall bursts outward from a broken panel, the
+## nearest panels first.
+func _start_cascade(i: int) -> void:
+	var c: Vector3i = grid.coords(i)
+	var r: int = layout.cascade_reach
+	for y: int in range(maxi(c.y - r, 0), mini(c.y + r, grid.ny - 1) + 1):
+		for z: int in range(maxi(c.z - r, 0), mini(c.z + r, grid.nz - 1) + 1):
+			for x: int in range(maxi(c.x - r, 0), mini(c.x + r, grid.nx - 1) + 1):
+				var j: int = grid.idx(x, y, z)
+				if j == i or grid.type[j] != BuildingGrid.Cell.WALL or not grid.is_alive(j) or _burst_windows.has(j):
+					continue
+				var d: float = Vector3(x - c.x, y - c.y, z - c.z).length()
+				if d <= float(r):
+					_burst_windows[j] = true
+					_cascade.append(Vector2(j, d * layout.cascade_step))
+	if not _cascade.is_empty():
+		set_physics_process(true)
+
+
+func _step_cascade(delta: float) -> void:
+	var sound := Vector3.INF
+	var n: int = 0
+	for k: int in range(_cascade.size() - 1, -1, -1):
+		var e: Vector2 = _cascade[k]
+		e.y -= delta
+		_cascade[k] = e
+		if e.y > 0.0:
+			continue
+		_cascade.remove_at(k)
+		var j: int = int(e.x)
+		var wp: Vector3 = to_global(grid.center(j))
+		var away: Vector3 = (global_basis * Vector3(grid.center(j).x, 0.0, grid.center(j).z)).normalized() + Vector3.UP * 0.2
+		VfxManager.spawn(&"glass_shards", wp + away * 1.2, away.normalized(), facade.break_scale)
+		sound = wp
+		n += 1
+	if n > 0:
+		AudioManager.play_world_delayed(&"glass_burst", sound, float(n))
+
+
+## Panels burst so far by cascades and shockwaves.
+func burst_count() -> int:
+	return _burst_windows.size()
+
+
 # --- structural integrity and collapse ----------------------------------------------
 
 ## City's time-sliced pass: cells that lost support start to collapse.
 func run_integrity() -> void:
-	var lost: PackedInt32Array = grid.unsupported()
+	_build_stress()
+	var f: int = Engine.get_physics_frames()
+	var dt: float = float(f - _stress_frame) / float(Engine.physics_ticks_per_second)
+	var solved: bool = false
+	if _stress_frame < 0 or dt >= layout.stress_step_time:
+		solved = true
+		var first: bool = _stress_frame < 0
+		_stress_frame = f
+		var failed: PackedInt32Array = stress.failures(0.0 if first else minf(dt, 1.0), layout.stress_failures_per_pass)
+		_show_buckling()
+		if not failed.is_empty():
+			failed_columns += failed.size()
+			var at: Vector3 = to_global(grid.center(failed[0]))
+			AudioManager.play_world_delayed(structure.break_sound, at, float(failed.size()) * 40.0)
+			_wait_restress(layout.stress_step_time)
+			_on_cells_destroyed(failed, at)
+			return  # the support pass runs in the job that queued (one solve per job)
+		if not _buckled.is_empty():
+			_wait_restress(layout.stress_step_time)
+	else:
+		_wait_restress(layout.stress_step_time - dt)
+	var lost: PackedInt32Array = stress.unsupported() if solved else grid.unsupported()
 	if not lost.is_empty():
 		collapse(lost)
+
+
+func _wait_restress(t: float) -> void:
+	if _restress <= 0.0:
+		_restress = maxf(t, 0.01)
+		set_physics_process(true)
+
+
+## Buckling columns (ductile, overloaded) show bent: dark, a puff of dust.
+func _show_buckling() -> void:
+	var fx: bool = false
+	for i: int in stress.buckled():
+		if _buckled.has(i):
+			continue
+		_buckled[i] = true
+		if _main[i] >= 0 and _mmi[_part[i]] != null:
+			_mmi[_part[i]].multimesh.set_instance_color(_main[i], _cell_color(i) * STAGE_TINT[2])
+		if not fx:  # one puff a pass, after the slice: effects cost more than the solve
+			fx = true
+			VfxManager.spawn.call_deferred(structure.break_effect, to_global(grid.center(i)), Vector3.UP, structure.break_scale * 0.6)
+	for i: int in _buckled.keys():
+		if not grid.is_alive(i):
+			_buckled.erase(i)
+
+
+## Spec 6.2 secondary collapse: fire at `at` (global) within `r` heats the
+## lower floors' columns; a structure that WEAKENS loses strength there.
+func burn(at: Vector3, r: float, dt: float) -> void:
+	if stress == null or structure.fire != MaterialDef.Burn.WEAKENS or grid.alive_count == 0:
+		return
+	var p: Vector3 = to_local(at)
+	var warmed: bool = false
+	for y: int in mini(layout.fire_floors, grid.ny):
+		for z: int in grid.nz:
+			for x: int in grid.nx:
+				var i: int = grid.idx(x, y, z)
+				if grid.type[i] == BuildingGrid.Cell.COLUMN and grid.is_alive(i):
+					var c: Vector3 = grid.center(i)
+					if Vector2(c.x - p.x, c.z - p.z).length() <= r:
+						stress.warm(i, dt)
+						warmed = true
+	if warmed:
+		city.queue_integrity(self)
+
+
+## The city's fire grid burning under the lower floors' columns heats them
+## (City's fire step; only structures that weaken in fire).
+func burn_from(fire: FireGrid, dt: float) -> void:
+	if stress == null or structure.fire != MaterialDef.Burn.WEAKENS or grid.alive_count == 0:
+		return
+	var top: int = mini(layout.fire_floors, grid.ny) * grid.nx * grid.nz
+	var warmed: bool = false
+	for i: int in stress.columns():
+		if i >= top:
+			break
+		if grid.is_alive(i):
+			var p: Vector3 = to_global(grid.center(i))
+			if fire.is_burning(Vector2(p.x, p.z)):
+				stress.warm(i, dt)
+				warmed = true
+	if warmed:
+		city.queue_integrity(self)
 
 
 ## Shatters intact perimeter window cells whose horizontal distance from `origin`
@@ -394,6 +574,13 @@ func _physics_process(delta: float) -> void:
 
 func _probed_physics_process(delta: float) -> void:
 	_step_timeline(delta)
+	if not _cascade.is_empty():
+		_step_cascade(delta)
+	if _restress > 0.0:
+		_restress -= delta
+		if _restress <= 0.0:
+			_restress = 0.0
+			city.queue_integrity(self)
 	if not _queue.is_empty() and WorkScheduler.allow(&"detach"):
 		var t0: int = Time.get_ticks_usec()
 		_detach(_queue.pop_front(), _queued_bands)
@@ -407,7 +594,7 @@ func _probed_physics_process(delta: float) -> void:
 	if _queue.is_empty() and _sections.is_empty():
 		_queued_bands = 0
 		_settle()
-		if not _collision_dirty:
+		if not _collision_dirty and _cascade.is_empty() and _restress <= 0.0:
 			set_physics_process(false)
 
 
@@ -468,6 +655,10 @@ func _detach(cells: PackedInt32Array, order: int) -> void:
 		"spin": _rng.randf_range(0.04, 0.22),
 		"half": Vector2(hi.x - lo.x + grid.cell.x, hi.y - lo.y + grid.cell.z) * 0.5,
 	})
+	var tip: Dictionary = StressGraph.topple(grid, cells)
+	if not tip.is_empty():
+		_sections[-1]["topple"] = tip
+		toppled += 1
 
 
 func _update_sections(delta: float) -> void:
@@ -483,6 +674,9 @@ func _update_sections(delta: float) -> void:
 				_enter_collapse_stage(&"fall")
 				AudioManager.play_world_delayed(&"debris_whistle", node.global_position)
 			continue
+		if s.has("topple"):
+			_tip(s, node, delta)
+			continue
 		var vel: float = float(s["vel"]) + layout.collapse_gravity * delta
 		s["vel"] = vel
 		node.position.y -= vel * delta
@@ -491,6 +685,25 @@ func _update_sections(delta: float) -> void:
 			_land(s)
 			node.queue_free()
 			_sections.remove_at(k)
+
+
+## Spec 6.2 toppling: the section turns about its hinge, faster as it
+## leans, then lets go and falls on with what it gained.
+func _tip(s: Dictionary, node: Node3D, delta: float) -> void:
+	var t: Dictionary = s["topple"]
+	var theta: float = float(s.get("theta", 0.0))
+	var w: float = float(s.get("omega", 0.0)) + layout.topple_accel * (0.25 + sin(theta)) * delta
+	var r := Basis(t["axis"] as Vector3, w * delta)
+	var hinge: Vector3 = t["hinge"]
+	node.position = hinge + r * (node.position - hinge)
+	node.basis = r * node.basis
+	s["omega"] = w
+	s["theta"] = theta + w * delta
+	if theta + w * delta >= layout.topple_angle:
+		s.erase("topple")
+		s["vel"] = w * (s["half"] as Vector2).x
+		s["spin"] = w
+		s["axis"] = t["axis"]
 
 
 ## A section hits the ground: dust, debris chunks, ImpactDirector event from

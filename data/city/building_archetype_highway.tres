@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="BuildingArchetype" format=3]
 
 [ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="1"]
+[ext_resource type="Resource" path="res://data/city/materials/reinforced_concrete.tres" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -21,6 +22,8 @@ glass_color = Color(0.2, 0.2, 0.2, 1)
 windows_per_cell = 0
 lit_chance = 0.0
 roof = 0
+structure = ExtResource("2")
+facade = ExtResource("2")
 weakness = 1.0
 column_hp = 900.0
 wall_hp = 0.0

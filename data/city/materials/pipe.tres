@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/material_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pipe"
+density = 7850.0
+fill = 0.05
+safety_factor = 2.0
+ductility = 0.3
+buckle_time = 2.0
+energy_per_hp = 15000.0
+fracture_energy = 400000.0
+rebar = false
+cascade = false
+break_effect = &"sparks"
+break_scale = 0.8
+dust_amount = 0.2
+dust_color = Color(0.45, 0.42, 0.4, 1)
+break_sound = &"debris_small"
+fire = 2
+fire_weaken_rate = 0.004
+fire_loss_max = 0.6

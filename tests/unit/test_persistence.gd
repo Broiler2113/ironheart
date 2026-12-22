@@ -176,7 +176,7 @@ func test_stain_maps_round_trip_and_halve_over_budget() -> void:
 ## monsters never free themselves (wrecks and corpses stay).
 func test_no_persistent_object_is_freed_outside_its_lifecycle() -> void:
 	var allowed: Dictionary = {
-		"res://scripts/city/debris_pool.gd": ["_build_cell", "_build_block", "_clear_cell"],
+		"res://scripts/city/debris_pool.gd": ["_build_cell", "_build_block", "_clear_cell", "_snap"],
 		"res://scripts/city/debris_registry.gd": [],
 		"res://scripts/vfx/stain_layer.gd": ["stream_out", "clear"],
 		"res://scripts/mech/mech.gd": ["set_controller", "debug_capture_setup"],  # the controller, not the mech

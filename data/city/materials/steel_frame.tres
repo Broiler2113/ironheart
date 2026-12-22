@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/material_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"steel_frame"
+density = 7850.0
+fill = 0.03
+safety_factor = 1.7
+ductility = 0.35
+buckle_time = 4.0
+energy_per_hp = 20000.0
+fracture_energy = 600000.0
+rebar = false
+cascade = false
+break_effect = &"sparks"
+break_scale = 1.0
+dust_amount = 0.6
+dust_color = Color(0.5, 0.48, 0.46, 1)
+break_sound = &"building_groan"
+fire = 2
+fire_weaken_rate = 0.004
+fire_loss_max = 0.6

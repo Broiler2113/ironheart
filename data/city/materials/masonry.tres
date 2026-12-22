@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/material_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"masonry"
+density = 1900.0
+fill = 0.22
+safety_factor = 1.5
+ductility = 0.0
+buckle_time = 0.0
+energy_per_hp = 8000.0
+fracture_energy = 90000.0
+rebar = false
+cascade = false
+break_effect = &"rubble_puff"
+break_scale = 1.3
+dust_amount = 1.3
+dust_color = Color(0.6, 0.45, 0.38, 1)
+break_sound = &"debris_small"
+fire = 0
+fire_weaken_rate = 0.0
+fire_loss_max = 0.0

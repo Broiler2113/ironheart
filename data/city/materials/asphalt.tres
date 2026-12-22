@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/material_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"asphalt"
+density = 2300.0
+fill = 1.0
+safety_factor = 3.0
+ductility = 0.0
+buckle_time = 0.0
+energy_per_hp = 15000.0
+fracture_energy = 150000.0
+rebar = false
+cascade = false
+break_effect = &"debris_dust"
+break_scale = 1.2
+dust_amount = 1.0
+dust_color = Color(0.3, 0.3, 0.3, 1)
+break_sound = &"debris_impact"
+fire = 0
+fire_weaken_rate = 0.0
+fire_loss_max = 0.0

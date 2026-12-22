@@ -21,3 +21,14 @@ extends Resource
 @export var blast_wake_max: float  ## m/s
 @export var footstep_wake: float  ## m/s a footstep kicks small pieces near it
 @export var footstep_pieces: int  ## small pieces one footstep may kick
+@export_group("Fracture (spec v2.3 6.3)")
+@export var material: StringName  ## MaterialDef id debris breaks as
+@export var l0_size: float  ## m: pieces this big and up are L0 (break into L1 bodies)
+@export var l1_size: float  ## m: pieces this big and up are L1 (break into L2 pebble records); smaller ones never break
+@export var l1_toughness: float  ## an L1 piece needs this many times the material's fracture energy
+@export var fracture_spread: float  ## m/s the children fly apart
+@export var fracture_per_frame: int  ## pieces broken a physics frame (the rest wait)
+@export var blast_fracture: float  ## J/m^3 of blast per point of its damage at the centre
+@export_group("Rebar (spec v2.3 6.1)")
+@export var rebar_color: Color
+@export var rebar_bars: int  ## bars drawn per hanging chunk

@@ -57,6 +57,17 @@ var _loaded: Dictionary = {}  ## chunk -> true while streamed in
 var _focus := Vector3(INF, 0.0, INF)  ## pool space, last collider ring centre
 var _woken: int = 0  ## records woken this physics frame
 var _woken_frame: int = -1
+## What debris breaks as (spec v2.3 6.3; RubbleConfig.material).
+var material: MaterialDef = null
+## Pieces split into their next fracture level.
+var fractured: int = 0
+## Rebar hangs that snapped.
+var rebar_snaps: int = 0
+var _gen := PackedInt32Array()  ## per body: bumped on every start (stale entries)
+var _breaks: Array[Vector2i] = []  ## (body, gen) waiting to fracture
+var _hangs: Array[Dictionary] = []  ## {"i", "gen", "joint", "at" (body local), "t"}
+var _hanging := PackedByteArray()  ## per body: 1 while it hangs
+var _rebar: MultiMeshInstance3D = null
 
 
 func setup(p_cap: int, p_layout: CityLayout) -> void:
@@ -72,6 +83,10 @@ func setup(p_cap: int, p_layout: CityLayout) -> void:
 	_life.fill(0.0)
 	_slow.resize(cap)
 	_size.resize(cap)
+	_gen.resize(cap)
+	_gen.fill(0)
+	_hanging.resize(cap)
+	_hanging.fill(0)
 	for i: int in cap:
 		var b := RigidBody3D.new()
 		b.name = "Debris%d" % i
@@ -97,6 +112,15 @@ func setup(p_cap: int, p_layout: CityLayout) -> void:
 	Events.explosion.connect(_on_explosion)
 	Events.monster_footstep.connect(_on_monster_step)
 	Events.mech_footstep.connect(_on_mech_step)
+	material = MaterialDef.get_def(cfg.material)
+	_rebar = MultiMeshInstance3D.new()
+	_rebar.name = "Rebar"
+	_rebar.multimesh = MultiMesh.new()
+	_rebar.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	_rebar.multimesh.mesh = _mesh
+	_rebar.material_override = _mat_for(cfg.rebar_color)
+	_rebar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_rebar)
 
 
 func _exit_tree() -> void:
@@ -108,16 +132,79 @@ func _exit_tree() -> void:
 ## the resting piece that has rested longest is frozen to make room; with
 ## none resting the spawn waits in the queue. A chunk never hurts `shed_by`
 ## (a mech's own armor plate).
-func spawn(pos: Vector3, size: Vector3, vel: Vector3, color: Color = Color(0.5, 0.48, 0.45), shed_by: Node = null) -> void:
+func spawn(pos: Vector3, size: Vector3, vel: Vector3, color: Color = Color(0.5, 0.48, 0.45), shed_by: Node = null) -> int:
 	var r: RandomNumberGenerator = RunRng.stream(&"fx")  # the debris count depends on the quality tier
 	var rot := Basis.from_euler(Vector3(r.randf() * TAU, r.randf() * TAU, r.randf() * TAU))
+	return _spawn_xf(Transform3D(rot, pos), size, vel, color, shed_by)
+
+
+## A chunk at a global pose; its body, or -1 when it had to queue.
+func _spawn_xf(xf: Transform3D, size: Vector3, vel: Vector3, color: Color, shed_by: Node) -> int:
 	var i: int = _free_body()
 	if i < 0:
-		_queue.append({"xf": Transform3D(rot, pos), "size": size, "vel": vel, "color": color, "shed": shed_by, "t": 0.0})
+		_queue.append({"xf": xf, "size": size, "vel": vel, "color": color, "shed": shed_by, "t": 0.0})
 		set_physics_process(true)
-		return
+		return -1
 	registry.spawned()
-	_start(i, Transform3D(rot, pos), size, vel, color, shed_by)
+	_start(i, xf, size, vel, color, shed_by)
+	return i
+
+
+## Spec 6.1 rebar: body `i` hangs from `anchor` (global) on a pin for
+## `hold` seconds, swinging, then snaps and falls.
+func hang(i: int, anchor: Vector3, hold: float) -> void:
+	if i < 0 or _life[i] <= 0.0:
+		return
+	var b: RigidBody3D = _bodies[i]
+	var j := PinJoint3D.new()
+	j.name = "Rebar%d" % i
+	add_child(j)
+	j.global_position = anchor
+	j.node_a = j.get_path_to(b)
+	_hanging[i] = 1
+	_hangs.append({"i": i, "gen": _gen[i], "joint": j, "at": b.to_local(anchor), "t": hold})
+	set_physics_process(true)
+
+
+## Energy per cubic metre that breaks body i: L1 pieces are l1_toughness
+## times tougher than L0 ones.
+func _toughness(i: int) -> float:
+	return material.fracture_energy * (1.0 if _size[i] >= cfg.l0_size else cfg.l1_toughness)
+
+
+func hanging_count() -> int:
+	return _hangs.size()
+
+
+## Spec 6.3: body i breaks into its next level where it is. An L0 piece
+## (l0_size and up) becomes L1 bodies thrown a little apart; an L1 piece
+## becomes L2 pebbles laid as records under it (drawn and raising the
+## heightfield, no bodies). The pieces fill the parent's volume exactly
+## (FracturePatterns.split). Counts: the parent is replaced by its children.
+func fracture(i: int) -> void:
+	if _life[i] <= 0.0 or _size[i] < cfg.l1_size:
+		return
+	var b: RigidBody3D = _bodies[i]
+	var box: Vector3 = (b.get_child(1) as MeshInstance3D).scale
+	var xf: Transform3D = b.global_transform
+	var v: Vector3 = b.linear_velocity
+	var color: Color = _color[i]
+	var l0: bool = _size[i] >= cfg.l0_size
+	var f: FracturePatterns = layout.fracture
+	var pat: int = RunRng.stream(&"fx").randi() % f.patterns.size()
+	_unhang(i)
+	_order.erase(i)
+	_release(i)
+	registry.replaced()
+	fractured += 1
+	for a: AABB in f.split(pat, box):
+		var at: Vector3 = xf * a.get_center()
+		if l0:
+			var out: Vector3 = (xf.basis * a.get_center()).normalized() * cfg.fracture_spread
+			_spawn_xf(Transform3D(xf.basis, at), a.size, v + out, color, null)
+		else:
+			var local := Transform3D((global_basis.inverse() * xf.basis) * Basis.from_scale(a.size), to_local(at))
+			_mark(registry.put_new(_on_surface(local), color))
 
 
 func active_count() -> int:
@@ -244,12 +331,23 @@ func _probed_physics_process(delta: float) -> void:
 		var v: float = b.linear_velocity.length()
 		var slow: bool = b.sleeping or (v < cfg.settle_speed and b.angular_velocity.length() < cfg.settle_spin)
 		_slow[i] = _slow[i] + delta if slow else 0.0
-		if b.sleeping or _slow[i] >= cfg.settle_time or (_life[i] <= 0.0 and v < 2.0):
+		if _hanging[i] == 0 and (b.sleeping or _slow[i] >= cfg.settle_time or (_life[i] <= 0.0 and v < 2.0)):
 			_order.remove_at(k)
 			_settle(i)
 			_release(i)
 			continue
+		if _size[i] >= cfg.l1_size:
+			var dv: float = (_vel[i] - b.linear_velocity).length()
+			if 0.5 * material.density * dv * dv >= _toughness(i):
+				_breaks.append(Vector2i(i, _gen[i]))
 		_vel[i] = b.linear_velocity
+	var broke: int = 0
+	while not _breaks.is_empty() and broke < cfg.fracture_per_frame:
+		var e: Vector2i = _breaks.pop_front()
+		if _gen[e.x] == e.y and _life[e.x] > 0.0:
+			fracture(e.x)
+			broke += 1
+	_step_hangs(delta)
 	var started: int = 0
 	while not _queue.is_empty() and started < cfg.spawn_per_frame:
 		var i: int = _free_body()
@@ -311,6 +409,7 @@ func _start(i: int, xf: Transform3D, size: Vector3, vel: Vector3, color: Color, 
 	b.angular_velocity = Vector3(r.randf_range(-3.0, 3.0), r.randf_range(-3.0, 3.0), r.randf_range(-3.0, 3.0))
 	_vel[i] = vel
 	_shed[i] = shed_by
+	_gen[i] += 1
 	b.visible = true
 	set_physics_process(true)
 
@@ -361,12 +460,62 @@ func _recover(i: int) -> void:
 
 
 func _release(i: int) -> void:
+	_unhang(i)
 	_life[i] = 0.0
 	var b: RigidBody3D = _bodies[i]
 	b.visible = false
 	b.freeze = true
 	b.process_mode = Node.PROCESS_MODE_DISABLED
 	b.global_position = Vector3(0.0, -500.0 - float(i) * 10.0, 0.0)
+
+
+## Rebar: hangs count down, then snap; the bars draw from anchor to piece.
+func _step_hangs(delta: float) -> void:
+	if _hangs.is_empty() and _rebar.multimesh.instance_count == 0:
+		return
+	for k: int in range(_hangs.size() - 1, -1, -1):
+		var h: Dictionary = _hangs[k]
+		h["t"] = float(h["t"]) - delta
+		if float(h["t"]) <= 0.0 or _gen[int(h["i"])] != int(h["gen"]):
+			_snap(k)
+	var mm: MultiMesh = _rebar.multimesh
+	mm.instance_count = _hangs.size() * cfg.rebar_bars
+	for k: int in _hangs.size():
+		var h: Dictionary = _hangs[k]
+		var b: RigidBody3D = _bodies[int(h["i"])]
+		var anchor: Vector3 = to_local((h["joint"] as Node3D).global_position)
+		var end: Vector3 = to_local(b.to_global(h["at"] as Vector3))
+		for n: int in cfg.rebar_bars:
+			var side: Vector3 = b.global_basis.x.normalized() * (float(n) - float(cfg.rebar_bars - 1) * 0.5) * 0.35
+			var a: Vector3 = anchor + side
+			var e: Vector3 = end + side + Vector3.DOWN * 0.4
+			var along: Vector3 = e - a
+			var y: Vector3 = along if along.length() > 0.01 else Vector3.DOWN * 0.01
+			var x: Vector3 = y.cross(Vector3.FORWARD if absf(y.normalized().dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized() * 0.07
+			var z: Vector3 = x.cross(y).normalized() * 0.07
+			mm.set_instance_transform(k * cfg.rebar_bars + n, Transform3D(Basis(x, y, z), (a + e) * 0.5))
+
+
+## Hang k's bars give way.
+func _snap(k: int) -> void:
+	var h: Dictionary = _hangs[k]
+	var i: int = h["i"]
+	var j: PinJoint3D = h["joint"]
+	if _gen[i] == int(h["gen"]):
+		_hanging[i] = 0
+		AudioManager.play_3d(&"debris_small", j.global_position)
+	j.queue_free()
+	_hangs.remove_at(k)
+	rebar_snaps += 1
+
+
+func _unhang(i: int) -> void:
+	if _hanging[i] == 0:
+		return
+	for k: int in range(_hangs.size() - 1, -1, -1):
+		if int(_hangs[k]["i"]) == i:
+			_snap(k)
+	_hanging[i] = 0
 
 
 # --- the rubble layer ------------------------------------------------------------------
@@ -555,6 +704,13 @@ func _notification(what: int) -> void:
 # --- wake hookups -------------------------------------------------------------------------
 
 func _on_explosion(pos: Vector3, radius: float, damage: float) -> void:
+	# Spec 6.4: the blast's energy per cubic metre falls off over its radius;
+	# pieces it gives more than their fracture energy break (queued).
+	var c: Vector3 = to_local(pos)
+	for i: int in _order:
+		var d: float = to_local(_bodies[i].global_position).distance_to(c)
+		if d < radius and _size[i] >= cfg.l1_size and damage * cfg.blast_fracture * (1.0 - d / radius) >= _toughness(i):
+			_breaks.append(Vector2i(i, _gen[i]))
 	wake(pos, radius * 1.3, minf(damage * cfg.blast_wake, cfg.blast_wake_max), cfg.wake_per_frame)
 
 
@@ -569,6 +725,9 @@ func _on_mech_step(pos: Vector3, _side: int) -> void:
 ## Big fast chunks hurt the mech or monster: a small blast at the chunk
 ## so the hit lands on the nearest hitbox.
 func _on_body_entered(other: Node, i: int) -> void:
+	if other is Building:
+		_hit_building(other as Building, i)
+		return
 	if not (other is Mech or other is Monster) or other == _shed[i]:
 		return
 	var speed: float = _vel[i].length()
@@ -579,6 +738,19 @@ func _on_body_entered(other: Node, i: int) -> void:
 	var info := DamageInfo.make(minf(_size[i] * speed * 0.1 * layout.debris_damage, layout.debris_damage_max), DamageInfo.Type.KINETIC, b.global_position, _vel[i].normalized(), self)
 	info.poise = _size[i] * 2.0
 	Combat.explode(get_world_3d().direct_space_state, b.global_position, _size[i] + 3.0, info, Layers.MECH_HITBOX | Layers.MONSTER_HITBOX, false)
+	_vel[i] = Vector3.ZERO  # one hit per impact
+
+
+## Spec 6.4: a chunk's kinetic energy over what the building's structure
+## takes per point of damage.
+func _hit_building(b: Building, i: int) -> void:
+	var speed: float = _vel[i].length()
+	if speed < layout.debris_damage_speed or b.structure == null:
+		return
+	var box: Vector3 = (_bodies[i].get_child(1) as MeshInstance3D).scale
+	var energy: float = 0.5 * box.x * box.y * box.z * material.density * speed * speed
+	var at: Vector3 = _bodies[i].global_position
+	Combat.hit(b, DamageInfo.make(energy / b.structure.energy_per_hp, DamageInfo.Type.KINETIC, at, _vel[i].normalized(), self))
 	_vel[i] = Vector3.ZERO  # one hit per impact
 
 

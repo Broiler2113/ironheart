@@ -84,6 +84,21 @@ func half_size(pattern: int, shard: int) -> Vector3:
 	return patterns[pattern][shard * 2 + 1]
 
 
+## Spec v2.3 6.3: the next fracture level of a `box`-sized piece: the
+## pattern's shards scaled to fill exactly the box's volume. AABBs are local
+## to the box's centre.
+func split(pattern: int, box: Vector3) -> Array[AABB]:
+	var total: float = 0.0
+	for k: int in shard_count(pattern):
+		total += shard_volume(pattern, k)
+	var s: float = pow(1.0 / maxf(total, 0.0001), 1.0 / 3.0)
+	var out: Array[AABB] = []
+	for k: int in shard_count(pattern):
+		var half: Vector3 = half_size(pattern, k) * s * box
+		out.append(AABB(center(pattern, k) * box - half, half * 2.0))
+	return out
+
+
 func shard_volume(pattern: int, shard: int) -> float:
 	var h: Vector3 = half_size(pattern, shard)
 	return (h.x * 2.0) * (h.y * 2.0) * (h.z * 2.0)

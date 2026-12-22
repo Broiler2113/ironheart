@@ -258,6 +258,23 @@ func _aim(c: MechInput, mon: Monster) -> void:
 
 # --- movement ------------------------------------------------------------------
 
+## Away from intact hazards (fuel tanks, pumps, transformers) whose blast
+## would reach the mech: stepping on one sets off the chain.
+func _hazard_push(p: Vector3) -> Vector3:
+	var city := GameState.city as City
+	if city == null or not is_instance_valid(city):
+		return Vector3.ZERO
+	var push := Vector3.ZERO
+	for h: Prop in city.prop_field.hazards:
+		if h.broken:
+			continue
+		var away: Vector3 = _flat(p - h.global_position)
+		var reach: float = h.stats.blast_radius + 12.0
+		if away.length() < reach:
+			push += away.normalized() * (1.0 - away.length() / reach) * 2.0
+	return push
+
+
 func _move(c: MechInput, mon: Monster, brain: MonsterBrain, threat: AttackStats, to: Vector3, dist: float, delta: float) -> void:
 	var m: MonsterDamageModel = mon.model
 	var dir: Vector3 = to / maxf(dist, 0.01)
@@ -282,6 +299,7 @@ func _move(c: MechInput, mon: Monster, brain: MonsterBrain, threat: AttackStats,
 	var p: Vector3 = mech.global_position
 	if absf(p.x) > Arena.HALF_SIZE - 50.0 or absf(p.z) > Arena.HALF_SIZE - 50.0:
 		want += _flat(-p).normalized() * 1.2
+	want += _hazard_push(p)
 	if _detour > 0.0:
 		_detour -= delta
 		want = tangent + want * 0.3

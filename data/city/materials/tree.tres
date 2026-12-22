@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/material_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tree"
+density = 700.0
+fill = 0.3
+safety_factor = 2.5
+ductility = 0.1
+buckle_time = 1.0
+energy_per_hp = 4000.0
+fracture_energy = 50000.0
+rebar = false
+cascade = false
+break_effect = &"debris_dust"
+break_scale = 0.8
+dust_amount = 0.5
+dust_color = Color(0.5, 0.42, 0.3, 1)
+break_sound = &"debris_small"
+fire = 1
+fire_weaken_rate = 0.0
+fire_loss_max = 0.0

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MaterialDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/material_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"vehicle"
+density = 900.0
+fill = 0.25
+safety_factor = 2.0
+ductility = 0.5
+buckle_time = 0.5
+energy_per_hp = 6000.0
+fracture_energy = 250000.0
+rebar = false
+cascade = false
+break_effect = &"sparks"
+break_scale = 1.0
+dust_amount = 0.4
+dust_color = Color(0.4, 0.38, 0.36, 1)
+break_sound = &"debris_impact"
+fire = 3
+fire_weaken_rate = 0.0
+fire_loss_max = 0.0
