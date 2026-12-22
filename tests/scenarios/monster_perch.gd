@@ -45,8 +45,10 @@ func _on_attack(id: StringName) -> void:
 	var a: AttackStats = monster.ai.brain.current
 	if _high() and (a == null or not MonsterBrain.reaches(a, monster.ai.sense)):
 		bad.append(String(id))
+		print("out of reach: %s started, mech %.1f m over the monster, perched %s" % [id, mech.global_position.y - monster.global_position.y, monster.ai.sense.perched])
 
 
-func _on_damaged(_c: StringName, _a: float, _t: int, _p: Vector3) -> void:
+func _on_damaged(c: StringName, a: float, t: int, _p: Vector3) -> void:
 	if _high() and mech.is_on_floor():
 		high_hits += 1
+		print("hit while out of reach: %s %.0f (type %d)" % [c, a, t])

@@ -112,4 +112,6 @@ func _dam() -> void:
 	check(w.sim.flood_level() > w.def.flood_depth * 0.5, "the valley floods (%.1f m)" % w.sim.flood_level())
 	check(arena.mech.mobility_mult() < before * 0.85, "the water slows the mech (%.2f -> %.2f)" % [before, arena.mech.mobility_mult()])
 	check(float(GameState.stats["damage_taken"]) > hurt, "and batters it")
-	check(arena.city.fire_count() == 0, "the flood puts the fires out")
+	# Fires the flood reaches (burning buildings elsewhere may start new ones).
+	var wet: Array[Fire] = arena.city.fires().filter(func(f: Fire) -> bool: return w.sim.water_depth(f.global_position) > 0.0)
+	check(wet.is_empty(), "the flood puts the fires out (%d still burn in it)" % wet.size())
