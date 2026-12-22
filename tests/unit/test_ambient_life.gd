@@ -29,9 +29,9 @@ func test_everyone_stays_on_the_streets() -> void:
 		for i: int in s.count():
 			var p: Vector3 = s.position(i)
 			for b: Rect2 in _blocks():
-				if b.grow(-0.5).has_point(Vector2(p.x, p.z)):
+				if b.grow(-1.0).has_point(Vector2(p.x, p.z)):
 					inside += 1
-	assert_eq(inside, 0, "no car or person ever inside a block")
+	assert_eq(inside, 0, "no car or person ever off the street and its sidewalks")
 
 
 func test_traffic_moves_and_is_deterministic() -> void:
@@ -117,3 +117,23 @@ func test_crowd_poses_bake_from_the_model() -> void:
 	assert_gt(hit, 0)
 	assert_eq(life.casualties().x + life.casualties().y, hit)
 
+
+
+func test_traffic_meets_the_density_target_and_crowds_hold_together() -> void:
+	var plan: Dictionary = CityGenerator.plan(load("res://data/city/city_layout.tres") as CityLayout, 1)
+	var full := AmbientSim.new()
+	full.setup(plan["blocks"], 22.0, cfg, 1, cfg.cars, 0)
+	var km: float = (full.zs.size() * (full.xs[-1] - full.xs[0]) + full.xs.size() * (full.zs[-1] - full.zs[0])) / 1000.0
+	assert_gte(cfg.cars / km, 25.0, "spec v2.3 4.1: 25+ vehicles a km of road (%.1f over %.0f km)" % [cfg.cars / km, km])
+	var s: AmbientSim = _sim()
+	var groups: Dictionary = {}
+	for i: int in range(s.cars, s.count()):
+		groups[s.group[i]] = (groups.get(s.group[i], []) as Array) + [i]
+	assert_lt(groups.size(), 60, "80 people walk in fewer groups (%d)" % groups.size())
+	for f: int in 400:  # past several crossings
+		s.step(0.1, Vector3.ZERO, false)
+	var apart: float = 0.0
+	for g: int in groups:
+		for i: int in groups[g]:
+			apart = maxf(apart, s.position(i).distance_to(s.position(g)))
+	assert_lt(apart, 12.0, "a crowd takes the same turns and stays together (%.1f m)" % apart)

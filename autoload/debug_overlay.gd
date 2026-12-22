@@ -50,6 +50,7 @@ func _ready() -> void:
 		if arg.begins_with("--capture="):
 			_capture_path = arg.get_slice("=", 1)
 			_capture_frames = 120
+			Settings.governor = false  # a capture shows the tier as set (software rendering would degrade it all)
 		elif arg.begins_with("--capture-frames="):
 			_capture_frames = arg.get_slice("=", 1).to_int()
 		elif arg.begins_with("--capture-setup="):

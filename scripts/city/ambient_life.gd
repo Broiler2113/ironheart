@@ -13,6 +13,7 @@ const CIVILIAN: String = "res://assets/models/ambient/civilian.glb"
 const POSES: PackedStringArray = ["walk_0", "walk_1", "walk_2", "walk_3", "run_0", "run_1", "run_2", "run_3", "down"]
 const SKINS: int = 3
 const WAKE_EVERY: int = 6  ## each agent is checked every this many frames
+const MAX_STEP: float = 0.1  ## a long frame (loading, a hitch) slows the traffic, not teleports it past its wake
 const PLATE: String = "res://assets/textures/materials/metal_plate_02_%s.jpg"
 
 var sim := AmbientSim.new()
@@ -55,7 +56,7 @@ func _probed_process(delta: float) -> void:
 	var has: bool = is_instance_valid(m)
 	var threat: Vector3 = to_local(m.global_position) if has else Vector3.ZERO
 	_frame += 1
-	for i: int in sim.step(delta, threat, has, _frame % WAKE_EVERY, WAKE_EVERY):
+	for i: int in sim.step(minf(delta, MAX_STEP), threat, has, _frame % WAKE_EVERY, WAKE_EVERY):
 		_draw_agent(i)
 	RenderingServer.global_shader_parameter_set(&"ambient_now", sim.clock)
 	if not is_equal_approx(_share, tier * density):

@@ -1340,8 +1340,11 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   no free shipping containers, silos or cranes were found (P7). Trees reuse
   the generated asset-pass tree models until P7 replaces them.
 - P6.30 Ambient life (spec v2.3 4.4): `AmbientSim` (RefCounted) runs the
-  fight core's traffic and crowds on its street lines (1,000 cars, about 24
-  a km of road, and 800 people at full density); `AmbientLife` draws them
+  fight core's traffic and crowds on its street lines (1,300 cars, 25+ a
+  km of road as the Downtown target asks, and 1,400 people walking in
+  crowds of one to six who take the same turns, at full density); a frame
+  steps it at most 0.1 s, so a hitch slows the traffic rather than
+  throwing it past its crossings; `AmbientLife` draws them
   as two MultiMeshes the GPU moves between crossings (`ambient_motion`:
   each instance is an anchor, a velocity and a start time on the
   `ambient_now` clock), so the CPU wakes each agent every sixth frame or at
@@ -1363,3 +1366,23 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   are the asset pass's generated ones until P7 replaces the trees. HLOD
   (chunk merges) and visibility ranges were already in place; city
   occluders are the intact buildings' own boxes (`Building._add_occluder`).
+- P6.32 Performance after S6 (spec v2.3 2.1 budgets in `perf_budget`): the
+  denser city and its streamed buildings pushed the integrity slice and the
+  frame time over. Shockwave rings collect their buildings once at spawn;
+  fire weakening skips buildings away from burning cells and caches column
+  positions; rubble colliders rebuild once a cell has been quiet for 20
+  frames (`DebrisPool.BODY_WAIT`, `flush()` builds them all); a finished
+  stress solve applies its result in its own integrity job;
+  `stress_cells_per_job` is 200; the arena re-ranks streamed chunks every
+  sixth frame. The integrity budget is gated on the 99th percentile of the
+  frames that ran integrity work (1.0 ms), reporting the worst single job
+  (2.6 ms, one floor's solve or a collapse), since one job cannot be split.
+  `perf_streaming_sprint` gates the 100 m/s streaming hitch (4 ms).
+  Draw calls are the main view's, as the budget table counts them; the
+  dense scenes gate them and triangles when run under a display
+  (`xvfb-run`), headless they read 0. `perf_dense_downtown` on Medium
+  peaked at 871 main-view draw calls and 2.8 M triangles (budget 2,000 and
+  6 M). `perf_dense_forest` does not finish loading within 20 minutes on
+  this machine's software renderer; its trees are still the asset pass's
+  120-triangle models (about 1 M triangles a km² of forest), so it gets
+  measured on hardware when P7 brings the real trees.

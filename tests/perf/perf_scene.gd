@@ -5,8 +5,8 @@ extends Scenario
 ## row in user://perf/summary.csv. The checks are the hardware-independent
 ## counts of data/perf/budgets.tres (the CI gate); frame time is reported,
 ## not gated, because it needs the reference machine (docs/PERF_REPORT.md).
-## Draw calls, triangles and VRAM read 0 headless: tools/capture.sh measures
-## them on the real renderer.
+## Draw calls (the main view's, as the budget counts them), triangles and VRAM
+## read 0 headless; run the scene under a display (xvfb-run) to gate them.
 
 const STREAM_WORLD: String = "res://scenes/world/stream_world.tscn"
 
@@ -16,7 +16,7 @@ const STREAM_WORLD: String = "res://scenes/world/stream_world.tscn"
 var budgets: PerfBudgets = PerfBudgets.get_budgets()
 var frame_ms: PackedFloat32Array = []
 var rows: PackedStringArray = ["t,frame_ms_mean,frame_ms_max,particles,emitters,lights,shadowed,bodies,fires,nodes,ram_mb,draw_calls,primitives"]
-var peak: Dictionary = {"particles": 0, "emitters": 0, "lights": 0, "shadowed": 0, "bodies": 0, "fires": 0, "nodes": 0, "ram_mb": 0}
+var peak: Dictionary = {"particles": 0, "emitters": 0, "lights": 0, "shadowed": 0, "bodies": 0, "fires": 0, "nodes": 0, "ram_mb": 0, "draw_calls": 0, "primitives": 0}
 var _second: PackedFloat32Array = []
 var _last: int = 0
 var _sampling: bool = false
@@ -142,6 +142,9 @@ func _sample() -> void:
 		_counts["fires"] = arena.city.fire_count() if arena and arena.city else 0
 		_counts["nodes"] = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 		_counts["ram_mb"] = int(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0)
+		_counts["draw_calls"] = RenderingServer.viewport_get_render_info(get_viewport().get_viewport_rid(),
+			RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		_counts["primitives"] = int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 	if f % 30 == 0 or not _counts.has("lights"):
 		var emitters: int = 0
 		for n: Node in get_tree().root.find_children("*", "GPUParticles3D", true, false):
@@ -168,8 +171,7 @@ func _sample() -> void:
 			mx = maxf(mx, v)
 		rows.append("%.0f,%.2f,%.2f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d" % [_t, mean, mx, _counts["particles"], _counts["emitters"],
 			_counts["lights"], _counts["shadowed"], _counts["bodies"], _counts["fires"], _counts["nodes"], _counts["ram_mb"],
-			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
-			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))])
+			_counts["draw_calls"], _counts["primitives"]])
 		_second.clear()
 	_own_usec = Time.get_ticks_usec() - now
 
@@ -211,6 +213,9 @@ func _report() -> void:
 	check(int(peak["lights"]) <= budgets.lights_shadowless + budgets.lights_shadowed, "dynamic lights within budget (%d)" % peak["lights"])
 	check(int(peak["shadowed"]) <= budgets.lights_shadowed, "shadowed lights within budget (%d / %d)" % [peak["shadowed"], budgets.lights_shadowed])
 	check(int(peak["ram_mb"]) <= budgets.ram_mb, "RAM within budget (%d MB)" % peak["ram_mb"])
+	if int(peak["primitives"]) > 0:  # a real renderer
+		check(int(peak["draw_calls"]) <= budgets.draw_calls, "main view draw calls within budget (peak %d / %d)" % [peak["draw_calls"], budgets.draw_calls])
+		check(int(peak["primitives"]) <= budgets.triangles, "triangles within budget (peak %d / %d)" % [peak["primitives"], budgets.triangles])
 	if kind == &"streaming_sprint":  # spec v2.3 4.5: the hitch test at 100 m/s
 		var st: ChunkStreamer = (scene as StreamWorld).streamer
 		check(st.commit_usec_peak <= 4000, "loading takes at most 4 ms of a frame (peak %.2f ms: %s)" % [st.commit_usec_peak / 1000.0, st.step_peak_what])

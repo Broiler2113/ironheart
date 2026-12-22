@@ -364,9 +364,13 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   on the `ambient_now` global, `ambient_motion.gdshaderinc`; the crowd's
   poses baked from `civilian.glb`, `tools/derive_civilian.py`), tuned in
   `data/city/ambient.tres` (`AmbientConfig`), shown at
-  `QualityPreset.ambient_life` times the governor's AMBIENT knob. Tree
-  kinds draw their `LOD_` billboards past `ScatterDef.impostor`.
-  `perf_streaming_sprint` is the 100 m/s hitch test.
+  `QualityPreset.ambient_life` times the governor's AMBIENT knob; people
+  walk in crowds (`AmbientSim.group` takes the turns). Capture token
+  "street" looks down an edge street. Tree kinds draw their `LOD_`
+  billboards past `ScatterDef.impostor`. `perf_streaming_sprint` is the
+  100 m/s hitch test; `perf_dense_*` gate main-view draw calls and
+  triangles only under a display (`xvfb-run godot --path . <scene>`).
+  Captures turn the governor off (software rendering would degrade it all).
 
 ## Run / test
 

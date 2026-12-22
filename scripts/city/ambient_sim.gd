@@ -30,6 +30,7 @@ var next := PackedFloat32Array()  ## when it reaches `goal`
 var goal := PackedFloat32Array()  ## the next crossing ahead
 var state := PackedByteArray()
 var look := PackedFloat32Array()  ## cars: paint index; people: cycle phase, or yaw when down
+var group := PackedInt32Array()  ## whose turns it takes (a crowd's first member; else itself)
 var _rng := RandomNumberGenerator.new()
 var _seed: int = 0
 
@@ -62,7 +63,28 @@ func setup(blocks: Array[Rect2], street: float, p_cfg: AmbientConfig, p_seed: in
 	next.resize(n)
 	goal.resize(n)
 	look.resize(n)
+	group.resize(n)
+	var left: int = 0  ## members still to place behind the crowd's first
 	for i: int in n:
+		group[i] = i
+		if i > cars and left > 0:  # walks a step behind the one before, in its crowd
+			left -= 1
+			group[i] = group[i - 1]
+			axis[i] = axis[i - 1]
+			line[i] = line[i - 1]
+			dir[i] = dir[i - 1]
+			t[i] = t[i - 1] - dir[i] * _rng.randf_range(0.6, 1.6)
+			off[i] = signf(off[i - 1]) * (street * 0.5 + cfg.sidewalk * _rng.randf_range(0.3, 1.4))
+			look[i] = _rng.randf()
+			speed[i] = cfg.walk_speed
+			state[i] = State.MOVING
+			_set_off(i, 0.0)
+			if goal[i] != goal[i - 1]:  # not behind a crossing it would turn at alone: beside the one before
+				t[i] = t[i - 1]
+				_set_off(i, 0.0)
+			continue
+		if i >= cars:
+			left = _rng.randi_range(0, maxi(cfg.crowd, 1) - 1)
 		axis[i] = _rng.randi() % 2
 		var lines: PackedFloat32Array = zs if axis[i] == 0 else xs
 		var along: PackedFloat32Array = xs if axis[i] == 0 else zs
@@ -77,7 +99,7 @@ func setup(blocks: Array[Rect2], street: float, p_cfg: AmbientConfig, p_seed: in
 		else:
 			look[i] = _rng.randf()
 			speed[i] = cfg.walk_speed
-			off[i] = cfg.sidewalk * (1.0 if _rng.randf() < 0.5 else -1.0)
+			off[i] = (street * 0.5 + cfg.sidewalk) * (1.0 if _rng.randf() < 0.5 else -1.0)
 		_set_off(i, 0.0)
 
 
@@ -186,7 +208,7 @@ func _turn_at(i: int, c: float, threat: Vector3) -> float:
 ## A draw in [0, 1) fixed by the agent, where it is and what for, so a path
 ## does not depend on when the agent is woken.
 func _roll(i: int, c: float, what: int) -> float:
-	return float(hash([i, roundi(c * 10.0), roundi(line[i] * 10.0), what, _seed]) % 10007) / 10007.0
+	return float(hash([group[i], roundi(c * 10.0), roundi(line[i] * 10.0), what, _seed]) % 10007) / 10007.0
 
 
 ## Sets off from t at time `at` towards the next crossing ahead.

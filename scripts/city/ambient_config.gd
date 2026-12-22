@@ -5,14 +5,15 @@ extends Resource
 ## them), speeds, lanes and when traffic and people react to the monster.
 
 @export_group("Counts")
-@export var cars: int  ## driving cars (spec: 25+ vehicles a km of road with the parked ones)
+@export var cars: int  ## driving cars (spec v2.3 4.1: 25+ a km of road at full density)
 @export var people: int
+@export var crowd: int  ## people walk in groups of 1 to this many, who take the same turns
 @export_group("Movement")
 @export var car_speed: float  ## m/s
 @export var walk_speed: float
 @export var run_speed: float
 @export var car_lane: float  ## a car's offset right of the street's centre line (m)
-@export var sidewalk: float  ## people's offset either side of the centre line (m)
+@export var sidewalk: float  ## people walk this far in from the kerb (m; the block's edge)
 @export var turn_chance: float  ## of turning at a crossing, when not fleeing
 @export var walk_rate: float  ## walk cycles a second
 @export var run_rate: float

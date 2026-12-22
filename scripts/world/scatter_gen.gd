@@ -8,7 +8,7 @@ extends RefCounted
 ## call it).
 
 ## The sidewalk band outside a block's edge (m); parked cars stand at 5.
-const KERB := Vector2(0.8, 3.4)
+const KERB := Vector2(0.3, 1.1)  ## in from the kerb, on the sidewalk (the block's edge; lots start lot_margin in)
 const TRIES: int = 12
 const STRIDE: int = 5  ## x, y, z, yaw, scale per instance
 const FILL: float = 0.65  ## Bridson's points per spacing² of area
@@ -76,7 +76,7 @@ static func _kerb(d: ScatterDef, r: Rect2, rng: RandomNumberGenerator, density: 
 		var out_dir: Vector2 = side[3]
 		var t: float = rng.randf() * d.spacing
 		while t < length:
-			var p: Vector2 = from + along * t + out_dir * rng.randf_range(KERB.x, KERB.y)
+			var p: Vector2 = from + along * t - out_dir * rng.randf_range(KERB.x, KERB.y)
 			t += d.spacing * (1.0 + rng.randf())
 			if rng.randf() < keep * _clump(d, p, density) and _free(p, d.spacing, taken):
 				_take(p, d.spacing, taken)

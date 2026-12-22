@@ -4,13 +4,14 @@
 
 [resource]
 script = ExtResource("1")
-cars = 1000
-people = 800
+cars = 1300
+people = 1400
+crowd = 6
 car_speed = 11.0
 walk_speed = 1.4
 run_speed = 4.5
 car_lane = 3.5
-sidewalk = 9.0
+sidewalk = 0.7
 turn_chance = 0.35
 walk_rate = 1.0
 run_rate = 1.6

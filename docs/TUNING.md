@@ -703,10 +703,11 @@ the fallen always stay drawn.
 
 | Field | Purpose | Safe range |
 |---|---|---|
-| cars, people | Driving cars and people on the streets at full density (spec: 25+ vehicles a km of road; the core has about 42 km) | 0 – 2000 |
+| cars, people | Driving cars and people on the streets at full density (spec: 25+ vehicles a km of road; the core has about 42 km) | 1100 – 2000, 0 – 2000 |
+| crowd | People walk in groups of 1 to this many, who take the same turns | 1 – 8 |
 | car_speed, walk_speed, run_speed | m/s | 6 – 20, 1 – 2, 3 – 6 |
 | car_lane | A car's offset right of the street's centre line (m) | 2 – 5 |
-| sidewalk | People's offset either side of the centre line (m; inside the street's half width) | 6 – 10 |
+| sidewalk | How far in from the kerb people walk (m; the sidewalk is the block's edge, lots start `lot_margin` in) | 0.4 – 1.2 |
 | turn_chance | Chance of turning at a crossing when not fleeing | 0 – 0.6 |
 | walk_rate, run_rate | Animation cycles a second | 0.8 – 1.2, 1.2 – 2 |
 | abandon_radius | Cars this close to the monster stop for good (inside `flee_radius`) | 60 – 200 |

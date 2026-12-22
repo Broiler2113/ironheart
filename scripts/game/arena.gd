@@ -269,13 +269,20 @@ func _exit_tree() -> void:
 
 
 ## DebugOverlay --capture-setup hook: "aerial" looks over the map from high
-## above its south edge.
+## above its south edge; "street" down a street of the core from a lamp
+## post's height (the traffic and crowds).
 func debug_capture_setup(setup: String) -> void:
-	if setup.split(",").has("aerial"):
+	var toks: PackedStringArray = setup.split(",")
+	if toks.has("aerial") or (toks.has("street") and city and city.ambient):
 		var cam := Camera3D.new()
 		cam.far = 6000.0
 		add_child(cam)
-		cam.look_at_from_position(Vector3(0.0, 560.0, 1050.0), Vector3(0.0, 0.0, -80.0))
+		if toks.has("aerial"):
+			cam.look_at_from_position(Vector3(0.0, 560.0, 1050.0), Vector3(0.0, 0.0, -80.0))
+		else:
+			var s: AmbientSim = city.ambient.sim
+			var z: float = s.zs[1]  # an edge street, far from the monster's start: not yet evacuated
+			cam.look_at_from_position(Vector3(s.xs[1] - 6.0, 9.0, z + 4.0), Vector3(s.xs[1] + 120.0, 0.0, z))
 		cam.make_current()
 
 
