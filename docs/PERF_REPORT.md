@@ -209,6 +209,32 @@ every 0.1 s; `LightBudget` keeps 24 lights (2 shadowed) on by priority
 over distance; neighbouring fires share a smoke column and far fires drop
 their flames. blood_storm's sprays are S8's.
 
+## After S8 (0.10.0)
+
+The full check at 0.10.0 (Medium, headless, 30 s each). Blood sprays now
+fill `perf_blood_storm`: bursts of every kind every 0.1 s around the
+monster, an arterial jet on it every 4 s (14 s each) and a blood storm
+every 8 s. It gates the blood category: 15,000 particles sustained and
+60,000 at peak (spec v2.3 8.3).
+
+| Scenario | Frame p50 / p95 / p99 (ms) | Particles avg / peak | x S0 avg / peak | Overdraw p95 peak |
+|---|---|---|---|---|
+| blood_storm | 4.2 / 8.0 / 10.7 | 13,498 / 20,268 (blood 12,529 / 19,530) | 12.1 / 8.6 | 3.0 |
+| monster_plus_4_mechs | 8.9 / 15.4 / 18.2 | 10,063 / 15,395 | 2.6 / 1.3 | 3.2 |
+| mass_collapse | 4.3 / 8.9 / 11.5 | 1,538 / 6,220 | 3.9 / 1.6 | 5.6 |
+| fire_spread_forest | 4.6 / 8.4 / 11.5 | 4,153 / 7,218 | 10.7 / 5.6 | 2.8 |
+| dense_downtown | 3.7 / 8.9 / 13.4 | 3,545 / 13,130 | 8.2 / 8.5 | 1.2 |
+| dense_forest | 4.0 / 6.3 / 7.4 | 3,038 / 5,908 | — | 1.4 |
+| storm_weather | 4.6 / 10.1 / 14.9 | 5,952 / 14,949 | 13.3 / 9.6 | 1.1 |
+| persistent_rubble_1m | 5.9 / 10.7 / 12.9 | 2,067 / 4,608 | — | 0.0 |
+| streaming_sprint | 2.9 / 7.4 / 9.7 | 0 / 0 | — | 0.0 |
+
+`EffectMetrics` now spreads a box emitter (storms, curtains) over its box
+(DEVIATIONS P6.34); before, a storm's 5,000 drops counted as one point and
+read 28.7 layers. Particle counts differ from "After S7" where fires and
+weather drew more in these runs (fire spread, storm timing vary between
+runs).
+
 ## Governor and tiers
 
 - **Tiers** are `data/settings/quality_*.tres` (`QualityPreset`, DEVIATIONS
