@@ -24,6 +24,7 @@ windows_per_cell = 3
 lit_chance = 0.4
 roof = 2
 structure = ExtResource("2")
+hero_shards = 60
 facade = ExtResource("3")
 weakness = 0.8
 column_hp = 700.0

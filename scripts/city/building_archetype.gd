@@ -35,6 +35,9 @@ enum Roof { FLAT, WATER_TOWER, ANTENNA }
 @export var weakness: float
 ## Spec v2.3 6.1: columns and slabs, and walls (window panels or masonry).
 @export var structure: MaterialDef
+## Spec v2.3 6.3 hero set piece: its landed sections shatter at runtime
+## into up to this many Voronoi shards (0: baked patterns).
+@export var hero_shards: int
 @export var facade: MaterialDef
 @export var column_hp: float
 @export var wall_hp: float

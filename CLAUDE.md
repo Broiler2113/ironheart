@@ -330,6 +330,13 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   volume), `hang` (rebar pins), building hits by energy; `structural_collapse`
   scenario, `test_destruction`. `WorkScheduler` runs a queue's next job in a
   frame only if one like its last still fits. Capture token "collapse".
+- P6c S5 set pieces: `VoronoiShatter` (static: convex cells of a box from
+  bisector planes, meshes, volumes) and `HeroShatter` (a node cutting a
+  landed landmark section a few shards a frame, `WorkScheduler` "detach");
+  `BuildingArchetype.hero_shards`; spans sag (`CityLayout.span_sag`,
+  `Building.max_sag`) and hinge at the tear; `DebrisPool` craters
+  (`RubbleConfig` "Craters"); `Prop.scorch` from `City._add_fire`;
+  `set_pieces` scenario, `test_set_pieces`; capture token "shatter".
 
 ## Run / test
 

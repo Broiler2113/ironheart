@@ -1278,3 +1278,22 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
 - P6.22 `BotPilot` keeps clear of intact hazards whose blast would reach
   it: its own footfalls set off a gas station under it, and the chain
   killed it in `playthrough_win`.
+
+### P6c S5 destruction set pieces
+
+- P6.23 Hero set pieces (6.3): only the landmark (`hero_shards` 60) shatters
+  at runtime, one section at a time (`HeroShatter.busy`); its convex shards
+  are their own bodies that freeze where they rest. They are not registry
+  records (those are boxes), so they are not packed by the streamer. The
+  shatter holds its body slots in the debris cap (`DebrisPool.reserve`,
+  which freezes the longest-resting pieces to make room; under 8 slots it
+  falls back to the baked patterns); a shard freezes after resting 1 s, or
+  after 15 s awake.
+- P6.24 Craters (6.5) are a scorch and crack stain plus a rim of rubble
+  records; the ground itself is not deformed.
+- P6.25 Bridges and elevated highways (6.5): a span sinks `span_sag` m
+  through its pre-fall stages, and a section with live deck beside it
+  hinges at the tear (`StressGraph.topple` counts same-floor neighbours).
+- P6.26 Tanks spill as a scorch stain under the fire they start; props in a
+  fire char (vehicles become dark wrecks, trees burn through and fall); a
+  lit lamp post that falls throws sparks. No separate pole prop.

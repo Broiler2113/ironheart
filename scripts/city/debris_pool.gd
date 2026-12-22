@@ -61,6 +61,10 @@ var _woken_frame: int = -1
 var material: MaterialDef = null
 ## Pieces split into their next fracture level.
 var fractured: int = 0
+## Craters left by blasts.
+var craters: int = 0
+## Body slots held by awake hero shards (HeroShatter): the cap counts them.
+var reserved: int = 0
 ## Rebar hangs that snapped.
 var rebar_snaps: int = 0
 var _gen := PackedInt32Array()  ## per body: bumped on every start (stale entries)
@@ -369,8 +373,29 @@ func _probed_physics_process(delta: float) -> void:
 		_update_ring()
 
 
+## Holds up to `n` body slots for hero shards (spec 6.3), freezing the
+## pieces that have rested longest to make room; returns how many it holds
+## (HeroShatter hands each back as its shard freezes).
+func reserve(n: int) -> int:
+	var got: int = 0
+	while got < n:
+		if _order.size() + reserved >= cap:
+			var best: int = -1
+			for j: int in _order:
+				if _slow[j] > 0.0 and (best < 0 or _slow[j] > _slow[best]):
+					best = j
+			if best < 0:
+				break
+			_order.erase(best)
+			_settle(best)
+			_release(best)
+		reserved += 1
+		got += 1
+	return got
+
+
 func _free_body() -> int:
-	var i: int = _life.find(0.0)
+	var i: int = _life.find(0.0) if _order.size() + reserved < cap else -1
 	if i >= 0:
 		return i
 	# Every body busy: freeze the piece that has rested longest, if any.
@@ -467,6 +492,23 @@ func _release(i: int) -> void:
 	b.freeze = true
 	b.process_mode = Node.PROCESS_MODE_DISABLED
 	b.global_position = Vector3(0.0, -500.0 - float(i) * 10.0, 0.0)
+
+
+## Spec 6.5 roads: a crater where a big blast met the ground: a scorch and
+## cracks in the stain layer and a rim of rubble records (they raise the
+## heightfield; the ground itself stays flat).
+func _crater(pos: Vector3, radius: float) -> void:
+	var r: float = clampf(radius * 0.45, 2.0, 12.0)
+	VfxManager.ground_stain(&"scorch", pos, r * 2.6, Color(0.1, 0.09, 0.08, 0.8))
+	VfxManager.ground_stain(&"crack", pos, r * 3.4, Color(0.3, 0.29, 0.28, 0.6))
+	var rng: RandomNumberGenerator = RunRng.stream(&"fx")
+	var s: float = cfg.crater_piece_size
+	for k: int in cfg.crater_pieces:
+		var a: float = TAU * (float(k) + rng.randf() * 0.6) / float(cfg.crater_pieces)
+		var at: Vector3 = to_local(pos + Vector3(cos(a), 0.0, sin(a)) * r * rng.randf_range(0.85, 1.15))
+		var b := Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_scale(Vector3(s * rng.randf_range(0.8, 1.6), s * rng.randf_range(0.5, 0.9), s * rng.randf_range(0.8, 1.4)))
+		_mark(registry.put_new(_on_surface(Transform3D(b, at)), cfg.crater_color))
+	craters += 1
 
 
 ## Rebar: hangs count down, then snap; the bars draw from anchor to piece.
@@ -704,6 +746,8 @@ func _notification(what: int) -> void:
 # --- wake hookups -------------------------------------------------------------------------
 
 func _on_explosion(pos: Vector3, radius: float, damage: float) -> void:
+	if cfg.crater_damage > 0.0 and damage >= cfg.crater_damage and pos.y < radius * 0.5:
+		_crater(pos, radius)
 	# Spec 6.4: the blast's energy per cubic metre falls off over its radius;
 	# pieces it gives more than their fracture energy break (queued).
 	var c: Vector3 = to_local(pos)

@@ -261,6 +261,9 @@ func start_fire(pos: Vector3, radius: float, time: float) -> void:
 
 
 func _add_fire(at: Vector2, radius: float, time: float) -> void:
+	if prop_field:  # spec 6.5: what stands in a fire chars; trees burn through
+		for p: Prop in prop_field.in_ring(Vector3(at.x, 0.0, at.y), 0.0, radius):
+			p.scorch()
 	_fires = _fires.filter(_alive)
 	while _fires.size() >= layout.max_fires:
 		_fires.pop_front().queue_free()
@@ -504,7 +507,9 @@ func debug_capture_setup(setup: String) -> void:
 		cam.look_at_from_position(c + Vector3(30.0, 35.0, 10.0), c + Vector3(0.0, 0.0, -50.0))
 		cam.make_current()
 	if setup.split(",").has("collapse"):
-		_debug_collapse()
+		_debug_collapse(false)
+	if setup.split(",").has("shatter"):
+		_debug_collapse(true)
 	if setup.split(",").has("decals"):
 		var c: Vector3 = GameState.mech.global_position if GameState.mech else Vector3.ZERO
 		var kinds: Array[StringName] = [&"scorch", &"blood", &"acid", &"crack"]
@@ -515,25 +520,28 @@ func debug_capture_setup(setup: String) -> void:
 
 ## Capture "collapse" (spec v2.3 S4 review): the nearest concrete block of
 ## five floors or more loses its ground columns on one side; a camera 90 m
-## off watches the progressive collapse.
-func _debug_collapse() -> void:
+## off watches the progressive collapse. "shatter": the landmark loses all
+## of them (its landed sections cut into Voronoi shards).
+func _debug_collapse(hero: bool) -> void:
 	var c: Vector3 = GameState.mech.global_position if GameState.mech else Vector3.ZERO
 	var best: Building = null
 	for b: Building in buildings:
-		if b.archetype.structure and b.archetype.structure.rebar and b.grid.ny >= 5 and b.archetype.kind == BuildingArchetype.Kind.TOWER \
-				and (best == null or b.global_position.distance_to(c) < best.global_position.distance_to(c)):
+		var fits: bool = b.archetype.hero_shards > 0 if hero else \
+			b.archetype.structure and b.archetype.structure.rebar and b.grid.ny >= 5 and b.archetype.kind == BuildingArchetype.Kind.TOWER
+		if fits and (best == null or b.global_position.distance_to(c) < best.global_position.distance_to(c)):
 			best = b
 	if best == null:
 		return
 	var g: BuildingGrid = best.grid
 	for i: int in g.size():
-		if g.type[i] == BuildingGrid.Cell.COLUMN and g.coords(i).y == 0 and g.coords(i).x >= g.nx - 2:
+		if g.type[i] == BuildingGrid.Cell.COLUMN and g.coords(i).y == 0 and (hero or g.coords(i).x >= g.nx - 2):
 			Combat.hit(best, DamageInfo.make(1.0e6, DamageInfo.Type.EXPLOSIVE, best.to_global(g.center(i)), Vector3.FORWARD, null))
 	var cam := Camera3D.new()
 	cam.far = 3000.0
 	add_child(cam)
-	var mid: Vector3 = best.global_position + Vector3(0.0, best.height() * 0.4, 0.0)
-	cam.look_at_from_position(mid + best.global_basis.x * 70.0 + best.global_basis.z * 55.0 + Vector3(0.0, 10.0, 0.0), mid)
+	var mid: Vector3 = best.global_position + Vector3(0.0, best.height() * (0.15 if hero else 0.4), 0.0)
+	var off: float = 1.4 if hero else 1.0
+	cam.look_at_from_position(mid + (best.global_basis.x * 70.0 + best.global_basis.z * 55.0) * off + Vector3(0.0, 10.0, 0.0), mid)
 	cam.make_current()
 
 

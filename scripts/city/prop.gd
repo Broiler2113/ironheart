@@ -23,6 +23,7 @@ var city: City = null
 var field: PropField = null
 var hp: float = 0.0
 var broken: bool = false
+var charred: bool = false
 var lit: bool = true
 var color: Color = Color.WHITE
 var hop_count: int = 0
@@ -80,6 +81,17 @@ func take_hit(info: DamageInfo, _collider: Object) -> int:
 	return DamageInfo.Hit.BUILDING
 
 
+## Fire under it (spec 6.5): it chars; a tree burns through and falls.
+func scorch() -> void:
+	if charred:
+		return
+	charred = true
+	_tint = color.darkened(0.8)
+	if stats.kind == PropStats.Kind.TREE and not broken:
+		_break(global_position + Vector3(_rng.randf_range(-1.0, 1.0), 0.0, _rng.randf_range(-1.0, 1.0)))
+	draw()
+
+
 ## Lamp posts: bulb on or off (blackouts).
 func set_lit(on: bool) -> void:
 	lit = on
@@ -122,6 +134,8 @@ func _break(from: Vector3) -> void:
 				away = Vector3(_rng.randf_range(-1.0, 1.0), 0.0, _rng.randf_range(-1.0, 1.0))
 			_fall_axis = Vector3.UP.cross(away.normalized()).normalized()
 			_fall = 0.0
+			if stats.kind == PropStats.Kind.LAMP and lit:  # the line it carried shorts out
+				VfxManager.spawn(&"sparks", global_position + Vector3.UP * stats.size.y * 0.9, Vector3.UP, 1.2)
 			set_lit(false)
 			field.activate(self)
 		PropStats.Break.EXPLODE:
@@ -256,6 +270,8 @@ func _explode() -> void:
 		Layers.MECH_HITBOX | Layers.MONSTER_HITBOX | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.PROPS)
 	if stats.fire_time > 0.0:
 		city.start_fire(global_position, stats.fire_radius, stats.fire_time)
+		# Spec 6.1 tanks: what was inside spills and burns where it runs.
+		VfxManager.ground_stain(&"scorch", global_position, stats.fire_radius * 2.2, Color(0.06, 0.05, 0.05, 0.75))
 	if stats.blackout_radius > 0.0:
 		Events.power_failure.emit(at, stats.blackout_radius)
 

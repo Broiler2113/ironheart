@@ -32,3 +32,8 @@ extends Resource
 @export_group("Rebar (spec v2.3 6.1)")
 @export var rebar_color: Color
 @export var rebar_bars: int  ## bars drawn per hanging chunk
+@export_group("Craters (spec v2.3 6.5)")
+@export var crater_damage: float  ## blast damage that leaves a crater (0 = never)
+@export var crater_pieces: int  ## rubble pieces in its rim
+@export var crater_piece_size: float  ## m
+@export var crater_color: Color

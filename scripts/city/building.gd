@@ -518,6 +518,14 @@ func collapse(cells: PackedInt32Array) -> void:
 	set_physics_process(true)
 
 
+## Deepest sag (m) of a span still hanging before it drops.
+func max_sag() -> float:
+	var m: float = 0.0
+	for s: Dictionary in _sections:
+		m = maxf(m, float(s.get("sag", 0.0)))
+	return m
+
+
 func _pre_fall_duration() -> float:
 	if archetype == null:
 		return 0.8
@@ -670,6 +678,10 @@ func _update_sections(delta: float) -> void:
 			# Subtle structural sway during groan/shed stages before dropping.
 			if collapse_stage == &"groan" or collapse_stage == &"shed":
 				node.rotate(s["axis"] as Vector3, sin(_timeline_t * 14.0) * 0.008 * delta)
+			if archetype.kind == BuildingArchetype.Kind.ELEVATED:  # a span sags before it lets go
+				var sag: float = minf(layout.span_sag * delta / maxf(_pre_fall_duration(), 0.1), layout.span_sag - float(s.get("sag", 0.0)))
+				s["sag"] = float(s.get("sag", 0.0)) + sag
+				node.position.y -= sag
 			if float(s["delay"]) <= 0.0:
 				_enter_collapse_stage(&"fall")
 				AudioManager.play_world_delayed(&"debris_whistle", node.global_position)
@@ -726,7 +738,19 @@ func _land(s: Dictionary) -> void:
 	var f: FracturePatterns = layout.fracture
 	var pat: int = _rng.randi() % f.patterns.size()
 	var box := Vector3(half.x * 2.0, 6.0, half.y * 2.0)
-	for k: int in mini(mini(layout.debris_per_section, floori(float(cells) / 6.0) + 1), f.shard_count(pat)):
+	var shards: int = city.debris.reserve(archetype.hero_shards) if archetype.hero_shards > 0 and HeroShatter.busy == null else 0
+	if shards < 8:
+		city.debris.reserved -= shards
+	else:
+		# Spec 6.3 hero set piece: cut at runtime instead of the baked patterns.
+		var hs := HeroShatter.new()
+		hs.name = "HeroShatter"
+		city.add_child(hs)
+		var h: float = clampf(float(cells) / maxf(float(grid.nx * grid.nz), 1.0), 1.0, float(layout.section_floors)) * grid.cell.y
+		hs.start(city.debris, Transform3D(global_basis, at + Vector3(0.0, h * 0.5, 0.0)), Vector3(half.x * 2.0, h, half.y * 2.0), shards,
+			Vector3.UP * 2.0, layout.hero_spread, _rubble_material(), _rng)
+		box = Vector3.ZERO  # no baked chunks
+	for k: int in (0 if box == Vector3.ZERO else mini(mini(layout.debris_per_section, floori(float(cells) / 6.0) + 1), f.shard_count(pat))):
 		var p: Vector3 = at + global_basis * ((f.center(pat, k) + Vector3(0.0, 0.5, 0.0)) * box)
 		var out: Vector3 = (p - at).normalized() * _rng.randf_range(3.0, 10.0)
 		var chunk: Vector3 = (f.half_size(pat, k) * 2.0 * box).clamp(Vector3(1.5, 1.2, 1.5), Vector3(5.0, 3.0, 5.0))

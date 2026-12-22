@@ -160,3 +160,8 @@ extends Resource
 ## Glass cascades: panels within this many cells of a broken one burst, this many seconds per cell of distance later.
 @export var cascade_reach: int
 @export var cascade_step: float
+@export_group("Set pieces (spec v2.3 6.5)")
+## m a bridge or elevated highway span sinks before it drops.
+@export var span_sag: float
+## m/s a hero shatter's shards fly apart.
+@export var hero_spread: float

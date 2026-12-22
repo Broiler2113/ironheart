@@ -551,6 +551,7 @@ highway and dam concrete throughout.
 | weakness | Damage multiplier for its cells |
 | column_hp, wall_hp, slab_hp | Cell HP (±15% seeded jitter) |
 | crack_time, groan_time, shed_time, fall_time, settle_time | Staged collapse timeline durations (s) from initial crack to rubble settle (v2.1 X8) |
+| hero_shards | Spec v2.3 6.3 hero set piece: a landed section shatters at runtime into up to this many Voronoi shards (0 = baked patterns; the landmark 60) |
 
 | Archetype | Footprint | Floors × height | Columns / span | Cell HP (column/wall/slab) | Weakness |
 |---|---|---|---|---|---|
@@ -580,6 +581,13 @@ falloff `1 - 0.75 * d / radius` for area hits.
 | rebar_hold_max | s at most | 2 – 10 |
 | cascade_reach | cells from a broken panel that burst | 1 – 5 |
 | cascade_step | s per cell of distance before a panel bursts | 0.03 – 0.15 |
+
+### Set pieces — `CityLayout` "Set pieces" group (spec v2.3 6.3, 6.5)
+
+| Field | Meaning | Range |
+|---|---|---|
+| span_sag | m a highway span sinks over its pre-fall stages before it drops | 0.5 – 3 |
+| hero_spread | m/s a hero shatter's shards fly apart | 2 – 8 |
 
 ### Props and hazards — `CityLayout` "Props and hazards" group, `data/city/props/*.tres` (`PropStats`)
 
@@ -1496,6 +1504,10 @@ back into bodies.
 | blast_fracture | J/m^3 of blast per point of its damage at the centre (falls off to 0 at its radius) | 400 – 2000 |
 | rebar_color | colour of the bars a hanging chunk dangles from | dark rust |
 | rebar_bars | bars drawn per hanging chunk | 2 – 4 |
+| crater_damage | blast damage at ground level that leaves a crater (0 = never) | 200 – 600 |
+| crater_pieces | rubble records in a crater's rim | 6 – 16 |
+| crater_piece_size | m, rim pieces (jittered) | 0.6 – 1.5 |
+| crater_color | rim rubble colour | dark grey |
 
 ## Materials — `data/city/materials/*.tres` (`MaterialDef`)
 

@@ -236,17 +236,29 @@ static func topple(g: BuildingGrid, cells: PackedInt32Array) -> Dictionary:
 	var c := Vector2.ZERO
 	var under := Vector2.ZERO
 	var held: Array[int] = []
+	var seen: Dictionary = {}
 	var base: int = 0
+	var below: int = 0
 	for i: int in cells:
 		var p: Vector3 = g.center(i)
 		c += Vector2(p.x, p.z)
-		if g.coords(i).y == lowest:
-			base += 1
-			var j: int = i - layer
-			if g.alive[j] != 0:
-				held.append(j)
-				under += Vector2(g.center(j).x, g.center(j).z)
-	if held.is_empty() or held.size() == base:
+		var q: Vector3i = g.coords(i)
+		if q.y != lowest:
+			continue
+		base += 1
+		if g.alive[i - layer] != 0:
+			below += 1
+		# What it still rests on: the cell below, and live cells beside it on
+		# its floor (a span torn from the standing deck hinges at the tear).
+		for d: Vector3i in [Vector3i(0, -1, 0), Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
+			var r: Vector3i = q + d
+			if g.inside(r.x, r.y, r.z):
+				var j: int = g.idx(r.x, r.y, r.z)
+				if g.alive[j] != 0 and not seen.has(j):
+					seen[j] = true
+					held.append(j)
+					under += Vector2(g.center(j).x, g.center(j).z)
+	if held.is_empty() or below == base:
 		return {}
 	c /= float(cells.size())
 	under /= float(held.size())

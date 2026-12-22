@@ -31,3 +31,7 @@ fracture_per_frame = 6
 blast_fracture = 800.0
 rebar_color = Color(0.26, 0.17, 0.12, 1)
 rebar_bars = 3
+crater_damage = 300.0
+crater_pieces = 10
+crater_piece_size = 0.9
+crater_color = Color(0.2, 0.2, 0.21, 1)
