@@ -399,50 +399,99 @@ func test_a5_mech_weapons_modules_and_enemy_chassis() -> void:
 	assert_not_null(load("res://assets/models/mech/enemy/armor_plate_subdiv.glb") as PackedScene, "subdiv armor plate GLB loads")
 
 
-func test_a6_city_grid_fit_industrial_and_vehicles() -> void:
+## Generator libraries still on generated pieces, by the R phase that
+## replaces them (shrink only: the test fails once one turns real).
+const GENERATOR_PENDING: Dictionary = {
+	"res://assets/models/nature/tree_conifer.glb": "R8", "res://assets/models/nature/tree_snow_pine.glb": "R8",
+	"res://assets/models/nature/tree_burned.glb": "R8", "res://assets/models/nature/tree_swamp_cypress.glb": "R8",
+	"res://assets/models/nature/tree_broadleaf.glb": "R8",
+}
+
+
+## v2.4 4.3 generator-input lint: every piece a generator can place (building
+## kits and roof dressing, street props, debris, scatter, trees, kaiju) has a
+## manifest entry whose provenance is sourced or derived.
+func test_generator_inputs_are_real() -> void:
+	var prov: Dictionary = {}  # res:// path -> provenance
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ContentRegistry.MANIFEST_PATH))
+	for e: Dictionary in manifest["entries"]:
+		for p: String in e.get("local_paths", []):
+			prov["res://" + p] = str(e["provenance"])
+	var lib: Dictionary = {}  # path -> what places it
+	for f: String in DirAccess.get_files_at("res://data/city"):
+		if f.begins_with("building_archetype_") and f.ends_with(".tres"):
+			lib[Building.KIT_PATH % (load("res://data/city/" + f) as BuildingArchetype).kit] = f
+	for slug: String in ["roof_tank", "roof_mast", "roof_ac"]:
+		lib[Building.ROOF_PATH % slug] = "Building roof"
+	for f: String in DirAccess.get_files_at("res://data/city/props"):
+		var slot: String = "city.prop." + f.get_basename()
+		if f.ends_with(".tres") and slot != "city.prop.tree":
+			lib[ContentRegistry.resolve_path(slot)] = slot
+	lib[DebrisPool.RUBBLE_PATH] = "DebrisPool"
+	for f: String in DirAccess.get_files_at("res://data/world/scatter"):
+		var d := load("res://data/world/scatter/" + f) as ScatterDef
+		if d != null and not d.tree:
+			lib[d.model] = f
+	for p: String in Prop.BIOME_TREES.values():
+		lib[p] = "Prop.BIOME_TREES"
+	for p: String in MonsterBody.MODELS.values():
+		lib[(load(p) as KaijuModel).scene.resource_path] = p
+	var waiting: Array = []
+	for p: String in lib:
+		var real: bool = str(prov.get(p, "")) in ["sourced", "derived"]
+		if p in GENERATOR_PENDING:
+			assert_false(real, "%s is real now: take it off GENERATOR_PENDING" % p)
+			waiting.append(p)
+		else:
+			assert_true(real, "%s (%s) is %s" % [p, lib[p], prov.get(p, "not in the manifest")])
+	assert_eq(waiting.size(), GENERATOR_PENDING.size(), "every pending piece is still in a library")
+
+
+func test_r7_city_kit_fits_the_grid_and_props() -> void:
 	var summary: Dictionary = ContentRegistry.coverage_summary()
 	assert_eq(int((summary["city_buildings"] as Dictionary)["bound"]), int((summary["city_buildings"] as Dictionary)["total"]), "all city_buildings real")
-	assert_eq(int((summary["city_props"] as Dictionary)["bound"]), int((summary["city_props"] as Dictionary)["total"]), "all city_props real")
-
-	# Automated grid-fit tolerance test: every cell_*.glb fits 4.0m x 3.5m x 4.0m (+/- 0.05m) & <= 1500 tris.
-	var cdir := DirAccess.open("res://assets/models/city")
-	assert_not_null(cdir)
-	var cell_count: int = 0
-	for f: String in cdir.get_files():
-		if not f.ends_with(".glb"):
+	for slot: String in ["city.building.office", "city.building.residential", "city.prop.car", "city.prop.shop", "city.fracture.patterns"]:
+		assert_true(ContentRegistry.is_real(slot), "%s is real" % slot)
+	# Every kit piece fits the 5 x 3 m cell it is cut for (Building scales it), within budget.
+	for kit: String in BuildingArchetype.KIT_ALBEDO:
+		var inst: Node = (load(Building.KIT_PATH % kit) as PackedScene).instantiate()
+		add_child_autofree(inst)
+		for piece: String in Building.KIT_PIECES + ["wall"]:
+			var mi := inst.find_child(piece, true, false) as MeshInstance3D
+			assert_not_null(mi, "%s has %s" % [kit, piece])
+			if mi == null:
+				continue
+			var box: AABB = mi.mesh.get_aabb()
+			assert_lte(maxf(box.size.x, box.size.z), Building.KIT_CELL.x + 0.15, "%s %s fits the cell (cornices overhang) (%s)" % [kit, piece, box.size])
+			assert_lte(box.size.y, Building.KIT_CELL.y + 0.7, "%s %s height (%s)" % [kit, piece, box.size])
+			assert_lte(_collect_nodes_and_tris(mi, {}), 700, "%s %s tris" % [kit, piece])
+		var panel: Mesh = (inst.find_child("panel", true, false) as MeshInstance3D).mesh
+		var mats: Array[String] = []
+		for si: int in panel.get_surface_count():
+			mats.append(panel.surface_get_material(si).resource_name)
+		assert_true(mats.any(func(n: String) -> bool: return n.contains("glass")), "%s panel has glass (%s)" % [kit, mats])
+		assert_eq(mats.size(), 2, "%s panel: one opaque surface (texture array slices) and the glass (%s)" % [kit, mats])
+		assert_true(mats.has("kit_" + kit), "%s panel wears its kit's arrays" % kit)
+		var slices: int = (load("res://assets/models/city/kit_%s_albedo.jpg" % kit) as TextureLayered).get_layers()
+		for si: int in panel.get_surface_count():
+			for u: Vector2 in panel.surface_get_arrays(si)[Mesh.ARRAY_TEX_UV2] as PackedVector2Array:
+				assert_lt(u.x, float(slices), "%s UV2 within the %d slices" % [kit, slices])
+	# Props: real models near their PropStats box, cars one per variant.
+	for st: PropStats in (load("res://data/city/city_layout.tres") as CityLayout).props:
+		if st.kind == PropStats.Kind.TREE:
 			continue
-		var ps: PackedScene = load("res://assets/models/city".path_join(f)) as PackedScene
-		assert_not_null(ps, "city GLB loads: %s" % f)
-		var inst: Node3D = ps.instantiate() as Node3D
-		add_child_autofree(inst)
-		var names: Dictionary = {}
-		var tris: int = _collect_nodes_and_tris(inst, names)
-		assert_true(names.has("Visual"), "%s has Visual" % f)
-		assert_lte(tris, 2500, "%s within city tri budget (%d)" % [f, tris])
-		if f.begins_with("cell_"):
-			var aabb: AABB = _merged_aabb(inst, Transform3D.IDENTITY)
-			assert_lte(aabb.size.x, 4.06, "%s width <= 4.0m (%.2f)" % [f, aabb.size.x])
-			assert_lte(aabb.size.y, 3.56, "%s height <= 3.5m (%.2f)" % [f, aabb.size.y])
-			assert_lte(aabb.size.z, 4.06, "%s depth <= 4.0m (%.2f)" % [f, aabb.size.z])
-			cell_count += 1
-	assert_gte(cell_count, 8, "all 8 modular cell GLBs verified on 4x3.5x4m grid")
-
-	# Industrial hazards have Visual + GraphNode markers; lamp post has LightPoint.
-	for hf: String in ["prop_fuel_tank.glb", "prop_fuel_pump.glb", "prop_canopy.glb", "prop_shop.glb", "prop_transformer.glb"]:
-		var ps: PackedScene = load("res://assets/models/industrial".path_join(hf)) as PackedScene
-		assert_not_null(ps, "industrial GLB loads: %s" % hf)
-		var inst: Node = ps.instantiate()
-		add_child_autofree(inst)
-		var names: Dictionary = {}
-		var tris: int = _collect_nodes_and_tris(inst, names)
-		assert_true(names.has("Visual") and names.has("GraphNode"), "%s has Visual + GraphNode" % hf)
-		assert_lte(tris, 3000, "%s within prop tri budget (%d)" % [hf, tris])
-
-	var lp: Node = (load("res://assets/models/props/prop_lamp_post.glb") as PackedScene).instantiate()
-	add_child_autofree(lp)
-	var lnames: Dictionary = {}
-	_collect_nodes_and_tris(lp, lnames)
-	assert_true(lnames.has("LightPoint"), "lamp post has LightPoint")
+		var am: ArrayMesh = Prop._mesh(st.kind)
+		var box: AABB = am.get_aabb()
+		for a: int in 3:
+			assert_almost_eq(box.size[a], st.size[a] if st.kind != PropStats.Kind.CANOPY or a != 1 else 7.1, maxf(st.size[a] * 0.45, 0.5),
+				"%s size %s vs %s" % [PropStats.Kind.keys()[st.kind], box.size, st.size])
+	for v: int in Prop.CAR_VARIANTS:
+		assert_gt(Prop._mesh(PropStats.Kind.CAR, v).get_surface_count(), 0, "car_%d" % v)
+	var rubble: Node = (load(DebrisPool.RUBBLE_PATH) as PackedScene).instantiate()
+	add_child_autofree(rubble)
+	for n: String in ["chunk", "rebar"]:
+		var box: AABB = (rubble.find_child(n, true, false) as MeshInstance3D).mesh.get_aabb()
+		assert_almost_eq(box.size.length(), sqrt(3.0), 0.02, "%s fits the unit cube" % n)
 
 
 func _merged_aabb(n: Node, parent_xf: Transform3D) -> AABB:

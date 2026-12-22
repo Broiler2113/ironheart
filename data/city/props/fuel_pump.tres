@@ -6,7 +6,7 @@
 script = ExtResource("1")
 kind = 4
 hp = 100.0
-size = Vector3(1.2, 2.2, 0.8)
+size = Vector3(1.1, 2.2, 0.9)
 break_mode = 2
 explode_chance = 1.0
 blast_damage = 220.0

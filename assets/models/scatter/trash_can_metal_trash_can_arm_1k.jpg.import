@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://l8loxee1ltky"
-path="res://.godot/imported/trash_can_metal_trash_can_arm_1k.jpg-f8dda6ebca8e89419a330fc50c819f8c.ctex"
+path.s3tc="res://.godot/imported/trash_can_metal_trash_can_arm_1k.jpg-f8dda6ebca8e89419a330fc50c819f8c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "10ef8dada4df626b4cf971893bc5ab2c"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/scatter/trash_can_metal_trash_can_arm_1k.jpg"
-dest_files=["res://.godot/imported/trash_can_metal_trash_can_arm_1k.jpg-f8dda6ebca8e89419a330fc50c819f8c.ctex"]
+dest_files=["res://.godot/imported/trash_can_metal_trash_can_arm_1k.jpg-f8dda6ebca8e89419a330fc50c819f8c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

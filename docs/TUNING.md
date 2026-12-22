@@ -547,7 +547,8 @@ highway and dam concrete throughout.
 | footprint_min, footprint_max, floors_min, floors_max, floor_height | Size in cells and floors; floor height (m) |
 | column_spacing, max_span | Columns every N cells; how many cells a floor reaches from a grounded column |
 | setback_at | Floor share above which the floors step in one cell (0 = none) |
-| facade_color, color_jitter, glass_color, windows_per_cell, lit_chance | Look |
+| kit | Facade kit: "apartments" (plaster) or "factory" (brick), `assets/models/city/kit_<kit>.glb` |
+| facade_color, color_jitter, glass_color, windows_per_cell, lit_chance | Look: facade_color multiplies the kit's textures (above 1 lightens); no windows (0) draws plain walls |
 | roof | FLAT, WATER_TOWER or ANTENNA |
 | weakness | Damage multiplier for its cells |
 | column_hp, wall_hp, slab_hp | Cell HP (±15% seeded jitter) |

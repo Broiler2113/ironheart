@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bow2rpvfxbs8b"
-path="res://.godot/imported/lpg_tank_small_lpg_tank_arm_1k.jpg-45ac8303da18fbb498db8d0a9b390157.ctex"
+path.s3tc="res://.godot/imported/lpg_tank_small_lpg_tank_arm_1k.jpg-45ac8303da18fbb498db8d0a9b390157.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7b94aaba8f1d60c74df1a64353ab98c0"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/scatter/lpg_tank_small_lpg_tank_arm_1k.jpg"
-dest_files=["res://.godot/imported/lpg_tank_small_lpg_tank_arm_1k.jpg-45ac8303da18fbb498db8d0a9b390157.ctex"]
+dest_files=["res://.godot/imported/lpg_tank_small_lpg_tank_arm_1k.jpg-45ac8303da18fbb498db8d0a9b390157.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

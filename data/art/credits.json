@@ -323,17 +323,6 @@
       "approval": "approved"
     },
     {
-      "id": "authored_city_modular",
-      "name": "IRONHEART Modular Destructible City Kit (13 GLBs)",
-      "type": "model",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py",
-      "approval": "approved"
-    },
-    {
       "id": "authored_cockpit_kits",
       "name": "IRONHEART Retro-Industrial Cockpit Interiors (6 variants)",
       "type": "model",
@@ -353,17 +342,6 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
       "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_industrial_hazards",
-      "name": "IRONHEART Industrial Hazard Props (5 GLBs)",
-      "type": "model",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py",
       "approval": "approved"
     },
     {
@@ -400,6 +378,17 @@
       "approval": "approved"
     },
     {
+      "id": "city_kit",
+      "name": "City kit: building cells, roof dressing, street props, cars, rubble",
+      "type": "model",
+      "author": "Poly Haven artists (see the sources); GGBotNet, Mehozavr (OpenGameArt.org)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/modular_urban_apartments_facade",
+      "approval": "approved"
+    },
+    {
       "id": "oga_animated_human",
       "name": "Animated Human",
       "type": "model",
@@ -419,6 +408,28 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "OpenGameArt.org",
       "source_url": "https://opengameart.org/content/mech-character-model",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_psx_cars",
+      "name": "PSX Style Cars",
+      "type": "model",
+      "author": "GGBotNet",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/psx-style-cars",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_uaz_452",
+      "name": "UAZ-452 utility van (lowpoly)",
+      "type": "model",
+      "author": "Mehozavr",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/uaz-452-utility-van-lowpoly",
       "approval": "approved"
     },
     {
@@ -477,6 +488,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_exterior_aircon_unit",
+      "name": "Exterior Aircon Unit",
+      "type": "model",
+      "author": "Monsta3D",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/exterior_aircon_unit",
+      "approval": "approved"
+    },
+    {
       "id": "ph_fern_02",
       "name": "Fern 02",
       "type": "model",
@@ -518,6 +540,39 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/modular_chainlink_fence",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_modular_electricity_poles",
+      "name": "Modular Electricity Poles",
+      "type": "model",
+      "author": "James Ray Cock",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/modular_electricity_poles",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_modular_factory_facade",
+      "name": "Modular Factory Facade",
+      "type": "model",
+      "author": "James Ray Cock",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/modular_factory_facade",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_modular_urban_apartments_facade",
+      "name": "Modular Urban Apartments Facade",
+      "type": "model",
+      "author": "James Ray Cock",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/modular_urban_apartments_facade",
       "approval": "approved"
     },
     {
@@ -642,6 +697,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_street_lamp_01",
+      "name": "Street Lamp 01",
+      "type": "model",
+      "author": "Josh Dean",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/street_lamp_01",
+      "approval": "approved"
+    },
+    {
       "id": "ph_trashbag",
       "name": "Trashbag",
       "type": "model",
@@ -661,6 +727,39 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/tree_stump_01",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_utility_box_01",
+      "name": "Utility Box 01",
+      "type": "model",
+      "author": "James Ray Cock",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/utility_box_01",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_utility_box_02",
+      "name": "Utility Box 02",
+      "type": "model",
+      "author": "James Ray Cock",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/utility_box_02",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_wooden_bucket_02",
+      "name": "Wooden Bucket 02",
+      "type": "model",
+      "author": "James Ray Cock",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/wooden_bucket_02",
       "approval": "approved"
     },
     {

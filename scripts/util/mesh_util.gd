@@ -130,6 +130,46 @@ static func merged(parts: Array, material: Material, am: ArrayMesh = null) -> Ar
 	return am
 
 
+static var _scenes: Dictionary = {}  ## "path|node|xform" -> ArrayMesh
+
+
+## A real model's meshes (a GLB; under its node `only` when given) merged
+## into one ArrayMesh through `xf`: a surface per source material, which it
+## keeps. Cached: callers that change materials duplicate it.
+static func from_scene(path: String, only: String = "", xf := Transform3D.IDENTITY) -> ArrayMesh:
+	var key: String = "%s|%s|%s" % [path, only, xf]
+	if _scenes.has(key):
+		return _scenes[key] as ArrayMesh
+	var root: Node = (load(path) as PackedScene).instantiate()
+	var by_mat: Dictionary = {}  ## Material -> SurfaceTool
+	_gather(root if only == "" else root.find_child(only, true, false), xf, by_mat)
+	root.free()
+	# Through an ImporterMesh for LODs (the GLB's own are lost in the merge).
+	var im := ImporterMesh.new()
+	for mt: Material in by_mat:
+		var st := by_mat[mt] as SurfaceTool
+		st.index()
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays(), [], {}, mt)
+	im.generate_lods(25.0, 60.0, [])
+	var am: ArrayMesh = im.get_mesh()
+	_scenes[key] = am
+	return am
+
+
+static func _gather(n: Node, xf: Transform3D, by_mat: Dictionary) -> void:
+	var mi := n as MeshInstance3D
+	if mi != null and mi.mesh != null:
+		for si: int in mi.mesh.get_surface_count():
+			var mt: Material = mi.mesh.surface_get_material(si)
+			if not by_mat.has(mt):
+				var st := SurfaceTool.new()
+				st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				by_mat[mt] = st
+			(by_mat[mt] as SurfaceTool).append_from(mi.mesh, si, xf)
+	for c: Node in n.get_children():
+		_gather(c, xf * (c as Node3D).transform if c is Node3D else xf, by_mat)
+
+
 ## Merges the plain mesh pieces directly under `parent` (no children of
 ## their own, not in `keep`) that share a material and shadow setting into
 ## one MeshInstance3D: one draw call, and one per shadow cascade, instead of

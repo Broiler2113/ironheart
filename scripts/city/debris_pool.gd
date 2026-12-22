@@ -46,7 +46,13 @@ var _shed: Array[Node] = []  ## what shed each chunk (it does not hurt them)
 var _order: Array[int] = []  ## active bodies, oldest first
 var _queue: Array[Dictionary] = []  ## spawns waiting for a body
 var _mats: Dictionary = {}  ## rgba32 -> material (a handful of facade tints)
-var _mesh: BoxMesh = null
+## The pieces' and the rebar's real meshes (tools/derive_city_kit.py: a
+## rock and a threaded bolt fitted to the unit cube, scaled to each box).
+const RUBBLE_PATH: String = "res://assets/models/city/rubble.glb"
+## The rock's and the bolt's texture mean albedo: tints divide by them.
+const ROCK_ALBEDO := Color(0.47, 0.38, 0.30)
+const BOLT_ALBEDO := Color(0.47, 0.45, 0.42)
+var _mesh: Mesh = null
 var _rubble_mat: StandardMaterial3D = null
 var _cell_mmi: Dictionary = {}  ## cell -> MultiMeshInstance3D (small pieces)
 var _block_mmi: Dictionary = {}  ## block -> MultiMeshInstance3D (big pieces)
@@ -84,7 +90,7 @@ func setup(p_cap: int, p_layout: CityLayout) -> void:
 	registry.slope = cfg.heap_slope
 	set_meta(&"rubble", true)  # what the mech's slide collisions read
 	set_notify_transform(true)
-	_mesh = BoxMesh.new()
+	_mesh = MeshUtil.from_scene(RUBBLE_PATH, "chunk")
 	_life.resize(cap)
 	_life.fill(0.0)
 	_slow.resize(cap)
@@ -123,8 +129,8 @@ func setup(p_cap: int, p_layout: CityLayout) -> void:
 	_rebar.name = "Rebar"
 	_rebar.multimesh = MultiMesh.new()
 	_rebar.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	_rebar.multimesh.mesh = _mesh
-	_rebar.material_override = _mat_for(cfg.rebar_color)
+	_rebar.multimesh.mesh = MeshUtil.from_scene(RUBBLE_PATH, "rebar")
+	_rebar.material_override = _tinted(_rebar.multimesh.mesh, cfg.rebar_color, BOLT_ALBEDO)
 	_rebar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_rebar)
 
@@ -675,8 +681,9 @@ func _build_block(bk: Vector2i) -> void:
 
 func _new_mmi(label: String, range_end: float) -> MultiMeshInstance3D:
 	if _rubble_mat == null:
-		_rubble_mat = MeshUtil.mat(Color(0.85, 0.85, 0.85), 0.95)  # the bodies' darkened tint
+		_rubble_mat = _mat_for(Color.WHITE)  # the bodies' darkened tint
 		_rubble_mat.vertex_color_use_as_albedo = true
+		_rubble_mat.vertex_color_is_srgb = true
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -831,5 +838,12 @@ func _hit_building(b: Building, i: int) -> void:
 func _mat_for(color: Color) -> StandardMaterial3D:
 	var key: int = color.to_rgba32()
 	if not _mats.has(key):
-		_mats[key] = MeshUtil.mat(color.darkened(0.15), 0.95)
+		_mats[key] = _tinted(_mesh, color.darkened(0.15), ROCK_ALBEDO)
 	return _mats[key] as StandardMaterial3D
+
+
+## The mesh's own material, its texture tinted to average `color`.
+static func _tinted(mesh: Mesh, color: Color, mean: Color) -> StandardMaterial3D:
+	var m := (mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
+	m.albedo_color = Color(color.r / mean.r, color.g / mean.g, color.b / mean.b)
+	return m

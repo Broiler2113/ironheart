@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxn70nivpk3oy"
-path="res://.godot/imported/rock_flat_rock_09_arm_1k.jpg-a42f5ea7bb0c71423da6cd1c4fe8493d.ctex"
+path.s3tc="res://.godot/imported/rock_flat_rock_09_arm_1k.jpg-a42f5ea7bb0c71423da6cd1c4fe8493d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4acb07ab4f52ab31480bc17c1d6f0cc6"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/scatter/rock_flat_rock_09_arm_1k.jpg"
-dest_files=["res://.godot/imported/rock_flat_rock_09_arm_1k.jpg-a42f5ea7bb0c71423da6cd1c4fe8493d.ctex"]
+dest_files=["res://.godot/imported/rock_flat_rock_09_arm_1k.jpg-a42f5ea7bb0c71423da6cd1c4fe8493d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

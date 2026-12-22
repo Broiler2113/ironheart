@@ -114,8 +114,10 @@ static func chunk_hash(d: Dictionary) -> int:
 
 
 ## Mesh arrays for a chunk, made on the worker: "pads" (block paving and
-## parks, shown at any distance) and "hlod" (one box per building, shown
-## while the chunk is too far for real buildings). Coloured by vertex.
+## parks, shown at any distance; coloured by vertex) and "hlod" (one box
+## per building, shown while the chunk is too far for real buildings: its
+## sides wear the kit's rendered facade a cell and a floor per tile, UV2.x
+## the kit, `hlod_facade.gdshader`).
 ## `tops` (building index -> height) shortens damaged buildings.
 func arrays(d: Dictionary, tops: Dictionary = {}) -> Dictionary:
 	var pads := _Boxes.new()
@@ -134,7 +136,8 @@ func arrays(d: Dictionary, tops: Dictionary = {}) -> Dictionary:
 		if h <= 0.0:
 			continue
 		var p: Vector3 = s["pos"]
-		hlod.add(Vector3(p.x, h * 0.5, p.z), Vector3(float(s["nx"]) * city.cell_size, h, float(s["nz"]) * city.cell_size), arch.facade_color)
+		hlod.add(Vector3(p.x, h * 0.5, p.z), Vector3(float(s["nx"]) * city.cell_size, h, float(s["nz"]) * city.cell_size), arch.facade_color,
+			Vector2(city.cell_size, arch.floor_height), BuildingArchetype.KIT_ALBEDO.keys().find(arch.kit))
 	return {"pads": pads.arrays(), "hlod": hlod.arrays()}
 
 
@@ -172,8 +175,12 @@ class _Boxes:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
+	var uv2s := PackedVector2Array()
 
-	func add(c: Vector3, size: Vector3, col: Color) -> void:
+	## `tile` (m): a UV unit across and up the sides; `kit` goes in UV2.x
+	## (-1: no UVs, the pads).
+	func add(c: Vector3, size: Vector3, col: Color, tile := Vector2.ONE, kit: int = -1) -> void:
 		var h: Vector3 = size * 0.5
 		for n: Vector3 in [Vector3.UP, Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
 			var u: Vector3 = Vector3.FORWARD if n == Vector3.UP else Vector3.UP
@@ -186,6 +193,11 @@ class _Boxes:
 				verts.append(p)
 				normals.append(n)
 				colors.append(shade)
+				if kit >= 0:
+					# Sides: along the face from its corner, up from the ground (the facade's top is v = 0).
+					var along: float = (p - (o - du - dv)).dot(v.normalized())
+					uvs.append(Vector2(along / tile.x, (c.y + h.y - p.y) / tile.y) if n != Vector3.UP else Vector2(0.05, 0.5))
+					uv2s.append(Vector2(float(kit), 0.0))
 
 	func arrays() -> Array:
 		if verts.is_empty():
@@ -195,4 +207,7 @@ class _Boxes:
 		a[Mesh.ARRAY_VERTEX] = verts
 		a[Mesh.ARRAY_NORMAL] = normals
 		a[Mesh.ARRAY_COLOR] = colors
+		if not uvs.is_empty():
+			a[Mesh.ARRAY_TEX_UV] = uvs
+			a[Mesh.ARRAY_TEX_UV2] = uv2s
 		return a

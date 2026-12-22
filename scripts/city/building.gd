@@ -2,20 +2,25 @@ class_name Building
 extends StaticBody3D
 ## A destructible building (spec 9.2). Its BuildingGrid cells are drawn with
 ## one MultiMesh per part (piers and road deck, window panels, pillars, floor
-## plates and roofs); its collision is the grid's merged boxes, rebuilt at
+## plates and roofs, ground-floor doors), each a piece of the archetype's
+## facade kit (real modular walls, spec v2.4 R7); its collision is the grid's merged boxes, rebuilt at
 ## most every few frames. Hits damage cells in cell space. Cells that lose
 ## their support break off in sections of a few floors, bottom first; a
 ## section falls, then crumbles on landing into debris, dust and a growing
 ## rubble pile, hurting whatever stands underneath. A building counts as
 ## destroyed once its live cells drop to destroyed_ratio of the start.
 
-enum Part { BLOCK, PANEL, PILLAR, PILLAR_FLOOR, PLATE }
+enum Part { BLOCK, PANEL, PILLAR, PILLAR_FLOOR, PLATE, DOOR }
 
-const PART_COUNT: int = 5
+const PART_COUNT: int = 6
 const PLATE_T: float = 0.7
-const PANEL_T: float = 0.6
 const RUBBLE_MARGIN: float = 4.0
-const CONCRETE := Color(0.56, 0.55, 0.53)
+## The kit piece per Part (PANEL without windows: "wall"), cut for KIT_CELL
+## (width, height) and scaled to the grid's cells.
+const KIT_PIECES: Array[String] = ["block", "panel", "pillar", "pillar_floor", "plate", "door"]
+const KIT_CELL := Vector2(5.0, 3.0)
+const KIT_PATH: String = "res://assets/models/city/kit_%s.glb"
+const ROOF_PATH: String = "res://assets/models/city/%s.glb"
 ## Instance colour multipliers per damage stage: intact, cracked, rebar.
 const STAGE_TINT: Array[Color] = [Color(1.0, 1.0, 1.0), Color(0.72, 0.7, 0.68), Color(0.5, 0.38, 0.32)]
 const RUBBLE_COLOR := Color(0.36, 0.34, 0.31)
@@ -24,9 +29,9 @@ const FX_PER_HIT: int = 4
 ## Ordered staged collapse timeline (spec v2.1 4.5).
 const COLLAPSE_STAGES: Array[StringName] = [&"crack", &"groan", &"shed", &"fall", &"dust_pulse", &"settle"]
 
-static var _meshes: Dictionary = {}  ## "part:w:h" -> ArrayMesh
+static var _meshes: Dictionary = {}  ## "kit:piece:w:h" -> ArrayMesh
+static var _kit_mats: Dictionary = {}  ## kit -> its kit_facade ShaderMaterial
 static var _hidden := Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
-static var _concrete_mat: StandardMaterial3D = null
 static var _facade_mat: ShaderMaterial = null
 static var _rubble_mat: StandardMaterial3D = null
 static var _roof_props: Dictionary = {}  ## Vector2i(roof, antenna height) -> PackedScene
@@ -267,7 +272,7 @@ func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3) -> void:
 			VfxManager.spawn(m.break_effect, at, (at - from).normalized(), m.break_scale)
 			if m.dust_amount >= 1.0:
 				VfxManager.spawn(&"rubble_puff", at, Vector3.UP, m.dust_amount)
-		if _part[i] == Part.PANEL and facade != null and facade.cascade:
+		if (_part[i] == Part.PANEL or _part[i] == Part.DOOR) and facade != null and facade.cascade:
 			_start_cascade(i)
 		if _rng.randf() < layout.debris_per_cell:
 			var out: Vector3 = (at - from).normalized() if at.distance_squared_to(from) > 1.0 else Vector3.UP
@@ -279,10 +284,10 @@ func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3) -> void:
 			var anchor: Vector3 = _rebar_anchor(i)
 			if anchor.is_finite():
 				# Spec 6.1: the chunk hangs from the rebar of the cell it tore from.
-				var b: int = city.debris.spawn(anchor + Vector3.DOWN * (size.y * 0.5 + 0.6), size, out * 1.5, _cell_color(i))
+				var b: int = city.debris.spawn(anchor + Vector3.DOWN * (size.y * 0.5 + 0.6), size, out * 1.5, _debris_color())
 				city.debris.hang(b, anchor, _rng.randf_range(layout.rebar_hold_min, layout.rebar_hold_max))
 			else:
-				city.debris.spawn(at + f.center(pat, shard) * grid.cell, size, vel, _cell_color(i))
+				city.debris.spawn(at + f.center(pat, shard) * grid.cell, size, vel, _debris_color())
 		_drop_prop(i)
 		if not gas and grid.coords(i).y == 0 and _rng.randf() < layout.gas_line_chance:
 			gas = true
@@ -814,7 +819,7 @@ func _land(s: Dictionary) -> void:
 		var p: Vector3 = at + global_basis * ((f.center(pat, k) + Vector3(0.0, 0.5, 0.0)) * box)
 		var out: Vector3 = (p - at).normalized() * _rng.randf_range(3.0, 10.0)
 		var chunk: Vector3 = (f.half_size(pat, k) * 2.0 * box).clamp(Vector3(1.5, 1.2, 1.5), Vector3(5.0, 3.0, 5.0))
-		city.debris.spawn(p, chunk, out + Vector3.UP * _rng.randf_range(2.0, 6.0), base_color)
+		city.debris.spawn(p, chunk, out + Vector3.UP * _rng.randf_range(2.0, 6.0), _debris_color())
 	# Feed ImpactDirector with physical energy derived from mass and drop height (spec v2.1 4.5).
 	var impact_energy: float = clampf(sec_mass * drop_h * 0.04, 450.0, 4500.0)
 	var prof_id: StringName = &"collapse_large" if (cells >= 16 or impact_energy >= 1400.0) else &"collapse_small"
@@ -967,7 +972,7 @@ func _visual_data() -> void:
 	_bufs.resize(PART_COUNT)
 	for p: int in PART_COUNT:
 		var list: Array = xf[p]
-		var col: Color = _part_color(p)
+		var col: Color = base_color
 		var buf := PackedFloat32Array()
 		buf.resize(list.size() * 20)
 		for k: int in list.size():
@@ -1000,7 +1005,7 @@ func _build_visuals() -> void:
 		var buf: PackedFloat32Array = _bufs[p]
 		if buf.is_empty():
 			continue
-		var mm := _new_multimesh(_mesh(p, grid.cell), floori(buf.size() / 20.0))
+		var mm := _new_multimesh(_mesh(p, grid.cell, archetype.kit, archetype.windows_per_cell > 0), floori(buf.size() / 20.0))
 		mm.buffer = buf
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = Part.keys()[p] as String
@@ -1022,19 +1027,18 @@ func _new_multimesh(mesh: Mesh, count: int) -> MultiMesh:
 
 
 func _style(mmi: MultiMeshInstance3D, p: int) -> void:
-	if p != Part.PANEL:
+	if p != Part.PANEL and p != Part.DOOR:
 		return
 	mmi.set_instance_shader_parameter(&"glass_color", archetype.glass_color)
-	mmi.set_instance_shader_parameter(&"cell_size", Vector2(grid.cell.x, grid.cell.y))
-	mmi.set_instance_shader_parameter(&"windows", float(archetype.windows_per_cell))
 	mmi.set_instance_shader_parameter(&"lit_chance", archetype.lit_chance if lights else 0.0)
 
 
 ## Window lights on or off (blackouts).
 func set_lights(on: bool) -> void:
 	lights = on
-	if _mmi.size() > Part.PANEL and _mmi[Part.PANEL]:
-		_style(_mmi[Part.PANEL], Part.PANEL)
+	for p: int in [Part.PANEL, Part.DOOR]:
+		if _mmi.size() > p and _mmi[p]:
+			_style(_mmi[p], p)
 
 
 func _part_for(i: int) -> int:
@@ -1044,7 +1048,7 @@ func _part_for(i: int) -> int:
 		BuildingGrid.Cell.COLUMN:
 			return Part.BLOCK if _outward(i) >= 0 else Part.PILLAR_FLOOR
 		BuildingGrid.Cell.WALL:
-			return Part.PANEL
+			return Part.DOOR if grid.coords(i).y == 0 and archetype.windows_per_cell > 0 else Part.PANEL
 	return Part.PLATE
 
 
@@ -1067,19 +1071,19 @@ func _needs_roof(i: int) -> bool:
 
 func _part_transform(i: int, p: int) -> Transform3D:
 	var b := Basis.IDENTITY
-	if p == Part.PANEL:
+	if p == Part.PANEL or p == Part.DOOR:
 		b = Basis(Vector3.UP, [0.0, -PI * 0.5, PI, PI * 0.5][maxi(_outward(i), 0)] as float)
 	return Transform3D(b, grid.center(i))
 
 
-func _part_color(p: int) -> Color:
-	if p == Part.PANEL or (p == Part.BLOCK and archetype.kind == BuildingArchetype.Kind.TOWER):
-		return base_color
-	return CONCRETE
+## Instance colour: the building's tint of its kit (all parts).
+func _cell_color(_i: int) -> Color:
+	return base_color
 
 
-func _cell_color(i: int) -> Color:
-	return _part_color(_part[i])
+## What breaks off it looks like its walls.
+func _debris_color() -> Color:
+	return base_color * (BuildingArchetype.KIT_ALBEDO.get(archetype.kit, Color.WHITE) as Color)
 
 
 func _hide_cell(i: int) -> void:
@@ -1123,50 +1127,45 @@ func _build_props() -> void:
 ## One batched roof prop per kind (and antenna height), made once and
 ## instanced (meshes and materials shared): building it per building cost a
 ## millisecond or more on the streamer's main thread.
-static var _roof_metal_mat: StandardMaterial3D = null
-static var _roof_wood_mat: StandardMaterial3D = null
-static var _roof_beacon_mat: StandardMaterial3D = null
-
-
 static func prewarm() -> void:
-	_concrete()
 	_facade()
 	_rubble_material()
+	for kit: String in BuildingArchetype.KIT_ALBEDO:
+		load(KIT_PATH % kit)
+		_kit_shader(kit)
 	_roof_prop(BuildingArchetype.Roof.WATER_TOWER, 0)
 	for h: int in range(14, 25):
 		_roof_prop(BuildingArchetype.Roof.ANTENNA, h)
 
 
+## Roof dressing from the derived roof pieces (tools/derive_city_kit.py):
+## the wooden tank on its poles, or a utility pole mast scaled to `tall`,
+## each with two air conditioners.
 static func _roof_prop(roof: int, tall: int) -> PackedScene:
 	var key := Vector2i(roof, tall)
 	if _roof_props.has(key):
 		return _roof_props[key] as PackedScene
 	var prop := Node3D.new()
-	if _roof_metal_mat == null:
-		_roof_metal_mat = MeshUtil.pbr_mat("metal_plate_02", Color(0.45, 0.47, 0.50), 0.6, 0.6, 0.35)
-	if _roof_wood_mat == null:
-		_roof_wood_mat = MeshUtil.pbr_mat("brown_leather", Color(0.55, 0.40, 0.28), 0.88, 0.0, 0.35)
-	if _roof_beacon_mat == null:
-		_roof_beacon_mat = MeshUtil.mat(Color(1.0, 0.1, 0.05), 0.5, 0.0, Color(1.0, 0.1, 0.05), 6.0)
 	if roof == BuildingArchetype.Roof.WATER_TOWER:
-		for k: int in 4:
-			var a: float = PI * 0.25 + PI * 0.5 * float(k)
-			MeshUtil.cylinder(0.2, 0.2, 5.0, _roof_metal_mat, prop, Vector3(cos(a) * 1.8, 2.5, sin(a) * 1.8), Vector3.ZERO, 6)
-		MeshUtil.cylinder(2.6, 2.6, 4.5, _roof_wood_mat, prop, Vector3(0.0, 7.2, 0.0), Vector3.ZERO, 14)
-		MeshUtil.cylinder(0.3, 2.8, 1.6, _roof_metal_mat, prop, Vector3(0.0, 10.2, 0.0), Vector3.ZERO, 14)
+		_roof_piece(prop, "roof_tank", Vector3.ZERO, 1.0)
 	else:
-		var h := float(tall)
-		MeshUtil.box(Vector3(2.0, 2.0, 2.0), _roof_metal_mat, prop, Vector3(0.0, 1.0, 0.0))
-		MeshUtil.cylinder(0.25, 0.45, h, _roof_metal_mat, prop, Vector3(0.0, 2.0 + h * 0.5, 0.0), Vector3.ZERO, 6)
-		MeshUtil.sphere(0.5, _roof_beacon_mat, prop, Vector3(0.0, 2.0 + h, 0.0), 8)
-	MeshUtil.batch(prop)
-	for c: Node in prop.get_children():
-		c.owner = prop
+		_roof_piece(prop, "roof_mast", Vector3.ZERO, float(tall) / 6.16)
+	_roof_piece(prop, "roof_ac", Vector3(3.6, 0.0, 1.5), 2.6)
+	_roof_piece(prop, "roof_ac", Vector3(-3.2, 0.0, -2.0), 2.6)
 	var scene := PackedScene.new()
 	scene.pack(prop)
 	prop.free()
 	_roof_props[key] = scene
 	return scene
+
+
+static func _roof_piece(prop: Node3D, slug: String, at: Vector3, s: float) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = MeshUtil.from_scene(ROOF_PATH % slug)
+	mi.position = at
+	mi.scale = Vector3.ONE * s
+	prop.add_child(mi)
+	mi.owner = prop
 
 
 ## The roof prop over cell i falls when the cell is shot out.
@@ -1181,34 +1180,34 @@ func _drop_prop(i: int) -> void:
 
 # --- shared meshes and materials ------------------------------------------------------
 
-static func _mesh(p: int, c: Vector3) -> ArrayMesh:
-	var key: String = "%d:%.2f:%.2f" % [p, c.x, c.y]
-	if _meshes.has(key):
-		return _meshes[key] as ArrayMesh
-	var w: float = c.x
-	var h: float = c.y
-	var plate := [MeshUtil.box_mesh(Vector3(w, PLATE_T, w)), Transform3D(Basis.IDENTITY, Vector3(0.0, -h * 0.5 + PLATE_T * 0.5, 0.0))]
-	var am: ArrayMesh
-	match p:
-		Part.BLOCK:
-			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(w, h, w)), Transform3D.IDENTITY]], _concrete())
-		Part.PANEL:
-			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(w, h, PANEL_T)), Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -w * 0.5 + PANEL_T * 0.5))]], _facade())
-			MeshUtil.merged([plate], _concrete(), am)
-		Part.PILLAR:
-			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(w * 0.5, h, w * 0.5)), Transform3D.IDENTITY]], _concrete())
-		Part.PILLAR_FLOOR:
-			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(w * 0.3, h, w * 0.3)), Transform3D.IDENTITY], plate], _concrete())
-		_:
-			am = MeshUtil.merged([plate], _concrete())
-	_meshes[key] = am
-	return am
+static func _mesh(p: int, c: Vector3, kit: String, windows: bool) -> ArrayMesh:
+	var piece: String = KIT_PIECES[p] if p != Part.PANEL or windows else "wall"
+	var key: String = "%s:%s:%.2f:%.2f" % [kit, piece, c.x, c.y]
+	if not _meshes.has(key):
+		var k: float = c.x / KIT_CELL.x
+		var am := MeshUtil.from_scene(KIT_PATH % kit, piece, Transform3D(Basis.from_scale(Vector3(k, c.y / KIT_CELL.y, k)), Vector3.ZERO)).duplicate() as ArrayMesh
+		for si: int in am.get_surface_count():
+			am.surface_set_material(si, _kit_material(am.surface_get_material(si)))
+		_meshes[key] = am
+	return _meshes[key] as ArrayMesh
 
 
-static func _concrete() -> StandardMaterial3D:
-	if _concrete_mat == null:
-		_concrete_mat = MeshUtil.pbr_mat("hangar_concrete_floor", Color.WHITE, 0.92, 0.0, 0.16, true, true)
-	return _concrete_mat
+## Glass gets the window shader; the rest of a kit ("kit_<kit>": its
+## texture sets as array slices, UV2.x the slice) `kit_facade.gdshader`,
+## tinted by the instance colour (building tint, damage stages).
+static func _kit_material(m: Material) -> Material:
+	var n: String = m.resource_name if m != null else ""
+	return _facade() if n.contains("glass") else _kit_shader(n.trim_prefix("kit_"))
+
+
+static func _kit_shader(kit: String) -> ShaderMaterial:
+	if not _kit_mats.has(kit):
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://shaders/kit_facade.gdshader") as Shader
+		for map: String in ["albedo", "normal", "orm"]:
+			sm.set_shader_parameter(map + "_tex", load("res://assets/models/city/kit_%s_%s.jpg" % [kit, map]))
+		_kit_mats[kit] = sm
+	return _kit_mats[kit] as ShaderMaterial
 
 
 ## Time of day sets how bright lit windows are; WeatherManager.lights_left()

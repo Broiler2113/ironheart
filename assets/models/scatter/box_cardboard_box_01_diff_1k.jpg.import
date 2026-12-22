@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cpfbcfj0ltgg1"
-path="res://.godot/imported/box_cardboard_box_01_diff_1k.jpg-bc0b66df2b9dc16f1f32ef3b4f4e496c.ctex"
+path.s3tc="res://.godot/imported/box_cardboard_box_01_diff_1k.jpg-bc0b66df2b9dc16f1f32ef3b4f4e496c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f196eac3cb3cc6c5de9e3736848168c3"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/scatter/box_cardboard_box_01_diff_1k.jpg"
-dest_files=["res://.godot/imported/box_cardboard_box_01_diff_1k.jpg-bc0b66df2b9dc16f1f32ef3b4f4e496c.ctex"]
+dest_files=["res://.godot/imported/box_cardboard_box_01_diff_1k.jpg-bc0b66df2b9dc16f1f32ef3b4f4e496c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

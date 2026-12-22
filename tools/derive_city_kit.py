@@ -1,0 +1,703 @@
+"""Derive the building cell kit and roof dressing (spec v2.4 R7: real
+modular building pieces on the cell grid) from the Poly Haven glTFs
+tools/fetch_city.py fetched.
+
+    blender -b --factory-startup --python tools/derive_city_kit.py
+
+Each facade kit (apartments: plaster, factory: brick) becomes
+assets/models/city/kit_<style>.glb with one object per Building part, cut
+for a 5 m x 3 m cell (Building scales it to its grid): `panel` (a window
+module between two 1 m strips cut from the plain wall, the cornice on top,
+the floor slab), `door` (the same around the kit's door), `wall` (the
+panel without a window), `block` (four
+plain walls and a slab), `pillar` and `pillar_floor` (four narrow walls),
+`plate` (the slab: the plain wall piece laid flat). Walls get their
+thickness from Solidify (window reveals included); flat pieces are dissolved
+to a few triangles, the others decimated. Glass keeps its material name
+(`glass`); the slab's is `slab` (Building gives both their own material).
+The facade faces Blender +Y (Godot -Z), the cell centred on the origin.
+
+Roof dressing: roof_ac.glb (the rusted air conditioner), roof_mast.glb (a
+utility pole preset), roof_tank.glb (the wooden bucket as a tank on four
+poles), origin at the centre of the base.
+
+Street props (Prop, data/city/props/), origin at the centre of the base,
+front +Y (Godot -Z), sized to their PropStats: prop_car.glb (objects car_0
+to car_8: the PSX cars 4.6 m long on their wheels, the UAZ van),
+prop_lamp.glb (the street lamp, its pole stretched to 10 m; glass and bulb
+keep their names), prop_pump.glb (utility box 01), prop_transformer.glb
+(two utility box 02s back to back under a pole transformer and
+insulators), prop_fuel_tank.glb (the explosive barrel as a 3.6 m tank), prop_canopy.glb (a 20 x
+12 m plaster slab on poles: origin at its underside, the poles below),
+prop_shop.glb (12 x 6 m of apartment kit walls round a door).
+
+Each kit's opaque texture sets are slices of three texture arrays
+(kit_<kit>_albedo / _normal / _orm.jpg, UV2.x the slice): one opaque
+material per piece.
+
+HLOD (far buildings, WorldGen): hlod_facades.png, the panel piece of each
+kit rendered head-on (Workbench, flat, its textures) side by side, a
+5 x 3 m cell per kit.
+
+Rubble (DebrisPool): rubble.glb, `chunk` (Poly Haven rock 07, decimated)
+and `rebar` (a threaded bolt of the utility pole set), each fitted to the
+unit cube about the origin (the pool scales them to a piece's box).
+"""
+import bpy, bmesh, math, os
+import numpy as np
+from mathutils import Matrix, Vector
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "assets", "_source")
+OUT = os.path.join(ROOT, "assets", "models", "city")
+W, H = 5.0, 3.0  # the cell the kit is cut for
+WALL_T = 0.3  # wall thickness (Solidify)
+SLAB_T = 0.6
+
+KITS = {
+    "apartments": dict(src="modular_urban_apartments_facade",
+        window=("wall_window_centered_large_01", "window_centered_large_01"),
+        door=("wall_door_centered_large_01", "door_centered_large_01"),
+        wall="wall_standard_standard_01", cornice="cornice_standard_standard_01"),
+    "factory": dict(src="modular_factory_facade",
+        window=("wall_window_tall_large_01", "window_tall_large_01"),
+        door=("wall_door_recessed_large_01", "door_recessed_large_01"),
+        wall="wall_standard_standard_01", cornice="cornice02_standard_standard_01"),
+}
+
+
+def tris(o):
+    return sum(len(p.vertices) - 2 for p in o.data.polygons)
+
+
+def load(pid):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    return imp(pid)
+
+
+def imp(pid):
+    """Imports a glTF into the open scene: its mesh objects by name."""
+    before = set(bpy.context.scene.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(SRC, "ph_" + pid, pid + "_1k.gltf"))
+    return {o.name: o for o in bpy.context.scene.objects if o.type == "MESH" and o not in before}
+
+
+def copy(o, name):
+    mw = o.matrix_world.copy()
+    c = o.copy()
+    c.data = o.data.copy()
+    c.name = name
+    c.parent = None
+    bpy.context.scene.collection.objects.link(c)
+    c.data.transform(mw)  # bake the kit layout's placement
+    c.matrix_world = Matrix.Identity(4)
+    return c
+
+
+def bounds(o):
+    vs = [v.co for v in o.data.vertices]
+    return [min(v[i] for v in vs) for i in range(3)], [max(v[i] for v in vs) for i in range(3)]
+
+
+def frame(objs, ref):
+    """Moves the pieces so `ref` (a 3 m wall module) spans x -1.5..1.5 and
+    z 0..3, then turns them to face +Y."""
+    lo, hi = bounds(ref)
+    m = Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Translation((-(lo[0] + hi[0]) / 2, 0.0, -lo[2]))
+    for o in objs:
+        o.data.transform(m)
+
+
+def dissolve(o):
+    """Flat pieces (the walls are finely cut planes): merge to a few triangles."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(1.0), verts=bm.verts, edges=bm.edges)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.to_mesh(o.data)
+    bm.free()
+
+
+def decimate(o, budget):
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bm.to_mesh(o.data)
+    bm.free()
+    for _pass in range(4):
+        if tris(o) <= budget * 1.2:
+            break
+        mod = o.modifiers.new("decimate", "DECIMATE")
+        mod.ratio = budget / tris(o)
+        mod.use_collapse_triangulate = True
+        apply(o, mod)
+
+
+def apply(o, mod):
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+
+
+def solidify(o, t):
+    mod = o.modifiers.new("solidify", "SOLIDIFY")
+    mod.thickness = t
+    mod.offset = -1.0  # behind the face: the facade stays on the cell's skin
+    mod.use_even_offset = True
+    apply(o, mod)
+
+
+def crop(o, x0, x1):
+    """Keeps the piece between x0 and x1 (a real cut of the wall module)."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    r = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(x0, 0, 0), plane_no=(1, 0, 0), clear_inner=True)
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(x1, 0, 0), plane_no=(1, 0, 0), clear_outer=True)
+    bm.to_mesh(o.data)
+    bm.free()
+
+
+def join(objs, name):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    if len(objs) > 1:
+        bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active
+    o.name = name
+    o.data.name = name
+    return o
+
+
+def wall_face(wall, cornice, width, name, mid=True):
+    """A plain wall `width` wide (the 3 m module with strips cut from it
+    either side when wider; only the strips when not `mid`), facing +Y on
+    the plane y = 0, z 0..3, cornice on top."""
+    parts = []
+    if width > 3.0:
+        side = (width - 3.0) / 2
+        for sgn in (-1, 1):
+            s = copy(wall, name + "_strip")
+            crop(s, 1.5 - side if sgn > 0 else -1.5, 1.5 if sgn > 0 else -1.5 + side)
+            s.data.transform(Matrix.Translation((sgn * side, 0, 0)))
+            parts.append(s)
+        if mid:
+            parts.append(copy(wall, name + "_mid"))
+    else:
+        s = copy(wall, name + "_mid")
+        crop(s, -width / 2, width / 2)
+        parts.append(s)
+    for p in parts:
+        dissolve(p)
+        solidify(p, WALL_T)
+    if cornice is not None:
+        c = copy(cornice, name + "_cornice")
+        lo, hi = bounds(c)
+        c.data.transform(Matrix.Translation((0, 0, H - hi[2])) @ Matrix.Diagonal((width / 3.0, 1, 1, 1)))
+        parts.append(c)
+    return join(parts, name)
+
+
+def slab(wall, size, name):
+    s = copy(wall, name)
+    dissolve(s)
+    lo, hi = bounds(s)
+    # Laid flat (face up), scaled to size x size, its top at z = 0.
+    s.data.transform(Matrix.Diagonal((size / 3.0, size / 3.0, 1, 1)) @ Matrix.Rotation(math.pi / 2, 4, "X")
+        @ Matrix.Translation((0, 0, -(lo[2] + hi[2]) / 2)))
+    solidify(s, SLAB_T)  # below the face (it points up): the top stays at z = 0
+    mat = bpy.data.materials.get("slab")
+    if mat is None:
+        mat = s.data.materials[0].copy()
+        mat.name = "slab"
+    s.data.materials.clear()
+    s.data.materials.append(mat)
+    return s
+
+
+def place(o, m):
+    o.data.transform(m)
+    return o
+
+
+def ring(face_fn, dist, name):
+    """Four faces around the cell centre at `dist`, facing out."""
+    faces = []
+    for k in range(4):
+        f = face_fn("%s_%d" % (name, k))
+        f.data.transform(Matrix.Rotation(k * math.pi / 2, 4, "Z") @ Matrix.Translation((0, dist, -H / 2)))
+        faces.append(f)
+    return faces
+
+
+def export(objs, path):
+    bpy.ops.object.select_all(action="DESELECT")
+    alpha = False
+    for o in objs:
+        o.select_set(True)
+        alpha |= any(m is not None and m.blend_method != "OPAQUE" for m in o.data.materials)
+    # JPEG unless a material needs its alpha: a fifth of the size in the repository.
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True,
+        export_image_format="AUTO" if alpha else "JPEG", export_jpeg_quality=90, export_apply=True)
+
+
+def kit(style, k):
+    src = load(k["src"])
+    pieces = {n: copy(src[n], n) for n in (k["window"] + k["door"] + (k["wall"], k["cornice"]))}
+    for o in list(bpy.context.scene.objects):
+        if o not in pieces.values():
+            bpy.data.objects.remove(o, do_unlink=True)
+    wall, cornice = pieces[k["wall"]], pieces[k["cornice"]]
+    frame([wall, cornice], wall)
+    for wname, fname in (k["window"], k["door"]):
+        frame([pieces[wname], pieces[fname]], pieces[wname])
+    out = []
+    for part, (wname, fname) in (("panel", k["window"]), ("door", k["door"])):
+        w = copy(pieces[wname], part + "_wall")
+        dissolve(w)
+        solidify(w, WALL_T)
+        f = copy(pieces[fname], part + "_frame")
+        decimate(f, 260)
+        sides = wall_face(wall, cornice, W, part + "_sides", mid=False)
+        face = join([w, f, sides], part)
+        face.data.transform(Matrix.Translation((0, W / 2, -H / 2)))
+        s = place(slab(wall, W - WALL_T, part + "_slab"), Matrix.Translation((0, 0, -H / 2 + SLAB_T)))
+        out.append(join([face, s], part))
+    plain = wall_face(wall, cornice, W, "wall")
+    plain.data.transform(Matrix.Translation((0, W / 2, -H / 2)))
+    out.append(join([plain, place(slab(wall, W - WALL_T, "wall_slab"), Matrix.Translation((0, 0, -H / 2 + SLAB_T)))], "wall"))
+    block = ring(lambda n: wall_face(wall, cornice, W, n), W / 2, "block")
+    block.append(place(slab(wall, W - WALL_T, "block_slab"), Matrix.Translation((0, 0, -H / 2 + SLAB_T))))
+    out.append(join(block, "block"))
+    out.append(join(ring(lambda n: wall_face(wall, None, W * 0.5, n), W * 0.25, "pillar"), "pillar"))
+    pf = ring(lambda n: wall_face(wall, None, W * 0.3, n), W * 0.15, "pillar_floor")
+    pf.append(place(slab(wall, W - WALL_T, "pf_slab"), Matrix.Translation((0, 0, -H / 2 + SLAB_T))))
+    out.append(join(pf, "pillar_floor"))
+    out.append(place(slab(wall, W - WALL_T, "plate"), Matrix.Translation((0, 0, -H / 2 + SLAB_T))))
+    if style == "apartments":
+        shop(pieces, k, wall, cornice)
+    for o in list(bpy.context.scene.objects):
+        if o not in out:
+            bpy.data.objects.remove(o, do_unlink=True)
+    for o in out:
+        print("%-12s %-13s %6d tris" % (style, o.name, tris(o)))
+    facade(next(o for o in out if o.name == "panel"), style)
+    layers(out, style)
+    export(out, os.path.join(OUT, "kit_%s.glb" % style))
+
+
+LAYER = 1024  # a material's slice in the kit's texture arrays
+CONCRETE = os.path.join(ROOT, "assets", "textures", "materials", "hangar_concrete_floor_%s.jpg")
+
+
+def layers(out, style):
+    """One opaque material per kit instead of one per texture set (a draw
+    call each per building part): its sets become slices of three texture
+    arrays (kit_<style>_albedo / _normal / _orm.jpg, vertical strips) and
+    UV2.x is a face's slice (kit_facade.gdshader). The slab wears the
+    hangar concrete set; glass stays its own material."""
+    mats = []
+    for o in out:
+        for m in o.data.materials:
+            if m is not None and "glass" not in m.name and m not in mats:
+                mats.append(m)
+    maps = {"albedo": [], "normal": [], "orm": []}
+    for m in mats:
+        found = {}
+        if m.name == "slab":
+            found = {"albedo": CONCRETE % "albedo", "normal": CONCRETE % "normal", "orm": CONCRETE % "orm"}
+        else:
+            for n in m.node_tree.nodes:
+                if n.type == "TEX_IMAGE" and n.image is not None:
+                    key = (n.image.filepath or n.image.name).lower()
+                    found["albedo" if "diff" in key else "normal" if "nor" in key else "orm" if "arm" in key else "?"] = n.image
+        print("%-12s layer %d %-45s %s" % (style, len(maps["albedo"]), m.name, sorted(found)))
+        for k, default in (("albedo", (0.5, 0.5, 0.5, 1)), ("normal", (0.5, 0.5, 1, 1)), ("orm", (1, 0.8, 0, 1))):
+            maps[k].append(pixels(found.get(k), default))
+    for k, strip in maps.items():
+        img = bpy.data.images.new("kit_%s_%s" % (style, k), LAYER, LAYER * len(strip), alpha=False)
+        # Godot's slice 0 is the top of the strip; Blender's rows start at the bottom.
+        img.pixels.foreach_set(np.concatenate(list(reversed(strip))).ravel())
+        img.filepath_raw = os.path.join(OUT, "kit_%s_%s.jpg" % (style, k))
+        img.file_format = "JPEG"
+        bpy.context.scene.render.image_settings.quality = 90
+        img.save()
+        array_import(img.filepath_raw, len(strip))
+    one = bpy.data.materials.new("kit_" + style)
+    glass = bpy.data.materials.get("glass") or bpy.data.materials.new("glass")  # Building's glass shader: no textures
+    for o in out:
+        uv2 = o.data.uv_layers.new(name="layer")
+        idx = [mats.index(m) if m in mats else -1 for m in o.data.materials]
+        for poly in o.data.polygons:
+            for li in poly.loop_indices:
+                uv2.data[li].uv = (max(idx[poly.material_index], 0) + 0.5, 0.5)
+        for i, m in enumerate(o.data.materials):
+            if m in mats:
+                o.data.materials[i] = one
+            elif m is not None and "glass" in m.name:
+                o.data.materials[i] = glass
+        # One slot per material (the glTF export writes a primitive per slot).
+        slots = list(o.data.materials)
+        uniq = [m for i, m in enumerate(slots) if m not in slots[:i]]
+        mi = [0] * len(o.data.polygons)
+        o.data.polygons.foreach_get("material_index", mi)
+        o.data.materials.clear()
+        for m in uniq:
+            o.data.materials.append(m)
+        o.data.polygons.foreach_set("material_index", [uniq.index(slots[i]) for i in mi])
+
+
+def pixels(src, default):
+    """A texture's pixels at LAYER x LAYER (rows from the bottom), as stored."""
+    if src is None:
+        return np.tile(np.array(default, np.float32), (LAYER, LAYER, 1))
+    img = bpy.data.images.load(src, check_existing=True) if isinstance(src, str) else src.copy()
+    if tuple(img.size) != (LAYER, LAYER):
+        img.scale(LAYER, LAYER)
+    a = np.empty(LAYER * LAYER * 4, np.float32)
+    img.pixels.foreach_get(a)
+    a = a.reshape(LAYER, LAYER, 4)
+    a[..., 3] = 1.0
+    return a
+
+
+def array_import(png, n):
+    """Godot imports the strip as a Texture2DArray of n slices."""
+    path = png + ".import"
+    if os.path.exists(path):
+        with open(path) as f:
+            text = f.read()
+        lines = [("slices/vertical=%d" % n) if ln.startswith("slices/vertical=") else ln for ln in text.splitlines()]
+        with open(path, "w") as f:
+            f.write("\n".join(lines) + "\n")
+        return
+    with open(path, "w") as f:
+        f.write("[remap]\n\nimporter=\"2d_array_texture\"\ntype=\"CompressedTexture2DArray\"\n\n[params]\n\n"
+            "compress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/hdr_compression=1\n"
+            "compress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nslices/horizontal=1\nslices/vertical=%d\n" % n)
+
+
+HLOD_W, HLOD_H = 320, 192  # a kit's cell in hlod_facades.png (5:3)
+
+
+def facade(panel, style):
+    """Renders the panel's front (its 5 x 3 m cell) for the far buildings:
+    Cycles under a uniform white sky (a lit wall shows its albedo), the
+    glass as dark glass seen from afar."""
+    sc = bpy.context.scene
+    for o in sc.objects:
+        o.hide_render = o is not panel
+    dark = bpy.data.materials.new("hlod_glass")
+    dark.use_nodes = True
+    dark.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.05, 0.06, 0.07, 1)
+    keep = list(panel.data.materials)
+    for i, m in enumerate(panel.data.materials):
+        if m is not None and "glass" in m.name:
+            panel.data.materials[i] = dark
+    cam = bpy.data.objects.new("hlod_cam", bpy.data.cameras.new("hlod_cam"))
+    sc.collection.objects.link(cam)
+    cam.data.type = "ORTHO"
+    cam.data.ortho_scale = W
+    cam.location = (0, W / 2 + 10, 0)
+    cam.rotation_euler = (math.pi / 2, 0, math.pi)  # looking down -Y at the facade
+    sc.camera = cam
+    w = bpy.data.worlds.new("hlod_sky")
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1)
+    w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
+    sc.world = w
+    sc.render.engine = "CYCLES"
+    sc.cycles.samples = 32
+    sc.cycles.use_denoising = False
+    sc.view_settings.view_transform = "Standard"
+    sc.render.resolution_x, sc.render.resolution_y = HLOD_W, HLOD_H
+    sc.render.filepath = os.path.join(OUT, "_hlod_%s.png" % style)
+    bpy.ops.render.render(write_still=True)
+    bpy.data.objects.remove(cam, do_unlink=True)
+    for i, m in enumerate(keep):
+        panel.data.materials[i] = m
+
+
+def hlod_atlas():
+    """The kits' renders side by side (KITS order: WorldGen's kit index)."""
+    imgs = [bpy.data.images.load(os.path.join(OUT, "_hlod_%s.png" % k)) for k in KITS]
+    atlas = bpy.data.images.new("hlod_facades", HLOD_W * len(imgs), HLOD_H)
+    px = [0.0] * (HLOD_W * len(imgs) * HLOD_H * 4)
+    for i, img in enumerate(imgs):
+        src = list(img.pixels)
+        for y in range(HLOD_H):
+            row = src[y * HLOD_W * 4:(y + 1) * HLOD_W * 4]
+            at = (y * HLOD_W * len(imgs) + i * HLOD_W) * 4
+            px[at:at + HLOD_W * 4] = row
+    atlas.pixels = px
+    atlas.filepath_raw = os.path.join(OUT, "hlod_facades.png")
+    atlas.file_format = "PNG"
+    atlas.save()
+    for k in KITS:
+        os.remove(os.path.join(OUT, "_hlod_%s.png" % k))
+
+
+def base_origin(o):
+    lo, hi = bounds(o)
+    o.data.transform(Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])))
+
+
+def roof(slug, pid, keep, budget):
+    src = load(pid)
+    objs = [copy(src[n], n) for n in src if any(n == k or n.startswith(k) for k in keep)]
+    for o in list(bpy.context.scene.objects):
+        if o not in objs:
+            bpy.data.objects.remove(o, do_unlink=True)
+    o = join(objs, slug)
+    decimate(o, budget)
+    base_origin(o)
+    lo, hi = bounds(o)
+    print("%-12s %6d tris  %.2f x %.2f x %.2f m" % (slug, tris(o), hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]))
+    export([o], os.path.join(OUT, slug + ".glb"))
+
+
+def tank():
+    """The wooden bucket as a 5 m tank 4.5 m tall on four utility poles."""
+    poles = load("modular_electricity_poles")
+    parts = []
+    for k in range(4):
+        p = copy(poles["pole"], "leg%d" % k)
+        base_origin(p)
+        a = k * math.pi / 2 + math.pi / 4
+        p.data.transform(Matrix.Translation((math.cos(a) * 1.9, math.sin(a) * 1.9, 0)) @ Matrix.Diagonal((1.6, 1.6, 4.4 / 6.0, 1)))
+        parts.append(p)
+    b = copy(imp("wooden_bucket_02")["wooden_bucket_02"], "tank")
+    base_origin(b)
+    b.data.transform(Matrix.Translation((0, 0, 4.0)) @ Matrix.Diagonal((8.4, 8.4, 13.0, 1)))
+    parts.append(b)
+    for o in list(bpy.context.scene.objects):
+        if o not in parts:
+            bpy.data.objects.remove(o, do_unlink=True)
+    o = join(parts, "roof_tank")
+    decimate(o, 700)
+    base_origin(o)
+    print("%-12s %6d tris" % ("roof_tank", tris(o)))
+    export([o], os.path.join(OUT, "roof_tank.glb"))
+
+
+def module(pieces, names, name):
+    """A window or door module (wall and frame) at y = 0, x -1.5..1.5."""
+    w = copy(pieces[names[0]], name + "_wall")
+    dissolve(w)
+    solidify(w, WALL_T)
+    f = copy(pieces[names[1]], name + "_frame")
+    decimate(f, 260)
+    return join([w, f], name)
+
+
+def shop(pieces, k, wall, cornice):
+    """A 12 x 6 m one-storey shop: window, door, two windows in front,
+    plain walls round the other sides, a slab roof."""
+    faces = []
+    for i, kind in enumerate(("window", "door", "window", "window")):
+        m = module(pieces, k[kind], "shop_front%d" % i)
+        m.data.transform(Matrix.Translation((-4.5 + 3.0 * i, 3.0, 0)))
+        faces.append(m)
+    for name, n, rot, dist in (("shop_back", 4, math.pi, 3.0), ("shop_left", 2, math.pi / 2, 6.0),
+            ("shop_right", 2, -math.pi / 2, 6.0)):
+        row = []
+        for i in range(n):
+            f = wall_face(wall, cornice, 3.0, "%s%d" % (name, i))
+            f.data.transform(Matrix.Rotation(rot, 4, "Z") @ Matrix.Translation((-1.5 * (n - 1) + 3.0 * i, dist, 0)))
+            row.append(f)
+        faces += row
+    c = copy(cornice, "shop_cornice")
+    lo, hi = bounds(c)
+    c.data.transform(Matrix.Translation((0, 3.0, H - hi[2])) @ Matrix.Diagonal((4.0, 1, 1, 1)))
+    faces.append(c)
+    roof = slab(wall, 1.0, "shop_roof")
+    roof.data.transform(Matrix.Translation((0, 0, H)) @ Matrix.Diagonal((12.0 - WALL_T, 6.0 - WALL_T, 1, 1)))
+    faces.append(roof)
+    o = join(faces, "prop_shop")
+    print("%-16s %6d tris" % ("prop_shop", tris(o)))
+    export([o], os.path.join(OUT, "prop_shop.glb"))
+    bpy.data.objects.remove(o, do_unlink=True)
+
+
+# --- street props --------------------------------------------------------------------
+
+PSX = os.path.join(SRC, "oga_psx_cars")
+UAZ = os.path.join(SRC, "oga_uaz_452")
+CARS = [("Car.obj", "car_blue.png"), ("Car2.obj", "car2_red.png"), ("Car3.obj", "car3_yellow.png"),
+    ("Car4.obj", "car4_grey.png"), ("Car5_Taxi.obj", "car5_taxi.png"), ("Car7.obj", "car7_green.png"),
+    ("Car8.obj", "Car8_grey.png"), ("Car.obj", "car_gray.png")]  # the last: the ambient traffic's, painted
+CAR_LEN = 4.6
+AXLE = 0.62
+LAMP_POLE = (0.6, 3.0)  # the street lamp's plain pole (m), stretched  # axle distance from the middle, share of the half length
+
+
+def tex_mat(name, path):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    bsdf = m.node_tree.nodes["Principled BSDF"]
+    t = m.node_tree.nodes.new("ShaderNodeTexImage")
+    t.image = bpy.data.images.load(path)
+    m.node_tree.links.new(t.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.5
+    return m
+
+
+def new_objects(op, **kw):
+    before = set(bpy.context.scene.objects)
+    op(**kw)
+    objs = [o for o in bpy.context.scene.objects if o not in before and o.type == "MESH"]
+    mws = [o.matrix_world.copy() for o in objs]  # before any parent moves
+    for o, mw in zip(objs, mws):
+        o.data.transform(mw)
+    for o in objs:
+        o.parent = None
+        o.matrix_world = Matrix.Identity(4)
+    return objs
+
+
+def retex(o, m):
+    o.data.materials.clear()
+    o.data.materials.append(m)
+
+
+def fit_car(o, i):
+    """Scales the car to CAR_LEN long (along y), centred, wheels on z = 0."""
+    lo, hi = bounds(o)
+    s = CAR_LEN / (hi[1] - lo[1])
+    o.data.transform(Matrix.Diagonal((s, s, s, 1)) @ Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])))
+    o.name = o.data.name = "car_%d" % i
+    lo, hi = bounds(o)
+    print("%-12s %6d tris  %.2f x %.2f x %.2f m" % (o.name, tris(o), hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]))
+    return o
+
+
+def cars():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    wheel = tex_mat("car_wheel", os.path.join(PSX, "wheel.png"))
+    out = []
+    for i, (model, tex) in enumerate(CARS):
+        body = new_objects(bpy.ops.wm.obj_import, filepath=os.path.join(PSX, model))[0]
+        retex(body, tex_mat("car_%d" % i, os.path.join(PSX, tex)))
+        lo, hi = bounds(body)
+        r = 0.46  # the wheel's radius (pack units)
+        parts = [body]
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                w = new_objects(bpy.ops.wm.obj_import, filepath=os.path.join(PSX, "Wheel.obj"))[0]
+                retex(w, wheel)
+                w.data.transform(Matrix.Translation((sx * ((hi[0] - lo[0]) / 2 - 0.16) + (lo[0] + hi[0]) / 2,
+                    sy * AXLE * (hi[1] - lo[1]) / 2 + (lo[1] + hi[1]) / 2, lo[2] + r)))
+                parts.append(w)
+        car = join(parts, "car_%d" % i)
+        car.data.transform(Matrix.Rotation(math.pi, 4, "Z"))  # the pack's cars face -Y
+        out.append(fit_car(car, i))
+    objs = new_objects(bpy.ops.import_scene.fbx, filepath=os.path.join(UAZ, "uaz_452.fbx"))
+    body = tex_mat("car_%d" % len(CARS), os.path.join(UAZ, "UazTex.png"))
+    wheel = tex_mat("uaz_wheel", os.path.join(UAZ, "Wheel.png"))
+    keep = []
+    for o in objs:
+        if o.name.startswith("LicensePlate"):
+            bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        retex(o, wheel if o.name.startswith("Wheel") else body)
+        keep.append(o)
+    out.append(fit_car(join(keep, "car"), len(CARS)))
+    export(out, os.path.join(OUT, "prop_car.glb"))
+
+
+def prop(slug, parts, budget, ground=True):
+    for o in list(bpy.context.scene.objects):
+        if o not in parts:
+            bpy.data.objects.remove(o, do_unlink=True)
+    o = join(parts, slug)
+    decimate(o, budget)
+    if ground:
+        base_origin(o)
+    lo, hi = bounds(o)
+    print("%-16s %6d tris  %.2f x %.2f x %.2f m" % (slug, tris(o), hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]))
+    export([o], os.path.join(OUT, slug + ".glb"))
+    return o
+
+
+def stretch_z(o, z0, z1, top):
+    """Stretches the part between z0 and z1 so z1 lands at `top` (the rest
+    keeps its shape)."""
+    for v in o.data.vertices:
+        z = v.co.z
+        if z >= z1:
+            v.co.z = z + top - z1
+        elif z > z0:
+            v.co.z = z0 + (z - z0) * (top - z0) / (z1 - z0)
+
+
+def scaled(o, s, at=(0, 0, 0)):
+    base_origin(o)
+    o.data.transform(Matrix.Translation(at) @ Matrix.Diagonal((s, s, s, 1)))
+    return o
+
+
+def piece(pid, name):
+    """One object of a Poly Haven model, its placement baked, in an empty scene."""
+    return copy(load(pid)[name], name)
+
+
+def street_props():
+    lamp = piece("street_lamp_01", "street_lamp_01")
+    stretch_z(lamp, LAMP_POLE[0], LAMP_POLE[1], LAMP_POLE[1] + 10.0 - 3.87)
+    prop("prop_lamp", [lamp], 1600)
+    prop("prop_pump", [scaled(piece("utility_box_01", "utility_box_01_box"), 2.0)], 1200)
+    a = scaled(piece("utility_box_02", "utility_box_02"), 3.6, (0, -0.8, 0))
+    b = scaled(copy(a, "box_b"), 3.6 / 3.6)
+    b.data.transform(Matrix.Translation((0, 0.8, 0)) @ Matrix.Rotation(math.pi, 4, "Z"))
+    poles = imp("modular_electricity_poles")
+    t = scaled(copy(poles["transformer_01"], "transformer"), 3.0, (0, 0, 4.0))
+    ins = [scaled(copy(poles["insulators_large"], "ins%d" % k), 2.0, (0, sy * 1.0, 4.0)) for k, sy in enumerate((-1, 1))]
+    prop("prop_transformer", [a, b, t] + ins, 2400)
+    tank = piece("Barrel_01", "Barrel_01")
+    lo, hi = bounds(tank)
+    prop("prop_fuel_tank", [scaled(tank, 3.6 / (hi[0] - lo[0]))], 1600)
+    roof = slab(piece("modular_urban_apartments_facade", "wall_standard_standard_01"), 1.0, "canopy_roof")
+    roof.data.transform(Matrix.Diagonal((20.0, 12.0, 1, 1)))
+    lo, hi = bounds(roof)
+    roof.data.transform(Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])))  # underside at the origin
+    poles = imp("modular_electricity_poles")
+    legs = []
+    for x, y in ((-8, -4.5), (8, -4.5), (-8, 4.5), (8, 4.5)):
+        p = copy(poles["pole_large"], "leg")
+        base_origin(p)
+        p.data.transform(Matrix.Translation((x, y, -6.5)) @ Matrix.Diagonal((3.0, 3.0, 6.5 / 7.0, 1)))
+        legs.append(p)
+    prop("prop_canopy", [roof] + legs, 1200, ground=False)
+
+
+def unit(o, name):
+    lo, hi = bounds(o)
+    o.data.transform(Matrix.Diagonal((1 / (hi[0] - lo[0]), 1 / (hi[1] - lo[1]), 1 / (hi[2] - lo[2]), 1))
+        @ Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -(lo[2] + hi[2]) / 2)))
+    o.name = o.data.name = name
+    print("%-16s %6d tris" % (name, tris(o)))
+    return o
+
+
+def rubble():
+    chunk = piece("rock_07", "rock_07")
+    decimate(chunk, 120)
+    bar = copy(imp("modular_electricity_poles")["bolt_large"], "bar")
+    bar.data.transform(Matrix.Rotation(math.pi / 2, 4, "X"))  # along z (Godot y: the bar's axis)
+    decimate(bar, 60)
+    export([unit(chunk, "chunk"), unit(bar, "rebar")], os.path.join(OUT, "rubble.glb"))
+
+
+os.makedirs(OUT, exist_ok=True)
+for style, k in KITS.items():
+    kit(style, k)
+hlod_atlas()
+cars()
+street_props()
+rubble()
+roof("roof_ac", "exterior_aircon_unit", ["exterior_aircon_unit_rusted"], 600)
+roof("roof_mast", "modular_electricity_poles", ["preset_02_"], 900)
+tank()

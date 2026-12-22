@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dy6jgl7pibtcp"
-path="res://.godot/imported/fence_modular_chainlink_fence_posts_nor_gl_1k.jpg-4ba40c2a9ff21605913818f12385b4ea.ctex"
+path.s3tc="res://.godot/imported/fence_modular_chainlink_fence_posts_nor_gl_1k.jpg-4ba40c2a9ff21605913818f12385b4ea.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e26e0c37ea4ea25decb0a91ea2cbec6d"
@@ -14,18 +15,18 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/scatter/fence_modular_chainlink_fence_posts_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/fence_modular_chainlink_fence_posts_nor_gl_1k.jpg-4ba40c2a9ff21605913818f12385b4ea.ctex"]
+dest_files=["res://.godot/imported/fence_modular_chainlink_fence_posts_nor_gl_1k.jpg-4ba40c2a9ff21605913818f12385b4ea.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://1yudcllkhxbq"
-path="res://.godot/imported/rock_moss_rock_moss_set_01_rough_1k.jpg-f425072bd17e6a3f2b56f591636f1e77.ctex"
+path.s3tc="res://.godot/imported/rock_moss_rock_moss_set_01_rough_1k.jpg-f425072bd17e6a3f2b56f591636f1e77.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5541fa516d7855eaca07dc84eb93111e"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/scatter/rock_moss_rock_moss_set_01_rough_1k.jpg"
-dest_files=["res://.godot/imported/rock_moss_rock_moss_set_01_rough_1k.jpg-f425072bd17e6a3f2b56f591636f1e77.ctex"]
+dest_files=["res://.godot/imported/rock_moss_rock_moss_set_01_rough_1k.jpg-f425072bd17e6a3f2b56f591636f1e77.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

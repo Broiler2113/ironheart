@@ -5055,166 +5055,166 @@
       "category": "city_buildings",
       "fallback_path": "res://data/city/building_archetype_dam.tres",
       "manifest_ids": [
-        "authored_city_modular"
+        "city_kit"
       ],
-      "path": "res://assets/models/city/cell_wall_intact.glb",
+      "path": "res://assets/models/city/kit_factory.glb",
       "priority": 3,
       "slot_id": "city.building.dam",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "city_buildings",
       "fallback_path": "res://data/city/building_archetype_highway.tres",
       "manifest_ids": [
-        "authored_city_modular"
+        "city_kit"
       ],
-      "path": "res://assets/models/city/cell_wall_intact.glb",
+      "path": "res://assets/models/city/kit_factory.glb",
       "priority": 3,
       "slot_id": "city.building.highway",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "city_buildings",
       "fallback_path": "res://data/city/building_archetype_house.tres",
       "manifest_ids": [
-        "authored_city_modular"
+        "city_kit"
       ],
-      "path": "res://assets/models/city/cell_window_residential.glb",
+      "path": "res://assets/models/city/kit_apartments.glb",
       "priority": 3,
       "slot_id": "city.building.house",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "city_buildings",
       "fallback_path": "res://data/city/building_archetype_landmark.tres",
       "manifest_ids": [
-        "authored_city_modular"
+        "city_kit"
       ],
-      "path": "res://assets/models/city/cell_window_office.glb",
+      "path": "res://assets/models/city/kit_apartments.glb",
       "priority": 3,
       "slot_id": "city.building.landmark",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "city_buildings",
       "fallback_path": "res://data/city/building_archetype_office.tres",
       "manifest_ids": [
-        "authored_city_modular"
+        "city_kit"
       ],
-      "path": "res://assets/models/city/cell_window_office.glb",
+      "path": "res://assets/models/city/kit_factory.glb",
       "priority": 3,
       "slot_id": "city.building.office",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "city_buildings",
       "fallback_path": "res://data/city/building_archetype_residential.tres",
       "manifest_ids": [
-        "authored_city_modular"
+        "city_kit"
       ],
-      "path": "res://assets/models/city/cell_window_residential.glb",
+      "path": "res://assets/models/city/kit_apartments.glb",
       "priority": 3,
       "slot_id": "city.building.residential",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "city_buildings",
       "fallback_path": "res://data/city/building_archetype_warehouse.tres",
       "manifest_ids": [
-        "authored_city_modular"
+        "city_kit"
       ],
-      "path": "res://assets/models/city/cell_window_residential.glb",
+      "path": "res://assets/models/city/kit_factory.glb",
       "priority": 3,
       "slot_id": "city.building.warehouse",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "city_buildings",
       "fallback_path": "res://data/city/fracture_patterns.tres",
       "manifest_ids": [
-        "authored_city_modular"
+        "city_kit"
       ],
-      "path": "res://assets/models/city/fracture_chunk_large.glb",
+      "path": "res://assets/models/city/rubble.glb",
       "priority": 3,
       "slot_id": "city.fracture.patterns",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "city_props",
       "fallback_path": "res://data/city/props/canopy.tres",
       "manifest_ids": [
-        "authored_industrial_hazards"
+        "city_kit"
       ],
-      "path": "res://assets/models/industrial/prop_canopy.glb",
+      "path": "res://assets/models/city/prop_canopy.glb",
       "priority": 3,
       "slot_id": "city.prop.canopy",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "city_props",
       "fallback_path": "res://data/city/props/car.tres",
       "manifest_ids": [
-        "authored_vehicles_props"
+        "city_kit"
       ],
-      "path": "res://assets/models/vehicles/prop_car.glb",
+      "path": "res://assets/models/city/prop_car.glb",
       "priority": 3,
       "slot_id": "city.prop.car",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "city_props",
       "fallback_path": "res://data/city/props/fuel_pump.tres",
       "manifest_ids": [
-        "authored_industrial_hazards"
+        "city_kit"
       ],
-      "path": "res://assets/models/industrial/prop_fuel_pump.glb",
+      "path": "res://assets/models/city/prop_pump.glb",
       "priority": 3,
       "slot_id": "city.prop.fuel_pump",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "city_props",
       "fallback_path": "res://data/city/props/fuel_tank.tres",
       "manifest_ids": [
-        "authored_industrial_hazards"
+        "city_kit"
       ],
-      "path": "res://assets/models/industrial/prop_fuel_tank.glb",
+      "path": "res://assets/models/city/prop_fuel_tank.glb",
       "priority": 3,
       "slot_id": "city.prop.fuel_tank",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "city_props",
       "fallback_path": "res://data/city/props/lamp_post.tres",
       "manifest_ids": [
-        "authored_vehicles_props"
+        "city_kit"
       ],
-      "path": "res://assets/models/props/prop_lamp_post.glb",
+      "path": "res://assets/models/city/prop_lamp.glb",
       "priority": 3,
       "slot_id": "city.prop.lamp_post",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "city_props",
       "fallback_path": "res://data/city/props/shop.tres",
       "manifest_ids": [
-        "authored_industrial_hazards"
+        "city_kit"
       ],
-      "path": "res://assets/models/industrial/prop_shop.glb",
+      "path": "res://assets/models/city/prop_shop.glb",
       "priority": 3,
       "slot_id": "city.prop.shop",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "city_props",
       "fallback_path": "res://data/city/props/transformer.tres",
       "manifest_ids": [
-        "authored_industrial_hazards"
+        "city_kit"
       ],
-      "path": "res://assets/models/industrial/prop_transformer.glb",
+      "path": "res://assets/models/city/prop_transformer.glb",
       "priority": 3,
       "slot_id": "city.prop.transformer",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "city_props",

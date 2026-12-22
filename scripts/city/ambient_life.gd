@@ -14,7 +14,6 @@ const POSES: PackedStringArray = ["walk_0", "walk_1", "walk_2", "walk_3", "run_0
 const SKINS: int = 3
 const WAKE_EVERY: int = 6  ## each agent is checked every this many frames
 const MAX_STEP: float = 0.1  ## a long frame (loading, a hitch) slows the traffic, not teleports it past its wake
-const PLATE: String = "res://assets/textures/materials/metal_plate_02_%s.jpg"
 
 var sim := AmbientSim.new()
 var density: float = 1.0  ## the governor's share of `tier` (0 to 1)
@@ -139,20 +138,16 @@ func _multimesh(mesh: Mesh, n: int, colors: bool) -> MultiMesh:
 	return mm
 
 
-## The props' car model, both surfaces in the moving car shader.
+## The props' grey sedan in the moving car shader, its body painted.
 static func _car_mesh() -> ArrayMesh:
-	var am := Prop._mesh(PropStats.Kind.CAR).duplicate() as ArrayMesh
+	var am := Prop._mesh(PropStats.Kind.CAR, Prop.AMBIENT_CAR).duplicate() as ArrayMesh
 	var shader: Shader = load("res://shaders/ambient_car.gdshader")
 	for surf: int in am.get_surface_count():
+		var src := am.surface_get_material(surf) as BaseMaterial3D
 		var mat := ShaderMaterial.new()
 		mat.shader = shader
-		mat.set_shader_parameter(&"albedo_tex", load(PLATE % "albedo"))
-		mat.set_shader_parameter(&"orm_tex", load(PLATE % "orm"))
-		if surf > 0:  # glass, tyres and trim
-			mat.set_shader_parameter(&"painted", false)
-			mat.set_shader_parameter(&"tint", Color(0.22, 0.24, 0.26))
-			mat.set_shader_parameter(&"roughness", 0.55)
-			mat.set_shader_parameter(&"metallic", 0.55)
+		mat.set_shader_parameter(&"albedo_tex", src.albedo_texture)
+		mat.set_shader_parameter(&"painted", not src.resource_name.contains("wheel"))
 		am.surface_set_material(surf, mat)
 	return am
 

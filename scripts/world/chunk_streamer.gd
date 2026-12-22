@@ -44,6 +44,7 @@ var step_usec_peak: int = 0
 var step_peak_what: String = ""
 var _did: String = ""  ## what the last step did
 var _material: StandardMaterial3D = null
+var _hlod_material: ShaderMaterial = null
 var _focus := Vector2.ZERO
 var _ahead := Vector2.ZERO
 var _extra: Array[Vector2] = []  ## more points that keep chunks near (the monster)
@@ -57,6 +58,10 @@ func setup(p_gen: WorldGen, p_city: City) -> void:
 	_material = StandardMaterial3D.new()
 	_material.vertex_color_use_as_albedo = true
 	_material.roughness = 0.9
+	_hlod_material = ShaderMaterial.new()
+	_hlod_material.shader = load("res://shaders/hlod_facade.gdshader")
+	_hlod_material.set_shader_parameter(&"facades", load("res://assets/models/city/hlod_facades.png"))
+	_hlod_material.set_shader_parameter(&"kits", float(BuildingArchetype.KIT_ALBEDO.size()))
 	city.debris.chunk_size = world.chunk_size
 	city.debris.bounds_half = gen.map_half
 	Building.prewarm()
@@ -338,6 +343,7 @@ func _make_hlod(c: Chunk) -> void:
 		add_child(c.hlod)
 		return
 	c.hlod = _mesh(a, "Hlod%d_%d" % [c.key.x, c.key.y])
+	c.hlod.material_override = _hlod_material
 	c.hlod.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bt2kentbb8ux"
-path="res://.godot/imported/barrier_concrete_road_barrier_02_nor_gl_1k.jpg-045e838ef8632ec1e6cadca8ae96407c.ctex"
+path.s3tc="res://.godot/imported/barrier_concrete_road_barrier_02_nor_gl_1k.jpg-045e838ef8632ec1e6cadca8ae96407c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "36415489948c6dfd3ac72436948f9073"
@@ -14,18 +15,18 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/scatter/barrier_concrete_road_barrier_02_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/barrier_concrete_road_barrier_02_nor_gl_1k.jpg-045e838ef8632ec1e6cadca8ae96407c.ctex"]
+dest_files=["res://.godot/imported/barrier_concrete_road_barrier_02_nor_gl_1k.jpg-045e838ef8632ec1e6cadca8ae96407c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

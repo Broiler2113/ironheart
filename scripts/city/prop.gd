@@ -14,7 +14,13 @@ const FALL_TIME: float = 0.8
 ## Metres beyond which a prop is not drawn (a car is a few pixels there).
 const VIS_RANGE: float = 450.0
 
-static var _meshes: Dictionary = {}  ## Kind -> ArrayMesh
+## Car models in prop_car.glb (car_0 ...); the ambient traffic drives the
+## grey sedan, painted per car.
+const CAR_VARIANTS: int = 9
+const AMBIENT_CAR: int = 7
+
+static var _meshes: Dictionary = {}  ## Vector2i(kind, variant) -> ArrayMesh
+static var _tinted_mats: Dictionary = {}  ## source material -> its copy taking the instance colour
 static var _bulb_on: StandardMaterial3D = null
 static var _bulb_off: StandardMaterial3D = null
 
@@ -26,6 +32,8 @@ var broken: bool = false
 var charred: bool = false
 var lit: bool = true
 var color: Color = Color.WHITE
+## Which model of its kind (cars: one of CAR_VARIANTS).
+var variant: int = 0
 var hop_count: int = 0
 var sway_count: int = 0
 ## Where it stands in the field (the city's space) and in the world.
@@ -64,6 +72,7 @@ func setup(p_stats: PropStats, p_city: City, p_field: PropField, p_color: Color,
 	_tint = color.lerp(Color.WHITE, 0.15)
 	hp = stats.hp
 	_rng.seed = p_seed
+	variant = posmod(p_seed, CAR_VARIANTS) if stats.kind == PropStats.Kind.CAR else 0
 	position = p_pos
 	rotation_y = p_rot
 	global_position = field.global_transform * p_pos
@@ -309,71 +318,27 @@ static func _collect_glb_parts(node: Node, parent_xf: Transform3D, surf0: Array,
 		_collect_glb_parts(c, xf, surf0, surf1, is_lamp)
 
 
-## Surface 0 takes the prop's paint; Surface 1 takes secondary metal/bark/lamp bulb.
-static func _mesh(kind: int) -> ArrayMesh:
-	if _meshes.has(kind):
-		return _meshes[kind] as ArrayMesh
-	var dark := MeshUtil.pbr_mat("metal_plate_02", Color(0.22, 0.24, 0.26), 0.55, 0.55, 0.4)
-	var bark := MeshUtil.pbr_mat("brown_leather", Color(0.38, 0.26, 0.16), 0.92, 0.0, 0.5)
-	var concrete := MeshUtil.pbr_mat("hangar_concrete_floor", Color(0.75, 0.74, 0.72), 0.92, 0.0, 0.25)
+## The prop's real model (its slot's GLB, tools/derive_city_kit.py; a car
+## the model `model`): a surface per source material, each taking the
+## instance colour (white keeps the model's own look, darker chars it).
+static func _mesh(kind: int, model: int = 0) -> ArrayMesh:
+	var key := Vector2i(kind, model)
+	if not _meshes.has(key):
+		var only: String = "car_%d" % model if kind == PropStats.Kind.CAR else ""
+		var am := MeshUtil.from_scene(ContentRegistry.resolve_path(str(PROP_SLOTS[kind])), only).duplicate() as ArrayMesh
+		for si: int in am.get_surface_count():
+			am.surface_set_material(si, _tinted(am.surface_get_material(si)))
+		_meshes[key] = am
+	return _meshes[key] as ArrayMesh
 
-	# Prefer real A6 Blender GLB merged into our exact 2-surface ArrayMesh batching layout.
-	var slot_id: String = str(PROP_SLOTS.get(kind, ""))
-	if slot_id != "" and ContentRegistry.has_asset(slot_id):
-		var gpath: String = ContentRegistry.resolve_path(slot_id)
-		if gpath.ends_with(".glb") and ResourceLoader.exists(gpath):
-			var ps: PackedScene = load(gpath) as PackedScene
-			if ps != null:
-				var inst: Node = ps.instantiate()
-				var s0: Array = []
-				var s1: Array = []
-				_collect_glb_parts(inst, Transform3D.IDENTITY, s0, s1, kind == PropStats.Kind.LAMP)
-				inst.free()
-				if not s0.is_empty():
-					var gam: ArrayMesh = MeshUtil.merged(s0, null)
-					if not s1.is_empty():
-						var sec_mat: Material = bark if kind == PropStats.Kind.TREE else (concrete if kind == PropStats.Kind.CANOPY else dark)
-						MeshUtil.merged(s1, sec_mat, gam)
-					_meshes[kind] = gam
-					return gam
 
-	var am: ArrayMesh
-	match kind:
-		PropStats.Kind.CAR:
-			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(2.0, 0.8, 4.6)), _at(0.0, 0.55, 0.0)]], null)
-			MeshUtil.merged([[MeshUtil.box_mesh(Vector3(1.8, 0.65, 2.4)), _at(0.0, 1.25, -0.2)]], dark, am)
-		PropStats.Kind.LAMP:
-			am = MeshUtil.merged([[MeshUtil.cylinder_mesh(0.14, 0.2, 10.0, 6), _at(0.0, 5.0, 0.0)],
-				[MeshUtil.box_mesh(Vector3(0.2, 0.2, 2.2)), _at(0.0, 9.85, -1.0)]], null)
-			MeshUtil.merged([[MeshUtil.box_mesh(Vector3(0.6, 0.25, 0.9)), _at(0.0, 9.65, -2.0)]], null, am)
-		PropStats.Kind.TREE:
-			am = MeshUtil.merged([[_sphere(3.0), _at(0.0, 6.5, 0.0)]], null)
-			MeshUtil.merged([[MeshUtil.cylinder_mesh(0.35, 0.5, 4.5, 6), _at(0.0, 2.25, 0.0)]], bark, am)
-		PropStats.Kind.FUEL_TANK:
-			am = MeshUtil.merged([[MeshUtil.cylinder_mesh(1.8, 1.8, 10.0, 16), Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, 2.1, 0.0))]], null)
-			MeshUtil.merged([[MeshUtil.box_mesh(Vector3(2.8, 0.6, 0.8)), _at(0.0, 0.3, 3.5)], [MeshUtil.box_mesh(Vector3(2.8, 0.6, 0.8)), _at(0.0, 0.3, -3.5)]], concrete, am)
-		PropStats.Kind.PUMP:
-			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(1.2, 2.2, 0.8)), _at(0.0, 1.1, 0.0)]], null)
-			MeshUtil.merged([[MeshUtil.box_mesh(Vector3(0.9, 0.5, 0.85)), _at(0.0, 1.7, 0.0)]], dark, am)
-		PropStats.Kind.CANOPY:
-			var parts: Array = [[MeshUtil.box_mesh(Vector3(20.0, 1.0, 12.0)), _at(0.0, 0.5, 0.0)]]
-			am = MeshUtil.merged(parts, null)
-			parts = []
-			for p: Vector2 in [Vector2(-8.0, -4.5), Vector2(8.0, -4.5), Vector2(-8.0, 4.5), Vector2(8.0, 4.5)]:
-				parts.append([MeshUtil.cylinder_mesh(0.35, 0.35, 6.5, 8), _at(p.x, -3.25, p.y)])
-			MeshUtil.merged(parts, concrete, am)
-		PropStats.Kind.TRANSFORMER:
-			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(5.0, 4.0, 4.0)), _at(0.0, 2.0, 0.0)],
-				[MeshUtil.box_mesh(Vector3(5.6, 3.0, 0.4)), _at(0.0, 2.0, 2.2)], [MeshUtil.box_mesh(Vector3(5.6, 3.0, 0.4)), _at(0.0, 2.0, -2.2)]], null)
-			var ins: Array = []
-			for x: float in [-1.5, 0.0, 1.5]:
-				ins.append([MeshUtil.cylinder_mesh(0.22, 0.3, 2.0, 8), _at(x, 5.0, 0.0)])
-			MeshUtil.merged(ins, MeshUtil.mat(Color(0.75, 0.62, 0.5), 0.4), am)
-		_:
-			am = MeshUtil.merged([[MeshUtil.box_mesh(Vector3(14.0, 5.0, 7.0)), _at(0.0, 2.5, 0.0)]], null)
-			MeshUtil.merged([[MeshUtil.box_mesh(Vector3(12.0, 2.2, 0.2)), _at(0.0, 2.0, -3.55)]], dark, am)
-	_meshes[kind] = am
-	return am
+static func _tinted(m: Material) -> Material:
+	if not _tinted_mats.has(m):
+		var c := (m as BaseMaterial3D).duplicate() as BaseMaterial3D
+		c.vertex_color_use_as_albedo = true
+		c.vertex_color_is_srgb = true
+		_tinted_mats[m] = c
+	return _tinted_mats[m] as Material
 
 
 const BIOME_TREES: Dictionary = {
@@ -416,19 +381,6 @@ static func _tree_mesh_for_biome(id: StringName) -> ArrayMesh:
 		am = _mesh(PropStats.Kind.TREE)
 	_biome_trees[id] = am
 	return am
-
-
-static func _at(x: float, y: float, z: float) -> Transform3D:
-	return Transform3D(Basis.IDENTITY, Vector3(x, y, z))
-
-
-static func _sphere(r: float) -> SphereMesh:
-	var m := SphereMesh.new()
-	m.radius = r
-	m.height = r * 2.0
-	m.radial_segments = 10
-	m.rings = 6
-	return m
 
 
 ## The paint every prop's surface 0 wears; each instance's colour tints it.

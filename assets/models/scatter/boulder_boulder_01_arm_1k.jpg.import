@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cmyh4sl7l1aap"
-path="res://.godot/imported/boulder_boulder_01_arm_1k.jpg-bcf2f784e91bfc8f935723c7b108cfb4.ctex"
+path.s3tc="res://.godot/imported/boulder_boulder_01_arm_1k.jpg-bcf2f784e91bfc8f935723c7b108cfb4.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d159be4f2226dd20155211320480f82e"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/scatter/boulder_boulder_01_arm_1k.jpg"
-dest_files=["res://.godot/imported/boulder_boulder_01_arm_1k.jpg-bcf2f784e91bfc8f935723c7b108cfb4.ctex"]
+dest_files=["res://.godot/imported/boulder_boulder_01_arm_1k.jpg-bcf2f784e91bfc8f935723c7b108cfb4.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

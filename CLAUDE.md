@@ -420,6 +420,20 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `EffectLibrary.FLIPBOOKS` (kind -> texture, grid, plays over life or one
   random frame per particle); the glass shader stamps `glass_cracks.png`;
   capture token "cracks" (arena).
+- P7c R7 city kit: `tools/fetch_city.py` then `tools/derive_city_kit.py`
+  (Blender) make `assets/models/city/`: `kit_<kit>.glb` (Building parts cut
+  from Poly Haven's modular facades for a 5 x 3 m cell, scaled to the grid
+  by `Building._mesh`; `BuildingArchetype.kit`; a kit's opaque texture sets
+  are slices of `kit_<kit>_albedo/_normal/_orm.jpg` texture arrays, UV2.x
+  the slice, `kit_facade.gdshader`), roof dressing, `prop_*.glb`
+  (street props at their PropStats size; `prop_car.glb` holds
+  `Prop.CAR_VARIANTS` cars, picked by seed), `rubble.glb` (DebrisPool's
+  chunk and rebar, unit cube) and `hlod_facades.png` (far buildings);
+  `fetch_city.py --derived` writes the `city_kit` entry and binds the slots.
+  `MeshUtil.from_scene(path, node, xform)` merges a GLB a surface per
+  material and generates its LODs. A rerun of the derive that leaves a GLB's
+  bytes the same does not reimport it: delete its `.import` to re-extract
+  its textures.
 
 ## Run / test
 

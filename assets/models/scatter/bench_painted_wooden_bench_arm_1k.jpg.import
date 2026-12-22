@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqo51rw86puy"
-path="res://.godot/imported/bench_painted_wooden_bench_arm_1k.jpg-308db91708919149ede0d6c305cf9b48.ctex"
+path.s3tc="res://.godot/imported/bench_painted_wooden_bench_arm_1k.jpg-308db91708919149ede0d6c305cf9b48.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "162f06d9dc53f7ac08c5d946eb5f270d"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/scatter/bench_painted_wooden_bench_arm_1k.jpg"
-dest_files=["res://.godot/imported/bench_painted_wooden_bench_arm_1k.jpg-308db91708919149ede0d6c305cf9b48.ctex"]
+dest_files=["res://.godot/imported/bench_painted_wooden_bench_arm_1k.jpg-308db91708919149ede0d6c305cf9b48.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

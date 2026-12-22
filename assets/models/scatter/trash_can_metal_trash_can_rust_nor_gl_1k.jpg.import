@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1ipwn8wvrkwf"
-path="res://.godot/imported/trash_can_metal_trash_can_rust_nor_gl_1k.jpg-65e5a4f4563820ca11b64368907e04d1.ctex"
+path.s3tc="res://.godot/imported/trash_can_metal_trash_can_rust_nor_gl_1k.jpg-65e5a4f4563820ca11b64368907e04d1.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d5d64e5b16078da2bc47c9c5bc14b0a0"
@@ -14,18 +15,18 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/scatter/trash_can_metal_trash_can_rust_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/trash_can_metal_trash_can_rust_nor_gl_1k.jpg-65e5a4f4563820ca11b64368907e04d1.ctex"]
+dest_files=["res://.godot/imported/trash_can_metal_trash_can_rust_nor_gl_1k.jpg-65e5a4f4563820ca11b64368907e04d1.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

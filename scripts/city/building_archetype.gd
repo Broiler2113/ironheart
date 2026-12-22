@@ -24,6 +24,10 @@ enum Roof { FLAT, WATER_TOWER, ANTENNA }
 @export var max_span: int
 ## Floor fraction where upper floors step in by one cell (0 = no setback).
 @export var setback_at: float
+## Facade kit (assets/models/city/kit_<kit>.glb, tools/derive_city_kit.py):
+## "apartments" (plaster) or "factory" (brick).
+@export var kit: String
+## Multiplies the kit's textures (above 1 lightens them).
 @export var facade_color: Color
 @export var color_jitter: float
 @export var glass_color: Color
@@ -54,3 +58,8 @@ enum Roof { FLAT, WATER_TOWER, ANTENNA }
 @export var fall_time: float = 1.6
 ## Stage 5: post-impact rubble settling and aftershock window (s).
 @export var settle_time: float = 0.6
+
+
+## The kits (in hlod_facades.png's order) and their wall textures' mean
+## albedo, for what breaks off them.
+const KIT_ALBEDO: Dictionary = {"apartments": Color(0.59, 0.42, 0.32), "factory": Color(0.54, 0.41, 0.32)}

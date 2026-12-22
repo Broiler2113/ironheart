@@ -87,13 +87,14 @@ func _tile(list: Array[Prop], mesh: Mesh, shadow: bool) -> MultiMesh:
 static func _mesh_key(p: Prop) -> String:
 	if p.stats.kind == PropStats.Kind.TREE and p.city != null and p.city.biome != null:
 		return "tree_%s" % p.city.biome.id
-	return str(p.stats.kind)
+	return "%d_%d" % [p.stats.kind, p.variant]
 
 
 static var _tile_meshes: Dictionary = {}  ## mesh key + lit -> ArrayMesh
 
 
-## The prop's mesh with the shared paint on surface 0 (lamps: the bulb on 1).
+## The prop's mesh (trees: the shared paint on surface 0; lamps: the bulb
+## material on the glass and bulb).
 static func _mesh_for(p: Prop, lit: bool) -> ArrayMesh:
 	var key: String = "%s_%s" % [_mesh_key(p), lit]
 	if not _tile_meshes.has(key):
@@ -101,11 +102,15 @@ static func _mesh_for(p: Prop, lit: bool) -> ArrayMesh:
 		if p.stats.kind == PropStats.Kind.TREE and p.city != null and p.city.biome != null:
 			base = Prop._tree_mesh_for_biome(p.city.biome.id)
 		else:
-			base = Prop._mesh(p.stats.kind)
+			base = Prop._mesh(p.stats.kind, p.variant)
 		var am := base.duplicate() as ArrayMesh
-		am.surface_set_material(0, Prop.paint())
-		if p.stats.kind == PropStats.Kind.LAMP and am.get_surface_count() > 1:
-			am.surface_set_material(1, Prop.bulb(lit))
+		if p.stats.kind == PropStats.Kind.TREE:
+			am.surface_set_material(0, Prop.paint())
+		if p.stats.kind == PropStats.Kind.LAMP:
+			for si: int in am.get_surface_count():
+				var n: String = am.surface_get_material(si).resource_name
+				if n.contains("glass") or n.contains("bulb"):
+					am.surface_set_material(si, Prop.bulb(lit))
 		_tile_meshes[key] = am
 	return _tile_meshes[key] as ArrayMesh
 

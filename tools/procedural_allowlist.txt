@@ -9,14 +9,9 @@ data/art/grading/night.tres	GradientTexture1D	1
 data/art/grading/overcast.tres	GradientTexture1D	1
 data/art/grading/storm.tres	GradientTexture1D	1
 scripts/audio/sound_synth.gd	AudioStreamWAV	1
-scripts/city/building.gd	MeshUtil.flat_material	1
-scripts/city/building.gd	MeshUtil.primitive	6
 scripts/city/building.gd	code_geometry	1
 scripts/city/city.gd	BoxMesh	1
-scripts/city/debris_pool.gd	BoxMesh	1
-scripts/city/debris_pool.gd	MeshUtil.flat_material	2
-scripts/city/prop.gd	MeshUtil.flat_material	3
-scripts/city/prop.gd	SphereMesh	1
+scripts/city/prop.gd	MeshUtil.flat_material	2
 scripts/combat/projectile_manager.gd	BoxMesh	1
 scripts/combat/projectile_manager.gd	MeshUtil.flat_material	5
 scripts/combat/projectile_manager.gd	SphereMesh	1
@@ -51,7 +46,7 @@ scripts/util/mesh_util.gd	CapsuleMesh	1
 scripts/util/mesh_util.gd	CylinderMesh	1
 scripts/util/mesh_util.gd	SphereMesh	1
 scripts/util/mesh_util.gd	StandardMaterial3D	3
-scripts/util/mesh_util.gd	code_geometry	1
+scripts/util/mesh_util.gd	code_geometry	2
 scripts/vfx/effect_library.gd	GradientTexture1D	1
 scripts/vfx/effect_library.gd	MeshUtil.flat_material	1
 scripts/vfx/effect_library.gd	PlaneMesh	1

@@ -82,9 +82,9 @@ HUD are the bulk; dev and look-dev scenes (`scripts/dev`, `scripts/lookdev`,
 | authored_mech_modules | 12 | gen_mech_assets.py (bpy) | Quaternius / Kenney mech and robot parts, kitbashed | R5 |
 | authored_weapon_kit | 14 | gen_mech_assets.py | Quaternius sci-fi weapons, scaled | R5 |
 | authored_enemy_chassis | 11 | gen_mech_assets.py | kitbashed real mech parts | R5 |
-| authored_city_modular | 13 | gen_city_kit.py (bpy) | Kenney City Kit / Quaternius buildings (CC0) | R6 |
-| authored_industrial_hazards | 5 | gen_city_kit.py | Kenney / Quaternius industrial props | R6 |
-| authored_vehicles_props | 9 | gen_city_kit.py | Kenney Car Kit, City Kit props | R6 |
+| authored_city_modular | 13 | gen_city_kit.py (bpy) | Kenney City Kit / Quaternius buildings (CC0) | R7: done (P7c, `city_kit`: Poly Haven modular facades) |
+| authored_industrial_hazards | 5 | gen_city_kit.py | Kenney / Quaternius industrial props | R7: done (P7c, `city_kit`) |
+| authored_vehicles_props | 9 | gen_city_kit.py | Kenney Car Kit, City Kit props | R7: car and lamp done (P7c, `city_kit`); tree R8, support craft R5 |
 | authored_biome_kits | 12 | gen_biome_kits.py (bpy) | Quaternius nature packs, Poly Haven rocks | R6 |
 | authored_monster_parts | 15 | gen_monster_parts.py (bpy) | replaced in P5c: four kaiju derived from OpenGameArt sculpts (CC-BY), the parts and their generator deleted | R7 |
 | authored_monster_skins | 9 | gen_a7_monster_skins.py (PIL) | ambientCG / Poly Haven organic sets | R7 |

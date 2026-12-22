@@ -1469,3 +1469,56 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   a gradient. `ProceduralTextures` (runtime decal fallback), the unused
   decals (hazard stripe, stencil, rust, road markings) and the two A2/A8
   generators are gone.
+
+### P7c R7 city kit (v2.4 6.1, R7)
+
+- P7.3 Buildings: `tools/fetch_city.py` fetches Poly Haven's two modular
+  facade kits (urban apartments: plaster; factory: brick; CC0, 3 m modules)
+  and `tools/derive_city_kit.py` (Blender) cuts them into the Building
+  parts for a 5 x 3 m cell (`kit_<kit>.glb`: `panel` a window module
+  between two strips cut from the plain wall, `door`, `wall`, `block`,
+  `pillar`, `pillar_floor`, `plate`; walls get their thickness from
+  Solidify, the slab is the wall laid flat). `Building._mesh` scales a piece
+  to the grid's cell and floor height (`MeshUtil.from_scene`: a surface per
+  material, LODs generated after the merge). Each kit's opaque texture sets
+  (and the hangar concrete for the slab) are slices of three texture arrays
+  (`kit_<kit>_albedo / _normal / _orm.jpg`, UV2.x a face's slice,
+  `kit_facade.gdshader`, tinted by the instance colour: building tint,
+  damage stages), so a piece is two surfaces, not up to six: one draw call
+  per building part, plus the glass, which wears `building_facade.gdshader`
+  (now only the glass: glossy, lit at night by the instance seed). At the
+  arena's street view (Medium, software renderer) that is 1,218 main-view
+  draw calls and 2.4 M primitives, 721 MB of VRAM (city and scatter
+  textures now import VRAM-compressed), against 2,070, 10.6 M and 1.3 GB
+  before the LODs, the arrays and the compression.
+  `BuildingArchetype.kit` picks the kit (apartments: residential, house,
+  landmark; factory: office, warehouse, dam, highway) and `facade_color`
+  now multiplies its textures. The ground floor of a windowed building is
+  `Part.DOOR`. The procedural window grid (windows per cell) is gone: a
+  panel is one kit module; `windows_per_cell` 0 still means plain walls.
+- Roof dressing is real: the wooden bucket on four utility poles (water
+  tower), a utility pole preset scaled to the antenna height (mast), two
+  rusted air conditioners; the beacon sphere is gone.
+- Street props are real models sized to their PropStats (`prop_*.glb`):
+  cars are GGBotNet's PSX Style Cars (CC0, OpenGameArt; seven models plus
+  a grey sedan, the ambient traffic's, painted per car) and Mehozavr's
+  UAZ-452 van, 4.6 m long, a model per prop by seed (`Prop.variant`); the
+  lamp is Poly Haven's street lamp with its pole stretched to 10 m; the
+  pump and transformer are its utility boxes (the transformer two back to
+  back under the pole transformer and insulators); the fuel tank is the
+  explosive barrel scaled to 3.6 m (now upright, 5.6 m tall: no sourced
+  horizontal tank); the canopy a kit slab on utility poles; the shop 12 x 6
+  m of apartment kit walls round a door. Props keep their own textures;
+  instance colour is white (char and burn darken it), so `City.CAR_PAINTS`
+  and `PROP_COLORS` are gone (trees keep the foliage tint until R8).
+- Debris and rebar are real meshes fitted to the unit cube (`rubble.glb`:
+  Poly Haven rock 07, a threaded bolt from the utility pole set), scaled to
+  each piece's box; their texture is tinted to the piece colour.
+- Far buildings (`WorldGen` HLOD boxes) wear the kits' panels as rendered
+  head-on by the derive (`hlod_facades.png`, `hlod_facade.gdshader`), a
+  cell and a floor per tile, instead of flat colour.
+- Left for R8 (terrain surface): the sidewalk and park slabs (`City`,
+  `WorldGen` pads), the horizon, biome features and the streamed world's
+  ground; trees stay on R8's list too.
+- `tools/gen_city_kit.py` and its generated buildings, industrial props, car
+  and lamp are deleted.

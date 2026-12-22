@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dokfgu1fch5ap"
-path="res://.godot/imported/propane_tank_propane_tank_arm_1k.jpg-3658bc9c30b6150a1ca4efc4068c3ca2.ctex"
+path.s3tc="res://.godot/imported/propane_tank_propane_tank_arm_1k.jpg-3658bc9c30b6150a1ca4efc4068c3ca2.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5c6874972ecb96374482de68f619c984"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/scatter/propane_tank_propane_tank_arm_1k.jpg"
-dest_files=["res://.godot/imported/propane_tank_propane_tank_arm_1k.jpg-3658bc9c30b6150a1ca4efc4068c3ca2.ctex"]
+dest_files=["res://.godot/imported/propane_tank_propane_tank_arm_1k.jpg-3658bc9c30b6150a1ca4efc4068c3ca2.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

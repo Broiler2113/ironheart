@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://uw4j5qtjuf0k"
-path="res://.godot/imported/barrel_Barrel_01_explosive_arm_1k.jpg-5bc31f284a33cb0377e3a03fa167a41a.ctex"
+path.s3tc="res://.godot/imported/barrel_Barrel_01_explosive_arm_1k.jpg-5bc31f284a33cb0377e3a03fa167a41a.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c652b2f8bb74531cb5168c25a30ad610"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/scatter/barrel_Barrel_01_explosive_arm_1k.jpg"
-dest_files=["res://.godot/imported/barrel_Barrel_01_explosive_arm_1k.jpg-5bc31f284a33cb0377e3a03fa167a41a.ctex"]
+dest_files=["res://.godot/imported/barrel_Barrel_01_explosive_arm_1k.jpg-5bc31f284a33cb0377e3a03fa167a41a.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

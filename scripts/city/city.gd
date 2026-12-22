@@ -16,14 +16,6 @@ const FOG_TIME: float = 9.0
 const SIDEWALK := Color(0.33, 0.32, 0.31)
 const GRASS := Color(0.2, 0.27, 0.13)
 const EDGE_ROCK := Color(0.3, 0.27, 0.24)
-const CAR_PAINTS: Array[Color] = [Color(0.6, 0.08, 0.06), Color(0.1, 0.2, 0.45), Color(0.85, 0.85, 0.82),
-	Color(0.08, 0.08, 0.09), Color(0.55, 0.56, 0.58), Color(0.8, 0.6, 0.1), Color(0.15, 0.3, 0.18)]
-const PROP_COLORS: Dictionary = {
-	PropStats.Kind.LAMP: Color(0.22, 0.23, 0.25), PropStats.Kind.TREE: Color(0.2, 0.32, 0.12),
-	PropStats.Kind.FUEL_TANK: Color(0.85, 0.84, 0.8), PropStats.Kind.PUMP: Color(0.75, 0.1, 0.08),
-	PropStats.Kind.CANOPY: Color(0.82, 0.8, 0.76), PropStats.Kind.SHOP: Color(0.7, 0.62, 0.5),
-	PropStats.Kind.TRANSFORMER: Color(0.38, 0.42, 0.38)}
-
 var layout: CityLayout = null
 ## The biome (null: the plain city) and what BiomeGen placed for it.
 var biome: BiomeDef = null
@@ -172,11 +164,9 @@ func _build_props() -> void:
 		var st: PropStats = by_kind.get(spec["kind"]) as PropStats
 		if st == null:
 			continue
-		var c: Color = PROP_COLORS.get(st.kind, Color.WHITE) as Color
+		var c: Color = Color.WHITE  # the models wear their own textures
 		if st.kind == PropStats.Kind.TREE:
 			c = snowed(WeatherManager.season_def().foliage, 0.5)
-		if st.kind == PropStats.Kind.CAR:
-			c = CAR_PAINTS[int(spec["seed"]) % CAR_PAINTS.size()]
 		prop_field.add(st, self, c, int(spec["seed"]), spec["pos"] as Vector3, float(spec["rot"]))
 	prop_field.build()
 
