@@ -12,6 +12,12 @@ const PLANE_SPEED: float = 140.0
 const SHELL_HEIGHT: float = 400.0
 const DRONE_HEIGHT: float = 30.0
 const GROUND_MASK: int = Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.RUBBLE
+## Each carrier's model (assets/models/support/support_kit.glb, tools/derive_support.py).
+const KIT_SLOT: Dictionary = {SupportDef.Carrier.AIRCRAFT: "support.carrier.aircraft.mesh",
+	SupportDef.Carrier.DRONE: "support.carrier.drone.mesh", SupportDef.Carrier.SHELL: "support.carrier.shell.mesh"}
+## Spinning pieces and their axes (radians a second about the local axis).
+const SPIN: Dictionary = {"Rotor": Vector3(0.0, 40.0, 0.0), "TailRotor": Vector3(60.0, 0.0, 0.0)}
+const CHAR := Color(0.2, 0.18, 0.17)  ## a wreck's soot
 
 var def: SupportDef = null
 var target: Vector3 = Vector3.ZERO
@@ -25,6 +31,7 @@ var _hit_at: float = -1.0
 var _dir: Vector3 = Vector3.FORWARD
 var _start: Vector3 = Vector3.ZERO
 var _mesh: Node3D = null
+var _rotors: Array[Node3D] = []
 var _ray := PhysicsRayQueryParameters3D.new()
 
 
@@ -35,21 +42,23 @@ func _ready() -> void:
 		flat = -mech.global_basis.z
 		flat.y = 0.0
 	_dir = flat.normalized()
-	_mesh = Node3D.new()
+	_mesh = ContentRegistry.instantiate_piece(KIT_SLOT[def.carrier])
+	if _mesh == null:
+		_mesh = Node3D.new()
 	add_child(_mesh)
-	var dark := MeshUtil.mat(Color(0.25, 0.27, 0.3), 0.6, 0.4)
+	_dress(_mesh, 1.0)
+	for spin: String in SPIN:
+		var r := _mesh.get_node_or_null(spin) as Node3D
+		if r:
+			_rotors.append(r)
 	match def.carrier:
 		SupportDef.Carrier.AIRCRAFT:
 			_start = target - _dir * (def.spread * 0.5 + PLANE_SPEED * def.call_delay) + Vector3.UP * ALTITUDE
-			MeshUtil.box(Vector3(3.0, 2.5, 16.0), dark, _mesh)
-			MeshUtil.box(Vector3(18.0, 0.5, 4.0), dark, _mesh, Vector3(0.0, 0.0, 1.0))
 		SupportDef.Carrier.DRONE:
 			_start = mech.global_position + Vector3.UP * 12.0
-			MeshUtil.box(Vector3(2.4, 0.6, 2.4), dark, _mesh)
-			MeshUtil.box(Vector3(0.5, 0.5, 0.5), MeshUtil.mat(Color.RED, 0.5, 0.0, Color.RED, 3.0), _mesh, Vector3(0.0, -0.4, -1.0))
 		SupportDef.Carrier.SHELL:
 			_start = target + Vector3.UP * SHELL_HEIGHT
-			MeshUtil.box(Vector3(0.6, 14.0, 0.6), MeshUtil.mat(Color(1.0, 0.8, 0.5), 0.5, 0.0, Color(1.0, 0.7, 0.3), 4.0), _mesh)
+			VfxManager.attach(&"missile_trail", _mesh, Vector3(0.0, 2.5, 0.0), Vector3.UP)
 	global_position = _start
 	_move()
 
@@ -63,6 +72,8 @@ func _physics_process(delta: float) -> void:
 func _probed_physics_process(delta: float) -> void:
 	t += delta
 	_move()
+	for r: Node3D in _rotors:
+		r.rotation += SPIN[String(r.name)] * delta
 	_intercept()
 	if lost:
 		return
@@ -128,13 +139,43 @@ func _station() -> Vector3:
 	return mech.global_position + Vector3.UP * 14.0
 
 
-## Spec v2.3 5.7: a downed aircraft or drone falls as a wreck that stays.
+## Spec v2.3 5.7: a downed aircraft or drone falls as a wreck that stays:
+## its model charred, tumbling to the ground under it, then burning.
 func _wreck() -> void:
 	var city := GameState.city as City
 	if city == null or not is_instance_valid(city) or def.carrier == SupportDef.Carrier.SHELL:
 		return
-	var size := Vector3(9.0, 2.5, 12.0) if def.carrier == SupportDef.Carrier.AIRCRAFT else Vector3(2.0, 1.0, 2.0)
-	city.debris.spawn(global_position, size, -global_basis.z * 30.0 + Vector3.DOWN * 10.0, Color(0.22, 0.23, 0.24), GameState.monster)  # it never hurts the monster that shot it down
+	var w := ContentRegistry.instantiate_piece(KIT_SLOT[def.carrier])
+	if w == null:
+		return
+	city.add_child(w)
+	w.global_transform = _mesh.global_transform
+	_dress(w, 0.0)
+	var ground: Vector3 = _ground(global_position)
+	var fall: float = sqrt(2.0 * maxf(global_position.y - ground.y, 1.0) / 9.8)
+	var tw := w.create_tween().set_parallel()
+	tw.tween_property(w, "global_position", ground + _dir * PLANE_SPEED * 0.3 * fall, fall).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(w, "rotation", w.rotation + Vector3(-0.7, 0.9, 0.5), fall)
+	tw.chain().tween_callback(func() -> void:
+		VfxManager.spawn(&"explosion", w.global_position, Vector3.UP, 1.0)
+		VfxManager.attach(&"fire", w, Vector3.ZERO, Vector3.UP, 0.0))
+
+
+## A carrier's model surfaces: the drone's untextured body in painted metal,
+## all of it charred to `soot` (1 clean, 0 burnt out).
+func _dress(n: Node, soot: float) -> void:
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		for i: int in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i) as StandardMaterial3D
+			if m == null:
+				continue
+			if m.albedo_texture == null:
+				m = MeshUtil.pbr_mat("metal_plate_02", Color(0.3, 0.32, 0.35), 0.5, 0.7)
+				m.uv1_world_triplanar = false  # in its own space: no swimming in flight
+			else:
+				m = m.duplicate() as StandardMaterial3D
+			m.albedo_color *= Color.WHITE.lerp(CHAR, 1.0 - soot)
+			mi.set_surface_override_material(i, m)
 
 
 func _intercept() -> void:

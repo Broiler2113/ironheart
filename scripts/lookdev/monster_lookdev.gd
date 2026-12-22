@@ -29,6 +29,15 @@ var size_class: int = 0
 var body: MonsterBody = null
 var mech: String = ""  ## "" = the monster, else the player's mech in this paint ("1" default, or hex)
 var mech_body: MechBody = null
+var _setup: String = ""
+
+
+## The value of token `key` in the capture setup ("" if absent).
+func setup_value(key: String) -> String:
+	for tok: String in _setup.split(","):
+		if tok.get_slice(":", 0) == key:
+			return tok.get_slice(":", 1)
+	return ""
 var _env: Environment
 var _sun: DirectionalLight3D
 var _cam: Camera3D
@@ -84,8 +93,10 @@ func _ready() -> void:
 ## hit:0.15 (seconds after a hit on the head from the camera), focus:head (frame the head; dist still in body heights),
 ## hue:0.3 (skin hue; under 0.45 a biped wears hide_scaled, else hide_volcanic),
 ## fly:1 (a flyer's wings spread); mech:1 (the mech instead, or mech:c04030 painted),
-## punch:1 (its right arm thrown), pitch:-0.3, twist:0.6 (torso yaw), marks:1.
+## punch:1 (its right arm thrown), pitch:-0.3, twist:0.6 (torso yaw), marks:1,
+## arms:gauss+plasma (its weapons), mods:radar_suite+jump_pack (modules in their slots), wreck:1.
 func debug_capture_setup(setup: String) -> void:
+	_setup = setup
 	var extra: Array[String] = []
 	for tok: String in setup.split(","):
 		var k: String = tok.get_slice(":", 0)
@@ -208,8 +219,19 @@ func _build() -> void:
 			mech_body.paint = Color.html(mech)
 		add_child(mech_body)
 		mech_body.build()
-		mech_body.mount_weapon(-1, load("res://data/mech/weapon_stats_rotary.tres") as WeaponStats)
-		mech_body.mount_weapon(1, load("res://data/mech/weapon_stats_autocannon.tres") as WeaponStats)
+		var arms: PackedStringArray = (setup_value("arms") if setup_value("arms") != "" else "rotary+autocannon").split("+")
+		for i: int in 2:
+			mech_body.mount_weapon(-1 if i == 0 else 1, load("res://data/mech/weapon_stats_%s.tres" % arms[i]) as WeaponStats)
+		var l := Loadout.new()
+		for id: String in setup_value("mods").split("+", false):
+			var m := ModuleInstance.make(StringName(id))
+			for slot: StringName in Loadout.SLOTS:
+				if l.fits(slot, m) and l.get_module(slot) == null:
+					l.equip(slot, m)
+					break
+		mech_body.show_modules(l)
+		if setup_value("wreck") != "":
+			mech_body.burn_out()
 		_frame(mech_body)
 		return
 	body = MonsterBody.new()

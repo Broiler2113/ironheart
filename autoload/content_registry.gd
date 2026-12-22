@@ -96,6 +96,31 @@ func resolve_path(slot_id: String) -> String:
 	return fb if fb != "" else p
 
 
+## The node of the slot's scene that is its asset (a kit GLB holding many
+## slots' pieces), "" for the whole scene.
+func slot_node(slot_id: String) -> String:
+	return str(get_slot(slot_id).get("node", ""))
+
+
+## An instance of the slot's piece: its kit scene's `slot_node` (freed of
+## the rest, its children's "<node>__" name prefix dropped) or the whole
+## scene; null if the slot is unknown or has no asset.
+func instantiate_piece(slot_id: String) -> Node3D:
+	var path: String = resolve_path(slot_id) if has_slot(slot_id) else ""
+	if path == "":
+		return null
+	var kit := (load(path) as PackedScene).instantiate() as Node3D
+	var node: String = slot_node(slot_id)
+	if node == "":
+		return kit
+	var piece := kit.get_node(node) as Node3D
+	kit.remove_child(piece)
+	kit.free()
+	for c: Node in piece.find_children("*__*", "", true, false):
+		c.name = c.name.get_slice("__", 1)
+	return piece
+
+
 ## Loads and caches the Resource bound to `slot_id` (real or placeholder fallback).
 func fetch(slot_id: String) -> Resource:
 	if _cache.has(slot_id):

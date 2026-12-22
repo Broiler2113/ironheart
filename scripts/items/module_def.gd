@@ -30,9 +30,6 @@ enum Slot { HEAD, TORSO, ARM, SHOULDER, BACK, LEGS, UTILITY }
 @export var shop_weight: float
 ## Meta unlock that makes it appear (empty: always).
 @export var unlock_id: StringName
-## Placeholder look on the mech: a box of this size and colour on the slot.
-@export var look_size: Vector3
-@export var look_color: Color
 
 
 func weight_total() -> float:

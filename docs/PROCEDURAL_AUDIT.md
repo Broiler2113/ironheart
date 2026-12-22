@@ -79,12 +79,12 @@ HUD are the bulk; dev and look-dev scenes (`scripts/dev`, `scripts/lookdev`,
 | authored_vfx_flipbooks | 13 | gen_a8_vfx.py | OpenGameArt / Kenney CC0 particle and smoke sheets; the blood mist replaced in P5d by OpenGameArt blood sprites (`blood_set`) | R3: done (P7b, `vfx_texture_set`) |
 | authored_hud_overlays | 6 | fetch_a4_icons_and_hud.py | Kenney UI pack, game-icons (CC-BY) frames | R4 |
 | authored_cockpit_kits | 6 | gen_cockpits.py (bpy) | kitbashed real sci-fi interior pieces | R5 |
-| authored_mech_modules | 12 | gen_mech_assets.py (bpy) | Quaternius / Kenney mech and robot parts, kitbashed | R5 |
-| authored_weapon_kit | 14 | gen_mech_assets.py | Quaternius sci-fi weapons, scaled | R5 |
-| authored_enemy_chassis | 11 | gen_mech_assets.py | kitbashed real mech parts | R5 |
+| authored_mech_modules | 12 | gen_mech_assets.py (bpy) | Quaternius / Kenney mech and robot parts, kitbashed | R5: done (P7d, `mech_kit`: UNIT 666 and Poly Haven machinery) |
+| authored_weapon_kit | 14 | gen_mech_assets.py | Quaternius sci-fi weapons, scaled | R5: done (P7d, `mech_kit`) |
+| authored_enemy_chassis | 11 | gen_mech_assets.py | kitbashed real mech parts | R6: done (P7d: enemies are the real chassis, `mech_chassis`) |
 | authored_city_modular | 13 | gen_city_kit.py (bpy) | Kenney City Kit / Quaternius buildings (CC0) | R7: done (P7c, `city_kit`: Poly Haven modular facades) |
 | authored_industrial_hazards | 5 | gen_city_kit.py | Kenney / Quaternius industrial props | R7: done (P7c, `city_kit`) |
-| authored_vehicles_props | 9 | gen_city_kit.py | Kenney Car Kit, City Kit props | R7: car and lamp done (P7c, `city_kit`); tree R8, support craft R5 |
+| authored_vehicles_props | 9 | gen_city_kit.py | Kenney Car Kit, City Kit props | R7: car and lamp done (P7c, `city_kit`); support craft done (P7d, `support_kit`), the unused truck, wreck and barrier deleted; tree R8 |
 | authored_biome_kits | 12 | gen_biome_kits.py (bpy) | Quaternius nature packs, Poly Haven rocks | R6 |
 | authored_monster_parts | 15 | gen_monster_parts.py (bpy) | replaced in P5c: four kaiju derived from OpenGameArt sculpts (CC-BY), the parts and their generator deleted | R7 |
 | authored_monster_skins | 9 | gen_a7_monster_skins.py (PIL) | ambientCG / Poly Haven organic sets | R7 |

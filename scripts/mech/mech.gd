@@ -7,6 +7,9 @@ extends CharacterBody3D
 ## mech runs on `stats` resolved from the chassis (`base_stats`) and its
 ## `loadout` (StatResolver: weight class, power draw).
 
+## The wreck's slump (_pose): how far the body sinks (m) and the hull's pitch.
+const WRECK_DROP: float = 9.0
+const WRECK_PITCH: float = -0.55
 const STATS_PATH: String = "res://data/mech/mech_stats.tres"
 ## Monster parts a grapple can tear (spec 8.5).
 const GRAPPLE_PARTS: Array[StringName] = [&"left_arm", &"right_arm", &"tail", &"jaw", &"left_leg", &"right_leg"]
@@ -101,7 +104,7 @@ var _takeoff_y: float = 0.0
 var _slide_left: float = 0.0
 var _slide_wait: float = 0.0
 var _slam_wait: float = 0.0
-var _crouch: float = 0.0
+var _crouch: float = 0.0  ## slide crouch, then the wreck's slump once destroyed
 var _thrusters: Array[GPUParticles3D] = []
 var _was_overheated: bool = false
 var _coolant: Array[GPUParticles3D] = []  ## back vents, spraying while venting or overheated
@@ -641,6 +644,12 @@ func _footstep() -> void:
 
 
 func _pose(delta: float) -> void:
+	if destroyed:  # the wreck slumps to its knees, the hull pitched down (spec v2.4 R6)
+		_crouch = move_toward(_crouch, 1.0, delta * 0.7)
+		var k: float = ease(_crouch, 2.4)
+		body.pose(legs_heading, torso_world_yaw(), lerpf(torso.pitch, WRECK_PITCH, k), 0.0, 0.0, k * WRECK_DROP)
+		body.pose_arms(-k, -k, 0.0)
+		return
 	_crouch = move_toward(_crouch, 1.0 if sliding() else 0.0, delta * 5.0)
 	var moving: float = clampf(Vector2(speed, strafe_speed).length() / maxf(stats.cruise_speed, 0.01), 0.0, 1.0)
 	body.pose(legs_heading, torso_world_yaw(), torso.pitch, _stride_phase, moving, smoothstep(0.0, 1.0, _crouch) * stats.slide_drop)
@@ -1158,6 +1167,7 @@ func eject() -> void:
 		return
 	ejected = true
 	destroyed = true
+	_crouch = 0.0
 	controls_enabled = false
 	input.clear_all()
 	var at: Vector3 = aim_origin() + Vector3.UP * 4.0
@@ -1240,6 +1250,8 @@ func _die(reason: StringName) -> void:
 	integrity.repairing = &""
 	integrity.menu_open = false
 	var at: Vector3 = (body.hitboxes[&"cockpit" if reason == &"cockpit" else &"reactor"] as Node3D).global_position
+	_crouch = 0.0
+	body.burn_out()
 	VfxManager.spawn(&"explosion_large", at, Vector3.UP, 1.5)
 	VfxManager.attach(&"fire", body.upper_pivot, Vector3(0.0, 1.0, 3.0), Vector3.UP, 0.0)
 	ImpactDirector.trigger(&"explosion", &"explosion_heavy", at, Vector3.UP, 420.0, &"armor", self)

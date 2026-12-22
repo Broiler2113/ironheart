@@ -1072,7 +1072,6 @@ the rarity quality, the affixes, and the ammo type on ballistic arm weapons.
 | set_id | The `SetDef` it is a piece of |
 | shop_weight | Relative chance to be offered (M15) |
 | unlock_id | Meta unlock that makes it appear; empty: always |
-| look_size, look_color | Placeholder box on the mech (`MechBody.show_modules`) |
 
 | AffixDef field | Purpose |
 |---|---|

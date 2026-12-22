@@ -36,12 +36,13 @@ PACKS = [
 ]
 
 
-def main() -> None:
-    local = sys.argv[1:]
+def fetch_packs(packs: list, local: list, slots: list, what: str) -> None:
+    """Downloads each OpenGameArt pack (or reads its local copy), keeps the
+    listed members and upserts its manifest entry; `what` names what uses it."""
     manifest = json.load(open(MANIFEST, encoding="utf-8"))
     entries = {e["id"]: e for e in manifest["entries"]}
     today = datetime.date.today().isoformat()
-    for n, (mid, out, src, keep, name, page, author, lic, lic_url) in enumerate(PACKS):
+    for n, (mid, out, src, keep, name, page, author, lic, lic_url) in enumerate(packs):
         folder = os.path.join(SRC, mid)
         os.makedirs(folder, exist_ok=True)
         path = os.path.join(folder, out)
@@ -61,13 +62,14 @@ def main() -> None:
             "author": author, "license": lic, "license_url": lic_url,
             "date_downloaded": entries.get(mid, {}).get("date_downloaded", today),
             "local_paths": ["assets/_source/%s/%s" % (mid, out)],
-            "modifications": "Repacked: only the files the derived chassis uses (%s)." % ", ".join(keep),
-            "used_in_slots": ["mech.player.chassis"], "approval": "approved", "provenance": "sourced",
+            "modifications": "Repacked: only the files the derived %s uses (%s)." % (what, ", ".join(keep)),
+            "used_in_slots": slots, "approval": "approved", "provenance": "sourced",
             "derived_from": [], "sha256": hashlib.sha256(open(path, "rb").read()).hexdigest(),
         }
     manifest["entries"] = list(entries.values())
     json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=2)
+    open(MANIFEST, "a").write("\n")
 
 
 if __name__ == "__main__":
-    main()
+    fetch_packs(PACKS, sys.argv[1:], ["mech.player.chassis"], "chassis")

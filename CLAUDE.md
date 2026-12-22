@@ -434,6 +434,20 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   material and generates its LODs. A rerun of the derive that leaves a GLB's
   bytes the same does not reimport it: delete its `.import` to re-extract
   its textures.
+- P7d R5/R6 mech kit and supports: `tools/fetch_mech_kit.py` then
+  `tools/derive_mech_kit.py` (Blender) make `assets/models/mech/mech_kit.glb`,
+  one root per weapon (`weapon_<model>`) and module (`mod_<model>`) kitbashed
+  from UNIT 666's guns and Poly Haven machinery, children `<root>__Visual`,
+  `__Barrels`, `__Spike`, `__HeatGlow`, `__MuzzlePoint`, `__Socket_Mount`,
+  `__EffectPoints`. A slot's `"node"` (`ContentRegistry.slot_node`) names its
+  piece; `ContentRegistry.instantiate_piece(slot)` gives it with the prefixes
+  dropped. Surfaces are dressed by material name (`MechBody._dress`: the
+  texture sets, `hull` / `dark` / `accent` paints, `glow`). Enemy mechs are
+  the real chassis; a destroyed mech burns out (`MechBody.burn_out`) and
+  slumps (`Mech._pose`). Supports fly `assets/models/support/support_kit.glb`
+  (`tools/fetch_support.py`, `tools/derive_support.py`: `aircraft`, `drone`,
+  `shell`, spinning `Rotor` / `TailRotor`); a downed one falls as its charred
+  model. Look-dev tokens `arms:gauss+plasma`, `mods:<id>+<id>`, `wreck:1`.
 
 ## Run / test
 
@@ -565,10 +579,10 @@ script, scene and resource so they all get parsed.
   same id); a new stat effect is a `MechStats` "Module effects" field that
   `Mech` reads.
   `MechWeapons.left` / `right` are `ArmWeapon`s; `arm(side)` with
-  `MechWeapons.LEFT` (-1) / `RIGHT` (1). `MechBody.mount_weapon` builds an
-  arm's model per weapon id and its `Mount.muzzle`. A weapon's `behavior`,
-  `alt` and `projectile_kind` drive everything; a new weapon is a `.tres`
-  (plus a model case in `mount_weapon`).
+  `MechWeapons.LEFT` (-1) / `RIGHT` (1). `MechBody.mount_weapon` mounts the
+  kit piece of the weapon's `module.<id>.mesh` slot and its `Mount.muzzle`.
+  A weapon's `behavior`, `alt` and `projectile_kind` drive everything; a new
+  weapon is a `.tres` (plus a slot binding a `mech_kit.glb` node).
 - Mech movement (spec v2 7.1): `Mech._update_movement` reads `MechInput`
   (`sprint`, `jets` held, `boost_pressed` and `slide_pressed` impulses;
   `PlayerInput` turns a tap of boost into the dash and a hold into jets).

@@ -90,6 +90,17 @@
       "approval": "approved"
     },
     {
+      "id": "mech_kit",
+      "name": "Mech weapon and module kit",
+      "type": "model",
+      "author": "Poly Haven artists (see the sources); Esteban Lopez (UNIT 666, OpenGameArt.org)",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/old_military_compressor",
+      "approval": "approved"
+    },
+    {
       "id": "oga_antlion_demon",
       "name": "Antlion Demon (sculpt)",
       "type": "model",
@@ -98,6 +109,28 @@
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "source_name": "OpenGameArt.org",
       "source_url": "https://opengameart.org/content/antlion-demon",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_attack_chopper",
+      "name": "Attack Chopper",
+      "type": "model",
+      "author": "Geibu3D (Cheese Animal Productions)",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/attack-chopper",
+      "approval": "approved"
+    },
+    {
+      "id": "oga_bicopter",
+      "name": "RC bicopter drone",
+      "type": "model",
+      "author": "SunixDev",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/rc-bicopter-drone",
       "approval": "approved"
     },
     {
@@ -153,6 +186,17 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "source_name": "OpenGameArt.org",
       "source_url": "https://opengameart.org/content/unit-666-mech",
+      "approval": "approved"
+    },
+    {
+      "id": "support_kit",
+      "name": "Support carriers",
+      "type": "model",
+      "author": "Geibu3D (attack helicopter), SunixDev (bicopter drone)",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/attack-chopper",
       "approval": "approved"
     },
     {
@@ -334,47 +378,14 @@
       "approval": "approved"
     },
     {
-      "id": "authored_enemy_chassis",
-      "name": "IRONHEART Enemy Mech Chassis Silhouettes & Wreck Kit (11 GLBs)",
-      "type": "model",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_mech_modules",
-      "name": "IRONHEART Mech Slot Module Kit (12 GLBs)",
-      "type": "model",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py",
-      "approval": "approved"
-    },
-    {
       "id": "authored_vehicles_props",
-      "name": "IRONHEART Vehicles, Support Craft & Street Props (9 GLBs)",
+      "name": "Generated tree prop (replaced in R8)",
       "type": "model",
       "author": "IRONHEART Project",
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
       "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_weapon_kit",
-      "name": "IRONHEART Mech Arm Weapon Kit (14 GLBs)",
-      "type": "model",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py",
       "approval": "approved"
     },
     {
@@ -441,6 +452,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/Barrel_01",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_ammo_box",
+      "name": "Ammo Box",
+      "type": "model",
+      "author": "DanKit",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/ammo_box",
       "approval": "approved"
     },
     {
@@ -532,6 +554,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_modular_airduct_circular_01",
+      "name": "Modular Airduct Circular 01",
+      "type": "model",
+      "author": "Riley Queen",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/modular_airduct_circular_01",
+      "approval": "approved"
+    },
+    {
       "id": "ph_modular_chainlink_fence",
       "name": "Modular Chainlink Fence",
       "type": "model",
@@ -565,6 +598,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_modular_industrial_pipes_01",
+      "name": "Modular Industrial Pipes 01",
+      "type": "model",
+      "author": "Jorge Camacho",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/modular_industrial_pipes_01",
+      "approval": "approved"
+    },
+    {
       "id": "ph_modular_urban_apartments_facade",
       "name": "Modular Urban Apartments Facade",
       "type": "model",
@@ -573,6 +617,28 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/modular_urban_apartments_facade",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_old_military_compressor",
+      "name": "Old Military Compressor",
+      "type": "model",
+      "author": "Brian Speight",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/old_military_compressor",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_overhead_crane",
+      "name": "Overhead Crane",
+      "type": "model",
+      "author": "Timothy3D",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/overhead_crane",
       "approval": "approved"
     },
     {
@@ -609,6 +675,39 @@
       "approval": "approved"
     },
     {
+      "id": "ph_portable_generator",
+      "name": "Portable Generator",
+      "type": "model",
+      "author": "James Ray Cock",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/portable_generator",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_portable_searchlight",
+      "name": "Portable Searchlight",
+      "type": "model",
+      "author": "Elijah Cragg",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/portable_searchlight",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_power_box_01",
+      "name": "Power Box 01",
+      "type": "model",
+      "author": "Rico Cilliers, Yann Kervran",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/power_box_01",
+      "approval": "approved"
+    },
+    {
       "id": "ph_propane_tank",
       "name": "Propane Tank",
       "type": "model",
@@ -617,6 +716,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/propane_tank",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_propane_torch_02",
+      "name": "Propane Torch 02",
+      "type": "model",
+      "author": "Divine",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/propane_torch_02",
       "approval": "approved"
     },
     {
@@ -661,6 +771,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/rusted_wheel_rim_01",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_security_camera_01",
+      "name": "Security Camera 01",
+      "type": "model",
+      "author": "Alexander Otterbeck, Yann Kervran",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/security_camera_01",
       "approval": "approved"
     },
     {

@@ -361,42 +361,55 @@ func test_a5_mech_weapons_modules_and_enemy_chassis() -> void:
 	assert_eq(int(mod_cat["bound"]), int(mod_cat["total"]), "all mech_modules slots real")
 	assert_eq(int(em_cat["bound"]), int(em_cat["total"]), "all enemy_mechs slots real")
 
-	# Verify weapon GLBs have required nodes (Visual, Socket_Mount, MuzzlePoint, HeatGlow, EffectPoints) & <= 15k tris.
-	var wdir := DirAccess.open("res://assets/models/weapons")
-	assert_not_null(wdir)
-	var w_count: int = 0
-	for f: String in wdir.get_files():
-		if not f.ends_with(".glb"):
+	# Every weapon and module slot binds a piece of the real kit with its nodes, within budget.
+	var kit: Node = (load("res://assets/models/mech/mech_kit.glb") as PackedScene).instantiate()
+	add_child_autofree(kit)
+	var pieces: Dictionary = {}
+	for slot_id: String in ContentRegistry.all_slots():
+		if ContentRegistry.resolve_path(slot_id) == "res://assets/models/mech/mech_kit.glb":
+			assert_true(ContentRegistry.is_real(slot_id), "%s is real" % slot_id)
+			pieces[ContentRegistry.slot_node(slot_id)] = true
+	assert_eq(pieces.size(), 25, "13 weapons and 12 modules")
+	for piece: String in pieces:
+		var root: Node = kit.get_node_or_null(piece)
+		assert_not_null(root, "kit has %s" % piece)
+		if root == null:
 			continue
-		var ps: PackedScene = load("res://assets/models/weapons".path_join(f)) as PackedScene
-		assert_not_null(ps, "weapon GLB loads: %s" % f)
-		var inst: Node = ps.instantiate()
-		add_child_autofree(inst)
 		var names: Dictionary = {}
-		var tris: int = _collect_nodes_and_tris(inst, names)
-		for req: String in ["Visual", "Socket_Mount", "MuzzlePoint", "HeatGlow", "EffectPoints"]:
-			assert_true(names.has(req), "%s has %s" % [f, req])
-		assert_gt(tris, 20, "%s has mesh geometry (%d tris)" % [f, tris])
-		assert_lte(tris, 15000, "%s within weapon tri budget (%d)" % [f, tris])
-		w_count += 1
-	assert_gte(w_count, 14, "all 14 weapon GLB kits present")
+		var tris: int = _collect_nodes_and_tris(root, names)
+		var roles: Array[String] = ["Visual", "Socket_Mount", "MuzzlePoint", "EffectPoints"]
+		if piece.begins_with("weapon_"):
+			roles.append("HeatGlow")
+		for req: String in roles:
+			assert_true(names.has(piece + "__" + req), "%s has %s" % [piece, req])
+		assert_gt(tris, 500, "%s has geometry (%d tris)" % [piece, tris])
+		assert_lte(tris, 15000, "%s within the tri budget (%d)" % [piece, tris])
+	assert_true(kit.has_node("weapon_rotary/weapon_rotary__Barrels"), "the rotary's barrels spin")
+	assert_true(kit.has_node("weapon_plasma/weapon_plasma__Spike"), "the plasma carries the stake")
 
-	# Verify all 9 enemy chassis silhouettes + wreck husk + subdivided armor plate load cleanly.
+	# Enemy mechs are the real chassis at their silhouette's scale.
 	for cid: String in ["strider", "mantis", "jackal", "vanguard", "centurion", "ronin", "bastion", "goliath", "colossus"]:
 		var slot_id: String = "enemy_mech.silhouette.%s.mesh" % cid
-		assert_true(ContentRegistry.has_asset(slot_id), "%s is real" % slot_id)
-		var ps: PackedScene = load(ContentRegistry.resolve_path(slot_id)) as PackedScene
-		assert_not_null(ps, "enemy chassis GLB loads: %s" % cid)
-		var inst: Node = ps.instantiate()
-		add_child_autofree(inst)
-		var names: Dictionary = {}
-		var tris: int = _collect_nodes_and_tris(inst, names)
-		assert_true(names.has("Visual"), "%s has Visual" % cid)
-		assert_gt(tris, 30, "%s has geometry" % cid)
-		assert_lte(tris, 50000, "%s within chassis tri budget (%d)" % [cid, tris])
+		assert_true(ContentRegistry.is_real(slot_id), "%s is real" % slot_id)
+		assert_eq(ContentRegistry.resolve_path(slot_id), "res://assets/models/mech/chassis.glb", "%s is the real chassis" % cid)
 
-	assert_not_null(load("res://assets/models/mech/enemy/chassis_wreck.glb") as PackedScene, "wreck husk GLB loads")
-	assert_not_null(load("res://assets/models/mech/enemy/armor_plate_subdiv.glb") as PackedScene, "subdiv armor plate GLB loads")
+
+## R6: the support carriers are real models with their spinning rotors, and
+## a downed one leaves its own model as the wreck (SupportUnit._wreck).
+func test_r6_support_carriers_are_real() -> void:
+	for carrier: int in SupportUnit.KIT_SLOT:
+		var slot: String = SupportUnit.KIT_SLOT[carrier]
+		assert_true(ContentRegistry.is_real(slot), "%s is real" % slot)
+		var piece: Node3D = ContentRegistry.instantiate_piece(slot)
+		assert_not_null(piece, "%s instantiates" % slot)
+		if piece == null:
+			continue
+		add_child_autofree(piece)
+		var names: Dictionary = {}
+		assert_gt(_collect_nodes_and_tris(piece, names), 50, "%s has geometry" % slot)
+		assert_true(names.has("Visual"), "%s has its Visual" % slot)
+		if carrier != SupportDef.Carrier.SHELL:
+			assert_true(names.has("Rotor"), "%s has its rotor" % slot)
 
 
 ## Generator libraries still on generated pieces, by the R phase that

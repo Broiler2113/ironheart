@@ -1522,3 +1522,46 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   ground; trees stay on R8's list too.
 - `tools/gen_city_kit.py` and its generated buildings, industrial props, car
   and lamp are deleted.
+
+### P7d R5/R6 mech kit, enemy mechs and supports (v2.4 R5, R6)
+
+- Every arm weapon and module look is a piece of one real kit,
+  `assets/models/mech/mech_kit.glb` (`tools/fetch_mech_kit.py`, then
+  `tools/derive_mech_kit.py`): UNIT 666's rotary gun and cannon (left off the
+  chassis before) as receivers, barrels and the plasma's stake, its shoulder
+  pad as torso armor, its back dome as the shield generator; Poly Haven
+  machinery for the rest (duct and pipe barrels, the ammo box magazines and
+  utility pod, the searchlight as scope and visor, the crane's rails on the
+  gauss, gas tanks and torch nozzles on the sprayers, the air conditioner
+  heat sinks, the compressor tread, the generator reactor, the security
+  camera radar, the utility cabinet missile pod, a power box tesla coil).
+  The Poly Haven parts wear the mech's paints (`hull` matches UNIT 666's
+  blue-grey plate under the run's tint, `dark`, `accent`; object-space
+  triplanar so they do not swim), not their own colours: a yellow generator
+  and red gas bottles read as junk bolted on. Duct rings are the heat glow.
+- A slot binds a kit node (`"node"` in `content_slots.json`,
+  `ContentRegistry.slot_node`); `ContentRegistry.instantiate_piece(slot)`
+  returns the node freed of the rest with its `<node>__` prefixes dropped
+  (Godot makes node names unique across a glTF). MechBody's primitive
+  weapon and module fallbacks and `ModuleDef.look_size` / `look_color` are
+  gone; a weapon or module whose slot has no piece shows nothing.
+- `weapon_melee_bunker` had no slot and is not rebuilt. `mod_utility_pod` is
+  the ammo box (the toolbox was fetched, then dropped).
+- Enemy mechs were already MechBody on the real chassis at their
+  silhouette's scale; the nine generated silhouettes, the wreck husk and the
+  subdivided plate are deleted and the silhouette slots bind `chassis.glb`.
+  The destroyed variant is the same body: `MechBody.burn_out()` (soot over
+  every texture set, glows dead) and the wreck slump in `Mech._pose` (down
+  `WRECK_DROP` 9 m to its knees, the hull pitched to `WRECK_PITCH`). An
+  ejected pilot's mech slumps without the soot.
+- Supports fly real models (`tools/fetch_support.py`, `tools/derive_support.py`,
+  `assets/models/support/support_kit.glb`): Geibu3D's attack helicopter
+  (CC-BY 4.0) for air strikes, 16 m, rotors spinning; one of its missiles,
+  5 m and nose down with a missile trail, for the artillery round (no
+  sourced artillery shell); SunixDev's bicopter (CC-BY 4.0), 3 m, for the
+  drones. A downed carrier's wreck is its own model, charred, tumbling to
+  the ground and burning (the debris box is gone). No CC0/CC-BY jet came
+  in a format we can open (the OpenGameArt jets are `.blend` only), so the
+  air strike is a gunship run.
+- `tools/gen_mech_assets.py`, `tools/gen_modules.py` and the generated
+  support heli, jet and tank, truck, car wreck and barrier are deleted.

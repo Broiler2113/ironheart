@@ -56,8 +56,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_plasma"]
 script = ExtResource("mod")
@@ -77,8 +75,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_burst_rifle"]
 script = ExtResource("mod")
@@ -98,8 +94,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_marksman"]
 script = ExtResource("mod")
@@ -119,8 +113,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_autocannon"]
 script = ExtResource("mod")
@@ -140,8 +132,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_shotgun"]
 script = ExtResource("mod")
@@ -161,8 +151,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_minigun"]
 script = ExtResource("mod")
@@ -182,8 +170,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_gauss"]
 script = ExtResource("mod")
@@ -203,8 +189,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_hand_cannon"]
 script = ExtResource("mod")
@@ -224,8 +208,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_grenade_launcher"]
 script = ExtResource("mod")
@@ -245,8 +227,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_flamethrower"]
 script = ExtResource("mod")
@@ -266,8 +246,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &"pyro"
 shop_weight = 1.0
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_acid_sprayer"]
 script = ExtResource("mod")
@@ -287,8 +265,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_siege_cannon"]
 script = ExtResource("mod")
@@ -308,8 +284,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &"siege"
 shop_weight = 1.0
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_missiles"]
 script = ExtResource("mod")
@@ -329,8 +303,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(2.2, 1.6, 2.8)
-look_color = Color(0.3, 0.34, 0.3, 1)
 
 [sub_resource type="Resource" id="m_swarm_rack"]
 script = ExtResource("mod")
@@ -350,8 +322,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(2.2, 1.6, 2.8)
-look_color = Color(0.3, 0.34, 0.3, 1)
 
 [sub_resource type="Resource" id="m_cluster_rack"]
 script = ExtResource("mod")
@@ -371,8 +341,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &"siege"
 shop_weight = 1.0
-look_size = Vector3(2.2, 1.6, 2.8)
-look_color = Color(0.3, 0.34, 0.3, 1)
 
 [sub_resource type="Resource" id="m_tesla_coil"]
 script = ExtResource("mod")
@@ -391,8 +359,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &"stormcaller"
 shop_weight = 1.0
-look_size = Vector3(2.2, 1.6, 2.8)
-look_color = Color(0.3, 0.34, 0.3, 1)
 
 [sub_resource type="Resource" id="m_jump_pack"]
 script = ExtResource("mod")
@@ -411,8 +377,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(3.4, 3.0, 1.4)
-look_color = Color(0.28, 0.3, 0.34, 1)
 
 [sub_resource type="Resource" id="m_afterburner"]
 script = ExtResource("mod")
@@ -431,8 +395,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &"stormcaller"
 shop_weight = 1.0
-look_size = Vector3(3.4, 3.0, 1.4)
-look_color = Color(0.28, 0.3, 0.34, 1)
 
 [sub_resource type="Resource" id="m_heat_sink_fins"]
 script = ExtResource("mod")
@@ -451,8 +413,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &"pyro"
 shop_weight = 1.0
-look_size = Vector3(3.4, 3.0, 1.4)
-look_color = Color(0.28, 0.3, 0.34, 1)
 
 [sub_resource type="Resource" id="m_nanite_cloud"]
 script = ExtResource("mod")
@@ -471,8 +431,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(3.4, 3.0, 1.4)
-look_color = Color(0.28, 0.3, 0.34, 1)
 
 [sub_resource type="Resource" id="m_sprinter_legs"]
 script = ExtResource("mod")
@@ -491,8 +449,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(4.0, 1.0, 2.4)
-look_color = Color(0.33, 0.32, 0.3, 1)
 
 [sub_resource type="Resource" id="m_tracked_legs"]
 script = ExtResource("mod")
@@ -511,8 +467,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &"siege"
 shop_weight = 1.0
-look_size = Vector3(4.0, 1.0, 2.4)
-look_color = Color(0.33, 0.32, 0.3, 1)
 
 [sub_resource type="Resource" id="m_seismic_stompers"]
 script = ExtResource("mod")
@@ -531,8 +485,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(4.0, 1.0, 2.4)
-look_color = Color(0.33, 0.32, 0.3, 1)
 
 [sub_resource type="Resource" id="m_overclocked_reactor"]
 script = ExtResource("mod")
@@ -551,8 +503,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &"pyro"
 shop_weight = 1.0
-look_size = Vector3(3.0, 2.0, 1.0)
-look_color = Color(0.4, 0.38, 0.33, 1)
 
 [sub_resource type="Resource" id="m_battery_core"]
 script = ExtResource("mod")
@@ -571,8 +521,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &"stormcaller"
 shop_weight = 1.0
-look_size = Vector3(3.0, 2.0, 1.0)
-look_color = Color(0.4, 0.38, 0.33, 1)
 
 [sub_resource type="Resource" id="m_ablative_plating"]
 script = ExtResource("mod")
@@ -591,8 +539,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &"siege"
 shop_weight = 1.0
-look_size = Vector3(3.0, 2.0, 1.0)
-look_color = Color(0.4, 0.38, 0.33, 1)
 
 [sub_resource type="Resource" id="m_thermal_vision"]
 script = ExtResource("mod")
@@ -611,8 +557,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(1.6, 1.0, 1.6)
-look_color = Color(0.35, 0.4, 0.45, 1)
 
 [sub_resource type="Resource" id="m_long_range_radar"]
 script = ExtResource("mod")
@@ -631,8 +575,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &"stormcaller"
 shop_weight = 1.0
-look_size = Vector3(1.6, 1.0, 1.6)
-look_color = Color(0.35, 0.4, 0.45, 1)
 
 [sub_resource type="Resource" id="m_weak_point_scanner"]
 script = ExtResource("mod")
@@ -651,8 +593,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(1.6, 1.0, 1.6)
-look_color = Color(0.35, 0.4, 0.45, 1)
 
 [sub_resource type="Resource" id="m_overdrive_switch"]
 script = ExtResource("mod")
@@ -671,8 +611,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(1.2, 1.2, 1.6)
-look_color = Color(0.45, 0.4, 0.2, 1)
 
 [sub_resource type="Resource" id="m_phoenix_protocol"]
 script = ExtResource("mod")
@@ -691,8 +629,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(1.2, 1.2, 1.6)
-look_color = Color(0.45, 0.4, 0.2, 1)
 
 [sub_resource type="Resource" id="m_extinguisher"]
 script = ExtResource("mod")
@@ -711,8 +647,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &"pyro"
 shop_weight = 1.0
-look_size = Vector3(1.2, 1.2, 1.6)
-look_color = Color(0.45, 0.4, 0.2, 1)
 
 [sub_resource type="Resource" id="m_repair_kit"]
 script = ExtResource("mod")
@@ -731,8 +665,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(1.2, 1.2, 1.6)
-look_color = Color(0.45, 0.4, 0.2, 1)
 
 [sub_resource type="Resource" id="m_coolant_reservoir"]
 script = ExtResource("mod")
@@ -751,8 +683,6 @@ rarity_min = 0
 rarity_max = 3
 set_id = &""
 shop_weight = 1.0
-look_size = Vector3(1.2, 1.2, 1.6)
-look_color = Color(0.45, 0.4, 0.2, 1)
 
 [sub_resource type="Resource" id="m_glass_cannon"]
 script = ExtResource("mod")
@@ -771,8 +701,6 @@ rarity_min = 4
 rarity_max = 4
 set_id = &""
 shop_weight = 0.15
-look_size = Vector3(1.2, 1.2, 1.6)
-look_color = Color(0.85, 0.62, 0.15, 1)
 
 [sub_resource type="Resource" id="m_equalizer"]
 script = ExtResource("mod")
@@ -792,8 +720,6 @@ rarity_min = 4
 rarity_max = 4
 set_id = &""
 shop_weight = 0.15
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.85, 0.62, 0.15, 1)
 
 [sub_resource type="Resource" id="m_perpetual_motion"]
 script = ExtResource("mod")
@@ -812,8 +738,6 @@ rarity_min = 4
 rarity_max = 4
 set_id = &""
 shop_weight = 0.15
-look_size = Vector3(3.0, 2.0, 1.0)
-look_color = Color(0.85, 0.62, 0.15, 1)
 
 [sub_resource type="Resource" id="m_last_stand"]
 script = ExtResource("mod")
@@ -832,8 +756,6 @@ rarity_min = 4
 rarity_max = 4
 set_id = &""
 shop_weight = 0.15
-look_size = Vector3(1.6, 1.0, 1.6)
-look_color = Color(0.85, 0.62, 0.15, 1)
 
 [sub_resource type="Resource" id="m_siege_legs"]
 script = ExtResource("mod")
@@ -852,8 +774,6 @@ rarity_min = 4
 rarity_max = 4
 set_id = &""
 shop_weight = 0.15
-look_size = Vector3(4.0, 1.0, 2.4)
-look_color = Color(0.85, 0.62, 0.15, 1)
 
 [sub_resource type="Resource" id="m_colossus_heart"]
 script = ExtResource("mod")
@@ -872,8 +792,6 @@ rarity_min = 4
 rarity_max = 4
 set_id = &""
 shop_weight = 0.15
-look_size = Vector3(3.4, 3.0, 1.4)
-look_color = Color(0.85, 0.62, 0.15, 1)
 
 [sub_resource type="Resource" id="a_incendiary"]
 script = ExtResource("aff")
@@ -1615,8 +1533,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_longbow"]
 script = ExtResource("mod")
@@ -1637,8 +1553,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_scattergun"]
 script = ExtResource("mod")
@@ -1659,8 +1573,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_thunder_cannon"]
 script = ExtResource("mod")
@@ -1681,8 +1593,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_napalm_lobber"]
 script = ExtResource("mod")
@@ -1703,8 +1613,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_caustic_rifle"]
 script = ExtResource("mod")
@@ -1725,8 +1633,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_heavy_autocannon"]
 script = ExtResource("mod")
@@ -1747,8 +1653,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_chain_flamer"]
 script = ExtResource("mod")
@@ -1769,8 +1673,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_rail_driver"]
 script = ExtResource("mod")
@@ -1791,8 +1693,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &"unlock_rail_driver"
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_ion_lance"]
 script = ExtResource("mod")
@@ -1813,8 +1713,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &"unlock_ion_lance"
-look_size = Vector3(0.0, 0.0, 0.0)
-look_color = Color(0.0, 0.0, 0.0, 1)
 
 [sub_resource type="Resource" id="m_heavy_missiles"]
 script = ExtResource("mod")
@@ -1835,8 +1733,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(2.2, 1.6, 2.8)
-look_color = Color(0.3, 0.34, 0.3, 1)
 
 [sub_resource type="Resource" id="m_micro_swarm"]
 script = ExtResource("mod")
@@ -1857,8 +1753,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &"unlock_micro_swarm"
-look_size = Vector3(2.2, 1.6, 2.8)
-look_color = Color(0.3, 0.34, 0.3, 1)
 
 [sub_resource type="Resource" id="m_mortar_rack"]
 script = ExtResource("mod")
@@ -1879,8 +1773,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(2.2, 1.6, 2.8)
-look_color = Color(0.3, 0.34, 0.3, 1)
 
 [sub_resource type="Resource" id="s_vanguard"]
 script = ExtResource("set")
@@ -1916,8 +1808,6 @@ rarity_max = 3
 set_id = &"vanguard"
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(1.6, 1.0, 1.6)
-look_color = Color(0.35, 0.4, 0.45, 1)
 
 [sub_resource type="Resource" id="m_storm_visor"]
 script = ExtResource("mod")
@@ -1937,8 +1827,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(1.6, 1.0, 1.6)
-look_color = Color(0.35, 0.4, 0.45, 1)
 
 [sub_resource type="Resource" id="m_armored_cockpit"]
 script = ExtResource("mod")
@@ -1958,8 +1846,6 @@ rarity_max = 3
 set_id = &"bulwark"
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(1.6, 1.0, 1.6)
-look_color = Color(0.35, 0.4, 0.45, 1)
 
 [sub_resource type="Resource" id="m_command_uplink"]
 script = ExtResource("mod")
@@ -1979,8 +1865,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &"unlock_command_uplink"
-look_size = Vector3(1.6, 1.0, 1.6)
-look_color = Color(0.35, 0.4, 0.45, 1)
 
 [sub_resource type="Resource" id="m_fusion_core"]
 script = ExtResource("mod")
@@ -2000,8 +1884,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &"unlock_fusion_core"
-look_size = Vector3(3.0, 2.0, 1.0)
-look_color = Color(0.4, 0.38, 0.33, 1)
 
 [sub_resource type="Resource" id="m_capacitor_bank"]
 script = ExtResource("mod")
@@ -2021,8 +1903,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(3.0, 2.0, 1.0)
-look_color = Color(0.4, 0.38, 0.33, 1)
 
 [sub_resource type="Resource" id="m_reactive_armor"]
 script = ExtResource("mod")
@@ -2042,8 +1922,6 @@ rarity_max = 3
 set_id = &"vanguard"
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(3.0, 2.0, 1.0)
-look_color = Color(0.4, 0.38, 0.33, 1)
 
 [sub_resource type="Resource" id="m_cryo_core"]
 script = ExtResource("mod")
@@ -2063,8 +1941,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(3.0, 2.0, 1.0)
-look_color = Color(0.4, 0.38, 0.33, 1)
 
 [sub_resource type="Resource" id="m_hardened_frame"]
 script = ExtResource("mod")
@@ -2084,8 +1960,6 @@ rarity_max = 3
 set_id = &"bulwark"
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(3.0, 2.0, 1.0)
-look_color = Color(0.4, 0.38, 0.33, 1)
 
 [sub_resource type="Resource" id="m_cargo_frame"]
 script = ExtResource("mod")
@@ -2105,8 +1979,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(3.0, 2.0, 1.0)
-look_color = Color(0.4, 0.38, 0.33, 1)
 
 [sub_resource type="Resource" id="m_booster_array"]
 script = ExtResource("mod")
@@ -2126,8 +1998,6 @@ rarity_max = 3
 set_id = &"vanguard"
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(3.4, 3.0, 1.4)
-look_color = Color(0.28, 0.3, 0.34, 1)
 
 [sub_resource type="Resource" id="m_heavy_jets"]
 script = ExtResource("mod")
@@ -2147,8 +2017,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(3.4, 3.0, 1.4)
-look_color = Color(0.28, 0.3, 0.34, 1)
 
 [sub_resource type="Resource" id="m_radiator_wings"]
 script = ExtResource("mod")
@@ -2168,8 +2036,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(3.4, 3.0, 1.4)
-look_color = Color(0.28, 0.3, 0.34, 1)
 
 [sub_resource type="Resource" id="m_repair_drone_bay"]
 script = ExtResource("mod")
@@ -2189,8 +2055,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &"unlock_repair_drone_bay"
-look_size = Vector3(3.4, 3.0, 1.4)
-look_color = Color(0.28, 0.3, 0.34, 1)
 
 [sub_resource type="Resource" id="m_shield_projector"]
 script = ExtResource("mod")
@@ -2210,8 +2074,6 @@ rarity_max = 3
 set_id = &"bulwark"
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(3.4, 3.0, 1.4)
-look_color = Color(0.28, 0.3, 0.34, 1)
 
 [sub_resource type="Resource" id="m_arc_projector"]
 script = ExtResource("mod")
@@ -2231,8 +2093,6 @@ rarity_max = 3
 set_id = &"stormcaller"
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(2.2, 1.6, 2.8)
-look_color = Color(0.3, 0.34, 0.3, 1)
 
 [sub_resource type="Resource" id="m_skirmisher_legs"]
 script = ExtResource("mod")
@@ -2252,8 +2112,6 @@ rarity_max = 3
 set_id = &"vanguard"
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(4.0, 1.0, 2.4)
-look_color = Color(0.33, 0.32, 0.3, 1)
 
 [sub_resource type="Resource" id="m_strider_legs"]
 script = ExtResource("mod")
@@ -2273,8 +2131,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(4.0, 1.0, 2.4)
-look_color = Color(0.33, 0.32, 0.3, 1)
 
 [sub_resource type="Resource" id="m_hover_legs"]
 script = ExtResource("mod")
@@ -2294,8 +2150,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(4.0, 1.0, 2.4)
-look_color = Color(0.33, 0.32, 0.3, 1)
 
 [sub_resource type="Resource" id="m_anvil_feet"]
 script = ExtResource("mod")
@@ -2315,8 +2169,6 @@ rarity_max = 3
 set_id = &"bulwark"
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(4.0, 1.0, 2.4)
-look_color = Color(0.33, 0.32, 0.3, 1)
 
 [sub_resource type="Resource" id="m_ammo_feeder"]
 script = ExtResource("mod")
@@ -2336,8 +2188,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(1.2, 1.2, 1.6)
-look_color = Color(0.45, 0.4, 0.2, 1)
 
 [sub_resource type="Resource" id="m_heat_exchanger"]
 script = ExtResource("mod")
@@ -2357,8 +2207,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(1.2, 1.2, 1.6)
-look_color = Color(0.45, 0.4, 0.2, 1)
 
 [sub_resource type="Resource" id="m_auxiliary_reactor"]
 script = ExtResource("mod")
@@ -2378,8 +2226,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(1.2, 1.2, 1.6)
-look_color = Color(0.45, 0.4, 0.2, 1)
 
 [sub_resource type="Resource" id="m_lightning_coupler"]
 script = ExtResource("mod")
@@ -2399,8 +2245,6 @@ rarity_max = 3
 set_id = &"stormcaller"
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(1.2, 1.2, 1.6)
-look_color = Color(0.45, 0.4, 0.2, 1)
 
 [sub_resource type="Resource" id="m_igniter"]
 script = ExtResource("mod")
@@ -2420,8 +2264,6 @@ rarity_max = 3
 set_id = &"pyro"
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(1.2, 1.2, 1.6)
-look_color = Color(0.45, 0.4, 0.2, 1)
 
 [sub_resource type="Resource" id="m_emergency_plating"]
 script = ExtResource("mod")
@@ -2441,8 +2283,6 @@ rarity_max = 3
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(1.2, 1.2, 1.6)
-look_color = Color(0.45, 0.4, 0.2, 1)
 
 [sub_resource type="Resource" id="m_storm_heart"]
 script = ExtResource("mod")
@@ -2462,8 +2302,6 @@ rarity_max = 4
 set_id = &""
 shop_weight = 1.0
 unlock_id = &"unlock_storm_heart"
-look_size = Vector3(3.4, 3.0, 1.4)
-look_color = Color(0.85, 0.62, 0.15, 1)
 
 [sub_resource type="Resource" id="m_inferno_engine"]
 script = ExtResource("mod")
@@ -2483,8 +2321,6 @@ rarity_max = 4
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(3.0, 2.0, 1.0)
-look_color = Color(0.85, 0.62, 0.15, 1)
 
 [sub_resource type="Resource" id="m_skyfall_jets"]
 script = ExtResource("mod")
@@ -2504,8 +2340,6 @@ rarity_max = 4
 set_id = &""
 shop_weight = 1.0
 unlock_id = &""
-look_size = Vector3(3.4, 3.0, 1.4)
-look_color = Color(0.85, 0.62, 0.15, 1)
 
 [sub_resource type="Resource" id="m_oracle_eye"]
 script = ExtResource("mod")
@@ -2525,8 +2359,6 @@ rarity_max = 4
 set_id = &""
 shop_weight = 1.0
 unlock_id = &"unlock_oracle_eye"
-look_size = Vector3(1.6, 1.0, 1.6)
-look_color = Color(0.85, 0.62, 0.15, 1)
 
 [sub_resource type="Resource" id="a_heavy_caliber"]
 script = ExtResource("aff")
