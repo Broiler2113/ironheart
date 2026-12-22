@@ -174,7 +174,6 @@ static var _fb_cache: Dictionary = {}
 static var _ring_tex: Texture2D = null
 static var _wave_mat: ShaderMaterial = null
 static var _draw_cache: Dictionary = {}
-static var _ribbon_mesh: RibbonTrailMesh = null
 
 
 static func _flipbook_for(effect: StringName, layer_idx: int) -> StringName:
@@ -441,22 +440,36 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 		p.sub_emitter = ^"Drip"
 	p.process_material = m
 	m.set_meta(&"base", [m.scale_min, m.scale_max, m.initial_velocity_min, m.initial_velocity_max, m.emission_sphere_radius])
-	if float(layer.get("trail", 0.0)) > 0.0:  # strands: lit ribbons that stretch behind their heads and break when they die
+	var trail: bool = float(layer.get("trail", 0.0)) > 0.0
+	if trail:  # strands: lit ribbons that stretch behind their heads and break when they die
 		p.trail_enabled = true
 		p.trail_lifetime = float(layer["trail"])
-		p.draw_pass_1 = _ribbon(fluid)
-		return p
+		stretch = false
+		streak = false
 
-	var key: String = "%s|%s|%s|%s|%s|%s" % [String(layer.get("blend", "mix")), str(layer.get("collide", false)),
-		String(fb_kind) if fb_tex != null else "soft", sprite, fluid_id, streak]
+	var key: String = "%s|%s|%s|%s|%s|%s|%s" % [String(layer.get("blend", "mix")), str(layer.get("collide", false)),
+		String(fb_kind) if fb_tex != null else "soft", sprite, fluid_id, streak, trail]
 	if not _draw_cache.has(key):
-		var q := QuadMesh.new()
-		q.size = STRETCH if stretch or streak else Vector2.ONE
+		var q: PrimitiveMesh
+		if trail:
+			q = _ribbon()
+		else:
+			var quad := QuadMesh.new()
+			quad.size = STRETCH if stretch or streak else Vector2.ONE
+			q = quad
 		var dm := StandardMaterial3D.new()
 		dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		dm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 		dm.billboard_keep_scale = true  # else every particle draws at 1 m
 		dm.vertex_color_use_as_albedo = true
+		if trail:  # lit and glossy along the strand, seen from both sides
+			dm.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+			dm.use_particle_trails = true
+			dm.cull_mode = BaseMaterial3D.CULL_DISABLED
+			dm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+			dm.roughness = fluid.fresh_roughness if fluid else 0.2
+			dm.metallic_specular = fluid.specular if fluid else 0.6
+			dm.vertex_color_is_srgb = true
 		if sprite != &"":
 			# Lit, glossy, with the sprite's normal map (spec v2.2 3.2).
 			var sp: Array = SPRITES[sprite]
@@ -515,30 +528,20 @@ static func pulse_pressure(t: float, duration: float, hz: float = 1.2, decay: fl
 	return d if hz <= 0.0 else d * (0.35 + 0.65 * pow(maxf(sin(t * TAU * hz), 0.0), 2.0))
 
 
-## The strand mesh: a crossed ribbon tapering at both ends, lit and glossy.
-static func _ribbon(fluid: FluidProfile) -> RibbonTrailMesh:
-	if _ribbon_mesh == null:
-		var rm := RibbonTrailMesh.new()
-		rm.shape = RibbonTrailMesh.SHAPE_CROSS
-		rm.size = 1.0
-		rm.sections = 6
-		rm.section_segments = 1
-		var c := Curve.new()
-		c.add_point(Vector2(0.0, 0.1))
-		c.add_point(Vector2(0.3, 1.0))
-		c.add_point(Vector2(1.0, 0.15))
-		rm.curve = c
-		var mat := StandardMaterial3D.new()
-		mat.use_particle_trails = true
-		mat.vertex_color_use_as_albedo = true
-		mat.vertex_color_is_srgb = true
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mat.roughness = fluid.fresh_roughness if fluid else 0.2
-		mat.metallic_specular = fluid.specular if fluid else 0.6
-		rm.material = mat
-		_ribbon_mesh = rm
-	return _ribbon_mesh
+## The strand mesh: a crossed ribbon tapering at both ends (a new one per
+## material, as the mesh holds it).
+static func _ribbon() -> RibbonTrailMesh:
+	var rm := RibbonTrailMesh.new()
+	rm.shape = RibbonTrailMesh.SHAPE_CROSS
+	rm.size = 1.0
+	rm.sections = 6
+	rm.section_segments = 1
+	var c := Curve.new()
+	c.add_point(Vector2(0.0, 0.1))
+	c.add_point(Vector2(0.3, 1.0))
+	c.add_point(Vector2(1.0, 0.15))
+	rm.curve = c
+	return rm
 
 
 ## Rescales a layer's launch speed only (fountain pressure).
