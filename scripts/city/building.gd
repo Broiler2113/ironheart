@@ -507,6 +507,7 @@ func _land(s: Dictionary) -> void:
 	VfxManager.spawn(&"debris_dust", at + Vector3(half.x, 0.0, 0.0), Vector3.UP, 1.5)
 	VfxManager.spawn(&"debris_dust", at - Vector3(half.x, 0.0, 0.0), Vector3.UP, 1.5)
 	city.fog_burst(at, size)
+	VfxManager.ground_stain(&"scorch", Vector3(at.x, 0.0, at.z), maxf(half.x, half.y) * 2.0 + 8.0, Color(0.62, 0.58, 0.52, 0.45))  # its dust settles for good
 	# The section breaks along a pre-baked fracture pattern scaled to its
 	# footprint (spec v2 13.2).
 	var f: FracturePatterns = layout.fracture

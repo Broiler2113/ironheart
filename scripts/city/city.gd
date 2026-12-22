@@ -488,10 +488,18 @@ func debug_debris_storm() -> void:
 
 ## DebugOverlay --capture-setup hook: "storm" drops an F8 debris storm;
 ## "decals" scatters more marks in front of the mech than the decal pool
-## holds (the oldest bake into quads).
+## holds (the oldest bake into ground stains); "rubble" looks down on the
+## storm's heap from 35 m up behind the mech.
 func debug_capture_setup(setup: String) -> void:
 	if setup.split(",").has("storm"):
 		debug_debris_storm()
+	if setup.split(",").has("rubble"):
+		var c: Vector3 = GameState.mech.global_position if GameState.mech else Vector3.ZERO
+		var cam := Camera3D.new()
+		cam.far = 3000.0
+		add_child(cam)
+		cam.look_at_from_position(c + Vector3(30.0, 35.0, 10.0), c + Vector3(0.0, 0.0, -50.0))
+		cam.make_current()
 	if setup.split(",").has("decals"):
 		var c: Vector3 = GameState.mech.global_position if GameState.mech else Vector3.ZERO
 		var kinds: Array[StringName] = [&"scorch", &"blood", &"acid", &"crack"]

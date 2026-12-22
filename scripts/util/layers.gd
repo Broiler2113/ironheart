@@ -14,11 +14,15 @@ const PROPS: int = 1 << 7
 const LOW_BUILDINGS: int = 1 << 8
 const ENEMY_MECH_HITBOX: int = 1 << 9
 const ENEMY_MECH_BODY: int = 1 << 10
+## Settled rubble's static colliders (spec v2.3 5.3): the mech walks over
+## heaps; a kaiju wades through them (its body leaves this layer out, its
+## feet plant on it).
+const RUBBLE: int = 1 << 11
 
 ## What player projectiles can hit.
-const PLAYER_SHOTS: int = WORLD | BUILDINGS | LOW_BUILDINGS | MONSTER_HITBOX | ENEMY_MECH_HITBOX | DEBRIS | PROPS
+const PLAYER_SHOTS: int = WORLD | BUILDINGS | LOW_BUILDINGS | MONSTER_HITBOX | ENEMY_MECH_HITBOX | DEBRIS | PROPS | RUBBLE
 ## What monster and enemy mech projectiles can hit.
-const MONSTER_SHOTS: int = WORLD | BUILDINGS | LOW_BUILDINGS | MECH_HITBOX
+const MONSTER_SHOTS: int = WORLD | BUILDINGS | LOW_BUILDINGS | MECH_HITBOX | RUBBLE
 
 ## Render layers. Creatures are left out of the particle heightfield (blood
 ## sprayed from inside a kaiju would land on its head at once) and out of

@@ -120,6 +120,7 @@ func test_work_scheduler_spends_each_queue_budget_once_per_frame() -> void:
 	await get_tree().physics_frame
 	assert_true(WorkScheduler.allow(&"colliders"), "a new frame, a new budget")
 	var total: float = 0.0
-	for q: StringName in [&"integrity", &"colliders", &"detach"]:
+	var cfg: WorkSchedulerConfig = load("res://data/perf/work_scheduler.tres")
+	for q: StringName in cfg.budgets_ms:
 		total += WorkScheduler.budget_ms(q)
 	assert_almost_eq(total, (PerfBudgets.get_budgets()).simulation_ms, 0.001, "the queues share the spec's simulation budget")

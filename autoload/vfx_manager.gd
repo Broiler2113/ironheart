@@ -71,6 +71,9 @@ var _dry_clock: float = 0.0
 var _heightfield: GPUParticlesCollisionHeightField3D = null
 var _baked: Dictionary = {}  ## decal texture path -> Array of MultiMeshInstance3D blocks
 var _quad: PlaneMesh = null
+## Permanent ground stains (spec v2.3 5.6): decals leaving the pool on the
+## ground paint into them.
+var stains: StainLayer = null
 ## Decals baked so far.
 var baked_decals: int = 0
 var _time: float = 0.0
@@ -93,6 +96,12 @@ func _ready() -> void:
 	_heightfield.update_mode = GPUParticlesCollisionHeightField3D.UPDATE_MODE_WHEN_MOVED
 	_heightfield.heightfield_mask = Layers.RENDER_WORLD
 	add_child(_heightfield)
+	_quad = PlaneMesh.new()
+	_quad.size = Vector2.ONE
+	stains = StainLayer.new()
+	stains.name = "Stains"
+	stains.quad = _quad
+	add_child(stains)
 	Settings.changed.connect(_on_settings_changed)
 	Events.origin_shifted.connect(_on_origin_shifted)
 	_on_settings_changed()
@@ -324,7 +333,7 @@ func _ray(a: Vector3, b: Vector3) -> Dictionary:
 	var world: World3D = get_viewport().get_world_3d()
 	if world == null:
 		return {}
-	var q := PhysicsRayQueryParameters3D.create(a, b, Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS)
+	var q := PhysicsRayQueryParameters3D.create(a, b, Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.RUBBLE)
 	return world.direct_space_state.intersect_ray(q)
 
 
@@ -346,6 +355,7 @@ func clear() -> void:
 		for mmi: MultiMeshInstance3D in blocks:
 			mmi.queue_free()
 	_baked.clear()
+	stains.clear()
 
 
 func _process(delta: float) -> void:
@@ -463,6 +473,10 @@ func _dry() -> void:
 ## counted in `spawned` or the particle budget; effects the gore setting
 ## hides are skipped.
 func prewarm(pos: Vector3) -> void:
+	for info: Array in FLUID_DECALS.values():  # a first load from disk stalls a hit 6-28 ms
+		for v: int in int(info[1]):
+			_blood_texture("%s_%02d" % [info[0], v])
+			_blood_texture("%s_%02d_n" % [info[0], v])
 	for effect: StringName in EffectLibrary.SPECS:
 		if resolve(effect) != effect:
 			continue
@@ -514,12 +528,20 @@ func _resize_decals(cap: int) -> void:
 	_decal_next = 0
 
 
-## A shown decal leaving the pool becomes a flat textured quad where it lay
-## (its size then; tint as modulate).
+## A shown decal leaving the pool stays: on the ground it is painted into
+## the stain layer (dry: a fluid in its dried colour), elsewhere (roofs,
+## walls, rubble tops) it becomes a flat textured quad where it lay (its size
+## then; tint as modulate).
 func _bake(d: Decal) -> void:
 	if not d.visible:
 		return
 	var kind: StringName = d.get_meta(&"kind", &"") as StringName
+	if d.global_basis.y.normalized().y > 0.8 and absf(d.global_position.y) < 1.0:
+		var fluid: FluidProfile = d.get_meta(&"fluid", null) as FluidProfile if FLUID_DECALS.has(kind) else null
+		stains.paint(d.global_position, Vector2(d.size.x, d.size.z), d.texture_albedo, fluid.dried if fluid else d.modulate, d.global_basis.x)
+		baked_decals += 1
+		d.visible = false
+		return
 	var key: String = d.texture_albedo.resource_path
 	if not _baked.has(key):
 		_baked[key] = []
@@ -539,9 +561,6 @@ func _bake(d: Decal) -> void:
 
 
 func _baked_block(kind: StringName, d: Decal) -> MultiMeshInstance3D:
-	if _quad == null:
-		_quad = PlaneMesh.new()
-		_quad.size = Vector2.ONE
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = d.texture_albedo
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -585,6 +604,12 @@ func _orm(f: FluidProfile, dry: bool) -> Texture2D:
 		img.fill(Color(1.0, f.dry_roughness if dry else f.fresh_roughness, 0.0))
 		_orms[key] = ImageTexture.create_from_image(img)
 	return _orms[key] as Texture2D
+
+
+## Paints a permanent ground stain of `kind`'s decal texture straight into
+## the stain layer (collapse dust, ash): no live decal first.
+func ground_stain(kind: StringName, pos: Vector3, size: float, tint: Color) -> void:
+	stains.paint(pos, Vector2(size, size), _decal_texture(kind), tint, Vector3(cos(pos.x), 0.0, sin(pos.z)))
 
 
 func _decal_texture(kind: StringName) -> Texture2D:

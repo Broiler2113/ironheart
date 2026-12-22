@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RubbleConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/rubble_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+settle_speed = 0.3
+settle_spin = 0.5
+settle_time = 0.6
+big_piece = 1.5
+collider_ring = 400.0
+small_range = 320.0
+big_range = 1100.0
+spawn_per_frame = 24
+queue_age = 4.0
+wake_per_frame = 400
+heap_slope = 1.0
+full_slow_depth = 2.5
+monster_slow = 0.85
+recover_below = -30.0
+blast_wake = 0.06
+blast_wake_max = 24.0
+footstep_wake = 4.0
+footstep_pieces = 6

@@ -53,6 +53,8 @@ func run() -> void:
 		while not w.streamer.idle():
 			await get_tree().process_frame
 	get_tree().physics_frame.connect(_sample)
+	if kind == &"persistent_rubble_1m":
+		_fill_rubble(1000000)
 	PerfProbe.enabled = true
 	PerfProbe.frame.clear()
 	_sampling = true
@@ -84,9 +86,10 @@ func _load() -> void:
 				_collapse(o)
 			return
 		&"persistent_rubble_1m":
-			# Pre-S3 there is no debris record layer; the closest load is
-			# repeated debris storms baking into DebrisPool blocks.
+			# A million records already on the map (before sampling), the bot
+			# fighting over them (its shots wake pieces), debris storms on top.
 			arena.monster.ai.frozen = true
+			arena.mech.set_controller(BotPilot.new())
 			for i: int in 5:
 				arena.city.debug_debris_storm()
 				await wait(3.0)
@@ -186,6 +189,11 @@ func _report() -> void:
 	for k: StringName in keys.slice(0, 12):
 		top.append("%s %.2f/%.1f" % [k, float(probe_sum[k]) / 1000.0 / maxf(frame_ms.size(), 1.0), float(probe_peak[k]) / 1000.0])
 	print("perf %s systems (mean/peak ms per frame): %s" % [kind, ", ".join(top)])
+	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return int(probe_peak[a]) > int(probe_peak[b]))
+	var worst: PackedStringArray = []
+	for k: StringName in keys.slice(0, 6):
+		worst.append("%s %.1f" % [k, float(probe_peak[k]) / 1000.0])
+	print("perf %s worst frames (ms): %s" % [kind, ", ".join(worst)])
 	DirAccess.make_dir_recursive_absolute("user://perf")
 	FileAccess.open("user://perf/%s.csv" % kind, FileAccess.WRITE).store_string("\n".join(rows) + "\n")
 	var summary: String = "user://perf/summary.csv"
@@ -202,6 +210,35 @@ func _report() -> void:
 	check(int(peak["lights"]) <= budgets.lights_shadowless + budgets.lights_shadowed, "dynamic lights within budget (%d)" % peak["lights"])
 	check(int(peak["shadowed"]) <= budgets.lights_shadowed, "shadowed lights within budget (%d / %d)" % [peak["shadowed"], budgets.lights_shadowed])
 	check(int(peak["ram_mb"]) <= budgets.ram_mb, "RAM within budget (%d MB)" % peak["ram_mb"])
+	if arena and arena.city:
+		var pool: DebrisPool = arena.city.debris
+		var reg: DebrisRegistry = pool.registry
+		check(reg.created == reg.active + reg.frozen + reg.baked, "no debris deleted (%d made = %d + %d + %d)" % [reg.created, reg.active, reg.frozen, reg.baked])
+		check(pool.colliders <= budgets.static_colliders, "rubble colliders within budget (%d / %d)" % [pool.colliders, budgets.static_colliders])
+		if kind == &"persistent_rubble_1m":
+			check(reg.records() + reg.active >= 1000000, "a million records kept (%d)" % reg.records())
+
+
+## Spec v2.3 5.10: `n` rubble records over the city (5% big enough for their
+## own colliders), built at once.
+func _fill_rubble(n: int) -> void:
+	var pool: DebrisPool = arena.city.debris
+	var r := RandomNumberGenerator.new()
+	r.seed = 11
+	var tints: Array[Color] = [Color(0.5, 0.48, 0.45), Color(0.42, 0.4, 0.38), Color(0.6, 0.57, 0.52), Color(0.36, 0.33, 0.31)]
+	var t0: int = Time.get_ticks_msec()
+	for i: int in n:
+		var s: float = r.randf_range(1.5, 4.0) if r.randf() < 0.05 else r.randf_range(0.3, 1.4)
+		var size := Vector3(s, s * r.randf_range(0.4, 0.9), s * r.randf_range(0.6, 1.0))
+		var p := Vector3(r.randf_range(-600.0, 600.0), size.y * 0.5, r.randf_range(-600.0, 600.0))
+		pool.registry.put_new(Transform3D(Basis(Vector3.UP, r.randf() * TAU) * Basis.from_scale(size), p), tints[i % tints.size()])
+	var t1: int = Time.get_ticks_msec()
+	for k: Vector2i in pool.registry.cells:
+		pool._mark(k)
+	pool._update_ring()
+	pool.flush()
+	print("perf persistent_rubble_1m: %d records in %d cells, filled %d ms, built %d ms, %d colliders, %.0f MB" % [
+		pool.registry.records(), pool.registry.cells.size(), t1 - t0, Time.get_ticks_msec() - t1, pool.colliders, pool.registry.bytes() / 1048576.0])
 
 
 ## Shoots out a building's ground floor.

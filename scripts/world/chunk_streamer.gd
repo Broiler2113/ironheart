@@ -54,6 +54,8 @@ func setup(p_gen: WorldGen, p_city: City) -> void:
 	_material = StandardMaterial3D.new()
 	_material.vertex_color_use_as_albedo = true
 	_material.roughness = 0.9
+	city.debris.chunk_size = world.chunk_size
+	city.debris.bounds_half = world.map_half
 	Building.prewarm()
 
 
@@ -150,10 +152,23 @@ func _probed_process(_delta: float) -> void:
 				break  # waiting on its buildings' prep
 			if not more:
 				best_c.dirty = false
+				if (best_c.ring == Ring.NEAR) != (best_c.want == Ring.NEAR):
+					_persist(best_c.key, best_c.want == Ring.NEAR)
 				best_c.ring = best_c.want
 				break
 	commit_usec = Time.get_ticks_usec() - start
 	commit_usec_peak = maxi(commit_usec_peak, commit_usec)
+
+
+## Spec v2.3 5.5: a chunk's rubble and stains unpack when it comes into the
+## near ring and pack when it leaves, exactly as they were.
+func _persist(key: Vector2i, near: bool) -> void:
+	if near:
+		city.debris.stream_in(key)
+		VfxManager.stains.stream_in(key)
+	else:
+		city.debris.stream_out(key)
+		VfxManager.stains.stream_out(key)
 
 
 ## Collects finished generations and starts new ones, nearest first.

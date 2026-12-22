@@ -1,101 +1,169 @@
 class_name DebrisPool
 extends Node3D
-## Pooled debris chunks (spec 9.3): `cap` rigid bodies made up front (from
-## the quality preset), so the number of moving chunks never exceeds the
-## cap. Chunks never disappear: one that comes to rest, runs out of life or
-## is recycled at the cap is baked into a static MultiMesh block (no body,
-## no collision) and its body goes back to the pool. A chunk still moving
-## when baked is laid on whatever is below it. Big fast chunks hurt the mech
-## or monster they hit.
+## Debris (spec v2.3 5.2-5.5): `cap` rigid bodies made up front (from the
+## quality preset) are the Active pieces. A piece that slows under
+## RubbleConfig's settle thresholds for settle_time (or sleeps) becomes a
+## DebrisRegistry record for the rest of the mission: drawn by its 32 m
+## cell's MultiMesh (pieces under big_piece, to small_range) or its 128 m
+## block's (bigger ones, to big_range), with a static collider of its own
+## (Frozen, big ones) or raising the cell's rubble heightfield (Baked) near
+## the mech. Spawns past the cap wait in a queue (a piece still moving is
+## never frozen; a resting one may be, to make room), and one that waited
+## queue_age is laid straight onto the surface below. Blasts and footsteps
+## wake records back into bodies. Cells in streamed-out chunks are packed
+## and come back as they were. A piece that falls out of the world is put
+## back on the surface. Big fast chunks hurt the mech or monster they hit.
 
-## Settled chunks per MultiMesh block (one draw call each).
-const SETTLED_BLOCK: int = 1024
+const CONFIG_PATH: String = "res://data/city/rubble.tres"
 ## Rigid bodies the monster can shed outside the pool (two arms, the tail,
 ## four back plates): the pool takes the quality cap minus these, so the
 ## total stays within the spec's budget.
 const PART_RESERVE: int = 8
+## Cells per side of a big-piece render block.
+const BLOCK: int = 4
 
 var cap: int = 0
 var layout: CityLayout = null
+var cfg: RubbleConfig = null
+var registry := DebrisRegistry.new()
+## Pieces put back after falling out of the world (spec 5.9).
+var recovered: int = 0
+## Static colliders the rubble holds now (heightfields and boxes).
+var colliders: int = 0
+## Map chunk size when streaming (ChunkStreamer.setup); 0: every cell is in.
+var chunk_size: float = 0.0
+## Half width of the map (x/z, pool space) for recovery; 0: no bound.
+var bounds_half: float = 0.0
 
 var _bodies: Array[RigidBody3D] = []
 var _life := PackedFloat32Array()  ## seconds left; <= 0 = free
+var _slow := PackedFloat32Array()  ## seconds under the settle thresholds
 var _size := PackedFloat32Array()
+var _color: Array[Color] = []
 var _vel: Array[Vector3] = []  ## last frame's velocity (for impact damage)
 var _shed: Array[Node] = []  ## what shed each chunk (it does not hurt them)
 var _order: Array[int] = []  ## active bodies, oldest first
+var _queue: Array[Dictionary] = []  ## spawns waiting for a body
 var _mats: Dictionary = {}  ## rgba32 -> material (a handful of facade tints)
 var _mesh: BoxMesh = null
-var _settled: Array[MultiMeshInstance3D] = []
-var _settled_mat: StandardMaterial3D = null
-## Chunks baked so far (they stay on the map).
-var settled_count: int = 0
+var _rubble_mat: StandardMaterial3D = null
+var _cell_mmi: Dictionary = {}  ## cell -> MultiMeshInstance3D (small pieces)
+var _block_mmi: Dictionary = {}  ## block -> MultiMeshInstance3D (big pieces)
+var _cell_body: Dictionary = {}  ## cell -> body RID
+var _cell_shapes: Dictionary = {}  ## cell -> Array of shape RIDs
+var _dirty: Dictionary = {}  ## cells to rebuild
+var _dirty_blocks: Dictionary = {}
+var _loaded: Dictionary = {}  ## chunk -> true while streamed in
+var _focus := Vector3(INF, 0.0, INF)  ## pool space, last collider ring centre
+var _woken: int = 0  ## records woken this physics frame
+var _woken_frame: int = -1
 
 
 func setup(p_cap: int, p_layout: CityLayout) -> void:
 	cap = maxi(p_cap, 1)
 	layout = p_layout
-	var mesh := BoxMesh.new()
-	_mesh = mesh
+	cfg = load(CONFIG_PATH) as RubbleConfig
+	registry.big = cfg.big_piece
+	registry.slope = cfg.heap_slope
+	set_meta(&"rubble", true)  # what the mech's slide collisions read
+	set_notify_transform(true)
+	_mesh = BoxMesh.new()
 	_life.resize(cap)
 	_life.fill(0.0)
+	_slow.resize(cap)
 	_size.resize(cap)
 	for i: int in cap:
 		var b := RigidBody3D.new()
 		b.name = "Debris%d" % i
 		b.collision_layer = Layers.DEBRIS
-		b.collision_mask = Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.MECH_BODY | Layers.MONSTER_BODY | Layers.DEBRIS
+		b.collision_mask = Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.MECH_BODY | Layers.MONSTER_BODY | Layers.DEBRIS | Layers.RUBBLE
 		b.contact_monitor = true
 		b.max_contacts_reported = 2
+		b.continuous_cd = true  # spec 5.9: fast chunks do not tunnel
 		b.body_entered.connect(_on_body_entered.bind(i))
 		var cs := CollisionShape3D.new()
 		cs.shape = BoxShape3D.new()
 		b.add_child(cs)
 		var mi := MeshInstance3D.new()
-		mi.mesh = mesh
+		mi.mesh = _mesh
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # up to debris_cap casters per cascade
 		b.add_child(mi)
 		add_child(b)
 		_bodies.append(b)
 		_vel.append(Vector3.ZERO)
 		_shed.append(null)
+		_color.append(Color.WHITE)
 		_release(i)
+	Events.explosion.connect(_on_explosion)
+	Events.monster_footstep.connect(_on_monster_step)
+	Events.mech_footstep.connect(_on_mech_step)
 
 
-## Throws a chunk of `size` (m) from `pos`. At the cap the oldest chunk is
-## baked where it lies and its body reused. A chunk never hurts `shed_by`
+func _exit_tree() -> void:
+	for k: Vector2i in _cell_body.keys():
+		_drop_body(k)
+
+
+## Throws a chunk of `size` (m) from `pos` (global). With every body busy
+## the resting piece that has rested longest is frozen to make room; with
+## none resting the spawn waits in the queue. A chunk never hurts `shed_by`
 ## (a mech's own armor plate).
 func spawn(pos: Vector3, size: Vector3, vel: Vector3, color: Color = Color(0.5, 0.48, 0.45), shed_by: Node = null) -> void:
-	var i: int = _life.find(0.0)
-	if i < 0:
-		i = _order.pop_front()
-		_settle(i)
-	var b: RigidBody3D = _bodies[i]
-	var s: float = maxf(size.x, maxf(size.y, size.z))
-	_size[i] = s
-	_life[i] = layout.debris_life + s * layout.debris_life_per_m
-	_order.erase(i)
-	_order.append(i)
-	((b.get_child(0) as CollisionShape3D).shape as BoxShape3D).size = size
-	var mi: MeshInstance3D = b.get_child(1) as MeshInstance3D
-	mi.scale = size
-	mi.material_override = _mat_for(color)
-	b.process_mode = Node.PROCESS_MODE_INHERIT
-	b.freeze = false
-	b.sleeping = false
-	b.mass = maxf(size.x * size.y * size.z * 0.4, 0.5)
 	var r: RandomNumberGenerator = RunRng.stream(&"fx")  # the debris count depends on the quality tier
-	b.global_transform = Transform3D(Basis.from_euler(Vector3(r.randf() * TAU, r.randf() * TAU, r.randf() * TAU)), pos)
-	b.linear_velocity = vel
-	b.angular_velocity = Vector3(r.randf_range(-3.0, 3.0), r.randf_range(-3.0, 3.0), r.randf_range(-3.0, 3.0))
-	_vel[i] = vel
-	_shed[i] = shed_by
-	b.visible = true
-	set_physics_process(true)
+	var rot := Basis.from_euler(Vector3(r.randf() * TAU, r.randf() * TAU, r.randf() * TAU))
+	var i: int = _free_body()
+	if i < 0:
+		_queue.append({"xf": Transform3D(rot, pos), "size": size, "vel": vel, "color": color, "shed": shed_by, "t": 0.0})
+		set_physics_process(true)
+		return
+	registry.spawned()
+	_start(i, Transform3D(rot, pos), size, vel, color, shed_by)
 
 
 func active_count() -> int:
 	return _order.size()
+
+
+func queued_count() -> int:
+	return _queue.size()
+
+
+## Rubble depth (m) under a global point.
+func depth_at(world: Vector3) -> float:
+	return registry.depth_at(to_local(world))
+
+
+## Wakes up to `n` records within `radius` of `center` (global), largest
+## first, into bodies thrown out at up to `speed` m/s (spec 5.4), within the
+## free bodies and wake_per_frame. Returns how many woke.
+func wake(center: Vector3, radius: float, speed: float, n: int, small_only: bool = false) -> int:
+	var probe_t0: int = PerfProbe.start()
+	var woke: int = _wake(center, radius, speed, n, small_only)
+	PerfProbe.stop(&"debris_pool.wake", probe_t0)
+	return woke
+
+
+func _wake(center: Vector3, radius: float, speed: float, n: int, small_only: bool) -> int:
+	var f: int = Engine.get_physics_frames()
+	if f != _woken_frame:
+		_woken_frame = f
+		_woken = 0
+	n = mini(n, mini(cap - _order.size(), cfg.wake_per_frame - _woken))
+	if n <= 0 or speed <= 0.0:
+		return 0
+	var c: Vector3 = to_local(center)
+	var recs: Array[Dictionary] = registry.take(c, radius, n, small_only)
+	for rec: Dictionary in recs:
+		var xf: Transform3D = rec["xf"]
+		var size := Vector3(xf.basis.x.length(), xf.basis.y.length(), xf.basis.z.length())
+		_mark(DebrisRegistry.key_of(xf.origin))
+		var away: Vector3 = xf.origin - c
+		var fall: float = clampf(1.0 - away.length() / maxf(radius, 0.01), 0.2, 1.0)
+		var dir: Vector3 = (Vector3(away.x, 0.0, away.z).normalized() + Vector3.UP).normalized()
+		var v: Vector3 = dir * speed * fall / maxf(sqrt(maxf(size.x, maxf(size.y, size.z))), 1.0)
+		_start(_free_body(), Transform3D(global_basis * xf.basis.orthonormalized(), to_global(xf.origin)), size, v, rec["color"] as Color, null)
+	_woken += recs.size()
+	return recs.size()
 
 
 ## Displaces active small debris inside the passing shockwave ring [r_inner, r_outer] (spec v2.1 4.5).
@@ -121,6 +189,45 @@ func apply_shockwave(origin: Vector3, r_inner: float, r_outer: float, energy: fl
 	return moved
 
 
+# --- streaming (spec 5.5) ------------------------------------------------------------
+
+## A chunk (map key at chunk_size) streamed in: its cells unpack and rebuild.
+func stream_in(chunk: Vector2i) -> void:
+	_loaded[chunk] = true
+	for k: Vector2i in _cells_of(chunk):
+		registry.unpack(k)
+		_mark(k)
+
+
+## A chunk streamed out: its cells pack, their nodes and colliders go.
+func stream_out(chunk: Vector2i) -> void:
+	_loaded.erase(chunk)
+	for k: Vector2i in _cells_of(chunk):
+		registry.pack(k)
+		_clear_cell(k)
+		_dirty.erase(k)
+		_dirty_blocks[_block_of(k)] = true
+
+
+func _cells_of(chunk: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var o: Vector2 = Vector2(chunk) * chunk_size
+	for k: Vector2i in registry.cells:
+		var p := Vector2(k) * DebrisRegistry.CELL
+		if p.x >= o.x and p.y >= o.y and p.x < o.x + chunk_size and p.y < o.y + chunk_size:
+			out.append(k)
+	return out
+
+
+func _away(k: Vector2i) -> bool:
+	if chunk_size <= 0.0:
+		return false
+	var p := Vector2(k) * DebrisRegistry.CELL
+	return not _loaded.has(Vector2i(floori(p.x / chunk_size), floori(p.y / chunk_size)))
+
+
+# --- lifecycle --------------------------------------------------------------------------
+
 func _physics_process(delta: float) -> void:
 	var probe_t0: int = PerfProbe.start()
 	_probed_physics_process(delta)
@@ -132,63 +239,125 @@ func _probed_physics_process(delta: float) -> void:
 		var i: int = _order[k]
 		var b: RigidBody3D = _bodies[i]
 		_life[i] -= delta
-		if _life[i] <= 0.0 or b.sleeping:
+		if b.global_position.y < cfg.recover_below or _outside(b.global_position):
+			_recover(i)
+		var v: float = b.linear_velocity.length()
+		var slow: bool = b.sleeping or (v < cfg.settle_speed and b.angular_velocity.length() < cfg.settle_spin)
+		_slow[i] = _slow[i] + delta if slow else 0.0
+		if b.sleeping or _slow[i] >= cfg.settle_time or (_life[i] <= 0.0 and v < 2.0):
 			_order.remove_at(k)
 			_settle(i)
 			_release(i)
 			continue
 		_vel[i] = b.linear_velocity
-	if _order.is_empty():
-		set_physics_process(false)
+	var started: int = 0
+	while not _queue.is_empty() and started < cfg.spawn_per_frame:
+		var i: int = _free_body()
+		if i < 0:
+			break
+		var q: Dictionary = _queue.pop_front()
+		registry.spawned()
+		_start(i, q["xf"] as Transform3D, q["size"] as Vector3, q["vel"] as Vector3, q["color"] as Color, q["shed"] as Node)
+		started += 1
+	for q: Dictionary in _queue:
+		q["t"] = float(q["t"]) + delta
+	while not _queue.is_empty() and float(_queue[0]["t"]) >= cfg.queue_age:
+		var q: Dictionary = _queue.pop_front()
+		var size: Vector3 = q["size"]
+		var xf: Transform3D = q["xf"]
+		_mark(registry.put_new(_on_surface(Transform3D(xf.basis * Basis.from_scale(size), xf.origin)), q["color"] as Color))
+	_rebuild()
+	if Engine.get_physics_frames() % 30 == 0:
+		_update_ring()
 
 
-## Bakes chunk i into the settled blocks where it rests; one still moving
-## is laid on what is below it (nothing below: it fell out of the world).
-## ponytail: a chunk baked on a roof stays up if that building later falls;
-## track the building and drop its chunks if that shows.
-## Returns the baked transform (pool space), or a zero-scale one if dropped.
-func _settle(i: int) -> Transform3D:
+func _free_body() -> int:
+	var i: int = _life.find(0.0)
+	if i >= 0:
+		return i
+	# Every body busy: freeze the piece that has rested longest, if any.
+	var best: int = -1
+	for j: int in _order:
+		if _slow[j] > 0.0 and (best < 0 or _slow[j] > _slow[best]):
+			best = j
+	if best < 0:
+		return -1
+	_order.erase(best)
+	_settle(best)
+	_release(best)
+	return best
+
+
+func _start(i: int, xf: Transform3D, size: Vector3, vel: Vector3, color: Color, shed_by: Node) -> void:
+	var b: RigidBody3D = _bodies[i]
+	var s: float = maxf(size.x, maxf(size.y, size.z))
+	_size[i] = s
+	_slow[i] = 0.0
+	_life[i] = layout.debris_life + s * layout.debris_life_per_m
+	_color[i] = color
+	_order.erase(i)
+	_order.append(i)
+	((b.get_child(0) as CollisionShape3D).shape as BoxShape3D).size = size
+	var mi: MeshInstance3D = b.get_child(1) as MeshInstance3D
+	mi.scale = size
+	mi.material_override = _mat_for(color)
+	b.process_mode = Node.PROCESS_MODE_INHERIT
+	b.freeze = false
+	b.sleeping = false
+	b.mass = maxf(size.x * size.y * size.z * 0.4, 0.5)
+	b.global_transform = xf
+	b.linear_velocity = vel
+	var r: RandomNumberGenerator = RunRng.stream(&"fx")
+	b.angular_velocity = Vector3(r.randf_range(-3.0, 3.0), r.randf_range(-3.0, 3.0), r.randf_range(-3.0, 3.0))
+	_vel[i] = vel
+	_shed[i] = shed_by
+	b.visible = true
+	set_physics_process(true)
+
+
+## Body i becomes a record where it rests. Returns the record's cell.
+func _settle(i: int) -> Vector2i:
 	var b: RigidBody3D = _bodies[i]
 	var mi: MeshInstance3D = b.get_child(1) as MeshInstance3D
-	var xf := Transform3D(b.global_basis.orthonormalized() * Basis.from_scale(mi.scale), b.global_position)
-	if not b.sleeping:
-		var from: Vector3 = b.global_position + Vector3.UP
-		var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 400.0, Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS)
-		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
-		if hit.is_empty():
-			return Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
-		# Half the box's height along world up, so it sits on the surface.
-		var up: float = 0.5 * (absf(xf.basis.x.y) + absf(xf.basis.y.y) + absf(xf.basis.z.y))
-		xf.origin = (hit["position"] as Vector3) + Vector3.UP * up
-	if _settled.is_empty() or (_settled.back() as MultiMeshInstance3D).multimesh.visible_instance_count >= SETTLED_BLOCK:
-		_settled.append(_new_block())
-	var mm: MultiMesh = (_settled.back() as MultiMeshInstance3D).multimesh
-	var k: int = mm.visible_instance_count
-	var local: Transform3D = global_transform.affine_inverse() * xf
-	mm.set_instance_transform(k, local)
-	mm.set_instance_color(k, (mi.material_override as StandardMaterial3D).albedo_color)
-	mm.visible_instance_count = k + 1
-	settled_count += 1
-	return local
+	var local: Transform3D = global_transform.affine_inverse() * b.global_transform
+	var xf := Transform3D(local.basis.orthonormalized() * Basis.from_scale(mi.scale), local.origin)
+	var k: Vector2i = registry.add(xf, _color[i])
+	_mark(k)
+	return k
 
 
-func _new_block() -> MultiMeshInstance3D:
-	if _settled_mat == null:
-		_settled_mat = MeshUtil.mat(Color.WHITE, 0.95)
-		_settled_mat.vertex_color_use_as_albedo = true
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = _mesh
-	mm.instance_count = SETTLED_BLOCK
-	mm.visible_instance_count = 0
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "Settled%d" % _settled.size()
-	mmi.multimesh = mm
-	mmi.material_override = _settled_mat
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mmi)
-	return mmi
+## A pool-space box transform laid onto the surface below it.
+func _on_surface(xf: Transform3D) -> Transform3D:
+	var g: Vector3 = to_global(xf.origin)
+	var from := Vector3(g.x, maxf(g.y, 0.0) + 2.0, g.z)
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 600.0, Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.RUBBLE)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+	var ground: Vector3 = to_local(hit["position"] as Vector3) if not hit.is_empty() else Vector3(xf.origin.x, 0.0, xf.origin.z)
+	# Half the box's height along up, so it sits on the surface.
+	var up: float = 0.5 * (absf(xf.basis.x.y) + absf(xf.basis.y.y) + absf(xf.basis.z.y))
+	xf.origin = ground + Vector3.UP * up
+	return xf
+
+
+func _outside(g: Vector3) -> bool:
+	if bounds_half <= 0.0:
+		return false
+	var p: Vector3 = to_local(g)
+	return absf(p.x) > bounds_half or absf(p.z) > bounds_half
+
+
+## Spec 5.9: back onto the surface nearest where it left, still moving down.
+func _recover(i: int) -> void:
+	var b: RigidBody3D = _bodies[i]
+	var p: Vector3 = to_local(b.global_position)
+	if bounds_half > 0.0:
+		p.x = clampf(p.x, -bounds_half + 4.0, bounds_half - 4.0)
+		p.z = clampf(p.z, -bounds_half + 4.0, bounds_half - 4.0)
+	var xf: Transform3D = _on_surface(Transform3D(Basis.from_scale(Vector3.ONE * _size[i]), p))
+	b.global_position = to_global(xf.origin + Vector3.UP * 0.5)
+	b.linear_velocity = Vector3.ZERO
+	b.angular_velocity = Vector3.ZERO
+	recovered += 1
 
 
 func _release(i: int) -> void:
@@ -198,6 +367,203 @@ func _release(i: int) -> void:
 	b.freeze = true
 	b.process_mode = Node.PROCESS_MODE_DISABLED
 	b.global_position = Vector3(0.0, -500.0 - float(i) * 10.0, 0.0)
+
+
+# --- the rubble layer ------------------------------------------------------------------
+
+func _mark(k: Vector2i) -> void:
+	if _away(k):
+		registry.pack(k)  # settled into a streamed-out chunk: it waits there
+		return
+	_dirty[k] = true
+	_dirty_blocks[_block_of(k)] = true
+
+
+static func _block_of(k: Vector2i) -> Vector2i:
+	return Vector2i(floori(float(k.x) / BLOCK), floori(float(k.y) / BLOCK))
+
+
+func _rebuild() -> void:
+	while not _dirty.is_empty() and WorkScheduler.allow(&"rubble"):
+		var t0: int = Time.get_ticks_usec()
+		var k: Vector2i = _dirty.keys()[0]
+		_dirty.erase(k)
+		_build_cell(k)
+		WorkScheduler.charge(&"rubble", Time.get_ticks_usec() - t0)
+	while not _dirty_blocks.is_empty() and WorkScheduler.allow(&"rubble"):
+		var t0: int = Time.get_ticks_usec()
+		var bk: Vector2i = _dirty_blocks.keys()[0]
+		_dirty_blocks.erase(bk)
+		_build_block(bk)
+		WorkScheduler.charge(&"rubble", Time.get_ticks_usec() - t0)
+
+
+## Builds every dirty cell and block now (a load, a test).
+func flush() -> void:
+	for k: Vector2i in _dirty.keys():
+		_build_cell(k)
+	_dirty.clear()
+	for bk: Vector2i in _dirty_blocks.keys():
+		_build_block(bk)
+	_dirty_blocks.clear()
+
+
+func _build_cell(k: Vector2i) -> void:
+	var c: DebrisRegistry.Cell = registry.cells.get(k) as DebrisRegistry.Cell
+	if c == null or _away(k):
+		_clear_cell(k)
+		return
+	var n: int = DebrisRegistry.count(c.small)
+	var mmi: MultiMeshInstance3D = _cell_mmi.get(k) as MultiMeshInstance3D
+	if n == 0:
+		if mmi:
+			mmi.queue_free()
+			_cell_mmi.erase(k)
+	else:
+		if mmi == null:
+			mmi = _new_mmi("Cell_%d_%d" % [k.x, k.y], cfg.small_range)
+			_cell_mmi[k] = mmi
+		mmi.multimesh.instance_count = n
+		mmi.multimesh.buffer = c.small
+	if _in_ring(k):
+		_build_body(k, c)
+	else:
+		_drop_body(k)
+
+
+func _build_block(bk: Vector2i) -> void:
+	var buf := PackedFloat32Array()
+	for x: int in BLOCK:
+		for z: int in BLOCK:
+			var k := Vector2i(bk.x * BLOCK + x, bk.y * BLOCK + z)
+			var c: DebrisRegistry.Cell = registry.cells.get(k) as DebrisRegistry.Cell
+			if c != null and c.packed.is_empty() and not _away(k):
+				buf.append_array(c.big)
+	var mmi: MultiMeshInstance3D = _block_mmi.get(bk) as MultiMeshInstance3D
+	if buf.is_empty():
+		if mmi:
+			mmi.queue_free()
+			_block_mmi.erase(bk)
+		return
+	if mmi == null:
+		mmi = _new_mmi("Block_%d_%d" % [bk.x, bk.y], cfg.big_range)
+		_block_mmi[bk] = mmi
+	mmi.multimesh.instance_count = DebrisRegistry.count(buf)
+	mmi.multimesh.buffer = buf
+
+
+func _new_mmi(label: String, range_end: float) -> MultiMeshInstance3D:
+	if _rubble_mat == null:
+		_rubble_mat = MeshUtil.mat(Color(0.85, 0.85, 0.85), 0.95)  # the bodies' darkened tint
+		_rubble_mat.vertex_color_use_as_albedo = true
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = _mesh
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = label
+	mmi.multimesh = mm
+	mmi.material_override = _rubble_mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.visibility_range_end = range_end  # spec 5.3: distance hides, the records stay
+	mmi.visibility_range_end_margin = 30.0
+	add_child(mmi)
+	return mmi
+
+
+func _clear_cell(k: Vector2i) -> void:
+	var mmi: MultiMeshInstance3D = _cell_mmi.get(k) as MultiMeshInstance3D
+	if mmi:
+		mmi.queue_free()
+		_cell_mmi.erase(k)
+	_drop_body(k)
+
+
+func _in_ring(k: Vector2i) -> bool:
+	if _focus.x == INF:
+		return true
+	var centre := (Vector2(k) + Vector2(0.5, 0.5)) * DebrisRegistry.CELL
+	return centre.distance_to(Vector2(_focus.x, _focus.z)) <= cfg.collider_ring
+
+
+## Colliders follow the mech: cells entering or leaving the ring rebuild.
+func _update_ring() -> void:
+	var m: Node3D = GameState.mech as Node3D
+	if m == null or not is_instance_valid(m) or not m.is_inside_tree():
+		return
+	var p: Vector3 = to_local(m.global_position)
+	if _focus.x != INF and Vector2(p.x, p.z).distance_to(Vector2(_focus.x, _focus.z)) < DebrisRegistry.CELL:
+		return
+	_focus = p
+	for k: Vector2i in registry.cells:
+		if _in_ring(k) != _cell_body.has(k) and not _away(k):
+			_dirty[k] = true
+
+
+## One static server body per cell: the heightfield of its Baked pieces and
+## a box per Frozen one, on WORLD, reporting the pool as the collider.
+func _build_body(k: Vector2i, c: DebrisRegistry.Cell) -> void:
+	_drop_body(k)
+	var h: PackedFloat32Array = registry.heights(c)
+	if h.is_empty() and c.big.is_empty():
+		return
+	var body: RID = PhysicsServer3D.body_create()
+	PhysicsServer3D.body_set_mode(body, PhysicsServer3D.BODY_MODE_STATIC)
+	PhysicsServer3D.body_set_collision_layer(body, Layers.RUBBLE)
+	PhysicsServer3D.body_set_collision_mask(body, 0)
+	PhysicsServer3D.body_attach_object_instance_id(body, get_instance_id())
+	var shapes: Array[RID] = []
+	if not h.is_empty():
+		var top: float = 0.0
+		for v: float in h:
+			top = maxf(top, v)
+		var hs: RID = PhysicsServer3D.heightmap_shape_create()
+		PhysicsServer3D.shape_set_data(hs, {"width": DebrisRegistry.HF, "depth": DebrisRegistry.HF, "heights": h, "min_height": 0.0, "max_height": top})
+		var half: float = float(DebrisRegistry.HF - 1) * 0.5
+		PhysicsServer3D.body_add_shape(body, hs, Transform3D(Basis.IDENTITY, Vector3(float(k.x) * DebrisRegistry.CELL + half, 0.0, float(k.y) * DebrisRegistry.CELL + half)))
+		shapes.append(hs)
+	for i: int in DebrisRegistry.count(c.big):
+		var xf: Transform3D = DebrisRegistry.record_xf(c.big, i)
+		var bs: RID = PhysicsServer3D.box_shape_create()
+		PhysicsServer3D.shape_set_data(bs, Vector3(xf.basis.x.length(), xf.basis.y.length(), xf.basis.z.length()) * 0.5)
+		PhysicsServer3D.body_add_shape(body, bs, Transform3D(xf.basis.orthonormalized(), xf.origin))
+		shapes.append(bs)
+	PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_TRANSFORM, global_transform)
+	PhysicsServer3D.body_set_space(body, get_world_3d().space)
+	_cell_body[k] = body
+	_cell_shapes[k] = shapes
+	colliders += shapes.size()
+
+
+func _drop_body(k: Vector2i) -> void:
+	if not _cell_body.has(k):
+		return
+	PhysicsServer3D.free_rid(_cell_body[k] as RID)
+	for s: RID in _cell_shapes[k]:
+		PhysicsServer3D.free_rid(s)
+	colliders -= (_cell_shapes[k] as Array).size()
+	_cell_body.erase(k)
+	_cell_shapes.erase(k)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED:  # an origin shift moves the map
+		for body: RID in _cell_body.values():
+			PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_TRANSFORM, global_transform)
+
+
+# --- wake hookups -------------------------------------------------------------------------
+
+func _on_explosion(pos: Vector3, radius: float, damage: float) -> void:
+	wake(pos, radius * 1.3, minf(damage * cfg.blast_wake, cfg.blast_wake_max), cfg.wake_per_frame)
+
+
+func _on_monster_step(pos: Vector3, strength: float) -> void:
+	wake(pos, 10.0, cfg.footstep_wake * maxf(strength, 0.5), cfg.footstep_pieces, true)
+
+
+func _on_mech_step(pos: Vector3, _side: int) -> void:
+	wake(pos, 6.0, cfg.footstep_wake, cfg.footstep_pieces, true)
 
 
 ## Big fast chunks hurt the mech or monster: a small blast at the chunk

@@ -1179,3 +1179,53 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
 - The pilot's camera leaves out the own hull, sensor mast and front hoses
   (`Layers.RENDER_OWN_HULL`), which would fill the windows; they still cast
   shadows.
+
+### P6a S3 persistent world core (v2.3 section 5)
+
+- **P6.1 Debris records.** `DebrisRegistry` (RefCounted) keeps every settled
+  piece as one 64-byte record (MultiMesh layout: 3x4 transform + colour) in
+  32 m cells; `DebrisPool` keeps the live rigid bodies (cap from
+  `budgets.tres`), turns a resting one into a record, and wakes records back
+  into bodies on blasts and footsteps (`data/city/rubble.tres`,
+  `RubbleConfig`). Pieces of `big_piece` (1.5 m) and up are *frozen*: drawn
+  in 128 m blocks (16 cells, for the draw-call budget) with their own box
+  colliders; smaller ones are *baked*: drawn per cell and raising a
+  heightfield. Colliders only exist within `collider_ring` (400 m) of the
+  mech. Counters: created = active + frozen + baked, never anything else
+  (checked by the unit tests, `city_collapse` and the perf scenes).
+- **P6.2 Heightfield at 1 m, not 0.5 m.** Each cell's baked rubble is a
+  33 x 33 `HeightMapShape3D` (1 m samples, 45 degree chamfered ramps,
+  `heap_slope`); at 0.5 m the shapes for a 1.2 km city took 4x the memory
+  for footing nobody can tell apart at mech scale.
+- **P6.3 Size LOD by visibility range.** Small pieces stop drawing past
+  `small_range` (320 m), big ones past `big_range` (1.1 km), instead of
+  merged meshes and impostors.
+- **P6.4 Full pool: spawns queue, nothing freezes in flight.** At the body
+  cap a new piece takes the slot of the one that has rested longest, else
+  waits in a queue (`spawn_per_frame` drained a frame); a queued piece older
+  than `queue_age` (4 s) is laid straight on the surface as a record.
+- **P6.5 Recovery.** A piece that falls below `recover_below` or leaves the
+  map is put back on the surface above where it left (`recovered` counts
+  them), never deleted.
+- **P6.6 Stains are composited colour, baked dry.** `StainLayer` keeps one
+  256 m tile per chunk (512 px, so 0.5 m a texel) drawn as a quad with
+  `stain_tile.gdshader`. A ground decal leaving the decal pool paints its
+  dried colour into the tile (no separate blood / scorch / oil channels, no
+  wet-to-dry shader on baked stains: the live decal already dried). Decal
+  textures do not refresh after `ImageTexture.update()` in this renderer, so
+  tiles are quads, not decals. Roof and wall decals still bake into quads
+  (`VfxManager._bake`). Over `budget_bytes` the farthest highest-resolution
+  tile halves; nothing is dropped. Rubble does not sample the stains.
+- **P6.7 Streaming deltas stay in RAM.** A chunk leaving the near ring packs
+  its cells' records and its stain tile (ZSTD) and unpacks them on return
+  (`stream_persistence` checks identical hashes after a 2 km round trip).
+  Spill-to-disk is not built: a million records pack to 63 MB.
+- **P6.8 Gore lowered mid-mission** keeps blood already baked into stains.
+- **P6.9 Severed monster parts** stay their own nodes outside the pool.
+- **P6.10 Wake order.** A blast wakes the largest pieces within 1.3 times
+  its radius first, at `blast_wake` m/s per point of damage (capped at
+  `blast_wake_max`), as many as free bodies and `wake_per_frame` allow;
+  footsteps kick only small pieces (`footstep_pieces`).
+- **P6.11 Rubble slows by depth.** The mech's rubble penalty and the
+  monster's `monster_slow` scale by the heap depth under them over
+  `full_slow_depth` (2.5 m).

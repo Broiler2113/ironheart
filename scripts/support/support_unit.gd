@@ -11,7 +11,7 @@ const ALTITUDE: float = 90.0
 const PLANE_SPEED: float = 140.0
 const SHELL_HEIGHT: float = 400.0
 const DRONE_HEIGHT: float = 30.0
-const GROUND_MASK: int = Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS
+const GROUND_MASK: int = Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.RUBBLE
 
 var def: SupportDef = null
 var target: Vector3 = Vector3.ZERO
@@ -128,6 +128,15 @@ func _station() -> Vector3:
 	return mech.global_position + Vector3.UP * 14.0
 
 
+## Spec v2.3 5.7: a downed aircraft or drone falls as a wreck that stays.
+func _wreck() -> void:
+	var city := GameState.city as City
+	if city == null or not is_instance_valid(city) or def.carrier == SupportDef.Carrier.SHELL:
+		return
+	var size := Vector3(9.0, 2.5, 12.0) if def.carrier == SupportDef.Carrier.AIRCRAFT else Vector3(2.0, 1.0, 2.0)
+	city.debris.spawn(global_position, size, -global_basis.z * 30.0 + Vector3.DOWN * 10.0, Color(0.22, 0.23, 0.24), GameState.monster)  # it never hurts the monster that shot it down
+
+
 func _intercept() -> void:
 	if not def.interceptable or lost:
 		return
@@ -137,6 +146,7 @@ func _intercept() -> void:
 			VfxManager.spawn(&"explosion", global_position, Vector3.UP, 1.2)
 			AudioManager.play_3d(&"explosion", global_position)
 			Events.support_intercepted.emit(def.id)
+			_wreck()
 			queue_free()
 		return
 	var mon := GameState.monster as Monster

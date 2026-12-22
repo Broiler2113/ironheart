@@ -1428,7 +1428,8 @@ Spec v2.3 2.6 rule 3. Non-critical work asks `WorkScheduler.allow(queue)`
 before a job and `charge(queue, usec)` after; a queue's first job in a
 physics frame always runs, later ones only within its budget. Queues:
 `integrity` (structural passes, `City`), `colliders` (building collider
-rebuilds), `detach` (collapsing building sections). Their sum is the spec's
+rebuilds), `detach` (collapsing building sections), `rubble` (rubble cell
+meshes, heightfields and colliders, `DebrisPool`). Their sum is the spec's
 2 ms destruction/simulation budget (`PerfBudgets.simulation_ms`; the unit
 test checks).
 
@@ -1436,6 +1437,35 @@ test checks).
 |---|---|---|
 | budgets_ms | Queue name to milliseconds a physics frame | 0.2 – 2 each |
 | default_ms | Budget of a queue not listed | 0.5 |
+
+
+## Rubble — `data/city/rubble.tres` (`RubbleConfig`)
+
+Spec v2.3 5.2-5.4. Debris pieces are Active bodies until they rest, then
+records in `DebrisRegistry` (Frozen: own collider; Baked: the cell's rubble
+heightfield) for the rest of the mission. Blasts and footsteps wake records
+back into bodies.
+
+| Field | Meaning | Range |
+|---|---|---|
+| settle_speed | m/s under which a piece is settling | 0.2 – 0.5 |
+| settle_spin | rad/s under which a piece is settling | 0.3 – 1 |
+| settle_time | s settling before it freezes into a record | 0.3 – 1.5 |
+| big_piece | m: a resting piece this wide keeps its own static collider; smaller ones raise the heightfield | 1 – 3 |
+| collider_ring | m: cells this near the mech have colliders | 200 – 600 |
+| small_range | m: draw distance of pieces under big_piece | 200 – 500 |
+| big_range | m: draw distance of bigger pieces | 600 – 1800 |
+| spawn_per_frame | queued spawns started a physics frame | 8 – 64 |
+| queue_age | s a queued spawn waits before it is laid straight onto the surface below | 2 – 8 |
+| wake_per_frame | records woken a physics frame (spec 5.4: 400) | 100 – 400 |
+| heap_slope | heightfield ramp around heaps, rise per metre (1 = 45 degrees) | 0.6 – 1.2 |
+| full_slow_depth | m of rubble at which the mech's `rubble_move_mult` applies in full | 1 – 4 |
+| monster_slow | monster speed multiplier on full_slow_depth of rubble | 0.7 – 1 |
+| recover_below | m: a piece under this fell out of the world and is put back on the surface | -50 – -10 |
+| blast_wake | wake speed (m/s) per point of blast damage | 0.02 – 0.1 |
+| blast_wake_max | m/s | 10 – 40 |
+| footstep_wake | m/s a footstep kicks small pieces | 2 – 8 |
+| footstep_pieces | small pieces one footstep may kick | 0 – 12 |
 
 
 ## Hit proxy — `data/balance/hit_proxy.tres` (`HitProxyConfig`)

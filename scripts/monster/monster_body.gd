@@ -683,7 +683,7 @@ func _setup_legs() -> void:
 	_from.resize(_legs.size())
 	_in_air.resize(_legs.size())
 	_lift.resize(_legs.size())
-	_ray.collision_mask = Layers.WORLD | Layers.DEBRIS
+	_ray.collision_mask = Layers.WORLD | Layers.DEBRIS | Layers.RUBBLE
 
 
 ## Runs the gait cycle by the distance walked (a step is MotionProfile.stride
@@ -904,7 +904,7 @@ func detach(root: Node3D, container: Node, mass: float, push: Vector3) -> RigidB
 	var rb := RigidBody3D.new()
 	rb.name = "Severed_" + String(root.name)
 	rb.collision_layer = Layers.DEBRIS
-	rb.collision_mask = Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.DEBRIS
+	rb.collision_mask = Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.DEBRIS | Layers.RUBBLE
 	rb.mass = mass
 	rb.linear_damp = 0.3
 	rb.angular_damp = 0.6

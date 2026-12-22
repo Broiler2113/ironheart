@@ -790,6 +790,10 @@ func _is_contact(a: AttackStats) -> bool:
 
 func _walk_speed() -> float:
 	var ground: float = GameState.biome.move_mult(monster.global_position) if GameState.biome else 1.0
+	var city := GameState.city as City
+	if city and is_instance_valid(city):  # spec v2.3 5.3: rubble slows it a little
+		var pool: DebrisPool = city.debris
+		ground *= lerpf(1.0, pool.cfg.monster_slow, clampf(pool.depth_at(monster.global_position) / pool.cfg.full_slow_depth, 0.0, 1.0))
 	return monster.stats.walk_speed * lerpf(1.0, monster.stats.limp_speed_mult, monster.model.limp()) * ground
 
 

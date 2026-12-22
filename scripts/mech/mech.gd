@@ -170,7 +170,7 @@ func _ready() -> void:
 		Events.fight_won.connect(func() -> void: sync.on_kill())
 	power.supply = stats.power_supply
 	collision_layer = Layers.ENEMY_MECH_BODY if is_enemy else Layers.MECH_BODY
-	collision_mask = Layers.WORLD | Layers.BUILDINGS | (Layers.MECH_BODY | Layers.MONSTER_BODY if is_enemy else Layers.MONSTER_BODY)
+	collision_mask = Layers.WORLD | Layers.BUILDINGS | Layers.RUBBLE | (Layers.MECH_BODY | Layers.MONSTER_BODY if is_enemy else Layers.MONSTER_BODY)
 	floor_snap_length = 2.5
 	floor_max_angle = deg_to_rad(50.0)
 	var cs := CollisionShape3D.new()
@@ -496,7 +496,10 @@ func _update_movement(delta: float) -> void:
 		if col == null:
 			continue
 		if hit.get_normal().y > 0.5 and col.has_meta(&"rubble"):
-			terrain_mult = stats.rubble_move_mult
+			# A building's rubble pile slows in full; loose rubble by how
+			# deep the mech stands in it (spec v2.3 5.3; the ground is y = 0).
+			var deep: float = clampf(global_position.y / (col as DebrisPool).cfg.full_slow_depth, 0.0, 1.0) if col is DebrisPool else 1.0
+			terrain_mult = minf(terrain_mult, lerpf(1.0, stats.rubble_move_mult, deep))
 		elif absf(hit.get_normal().y) < 0.5 and col.has_meta(&"is_building"):
 			if not plowed and col is Building and _plow(col as Building, drive):
 				plowed = true

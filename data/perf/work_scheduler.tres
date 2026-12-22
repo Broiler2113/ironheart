@@ -5,8 +5,9 @@
 [resource]
 script = ExtResource("1")
 budgets_ms = {
-&"colliders": 0.4,
-&"detach": 0.4,
-&"integrity": 1.2
+&"colliders": 0.35,
+&"detach": 0.35,
+&"integrity": 1.0,
+&"rubble": 0.3
 }
 default_ms = 0.5

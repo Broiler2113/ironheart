@@ -163,6 +163,28 @@ shadow draws; it is not from the props (both builds measured without them:
 and primitives went down, all far under the 2,000 budget. Intact buildings
 carry box occluders (occlusion culling on).
 
+## After S3 (0.10.0 work)
+
+`persistent_rubble_1m` now loads what its name says: a million debris
+records (5% big enough for their own colliders) spread over the 1.2 km
+arena before sampling, then the bot fighting over them with five debris
+storms on top.
+
+| What | Value |
+|---|---|
+| Fill a million records | 3.6 s (once, before sampling; a mission never makes them at once) |
+| Build every cell's MultiMeshes, heightfields and ring colliders | 0.76 s |
+| Records in RAM | 63 MB (64 bytes each, a 1.6 MB budget per 25k) |
+| Colliders | 17,800 at fill, 18,645 peak (budget 25,000) |
+| Frame p50 / p95 / p99 | 4.4 / 8.6 / 11.3 ms (no records: 3.7 / 6.6 / 8.4) |
+| `debris_pool.physics_process` | 0.52 ms mean, 4.9 ms worst |
+| RAM | 540 MB (no records: 375 MB) |
+
+Counts hold: created = active + frozen + baked in every frame of the unit
+tests and at the end of every perf scene. The worst frame in this scene is
+`projectile_manager.physics_process` (38 ms once, 18 ms without records):
+a shot's sweep ray tests a cell's ring colliders; to watch in S4.
+
 ## Governor and tiers
 
 - **Tiers** are `data/settings/quality_*.tres` (`QualityPreset`, DEVIATIONS

@@ -305,6 +305,16 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   for the player (the pilot's camera leaves them out). The arms pitch at the
   shoulders; the hull only turns. Look-dev: `monster_lookdev` token
   `mech:1` (or `mech:<hex paint>`, with `punch`, `pitch`, `twist`).
+- P6a S3 persistent world: `DebrisPool` (the live bodies; `spawn`, `wake`,
+  `depth_at`, `stream_in` / `stream_out`) over `DebrisRegistry` (RefCounted:
+  every settled piece a 64-byte record in 32 m cells, frozen big pieces with
+  box colliders, baked small ones raising a per-cell heightfield; ZSTD
+  packing per chunk), tuning in `data/city/rubble.tres` (`RubbleConfig`),
+  `WorkScheduler` queue `rubble`. Nothing is ever deleted: created = active
+  + frozen + baked. Ground stains: `StainLayer` (`VfxManager.stains`, one
+  tile per 256 m chunk; `VfxManager.ground_stain`). `ChunkStreamer` packs
+  both when a chunk leaves the near ring. `perf_persistent_rubble_1m` fills
+  a million records; `stream_persistence` checks a 2 km round trip.
 
 ## Run / test
 
