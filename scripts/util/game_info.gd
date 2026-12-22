@@ -3,7 +3,7 @@ extends RefCounted
 ## Single place for the working title so it is easy to rename.
 
 const TITLE: String = "IRONHEART"
-const VERSION: String = "0.9.0"
+const VERSION: String = "0.10.0"
 ## The hand-made monster's call sign (HUD boss bar, comms).
 const MONSTER_NAME: String = "KORVAN"
 
