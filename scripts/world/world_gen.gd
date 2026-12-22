@@ -13,12 +13,21 @@ var city: CityLayout
 var map_seed: int = 0
 ## Park grass (the season's; set before any chunk is generated).
 var grass: Color = City.GRASS
+## Half the map's side (m); the WorldLayout's unless a mission map sets it.
+var map_half: float = 0.0
+## No blocks inside this half-side (m): a mission map's fight core.
+var core_half: float = 0.0
+## Block centres sit at (whole + offset) pitches, to line up with the core's.
+var offset: float = 0.0
+## Every block in this zone (a biome's outskirts) instead of by distance.
+var zone_override: ZoneDef = null
 
 
 func _init(p_world: WorldLayout, p_city: CityLayout, p_seed: int) -> void:
 	world = p_world
 	city = p_city
 	map_seed = p_seed
+	map_half = world.map_half
 
 
 func pitch() -> float:
@@ -35,8 +44,8 @@ func chunk_rect(c: Vector2i) -> Rect2:
 
 ## Every chunk of the map.
 func all_chunks() -> Array[Vector2i]:
-	var lo: Vector2i = chunk_of(-Vector2.ONE * world.map_half)
-	var hi: Vector2i = chunk_of(Vector2.ONE * (world.map_half - 0.01))
+	var lo: Vector2i = chunk_of(-Vector2.ONE * map_half)
+	var hi: Vector2i = chunk_of(Vector2.ONE * (map_half - 0.01))
 	var out: Array[Vector2i] = []
 	for z: int in range(lo.y, hi.y + 1):
 		for x: int in range(lo.x, hi.x + 1):
@@ -45,6 +54,8 @@ func all_chunks() -> Array[Vector2i]:
 
 
 func zone_at(p: Vector2) -> ZoneDef:
+	if zone_override:
+		return zone_override
 	if p.length() < world.downtown_radius:
 		return world.downtown
 	if p.x > world.industrial_from:
@@ -58,17 +69,20 @@ func generate(c: Vector2i) -> Dictionary:
 	var rect: Rect2 = chunk_rect(c)
 	var pt: float = pitch()
 	var half_block: float = city.block_size * 0.5
-	var limit: float = world.map_half - world.edge_margin
+	var limit: float = map_half - world.edge_margin
+	var core := Rect2(-Vector2.ONE * core_half, Vector2.ONE * core_half * 2.0)
 	var blocks: Array = []
 	var parks: Array[Rect2] = []
 	var buildings: Array[Dictionary] = []
-	for bz: int in range(ceili(rect.position.y / pt), ceili(rect.end.y / pt)):
-		for bx: int in range(ceili(rect.position.x / pt), ceili(rect.end.x / pt)):
-			var centre := Vector2(float(bx), float(bz)) * pt
+	for bz: int in range(ceili(rect.position.y / pt - offset), ceili(rect.end.y / pt - offset)):
+		for bx: int in range(ceili(rect.position.x / pt - offset), ceili(rect.end.x / pt - offset)):
+			var centre := (Vector2(float(bx), float(bz)) + Vector2.ONE * offset) * pt
 			if bx == 0 or bz == 0 or absf(centre.x) + half_block > limit or absf(centre.y) + half_block > limit:
 				continue
-			var zone: ZoneDef = zone_at(centre)
 			var r := Rect2(centre - Vector2.ONE * half_block, Vector2.ONE * city.block_size)
+			if core_half > 0.0 and r.intersects(core):
+				continue
+			var zone: ZoneDef = zone_at(centre)
 			blocks.append([r, zone.id])
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash([map_seed, bx, bz])
@@ -107,7 +121,7 @@ func arrays(d: Dictionary, tops: Dictionary = {}) -> Dictionary:
 	var pads := _Boxes.new()
 	for b: Array in d["blocks"]:
 		var r: Rect2 = b[0]
-		var zone: ZoneDef = world.downtown if b[1] == world.downtown.id else (world.industrial if b[1] == world.industrial.id else world.suburbs)
+		var zone: ZoneDef = _zone(b[1])
 		pads.add(Vector3(r.get_center().x, 0.06, r.get_center().y), Vector3(r.size.x, 0.12, r.size.y), zone.pad_color)
 	for r: Rect2 in d["parks"]:
 		pads.add(Vector3(r.get_center().x, 0.1, r.get_center().y), Vector3(r.size.x - 4.0, 0.12, r.size.y - 4.0), grass)
@@ -122,6 +136,35 @@ func arrays(d: Dictionary, tops: Dictionary = {}) -> Dictionary:
 		var p: Vector3 = s["pos"]
 		hlod.add(Vector3(p.x, h * 0.5, p.z), Vector3(float(s["nx"]) * city.cell_size, h, float(s["nz"]) * city.cell_size), arch.facade_color)
 	return {"pads": pads.arrays(), "hlod": hlod.arrays()}
+
+
+func _zone(id: StringName) -> ZoneDef:
+	if zone_override:
+		return zone_override
+	return world.downtown if id == world.downtown.id else (world.industrial if id == world.industrial.id else world.suburbs)
+
+
+## The chunk's dressing, made on the worker: def -> ScatterField.prepare()
+## (ScatterGen per block, by its zone).
+func scatter(d: Dictionary) -> Dictionary:
+	var density: FastNoiseLite = ScatterGen.density_map(map_seed)
+	var placed: Dictionary = {}
+	var parks: Array = d["parks"]
+	for b: Array in d["blocks"]:
+		var zone: ZoneDef = _zone(b[1])
+		if zone.scatter.is_empty():
+			continue
+		var r: Rect2 = b[0]
+		var on: Array = []
+		for s: Dictionary in d["buildings"]:
+			var p: Vector3 = s["pos"]
+			if r.has_point(Vector2(p.x, p.z)):
+				on.append(s)
+		ScatterGen.block(placed, zone.scatter, r, parks.has(r), on, city.cell_size, hash([map_seed, r.position]), density)
+	var out: Dictionary = {}
+	for def: ScatterDef in placed:
+		out[def] = ScatterField.prepare(def, placed[def])
+	return out
 
 
 ## Box geometry with vertex colours, five faces (no bottom).

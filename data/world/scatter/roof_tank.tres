@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ScatterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"roof_tank"
+model = "res://assets/models/scatter/lpg_tank.glb"
+tier = 1
+rule = 3
+density = 1.0
+spacing = 3.0
+clump = 0.0
+scale = Vector2(2.2, 3.0)
+shadow = true
+visibility = 260.0

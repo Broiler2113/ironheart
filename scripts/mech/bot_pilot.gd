@@ -297,7 +297,7 @@ func _move(c: MechInput, mon: Monster, brain: MonsterBrain, threat: AttackStats,
 		want += tangent * 1.5
 	# Keep off the arena walls.
 	var p: Vector3 = mech.global_position
-	if absf(p.x) > Arena.HALF_SIZE - 50.0 or absf(p.z) > Arena.HALF_SIZE - 50.0:
+	if absf(p.x) > GameState.map_half - 50.0 or absf(p.z) > GameState.map_half - 50.0:
 		want += _flat(-p).normalized() * 1.2
 	want += _hazard_push(p)
 	if _detour > 0.0:

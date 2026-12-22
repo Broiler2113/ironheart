@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ScatterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rock_flat"
+model = "res://assets/models/scatter/rock_flat.glb"
+tier = 0
+rule = 2
+density = 6.0
+spacing = 1.2
+clump = 0.7
+scale = Vector2(8.0, 20.0)
+shadow = false
+visibility = 120.0

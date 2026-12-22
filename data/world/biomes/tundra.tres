@@ -4,6 +4,14 @@
 [ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="s_arch"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_house.tres" id="house"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_warehouse.tres" id="warehouse"]
+[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="s_scatter"]
+[ext_resource type="Resource" path="res://data/world/scatter/rock_boulder.tres" id="sc_rock_boulder"]
+[ext_resource type="Resource" path="res://data/world/scatter/rock_small.tres" id="sc_rock_small"]
+[ext_resource type="Resource" path="res://data/world/scatter/rock_flat.tres" id="sc_rock_flat"]
+[ext_resource type="Resource" path="res://data/world/scatter/sparse_tree.tres" id="sc_sparse_tree"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_rock.tres" id="sc_yard_rock"]
+[ext_resource type="Resource" path="res://data/world/scatter/sub_trash_can.tres" id="sc_sub_trash_can"]
+[ext_resource type="Resource" path="res://data/world/scatter/ind_barrier.tres" id="sc_ind_barrier"]
 
 [resource]
 script = ExtResource("s_biome")
@@ -14,6 +22,7 @@ regions = PackedInt32Array(1, 2)
 weight = 1.0
 layout = Dictionary[StringName, Variant]({&"buildings_min": 6, &"buildings_max": 10, &"park_chance": 0.4, &"trees_min": 0, &"trees_max": 1, &"cars": 6, &"landmark": null, &"highway": null})
 archetypes = Array[ExtResource("s_arch")]([ExtResource("warehouse"), ExtResource("house")])
+density = Array[ExtResource("s_scatter")]([ExtResource("sc_rock_boulder"), ExtResource("sc_rock_small"), ExtResource("sc_rock_flat"), ExtResource("sc_sparse_tree"), ExtResource("sc_yard_rock"), ExtResource("sc_sub_trash_can"), ExtResource("sc_ind_barrier")])
 ground = Color(0.85, 0.87, 0.9, 1)
 edge = Color(0.7, 0.74, 0.78, 1)
 fog_add = 0.0

@@ -2388,6 +2388,610 @@
         "oga_mech_character"
       ],
       "sha256": "ffe3d996e8480bf9521cd48e5469406576d1468709ec3e7f8c96b5d6887abc42"
+    },
+    {
+      "id": "ph_fire_hydrant",
+      "name": "Fire Hydrant",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/fire_hydrant",
+      "author": "Gon\u00e7alo Fel\u00edcio",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "560411a8663a550bcfba603b55c256cc674b059a0856bb24b66903e985dea2e4",
+      "local_paths": [
+        "assets/_source/ph_fire_hydrant/fire_hydrant_1k.gltf",
+        "assets/_source/ph_fire_hydrant/fire_hydrant.bin",
+        "assets/_source/ph_fire_hydrant/textures/fire_hydrant_nor_gl_1k.jpg",
+        "assets/_source/ph_fire_hydrant/textures/fire_hydrant_diff_1k.jpg",
+        "assets/_source/ph_fire_hydrant/textures/fire_hydrant_arm_1k.jpg"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/hydrant.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.hydrant"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_concrete_road_barrier_02",
+      "name": "Concrete Road Barrier 02",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/concrete_road_barrier_02",
+      "author": "Amal Kumar",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "a364ca1e0747e78853935f45083cce23ee5b11590012d7380af65621d9e4b2be",
+      "local_paths": [
+        "assets/_source/ph_concrete_road_barrier_02/concrete_road_barrier_02_1k.gltf",
+        "assets/_source/ph_concrete_road_barrier_02/concrete_road_barrier_02.bin",
+        "assets/_source/ph_concrete_road_barrier_02/textures/concrete_road_barrier_02_arm_1k.jpg",
+        "assets/_source/ph_concrete_road_barrier_02/textures/concrete_road_barrier_02_nor_gl_1k.jpg",
+        "assets/_source/ph_concrete_road_barrier_02/textures/concrete_road_barrier_02_diff_1k.jpg"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/barrier.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.barrier"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_metal_trash_can",
+      "name": "Metal Trash Can",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/metal_trash_can",
+      "author": "GurJas Studios",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "bbbb147a48b4510873e283b4d1a8e30f0a38a34d6884022b9107927eb3c31e13",
+      "local_paths": [
+        "assets/_source/ph_metal_trash_can/metal_trash_can_1k.gltf",
+        "assets/_source/ph_metal_trash_can/textures/metal_trash_can_diff_1k.jpg",
+        "assets/_source/ph_metal_trash_can/textures/metal_trash_can_rust_diff_1k.jpg",
+        "assets/_source/ph_metal_trash_can/textures/metal_trash_can_arm_1k.jpg",
+        "assets/_source/ph_metal_trash_can/textures/metal_trash_can_rust_nor_gl_1k.jpg",
+        "assets/_source/ph_metal_trash_can/textures/metal_trash_can_nor_gl_1k.jpg",
+        "assets/_source/ph_metal_trash_can/metal_trash_can.bin",
+        "assets/_source/ph_metal_trash_can/textures/metal_trash_can_rust_arm_1k.jpg"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/trash_can.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.trash_can"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_painted_wooden_bench",
+      "name": "Painted Wooden Bench",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/painted_wooden_bench",
+      "author": "Kirill Sannikov",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "e83155cfae003f9b7346c6727a6936adc1c113bdc2fecd04706923553b1534e1",
+      "local_paths": [
+        "assets/_source/ph_painted_wooden_bench/painted_wooden_bench_1k.gltf",
+        "assets/_source/ph_painted_wooden_bench/textures/painted_wooden_bench_diff_1k.jpg",
+        "assets/_source/ph_painted_wooden_bench/textures/painted_wooden_bench_nor_gl_1k.jpg",
+        "assets/_source/ph_painted_wooden_bench/textures/painted_wooden_bench_arm_1k.jpg",
+        "assets/_source/ph_painted_wooden_bench/painted_wooden_bench.bin"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/bench.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.bench"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_trashbag",
+      "name": "Trashbag",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/trashbag",
+      "author": "Benny Weimer",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "c4b26d040610d69a3d9c7d788d2577f1d0746b55fc309f3d32baaac8b655bdea",
+      "local_paths": [
+        "assets/_source/ph_trashbag/trashbag_1k.gltf",
+        "assets/_source/ph_trashbag/textures/trashbag_nor_gl_1k.jpg",
+        "assets/_source/ph_trashbag/textures/trashbag_diff_1k.jpg",
+        "assets/_source/ph_trashbag/textures/trashbag_arm_1k.jpg",
+        "assets/_source/ph_trashbag/trashbag.bin"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/trash_bag.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.trash_bag"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_cardboard_box_01",
+      "name": "Cardboard Box 01",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/cardboard_box_01",
+      "author": "Rahul Chaudhary",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "69d374ad31522f5dc6dc2df88717501441af92cf3c7270423e8c06add0c75894",
+      "local_paths": [
+        "assets/_source/ph_cardboard_box_01/cardboard_box_01_1k.gltf",
+        "assets/_source/ph_cardboard_box_01/textures/cardboard_box_01_arm_1k.jpg",
+        "assets/_source/ph_cardboard_box_01/cardboard_box_01.bin",
+        "assets/_source/ph_cardboard_box_01/textures/cardboard_box_01_diff_1k.jpg",
+        "assets/_source/ph_cardboard_box_01/textures/cardboard_box_01_nor_gl_1k.jpg"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/box.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.box"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_wooden_crate_02",
+      "name": "Wooden Crate 02",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/wooden_crate_02",
+      "author": "James Ray Cock, Jurita Burger",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "5a70d9a36aa9493da853a8f3a563790c337a925c55caf2fde441ce952927bd25",
+      "local_paths": [
+        "assets/_source/ph_wooden_crate_02/wooden_crate_02_1k.gltf",
+        "assets/_source/ph_wooden_crate_02/textures/wooden_crate_02_diff_1k.jpg",
+        "assets/_source/ph_wooden_crate_02/textures/wooden_crate_02_arm_1k.jpg",
+        "assets/_source/ph_wooden_crate_02/wooden_crate_02.bin",
+        "assets/_source/ph_wooden_crate_02/textures/wooden_crate_02_nor_gl_1k.jpg"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/crate.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.crate"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_Barrel_01",
+      "name": "Barrel_01",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/Barrel_01",
+      "author": "Jorge Camacho",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "15103750e26b54c847a576dfe54b6321b3f6c84ad98b1f03bc9bd73935f167d6",
+      "local_paths": [
+        "assets/_source/ph_Barrel_01/Barrel_01_1k.gltf",
+        "assets/_source/ph_Barrel_01/Barrel_01.bin",
+        "assets/_source/ph_Barrel_01/textures/Barrel_01_explosive_diff_1k.jpg",
+        "assets/_source/ph_Barrel_01/textures/Barrel_01_explosive_nor_gl_1k.jpg",
+        "assets/_source/ph_Barrel_01/textures/Barrel_01_explosive_arm_1k.jpg"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/barrel.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.barrel"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_plastic_crate_03",
+      "name": "Plastic Crate 03",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/plastic_crate_03",
+      "author": "Pacific Penguin",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "632f4d9b6591e47c4a80c8659644846c786496f4109afceacc94ad6c2cba4cf0",
+      "local_paths": [
+        "assets/_source/ph_plastic_crate_03/plastic_crate_03_1k.gltf",
+        "assets/_source/ph_plastic_crate_03/textures/plastic_crate_03_nor_gl_1k.jpg",
+        "assets/_source/ph_plastic_crate_03/textures/plastic_crate_03_diff_1k.jpg",
+        "assets/_source/ph_plastic_crate_03/textures/plastic_crate_03_arm_1k.jpg",
+        "assets/_source/ph_plastic_crate_03/plastic_crate_03.bin"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/plastic_crate.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.plastic_crate"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_propane_tank",
+      "name": "Propane Tank",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/propane_tank",
+      "author": "Slinc",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "e58474e1d1b1052cf306611cb8cadc493cfc7e934e200cc85d168d712fb0e9cd",
+      "local_paths": [
+        "assets/_source/ph_propane_tank/propane_tank_1k.gltf",
+        "assets/_source/ph_propane_tank/textures/propane_tank_nor_gl_1k.jpg",
+        "assets/_source/ph_propane_tank/textures/propane_tank_diff_1k.jpg",
+        "assets/_source/ph_propane_tank/textures/propane_tank_arm_1k.jpg",
+        "assets/_source/ph_propane_tank/propane_tank.bin"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/propane_tank.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.propane_tank"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_small_lpg_tank",
+      "name": "Small Lpg Tank",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/small_lpg_tank",
+      "author": "Ulan Cabanilla",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "e3eb217dea74908ef76b0b26766897d3978c61ab43cc8cda484da724f9c7df0d",
+      "local_paths": [
+        "assets/_source/ph_small_lpg_tank/small_lpg_tank_1k.gltf",
+        "assets/_source/ph_small_lpg_tank/textures/small_lpg_tank_nor_gl_1k.jpg",
+        "assets/_source/ph_small_lpg_tank/textures/small_lpg_tank_diff_1k.jpg",
+        "assets/_source/ph_small_lpg_tank/textures/small_lpg_tank_arm_1k.jpg",
+        "assets/_source/ph_small_lpg_tank/small_lpg_tank.bin"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/lpg_tank.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.lpg_tank"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_rusted_wheel_rim_01",
+      "name": "Rusted Wheel Rim 01",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/rusted_wheel_rim_01",
+      "author": "John Hutcheson",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "0975673c25c8099e3c587ca646e7afc612cc793f9258ea2a53fbfd639c93b13d",
+      "local_paths": [
+        "assets/_source/ph_rusted_wheel_rim_01/rusted_wheel_rim_01_1k.gltf",
+        "assets/_source/ph_rusted_wheel_rim_01/textures/rusted_wheel_rim_01_arm_1k.jpg",
+        "assets/_source/ph_rusted_wheel_rim_01/rusted_wheel_rim_01.bin",
+        "assets/_source/ph_rusted_wheel_rim_01/textures/rusted_wheel_rim_01_nor_gl_1k.jpg",
+        "assets/_source/ph_rusted_wheel_rim_01/textures/rusted_wheel_rim_01_diff_1k.jpg"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/wheel_rim.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.wheel_rim"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_planter_box_01",
+      "name": "Planter Box 01",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/planter_box_01",
+      "author": "James Ray Cock",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "cb4cae5b4838ff58620657b4e715ae0062d431eb4d82775ccee8706ef219d846",
+      "local_paths": [
+        "assets/_source/ph_planter_box_01/planter_box_01_1k.gltf",
+        "assets/_source/ph_planter_box_01/textures/planter_box_01_nor_gl_1k.jpg",
+        "assets/_source/ph_planter_box_01/textures/planter_box_01_arm_1k.jpg",
+        "assets/_source/ph_planter_box_01/planter_box_01.bin",
+        "assets/_source/ph_planter_box_01/textures/planter_box_01_diff_1k.jpg"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/planter.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.planter"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_modular_chainlink_fence",
+      "name": "Modular Chainlink Fence",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/modular_chainlink_fence",
+      "author": "James Ray Cock, Amal Kumar",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "7aef0eea90749335874112df3d84784ede06d8cab6077bc78a45ec9aef8cd67a",
+      "local_paths": [
+        "assets/_source/ph_modular_chainlink_fence/modular_chainlink_fence_1k.gltf",
+        "assets/_source/ph_modular_chainlink_fence/modular_chainlink_fence.bin",
+        "assets/_source/ph_modular_chainlink_fence/textures/modular_chainlink_fence_posts_nor_gl_1k.jpg",
+        "assets/_source/ph_modular_chainlink_fence/textures/modular_chainlink_fence_wire_arm_1k.jpg",
+        "assets/_source/ph_modular_chainlink_fence/textures/modular_chainlink_fence_wire_nor_gl_1k.jpg",
+        "assets/_source/ph_modular_chainlink_fence/textures/modular_chainlink_fence_wire_diff_1k.jpg",
+        "assets/_source/ph_modular_chainlink_fence/textures/modular_chainlink_fence_posts_arm_1k.jpg",
+        "assets/_source/ph_modular_chainlink_fence/textures/modular_chainlink_fence_posts_diff_1k.jpg"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/fence.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.fence"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_rock_moss_set_01",
+      "name": "Rock Moss Set 01",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/rock_moss_set_01",
+      "author": "Kless Gyzen",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "89cf8cd1ad2df9307314d09bd52c7f16df0e03f0c853e9148a8dc1a73233defe",
+      "local_paths": [
+        "assets/_source/ph_rock_moss_set_01/rock_moss_set_01_1k.gltf",
+        "assets/_source/ph_rock_moss_set_01/textures/rock_moss_set_01_nor_gl_1k.jpg",
+        "assets/_source/ph_rock_moss_set_01/rock_moss_set_01.bin",
+        "assets/_source/ph_rock_moss_set_01/textures/rock_moss_set_01_rough_1k.jpg",
+        "assets/_source/ph_rock_moss_set_01/textures/rock_moss_set_01_diff_1k.jpg"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/rock_moss.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.rock_moss"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_rock_07",
+      "name": "Rock 07",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/rock_07",
+      "author": "Jenelle van Heerden",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "30ed8b7364e1b74b92d5bf9802788fd02a20afe2c32b9781f30c83d0a8d8b3d3",
+      "local_paths": [
+        "assets/_source/ph_rock_07/rock_07_1k.gltf",
+        "assets/_source/ph_rock_07/rock_07.bin",
+        "assets/_source/ph_rock_07/textures/rock_07_arm_1k.jpg",
+        "assets/_source/ph_rock_07/textures/rock_07_diff_1k.jpg",
+        "assets/_source/ph_rock_07/textures/rock_07_nor_gl_1k.jpg"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/rock.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.rock"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_rock_09",
+      "name": "Rock 09",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/rock_09",
+      "author": "Jenelle van Heerden",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "f6df4cef0c50fe143e53ad9a69e8f3c2789983943857c16135685ee6ca567666",
+      "local_paths": [
+        "assets/_source/ph_rock_09/rock_09_1k.gltf",
+        "assets/_source/ph_rock_09/textures/rock_09_arm_1k.jpg",
+        "assets/_source/ph_rock_09/textures/rock_09_nor_gl_1k.jpg",
+        "assets/_source/ph_rock_09/textures/rock_09_diff_1k.jpg",
+        "assets/_source/ph_rock_09/rock_09.bin"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/rock_flat.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.rock_flat"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_boulder_01",
+      "name": "Boulder 01",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/boulder_01",
+      "author": "Rico Cilliers",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "443c12dd0b1701d7e479d1523c4d4999d74807789e832f6cad1fd521d83dd831",
+      "local_paths": [
+        "assets/_source/ph_boulder_01/boulder_01_1k.gltf",
+        "assets/_source/ph_boulder_01/textures/boulder_01_arm_1k.jpg",
+        "assets/_source/ph_boulder_01/textures/boulder_01_diff_1k.jpg",
+        "assets/_source/ph_boulder_01/boulder_01.bin",
+        "assets/_source/ph_boulder_01/textures/boulder_01_nor_gl_1k.jpg"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/boulder.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.boulder"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_shrub_02",
+      "name": "Shrub 02",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/shrub_02",
+      "author": "Rico Cilliers",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "d237826743ba486a70dfd3e00f6476f68ad5b5a95943d5c7ed0091099f280b45",
+      "local_paths": [
+        "assets/_source/ph_shrub_02/shrub_02_1k.gltf",
+        "assets/_source/ph_shrub_02/textures/shrub_02_arm_1k.jpg",
+        "assets/_source/ph_shrub_02/textures/shrub_02_nor_gl_1k.jpg",
+        "assets/_source/ph_shrub_02/shrub_02.bin",
+        "assets/_source/ph_shrub_02/textures/shrub_02_diff_1k.jpg"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/shrub.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.shrub"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_shrub_04",
+      "name": "Shrub 04",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/shrub_04",
+      "author": "Rico Cilliers",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "8453cf4a17f2e9a9332479949a895331e77b8833c0cba52ea4eafd78b3748c24",
+      "local_paths": [
+        "assets/_source/ph_shrub_04/shrub_04_1k.gltf",
+        "assets/_source/ph_shrub_04/textures/shrub_04_nor_gl_1k.jpg",
+        "assets/_source/ph_shrub_04/textures/shrub_04_diff_1k.jpg",
+        "assets/_source/ph_shrub_04/textures/shrub_04_arm_1k.jpg",
+        "assets/_source/ph_shrub_04/shrub_04.bin"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/shrub_tall.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.shrub_tall"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_fern_02",
+      "name": "Fern 02",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/fern_02",
+      "author": "Rob Tuytel, Rico Cilliers",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "839fa4099f8f0eae56cc30e34c2dcf10ad7111d6aa1ffc986a5705e5a53c9cab",
+      "local_paths": [
+        "assets/_source/ph_fern_02/fern_02_1k.gltf",
+        "assets/_source/ph_fern_02/textures/fern_02_arm_1k.jpg",
+        "assets/_source/ph_fern_02/textures/fern_02_diff_1k.jpg",
+        "assets/_source/ph_fern_02/textures/fern_02_nor_gl_1k.jpg",
+        "assets/_source/ph_fern_02/fern_02.bin"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/fern.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.fern"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_tree_stump_01",
+      "name": "Tree Stump 01",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/tree_stump_01",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "5524e15d93615c26f8d24b630b0006079ceb082b7753475a6ca48948fe2c5e09",
+      "local_paths": [
+        "assets/_source/ph_tree_stump_01/tree_stump_01_1k.gltf",
+        "assets/_source/ph_tree_stump_01/tree_stump_01.bin",
+        "assets/_source/ph_tree_stump_01/textures/tree_stump_01_diff_1k.jpg",
+        "assets/_source/ph_tree_stump_01/textures/tree_stump_01_nor_gl_1k.jpg",
+        "assets/_source/ph_tree_stump_01/textures/tree_stump_01_arm_1k.jpg"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/stump.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.stump"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_dead_tree_trunk",
+      "name": "Dead Tree Trunk",
+      "type": "model",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/dead_tree_trunk",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-22",
+      "sha256": "8d0c001af6fc796801ec760fdc5b6be060639f3ad44df0b638e6b24183748f00",
+      "local_paths": [
+        "assets/_source/ph_dead_tree_trunk/dead_tree_trunk_1k.gltf",
+        "assets/_source/ph_dead_tree_trunk/textures/dead_tree_trunk_arm_1k.jpg",
+        "assets/_source/ph_dead_tree_trunk/textures/dead_tree_trunk_nor_gl_1k.jpg",
+        "assets/_source/ph_dead_tree_trunk/textures/dead_tree_trunk_diff_1k.jpg",
+        "assets/_source/ph_dead_tree_trunk/dead_tree_trunk.bin"
+      ],
+      "modifications": "1K glTF; no aged or displacement maps. Decimated into assets/models/scatter/log.glb by tools/derive_scatter.py.",
+      "used_in_slots": [
+        "world.scatter.log"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     }
   ]
 }

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ScatterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"yard_lpg"
+model = "res://assets/models/scatter/lpg_tank.glb"
+tier = 1
+rule = 1
+density = 2.0
+spacing = 2.0
+clump = 0.7
+scale = Vector2(1.6, 2.4)
+shadow = true
+visibility = 200.0

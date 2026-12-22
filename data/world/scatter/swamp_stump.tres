@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ScatterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"swamp_stump"
+model = "res://assets/models/scatter/stump.glb"
+tier = 1
+rule = 2
+density = 3.0
+spacing = 3.0
+clump = 0.6
+scale = Vector2(0.8, 1.2)
+shadow = false
+visibility = 180.0

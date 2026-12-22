@@ -1,0 +1,148 @@
+extends GutTest
+## S6b (spec v2.3 4.1, 4.2): dressing placement is Poisson-disc, deterministic
+## by seed, and meets the density targets counted per chunk; the field
+## crushes T0 flat, tips T1 over and drops roof pieces, keeping them all.
+
+var world: WorldLayout = load(StreamWorld.WORLD_PATH) as WorldLayout
+var city_layout: CityLayout = load(City.LAYOUT_PATH) as CityLayout
+
+
+func _gen(zone: ZoneDef, p_seed: int = 3) -> WorldGen:
+	var gen := WorldGen.new(world, city_layout, p_seed)
+	gen.zone_override = zone
+	return gen
+
+
+## Chunks well inside the map (a 3 x 3 patch off the avenues).
+func _keys() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for z: int in range(2, 5):
+		for x: int in range(2, 5):
+			out.append(Vector2i(x, z))
+	return out
+
+
+func test_poisson_keeps_its_spacing() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var pts: PackedVector2Array = ScatterGen.poisson(Rect2(0, 0, 60, 40), 3.0, rng)
+	assert_gt(pts.size(), 150, "it fills the area (%d)" % pts.size())
+	var closest: float = INF
+	for i: int in pts.size():
+		for j: int in range(i + 1, pts.size()):
+			closest = minf(closest, pts[i].distance_to(pts[j]))
+	assert_true(closest >= 3.0 - 0.001, "nothing closer than the spacing (%.2f)" % closest)
+
+
+func test_placement_is_deterministic() -> void:
+	var a: Dictionary = _gen(world.downtown).scatter(_gen(world.downtown).generate(Vector2i(2, 3)))
+	var b: Dictionary = _gen(world.downtown).scatter(_gen(world.downtown).generate(Vector2i(2, 3)))
+	var c: Dictionary = _gen(world.downtown, 4).scatter(_gen(world.downtown, 4).generate(Vector2i(2, 3)))
+	assert_eq(_hash(a), _hash(b), "same seed, same dressing")
+	assert_ne(_hash(a), _hash(c), "another seed, other dressing")
+
+
+func test_downtown_density() -> void:
+	var gen: WorldGen = _gen(world.downtown)
+	var kerb: float = 0.0
+	var street: int = 0
+	var buildings: int = 0
+	var roofs: int = 0
+	var roofed: Dictionary = {}
+	var foot: float = 0.0
+	var lot_area: float = 0.0
+	for k: Vector2i in _keys():
+		var d: Dictionary = gen.generate(k)
+		var placed: Dictionary = gen.scatter(d)
+		for b: Array in d["blocks"]:
+			var r: Rect2 = b[0]
+			kerb += (r.size.x + r.size.y) * 2.0
+			if not (d["parks"] as Array).has(r):
+				lot_area += r.get_area()
+		for s: Dictionary in d["buildings"]:
+			buildings += 1
+			foot += ScatterGen.footprint(s, city_layout.cell_size).get_area()
+		for def: ScatterDef in placed:
+			var data: PackedFloat32Array = (placed[def] as Array)[0]
+			if def.rule == ScatterDef.Rule.SIDEWALK:
+				street += ScatterField.pieces(data)
+			elif def.rule == ScatterDef.Rule.ROOF:
+				for i: int in range(0, data.size(), ScatterGen.STRIDE):
+					roofed[Vector2i(floori(data[i] / 4.0), floori(data[i + 2] / 4.0))] = true
+				roofs += ScatterField.pieces(data)
+	var km2: float = float(_keys().size()) * pow(world.chunk_size / 1000.0, 2.0)
+	var per_100m: float = float(street) / (kerb * 0.5) * 100.0  # a street has two kerbs
+	assert_gte(per_100m, 40.0, "street pieces per 100 m of street (%.1f)" % per_100m)
+	assert_gte(float(buildings) / km2, 120.0, "buildings per km² (%.0f)" % (float(buildings) / km2))
+	var cover: float = foot / lot_area
+	assert_true(cover >= 0.6 and cover <= 0.75, "footprints cover 60-75%% of the built blocks (%.0f%%)" % (cover * 100.0))
+	assert_gte(float(roofs) / float(buildings), 1.0, "a roof piece or more on every roof (%.1f)" % (float(roofs) / float(buildings)))
+
+
+func test_suburb_density() -> void:
+	var gen: WorldGen = _gen(world.suburbs)
+	var lots: int = 0
+	var trees: int = 0
+	for k: Vector2i in _keys():
+		var d: Dictionary = gen.generate(k)
+		lots += (d["buildings"] as Array).size()
+		var placed: Dictionary = gen.scatter(d)
+		for def: ScatterDef in placed:
+			if def.tree and def.rule == ScatterDef.Rule.LOT:
+				trees += ScatterField.pieces((placed[def] as Array)[0])
+	var km2: float = float(_keys().size()) * pow(world.chunk_size / 1000.0, 2.0)
+	assert_gte(float(lots) / km2, 150.0, "lots with houses per km² (%.0f)" % (float(lots) / km2))
+	assert_gte(float(trees) / float(lots), 3.0, "trees a lot (%.1f)" % (float(trees) / float(lots)))
+
+
+func test_forest_density() -> void:
+	var forest: BiomeDef = BiomeDef.get_def(&"forest")
+	var zone := world.suburbs.duplicate() as ZoneDef
+	zone.archetypes = forest.archetypes
+	zone.park_chance = float(forest.layout.get(&"park_chance", zone.park_chance))
+	zone.scatter = forest.density
+	var gen: WorldGen = _gen(zone)
+	var park_area: float = 0.0
+	var trees: int = 0
+	for k: Vector2i in _keys():
+		var d: Dictionary = gen.generate(k)
+		for r: Rect2 in d["parks"]:
+			park_area += r.get_area()
+		var placed: Dictionary = gen.scatter(d)
+		for def: ScatterDef in placed:
+			if def.tree and def.rule == ScatterDef.Rule.PARK:
+				trees += ScatterField.pieces((placed[def] as Array)[0])
+	var per_km2: float = float(trees) / (park_area / 1e6)
+	assert_gte(per_km2, 8000.0, "trees per km² of woods (%.0f)" % per_km2)
+
+
+func test_field_crushes_tips_and_drops() -> void:
+	var field := ScatterField.new()
+	add_child_autofree(field)
+	var flat: ScatterDef = load("res://data/world/scatter/kerb_trash_bag.tres")
+	var tips: ScatterDef = load("res://data/world/scatter/kerb_bench.tres")
+	var roof: ScatterDef = load("res://data/world/scatter/roof_barrel.tres")
+	field.add_core({
+		flat: PackedFloat32Array([0, 0, 0, 0, 1, 10, 0, 0, 0, 1]),
+		tips: PackedFloat32Array([2, 0, 0, 0, 1]),
+		roof: PackedFloat32Array([0, 30, 0, 0, 1])})
+	assert_eq(field.crush(Vector3(0, 0, 0), 4.0), 2, "the bag and the bench, not the far bag or the roof")
+	assert_eq(field.count(flat), Vector2i(2, 1), "the far bag is untouched and nothing is deleted")
+	var bag: Transform3D = field.piece_transform(0, 0)
+	assert_lt(bag.basis.y.length(), 0.3, "T0 is crushed flat")
+	var bench: Transform3D = field.piece_transform(1, 0)
+	assert_lt(bench.basis.y.y, 0.3, "T1 lies over")
+	assert_gt(bench.basis.y.x, 0.9, "away from the crush")
+	field.drop(AABB(Vector3(-2, 26, -2), Vector3(4, 4, 4)))
+	var barrel: Transform3D = field.piece_transform(2, 0)
+	assert_eq(barrel.origin.y, 0.0, "a roof piece falls with its cell")
+	assert_eq(field.crushed_count, 3)
+
+
+static func _hash(placed: Dictionary) -> int:
+	var flat: Array = []
+	var keys: Array = placed.keys()
+	keys.sort_custom(func(a: ScatterDef, b: ScatterDef) -> bool: return String(a.id) < String(b.id))
+	for d: ScatterDef in keys:
+		flat.append_array([d.id, (placed[d] as Array)[0]])
+	return hash(var_to_str(flat))

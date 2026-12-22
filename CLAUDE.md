@@ -337,6 +337,26 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `Building.max_sag`) and hinge at the tear; `DebrisPool` craters
   (`RubbleConfig` "Craters"); `Prop.scorch` from `City._add_fire`;
   `set_pieces` scenario, `test_set_pieces`; capture token "shatter".
+- P6d S6a mission maps: `RunMapConfig.map_half_for(node)` (Small, Medium,
+  Large: 1.5, 2.5, 4 km half), `Arena.map_half` (capture token "map:<m>"),
+  `GameState.map_half`; the arena's `streamer` (`Arena._build_outskirts`:
+  `WorldGen` `core_half` / `offset` / `zone_override`) fills the map around
+  the fight core; `ChunkStreamer.set_focus(..., extra)` keeps real buildings
+  around the monster, `near_ready()` holds the loading screen;
+  `MissionDef.start_distance` puts a Hunt's monster 1 to 3 km off
+  (`Arena.monster_start`); `mission_map` scenario.
+- P6d S6b dense dressing: `ScatterDef` kinds (`data/world/scatter/`; models
+  from Poly Haven by `tools/fetch_scatter.py`, decimated by
+  `tools/derive_scatter.py` into `assets/models/scatter/`) listed per
+  `ZoneDef.scatter`, `CityLayout.scatter` and `BiomeDef.density`;
+  `ScatterGen` (static, thread safe) places them per block by rule (kerbs,
+  yards, parks, roofs: Poisson-disc thinned by a simplex density map);
+  `ScatterField` (the city's `scatter`) draws a MultiMesh per kind and 256 m
+  group, crushes T0 flat and tips T1 over (feet, blasts, landings, the mech's
+  legs), drops roof pieces with their cells, never deletes. Chunk workers
+  make a chunk's dressing; `ScatterField.request` loads the models on the
+  loader's threads (a load from a pool worker leaks its token at exit).
+  `test_scatter` counts the density targets.
 
 ## Run / test
 

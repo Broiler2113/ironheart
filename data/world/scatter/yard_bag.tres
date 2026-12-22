@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ScatterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"yard_bag"
+model = "res://assets/models/scatter/trash_bag.glb"
+tier = 0
+rule = 1
+density = 2.0
+spacing = 1.2
+clump = 0.8
+scale = Vector2(0.9, 1.2)
+shadow = false
+visibility = 90.0

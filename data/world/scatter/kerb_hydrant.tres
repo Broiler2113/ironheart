@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ScatterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kerb_hydrant"
+model = "res://assets/models/scatter/hydrant.glb"
+tier = 1
+rule = 0
+density = 2.0
+spacing = 20.0
+clump = 0.0
+scale = Vector2(1.0, 1.0)
+shadow = true
+visibility = 140.0

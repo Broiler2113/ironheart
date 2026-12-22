@@ -251,6 +251,7 @@ func plow(at: Vector3, dir: Vector3, radius: float, top: float) -> int:
 
 func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3) -> void:
 	_drop_occluder()
+	_drop_roof_dressing(killed)
 	var fx: int = 0
 	var gas: bool = false
 	for i: int in killed:
@@ -503,6 +504,7 @@ func burst_windows_in_band(origin: Vector3, r_inner: float, r_outer: float, max_
 ## the staged collapse timeline: crack -> groan -> shed -> fall -> dust_pulse -> settle.
 func collapse(cells: PackedInt32Array) -> void:
 	_drop_occluder()
+	_drop_roof_dressing(cells)
 	var bands: Dictionary = {}
 	var lowest: int = grid.ny
 	for i: int in cells:
@@ -750,6 +752,8 @@ func _land(s: Dictionary) -> void:
 	VfxManager.spawn(&"debris_dust", at + Vector3(half.x, 0.0, 0.0), Vector3.UP, 1.5)
 	VfxManager.spawn(&"debris_dust", at - Vector3(half.x, 0.0, 0.0), Vector3.UP, 1.5)
 	city.fog_burst(at, size)
+	if city.scatter:
+		city.scatter.crush(at, size + 4.0)
 	VfxManager.ground_stain(&"scorch", Vector3(at.x, 0.0, at.z), maxf(half.x, half.y) * 2.0 + 8.0, Color(0.62, 0.58, 0.52, 0.45))  # its dust settles for good
 	# The section breaks along a pre-baked fracture pattern scaled to its
 	# footprint (spec v2 13.2).
@@ -1048,6 +1052,15 @@ func _hide_cell(i: int) -> void:
 
 
 # --- roof props -------------------------------------------------------------------
+
+## The city's dressing on top of lost top-floor cells comes down with them.
+func _drop_roof_dressing(cells: PackedInt32Array) -> void:
+	if city == null or city.scatter == null:
+		return
+	for i: int in cells:
+		if grid.coords(i).y == grid.ny - 1:
+			var c: Vector3 = to_global(grid.center(i))
+			city.scatter.drop(AABB(c - grid.cell * 0.5, grid.cell))
 
 func _build_props() -> void:
 	if archetype.kind != BuildingArchetype.Kind.TOWER or archetype.roof == BuildingArchetype.Roof.FLAT:

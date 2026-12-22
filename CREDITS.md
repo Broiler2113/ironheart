@@ -60,6 +60,29 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **IRONHEART Vehicles, Support Craft & Street Props (9 GLBs)** (`model`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py).
 - **IRONHEART Mech Arm Weapon Kit (14 GLBs)** (`model`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_mech_assets.py).
 - **Mech Character Model** (`model`) — by Colorado Stark. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/mech-character-model).
+- **Barrel_01** (`model`) — by Jorge Camacho. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/Barrel_01).
+- **Boulder 01** (`model`) — by Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/boulder_01).
+- **Cardboard Box 01** (`model`) — by Rahul Chaudhary. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/cardboard_box_01).
+- **Concrete Road Barrier 02** (`model`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/concrete_road_barrier_02).
+- **Dead Tree Trunk** (`model`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/dead_tree_trunk).
+- **Fern 02** (`model`) — by Rob Tuytel, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/fern_02).
+- **Fire Hydrant** (`model`) — by Gonçalo Felício. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/fire_hydrant).
+- **Metal Trash Can** (`model`) — by GurJas Studios. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/metal_trash_can).
+- **Modular Chainlink Fence** (`model`) — by James Ray Cock, Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modular_chainlink_fence).
+- **Painted Wooden Bench** (`model`) — by Kirill Sannikov. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/painted_wooden_bench).
+- **Planter Box 01** (`model`) — by James Ray Cock. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/planter_box_01).
+- **Plastic Crate 03** (`model`) — by Pacific Penguin. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/plastic_crate_03).
+- **Propane Tank** (`model`) — by Slinc. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/propane_tank).
+- **Rock 07** (`model`) — by Jenelle van Heerden. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rock_07).
+- **Rock 09** (`model`) — by Jenelle van Heerden. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rock_09).
+- **Rock Moss Set 01** (`model`) — by Kless Gyzen. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rock_moss_set_01).
+- **Rusted Wheel Rim 01** (`model`) — by John Hutcheson. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rusted_wheel_rim_01).
+- **Shrub 02** (`model`) — by Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/shrub_02).
+- **Shrub 04** (`model`) — by Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/shrub_04).
+- **Small Lpg Tank** (`model`) — by Ulan Cabanilla. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/small_lpg_tank).
+- **Trashbag** (`model`) — by Benny Weimer. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/trashbag).
+- **Tree Stump 01** (`model`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/tree_stump_01).
+- **Wooden Crate 02** (`model`) — by James Ray Cock, Jurita Burger. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/wooden_crate_02).
 - **IRONHEART Adaptive Combat Music & Stingers (7 OGG tracks)** (`music`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Deterministic Analogue-Synth DSP & FFmpeg LUFS Mastered)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py).
 - **IRONHEART Weather & World Ambience Pack (9 OGG files)** (`sfx`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Deterministic DSP & FFmpeg LUFS Mastered)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py).
 - **IRONHEART Retro VHF Radio Comms Blips (3 WAV files)** (`sfx`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Deterministic Retro Radio DSP; Zero TTS)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py).

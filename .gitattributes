@@ -11,3 +11,5 @@ assets/textures/**/*.hdr filter=lfs diff=lfs merge=lfs -text
 assets/audio/**/*.wav filter=lfs diff=lfs merge=lfs -text
 assets/audio/**/*.ogg filter=lfs diff=lfs merge=lfs -text
 assets/_review/**/*.png filter=lfs diff=lfs merge=lfs -text
+assets/models/scatter/*.jpg filter=lfs diff=lfs merge=lfs -text
+assets/models/scatter/*.png filter=lfs diff=lfs merge=lfs -text

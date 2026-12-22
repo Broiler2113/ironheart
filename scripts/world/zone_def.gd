@@ -9,3 +9,5 @@ extends Resource
 @export var four_lot_chance: float  ## ... in four
 @export var fill_chance: float  ## a lot gets a building
 @export var pad_color: Color  ## the block's paving in the chunk mesh
+## Its dressing (spec v2.3 4.1): kerbs, yards, parks, roofs.
+@export var scatter: Array[ScatterDef] = []

@@ -278,8 +278,17 @@ func _reposition(delta: float, sense: Sense) -> void:
 	if planned == null or not is_available(planned, sense) or _plan_age >= stats.replan_time:
 		planned = choose(sense)
 		_plan_age = 0.0
-	if planned and gap <= 0.0 and (planned.bands & sense.band) != 0:
+	if planned and gap <= 0.0 and (planned.bands & sense.band) != 0 and sense.distance <= _engage_range():
 		_begin(planned)
+
+
+## A hunted monster kilometres off walks in first: nothing starts farther
+## than its longest attack reaches (a fifth more).
+func _engage_range() -> float:
+	var r: float = 0.0
+	for a: AttackStats in stats.attacks:
+		r = maxf(r, a.reach)
+	return r * 1.2
 
 
 func _begin(a: AttackStats) -> void:

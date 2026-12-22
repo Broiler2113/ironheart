@@ -32,6 +32,8 @@ var debris: DebrisPool = null
 var buildings: Array[Building] = []
 var props: Array[Prop] = []  ## prop_field.props
 var prop_field: PropField = null
+## The dressing (spec v2.3 4.2): the core's and the streamed chunks'.
+var scatter: ScatterField = null
 var plan: Dictionary = {}
 var city_seed: int = 0
 ## Buildings shorter than this are LOW_BUILDINGS (the mech's wading height).
@@ -76,6 +78,7 @@ func build(p_layout: CityLayout = null, p_biome: BiomeDef = null) -> void:
 		b.setup(spec, layout, self)
 		buildings.append(b)
 	_build_props()
+	_build_scatter()
 	_build_sims()
 	Events.power_failure.connect(_on_power_failure)
 	Events.hazard_triggered.connect(_on_hazard)
@@ -106,6 +109,42 @@ func _base(p_layout: CityLayout) -> void:
 	shockwaves.name = "Shockwaves"
 	add_child(shockwaves)
 	shockwaves.setup(self)
+	scatter = ScatterField.new()
+	scatter.name = "Scatter"
+	scatter.biome = biome.id if biome else &"city"
+	add_child(scatter)
+	ScatterField.request(biome.density if biome and not biome.density.is_empty() else layout.scatter)
+
+
+## The core's dressing (ScatterGen per block, the biome's `density` or the
+## district's `scatter`), blocks placed in parallel.
+func _build_scatter() -> void:
+	var defs: Array[ScatterDef] = biome.density if biome and not biome.density.is_empty() else layout.scatter
+	if defs.is_empty():
+		return
+	var blocks: Array[Rect2] = plan["blocks"]
+	var parks: Array[Rect2] = plan["parks"]
+	var specs: Array = plan["buildings"]
+	var outs: Array = []
+	outs.resize(blocks.size())
+	var cell: float = layout.cell_size
+	var seed_base: int = city_seed
+	var task: int = WorkerThreadPool.add_group_task(func(i: int) -> void:
+		var r: Rect2 = blocks[i]
+		var on: Array = []
+		for sp: Dictionary in specs:
+			var p: Vector3 = sp["pos"]
+			if r.has_point(Vector2(p.x, p.z)) and (sp["archetype"] as BuildingArchetype).kind == BuildingArchetype.Kind.TOWER:
+				on.append(sp)
+		var o: Dictionary = {}
+		ScatterGen.block(o, defs, r, parks.has(r), on, cell, hash([seed_base, r.position]), ScatterGen.density_map(seed_base))
+		outs[i] = o, blocks.size(), -1, true, "scatter")
+	WorkerThreadPool.wait_for_group_task_completion(task)
+	var placed: Dictionary = {}
+	for o: Dictionary in outs:
+		for d: ScatterDef in o:
+			placed[d] = (placed.get(d, PackedFloat32Array()) as PackedFloat32Array) + (o[d] as PackedFloat32Array)
+	scatter.add_core(placed)
 
 
 func _build_props() -> void:

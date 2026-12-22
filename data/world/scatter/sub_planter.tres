@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ScatterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sub_planter"
+model = "res://assets/models/scatter/planter.glb"
+tier = 1
+rule = 0
+density = 1.0
+spacing = 8.0
+clump = 0.5
+scale = Vector2(1.0, 1.2)
+shadow = true
+visibility = 160.0

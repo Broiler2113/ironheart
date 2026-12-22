@@ -82,6 +82,8 @@ extends Resource
 @export_group("Props and hazards")
 ## One PropStats per PropStats.Kind used (cars, lamps, trees, station parts).
 @export var props: Array[PropStats]
+## The district's dressing (spec v2.3 4.1; a biome's `density` replaces it).
+@export var scatter: Array[ScatterDef]
 @export var cars: int
 @export var trees_min: int
 @export var trees_max: int

@@ -7,16 +7,51 @@
 [ext_resource type="Resource" path="res://data/city/building_archetype_residential.tres" id="residential"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_warehouse.tres" id="warehouse"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_house.tres" id="house"]
+[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="s_scatter"]
+[ext_resource type="Resource" path="res://data/world/scatter/ind_barrier.tres" id="sc_ind_barrier"]
+[ext_resource type="Resource" path="res://data/world/scatter/ind_fence.tres" id="sc_ind_fence"]
+[ext_resource type="Resource" path="res://data/world/scatter/ind_trash_bag.tres" id="sc_ind_trash_bag"]
+[ext_resource type="Resource" path="res://data/world/scatter/kerb_barrier.tres" id="sc_kerb_barrier"]
+[ext_resource type="Resource" path="res://data/world/scatter/kerb_bench.tres" id="sc_kerb_bench"]
+[ext_resource type="Resource" path="res://data/world/scatter/kerb_box.tres" id="sc_kerb_box"]
+[ext_resource type="Resource" path="res://data/world/scatter/kerb_hydrant.tres" id="sc_kerb_hydrant"]
+[ext_resource type="Resource" path="res://data/world/scatter/kerb_planter.tres" id="sc_kerb_planter"]
+[ext_resource type="Resource" path="res://data/world/scatter/kerb_trash_bag.tres" id="sc_kerb_trash_bag"]
+[ext_resource type="Resource" path="res://data/world/scatter/kerb_trash_can.tres" id="sc_kerb_trash_can"]
+[ext_resource type="Resource" path="res://data/world/scatter/park_bench.tres" id="sc_park_bench"]
+[ext_resource type="Resource" path="res://data/world/scatter/park_shrub.tres" id="sc_park_shrub"]
+[ext_resource type="Resource" path="res://data/world/scatter/park_trash_can.tres" id="sc_park_trash_can"]
+[ext_resource type="Resource" path="res://data/world/scatter/park_tree.tres" id="sc_park_tree"]
+[ext_resource type="Resource" path="res://data/world/scatter/roof_barrel.tres" id="sc_roof_barrel"]
+[ext_resource type="Resource" path="res://data/world/scatter/roof_crate.tres" id="sc_roof_crate"]
+[ext_resource type="Resource" path="res://data/world/scatter/roof_tank.tres" id="sc_roof_tank"]
+[ext_resource type="Resource" path="res://data/world/scatter/sub_hydrant.tres" id="sc_sub_hydrant"]
+[ext_resource type="Resource" path="res://data/world/scatter/sub_planter.tres" id="sc_sub_planter"]
+[ext_resource type="Resource" path="res://data/world/scatter/sub_trash_bag.tres" id="sc_sub_trash_bag"]
+[ext_resource type="Resource" path="res://data/world/scatter/sub_trash_can.tres" id="sc_sub_trash_can"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_bag.tres" id="sc_yard_bag"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_barrel.tres" id="sc_yard_barrel"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_box.tres" id="sc_yard_box"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_crate.tres" id="sc_yard_crate"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_lpg.tres" id="sc_yard_lpg"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_plastic_crate.tres" id="sc_yard_plastic_crate"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_propane.tres" id="sc_yard_propane"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_rim.tres" id="sc_yard_rim"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_rims.tres" id="sc_yard_rims"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_shrub.tres" id="sc_yard_shrub"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_tank.tres" id="sc_yard_tank"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_tree.tres" id="sc_yard_tree"]
 
 [sub_resource type="Resource" id="downtown"]
 script = ExtResource("2")
 id = &"downtown"
 archetypes = Array[ExtResource("3")]([ExtResource("office"), ExtResource("residential")])
 park_chance = 0.06
-two_lot_chance = 0.45
-four_lot_chance = 0.2
-fill_chance = 0.75
+two_lot_chance = 0.4
+four_lot_chance = 0.55
+fill_chance = 0.95
 pad_color = Color(0.33, 0.32, 0.31, 1)
+scatter = Array[ExtResource("s_scatter")]([ExtResource("sc_kerb_trash_bag"), ExtResource("sc_kerb_box"), ExtResource("sc_kerb_trash_can"), ExtResource("sc_kerb_hydrant"), ExtResource("sc_kerb_bench"), ExtResource("sc_kerb_barrier"), ExtResource("sc_kerb_planter"), ExtResource("sc_roof_tank"), ExtResource("sc_roof_barrel"), ExtResource("sc_roof_crate"), ExtResource("sc_park_tree"), ExtResource("sc_park_shrub"), ExtResource("sc_park_bench"), ExtResource("sc_park_trash_can")])
 
 [sub_resource type="Resource" id="suburbs"]
 script = ExtResource("2")
@@ -27,6 +62,7 @@ two_lot_chance = 0.0
 four_lot_chance = 1.0
 fill_chance = 0.5
 pad_color = Color(0.24, 0.3, 0.17, 1)
+scatter = Array[ExtResource("s_scatter")]([ExtResource("sc_sub_trash_can"), ExtResource("sc_sub_trash_bag"), ExtResource("sc_sub_hydrant"), ExtResource("sc_sub_planter"), ExtResource("sc_yard_tree"), ExtResource("sc_yard_shrub"), ExtResource("sc_yard_tank"), ExtResource("sc_yard_rim"), ExtResource("sc_park_tree"), ExtResource("sc_park_shrub"), ExtResource("sc_park_bench")])
 
 [sub_resource type="Resource" id="industrial"]
 script = ExtResource("2")
@@ -37,6 +73,7 @@ two_lot_chance = 0.5
 four_lot_chance = 0.0
 fill_chance = 0.6
 pad_color = Color(0.36, 0.34, 0.3, 1)
+scatter = Array[ExtResource("s_scatter")]([ExtResource("sc_ind_fence"), ExtResource("sc_ind_barrier"), ExtResource("sc_ind_trash_bag"), ExtResource("sc_yard_barrel"), ExtResource("sc_yard_crate"), ExtResource("sc_yard_plastic_crate"), ExtResource("sc_yard_lpg"), ExtResource("sc_yard_propane"), ExtResource("sc_yard_rims"), ExtResource("sc_yard_box"), ExtResource("sc_yard_bag"), ExtResource("sc_roof_tank"), ExtResource("sc_roof_barrel"), ExtResource("sc_park_shrub")])
 
 [resource]
 script = ExtResource("1")

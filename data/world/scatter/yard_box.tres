@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ScatterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"yard_box"
+model = "res://assets/models/scatter/box.glb"
+tier = 0
+rule = 1
+density = 3.0
+spacing = 1.0
+clump = 0.8
+scale = Vector2(1.0, 1.5)
+shadow = false
+visibility = 80.0

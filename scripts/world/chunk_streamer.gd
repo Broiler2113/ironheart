@@ -29,6 +29,7 @@ class Chunk:
 	var prepared: Array = []  ## per data building: Building prepared off-thread, not yet added
 	var records: Dictionary = {}  ## building index -> BuildingGrid.record()
 	var tops: Dictionary = {}  ## building index -> standing height (m) for the HLOD
+	var scatter_ring: int = Ring.NONE  ## the ring its dressing is shown for
 
 
 var gen: WorldGen = null
@@ -41,9 +42,11 @@ var commit_usec_peak: int = 0
 ## The slowest single step (µs) and what it was, for tuning.
 var step_usec_peak: int = 0
 var step_peak_what: String = ""
+var _did: String = ""  ## what the last step did
 var _material: StandardMaterial3D = null
 var _focus := Vector2.ZERO
 var _ahead := Vector2.ZERO
+var _extra: Array[Vector2] = []  ## more points that keep chunks near (the monster)
 var _tasks: int = 0
 
 
@@ -55,21 +58,32 @@ func setup(p_gen: WorldGen, p_city: City) -> void:
 	_material.vertex_color_use_as_albedo = true
 	_material.roughness = 0.9
 	city.debris.chunk_size = world.chunk_size
-	city.debris.bounds_half = world.map_half
+	city.debris.bounds_half = gen.map_half
 	Building.prewarm()
+	for z: ZoneDef in ([gen.zone_override] if gen.zone_override else [world.downtown, world.suburbs, world.industrial]):
+		ScatterField.request(z.scatter)
 
 
 ## The point to stream around (map metres on x/z) and how it moves: chunks
-## near where it will be in prefetch_time load early.
-func set_focus(focus: Vector2, velocity: Vector2 = Vector2.ZERO) -> void:
+## near where it will be in prefetch_time load early. Chunks near any of
+## `extra` (the monster) are near too.
+func set_focus(focus: Vector2, velocity: Vector2 = Vector2.ZERO, extra: Array[Vector2] = []) -> void:
 	_focus = focus
 	_ahead = focus + velocity * world.prefetch_time
+	_extra = extra
 	for c: Chunk in chunks.values():
 		_want(c, ring_for(c.key))
-	var reach: int = ceili(world.far_radius / world.chunk_size) + 1
-	var at: Vector2i = gen.chunk_of(focus)
-	var lo: Vector2i = gen.chunk_of(-Vector2.ONE * world.map_half)
-	var hi: Vector2i = gen.chunk_of(Vector2.ONE * (world.map_half - 0.01))
+	_add_around(focus, world.far_radius)
+	for p: Vector2 in extra:
+		_add_around(p, world.near_radius)
+
+
+## Chunk records for the map's chunks within `radius` of `p` that want a ring.
+func _add_around(p: Vector2, radius: float) -> void:
+	var reach: int = ceili(radius / world.chunk_size) + 1
+	var at: Vector2i = gen.chunk_of(p)
+	var lo: Vector2i = gen.chunk_of(-Vector2.ONE * gen.map_half)
+	var hi: Vector2i = gen.chunk_of(Vector2.ONE * (gen.map_half - 0.01))
 	for z: int in range(maxi(at.y - reach, lo.y), mini(at.y + reach, hi.y) + 1):
 		for x: int in range(maxi(at.x - reach, lo.x), mini(at.x + reach, hi.x) + 1):
 			var key := Vector2i(x, z)
@@ -88,7 +102,18 @@ func ring_for(key: Vector2i) -> int:
 	var d: float = _distance(r, _focus)
 	if d < world.near_radius or _distance(r, _ahead) < world.near_radius:
 		return Ring.NEAR
+	for p: Vector2 in _extra:
+		if _distance(r, p) < world.near_radius:
+			return Ring.NEAR
 	return Ring.FAR if d < world.far_radius else Ring.NONE
+
+
+## Every chunk that should have real buildings has them.
+func near_ready() -> bool:
+	for c: Chunk in chunks.values():
+		if c.want == Ring.NEAR and (c.dirty or c.data.is_empty()):
+			return false
+	return true
 
 
 static func _distance(r: Rect2, p: Vector2) -> float:
@@ -147,7 +172,10 @@ func _probed_process(_delta: float) -> void:
 			steps += 1
 			if Time.get_ticks_usec() - t > step_usec_peak:
 				step_usec_peak = Time.get_ticks_usec() - t
-				step_peak_what = "%s want %d built %d/%d" % [best_c.key, best_c.want, built, best_c.buildings.size()]
+				step_peak_what = "%s %s, want %d built %d/%d" % [_did, best_c.key, best_c.want, built, best_c.buildings.size()]
+				if best_c.built > built:
+					var sp: Dictionary = best_c.data["buildings"][built]
+					step_peak_what += " (%s %dx%dx%d)" % [(sp["archetype"] as BuildingArchetype).resource_path.get_file().get_basename(), sp["nx"], sp["ny"], sp["nz"]]
 			if best_c.task >= 0:
 				break  # waiting on its buildings' prep
 			if not more:
@@ -169,6 +197,18 @@ func _persist(key: Vector2i, near: bool) -> void:
 	else:
 		city.debris.stream_out(key)
 		VfxManager.stains.stream_out(key)
+
+
+## Pending work finishes before the streamer goes (at quit the pool stops
+## running script tasks and a later wait never returns), and buildings
+## prepared but never added are freed.
+func _exit_tree() -> void:
+	for c: Chunk in chunks.values():
+		if c.task >= 0:
+			WorkerThreadPool.wait_for_task_completion(c.task)
+			c.task = -1
+			_tasks -= 1
+		_discard_prepared(c)
 
 
 ## Collects finished generations and starts new ones, nearest first.
@@ -196,6 +236,7 @@ func _poll() -> void:
 func _generate(c: Chunk) -> void:
 	var d: Dictionary = gen.generate(c.key)
 	c.arrays = gen.arrays(d)
+	c.arrays["scatter"] = gen.scatter(d)
 	c.data = d
 
 
@@ -205,7 +246,12 @@ func _step(c: Chunk) -> bool:
 	if c.want != Ring.NEAR:
 		_discard_prepared(c)
 	if c.want == Ring.NONE:
+		_did = "drop"
 		if _drop_building(c):
+			return true
+		_did = "hide"
+		if c.scatter_ring != Ring.NONE:
+			_show_scatter(c, Ring.NONE)
 			return true
 		if c.pads or c.hlod:
 			for m: MeshInstance3D in [c.pads, c.hlod]:
@@ -215,19 +261,35 @@ func _step(c: Chunk) -> bool:
 			c.hlod = null
 			return true
 		return false
+	_did = "pads"
 	if c.pads == null and not (c.arrays["pads"] as Array).is_empty():
 		c.pads = _mesh(c.arrays["pads"] as Array, "Pads%d_%d" % [c.key.x, c.key.y])
 		return true
+	# Its dressing goes into the city's field a kind a step, the first time.
+	var kinds: Dictionary = c.arrays.get("scatter", {})
+	if not kinds.is_empty():
+		var d: ScatterDef = kinds.keys()[0]
+		_did = "scatter " + String(d.id)
+		city.scatter.add_chunk(c.key, d, kinds[d] as Array)
+		kinds.erase(d)
+		return true
+	_did = "ring"
+	if c.scatter_ring != c.want:
+		_show_scatter(c, c.want)
+		return true
 	if c.want == Ring.FAR:
+		_did = "hlod stale" if c.hlod_stale else "hlod"
 		if c.hlod == null or c.hlod_stale:
 			_make_hlod(c)
 			return true
 		if not c.hlod.visible:
 			c.hlod.visible = true
 			return true
+		_did = "drop"
 		return _drop_building(c)
 	# NEAR: buildings in, then the HLOD goes.
 	if c.built < c.buildings.size():
+		_did = "build"
 		if c.prepared.is_empty():
 			_prepare(c)
 		else:
@@ -237,6 +299,11 @@ func _step(c: Chunk) -> bool:
 		c.hlod.visible = false
 		return true
 	return false
+
+
+func _show_scatter(c: Chunk, ring: int) -> void:
+	city.scatter.set_ring(c.key, ring, world.near_radius)
+	c.scatter_ring = ring
 
 
 func _mesh(arrays: Array, label: String) -> MeshInstance3D:

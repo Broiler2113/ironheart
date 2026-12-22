@@ -64,8 +64,11 @@ func _start_intro() -> void:
 	intro_time = 0.0
 	_cues = stats.intro_cues.duplicate()
 	arena.mech.controls_enabled = false
-	arena.monster.global_position = stats.intro_monster_from
-	arena.monster.ai.walk_target = Arena.MONSTER_START
+	# It walks in to its start from farther out, away from the mech.
+	var back: float = (stats.intro_monster_from - Arena.MONSTER_START).length()
+	var away: Vector3 = ((arena.monster_start - arena.mech.global_position) * Vector3(1.0, 0.0, 1.0)).normalized()
+	arena.monster.global_position = arena.monster_start + away * back
+	arena.monster.ai.walk_target = arena.monster_start
 	arena.hud.set_boot(0.0)
 	AudioManager.play(&"boot_up")
 	AudioManager.set_music(0)
@@ -78,8 +81,8 @@ func end_intro(skipped: bool) -> void:
 	intro_time = -1.0
 	arena.monster.ai.walk_target = Vector3.INF
 	if skipped:
-		arena.monster.global_position = Arena.MONSTER_START
-		arena.monster.rotation.y = PI
+		arena.monster.global_position = arena.monster_start
+		arena.monster.rotation.y = Arena.facing(arena.monster_start, arena.mech.global_position)
 	arena.hud.set_boot(1.0)
 	arena.mech.controls_enabled = true
 	GameState.set_flow(GameState.Flow.FIGHT)

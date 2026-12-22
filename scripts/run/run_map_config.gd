@@ -33,6 +33,13 @@ const PATH: String = "res://data/run/run_map.tres"
 ## Repair Depot: every part regains this share of its max HP.
 @export var depot_heal: float
 
+@export_group("Maps")
+## Half the side of a mission map (m) for Small, Medium and Large (spec v2:
+## 3, 5 and 8 km): a node's region picks the size, an Elite goes
+## elite_map_step sizes up, the Apex is always the largest.
+@export var map_half: PackedFloat32Array
+@export var elite_map_step: int
+
 @export_group("Missions")
 ## The Hunt first, then the contracts.
 @export var missions: Array[MissionDef]
@@ -53,6 +60,14 @@ static func get_config() -> RunMapConfig:
 	if _cfg == null:
 		_cfg = load(PATH) as RunMapConfig
 	return _cfg
+
+
+## Half the side (m) of the map a node's mission is fought on.
+func map_half_for(node: RunMap.MapNode) -> float:
+	var size: int = node.region + (elite_map_step if node.type == RunMap.Type.ELITE else 0)
+	if node.type == RunMap.Type.APEX:
+		size = map_half.size() - 1
+	return map_half[clampi(size, 0, map_half.size() - 1)]
 
 
 func mission(id: StringName) -> MissionDef:

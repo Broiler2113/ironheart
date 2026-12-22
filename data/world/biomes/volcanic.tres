@@ -4,6 +4,16 @@
 [ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="s_arch"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_residential.tres" id="residential"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_warehouse.tres" id="warehouse"]
+[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="s_scatter"]
+[ext_resource type="Resource" path="res://data/world/scatter/rock_boulder.tres" id="sc_rock_boulder"]
+[ext_resource type="Resource" path="res://data/world/scatter/rock_small.tres" id="sc_rock_small"]
+[ext_resource type="Resource" path="res://data/world/scatter/rock_flat.tres" id="sc_rock_flat"]
+[ext_resource type="Resource" path="res://data/world/scatter/burnt_log.tres" id="sc_burnt_log"]
+[ext_resource type="Resource" path="res://data/world/scatter/burnt_tree.tres" id="sc_burnt_tree"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_barrel.tres" id="sc_yard_barrel"]
+[ext_resource type="Resource" path="res://data/world/scatter/ind_barrier.tres" id="sc_ind_barrier"]
+[ext_resource type="Resource" path="res://data/world/scatter/ind_trash_bag.tres" id="sc_ind_trash_bag"]
+[ext_resource type="Resource" path="res://data/world/scatter/roof_tank.tres" id="sc_roof_tank"]
 
 [resource]
 script = ExtResource("s_biome")
@@ -14,6 +24,7 @@ regions = PackedInt32Array(2)
 weight = 1.0
 layout = Dictionary[StringName, Variant]({&"buildings_min": 8, &"buildings_max": 14, &"park_chance": 0.35, &"trees_min": 0, &"trees_max": 0, &"cars": 8, &"landmark": null})
 archetypes = Array[ExtResource("s_arch")]([ExtResource("warehouse"), ExtResource("residential")])
+density = Array[ExtResource("s_scatter")]([ExtResource("sc_rock_boulder"), ExtResource("sc_rock_small"), ExtResource("sc_rock_flat"), ExtResource("sc_burnt_log"), ExtResource("sc_burnt_tree"), ExtResource("sc_yard_barrel"), ExtResource("sc_ind_barrier"), ExtResource("sc_ind_trash_bag"), ExtResource("sc_roof_tank")])
 ground = Color(0.1, 0.09, 0.09, 1)
 edge = Color(0.16, 0.12, 0.1, 1)
 fog_add = 0.0

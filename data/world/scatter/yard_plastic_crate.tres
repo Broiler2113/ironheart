@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ScatterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"yard_plastic_crate"
+model = "res://assets/models/scatter/plastic_crate.glb"
+tier = 0
+rule = 1
+density = 4.0
+spacing = 1.0
+clump = 0.9
+scale = Vector2(1.6, 2.2)
+shadow = false
+visibility = 110.0

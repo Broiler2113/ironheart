@@ -1306,3 +1306,36 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   over the simulation budget (`WorkScheduler.jobs_fit`: one in 200, none over
   three times it) instead of failing on one wall-clock outlier. The flood
   puts out fires lit in its water every frame, not once.
+- P6.28 Mission maps (spec v2 "Small 3x3, Medium 5x5, Large 8x8 km"):
+  `RunMapConfig.map_half` by the node's region (an Elite one size up, the
+  Apex Large); quick fights and scenarios outside a run are Small. The fight
+  core (`City.build`, 1.28 km: props, fire, smoke, utilities, biome
+  features) sits in the middle; a `ChunkStreamer` over `WorldGen` fills the
+  rest of the map with blocks on the core's grid (`core_half`, `offset`), in
+  WorldLayout's zones for the city or the biome's archetypes elsewhere.
+  Fire, smoke and the utility grids stay core-sized. The streamer keeps
+  real buildings around the monster as well as the mech, and the loading
+  screen waits for them. The ground runs `HorizonDef.ground_margin` past the
+  edge, the containment is the edge, the horizon rings start past it. A
+  Hunt's monster starts `MissionDef.start_distance` (1 to 3 km, kept on the
+  map, on a street crossing) from the mech and walks in, shown at the
+  radar's rim; it starts no attack farther off than its longest reach.
+- P6.29 Dense dressing (spec v2.3 4.1 to 4.3): `ScatterDef` kinds
+  (`data/world/scatter/`, 23 Poly Haven CC0 models derived by
+  `tools/derive_scatter.py`) listed per `ZoneDef.scatter`,
+  `CityLayout.scatter` and `BiomeDef.density`; `ScatterGen` places them per
+  block by rule (kerbs, yards, parks, roofs) as Bridson Poisson-disc sets
+  thinned through a simplex density map; `ScatterField` draws one
+  MultiMesh per kind and 256 m group with fading visibility ranges and no
+  physics. T1 crushables tip over into wrecks rather than waking as rigid
+  bodies; T0 flattens. Feet, blasts, landing sections and the mech's legs
+  crush them; roof pieces fall with their cells. A streamed chunk's dressing
+  is made once on its worker and kept (hidden out of range). Targets counted
+  in `test_scatter` on the streamed zones: downtown 40+ street pieces per
+  100 m of street, 120+ buildings a km², footprints 60 to 75% of built
+  blocks, a roof piece or more per roof; suburbs 150+ houses a km² and 3+
+  trees a lot; forest parks 8,000+ trees a km². The fight core holds 200 to
+  220 buildings (122 to 134 a km²) but keeps open lots for the fight, so its
+  coverage is below 60%. Industrial yards carry barrels, tanks and crates:
+  no free shipping containers, silos or cranes were found (P7). Trees reuse
+  the generated asset-pass tree models until P7 replaces them.

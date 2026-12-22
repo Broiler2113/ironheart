@@ -4,6 +4,16 @@
 [ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="s_arch"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_house.tres" id="house"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_warehouse.tres" id="warehouse"]
+[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="s_scatter"]
+[ext_resource type="Resource" path="res://data/world/scatter/rock_boulder.tres" id="sc_rock_boulder"]
+[ext_resource type="Resource" path="res://data/world/scatter/rock_moss_big.tres" id="sc_rock_moss_big"]
+[ext_resource type="Resource" path="res://data/world/scatter/rock_small.tres" id="sc_rock_small"]
+[ext_resource type="Resource" path="res://data/world/scatter/sparse_tree.tres" id="sc_sparse_tree"]
+[ext_resource type="Resource" path="res://data/world/scatter/sparse_shrub.tres" id="sc_sparse_shrub"]
+[ext_resource type="Resource" path="res://data/world/scatter/forest_stump.tres" id="sc_forest_stump"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_rock.tres" id="sc_yard_rock"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_tree.tres" id="sc_yard_tree"]
+[ext_resource type="Resource" path="res://data/world/scatter/sub_trash_can.tres" id="sc_sub_trash_can"]
 
 [resource]
 script = ExtResource("s_biome")
@@ -14,6 +24,7 @@ regions = PackedInt32Array(1, 2)
 weight = 2.0
 layout = Dictionary[StringName, Variant]({&"buildings_min": 10, &"buildings_max": 16, &"park_chance": 0.3, &"trees_min": 2, &"trees_max": 4, &"cars": 12, &"landmark": null, &"highway": null})
 archetypes = Array[ExtResource("s_arch")]([ExtResource("house"), ExtResource("warehouse")])
+density = Array[ExtResource("s_scatter")]([ExtResource("sc_rock_boulder"), ExtResource("sc_rock_moss_big"), ExtResource("sc_rock_small"), ExtResource("sc_sparse_tree"), ExtResource("sc_sparse_shrub"), ExtResource("sc_forest_stump"), ExtResource("sc_yard_rock"), ExtResource("sc_yard_tree"), ExtResource("sc_sub_trash_can")])
 ground = Color(0.27, 0.25, 0.22, 1)
 edge = Color(0.34, 0.32, 0.3, 1)
 fog_add = 0.0

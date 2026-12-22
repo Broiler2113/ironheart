@@ -31,6 +31,9 @@ enum Kind { HUNT, DEFEND, EVACUATION, INTERCEPT, SURVIVE, DUEL, SKIRMISH, RAID_D
 @export var aggression: float
 ## Bonus objectives this mission can roll (MissionObjective.BONUS_TEXT).
 @export var bonuses: Array[StringName]
+## The monster starts this far from the mech (m; a range; spec v2 Hunt:
+## 1 to 3 km, found by radar and its trail). 0: at the fight's usual spot.
+@export var start_distance: Vector2
 
 
 func is_mech_mission() -> bool:

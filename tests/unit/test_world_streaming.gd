@@ -70,6 +70,41 @@ func test_zones_avenues_and_edges() -> void:
 	assert_eq(zones.size(), 3, "downtown, suburbs and industry all appear")
 
 
+## S6a: a mission map's outskirts leave the fight core empty and carry on
+## its block grid out to the map's own edge.
+func test_mission_outskirts_skip_the_core_and_line_up() -> void:
+	var gen := WorldGen.new(world, city_layout, 5)
+	gen.map_half = 1500.0
+	gen.core_half = CityGenerator.blocks_half(city_layout)
+	gen.offset = CityGenerator.grid_offset(city_layout)
+	var pitch: float = city_layout.block_size + city_layout.street_width
+	var n: int = 0
+	for k: Vector2i in gen.all_chunks():
+		for b: Array in gen.generate(k)["blocks"]:
+			var r: Rect2 = b[0]
+			n += 1
+			assert_false(r.intersects(Rect2(-Vector2.ONE * gen.core_half, Vector2.ONE * gen.core_half * 2.0)), "no block in the core (%s)" % r)
+			assert_lt(maxf(absf(r.end.x), absf(r.position.x)), 1500.0, "inside the map (%s)" % r)
+			var f: float = r.get_center().x / pitch - gen.offset
+			assert_almost_eq(f, roundf(f), 0.001, "on the core's grid (%s)" % r)
+	assert_gt(n, 500, "the outskirts fill the map (%d blocks)" % n)
+
+
+func test_map_size_by_node() -> void:
+	var cfg: RunMapConfig = RunMapConfig.get_config()
+	var node := RunMap.MapNode.new()
+	for region: int in 3:
+		node.region = region
+		node.type = RunMap.Type.HUNT
+		assert_eq(cfg.map_half_for(node), cfg.map_half[region], "region %d Hunt" % region)
+	node.region = 0
+	node.type = RunMap.Type.ELITE
+	assert_eq(cfg.map_half_for(node), cfg.map_half[cfg.elite_map_step], "an Elite goes a size up")
+	node.type = RunMap.Type.APEX
+	assert_eq(cfg.map_half_for(node), cfg.map_half[2], "the Apex is Large")
+	assert_eq(cfg.map_half, PackedFloat32Array([1500, 2500, 4000]), "spec v2: 3, 5 and 8 km")
+
+
 func _wait_idle(s: ChunkStreamer) -> void:
 	for i: int in 2000:
 		await get_tree().process_frame

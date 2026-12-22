@@ -23,6 +23,8 @@ const DIR: String = "res://data/world/biomes/"
 @export var layout: Dictionary[StringName, Variant]
 ## Building archetypes instead of the district's (empty: keep them).
 @export var archetypes: Array[BuildingArchetype]
+## Its dressing instead of the district's (spec v2.3 4.1; empty: keep it).
+@export var density: Array[ScatterDef]
 @export var ground: Color
 @export var edge: Color
 ## Extra fog density (dense forest, swamp haze).

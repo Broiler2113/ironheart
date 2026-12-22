@@ -3,6 +3,15 @@
 [ext_resource type="Script" path="res://scripts/world/biome_def.gd" id="s_biome"]
 [ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="s_arch"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_house.tres" id="house"]
+[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="s_scatter"]
+[ext_resource type="Resource" path="res://data/world/scatter/swamp_tree.tres" id="sc_swamp_tree"]
+[ext_resource type="Resource" path="res://data/world/scatter/swamp_fern.tres" id="sc_swamp_fern"]
+[ext_resource type="Resource" path="res://data/world/scatter/swamp_log.tres" id="sc_swamp_log"]
+[ext_resource type="Resource" path="res://data/world/scatter/swamp_stump.tres" id="sc_swamp_stump"]
+[ext_resource type="Resource" path="res://data/world/scatter/forest_shrub.tres" id="sc_forest_shrub"]
+[ext_resource type="Resource" path="res://data/world/scatter/rock_moss_big.tres" id="sc_rock_moss_big"]
+[ext_resource type="Resource" path="res://data/world/scatter/yard_tree.tres" id="sc_yard_tree"]
+[ext_resource type="Resource" path="res://data/world/scatter/sub_trash_can.tres" id="sc_sub_trash_can"]
 
 [resource]
 script = ExtResource("s_biome")
@@ -13,6 +22,7 @@ regions = PackedInt32Array(0, 1)
 weight = 1.0
 layout = Dictionary[StringName, Variant]({&"buildings_min": 6, &"buildings_max": 10, &"park_chance": 0.7, &"trees_min": 6, &"trees_max": 10, &"cars": 6, &"fuel_park": 0.3, &"landmark": null, &"highway": null})
 archetypes = Array[ExtResource("s_arch")]([ExtResource("house")])
+density = Array[ExtResource("s_scatter")]([ExtResource("sc_swamp_tree"), ExtResource("sc_swamp_fern"), ExtResource("sc_swamp_log"), ExtResource("sc_swamp_stump"), ExtResource("sc_forest_shrub"), ExtResource("sc_rock_moss_big"), ExtResource("sc_yard_tree"), ExtResource("sc_sub_trash_can")])
 ground = Color(0.14, 0.15, 0.08, 1)
 edge = Color(0.12, 0.13, 0.07, 1)
 fog_add = 0.004

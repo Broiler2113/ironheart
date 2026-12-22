@@ -1,11 +1,10 @@
 class_name HorizonDef
 extends Resource
-## Cosmetic tuning for the far horizon wrapped around the 1.28 km fight
-## arena (HorizonWorld). The rings sit past the playable city so the player
-## never sees a square map edge; see docs/TUNING.md.
+## Cosmetic tuning for the far horizon wrapped around a mission map
+## (HorizonWorld). The rings sit past the map's edge so the player never
+## sees a square end to the city; see docs/TUNING.md.
 
-@export var ground_extent: float = 4200.0
-@export var bounds_radius: float = 1700.0
+@export var ground_margin: float = 1500.0
 
 @export_group("City skyline")
 @export var skyline_count: int = 190

@@ -6,7 +6,6 @@ extends Node3D
 
 ## Playable city half extent: 1.28 km square. The visual horizon extends far
 ## past it (data/world/horizon.tres), so the city reads as boundless.
-const HALF_SIZE: float = 640.0
 const MECH_START := Vector3(0.0, 0.0, 170.0)
 const DUMMY_POS := Vector3(0.0, 0.0, 60.0)
 const MONSTER_START := Vector3(0.0, 0.0, -60.0)
@@ -42,6 +41,14 @@ var horizon_def: HorizonDef = null
 var _loading: LoadingScreen = null
 ## Spec v2.3 2.4: steps render scale and effects to hold Settings.target_fps.
 var governor: PerfGovernor = null
+## Half the side of the mission map (m): set before _ready, else the run
+## node's (RunMapConfig.map_half_for), a capture's "map:<m>", or Small. The
+## fight core (City.build) sits in the middle; a ChunkStreamer fills the rest
+## out to the edge, and the horizon rings start past it.
+var map_half: float = 0.0
+var streamer: ChunkStreamer = null
+## Where the monster starts (a Hunt: MissionDef.start_distance from the mech).
+var monster_start: Vector3 = MONSTER_START
 var _loading_frames: int = 0
 
 
@@ -60,6 +67,11 @@ func _ready() -> void:
 			StringName(cap_t) if cap_t != "" else &"day")
 	WeatherManager.roll(RunState.node_rng(node, &"weather") if node else RunRng.stream(&"weather"), biome)
 	horizon_def = load(HorizonWorld.DEF_PATH) as HorizonDef
+	if map_half <= 0.0:
+		var cap_m: String = DebugOverlay.setup_value("map")
+		var maps: RunMapConfig = RunMapConfig.get_config()
+		map_half = cap_m.to_float() if cap_m != "" else (maps.map_half_for(node) if node else maps.map_half[0])
+	GameState.map_half = map_half
 	env_nodes = EnvironmentBuilder.build(self)
 	_apply_quality()
 	Settings.changed.connect(_apply_quality)
@@ -82,7 +94,8 @@ func _ready() -> void:
 		add_child(horizon)
 		var horizon_seed := RandomNumberGenerator.new()
 		horizon_seed.seed = RunRng.derive(&"horizon")
-		horizon.setup(city.layout.half_size, biome, horizon_seed.randi(), horizon_def)
+		horizon.setup(map_half, biome, horizon_seed.randi(), horizon_def)
+		_build_outskirts()
 	projectiles = ProjectileManager.new()
 	projectiles.name = "Projectiles"
 	add_child(projectiles)
@@ -121,8 +134,10 @@ func _ready() -> void:
 			var size: String = DebugOverlay.setup_value("size")
 			monster_stats = MonsterGenerator.generate(gen.to_int(), size.to_int() if size != "" else -1)
 		monster.stats = monster_stats if monster_stats or not RunState.active else MonsterGenerator.for_mission()
-		monster.position = MONSTER_START
-		monster.rotation.y = PI
+		if mdef and mdef.start_distance.y > 0.0:
+			monster_start = _far_start(mdef.start_distance, RunState.node_rng(node, &"spawn"))
+		monster.position = monster_start
+		monster.rotation.y = facing(monster_start, MECH_START)
 		add_child(monster)
 		GameState.monster = monster
 		if monster.stats.apex != &"" and city:
@@ -151,6 +166,70 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_loading = LoadingScreen.new()
 	add_child(_loading)
+	_stream()
+
+
+## The rotation.y that faces `to` from `from` (a node's forward is -Z).
+static func facing(from: Vector3, to: Vector3) -> float:
+	var d: Vector3 = to - from
+	return atan2(-d.x, -d.z)
+
+
+## A Hunt's start: `range` metres from the mech in a direction drawn from
+## `r`, kept inside the map.
+func _far_start(range_m: Vector2, r: RandomNumberGenerator) -> Vector3:
+	var a: float = r.randf() * TAU
+	var dir := Vector3(sin(a), 0.0, cos(a))
+	var edge: float = map_half - 150.0
+	var reach: float = INF
+	for k: int in [0, 2]:
+		if absf(dir[k]) > 0.001:
+			reach = minf(reach, (edge * signf(dir[k]) - MECH_START[k]) / dir[k])
+	var p: Vector3 = MECH_START + dir * minf(r.randf_range(range_m.x, range_m.y), reach)
+	if city == null:
+		return p
+	# On a street crossing, clear of the blocks streamed in around it.
+	var pitch: float = city.layout.block_size + city.layout.street_width
+	var off: float = CityGenerator.grid_offset(city.layout) + 0.5
+	return Vector3((roundf(p.x / pitch - off) + off) * pitch, 0.0, (roundf(p.z / pitch - off) + off) * pitch)
+
+
+## The map past the fight core: streamed city blocks out to map_half, in
+## the biome's outskirts zone (WorldLayout's zones for the city).
+func _build_outskirts() -> void:
+	var core: float = CityGenerator.blocks_half(city.layout)
+	if map_half <= core + city.layout.street_width:
+		return
+	var world := load(StreamWorld.WORLD_PATH) as WorldLayout
+	var gen := WorldGen.new(world, city.layout, city.city_seed + 7)
+	gen.map_half = map_half
+	gen.core_half = core
+	gen.offset = CityGenerator.grid_offset(city.layout)
+	if biome and not biome.archetypes.is_empty():
+		# A biome's outskirts are its own buildings at its park share; the
+		# city's are WorldLayout's zones by distance.
+		var zone := world.suburbs.duplicate() as ZoneDef
+		zone.archetypes = biome.archetypes
+		zone.park_chance = float(biome.layout.get(&"park_chance", zone.park_chance))
+		zone.pad_color = biome.ground
+		zone.scatter = biome.density
+		gen.zone_override = zone
+	gen.grass = City.snowed(WeatherManager.season_def().foliage.darkened(0.3))
+	streamer = ChunkStreamer.new()
+	streamer.name = "Outskirts"
+	add_child(streamer)
+	streamer.setup(gen, city)
+
+
+## Streams around the mech and the monster (both stand on real buildings).
+func _stream() -> void:
+	if streamer == null:
+		return
+	var extra: Array[Vector2] = []
+	var m: Node3D = GameState.monster
+	if is_instance_valid(m):
+		extra.append(Vector2(m.global_position.x, m.global_position.z))
+	streamer.set_focus(Vector2(mech.global_position.x, mech.global_position.z), Vector2(mech.velocity.x, mech.velocity.z), extra)
 
 
 func is_loading() -> bool:
@@ -167,12 +246,13 @@ func _process(_delta: float) -> void:
 
 func _probed_process(_delta: float) -> void:
 	governor.tick(_delta, get_viewport(), env_nodes)
+	_stream()
 	if _loading == null:
 		return
 	_loading_frames += 1
 	if _loading_frames == 2:
 		VfxManager.prewarm(mech.aim_origin() + mech.aim_direction() * 60.0)
-	elif _loading_frames >= LOADING_FRAMES:
+	elif _loading_frames >= LOADING_FRAMES and (streamer == null or streamer.near_ready()):
 		_loading.queue_free()
 		_loading = null
 
@@ -223,7 +303,7 @@ func _build_ground() -> void:
 	ground.name = "Ground"
 	ground.collision_layer = Layers.WORLD
 	ground.collision_mask = 0
-	var extent: float = horizon_def.ground_extent if horizon_def else 4200.0
+	var extent: float = (map_half + (horizon_def.ground_margin if horizon_def else 1500.0)) * 2.0
 	var cs := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(extent, 2.0, extent)
@@ -243,9 +323,9 @@ func _build_bounds() -> void:
 	walls.name = "Bounds"
 	walls.collision_layer = Layers.WORLD
 	walls.collision_mask = 0
-	# The invisible containment sits past the painted horizon, not at the
-	# edge of the city; no fight ever ends at a visible square wall.
-	var reach: float = horizon_def.bounds_radius if horizon_def else 1700.0
+	# The invisible containment is the map's edge, where its blocks end and
+	# before the horizon rings; no fight ends at a visible square wall.
+	var reach: float = map_half
 	for n: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
 		var cs := CollisionShape3D.new()
 		var plane := WorldBoundaryShape3D.new()

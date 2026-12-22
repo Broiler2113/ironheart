@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ScatterDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"roof_barrel"
+model = "res://assets/models/scatter/barrel.glb"
+tier = 1
+rule = 3
+density = 1.2
+spacing = 1.0
+clump = 0.0
+scale = Vector2(1.0, 1.0)
+shadow = false
+visibility = 160.0

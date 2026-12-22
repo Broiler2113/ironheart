@@ -28,6 +28,8 @@ var projectiles: ProjectileManager = null
 var mission: MissionTracker = null
 ## The arena's biome features and mechanics (null without a city).
 var biome: BiomeWorld = null
+## Half the side of the map being fought on (m; the arena's map_half).
+var map_half: float = 1500.0
 
 
 func _ready() -> void:

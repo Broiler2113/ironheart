@@ -148,6 +148,20 @@ static func _street_props(blocks: Array[Rect2], parks: Array[Rect2], layout: Cit
 			props.append({"kind": PropStats.Kind.TREE, "pos": p, "rot": rng.randf() * TAU, "seed": rng.randi()})
 
 
+## Half the side of the square the district's blocks fill (m).
+static func blocks_half(layout: CityLayout) -> float:
+	var pitch: float = layout.block_size + layout.street_width
+	var n: int = floori(layout.half_size * 2.0 / pitch)
+	return float(n - 1) * 0.5 * pitch + layout.block_size * 0.5
+
+
+## Where the district's block grid sits on WorldGen's (whose blocks centre
+## on whole pitches): half a pitch over when the district has an even count.
+static func grid_offset(layout: CityLayout) -> float:
+	var n: int = floori(layout.half_size * 2.0 / (layout.block_size + layout.street_width))
+	return 0.5 if n % 2 == 0 else 0.0
+
+
 static func _nearest(rects: Array[Rect2], to: Vector2) -> int:
 	var best: int = 0
 	for i: int in rects.size():

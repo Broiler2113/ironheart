@@ -517,8 +517,8 @@ seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
 | half_size | Playable arena half extent (m); the painted horizon stands past it | 640 |
 | cell_size | Width of one building cell (m) | 4 – 6 |
 | block_size, street_width | Block side and street width (m); streets narrower than ~25 m pinch the mech | 50 – 80, 25 – 40 |
-| buildings_min, buildings_max | Regular buildings (landmark and highway extra) across the 1.28 km downtown | 128 – 148 |
-| park_chance, two_lot_chance, four_lot_chance, lot_margin | Share of blocks left as parks, split in two, split in four (packed downtown), gap to the lot edge | 0 – 0.3, 0 – 0.6, 0 – 0.6, 2 – 8 |
+| buildings_min, buildings_max | Regular buildings (landmark and highway extra) across the 1.28 km downtown (spec v2.3: 120+ a km²) | 200 – 220 |
+| park_chance, two_lot_chance, four_lot_chance, lot_margin | Share of blocks left as parks, split in two, split in four (packed downtown), gap to the lot edge | 0 – 0.3, 0 – 0.6, 0 – 0.6, 1 – 8 |
 | collision_interval | Frames between collision rebuilds of one building | 3 – 10 |
 | section_floors, section_stagger | Floors per falling section; seconds between sections starting | 2 – 4, 0.08 – 0.3 |
 | collapse_gravity | Fall acceleration of sections (slower than g reads bigger) | 8 – 20 |
@@ -601,6 +601,7 @@ the monster, buildings and other props, so fuel tanks and pumps chain.
 
 | Field | Purpose | Safe range |
 |---|---|---|
+| scatter | The district's dressing (`ScatterDef`s, below; a biome's `density` replaces it) | — |
 | max_fires, fire_dps | Fires burning at once (the oldest goes out); damage per second to mech, monster and props in a fire | 6 – 16, 5 – 25 |
 | collapse_fire_chance, collapse_fire_time, collapse_fire_radius | Fire on a destroyed building's rubble | 0.3 – 1 |
 | gas_line_chance, gas_line_fire_time | Chance a shot-out ground-floor cell breaks a gas line and starts a fire | 0.01 – 0.1 |
@@ -655,8 +656,7 @@ edge is visible. Rings are data-driven, static, non-colliding and batched.
 
 | Field | Purpose | Safe range |
 |---|---|---|
-| ground_extent | Side of the ground plane under the whole horizon (m) | 3200 – 6000 |
-| bounds_radius | Invisible physics containment, past the painted city (m) | 1200 – 2500 |
+| ground_margin | Ground past the mission map's edge, under the horizon rings (m) | 1200 – 2500 |
 | skyline_count, skyline_radius, skyline_height, skyline_width | Distant towers: count, distance beyond the playable half extent (m), height range (m), width range (m) | 80 – 300, 80 – 700, 30 – 280, 20 – 120 |
 | mountain_count, mountain_radius, mountain_height, mountain_width | Distant ridges: count, distance beyond the playable half extent (m), height range (m), base width range (m) | 60 – 240, 500 – 1800, 80 – 600, 120 – 700 |
 
@@ -688,6 +688,30 @@ and building archetypes come from `CityLayout`.
 | park_chance, two_lot_chance, four_lot_chance | A block is a park; splits in two; in four | 0 – 0.3, 0 – 0.6, 0 – 1 |
 | fill_chance | A lot gets a building | 0.4 – 0.9 |
 | pad_color | The block's paving colour in the chunk mesh | — |
+| scatter | Its dressing (`ScatterDef`s): kerbs, yards, parks, roofs | — |
+
+### Dressing — `data/world/scatter/*.tres` (`ScatterDef`)
+
+Spec v2.3 4.1 / 4.2: listed per `ZoneDef.scatter`, `CityLayout.scatter` (the
+fight core) or `BiomeDef.density`. `ScatterGen` makes a Poisson-disc point
+set at `spacing` for each kind by its rule, thins it to `density` through a
+low-frequency density map (`clump`), keeps it clear of the kinds before it,
+and `ScatterField` draws one MultiMesh per kind and 256 m group. Downtown
+targets 40 street pieces per 100 m of street (both kerbs), suburbs 3 trees a
+lot, forest parks 8,000 trees a km² (8 per 1,000 m²).
+
+| Field | Purpose | Safe range |
+|---|---|---|
+| id | Names it (and seeds its placement, so a new kind leaves the others where they were) | — |
+| model, tree | A derived GLB (`tools/derive_scatter.py`, origin at the base), or the biome's tree | — |
+| tier | DRESSING (T0: crushed flat) or CRUSHABLE (T1: tips over into a wreck) | — |
+| rule | SIDEWALK (along the kerbs), LOT (yards), PARK, ROOF | — |
+| density | SIDEWALK: per 100 m of kerb; LOT: per building; PARK: per 1,000 m²; ROOF: per roof | 0.5 – 40 |
+| spacing | Nothing stands closer than this (m; the Poisson-disc radius) | 1 – 20 |
+| clump | How much the density map clusters it: 0 even, 1 clumps and gaps | 0 – 1 |
+| scale | Uniform scale range | 0.5 – 20 |
+| shadow | Casts shadows (keep off for small dressing) | — |
+| visibility | Drawn out to this (m); in a streamed chunk past the near ring only if farther | 80 – 700 |
 
 ## Weather — `data/weather/weather_table.tres` (`WeatherTable`, `WeatherDef`, `SeasonDef`, `TimeOfDayDef`)
 
@@ -761,6 +785,7 @@ numbers below are the shipped biomes'.
 | regions, weight | Run map regions (0-based) that can roll it, and its weight there | city 3, others 1 – 2 |
 | layout | `CityLayout` fields set over the district's (null drops the landmark or highway) | — |
 | archetypes | Building archetypes instead of the district's (empty keeps them) | — |
+| density | Its dressing (`ScatterDef`s) instead of the district's (empty keeps it) | — |
 | ground, edge | Ground and edge rubble colour | — |
 | fog_add | Fog density added to the weather's | 0 – 0.004 |
 | park_tint | Share of `ground` mixed into park grass | 0 – 1 |
@@ -845,6 +870,8 @@ briefing's forecast is the mission's.
 | elite_hp_mult, elite_damage_mult, elite_relic_chance | Elite monster part HP and attack damage, and the chance of a relic on a win | 1.2 – 1.5, 1 – 1.3, 0.2 – 0.6 |
 | apex_size | Apex Hunt node's size class on the map (index into the generator's sizes; the monster is an `ApexDef`) | 1 (Large) |
 | depot_heal | Repair Depot: share of every part's max HP restored, free | 0.3 – 0.6 |
+| map_half | Half the side of a mission map (m) for Small, Medium, Large: the region picks the size (spec v2: 3, 5, 8 km) | 1500, 2500, 4000 |
+| elite_map_step | Sizes an Elite Hunt's map goes up from its region's (the Apex is always the largest) | 0 – 1 |
 | missions | The Hunt first, then the contracts | — |
 | bonus_pay, bonus_depth | A met bonus objective pays bonus_pay × (1 + bonus_depth × depth) | 150 – 400, 0 – 0.2 |
 | sever_count | Clean kill bonus: parts severed | 2 – 4 |
@@ -863,6 +890,7 @@ briefing's forecast is the mission's.
 | overrun_time | Evacuation: seconds the monster may stall the convoys before it fails | 15 – 40 |
 | aggression | Survive: divides the monster's attack interval (0 = 1) | 1 – 1.5 |
 | bonuses | Bonus objectives it can roll: sever, fast, no_repair (no field repairs), site_full (Defend only) | — |
+| start_distance | The monster starts this far from the mech, a range in m (Hunt: found by radar and its trail); 0 = its usual spot | 1000 – 3000 |
 
 | EventDef field | Purpose | Safe range |
 |---|---|---|

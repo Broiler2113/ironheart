@@ -13,6 +13,7 @@ display_name = "Hunt"
 description = "Find the monster and kill it."
 weight = 0.0
 bonuses = Array[StringName]([&"sever", &"fast", &"no_repair"])
+start_distance = Vector2(1000, 3000)
 
 [sub_resource type="Resource" id="m_defend"]
 script = ExtResource("s_mission")
@@ -207,6 +208,8 @@ elite_damage_mult = 1.15
 elite_relic_chance = 0.4
 apex_size = 1
 depot_heal = 0.4
+map_half = PackedFloat32Array(1500, 2500, 4000)
+elite_map_step = 1
 missions = Array[ExtResource("s_mission")]([SubResource("m_hunt"), SubResource("m_defend"), SubResource("m_evacuation"), SubResource("m_intercept"), SubResource("m_survive"), SubResource("m_duel"), SubResource("m_skirmish"), SubResource("m_raid_defence")])
 bonus_pay = 250.0
 bonus_depth = 0.12
