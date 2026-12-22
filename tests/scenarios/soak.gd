@@ -32,9 +32,9 @@ func run() -> void:
 	arena.mech.set_controller(BotPilot.new())
 	Events.monster_attack_started.connect(func(_id: StringName) -> void: attacks.append(GameState.fight_time))
 	await wait(300.0)
-	var nodes_early: int = get_tree().get_node_count()
+	var nodes_early: int = _transient_nodes()
 	await wait(soak - 300.0)
-	var nodes_late: int = get_tree().get_node_count()
+	var nodes_late: int = _transient_nodes()
 	GameState.god_mode = false
 	var recent: int = attacks.filter(func(t: float) -> bool: return t > soak - 120.0).size()
 	print("soak %.0f s: %d attacks (%d in the last 2 min), nodes %d -> %d, monster health %.2f" % [
@@ -44,3 +44,25 @@ func run() -> void:
 	check(nodes_late < nodes_early * 1.2, "the scene does not pile up nodes")
 	var city := GameState.city as City
 	check(city == null or city.debris.active_count() <= city.debris.cap, "debris within its cap")
+
+
+## Nodes that should come and go: all but the persistent rubble (spec v2.3
+## 5.1: its per-cell renderers and the buildings' heaps stay for good,
+## bounded by the area destroyed).
+func _transient_nodes() -> int:
+	var n: int = get_tree().get_node_count()
+	var city := GameState.city as City
+	if city:
+		n -= _subtree(city.debris)
+		for b: Building in city.buildings:
+			var heap: Node = b.get_node_or_null("Rubble")
+			if heap:
+				n -= _subtree(heap)
+	return n
+
+
+static func _subtree(node: Node) -> int:
+	var n: int = 1
+	for c: Node in node.get_children():
+		n += _subtree(c)
+	return n

@@ -83,6 +83,12 @@ func run() -> void:
 			lm = b
 	check(lm != null, "a hero landmark")
 	if lm:
+		# Earlier set pieces' debris settles first (frozen pieces free their
+		# bodies), so the cap can take the shards.
+		var settle: float = 20.0
+		while city.debris.active_count() + city.debris.reserved + HeroShatter.MIN_SHARDS > city.debris.cap and settle > 0.0:
+			await wait(0.25)
+			settle -= 0.25
 		var g: BuildingGrid = lm.grid
 		for i: int in g.size():
 			if g.coords(i).y == 0 and g.type[i] == BuildingGrid.Cell.COLUMN:
