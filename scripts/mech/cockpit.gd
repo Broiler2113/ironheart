@@ -2,10 +2,11 @@ class_name Cockpit
 extends Node3D
 ## Diegetic cockpit interior built around the pilot's eye point (spec v2.1 1 & 2):
 ## - Required nodes: Camera_Eye, GlassRegion_*, Strut_*, Screen_S1..S7, Panel_*, Light_*.
-## - Glass HUD: GlassHudViewport (transparent SubViewport) projected onto every
-##   non-shattered GlassRegion with shaders/glass_hud.gdshader (additive, depth-tested).
-## - World-to-glass ray projection checks strut AABBs first (blind spots emit
-##   edge indicators) and maps hits to glass UV.
+## - Glass HUD: GlassHudViewport (transparent SubViewport), one flat canvas over
+##   the whole window, pillars included (`hud_rect`); PostFx draws it with
+##   shaders/glass_hud.gdshader through `hud_projection`.
+## - `project_world_to_glass` finds a world point on that canvas, and whether
+##   it is seen through an intact pane or hides behind a strut.
 ## - All 7 required physical screens S1..S7 with SubViewport bindings and full
 ##   v2 7.3 panel controls with identical hotkey mirrors.
 
@@ -15,11 +16,17 @@ const WINDOW_SIZE := Vector2(4.8, 1.9)
 const WINDOW_CENTER_Y: float = 0.45
 const SCREEN_SIZE := Vector2(0.56, 0.35)
 const SIDE_SCREEN_SIZE := Vector2(0.58, 0.36)
-## The opening of the kit's screen bezel.
+## The opening of the kit's screen bezel, and its outside.
 const BEZEL := Vector2(0.54, 0.34)
+const BEZEL_OUTER := Vector2(0.61, 0.41)
 ## Console screens render at this many pixels per layout pixel (crisp text and lines).
 const SCREEN_SUPERSAMPLE: int = 2
 const GLASS_HUD_SHADER: Shader = preload("res://shaders/glass_hud.gdshader")
+## Glass HUD canvas pixels per tangent of the view: one is a screen pixel at
+## 1080p in the default 100 degree view (960 / tan 50).
+const HUD_PX: float = 806.0
+## The glass HUD renders at this many pixels per canvas pixel.
+const HUD_SUPERSAMPLE: float = 1.5
 ## Lamps above the window: caution, alarm, reactor, heat.
 const LAMP_COLORS: Array[Color] = [Color(1.0, 0.65, 0.15), Color(1.0, 0.15, 0.1), Color(0.6, 1.0, 0.7), Color(1.0, 0.4, 0.1)]
 const LIGHT_NORMAL := Color(0.75, 0.85, 1.0)
@@ -57,6 +64,9 @@ var glass_regions: Array[GlassRegion] = []
 var strut_boxes: Array[AABB] = []
 var glass_hud_viewport: SubViewport = null
 var glass_hud: HudCanvas = null
+## The glass HUD's canvas seen from the eye, in tangents of the view (x right, y up).
+var hud_rect := Rect2(-1.16, -0.21, 2.32, 0.66)
+var hud_mat: ShaderMaterial = null  ## draws the canvas (on PostFx's layer)
 var interior_light: OmniLight3D = null
 var flash_light: OmniLight3D = null
 var console_top: Node3D = null
@@ -107,6 +117,7 @@ func build(p_def: CockpitDef = null) -> void:
 		def = p_def if p_def != null else (bank.get_def(CockpitBank.DEFAULT_ID) if bank else null)
 	if def:
 		eye_position = def.eye_position
+		hud_rect = def.hud_rect
 		exposure_multiplier = def.exposure_multiplier()
 		view_coverage = def.view_coverage()
 	else:
@@ -191,6 +202,7 @@ func build(p_def: CockpitDef = null) -> void:
 	# GlassHudViewport + diegetic Glass HUD + GlassRegions from CockpitDef.
 	_build_glass_hud_viewport()
 	_build_glass_regions_from_def()
+	_fit_glass_hud()
 
 	interior_light = OmniLight3D.new()
 	interior_light.name = "Light_Interior"
@@ -252,12 +264,13 @@ func _clear_interior() -> void:
 	_glass_mat = null
 	glass_hud_viewport = null
 	glass_hud = null
+	hud_mat = null
 
 
 func _build_glass_hud_viewport() -> void:
 	glass_hud_viewport = SubViewport.new()
 	glass_hud_viewport.name = "GlassHudViewport"
-	glass_hud_viewport.size = HudCanvas.VIEWPORT_SIZE
+	glass_hud_viewport.size_2d_override_stretch = true
 	glass_hud_viewport.transparent_bg = true
 	glass_hud_viewport.disable_3d = true
 	glass_hud_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -267,6 +280,45 @@ func _build_glass_hud_viewport() -> void:
 	glass_hud.mech = mech
 	glass_hud.cockpit = self
 	glass_hud_viewport.add_child(glass_hud)
+	hud_mat = ShaderMaterial.new()
+	hud_mat.shader = GLASS_HUD_SHADER
+	hud_mat.set_shader_parameter(&"hud_tex", glass_hud_viewport.get_texture())
+
+
+## Sizes the HUD's canvas to the window; a larger HUD scale leaves it fewer,
+## bigger pixels.
+func _fit_glass_hud() -> void:
+	var px: Vector2 = hud_rect.size * HUD_PX
+	var canvas := Vector2i((px / clampf(Settings.hud_scale, 0.8, 1.5)).round())
+	glass_hud_viewport.size = Vector2i((px * HUD_SUPERSAMPLE).round())
+	glass_hud_viewport.size_2d_override = canvas
+	glass_hud.size = Vector2(canvas)
+	hud_mat.set_shader_parameter(&"px", Vector2.ONE / glass_hud.size)
+	var corners: Array[Vector4] = []
+	for r: GlassRegion in glass_regions:
+		var o: Rect2 = r.opening.grow(0.07)  # with the pane's edge under the frame
+		var a: Vector2 = hud_px(Vector2(o.position.x, o.end.y)) / glass_hud.size
+		var b: Vector2 = hud_px(Vector2(o.end.x, o.position.y)) / glass_hud.size
+		corners.append(Vector4(a.x, a.y, b.x, b.y))
+	corners.resize(4)
+	hud_mat.set_shader_parameter(&"panes", corners)
+
+
+## A direction (tangents of the view from the eye) in glass HUD canvas pixels.
+func hud_px(at: Vector2) -> Vector2:
+	return Vector2(at.x - hud_rect.position.x, hud_rect.end.y - at.y) / hud_rect.size * glass_hud.size
+
+
+## The intact panes' clear glass inside the default view, in canvas pixels.
+func hud_panes() -> Array[Rect2]:
+	var half := Vector2(1.0, 9.0 / 16.0) * tan(deg_to_rad(Settings.fov) * 0.5)
+	var out: Array[Rect2] = []
+	for r: GlassRegion in glass_regions:
+		var o: Rect2 = r.opening.intersection(Rect2(-half, half * 2.0))
+		if not r.shattered and o.has_area():
+			var at: Vector2 = hud_px(Vector2(o.position.x, o.end.y))
+			out.append(Rect2(at, hud_px(Vector2(o.end.x, o.position.y)) - at))
+	return out
 
 
 func _build_glass_regions_from_def() -> void:
@@ -297,7 +349,7 @@ func _build_glass_regions_from_def() -> void:
 				pane.get("id", &"pane") as StringName,
 				pane.get("center", Vector3(0.0, WINDOW_CENTER_Y, WINDOW_Z)) as Vector3,
 				pane.get("size", Vector2(2.0, 1.4)) as Vector2,
-				pane.get("uv_rect", Rect2(0.0, 0.0, 1.0, 1.0)) as Rect2,
+				pane.get("opening", Rect2()) as Rect2,
 				b,
 				float(pane.get("hp", 100.0)),
 				int(pane.get("seed", 1))
@@ -305,7 +357,7 @@ func _build_glass_regions_from_def() -> void:
 			_attach_glass_region(region)
 	else:
 		var region := GlassRegion.make(&"main", Vector3(0.0, WINDOW_CENTER_Y, WINDOW_Z),
-			WINDOW_SIZE, Rect2(0.0, 0.0, 1.0, 1.0), Basis.IDENTITY, 100.0, 1)
+			WINDOW_SIZE, hud_rect, Basis.IDENTITY, 100.0, 1)
 		_attach_glass_region(region)
 	if not glass_regions.is_empty():
 		glass = glass_regions[0].glass_mesh
@@ -351,25 +403,6 @@ func _attach_glass_region(region: GlassRegion) -> void:
 	add_child(g_mesh)
 	region.glass_mesh = g_mesh
 	region.glass_mat = _glass_mat
-
-	# Additive depth-tested Glass HUD projection quad sitting 4 mm inside the pane.
-	var h_mesh := MeshInstance3D.new()
-	h_mesh.name = "GlassHudQuad_%s" % String(region.id)
-	var hq := QuadMesh.new()
-	hq.size = region.size
-	h_mesh.mesh = hq
-	h_mesh.position = region.local_center + region.local_basis.z * 0.004
-	h_mesh.basis = region.local_basis
-	var h_mat := ShaderMaterial.new()
-	h_mat.shader = GLASS_HUD_SHADER
-	h_mat.set_shader_parameter(&"hud_tex", glass_hud_viewport.get_texture())
-	h_mat.set_shader_parameter(&"uv_rect", Vector4(region.uv_rect.position.x, region.uv_rect.position.y, region.uv_rect.size.x, region.uv_rect.size.y))
-	h_mat.set_shader_parameter(&"shattered", 1.0 if region.shattered else 0.0)
-	h_mesh.material_override = h_mat
-	h_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(h_mesh)
-	region.hud_mesh = h_mesh
-	region.hud_mat = h_mat
 	glass_regions.append(region)
 
 
@@ -435,86 +468,62 @@ func screen_quad_by_id(sid: StringName) -> MeshInstance3D:
 
 # --- glass projection algorithm (spec v2.1 1.3) ----------------------------------
 
-## Casts a ray from the pilot eye toward `world_pos`, testing physical struts
-## first (creating genuine blind spots) and then every non-shattered GlassRegion.
-## Returns {visible: bool, uv: Vector2, region_id: StringName, occluded_by_strut: bool,
-## edge_dir: Vector2}.
+## Where `world_pos` shows on the glass HUD's canvas, seen from the pilot's eye.
+## Returns {uv: canvas UV (outside 0..1 off the canvas, far out for a point
+## behind the pilot), front: ahead of the eye, on_glass: on the window and not
+## in a shattered pane, visible: through an intact pane with no strut before
+## it, occluded_by_strut}.
 func project_world_to_glass(world_pos: Vector3, custom_eye_world: Vector3 = Vector3.INF) -> Dictionary:
-	var eye_local: Vector3 = eye_position
-	var target_local: Vector3 = world_pos
+	var eye: Vector3 = eye_position
+	var target: Vector3 = world_pos
 	if is_inside_tree():
-		var eye_world: Vector3
+		var eye_world: Vector3 = to_global(eye_position)
 		if custom_eye_world.is_finite():
 			eye_world = custom_eye_world
 		elif mech and mech.rig:
-			var nominal_world: Vector3 = to_global(eye_position)
-			var live_world: Vector3 = mech.rig.global_position
-			eye_world = live_world.lerp(nominal_world, clampf(Settings.hud_stabilisation, 0.0, 1.0))
-		else:
-			eye_world = to_global(eye_position)
-		eye_local = to_local(eye_world)
-		target_local = to_local(world_pos)
+			eye_world = mech.rig.global_position.lerp(eye_world, clampf(Settings.hud_stabilisation, 0.0, 1.0))
+		eye = to_local(eye_world)
+		target = to_local(world_pos)
 	elif custom_eye_world.is_finite():
-		eye_local = custom_eye_world
-
-	var ray_dir: Vector3 = target_local - eye_local
-	if ray_dir.length_squared() < 0.00001:
-		return {"visible": false, "uv": Vector2(0.5, 0.5), "region_id": &"", "occluded_by_strut": false, "edge_dir": Vector2.RIGHT}
-	ray_dir = ray_dir.normalized()
-
-	# Find nearest glass pane hit.
-	var best_t: float = INF
-	var best_region: GlassRegion = null
-	var best_uv := Vector2(0.5, 0.5)
+		eye = custom_eye_world
+	var ray: Vector3 = target - eye
+	var front: bool = ray.z < -0.05
+	var at: Vector2  # tangents from the nominal eye, on the window's plane
+	if front:
+		var hit: Vector3 = eye + ray * ((WINDOW_Z - eye.z) / ray.z) - eye_position
+		at = Vector2(hit.x, hit.y) / (eye_position.z - WINDOW_Z)
+	else:
+		var side := Vector2(ray.x, ray.y)
+		at = (side.normalized() if side.length_squared() > 0.0001 else Vector2(0.0, -1.0)) * 40.0
+	var uv: Vector2 = Vector2(at.x - hud_rect.position.x, hud_rect.end.y - at.y) / hud_rect.size
+	var intact: bool = false
+	var broken: bool = false
 	for r: GlassRegion in glass_regions:
-		if r.shattered:
-			continue
-		var res: Dictionary = r.intersect_local_ray(eye_local, ray_dir)
-		if bool(res["hit"]) and float(res["t"]) < best_t:
-			best_t = float(res["t"])
-			best_region = r
-			best_uv = res["hud_uv"] as Vector2
-
-	# Test whether any physical strut occludes the ray before/at the glass pane.
-	var strut_hit: bool = false
-	for box: AABB in strut_boxes:
-		var hit_p: Variant = box.intersects_ray(eye_local, ray_dir)
-		if hit_p != null:
-			var st: float = eye_local.distance_to(hit_p as Vector3)
-			if st <= best_t + 0.15:
-				strut_hit = true
-				break
-
-	if best_region != null and not strut_hit:
-		return {
-			"visible": true,
-			"uv": best_uv,
-			"region_id": best_region.id,
-			"occluded_by_strut": false,
-			"edge_dir": Vector2.ZERO,
-		}
-
-	# Occluded by strut, outside window bounds, or shattered: map to nearest non-shattered glass edge.
-	var edge_uv := Vector2(0.5, 0.5)
-	var edge_dir := Vector2(ray_dir.x, -ray_dir.y).normalized()
-	var best_dot: float = -INF
-	for r: GlassRegion in glass_regions:
-		if r.shattered:
-			continue
-		var to_r: Vector3 = (r.local_center - eye_local).normalized()
-		var sc: float = to_r.dot(ray_dir)
-		if sc > best_dot:
-			best_dot = sc
-			var e: Dictionary = r.nearest_edge_uv(eye_local, ray_dir)
-			edge_uv = e["hud_uv"] as Vector2
-			edge_dir = e["dir"] as Vector2
+		if r.hit_by(eye, ray):
+			broken = broken or r.shattered
+			intact = intact or not r.shattered
+	var strut: bool = strut_boxes.any(func(box: AABB) -> bool: return box.intersects_ray(eye, ray) != null)
 	return {
-		"visible": false,
-		"uv": edge_uv,
-		"region_id": &"",
-		"occluded_by_strut": strut_hit,
-		"edge_dir": edge_dir,
+		"uv": uv,
+		"front": front,
+		"on_glass": front and Rect2(0.0, 0.0, 1.0, 1.0).has_point(uv) and (intact or not broken),
+		"visible": intact and not strut,
+		"occluded_by_strut": strut,
 	}
+
+
+## Screen UV to glass HUD canvas UV (homogeneous) through `cam`: the pixel's
+## ray from the camera, met with the window's plane.
+func hud_projection(cam: Camera3D, aspect: float) -> Basis:
+	var half: float = tan(deg_to_rad(cam.fov) * 0.5)
+	var ray: Basis = global_basis.inverse() * cam.global_basis \
+		* Basis(Vector3(2.0 * half * aspect, 0.0, 0.0), Vector3(0.0, -2.0 * half, 0.0), Vector3(-half * aspect, half, -1.0))
+	var from: Vector3 = to_local(cam.global_position)
+	var depth: float = eye_position.z - WINDOW_Z
+	var k: Vector2 = Vector2(from.z - WINDOW_Z, from.z - WINDOW_Z) / (depth * hud_rect.size)
+	var shift := Vector2((from.x - eye_position.x) / depth - hud_rect.position.x,
+		hud_rect.end.y - (from.y - eye_position.y) / depth) / hud_rect.size
+	return Basis(Vector3(k.x, 0.0, 0.0), Vector3(0.0, -k.y, 0.0), Vector3(-shift.x, -shift.y, -1.0)) * ray
 
 
 func set_glass_hud_state(degradation: float, emp: float, power_dim: float) -> void:
@@ -526,18 +535,17 @@ func set_glass_hud_state(degradation: float, emp: float, power_dim: float) -> vo
 
 func _sync_glass_hud_uniforms() -> void:
 	var red_flk: float = 1.0 if (Settings.reduced_flicker or Settings.reduced_effects) else 0.0
-	var crack_amt: float = glass_state.damage()
-	for r: GlassRegion in glass_regions:
-		if r.hud_mat == null:
-			continue
-		r.hud_mat.set_shader_parameter(&"brightness", Settings.hud_brightness)
-		r.hud_mat.set_shader_parameter(&"contrast", Settings.hud_contrast)
-		r.hud_mat.set_shader_parameter(&"degradation", _hud_degradation)
-		r.hud_mat.set_shader_parameter(&"emp", _hud_emp)
-		r.hud_mat.set_shader_parameter(&"power_dim", _hud_power_dim)
-		r.hud_mat.set_shader_parameter(&"crack_amount", clampf(maxf(crack_amt, r.damage_fraction()), 0.0, 1.0))
-		r.hud_mat.set_shader_parameter(&"reduced_flicker", red_flk)
-		r.hud_mat.set_shader_parameter(&"shattered", 1.0 if r.shattered else 0.0)
+	var state := Vector4.ZERO
+	for i: int in mini(glass_regions.size(), 4):
+		state[i] = 2.0 if glass_regions[i].shattered else glass_regions[i].damage_fraction()
+	hud_mat.set_shader_parameter(&"brightness", Settings.hud_brightness)
+	hud_mat.set_shader_parameter(&"contrast", Settings.hud_contrast)
+	hud_mat.set_shader_parameter(&"degradation", _hud_degradation)
+	hud_mat.set_shader_parameter(&"emp", _hud_emp)
+	hud_mat.set_shader_parameter(&"power_dim", _hud_power_dim)
+	hud_mat.set_shader_parameter(&"crack_amount", clampf(glass_state.damage(), 0.0, 1.0))
+	hud_mat.set_shader_parameter(&"pane_damage", state)
+	hud_mat.set_shader_parameter(&"reduced_flicker", red_flk)
 
 
 func shattered_fraction() -> float:
@@ -791,6 +799,7 @@ func _on_settings_changed() -> void:
 	if VfxManager.gore_scale() == 0.0:
 		glass_state.blood = 0.0
 		glass_state.streaks = 0.0
+	_fit_glass_hud()
 	_sync_glass_hud_uniforms()
 
 

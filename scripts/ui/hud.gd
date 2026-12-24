@@ -49,8 +49,8 @@ func _probed_process(delta: float) -> void:
 		degradation = mech.integrity.hud_degradation()
 	var glitch: float = mech.cockpit.hud_glitch_pulse if mech and mech.cockpit else 0.0
 	emp = clampf(_emp_left / 0.3, 0.0, 1.0)
-	if canvas:
-		canvas.visible = _emp_left < 0.15
 	if mech and mech.cockpit:
+		canvas = mech.cockpit.glass_hud  # a swapped cockpit builds a new one
+		canvas.visible = _emp_left < 0.15
 		var power_dim: float = clampf(mech.power.pool_mult if mech.power else 1.0, 0.25, 1.0)
 		mech.cockpit.set_glass_hud_state(clampf(degradation + glitch * 0.65, 0.0, 1.0), emp, power_dim)

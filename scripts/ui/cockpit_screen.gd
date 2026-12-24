@@ -103,6 +103,7 @@ func _ready() -> void:
 	_font = IconLibrary.hud_font("ui.font.hud_mono")
 	material = CRT
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED  # HudDraw's patterns
 	size = Vector2(SIZE)
 	screen_id = SCREEN_IDS[clampi(kind, 0, SCREEN_IDS.size() - 1)]
 	_refresh = float(kind) * (1.0 / float(SCREEN_IDS.size())) / REFRESH_HZ

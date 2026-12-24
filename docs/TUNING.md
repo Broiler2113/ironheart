@@ -1278,7 +1278,8 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 | price | Base credit cost before depth inflation and relic discounts | 300 – 1200 |
 | scene_path | Optional exterior/interior mesh scene path (empty uses procedural placeholder interior) | — |
 | eye_position | Default pilot eye offset inside cockpit local space (m) | `Vector3(0, 0.35..0.55, -0.4..-0.2)` |
-| glass_panes | Array of pane dictionaries (`id`, `center`, `size`, `rot_deg`, `uv_rect`, `hp`, `seed`) | 1 – 4 panes |
+| glass_panes | Array of pane dictionaries (`id`, `center`, `size`, `rot_deg`, `opening`, `hp`, `seed`); `opening` is the clear glass the eye sees in the pane, in tangents of the view (x right, y up), where the glass HUD puts its widgets: `test_cockpit_variants` casts rays through it | 1 – 4 panes |
+| hud_rect | The glass HUD's canvas: the whole window from the eye, pillars included, in tangents of the view; must hold every `opening` | within ±1.75 × -0.7..1.0 |
 | struts | Array of physical strut bounding boxes (`center`, `size`, `rot_deg`) creating genuine blind spots | 1 – 6 struts |
 | screen_layout | Mapping of all 7 required screens (`S1`..`S7`) to `{pos, size, rot_deg, look_at_eye}` | S1 – S7 |
 | panel_origin | Console deck origin for the 12 physical `Panel_*` controls (m) | `Vector3(0, -0.7..-0.4, -1.8..-1.3)` |

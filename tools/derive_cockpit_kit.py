@@ -358,22 +358,28 @@ def cockpit(cid, cfg):
         Vector((1, 1, (dash_y - FLOOR) / (hi.z - lo.z), 1))) @ Matrix.Translation(Vector((0, 0, -lo.z))))
     dress.append(riser)
 
-    # S5 and S6 stand on terminal pedestals, S7 hangs from a post
-    for sid in ("S5", "S6"):
+    # S5 and S6 stand on terminal pedestals and S7 hangs from a post; a screen over
+    # the dash (the slit's) sits on an arm from the front wall instead, or its stand
+    # would cross the window and the screens below it
+    for sid in ("S5", "S6", "S7"):
         s = cfg["screens"][sid]
         x, y, z = s["pos"]
-        foot = y - s["size"][1] / 2 - 0.02
-        ped = drop_mats(copy("mk/Prop_Computer"), {"M_Decal_Screen"})
-        keep_box(ped, (None, None, None), (None, None, 1.0))
-        lo, hi = bounds(ped)
-        k = (foot - FLOOR) / (hi.z - lo.z)
-        ped.data.transform(Matrix.Translation(B(x, FLOOR, z)) @ Matrix.Diagonal(
-            Vector((0.8, 0.8, k, 1))) @ Matrix.Translation(Vector((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z))))
-        dress.append(ped)
-    s = cfg["screens"]["S7"]
-    x, y, z = s["pos"]
-    top_y = y + s["size"][1] / 2
-    dress.append(put("Column_Simple", (0.07, CEIL - top_y, 0.12), (x, (CEIL + top_y) / 2, z - 0.06)))
+        if z - FRONT < 0.6:
+            reach = z - 0.05 - FRONT
+            dress.append(put("Column_Simple", (0.14, 0.14, reach), (x, y - 0.04, FRONT + reach / 2),
+                             turn=Matrix.Rotation(math.pi / 2, 4, "X")))
+        elif sid == "S7":
+            top_y = y + s["size"][1] / 2
+            dress.append(put("Column_Simple", (0.07, CEIL - top_y, 0.12), (x, (CEIL + top_y) / 2, z - 0.06)))
+        else:
+            foot = y - s["size"][1] / 2 - 0.02
+            ped = drop_mats(copy("mk/Prop_Computer"), {"M_Decal_Screen"})
+            keep_box(ped, (None, None, None), (None, None, 1.0))
+            lo, hi = bounds(ped)
+            k = (foot - FLOOR) / (hi.z - lo.z)
+            ped.data.transform(Matrix.Translation(B(x, FLOOR, z)) @ Matrix.Diagonal(
+                Vector((0.8, 0.8, k, 1))) @ Matrix.Translation(Vector((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z))))
+            dress.append(ped)
 
     dress = join(dress, "cockpit_%s__Dressing" % cid)
     dress.parent = r

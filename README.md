@@ -446,8 +446,8 @@ survival (also written to `user://balance_report.md`; the last report is in
 ## Spec v2.1 Features
 
 - **Diegetic Glass HUD & Six Cockpits:** All mission telemetry renders onto
-  cockpit windshield `GlassRegion` viewports and seven interior CRT screens
-  (`S1`–`S7`), with physical strut occlusion, crack/EMP/ECM degradation, and
+  the cockpit window (laid out so that no pillar or crossbar cuts it) and seven
+  interior CRT screens (`S1`–`S7`), with crack/EMP/ECM degradation, and
   zero enemy health bars or floating damage numbers. Six purchasable cockpit
   variants trade field of view and HUD glass space against cockpit exposure.
 - **Vision Assist & Gameplay Hooks:** Three sensor tiers unlock target/part

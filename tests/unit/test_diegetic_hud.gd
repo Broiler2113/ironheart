@@ -64,7 +64,7 @@ func test_degradation_and_glass_crack_reach_shader() -> void:
 	cp.build()
 	cp.glass_state.impact(Vector2(0.5, 0.5), 0.8)
 	cp.set_glass_hud_state(0.6, 0.25, 0.7)
-	var mat: ShaderMaterial = cp.glass_regions[0].hud_mat
+	var mat: ShaderMaterial = cp.hud_mat
 	assert_almost_eq(float(mat.get_shader_parameter(&"degradation")), 0.6, 0.01)
 	assert_almost_eq(float(mat.get_shader_parameter(&"emp")), 0.25, 0.01)
 	assert_almost_eq(float(mat.get_shader_parameter(&"power_dim")), 0.7, 0.01)

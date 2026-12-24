@@ -468,6 +468,14 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `test_assets` checks). `tests/capture/cockpit_capture.tscn` shoots the
   cockpits and all seven screens (`-- --state=battle --cockpits=<id>
   --capture-out=<dir>`, ~75 s).
+- User request: split windows never cut the glass HUD. `HudCanvas` is one
+  canvas over the whole window (`CockpitDef.hud_rect`), laid over the
+  finished picture by `PostFx` through `Cockpit.hud_projection`; each fixed
+  widget draws inside a zone on one pane (`HudCanvas.lay_out`: `nav`,
+  `alerts`, `foot`, `side`), warnings through `_alert_slot`, and marks on the
+  world cross the pillars. A new widget goes in a zone, never at a fixed
+  spot. A pane's `opening` in the bank is what the eye sees of it:
+  `test_cockpit_variants` checks it against the built cockpit.
 
 ## Run / test
 
@@ -661,7 +669,7 @@ script, scene and resource so they all get parsed.
 ## Spec v2.1 Addendum (X1–X9)
 
 - **X1 Impact system core:** `ImpactDirector` autoload (`autoload/impact_director.gd`), `ImpactConfig`, `ImpactBank` (`data/impact/impact_bank.tres`, 66 profiles), 7 subscribers (`CameraImpact`, `CockpitImpact`, `AudioImpact`, `VfxImpact`, `PhysicsImpact`, `DestructionImpact`, `HapticsImpact`), trauma/flash/photosensitivity (<=3 flashes/s) budgets, accessibility sliders & Reduced Effects preset, `scenes/dev/impact_lab.tscn`.
-- **X2 Diegetic HUD:** Flat overlay HUD removed (`Hud` is a `Node`, F3 `DebugOverlay` gated to debug builds only); glass projection (`Cockpit.project_world_to_glass` with strut occlusion), `HudCanvas` rendered into `GlassRegion` SubViewports, 7 screens S1..S7 (`CockpitScreen`), `ConditionEventBank` (12 events), strict zero-enemy-health audit (`HudWidgetRegistry`).
+- **X2 Diegetic HUD:** Flat overlay HUD removed (`Hud` is a `Node`, F3 `DebugOverlay` gated to debug builds only); glass projection (`Cockpit.project_world_to_glass`), `HudCanvas` over the whole window, 7 screens S1..S7 (`CockpitScreen`), `ConditionEventBank` (12 events), strict zero-enemy-health audit (`HudWidgetRegistry`).
 - **X3 Cockpit variants:** `CockpitDef` / `CockpitBank` (`data/mech/cockpit_bank.tres`) with 6 layouts, `GlassRegion` hit exposure multiplier, Hangar/Shop slot integration, save v9.
 - **X4 Vision assist:** `SensorTierDef` / `SensorTierBank` (`data/mech/sensor_tiers.tres`), tiered target/part frames, exact attack-shape `DangerZone` overlays, structural analysis, smoke/fog wireframe vision, ECM/weather/sensor degradation, pooling & frame cap.
 - **X5 Alert language & gameplay hooks:** Priority banners with anti-spam cooldowns, phase title cards, sound-only comms (`Comms`), `SyncSystem` (0–100% sync ratio), `EmergencyPower` (5-min reactor-loss countdown), `AnalysisScan` (tiered weak-point/structural reveal), `PatternReadout`, deterministic `BriefingConsensus` (3-node vote), live S7 pilot vitals.

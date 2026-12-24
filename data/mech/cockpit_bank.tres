@@ -15,19 +15,20 @@ glass_panes = Array[Dictionary]([{
 "center": Vector3(-1.12, 0.5, -2.1),
 "hp": 110.0,
 "id": &"left",
+"opening": Rect2(-0.99, -0.36, 0.85, 0.8),
 "rot_deg": Vector3(0, 0, 0),
 "seed": 11,
-"size": Vector2(1.9, 1.65),
-"uv_rect": Rect2(0.02, 0.05, 0.45, 0.9)
+"size": Vector2(1.9, 1.65)
 }, {
 "center": Vector3(1.12, 0.5, -2.1),
 "hp": 110.0,
 "id": &"right",
+"opening": Rect2(0.14, -0.36, 0.85, 0.8),
 "rot_deg": Vector3(0, 0, 0),
 "seed": 12,
-"size": Vector2(1.9, 1.65),
-"uv_rect": Rect2(0.53, 0.05, 0.45, 0.9)
+"size": Vector2(1.9, 1.65)
 }])
+hud_rect = Rect2(-1.14, -0.39, 2.28, 0.84)
 struts = Array[Dictionary]([{
 "center": Vector3(0, 0.5, -2.04),
 "rot_deg": Vector3(0, 0, 0),
@@ -104,27 +105,28 @@ glass_panes = Array[Dictionary]([{
 "center": Vector3(0, 0.56, -2.1),
 "hp": 85.0,
 "id": &"main",
+"opening": Rect2(-0.85, -0.42, 1.7, 1),
 "rot_deg": Vector3(0, 0, 0),
 "seed": 21,
-"size": Vector2(3.4, 2.05),
-"uv_rect": Rect2(0.16, 0.02, 0.68, 0.96)
+"size": Vector2(3.4, 2.05)
 }, {
 "center": Vector3(-2.05, 0.56, -1.65),
 "hp": 80.0,
 "id": &"side_l",
+"opening": Rect2(-1.73, -0.44, 0.62, 1.04),
 "rot_deg": Vector3(0, 38, 0),
 "seed": 22,
-"size": Vector2(1.15, 1.9),
-"uv_rect": Rect2(0, 0.04, 0.16, 0.92)
+"size": Vector2(1.15, 1.9)
 }, {
 "center": Vector3(2.05, 0.56, -1.65),
 "hp": 80.0,
 "id": &"side_r",
+"opening": Rect2(1.11, -0.24, 0.58, 0.84),
 "rot_deg": Vector3(0, -38, 0),
 "seed": 23,
-"size": Vector2(1.15, 1.9),
-"uv_rect": Rect2(0.84, 0.04, 0.16, 0.92)
+"size": Vector2(1.15, 1.9)
 }])
+hud_rect = Rect2(-1.73, -0.5, 3.46, 1.2)
 struts = Array[Dictionary]([{
 "center": Vector3(-1.74, 0.56, -2.02),
 "rot_deg": Vector3(0, 0, 0),
@@ -197,11 +199,12 @@ glass_panes = Array[Dictionary]([{
 "center": Vector3(0, 0.66, -2.1),
 "hp": 105.0,
 "id": &"visor_center",
+"opening": Rect2(-1.1, -0.21, 2.2, 0.66),
 "rot_deg": Vector3(0, 0, 0),
 "seed": 31,
-"size": Vector2(4.2, 1.32),
-"uv_rect": Rect2(0.04, 0.16, 0.92, 0.68)
+"size": Vector2(4.2, 1.32)
 }])
+hud_rect = Rect2(-1.16, -0.21, 2.32, 0.66)
 struts = Array[Dictionary]([{
 "center": Vector3(-2.18, 0.66, -2.04),
 "rot_deg": Vector3(0, 0, 0),
@@ -274,35 +277,36 @@ glass_panes = Array[Dictionary]([{
 "center": Vector3(-1.05, 0.96, -2.1),
 "hp": 115.0,
 "id": &"top_left",
+"opening": Rect2(-1.1, 0.1, 1, 0.38),
 "rot_deg": Vector3(0, 0, 0),
 "seed": 41,
-"size": Vector2(1.85, 0.78),
-"uv_rect": Rect2(0.03, 0.04, 0.44, 0.42)
+"size": Vector2(1.85, 0.78)
 }, {
 "center": Vector3(1.05, 0.96, -2.1),
 "hp": 115.0,
 "id": &"top_right",
+"opening": Rect2(0.1, 0.1, 1, 0.38),
 "rot_deg": Vector3(0, 0, 0),
 "seed": 42,
-"size": Vector2(1.85, 0.78),
-"uv_rect": Rect2(0.53, 0.04, 0.44, 0.42)
+"size": Vector2(1.85, 0.78)
 }, {
 "center": Vector3(-1.05, 0.06, -2.1),
 "hp": 115.0,
 "id": &"bot_left",
+"opening": Rect2(-1.06, -0.42, 0.95, 0.39),
 "rot_deg": Vector3(0, 0, 0),
 "seed": 43,
-"size": Vector2(1.85, 0.78),
-"uv_rect": Rect2(0.03, 0.54, 0.44, 0.42)
+"size": Vector2(1.85, 0.78)
 }, {
 "center": Vector3(1.05, 0.06, -2.1),
 "hp": 115.0,
 "id": &"bot_right",
+"opening": Rect2(0.11, -0.42, 0.95, 0.39),
 "rot_deg": Vector3(0, 0, 0),
 "seed": 44,
-"size": Vector2(1.85, 0.78),
-"uv_rect": Rect2(0.53, 0.54, 0.44, 0.42)
+"size": Vector2(1.85, 0.78)
 }])
+hud_rect = Rect2(-1.11, -0.42, 2.22, 0.91)
 struts = Array[Dictionary]([{
 "center": Vector3(0, 0.51, -2.04),
 "rot_deg": Vector3(0, 0, 0),
@@ -375,35 +379,36 @@ glass_panes = Array[Dictionary]([{
 "center": Vector3(0, 0.62, -2.05),
 "hp": 80.0,
 "id": &"front",
+"opening": Rect2(-0.73, -0.27, 1.46, 0.56),
 "rot_deg": Vector3(0, 0, 0),
 "seed": 51,
-"size": Vector2(2.6, 1.5),
-"uv_rect": Rect2(0.22, 0.25, 0.56, 0.7)
+"size": Vector2(2.6, 1.5)
 }, {
 "center": Vector3(0, 1.48, -1.48),
 "hp": 75.0,
 "id": &"upper",
+"opening": Rect2(-0.76, 0.45, 1.52, 0.17),
 "rot_deg": Vector3(42, 0, 0),
 "seed": 52,
-"size": Vector2(2.5, 1.15),
-"uv_rect": Rect2(0.22, 0, 0.56, 0.25)
+"size": Vector2(2.5, 1.15)
 }, {
 "center": Vector3(-1.78, 0.72, -1.48),
 "hp": 80.0,
 "id": &"dome_l",
+"opening": Rect2(-1.5, -0.06, 0.42, 0.66),
 "rot_deg": Vector3(0, 48, 0),
 "seed": 53,
-"size": Vector2(1.45, 1.45),
-"uv_rect": Rect2(0, 0.22, 0.22, 0.7)
+"size": Vector2(1.45, 1.45)
 }, {
 "center": Vector3(1.78, 0.72, -1.48),
 "hp": 80.0,
 "id": &"dome_r",
+"opening": Rect2(1.1, -0.25, 0.63, 0.89),
 "rot_deg": Vector3(0, -48, 0),
 "seed": 54,
-"size": Vector2(1.45, 1.45),
-"uv_rect": Rect2(0.78, 0.22, 0.22, 0.7)
+"size": Vector2(1.45, 1.45)
 }])
+hud_rect = Rect2(-1.73, -0.35, 3.46, 1.3)
 struts = Array[Dictionary]([{
 "center": Vector3(-1.34, 0.62, -1.98),
 "rot_deg": Vector3(0, 0, 0),
@@ -473,20 +478,21 @@ price_tier = 2
 price = 720
 eye_position = Vector3(0, 0.45, -0.35)
 glass_panes = Array[Dictionary]([{
-"center": Vector3(0, 0.72, -2.1),
+"center": Vector3(0, 0.62, -2.1),
 "hp": 150.0,
 "id": &"slit",
+"opening": Rect2(-0.81, -0.07, 1.62, 0.34),
 "rot_deg": Vector3(0, 0, 0),
 "seed": 61,
-"size": Vector2(3.1, 0.68),
-"uv_rect": Rect2(0.12, 0.32, 0.76, 0.36)
+"size": Vector2(3.1, 0.68)
 }])
+hud_rect = Rect2(-0.85, -0.07, 1.7, 0.34)
 struts = Array[Dictionary]([{
-"center": Vector3(-1.66, 0.72, -2.02),
+"center": Vector3(-1.66, 0.62, -2.02),
 "rot_deg": Vector3(0, 0, 0),
 "size": Vector3(0.24, 0.84, 0.28)
 }, {
-"center": Vector3(1.66, 0.72, -2.02),
+"center": Vector3(1.66, 0.62, -2.02),
 "rot_deg": Vector3(0, 0, 0),
 "size": Vector3(0.24, 0.84, 0.28)
 }])

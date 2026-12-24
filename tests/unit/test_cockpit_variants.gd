@@ -174,6 +174,79 @@ func test_split_cockpit_center_pillar_blind_spot_and_per_pane_shatter() -> void:
 	assert_true(bool(cp.project_world_to_glass(right_pt, eye_w)["visible"]), "intact right pane keeps HUD projection")
 
 
+func test_glass_hud_stays_whole_in_every_cockpit() -> void:
+	# User request: a window split by pillars or frames never cuts the glass HUD.
+	for d: CockpitDef in CockpitBank.get_bank().cockpits:
+		var cp := Cockpit.new()
+		add_child_autofree(cp)
+		cp.build(d)
+		var solid: Array = []  # [TriangleMesh, cockpit-to-mesh transform]
+		for mi: MeshInstance3D in cp.find_children("*", "MeshInstance3D", true, false):
+			var swings: bool = String(cp.get_path_to(mi)).contains("Hanger")
+			if not String(mi.name).contains("Glass") and not swings and mi.mesh != null:
+				solid.append([mi.mesh.generate_triangle_mesh(), mi.global_transform.affine_inverse() * cp.global_transform])
+		for r: GlassRegion in cp.glass_regions:
+			assert_true(cp.hud_rect.grow(0.001).encloses(r.opening), "%s: pane %s lies on the HUD's canvas" % [d.id, r.id])
+			var blocked := PackedVector2Array()
+			for iy: int in 13:
+				for ix: int in 25:
+					var at: Vector2 = r.opening.grow(-0.005).position + r.opening.grow(-0.005).size * Vector2(float(ix) / 24.0, float(iy) / 12.0)
+					var dir := Vector3(at.x, at.y, -1.0)
+					if solid.any(func(m: Array) -> bool:
+							var xf: Transform3D = m[1]
+							return not (m[0] as TriangleMesh).intersect_ray(xf * cp.eye_position, (xf.basis * dir).normalized()).is_empty()):
+						blocked.append(at)
+			assert_eq(blocked.size(), 0, "%s: nothing in front of pane %s (blocked at %s)" % [d.id, r.id, blocked])
+		_check_zones(cp, String(d.id))
+		if cp.glass_regions.size() > 1:  # one pane gone: the rest take its widgets
+			cp.glass_regions[0].apply_damage(999.0)
+			_check_zones(cp, "%s without %s" % [d.id, cp.glass_regions[0].id])
+
+
+## Every fixed widget's zone lies on one intact pane and off the others' zones.
+func _check_zones(cp: Cockpit, what: String) -> void:
+	var hud: HudCanvas = cp.glass_hud
+	var open: Array[Rect2] = cp.hud_panes()
+	hud.lay_out(open, cp.hud_px(Vector2.ZERO))
+	if open.all(func(p: Rect2) -> bool: return p.size.x < 220.0):
+		return  # only slivers of side glass are left in view
+	var zones: Array[Rect2] = [hud.nav, hud.foot]
+	zones.append_array(hud.alerts.filter(func(z: Rect2) -> bool: return z.has_area()))
+	for i: int in zones.size():
+		assert_true(open.any(func(p: Rect2) -> bool: return p.encloses(zones[i])), "%s: zone %d %s lies on one pane" % [what, i, zones[i]])
+		for j: int in i:
+			assert_false(zones[i].intersects(zones[j]), "%s: zones %d and %d apart" % [what, i, j])
+	assert_true(open.any(func(p: Rect2) -> bool: return p.encloses(hud.side)), "%s: the repair menu lies on one pane" % what)
+	if not cp.glass_regions.any(func(r: GlassRegion) -> bool: return r.shattered):
+		assert_gte(hud.nav.size.x, 340.0, "%s: room for the compass" % what)
+		assert_gte(minf(hud.side.size.x, hud.foot.size.x), 340.0, "%s: room for the repair menu and prompts" % what)
+		assert_gte(hud.side.size.y, 208.0, "%s: room for the repair menu's rows" % what)
+		assert_true(hud.alerts.any(func(z: Rect2) -> bool: return z.size.y >= 96.0), "%s: room for a phase card" % what)
+
+
+func test_glass_hud_shows_where_the_eye_looks() -> void:
+	# The canvas position of a world point (drawing) and the canvas position the
+	# shader finds under that point's pixel are the same, head turned and shaken.
+	var cp := Cockpit.new()
+	add_child_autofree(cp)
+	cp.build(CockpitBank.get_bank().get_def(&"split_dual_pane"))
+	cp.rotation = Vector3(0.2, 1.1, 0.0)
+	var cam := Camera3D.new()
+	cp.add_child(cam)
+	cam.fov = Settings.vertical_fov(100.0)
+	cam.position = cp.eye_position + Vector3(0.04, -0.03, 0.02)
+	cam.rotation = Vector3(-0.1, 0.25, 0.05)
+	cam.make_current()
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var to_canvas: Basis = cp.hud_projection(cam, view.x / view.y)
+	for at: Vector3 in [Vector3(0, 0, -50), Vector3(-30, 8, -60), Vector3(20, -9, -35)]:
+		var world: Vector3 = cp.to_global(cp.eye_position + at)
+		var px: Vector2 = cam.unproject_position(world) / view
+		var q: Vector3 = to_canvas * Vector3(px.x, px.y, 1.0)
+		var drawn: Vector2 = cp.project_world_to_glass(world, cam.global_position)["uv"]
+		assert_almost_eq(Vector2(q.x, q.y) / q.z, drawn, Vector2(0.001, 0.001), "point %s" % at)
+
+
 func test_shop_hangar_swap_and_save_load_migration() -> void:
 	# Verify shop can offer cockpits without duplicating owned ones.
 	var saw_cockpit: bool = false

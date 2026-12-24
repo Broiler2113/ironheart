@@ -5,7 +5,8 @@ extends CanvasLayer
 ## structure drops below half, constant lens dirt (shader), and a slight
 ## pixel filter (`Settings.pixelate`): blocks of 2 px up to 1080p, more above.
 ## The console screens are left out of the pixel filter: their corners go to
-## the shader each frame (up to `MAX_SCREENS` quads) and stay sharp.
+## the shader each frame (up to `MAX_SCREENS` quads) and stay sharp. The glass
+## HUD goes over it all, projected onto the window (`Cockpit.hud_mat`).
 
 const SHADER: Shader = preload("res://shaders/post_fx.gdshader")
 const PULSE_DECAY: float = 2.5  ## aberration lost per second
@@ -16,18 +17,22 @@ var mech: Mech = null
 var aberration: float = 0.0
 var vignette: float = 0.0
 var _mat := ShaderMaterial.new()
+var _glass := ColorRect.new()
 
 
 func setup(p_mech: Mech) -> void:
 	mech = p_mech
 	layer = 5
+	process_priority = 100  # after the cockpit and the camera have moved
 	_mat.shader = SHADER
 	var rect := ColorRect.new()
 	rect.name = "Screen"
-	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rect.material = _mat
-	add_child(rect)
+	_glass.name = "GlassHud"
+	for r: ColorRect in [rect, _glass]:
+		r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(r)
 	Events.mech_damaged.connect(_on_mech_damaged)
 
 
@@ -49,30 +54,37 @@ func _probed_process(delta: float) -> void:
 	_mat.set_shader_parameter(&"vignette", vignette)
 	_mat.set_shader_parameter(&"pixel", maxf(2.0, roundf(get_viewport().get_visible_rect().size.y / 540.0))
 		if Settings.pixelate else 1.0)
-	if Settings.pixelate:
-		_send_screens()
+	_send_screens()
 
 
-## The console screens' corners in screen UV, four per screen, for the
-## shader to keep out of the pixel filter.
+## Sends both materials the console screens' place in the view (the pixel filter
+## leaves the screens alone, the glass HUD hides behind their frames), and the
+## glass HUD its projection.
 func _send_screens() -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d()
+	_glass.visible = cam != null and mech != null and mech.cockpit != null and mech.rig != null and cam == mech.rig.camera
+	if not _glass.visible:
+		_mat.set_shader_parameter(&"screen_count", 0)
+		return
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	_glass.material = mech.cockpit.hud_mat
+	mech.cockpit.hud_mat.set_shader_parameter(&"to_canvas", mech.cockpit.hud_projection(cam, view.x / view.y))
+	_send_quads(_mat, cam, view, Vector2.ONE)
+	_send_quads(mech.cockpit.hud_mat, cam, view, Cockpit.BEZEL_OUTER / Cockpit.BEZEL)
+
+
+## The screens' corners in screen UV, four per screen, each screen `grow` times
+## its size.
+func _send_quads(mat: ShaderMaterial, cam: Camera3D, view: Vector2, grow: Vector2) -> void:
 	var corners := PackedVector2Array()
+	for q: MeshInstance3D in mech.cockpit.screen_quads:
+		var half: Vector2 = (q.mesh as QuadMesh).size * 0.5 * grow
+		var xf: Transform3D = q.global_transform
+		var pts: Array[Vector3] = [xf * Vector3(-half.x, -half.y, 0.0), xf * Vector3(half.x, -half.y, 0.0),
+			xf * Vector3(half.x, half.y, 0.0), xf * Vector3(-half.x, half.y, 0.0)]
+		if q.is_visible_in_tree() and not pts.any(func(p: Vector3) -> bool: return cam.is_position_behind(p)):
+			for p: Vector3 in pts:
+				corners.append(cam.unproject_position(p) / view)
+	mat.set_shader_parameter(&"screen_count", mini(corners.size() >> 2, MAX_SCREENS))
 	corners.resize(MAX_SCREENS * 4)
-	var n: int = 0
-	if cam != null and mech != null and mech.cockpit != null:
-		var view: Vector2 = get_viewport().get_visible_rect().size
-		for q: MeshInstance3D in mech.cockpit.screen_quads:
-			if n == MAX_SCREENS or not q.is_visible_in_tree():
-				break
-			var half: Vector2 = (q.mesh as QuadMesh).size * 0.5
-			var xf: Transform3D = q.global_transform
-			var pts: Array[Vector3] = [xf * Vector3(-half.x, -half.y, 0.0), xf * Vector3(half.x, -half.y, 0.0),
-				xf * Vector3(half.x, half.y, 0.0), xf * Vector3(-half.x, half.y, 0.0)]
-			if pts.any(func(p: Vector3) -> bool: return cam.is_position_behind(p)):
-				continue
-			for i: int in 4:
-				corners[n * 4 + i] = cam.unproject_position(pts[i]) / view
-			n += 1
-	_mat.set_shader_parameter(&"screens", corners)
-	_mat.set_shader_parameter(&"screen_count", n)
+	mat.set_shader_parameter(&"screens", corners)

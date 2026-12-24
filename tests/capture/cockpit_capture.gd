@@ -4,13 +4,13 @@ extends Arena
 ## real renderer; the city is built for the map screen and drawn only with
 ## --city:
 ##   xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --audio-driver Dummy --resolution 1920x1080 \
-##     res://tests/capture/cockpit_capture.tscn -- --capture-out=user://cockpits [--state=battle] [--cockpits=<id>,<id>] [--city]
-## States: calm; battle (hurt mech and monster, an attack winding up, a
+##     res://tests/capture/cockpit_capture.tscn -- --capture-out=user://cockpits [--state=battle,alerts] [--cockpits=<id>,<id>] [--city]
+## States (one or more, comma separated): calm; battle (hurt mech and monster, an attack winding up, a
 ## mission, an aircraft on call); repair (the menu); alerts (every warning at
 ## once, a reactor on reserve); phase (the phase card and cut-in).
 
 var out: String = "user://cockpits"
-var state: String = "battle"
+var states: PackedStringArray = ["battle"]
 var ids: PackedStringArray = []
 var show_city: bool = false
 
@@ -23,7 +23,7 @@ func _init() -> void:
 			"--capture-out":
 				out = v
 			"--state":
-				state = v
+				states = v.split(",", false)
 			"--cockpits":
 				ids = v.split(",", false)
 			"--city":
@@ -60,24 +60,28 @@ func _shoot() -> void:
 			ids.append(String(d.id))
 	for i: int in ids.size():
 		mech.cockpit.swap_cockpit(bank.get_def(StringName(ids[i])))
-		if state != "calm":
-			say()
-		await _frames(30)  # the upscaler settles
-		await _save(get_viewport().get_texture(), "%s_%s" % [state, ids[i]])
+		if states[0] != "calm":
+			Events.comms.emit("CONTROL: Hostile is wounded. Keep the pressure on its left side, the site cannot take much more.", 600.0)
+			Events.objective_changed.emit("PROTECT THE POWER STATION")
+		await _frames(26)  # the upscaler settles
+		for s: String in states:
+			say(s)
+			await _frames(4)
+			await _save(get_viewport().get_texture(), "%s_%s" % [s, ids[i]])
 	var sheet := Image.create_empty(CockpitScreen.SIZE.x * 8, CockpitScreen.SIZE.y * 4, false, Image.FORMAT_RGBA8)
 	for i: int in 7:
 		var img: Image = (mech.cockpit.screens[i].get_parent() as SubViewport).get_texture().get_image()
 		img.convert(Image.FORMAT_RGBA8)
 		@warning_ignore("integer_division")
 		sheet.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(i % 4, i / 4) * img.get_size())
-	sheet.save_png("%s/%s_screens.png" % [out, state])
+	sheet.save_png("%s/%s_screens.png" % [out, states[-1]])
 	print("cockpit_capture: ", ProjectSettings.globalize_path(out))
 	get_tree().quit(0)
 
 
 func stage() -> void:
 	mech.input.aim_target = monster.global_position + Vector3.UP * 30.0
-	if state == "calm":
+	if states[0] == "calm":
 		return
 	var it: MechIntegrity = mech.integrity
 	for c: StringName in [&"left_arm", &"torso", &"sensors", &"legs", &"cockpit"]:
@@ -103,20 +107,25 @@ func stage() -> void:
 	add_child(tracker)
 	tracker.setup(self, def, &"fast")
 	tracker.objective.site_hp = def.site_hp * 0.7
-	if state == "repair":
-		it.menu_open = true
-		it.menu_index = it.ids.find(&"torso")
 
 
-## What the HUD only hears about as it happens, said again to each cockpit.
-func say() -> void:
+## Turns the cockpit to `s`: what the last state said goes first.
+func say(s: String) -> void:
+	if s == "calm":
+		return
+	var glass: HudCanvas = mech.cockpit.glass_hud
+	glass.active_banners.clear()
+	glass.active_phase_card = {}
+	glass.threats.clear()
+	Events.enemy_lock_warning.emit(false, Vector3.ZERO)
+	var it: MechIntegrity = mech.integrity
+	it.menu_open = s == "repair"
+	it.menu_index = it.ids.find(&"torso")
+	it.hp[&"reactor"] = it.max_hp(&"reactor") * (0.2 if s == "alerts" else 1.0)
 	mech.heat.heat = mech.heat.max_heat * 0.82
-	Events.comms.emit("CONTROL: Hostile is wounded. Keep the pressure on its left side, the site cannot take much more.", 600.0)
-	Events.objective_changed.emit("PROTECT THE POWER STATION")
-	if state == "phase":
+	if s == "phase":
 		Events.phase_changed.emit(1, 2)
-	elif state == "alerts":
-		mech.integrity.hp[&"reactor"] = mech.integrity.max_hp(&"reactor") * 0.2
+	elif s == "alerts":
 		Events.condition_event.emit(&"WEAPON_DISABLED", "LEFT ARM")
 		Events.condition_event.emit(&"ARMOR_BREACH", "TORSO")
 		Events.enemy_lock_warning.emit(true, monster.global_position)

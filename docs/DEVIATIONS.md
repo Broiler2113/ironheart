@@ -1603,7 +1603,7 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   screen UV at any resolution.
 - The pixel filter leaves the console screens alone: `PostFx` sends their
   projected corners every frame and `post_fx.gdshader` samples those pixels
-  unblocked. The world, the glass HUD and the cockpit around them keep it.
+  unblocked. The world and the cockpit around them keep it.
 
 ### User request: more visual console screens
 
@@ -1632,3 +1632,41 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   `mission_<kind>`, `dmg_<category>`), and `test_assets` fails when content
   is added without one. They replace the 26 of the asset pass, of which one
   was in use.
+
+### User request: cockpits that split the window don't cut the glass HUD
+
+Spec v2.1 1.3 draws the HUD additively on each pane's quad, depth-tested, so
+pillars and crossbars cut it in half and whatever met one became an edge
+arrow. Instead:
+
+- The HUD is one flat canvas over the whole window, pillars included
+  (`CockpitDef.hud_rect`; one canvas pixel is one screen pixel at 1080p in
+  the default view). `PostFx` lays it over the finished picture through the
+  pilot's camera (`Cockpit.hud_projection`, `glass_hud.gdshader`), so it
+  still stays put on the window as the head moves, but no frame hides it and
+  neither the upscaler nor the pixel filter blurs it. Console screens in
+  front of the window still hide it. It is ordinary alpha with a dark halo:
+  additive amber vanished on a bright sky and on white frames.
+- Every fixed widget (compass and speed, warnings, prompts, repair menu) has
+  a zone that lies on one pane (`HudCanvas.lay_out`). With one wide pane they
+  stand over, under and beside the reticle; with split panes the left ones
+  take the compass and the repair menu, the right ones warnings and prompts.
+  A pane that shatters shows nothing and the others take its widgets.
+  Warnings are one list, the most urgent first, that runs through the zones,
+  so two never overlap.
+- The reticle, target frames, ground zones and projectile arcs belong to the
+  world behind the glass and cross the pillars whole. A target hidden behind
+  a pillar keeps its frame, dashed; arrows are left for targets outside the
+  window. A blind spot is still blind: only the tracked frame shows there.
+- What the eye sees of each pane is measured, not derived (neighbouring
+  frames and side screens cover parts of some): `opening` in the bank.
+  `test_cockpit_variants` casts rays through every opening of the built
+  cockpits, checks each widget's zone lies on one pane, with a pane broken
+  too, and that the shader and the drawing agree on where things are.
+- The narrow slit's three upper screens stood on pedestals and a post in
+  front of its window and other screens; they hang on arms from the front
+  wall now, and its window sits 0.1 m lower so the reticle is on the glass.
+- A target's name tag that would print across the reticle stands beside it.
+  Short of power the glass dims to half, not to a third, so its warnings stay
+  readable. The hatched and hex patterns repeat now; they never had, so
+  banner ends and danger zones were solid blocks.

@@ -1,13 +1,21 @@
-shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+shader_type canvas_item;
+render_mode blend_premul_alpha, unshaded;
 
-// Diegetic Glass HUD projection (spec v2.1 1.3):
-// Displays a region of GlassHudViewport on a cockpit window pane. Depth-tested
-// so interior struts and frames occlude it; cracks, sensor damage, EMP and
-// power loss distort, dim or blank it; shattered panes draw nothing.
+// The glass HUD (spec v2.1 1.3): the GlassHudViewport's canvas lies on the
+// window's plane and is seen through the pilot's camera. It goes over the
+// finished picture (PostFx), so pillars never cut it and the upscaler and the
+// pixel filter leave it sharp; the console screens standing before the window
+// still hide it. A dark halo keeps the lines readable on sky and frames.
+// Cracks, sensor damage, EMP and power loss distort, dim or blank it, and a
+// shattered pane shows none of it.
 
-uniform sampler2D hud_tex : source_color, filter_linear;
-uniform vec4 uv_rect = vec4(0.0, 0.0, 1.0, 1.0); // x, y, width, height in GlassHudViewport
+#include "res://shaders/console_quads.gdshaderinc"
+
+uniform sampler2D hud_tex : filter_linear, repeat_disable; // premultiplied
+uniform mat3 to_canvas; // screen UV to canvas UV (homogeneous)
+uniform vec2 px = vec2(0.0005); // one canvas pixel in canvas UV
+uniform vec4 panes[4]; // canvas UV corners (left, top, right, bottom)
+uniform vec4 pane_damage = vec4(0.0); // 0..1 per pane, 2 when shattered
 uniform float brightness = 1.0;
 uniform float contrast = 1.0;
 uniform float degradation = 0.0;
@@ -15,39 +23,57 @@ uniform float emp = 0.0;
 uniform float power_dim = 1.0;
 uniform float crack_amount = 0.0;
 uniform float reduced_flicker = 0.0;
-uniform float shattered = 0.0;
+uniform float halo = 0.6;
+
+const vec2 AROUND[8] = { vec2(1.0, 0.0), vec2(0.7, 0.7), vec2(0.0, 1.0), vec2(-0.7, 0.7),
+	vec2(-1.0, 0.0), vec2(-0.7, -0.7), vec2(0.0, -1.0), vec2(0.7, -0.7) };
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
 void fragment() {
-	if (shattered > 0.5) {
+	vec3 q = to_canvas * vec3(SCREEN_UV, 1.0);
+	vec2 at = q.xy / q.z;
+	if (q.z <= 0.0 || at != clamp(at, vec2(0.0), vec2(1.0)) || on_console(SCREEN_UV)) {
 		discard;
 	}
-	vec2 uv = uv_rect.xy + UV * uv_rect.zw;
+	float crack = crack_amount;
+	for (int i = 0; i < 4; i++) {
+		if (all(greaterThan(at, panes[i].xy)) && all(lessThan(at, panes[i].zw))) {
+			if (pane_damage[i] > 1.0) {
+				discard;
+			}
+			crack = max(crack, pane_damage[i]);
+		}
+	}
+	vec2 uv = at;
 	float g = clamp(degradation + emp, 0.0, 1.0);
-	float flk_scale = mix(1.0, 0.15, reduced_flicker);
-	// Crack local refraction / smear of projected HUD lines.
-	if (crack_amount > 0.01) {
-		vec2 j = vec2(hash(floor(UV * 36.0) + vec2(3.1)), hash(floor(UV * 36.0) + vec2(7.7))) - 0.5;
-		uv += j * 0.012 * crack_amount;
+	float calm = mix(1.0, 0.15, reduced_flicker);
+	// Cracks refract the lines behind them.
+	if (crack > 0.01) {
+		vec2 cell = floor(at / (px * 45.0));
+		uv += (vec2(hash(cell + 3.1), hash(cell + 7.7)) - 0.5) * 22.0 * px * crack;
 	}
-	// Sensor degradation & EMP horizontal tearing bands.
+	// Sensor damage and EMP tear it in bands.
 	if (g > 0.01) {
-		float band = step(0.97 - g * 0.16, hash(vec2(floor(uv.y * 42.0), floor(TIME * 10.0 * flk_scale))));
-		uv.x += band * (hash(vec2(floor(TIME * 24.0 * flk_scale), floor(uv.y * 42.0))) - 0.5) * 0.05 * g * flk_scale;
+		float row = floor(uv.y * 42.0);
+		float band = step(0.97 - g * 0.16, hash(vec2(row, floor(TIME * 10.0 * calm))));
+		uv.x += band * (hash(vec2(floor(TIME * 24.0 * calm), row)) - 0.5) * 0.05 * g * calm;
 	}
-	float ca = (0.0005 + 0.004 * g) * flk_scale;
-	vec4 sample_c = texture(hud_tex, uv);
-	sample_c.r = texture(hud_tex, uv + vec2(ca, 0.0)).r;
-	sample_c.b = texture(hud_tex, uv - vec2(ca, 0.0)).b;
-
-	float scan = mix(0.92 + 0.08 * sin(UV.y * 360.0), 1.0, reduced_flicker * 0.6);
-	float flk = 1.0 - g * 0.45 * flk_scale * step(0.7, hash(vec2(floor(TIME * 16.0), 1.0)));
-	vec3 col = ((sample_c.rgb - 0.5) * max(contrast, 0.5) + 0.5);
-	col = max(col, vec3(0.0)) * scan * brightness * power_dim * flk * (1.0 - emp * 0.85);
-	float alpha = sample_c.a * clamp(power_dim * flk * (1.0 - emp * 0.8), 0.0, 1.0);
-	ALBEDO = col * alpha;
-	ALPHA = alpha;
+	vec4 c = texture(hud_tex, uv);
+	if (g > 0.01) {
+		vec2 split = vec2(0.004 * g * calm, 0.0);
+		c.r = texture(hud_tex, uv + split).r;
+		c.b = texture(hud_tex, uv - split).b;
+	}
+	float dark = c.a;
+	for (int i = 0; i < 8; i++) {
+		dark = max(dark, texture(hud_tex, uv + AROUND[i] * px * 2.2).a);
+	}
+	vec3 col = max((c.rgb - 0.5 * c.a) * max(contrast, 0.5) + 0.5 * c.a, vec3(0.0)) * brightness;
+	float flicker = 1.0 - g * 0.45 * calm * step(0.7, hash(vec2(floor(TIME * 16.0), 1.0)));
+	// Short of power it fades, but its warnings stay readable.
+	float lit = clamp(mix(0.5, 1.0, power_dim) * flicker * (1.0 - emp * 0.85), 0.0, 1.0);
+	COLOR = vec4(col, max(c.a, dark * halo)) * lit;
 }

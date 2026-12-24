@@ -13,8 +13,12 @@ extends Resource
 @export var price: int = 0
 @export var scene_path: String = ""
 @export var eye_position: Vector3 = Vector3.ZERO
-## Array of {id: StringName, center: Vector3, size: Vector2, rot_deg: Vector3, uv_rect: Rect2, hp: float, seed: int}
+## Array of {id: StringName, center: Vector3, size: Vector2, rot_deg: Vector3, opening: Rect2, hp: float, seed: int};
+## `opening` is the clear glass seen from the eye (GlassRegion.opening).
 @export var glass_panes: Array[Dictionary] = []
+## The glass HUD's canvas: the whole window seen from the eye, pillars included,
+## in tangents of the view (x right, y up).
+@export var hud_rect: Rect2 = Rect2()
 ## Array of {center: Vector3, size: Vector3, rot_deg: Vector3}
 @export var struts: Array[Dictionary] = []
 ## Screen id (&"S1"..&"S7") -> {pos: Vector3, size: Vector2, rot_deg: Vector3, look_at_eye: bool, on_console: bool}
