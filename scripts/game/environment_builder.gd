@@ -62,6 +62,7 @@ static func build(parent: Node3D) -> Dictionary:
 	sun.rotation_degrees = Vector3(-14.0, -38.0, 0.0)
 	sun.shadow_enabled = true
 	sun.directional_shadow_blend_splits = true
+	sun.light_cull_mask &= ~Layers.RENDER_CABIN
 	parent.add_child(sun)
 	return {"environment": env, "world_environment": we, "sun": sun}
 

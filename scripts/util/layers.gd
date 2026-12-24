@@ -32,3 +32,6 @@ const RENDER_CREATURES: int = 1 << 1
 ## The player's own hull, which the pilot's camera leaves out (it would fill
 ## the windows).
 const RENDER_OWN_HULL: int = 1 << 2
+## The cockpit's inside: the sun leaves it out, or it would shine through the
+## walls (they cast no shadows).
+const RENDER_CABIN: int = 1 << 3

@@ -18,6 +18,7 @@ are named <root>__<name> (ContentRegistry.instantiate_piece drops the
 prefix). Coordinates in comments and arguments are Godot's.
 """
 import bpy, bmesh, os, re, math, zipfile, tempfile, shutil
+import numpy as np
 from mathutils import Vector, Matrix, Euler
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -48,7 +49,7 @@ COCKPITS = {}
 for block in open(BANK).read().split("[sub_resource")[1:]:
     cid = re.search(r'\nid = &"(\w+)"', block).group(1)
     panes = [dict(id=m.group(2), c=vec(m.group(1)), rot=vec(m.group(3)), size=vec(m.group(4))) for m in re.finditer(
-        r'"center": Vector3\(([^)]*)\),\n"hp"[^\n]*\n"id": &"(\w+)",\n"rot_deg": Vector3\(([^)]*)\),\n"seed"[^\n]*\n'
+        r'"center": Vector3\(([^)]*)\),\n"hp"[^\n]*\n"id": &"(\w+)",\n(?:"opening"[^\n]*\n)?"rot_deg": Vector3\(([^)]*)\),\n"seed"[^\n]*\n'
         r'"size": Vector2\(([^)]*)\)', block)]
     st = block[block.index("struts"):block.index("screen_layout")]
     struts = [dict(c=vec(m.group(1)), rot=vec(m.group(2)), size=vec(m.group(3))) for m in re.finditer(
@@ -446,6 +447,65 @@ SMALL = ("mounted_fluorescent_lights", "BarberShopChair_01", "old_gas_mask", "mo
 for img in bpy.data.images:  # small props at 512; no alpha (opaque JPEGs)
     if img.name.startswith(SMALL) and img.size[0] > 512:
         img.scale(512, 512)
+
+# The megakit is a clean white ship; this is a grimy old war machine (user
+# request: a dark, gloomy cabin). Its paint goes down to near-black steel, dirt
+# gathers in its recesses, and a real worn plate's rust and scuffs go over it.
+GRIME = os.path.join(ROOT, "assets", "textures", "materials", "metal_plate_02_albedo.jpg")
+# texture: the brightness its middle tone gets (linear), how much colour it keeps, its ORM
+PAINT = {"T_Trim_01_BaseColor": (0.045, 0.8, "T_Trim_01_ORM"), "T_Trim_02_BaseColor": (0.05, 0.8, "T_Trim_02_ORM"),
+         "T_Trim_03_BaseColor": (0.035, 1.0, "T_Trim_03_ORM"), "T_PaddedWall_BaseColor": (0.03, 0.45, "T_PaddedWall_ORM")}
+PROP_PAINT = 0.45, 0.7  # the props' colour maps: brightness kept, colour kept
+
+
+def pixels(img):
+    a = np.empty(img.size[0] * img.size[1] * 4, np.float32)
+    img.pixels.foreach_get(a)
+    return a.reshape(img.size[1], img.size[0], 4)
+
+
+def store(img, a):
+    img.pixels.foreach_set(np.clip(a, 0, 1).astype(np.float32).ravel())
+    img.update()
+
+
+def luma(rgb):
+    return rgb @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+
+
+def mute(rgb, keep):
+    return luma(rgb)[..., None] * (1 - keep) + rgb * keep
+
+
+grime = pixels(bpy.data.images.load(GRIME))[..., :3] ** 2.2
+grime = grime / np.median(grime, (0, 1))  # 1 is clean paint, under it dirt, rust keeps its hue
+orms = {img.name.split(".")[0]: img for img in bpy.data.images if "_ORM" in img.name}
+orm_px = {k: pixels(img) for k, img in orms.items()}
+for img in list(bpy.data.images):
+    name = img.name.split(".")[0]
+    if "_diff_" in name:
+        a = pixels(img)
+        a[..., :3] = (mute(a[..., :3] ** 2.2, PROP_PAINT[1]) * PROP_PAINT[0]) ** (1 / 2.2)
+        store(img, a)
+    for key, (level, keep, orm) in PAINT.items():
+        if not name.startswith(key):
+            continue
+        a = pixels(img)
+        rgb = a[..., :3] ** 2.2
+        n = -(-img.size[0] // grime.shape[0])
+        dirt = np.tile(grime, (n, n, 1))[:img.size[1], :img.size[0]]
+        rgb = mute(rgb, keep) * (level / np.median(luma(rgb))) * np.clip(dirt, 0.15, 2.5) ** 0.9
+        rgb *= orm_px[orm][..., :1] ** 1.6  # its ambient occlusion
+        a[..., :3] = np.clip(rgb, 0, 1) ** (1 / 2.2)
+        store(img, a)
+for name, img in orms.items():  # paint, not polished metal: rough, rougher still where it rusts, bare metal shows less
+    a = orm_px[name]
+    n = -(-img.size[0] // grime.shape[0])
+    dirt = luma(np.tile(grime, (n, n, 1))[:img.size[1], :img.size[0]])
+    a[..., 1] = np.clip(0.4 + 0.6 * a[..., 1] + 0.15 * (1 - dirt), 0.35, 1)
+    a[..., 2] *= 0.35
+    store(img, a)
+
 for m in bpy.data.materials:
     if m.use_nodes:
         m.blend_method = "OPAQUE"

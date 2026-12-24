@@ -4,7 +4,7 @@ extends Arena
 ## real renderer; the city is built for the map screen and drawn only with
 ## --city:
 ##   xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --audio-driver Dummy --resolution 1920x1080 \
-##     res://tests/capture/cockpit_capture.tscn -- --capture-out=user://cockpits [--state=battle,alerts] [--cockpits=<id>,<id>] [--city]
+##     res://tests/capture/cockpit_capture.tscn -- --capture-out=user://cockpits [--state=battle,alerts] [--cockpits=<id>,<id>] [--city] [--time=night]
 ## States (one or more, comma separated): calm; battle (hurt mech and monster, an attack winding up, a
 ## mission, an aircraft on call); repair (the menu); alerts (every warning at
 ## once, a reactor on reserve); phase (the phase card and cut-in).
@@ -13,6 +13,7 @@ var out: String = "user://cockpits"
 var states: PackedStringArray = ["battle"]
 var ids: PackedStringArray = []
 var show_city: bool = false
+var time: StringName = &"day"
 
 
 func _init() -> void:
@@ -28,11 +29,13 @@ func _init() -> void:
 				ids = v.split(",", false)
 			"--city":
 				show_city = true
+			"--time":
+				time = StringName(v)
 
 
 func _ready() -> void:
 	RunRng.start(1)
-	WeatherManager.set_plan(&"clear", &"summer", &"day")
+	WeatherManager.set_plan(&"clear", &"summer", time)
 	super()
 	_shoot.call_deferred()
 

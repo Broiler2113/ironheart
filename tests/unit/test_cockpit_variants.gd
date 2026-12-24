@@ -48,6 +48,7 @@ func test_all_six_cockpits_pass_section_2_3_layout_and_reachability_checks() -> 
 	var head_pitch_max: float = base_stats.head_pitch_limit_deg + 35.0
 	var panel_pitch_rad: float = -deg_to_rad(base_stats.panel_pitch_deg)
 	var panel_basis := Basis(Vector3.RIGHT, panel_pitch_rad)
+	var sun: DirectionalLight3D = EnvironmentBuilder.build(add_child_autofree(Node3D.new()) as Node3D).sun
 
 	for cid: StringName in REQUIRED_COCKPITS:
 		var cdef: CockpitDef = bank.get_def(cid)
@@ -66,6 +67,9 @@ func test_all_six_cockpits_pass_section_2_3_layout_and_reachability_checks() -> 
 		assert_gt(cp.strut_boxes.size(), 0, "%s has Strut_*" % cid)
 		assert_not_null(cp.get_node_or_null("Strut_0"), "%s keeps named Strut_0 node" % cid)
 		assert_eq(cp.controls.size(), Cockpit.PANEL.size(), "%s has all 12 v2 7.3 panel controls" % cid)
+		var sunlit := cp.find_children("*", "MeshInstance3D", true, false).filter(func(m: MeshInstance3D) -> bool:
+			return (m.layers & sun.light_cull_mask) != 0)
+		assert_eq(sunlit, [], "%s: the sun does not shine through the walls" % cid)
 
 		# 1-3: Required screens S1..S7 checks.
 		assert_eq(cp.screens.size(), 7, "%s has all 7 required screens" % cid)

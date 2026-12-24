@@ -23,6 +23,7 @@ uniform float residue = 0.35;
 uniform float wipe = -1.0;
 uniform float heat = 0.0;
 uniform float speed_lines = 0.0;
+uniform float daylight = 1.0;  // how lit what sticks to the glass is
 uniform vec3 light_color = vec3(0.75, 0.85, 1.0);
 uniform float light_energy = 0.6;
 uniform float aspect = 2.5;
@@ -90,9 +91,11 @@ vec3 blood_at(float age) {
 	return mix(blood_venous, blood_dried, clamp((age - venous_time) / dry_time, 0.0, 1.0));
 }
 
+// Lays a film over what is on the glass already.
 void over(inout vec4 dst, vec3 col, float a) {
-	dst.rgb = mix(dst.rgb, col, a);
-	dst.a = a + dst.a * (1.0 - a);
+	float sum = a + dst.a * (1.0 - a);
+	dst.rgb = mix(dst.rgb * dst.a, col, a) / max(sum, 0.0001);
+	dst.a = sum;
 }
 
 void fragment() {
@@ -113,7 +116,7 @@ void fragment() {
 	}
 	vec4 c = vec4(0.6, 0.72, 0.78, 0.04);
 	float edge = max(abs(uv.x - 0.5) * 2.0, abs(uv.y - 0.5) * 2.0);
-	c.a += smoothstep(0.85, 1.0, edge) * 0.12;
+	over(c, vec3(0.02, 0.022, 0.02), smoothstep(0.86, 0.99, edge) * (0.35 + 0.35 * noise(p * 22.0)));  // grime along the frame
 	// Films, each skipped while its amount is zero (uniform branches cost
 	// nothing; the noise behind them is most of this shader).
 	if (dust > 0.001) {
@@ -160,6 +163,7 @@ void fragment() {
 		// Thin film glows red against the light, thick blood goes dark.
 		over(c, blood_at(age) * mix(1.0, 0.35, smoothstep(0.5, 1.0, m)), smoothstep(0.08, 0.35, m) * keep * 0.94);
 	}
+	c.rgb *= daylight;
 	if (wet > 0.001) {
 		// Rain: small beads that flip the view behind them, and a few runs
 		// sliding down.
@@ -187,11 +191,11 @@ void fragment() {
 	if (frost > 0.001) {
 		float fm = has_glass_maps ? texture(frost_tex, uv).r : 0.0;
 		float f = smoothstep(1.0 - frost, 1.15 - frost, edge * 0.75 + fbm(p * 7.0) * 0.45 + fm * 0.45);
-		over(c, vec3(0.86, 0.92, 0.97), f * 0.75);
+		over(c, vec3(0.86, 0.92, 0.97) * daylight, f * 0.75);
 	}
 	if (has_glass_maps) {
 		float sc = texture(scratch_tex, uv).r;
-		over(c, vec3(0.84, 0.88, 0.92), sc * (0.08 + light_energy * 0.12));
+		over(c, vec3(0.84, 0.88, 0.92) * daylight, sc * (0.05 + light_energy * 0.12));
 	}
 	// Cracks.
 	float k = 0.0;
@@ -201,7 +205,7 @@ void fragment() {
 		}
 		k = max(k, crack(uv, cracks[i]));
 	}
-	over(c, vec3(0.9, 0.95, 1.0), k * 0.75);
+	over(c, vec3(0.9, 0.95, 1.0) * daylight, k * 0.75);
 	over(c, vec3(0.03, 0.03, 0.035), blade * 0.95);
 	if (speed_lines > 0.001) {
 		vec2 s = (SCREEN_UV - 0.5) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);

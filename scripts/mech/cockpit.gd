@@ -29,7 +29,13 @@ const HUD_PX: float = 806.0
 const HUD_SUPERSAMPLE: float = 1.5
 ## Lamps above the window: caution, alarm, reactor, heat.
 const LAMP_COLORS: Array[Color] = [Color(1.0, 0.65, 0.15), Color(1.0, 0.15, 0.1), Color(0.6, 1.0, 0.7), Color(1.0, 0.4, 0.1)]
-const LIGHT_NORMAL := Color(0.75, 0.85, 1.0)
+## The cabin is dark: a weak cold lamp, the glow of the console screens and what
+## daylight falls in at the window (per unit of the sky's ambient light).
+const LIGHT_NORMAL := Color(0.6, 0.74, 0.8)
+const LAMP_ENERGY: float = 2.0
+const GLOW_ENERGY: float = 0.8
+const DAY_ENERGY: float = 1.5
+const CLEAR_DAY: float = 0.8  ## the sky's ambient light on a clear day
 const LIGHT_WARN := Color(1.0, 0.6, 0.2)
 const LIGHT_CRIT := Color(1.0, 0.12, 0.08)
 const LIGHT_LEAK := Color(0.7, 1.0, 0.75)
@@ -69,6 +75,8 @@ var hud_rect := Rect2(-1.16, -0.21, 2.32, 0.66)
 var hud_mat: ShaderMaterial = null  ## draws the canvas (on PostFx's layer)
 var interior_light: OmniLight3D = null
 var flash_light: OmniLight3D = null
+var screen_glow: OmniLight3D = null
+var day_light: OmniLight3D = null
 var console_top: Node3D = null
 var screens: Array[CockpitScreen] = []
 var screen_quads: Array[MeshInstance3D] = []
@@ -204,22 +212,12 @@ func build(p_def: CockpitDef = null) -> void:
 	_build_glass_regions_from_def()
 	_fit_glass_hud()
 
-	interior_light = OmniLight3D.new()
-	interior_light.name = "Light_Interior"
-	interior_light.position = def.light_positions[0] if def and def.light_positions.size() > 0 else Vector3(0.0, 1.5, 0.2)
-	interior_light.omni_range = 4.5
-	interior_light.light_color = LIGHT_NORMAL
-	interior_light.light_energy = 0.6
-	interior_light.shadow_enabled = false
-	add_child(interior_light)
-	flash_light = OmniLight3D.new()
-	flash_light.name = "Light_ImpactFlash"
-	flash_light.position = def.light_positions[1] if def and def.light_positions.size() > 1 else Vector3(0.0, 0.8, -1.6)
-	flash_light.omni_range = 6.0
-	flash_light.light_color = Color(1.0, 0.85, 0.55)
-	flash_light.light_energy = 0.0
-	flash_light.shadow_enabled = false
-	add_child(flash_light)
+	interior_light = _light("Light_Interior", def.light_positions[0] if def and def.light_positions.size() > 0 else Vector3(0.0, 1.5, 0.2),
+		4.5, LIGHT_NORMAL)
+	flash_light = _light("Light_ImpactFlash", def.light_positions[1] if def and def.light_positions.size() > 1 else Vector3(0.0, 0.8, -1.6),
+		6.0, Color(1.0, 0.85, 0.55))
+	screen_glow = _light("Light_Screens", Vector3(0.0, -0.05, -1.15), 2.2, Color(1.0, 0.7, 0.4))
+	day_light = _light("Light_Day", Vector3(0.0, WINDOW_CENTER_Y, WINDOW_Z - 0.6), 5.0, Color(0.75, 0.85, 1.0))
 
 	for i: int in PANEL.size():
 		var c := PanelControl.new()
@@ -228,6 +226,15 @@ func build(p_def: CockpitDef = null) -> void:
 		c.build(PANEL[i][0] as StringName, PANEL[i][1] as String, int(PANEL[i][2]), PANEL[i][3] as Color)
 		c.position = Vector3((float(i) - float(PANEL.size() - 1) * 0.5) * p_space, 0.06, 0.18)
 		controls.append(c)
+
+	# Indoors: neither sun nor sky lights the cabin or shines in its metal.
+	for n: Node in find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		mi.layers = Layers.RENDER_CABIN
+		for i: int in mi.get_surface_override_material_count():
+			var m := mi.get_active_material(i) as BaseMaterial3D
+			if m != null:
+				m.disable_ambient_light = true
 
 	if not _signals_connected:
 		_signals_connected = true
@@ -240,6 +247,18 @@ func build(p_def: CockpitDef = null) -> void:
 		Events.monster_part_severed.connect(_on_severed)
 		Events.mech_damaged.connect(_on_mech_damaged)
 		Events.mech_footstep.connect(func(_p: Vector3, side: int) -> void: _kick(Vector2(0.0, 0.6 * float(side))))
+
+
+## One of the cabin's own lights, dark until it is given energy.
+func _light(p_name: String, at: Vector3, reach: float, color: Color) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.name = p_name
+	l.position = at
+	l.omni_range = reach
+	l.light_color = color
+	l.light_energy = 0.0
+	add_child(l)
+	return l
 
 
 func _clear_interior() -> void:
@@ -701,7 +720,7 @@ func _probed_process(delta: float) -> void:
 		_glass_mat.set_shader_parameter(&"wipe", g.wipe)
 		_glass_mat.set_shader_parameter(&"heat", 1.0 if mech.heat.is_overheated() else clampf((mech.heat.fraction() - 0.75) * 2.0, 0.0, 0.5))
 		_glass_mat.set_shader_parameter(&"light_color", interior_light.light_color)
-		_glass_mat.set_shader_parameter(&"light_energy", interior_light.light_energy)
+		_glass_mat.set_shader_parameter(&"light_energy", interior_light.light_energy * 0.2)
 		var st: MechStats = mech.stats
 		speed_lines = clampf((mech.ground_speed() - st.speed_lines_from) / maxf(st.speed_lines_full - st.speed_lines_from, 0.01), 0.0, 1.0) \
 			if Settings.speed_lines else 0.0
@@ -709,23 +728,30 @@ func _probed_process(delta: float) -> void:
 
 
 func _update_light(delta: float) -> void:
+	var env: Environment = get_world_3d().environment
+	var sky: float = env.ambient_light_energy if env else 0.0
+	day_light.light_energy = DAY_ENERGY * sky
+	if _glass_mat:
+		_glass_mat.set_shader_parameter(&"daylight", clampf(sky / CLEAR_DAY, 0.25, 1.0))
+	screen_glow.light_energy = GLOW_ENERGY * _hud_power_dim * (1.0 - _hud_emp)
+	var steady: bool = Settings.reduced_flicker or Settings.reduced_effects
 	match alert:
 		MechIntegrity.Alert.WARNING:
 			interior_light.light_color = LIGHT_WARN
-			interior_light.light_energy = 0.35 + 0.35 * (0.5 + 0.5 * sin(_clock * 4.0))
+			interior_light.light_energy = LAMP_ENERGY * (0.55 + 0.25 * sin(_clock * 4.0))
 		MechIntegrity.Alert.CRITICAL:
 			interior_light.light_color = LIGHT_CRIT
-			interior_light.light_energy = 1.1 if fmod(_clock, 0.5) < 0.25 else 0.12
+			interior_light.light_energy = LAMP_ENERGY * (1.0 if steady else (1.8 if fmod(_clock, 0.5) < 0.25 else 0.2))
 		MechIntegrity.Alert.LEAK:
 			_flicker_wait -= delta
 			if _flicker_wait <= 0.0:
 				_flicker_wait = 0.06
 				_flicker = 0.2 if _rng.randf() < 0.2 else _rng.randf_range(0.8, 1.0)
 			interior_light.light_color = LIGHT_LEAK
-			interior_light.light_energy = 0.6 * _flicker
+			interior_light.light_energy = LAMP_ENERGY * (1.0 if steady else _flicker)
 		_:
 			interior_light.light_color = LIGHT_NORMAL
-			interior_light.light_energy = 0.6
+			interior_light.light_energy = LAMP_ENERGY
 
 
 func _update_lamps() -> void:

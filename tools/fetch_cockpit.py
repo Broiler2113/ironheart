@@ -37,7 +37,7 @@ MODELS = {
     "BarberShopChair_01": "the pilot's seat", "circuit_board": "exposed electronics",
     "modular_electric_cables": "the hanging cable",
 }
-SHARED = ["ph_power_box_01"]
+SHARED = ["ph_power_box_01", "ph_metal_plate_02"]
 KIT = "assets/models/cockpit/cockpit_kit.glb"
 IDS = ["split_dual_pane", "panoramic_canopy", "wide_visor", "quad_pane", "dome", "narrow_slit"]
 # shared part slots -> kit node (Cockpit, PanelControl)
@@ -102,7 +102,8 @@ def derived() -> None:
             "box, a circuit board, ceiling tubes, the seat); the shared parts the game places (screen bezels from "
             "the floor window, warning lamps, the hanging gas mask and cable, and the panel controls: the item "
             "holder's base, the multimeter's dial as the button, the radio's morse key as the switch under the "
-            "multimeter's handle as its guard, the drill press's feed handle as the lever), scaled and decimated.",
+            "multimeter's handle as its guard, the drill press's feed handle as the lever), scaled and decimated; "
+            "the textures repainted near black, dulled and worn with the metal plate's rust.",
         "used_in_slots": sorted(bind), "approval": "approved", "provenance": "derived",
         "derived_from": ["oga_scifi_megakit"] + ["ph_" + p for p in MODELS] + SHARED,
     }
