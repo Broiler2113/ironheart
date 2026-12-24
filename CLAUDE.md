@@ -457,6 +457,10 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `Cockpit.build` mounts them as `CockpitKitMesh`; `PanelControl` builds
   from the parts; `MeshUtil.retint` lights a kit material. Capture token
   `cockpit:<id>`.
+- User request: the console screens draw the old flat look through
+  `HudDraw.flat` / `poly` / `dot` / `arc` (the solid line piece), render
+  at 2x (`Cockpit.SCREEN_SUPERSAMPLE`) and are kept out of the pixel filter
+  (`PostFx._send_screens`).
 
 ## Run / test
 

@@ -1589,3 +1589,19 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   duplicates. `tools/gen_cockpits.py`, the six generated GLBs and the
   cockpit's and controls' primitive boxes are deleted. The seat cannot be
   seen from the eye; it is there for the hull-less exterior shots.
+
+### User request: sharper console screens, the old look
+
+- The console screens S1-S7 are back to their look before P4a: flat filled
+  blocks with thin outlines, outlined gauges on a dark track, radar rings,
+  dots and triangles, a plain frame. They still draw only through
+  `HudDraw`: its new `flat` (a rectangle, filled or outlined), `poly`,
+  `dot` and `arc` are made of the same solid line piece as `seg`, so no
+  vector shapes come back (`test_diegetic_hud`, the procedural lint).
+- They render at twice their layout size (`Cockpit.SCREEN_SUPERSAMPLE`,
+  `size_2d_override`), so text and lines are sharp; the CRT shader works in
+  screen UV at any resolution.
+- The pixel filter leaves the console screens alone: `PostFx` sends their
+  projected corners every frame and `post_fx.gdshader` samples those pixels
+  unblocked. The world, the glass HUD and the cockpit around them keep it.
+

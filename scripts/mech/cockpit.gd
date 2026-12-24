@@ -17,6 +17,8 @@ const SCREEN_SIZE := Vector2(0.56, 0.35)
 const SIDE_SCREEN_SIZE := Vector2(0.58, 0.36)
 ## The opening of the kit's screen bezel.
 const BEZEL := Vector2(0.54, 0.34)
+## Console screens render at this many pixels per layout pixel (crisp text and lines).
+const SCREEN_SUPERSAMPLE: int = 2
 const GLASS_HUD_SHADER: Shader = preload("res://shaders/glass_hud.gdshader")
 ## Lamps above the window: caution, alarm, reactor, heat.
 const LAMP_COLORS: Array[Color] = [Color(1.0, 0.65, 0.15), Color(1.0, 0.15, 0.1), Color(0.6, 1.0, 0.7), Color(1.0, 0.4, 0.1)]
@@ -386,7 +388,9 @@ func _add_screen_basis(kind: int, parent: Node3D, at: Vector3, scr_basis: Basis,
 	var sid: StringName = CockpitScreen.SCREEN_IDS[clampi(kind, 0, CockpitScreen.SCREEN_IDS.size() - 1)]
 	var sub := SubViewport.new()
 	sub.name = "Viewport_%s" % String(sid)
-	sub.size = CockpitScreen.SIZE
+	sub.size = CockpitScreen.SIZE * SCREEN_SUPERSAMPLE  # drawn at SIZE, rasterised finer
+	sub.size_2d_override = CockpitScreen.SIZE
+	sub.size_2d_override_stretch = true
 	sub.disable_3d = true
 	sub.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(sub)
@@ -406,6 +410,7 @@ func _add_screen_basis(kind: int, parent: Node3D, at: Vector3, scr_basis: Basis,
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_texture = sub.get_texture()
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	quad.material_override = m
 	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	quad.position = at

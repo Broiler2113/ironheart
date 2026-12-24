@@ -67,6 +67,43 @@ static func gauge(ci: CanvasItem, c: Vector2, r: float, frac: float, col: Color,
 		seg(ci, c + Vector2.from_angle(a0) * r, c + Vector2.from_angle(a0 + step * 0.7) * r, 3.0, col)
 
 
+## A flat rectangle of the line piece, filled or as a `width` px outline
+## (the console screens' plain look).
+static func flat(ci: CanvasItem, r: Rect2, col: Color, filled: bool = true, width: float = 1.0) -> void:
+	if filled:
+		_quad(ci, tex(&"line"), PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), col)
+		return
+	var h: float = width * 0.5
+	var o: Rect2 = r.grow(h)
+	flat(ci, Rect2(o.position, Vector2(o.size.x, width)), col)
+	flat(ci, Rect2(Vector2(o.position.x, o.end.y - width), Vector2(o.size.x, width)), col)
+	flat(ci, Rect2(o.position + Vector2(0.0, width), Vector2(width, o.size.y - width * 2.0)), col)
+	flat(ci, Rect2(Vector2(o.end.x - width, o.position.y + width), Vector2(width, o.size.y - width * 2.0)), col)
+
+
+## A filled convex polygon of the line piece (markers, dots).
+static func poly(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
+	var uvs := PackedVector2Array()
+	uvs.resize(pts.size())
+	RenderingServer.canvas_item_add_polygon(ci.get_canvas_item(), pts, PackedColorArray([col]), uvs, tex(&"line").get_rid())
+
+
+## A dot: a filled `sides`-gon of radius `r`.
+static func dot(ci: CanvasItem, c: Vector2, r: float, col: Color, sides: int = 10) -> void:
+	var pts := PackedVector2Array()
+	for i: int in sides:
+		pts.append(c + Vector2.from_angle(TAU * float(i) / float(sides)) * r)
+	poly(ci, pts, col)
+
+
+## A circle of `pieces` line pieces.
+static func arc(ci: CanvasItem, c: Vector2, r: float, width: float, col: Color, pieces: int = 40) -> void:
+	var pts := PackedVector2Array()
+	for i: int in pieces:
+		pts.append(c + Vector2.from_angle(TAU * float(i) / float(pieces)) * r)
+	path(ci, pts, width, col, true)
+
+
 ## A nine-patch panel (`id` one of panel, panel_notch, panel_notches, panel_tab).
 static func panel(ci: CanvasItem, rect: Rect2, col: Color, id: StringName = &"panel") -> void:
 	_nine(ci, tex(id), rect, PANEL_MARGIN, col)

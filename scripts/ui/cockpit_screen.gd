@@ -36,11 +36,6 @@ const BLOCKS: Dictionary = {
 }
 ## Scanlines and vignette over everything a screen draws (shader code, v2.4 1.2).
 static var CRT: ShaderMaterial = _crt()
-## Which panel shape draws each component on S1.
-const SCHEMATIC_PANELS: Dictionary = {
-	&"sensors": &"panel_notches", &"cockpit": &"panel_notch", &"reactor": &"panel_notches",
-	&"torso": &"panel", &"left_arm": &"panel", &"right_arm": &"panel", &"legs": &"panel_notch",
-}
 const MONSTER_ROWS: Array[StringName] = [&"head", &"jaw", &"left_arm", &"right_arm", &"tail", &"left_leg", &"right_leg"]
 
 var kind: int = Kind.SCHEMATIC
@@ -438,7 +433,7 @@ func _probed_draw() -> void:
 	var crit: Color = (pal["danger"] as Color) * Settings.hud_brightness * power_dim
 	var friendly: Color = (pal["friendly"] as Color) * Settings.hud_brightness * power_dim
 
-	HudDraw.panel(self, Rect2(Vector2.ZERO, size), bg, &"panel_notch")
+	HudDraw.flat(self, Rect2(Vector2.ZERO, size), bg)
 	if dead:
 		_text(Vector2(104, 106), tr("NO SIGNAL"), crit, 18)
 		return
@@ -446,7 +441,8 @@ func _probed_draw() -> void:
 		_static(1.0, fg)
 		_text(Vector2(92, 108), tr("SIGNAL LOST"), crit, 22)
 		return
-	_text(Vector2(14, 16), tr(TITLES[kind]), dim, 12)
+	_text(Vector2(8, 16), tr(TITLES[kind]), dim, 12)
+	HudDraw.flat(self, Rect2(Vector2.ZERO, size).grow(-1.0), dim, false, 2.0)
 	if data.is_empty():
 		return
 	match kind:
@@ -474,7 +470,18 @@ func _col(f: float, threshold: float, fg: Color, warn: Color, crit: Color) -> Co
 
 ## An outline of line pieces around `r`.
 func _outline(r: Rect2, col: Color, width: float = 2.0) -> void:
-	HudDraw.path(self, PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), width, col, true)
+	HudDraw.flat(self, r, col, false, width)
+
+
+## A gauge: dark track, flat fill over `f`, thin outline.
+func _bar(r: Rect2, f: float, col: Color, vertical: bool = false) -> void:
+	f = clampf(f, 0.0, 1.0)
+	HudDraw.flat(self, r, Color(0.0, 0.0, 0.0, 0.5))
+	var lit: Rect2 = Rect2(r.position.x, r.end.y - r.size.y * f, r.size.x, r.size.y * f) if vertical \
+		else Rect2(r.position, Vector2(r.size.x * f, r.size.y))
+	if f > 0.0:
+		HudDraw.flat(self, lit, Color(col, 0.8))
+	_outline(r, col, 1.0)
 
 
 func _draw_schematic(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color) -> void:
@@ -491,7 +498,8 @@ func _draw_schematic(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color
 		var f: float = float(parts[c])
 		var r: Rect2 = BLOCKS[c]
 		var col: Color = _col(f, float(data["damaged"]), sec, warn, crit)
-		HudDraw.panel(self, r, Color(col, 0.35 + 0.6 * f), SCHEMATIC_PANELS.get(c, &"panel") as StringName)
+		HudDraw.flat(self, r, Color(col, 0.25 + 0.5 * f))
+		_outline(r, col)
 		var mc: int = int(marks.get(c, 0))
 		if mc > 0:
 			_text(r.position + Vector2(3, 12), "x%d" % mc, warn, 10)
@@ -500,7 +508,7 @@ func _draw_schematic(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color
 		elif (menu_open and sel_part == c) or (not menu_open and hov_part == c):
 			_outline(r.grow(3.0), fg if pulse else sec)
 	var s: float = float(data["structure"])
-	HudDraw.bar(self, Rect2(256, 36, 14, 140), s, _col(s, 0.25, fg, warn, crit), true)
+	_bar(Rect2(256, 36, 14, 140), s, _col(s, 0.25, fg, warn, crit), true)
 	_text(Vector2(246, 192), tr("STR"), dim, 11)
 	_text(Vector2(8, 190), tr("REPAIR x%d") % int(data["charges"]), fg if int(data["charges"]) > 0 else crit, 13)
 	if rep_part != &"":
@@ -525,27 +533,30 @@ func _draw_tactical(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color,
 	var k: float = (size.y * 0.5) / RADAR_RANGE
 	var noise: float = float(data["noise"])
 	for r: float in [0.33, 0.66, 1.0]:
-		HudDraw.glyph(self, &"ring", c, RADAR_RANGE * r * k * 2.5, dim)
+		HudDraw.arc(self, c, RADAR_RANGE * r * k, 1.0, dim)
 	draw_set_transform_matrix(Transform2D(0.0, Vector2(k, k), 0.0, c) * (data["view"] as Transform2D))
 	for b: Array in data["buildings"]:
-		HudDraw.path(self, b[0] as PackedVector2Array, 1.2 / k, Color(fg, 0.18) if bool(b[1]) else Color(fg, 0.45))
+		HudDraw.path(self, b[0] as PackedVector2Array, 1.0 / k, Color(fg, 0.18) if bool(b[1]) else Color(fg, 0.45))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	for h: Array in data["hazards"]:
-		HudDraw.glyph(self, &"caret", c + (h[0] as Vector2) * k, 8.0, friendly if bool(h[1]) else warn)
+		var hp: Vector2 = c + (h[0] as Vector2) * k
+		HudDraw.poly(self, PackedVector2Array([hp + Vector2(0, -4), hp + Vector2(4, 3), hp + Vector2(-4, 3)]), friendly if bool(h[1]) else warn)
 	for f: Vector2 in data["fires"]:
-		HudDraw.glyph(self, &"blip", c + f * k, 10.0, warn)
+		HudDraw.dot(self, c + f * k, 2.5, warn)
 	for obj: Vector2 in data.get("objectives", []):
-		HudDraw.glyph(self, &"box", c + obj * k, 16.0, friendly)
-	HudDraw.glyph(self, &"arrow", c, 12.0, sec, -PI * 0.5)
+		_outline(Rect2(c + obj * k - Vector2(4, 4), Vector2(8, 8)), friendly, 1.5)
+	HudDraw.poly(self, PackedVector2Array([c + Vector2(0, -7), c + Vector2(5, 5), c + Vector2(-5, 5)]), sec)
 	if data["mark"] != null:
-		HudDraw.glyph(self, &"cross", c + (data["mark"] as Vector2) * k, 22.0, friendly)
+		var mk: Vector2 = c + (data["mark"] as Vector2) * k
+		HudDraw.seg(self, mk - Vector2(5, 5), mk + Vector2(5, 5), 2.0, friendly)
+		HudDraw.seg(self, mk - Vector2(5, -5), mk + Vector2(5, -5), 2.0, friendly)
 	if data["monster"] != null:
 		var jitter := Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * noise * 30.0
 		var mp: Vector2 = c + ((data["monster"] as Vector2) + jitter) * k
 		var edge: float = minf(size.x, size.y) * 0.5 - 6.0
 		if mp.distance_to(c) > edge:
 			mp = c + (mp - c).normalized() * edge
-		HudDraw.glyph(self, &"blip_big", mp, 18.0, crit)
+		HudDraw.dot(self, mp, 6.0, crit, 14)
 		HudDraw.seg(self, mp, c + (data["monster_fwd"] as Vector2) * k, 2.0, crit)
 	_text(Vector2(8, 194), tr(str(data.get("weather", "")).to_upper()).left(24), dim, 10)
 	if noise > 0.0:
@@ -580,17 +591,17 @@ func _draw_systems(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color, 
 	var names: Array[String] = ["WPN", "SHD", "MOB"]
 	for i: int in 3:
 		var x: float = 12.0 + 30.0 * float(i)
-		HudDraw.bar(self, Rect2(x, 32, 18, 86), al[i], friendly, true)
+		_bar(Rect2(x, 32, 18, 86), al[i], friendly, true)
 		_text(Vector2(x - 1.0, 132), tr(names[i]), dim, 10)
 	var heat: float = float(data["heat"])
 	var hc: Color = crit if bool(data["overheated"]) else (warn if bool(data["warning"]) else fg)
-	HudDraw.bar(self, Rect2(108, 32, 20, 86), heat, hc, true)
+	_bar(Rect2(108, 32, 20, 86), heat, hc, true)
 	_text(Vector2(105, 132), tr("HT"), hc, 10)
-	HudDraw.bar(self, Rect2(136, 32, 14, 86), float(data["shield"]), crit if bool(data["shield_broken"]) else friendly, true)
+	_bar(Rect2(136, 32, 14, 86), float(data["shield"]), crit if bool(data["shield_broken"]) else friendly, true)
 	_text(Vector2(134, 132), tr("SH"), dim, 10)
-	HudDraw.bar(self, Rect2(158, 32, 14, 86), float(data["boost"]), sec, true)
+	_bar(Rect2(158, 32, 14, 86), float(data["boost"]), sec, true)
 	_text(Vector2(156, 132), tr("BS"), dim, 10)
-	HudDraw.bar(self, Rect2(180, 32, 14, 86), float(data["jets"]), fg, true)
+	_bar(Rect2(180, 32, 14, 86), float(data["jets"]), fg, true)
 	_text(Vector2(178, 132), tr("JT"), dim, 10)
 	_text(Vector2(204, 44), "L:%s" % str(data["left_arm"]), fg, 10)
 	_text(Vector2(204, 58), "R:%s" % str(data["right_arm"]), fg, 10)
@@ -611,7 +622,7 @@ func _draw_comms(fg: Color, sec: Color, dim: Color, warn: Color, friendly: Color
 	# Sound-only comms window: black box, speaker name, animated waveform, no portraits (spec 1.7).
 	var active: bool = bool(data["active"])
 	var box := Rect2(8, 24, 304, 62)
-	HudDraw.panel(self, box, Color(0.0, 0.0, 0.0, 0.92))
+	HudDraw.flat(self, box, Color(0.0, 0.0, 0.0, 0.92))
 	_outline(box, friendly if active else dim, 1.5)
 	_text(Vector2(14, 40), tr("SOUND ONLY // ") + tr(str(data["speaker"])), friendly if active else dim, 11)
 	var amp: float = 14.0 if active else 1.5
@@ -619,7 +630,7 @@ func _draw_comms(fg: Color, sec: Color, dim: Color, warn: Color, friendly: Color
 	for i: int in 44:
 		var wave: float = sin(_clock * 14.0 + float(i) * 0.7) * cos(_clock * 5.0 + float(i) * 0.3) * amp
 		pts.append(Vector2(16.0 + float(i) * 6.6, 64.0 + wave))
-	HudDraw.path(self, pts, 1.6, sec if active else dim)
+	HudDraw.path(self, pts, 1.5, sec if active else dim)
 	var body: String = str(data["body"])
 	if body != "":
 		_text(Vector2(10, 108), body.left(38), fg, 12)
@@ -655,20 +666,21 @@ func _draw_feed(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color, fri
 	var cutin: String = str(data.get("cutin", ""))
 	var view := Rect2(14, 46, 292, 118)
 	if cutin != "":
-		HudDraw.panel(self, Rect2(8, 30, 304, 150), Color(crit, 0.3), &"panel_notches")
-		HudDraw.pattern(self, &"hatch", Rect2(14, 36, 40, 138), Color(crit, 0.5), 20.0)
-		HudDraw.pattern(self, &"hatch", Rect2(266, 36, 40, 138), Color(crit, 0.5), 20.0)
+		HudDraw.flat(self, Rect2(8, 30, 304, 150), Color(crit, 0.25))
+		_outline(Rect2(8, 30, 304, 150), crit)
 		_text(Vector2(86, 112), cutin, crit, 28)
 		return
 	var mode: int = int(data.get("mode", 0))
 	if mode == Settings.S7FeedMode.REAR_CAM:
 		_text(Vector2(12, 36), tr("REAR OPTIC FEED"), friendly, 12)
-		HudDraw.panel(self, view, Color(fg, 0.12))
+		HudDraw.flat(self, view, Color(fg, 0.08))
+		_outline(view, dim, 1.0)
 		var rear: bool = bool(data["rear_threat"])
 		_text(Vector2(76, 110), tr("HOSTILE BEHIND" if rear else "REAR SECTOR CLEAR"), crit if rear else sec, 15)
 	elif mode == Settings.S7FeedMode.DRONE_CAM:
 		_text(Vector2(12, 36), tr("OVERWATCH DRONE FEED"), friendly, 12)
-		HudDraw.panel(self, view, Color(friendly, 0.12))
+		HudDraw.flat(self, view, Color(friendly, 0.08))
+		_outline(view, friendly, 1.0)
 		_text(Vector2(66, 110), tr("TELEMETRY ACTIVE"), sec, 14)
 	else:
 		# Pilot Vitals (spec v2.1 1.8): cosmetic HR + stress + ECG trace.
@@ -692,7 +704,7 @@ func _draw_feed(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color, fri
 			ecg.append(Vector2(12.0 + float(i) * 6.2, 116.0 + spike))
 		HudDraw.path(self, ecg, 2.0, col)
 		_text(Vector2(12, 160), tr("STRESS"), dim, 11)
-		HudDraw.bar(self, Rect2(72, 149, 226, 12), stress, col)
+		_bar(Rect2(72, 149, 226, 12), stress, col)
 
 
 ## Signal noise: the static pattern at a random offset, stronger with `amount`.
