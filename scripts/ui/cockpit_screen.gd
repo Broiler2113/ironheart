@@ -2,14 +2,19 @@ class_name CockpitScreen
 extends Control
 ## One diegetic console screen (spec v2.1 1.2, 2.3), drawn into a SubViewport
 ## that the Cockpit maps onto a 3D quad. Every cockpit implements all 7
-## required screens S1..S7:
-##   S1 SCHEMATIC  - mech silhouette, per-component state, armor marks, repair
-##   S2 TACTICAL   - top-down map, footprints, objectives, blips, support table
-##   S3 ANALYSIS   - target scan intel, adaptation, qualitative part state (NO HEALTH)
-##   S4 SYSTEMS    - power, heat, weight/draw, weapons/ammo, boost/jets, sync, reserve
+## required screens S1..S7, with drawings of the game's own models (ScreenArt),
+## icons and gauges rather than text:
+##   S1 SCHEMATIC  - the mech, each component in its condition's colour, armor,
+##                   damage marks, structure, field repairs
+##   S2 TACTICAL   - top-down map: footprints, hazards, fires, danger zones, the
+##                   mech and its enemies from above, support marks and aircraft
+##   S3 ANALYSIS   - the target, each part by qualitative state (NO HEALTH), weak
+##                   points, size, phase, attacks, adaptation
+##   S4 SYSTEMS    - the two arm weapons, missiles, power, heat, shield, jets,
+##                   boost, overdrive, weight and draw, sync, reserve
 ##   S5 COMMS      - sound-only comms waveform + subtitles, mission objective
-##   S6 SUPPORT    - support deck cooldowns, charges, call-in readiness
-##   S7 FEED       - PiP / rear / drone telemetry, phase cut-ins, pilot vitals
+##   S6 SUPPORT    - a card per support: icon, cooldown ring, charges, key
+##   S7 FEED       - pilot vitals, phase cut-ins, rear / drone telemetry
 ##
 ## `data` is gathered from the live game and is all `_draw()` uses, so unit
 ## tests and scenarios can inspect exactly what is on screen.
@@ -28,12 +33,42 @@ const RADAR_RANGE: float = 320.0
 ## Buildings farther than this (centre to the mech) are off the tactical
 ## screen: its corners are under two radar ranges out, plus a block.
 const TACTICAL_REACH: float = RADAR_RANGE * 2.0 + 60.0
+## S1: where the mech stands (its drawing at one atlas pixel per screen pixel),
+## the components on it, their gauges beside it, and where a gauge's leader
+## line ends. The reactor's gauge is the ring around its own icon.
+const MECH_BOX := Rect2(74.0, 9.5, 172.0, 186.5)
 const BLOCKS: Dictionary = {
-	&"sensors": Rect2(146, 28, 28, 14), &"cockpit": Rect2(136, 44, 48, 24),
-	&"torso": Rect2(120, 70, 80, 52), &"reactor": Rect2(148, 86, 24, 22),
-	&"left_arm": Rect2(84, 72, 32, 58), &"right_arm": Rect2(204, 72, 32, 58),
-	&"legs": Rect2(128, 126, 64, 56),
+	&"sensors": Rect2(126, 36, 16, 17), &"cockpit": Rect2(142, 30, 44, 46),
+	&"torso": Rect2(114, 56, 92, 52), &"reactor": Rect2(150, 82, 20, 20),
+	&"left_arm": Rect2(76, 49, 38, 57), &"right_arm": Rect2(206, 49, 38, 57),
+	&"legs": Rect2(84, 110, 152, 85),
 }
+const TAGS: Dictionary = {
+	&"sensors": Rect2(10, 32, 44, 9), &"torso": Rect2(10, 52, 44, 9), &"left_arm": Rect2(10, 80, 44, 9),
+	&"cockpit": Rect2(248, 32, 44, 9), &"right_arm": Rect2(248, 80, 44, 9), &"legs": Rect2(248, 140, 44, 9),
+}
+const LEADERS: Dictionary = {
+	&"sensors": Vector2(129, 41), &"torso": Vector2(118, 54), &"left_arm": Vector2(79, 83),
+	&"cockpit": Vector2(183, 41), &"right_arm": Vector2(241, 83), &"legs": Vector2(215, 137),
+}
+const REACTOR_AT := Vector2(160.0, 92.0)
+const MECH_HEIGHT: float = 29.6
+## S7: one beat of the trace (share of the beat, px down).
+const ECG: Array[Vector2] = [
+	Vector2(0.0, 0.0), Vector2(0.025, 4.0), Vector2(0.055, -36.0), Vector2(0.095, 14.0), Vector2(0.12, 0.0),
+	Vector2(0.24, 0.0), Vector2(0.31, -8.0), Vector2(0.38, 0.0), Vector2(0.84, 0.0), Vector2(0.89, -5.0), Vector2(0.94, 0.0),
+]
+const SHADE := Color(0.0, 0.0, 0.0, 0.72)  ## plates under labels and icons on busy ground
+## S3: the parts an attack pose uses (they flash while it winds up).
+const POSE_PARTS: Dictionary = {
+	&"swipe": [&"left_arm", &"right_arm"], &"grab": [&"left_arm", &"right_arm"], &"tail": [&"tail"],
+	&"stomp": [&"left_leg", &"right_leg"], &"spit": [&"head", &"jaw"], &"roar": [&"head", &"jaw"],
+	&"thrash": [&"head", &"jaw"], &"beam": [&"core", &"heart"], &"charge": [&"core", &"head"],
+}
+## S2: metres of the range rings, and the least width (px) of the machines
+## and monsters on the map (true to scale above it).
+const RINGS: Array[float] = [100.0, 200.0, 300.0]
+const MIN_BLIP := Vector2(20.0, 34.0)  ## mech, kaiju
 ## Scanlines and vignette over everything a screen draws (shader code, v2.4 1.2).
 static var CRT: ShaderMaterial = _crt()
 const MONSTER_ROWS: Array[StringName] = [&"head", &"jaw", &"left_arm", &"right_arm", &"tail", &"left_leg", &"right_leg"]
@@ -44,6 +79,14 @@ var mech: Mech = null
 var data: Dictionary = {}
 var dead: bool = false
 var power_dim: float = 1.0
+
+## The palette of the frame being drawn (Settings.hud_colors, dimmed by power).
+var fg: Color
+var sec: Color
+var dim: Color
+var warn: Color
+var crit: Color
+var friendly: Color
 
 var _emp_left: float = 0.0
 var _refresh: float = 0.0
@@ -59,6 +102,7 @@ var _phase_cutin_text: String = ""
 func _ready() -> void:
 	_font = IconLibrary.hud_font("ui.font.hud_mono")
 	material = CRT
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	size = Vector2(SIZE)
 	screen_id = SCREEN_IDS[clampi(kind, 0, SCREEN_IDS.size() - 1)]
 	_refresh = float(kind) * (1.0 / float(SCREEN_IDS.size())) / REFRESH_HZ
@@ -155,6 +199,7 @@ func _schematic() -> Dictionary:
 	var hov: StringName = mech.cockpit.hover_schematic_part if mech.cockpit else &""
 	return {
 		"parts": parts,
+		"armor": it.armor.duplicate(),
 		"marks": mark_counts,
 		"structure": it.structure / maxf(mech.stats.structure_max, 1.0),
 		"repairing": it.repairing,
@@ -165,15 +210,20 @@ func _schematic() -> Dictionary:
 		"selected_part": sel,
 		"hover_part": hov,
 		"charges": it.charges,
+		"charges_max": maxi(it.charges, GameState.difficulty.repair_charges if GameState.difficulty else 0),
 		"damaged": mech.stats.damaged_threshold,
 		"heat_warn": mech.heat.is_warning(),
 		"overheated": mech.heat.is_overheated(),
 	}
 
 
-## Maps a pixel position on S1 SCHEMATIC to its mech component id (or &"").
-## Reactor is tested before torso because its box sits inside the torso box.
+## Maps a pixel position on S1 SCHEMATIC to its mech component id (or &""):
+## the gauges, then the drawing. Reactor is tested before torso because its
+## box sits inside the torso box.
 static func schematic_part_at(px: Vector2) -> StringName:
+	for c: StringName in TAGS:
+		if (TAGS[c] as Rect2).grow(4.0).has_point(px):
+			return c
 	for c: StringName in [&"reactor", &"sensors", &"cockpit", &"left_arm", &"right_arm", &"legs", &"torso"]:
 		var r: Rect2 = BLOCKS[c] as Rect2
 		if r.grow(4.0).has_point(px):
@@ -189,14 +239,16 @@ func _tactical() -> Dictionary:
 		"blank": not mech.integrity.lock_enabled(),
 		"monster": null,
 		"hostiles": [],
-		"friendlies": [],
+		"friendlies": [],  # [position, icon]
 		"objectives": [],
 		"danger_zones": [],
 		"buildings": [],
 		"hazards": [],
 		"fires": [],
 		"mark": null,
-		"weather": WeatherManager.forecast(),
+		"weather": _weather_icon(WeatherManager.weather),
+		"next_weather": _weather_icon(WeatherManager.next_weather),
+		"wind": Vector2(_local(origin + Vector3(WeatherManager.wind.x, 0.0, WeatherManager.wind.y), origin, yaw)),
 		# World x, z to the radar frame _local() gives (building outlines stay in world space).
 		"view": Transform2D(yaw, Vector2.ONE, 0.0, Vector2.ZERO) * Transform2D(0.0, -Vector2(origin.x, origin.z)),
 	}
@@ -204,13 +256,29 @@ func _tactical() -> Dictionary:
 		d["mark"] = _local(mech.support.mark, origin, yaw)
 	var mon: Node3D = GameState.monster
 	if mon and is_instance_valid(mon):
-		var m_local: Vector2 = _local(mon.global_position, origin, yaw)
-		d["monster"] = m_local
-		d["monster_fwd"] = _local(mon.global_position - mon.global_basis.z * 30.0, origin, yaw)
-		(d["hostiles"] as Array).append(m_local)
+		d["monster"] = _local(mon.global_position, origin, yaw)
+		var plan: StringName = &"kaiju_biped_top"
+		var body_scale: float = 1.0
+		var m := mon as Monster
+		if m != null and m.stats != null:
+			plan = StringName("%s_top" % _kaiju_art(m))
+			body_scale = m.stats.body_scale
+			var zones: Array[DangerZone] = []
+			if m.ai != null and m.ai.active_danger_zone() != null:
+				zones.append(m.ai.active_danger_zone())
+			if m.ai != null:
+				for pool: AcidPool in m.ai.active_pools():
+					zones.append(DangerZone.from_pool(pool.global_position, pool.radius))
+			for z: DangerZone in zones:
+				(d["danger_zones"] as Array).append([_flat(z.outline_points(20)), _flat(z.fill_points(z.progress, 20))])
+		(d["hostiles"] as Array).append(_blip(mon, plan, body_scale, MIN_BLIP.y, origin, yaw))
 	for em: Node3D in GameState.enemy_mechs:
 		if is_instance_valid(em) and not bool(em.get("destroyed")):
-			(d["hostiles"] as Array).append(_local(em.global_position, origin, yaw))
+			(d["hostiles"] as Array).append(_blip(em, &"mech_top", 1.0, MIN_BLIP.x, origin, yaw))
+	if mech.support:
+		for u: SupportUnit in mech.support.units:
+			if is_instance_valid(u) and not u.lost:
+				(d["friendlies"] as Array).append([_local(u.global_position, origin, yaw), StringName("support_%s" % u.def.id)])
 	if GameState.mission and GameState.mission.beacon and is_instance_valid(GameState.mission.beacon):
 		(d["objectives"] as Array).append(_local(GameState.mission.beacon.global_position, origin, yaw))
 	var city := GameState.city as City
@@ -226,6 +294,31 @@ func _tactical() -> Dictionary:
 		for f: Fire in city.fires():
 			(d["fires"] as Array).append(_local(f.global_position, origin, yaw))
 	return d
+
+
+## A machine or monster on the map: [position, heading, drawing, width in m].
+static func _blip(node: Node3D, art: StringName, p_scale: float, min_px: float, origin: Vector3, yaw: float) -> Array:
+	var ahead: Vector2 = _local(origin - node.global_basis.z, origin, yaw)
+	var width: float = maxf(ScreenArt.size_of(art).x * ScreenArt.metres(art) * p_scale, min_px / (float(SIZE.y) * 0.5 / RADAR_RANGE))
+	return [_local(node.global_position, origin, yaw), ahead.angle() + PI * 0.5, art, width]
+
+
+static func _kaiju_art(m: Monster) -> StringName:
+	return StringName("kaiju_%s" % String(BodyPlan.Style.keys()[m.stats.plan]).to_lower())
+
+
+static func _weather_icon(id: StringName) -> StringName:
+	if id == &"":
+		return &""
+	return &"weather_night" if id == &"clear" and WeatherManager.time_of_day == &"night" else StringName("weather_%s" % id)
+
+
+## World points on the ground plane (x, z), as the building outlines.
+static func _flat(pts: PackedVector3Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for w: Vector3 in pts:
+		out.append(Vector2(w.x, w.z))
+	return out
 
 
 static func _xz_dist(a: Vector3, b: Vector3) -> float:
@@ -249,19 +342,7 @@ static func _local(world: Vector3, origin: Vector3, yaw: float) -> Vector2:
 func _analysis() -> Dictionary:
 	var mon := GameState.monster as Monster
 	if mon == null or not is_instance_valid(mon):
-		return {
-			"target_name": tr("NO TARGET"),
-			"size_class": "--",
-			"element": "--",
-			"traits": [],
-			"abilities": [],
-			"weak_points": [],
-			"rows": [],
-			"state": tr("SCANNING"),
-			"phase": GameState.phase,
-			"adapt": "",
-			"scan_progress": 0.0,
-		}
+		return _analysis_mech()
 	var m: MonsterDamageModel = mon.model
 	var rows: Array = []
 	var weak_points: Array[String] = []
@@ -278,45 +359,92 @@ func _analysis() -> Dictionary:
 	if not bool(m.broken.get(&"head", false)):
 		weak_points.append(tr("EYES / HEAD"))
 	var state: String = tr("COLLAPSED" if m.is_collapsed() else ("STAGGERED" if m.is_staggered() else "ACTIVE"))
-	var brain: MonsterBrain = mon.ai.brain
-	if brain and brain.current and (brain.state == MonsterBrain.State.TELEGRAPH or brain.state == MonsterBrain.State.ATTACK):
-		state = String(brain.current.id).to_upper().replace("_", " ")
+	var atk_now: AttackStats = mon.ai.telegraph_attack()
+	if atk_now:
+		state = String(atk_now.id).to_upper().replace("_", " ")
+	var art: StringName = _kaiju_art(mon)
+	var tiers: Dictionary = {}
+	for id: StringName in ScreenArt.parts(art):
+		if m.parts.has(id) or MonsterDamageModel.PLATES.has(id):
+			tiers[id] = m.part_visual_tier(id)
+	var resist: Array[float] = []
+	for cat: int in MonsterAdaptation.Category.size():
+		resist.append(m.adaptation.level(cat))
+	var attacks: Array[StringName] = []
+	for atk: AttackStats in mon.stats.attacks:
+		if atk and not attacks.has(atk.id):
+			attacks.append(atk.id)
 	var size_lbl: String = String(mon.stats.size_class).to_upper()
 	var scan_prog: float = 1.0 if RunState.scouted else 0.0
 	if mech and mech.scan:
 		scan_prog = maxf(scan_prog, 1.0 if mech.scan.is_scanned(&"monster") else mech.scan.progress)
 	var traits: Array[String] = []
-	var abilities: Array[String] = []
+	var known: Array[String] = []  # weak points the scan found, with what hurts them
 	if mon.stats and scan_prog >= 0.99:
 		for trait_id: StringName in mon.stats.traits:
 			if traits.size() < 3:
 				traits.append(String(trait_id).to_upper().replace("_", " "))
 		for wp: String in mon.stats.weak_points:
-			if not weak_points.has(wp.to_upper()):
-				weak_points.append(wp.to_upper())
-		for atk: AttackStats in mon.stats.attacks:
-			if atk and abilities.size() < 4:
-				abilities.append(atk.label())
+			if not known.has(wp.to_upper()):
+				known.append(wp.to_upper())
+		weak_points.append_array(known)
 	return {
 		"target_name": GameInfo.monster_name(),
 		"size_class": size_lbl if scan_prog >= 0.5 else tr("SCANNING %d%%") % roundi(scan_prog * 100.0),
 		"element": tr(("BIO-THERMAL" if mon.stats.skin_hue > 0.0 else "KINETIC") if scan_prog >= 0.99 else "ANALYSING"),
 		"traits": traits,
-		"abilities": abilities,
+		"attacks": attacks,
+		"attack": atk_now.id if atk_now else &"",
+		"attack_parts": POSE_PARTS.get(atk_now.pose, []) if atk_now else [],
 		"weak_points": weak_points,
+		"known_weak": known,
 		"rows": rows,
+		"art": art,
+		"tiers": tiers,
+		"eyes_open": not bool(m.broken.get(&"head", false)),
+		"core_open": m.core_exposed(),
+		"height": mon.stats.height,
 		"state": state,
 		"phase": GameState.phase,
+		"phases": mon.stats.final_phase(),
 		"adapt": HudCanvas.adapt_text(m.adaptation),
+		"resist": resist,
 		"scan_progress": scan_prog,
 	}
 
 
+## S3 with no monster about: the nearest enemy mech, its parts by the same
+## qualitative tiers, else no target.
+func _analysis_mech() -> Dictionary:
+	var d: Dictionary = {
+		"target_name": tr("NO TARGET"), "size_class": "--", "element": "--", "traits": [], "attacks": [],
+		"attack": &"", "attack_parts": [], "weak_points": [], "known_weak": [], "rows": [], "art": &"", "tiers": {},
+		"eyes_open": false, "core_open": false, "height": 0.0, "state": tr("SCANNING"), "phase": GameState.phase,
+		"phases": 0, "adapt": "", "resist": [], "scan_progress": 0.0,
+	}
+	var near: Mech = null
+	for em: Node3D in GameState.enemy_mechs:
+		var e := em as Mech
+		if e != null and is_instance_valid(e) and not e.destroyed \
+				and (near == null or _xz_dist(e.global_position, mech.global_position) < _xz_dist(near.global_position, mech.global_position)):
+			near = e
+	if near == null:
+		return d
+	d["target_name"] = near.callsign
+	d["size_class"] = String(near.get_meta(&"archetype", "MECH")).to_upper()
+	d["state"] = tr("ACTIVE")
+	d["art"] = &"mech"
+	d["height"] = MECH_HEIGHT
+	d["scan_progress"] = 1.0
+	for c: StringName in near.integrity.ids:
+		var f: float = near.integrity.fraction(c)
+		(d["tiers"] as Dictionary)[c] = 3 if f <= 0.0 else (2 if near.integrity.damaged(c) else (1 if f < 0.85 else 0))
+	return d
+
+
 func _systems() -> Dictionary:
 	var w: MechWeapons = mech.weapons
-	var left_str: String = "%s %s" % [String(w.left.stats.id).to_upper().left(8), w.left.status()] if w and w.left else "--"
-	var right_str: String = "%s %s" % [String(w.right.stats.id).to_upper().left(8), w.right.status()] if w and w.right else "--"
-	var od_text: String = tr("READY")
+	var od_text: String = ""
 	if mech.overdrive:
 		match mech.overdrive.state:
 			Overdrive.State.ACTIVE:
@@ -337,9 +465,12 @@ func _systems() -> Dictionary:
 		"shield_broken": mech.shield.is_broken(),
 		"ammo": int(w.ammo) if w else 0,
 		"ammo_max": w.missiles.ammo_max if w and w.missiles else 0,
-		"left_arm": left_str,
-		"right_arm": right_str,
+		"pods": StringName(ContentRegistry.slot_node("module.%s.mesh" % w.missiles.id)) if w and w.missiles else &"",
+		"left_arm": _weapon(w.left, &"left_arm") if w and w.left else {},
+		"right_arm": _weapon(w.right, &"right_arm") if w and w.right else {},
 		"overdrive": od_text,
+		"overdrive_gauge": mech.overdrive.gauge() if mech.overdrive else 0.0,
+		"boost_max": mech.boost.max_charges,
 		"sync": mech.get(&"sync_ratio") if mech.get(&"sync_ratio") != null else 80.0,
 		"emergency_left": mech.get(&"emergency_power_left") if mech.get(&"emergency_power_left") != null else -1.0,
 		"weight": mech.stats.loadout_weight,
@@ -347,6 +478,35 @@ func _systems() -> Dictionary:
 		"class": StatResolver.WeightClass.keys()[mech.stats.weight_class],
 		"draw": mech.stats.power_draw,
 		"output": mech.stats.reactor_output,
+	}
+
+
+## An arm weapon on S4: its drawing, how ready it is (0..1: shells or the
+## reload, charge, spin, cooldown), in how many cells, and its state line.
+func _weapon(a: ArmWeapon, arm: StringName) -> Dictionary:
+	var st: WeaponStats = a.stats
+	var fill: float = 1.0
+	var cells: int = 1
+	match st.behavior:
+		WeaponStats.Behavior.SHOTGUN:
+			cells = maxi(st.magazine, 1)
+			fill = float(a.shells) / float(cells) if a.shells > 0 else 1.0 - a.reload_left / maxf(st.reload_time, 0.01)
+		WeaponStats.Behavior.CHARGE:
+			cells = 12
+			fill = a.charge if a.charge > 0.0 else 1.0 - a.cooldown / maxf(st.cooldown, 0.01)
+		WeaponStats.Behavior.AUTO:
+			cells = 12
+			fill = a.spin if a.spin > 0.0 and st.spin_up > 0.0 else 1.0
+		WeaponStats.Behavior.BURST:
+			cells = maxi(st.burst_count, 1)
+	return {
+		"art": StringName(ContentRegistry.slot_node("module.%s.mesh" % st.id)),
+		"fill": clampf(fill, 0.0, 1.0),
+		"cells": cells,
+		"state": a.status(),
+		"firing": a.firing,
+		"reloading": st.behavior == WeaponStats.Behavior.SHOTGUN and a.shells <= 0,
+		"usable": st.behavior != WeaponStats.Behavior.NONE and mech.integrity.arm_usable(arm),
 	}
 
 
@@ -359,8 +519,19 @@ func _comms() -> Dictionary:
 		body = str(_comms_queue[0][1])
 	var mission_status: String = ""
 	var bonus_line: String = ""
+	var icon: StringName = &""
+	var progress: float = -1.0  # below 0: the mission has none
 	if GameState.mission and GameState.mission.objective:
-		mission_status = GameState.mission.objective.status()
+		var o: MissionObjective = GameState.mission.objective
+		mission_status = o.status()
+		icon = StringName("mission_%s" % String(MissionDef.Kind.keys()[o.def.kind]).to_lower())
+		match o.def.kind:
+			MissionDef.Kind.DEFEND, MissionDef.Kind.RAID_DEFENCE:
+				progress = o.site_hp / maxf(o.def.site_hp, 1.0)
+			MissionDef.Kind.EVACUATION:
+				progress = o.progress
+			MissionDef.Kind.SURVIVE:
+				progress = o.time / maxf(o.def.duration, 1.0)
 		if GameState.mission.bonus != &"":
 			bonus_line = MissionObjective.bonus_text(GameState.mission.bonus).to_upper()
 	return {
@@ -370,6 +541,8 @@ func _comms() -> Dictionary:
 		"full_line": comms_text(),
 		"objective": _objective,
 		"mission_status": mission_status,
+		"mission_icon": icon,
+		"mission_progress": progress,
 		"bonus": bonus_line,
 	}
 
@@ -380,11 +553,17 @@ func _support() -> Dictionary:
 		var deck: SupportDeck = mech.support.deck
 		for i: int in deck.slots.size():
 			var key: String = Bindings.key(StringName("support_%d" % (i + 1))) if i < 4 else "-"
+			var sl: SupportDeck.Slot = deck.slots[i]
 			items.append({
 				"key": key,
-				"name": deck.slots[i].def.display_name.to_upper(),
+				"name": sl.def.display_name.to_upper(),
+				"icon": StringName("support_%s" % sl.def.id),
 				"status": deck.status(i),
 				"ready": deck.ready(i),
+				"cooled": 1.0 - sl.cooldown_left / maxf(sl.def.cooldown, 0.01),
+				"seconds": ceili(sl.cooldown_left),
+				"charges": sl.charges_left,
+				"charges_max": sl.def.charges,
 			})
 	return {"slots": items, "mark_set": mech.support != null and mech.support.mark.is_finite()}
 
@@ -406,6 +585,7 @@ func _feed() -> Dictionary:
 		"sync": sync_val,
 		"rear_threat": rear_threat,
 		"cutin": _phase_cutin_text if _phase_cutin_left > 0.0 else "",
+		"cutin_art": _kaiju_art(GameState.monster as Monster) if is_instance_valid(GameState.monster) and GameState.monster is Monster else &"",
 	}
 
 
@@ -425,294 +605,517 @@ func _draw() -> void:
 
 func _probed_draw() -> void:
 	var pal: Dictionary = Settings.hud_colors()
-	var bg: Color = pal["bg"] as Color
-	var fg: Color = (pal["primary"] as Color) * Settings.hud_brightness * power_dim
-	var sec: Color = (pal["secondary"] as Color) * Settings.hud_brightness * power_dim
-	var dim := Color(fg.r, fg.g, fg.b, 0.42)
-	var warn: Color = (pal["alert"] as Color) * Settings.hud_brightness * power_dim
-	var crit: Color = (pal["danger"] as Color) * Settings.hud_brightness * power_dim
-	var friendly: Color = (pal["friendly"] as Color) * Settings.hud_brightness * power_dim
+	var lum: float = Settings.hud_brightness * power_dim
+	fg = (pal["primary"] as Color) * lum
+	sec = (pal["secondary"] as Color) * lum
+	dim = Color(fg, 0.42)
+	warn = (pal["alert"] as Color) * lum
+	crit = (pal["danger"] as Color) * lum
+	friendly = (pal["friendly"] as Color) * lum
 
-	HudDraw.flat(self, Rect2(Vector2.ZERO, size), bg)
+	HudDraw.flat(self, Rect2(Vector2.ZERO, size), pal["bg"] as Color)
 	if dead:
-		_text(Vector2(104, 106), tr("NO SIGNAL"), crit, 18)
+		_text(Vector2(0, 106), tr("NO SIGNAL"), crit, 18, size.x)
 		return
 	if _emp_left > 0.0:
-		_static(1.0, fg)
-		_text(Vector2(92, 108), tr("SIGNAL LOST"), crit, 22)
+		_static(1.0)
+		_text(Vector2(0, 108), tr("SIGNAL LOST"), crit, 22, size.x)
 		return
-	_text(Vector2(8, 16), tr(TITLES[kind]), dim, 12)
 	HudDraw.flat(self, Rect2(Vector2.ZERO, size).grow(-1.0), dim, false, 2.0)
 	if data.is_empty():
+		_title()
 		return
 	match kind:
 		Kind.SCHEMATIC:
-			_draw_schematic(fg, sec, dim, warn, crit)
+			_draw_schematic()
 		Kind.TACTICAL:
-			_draw_tactical(fg, sec, dim, warn, crit, friendly)
+			_draw_tactical()
 		Kind.ANALYSIS:
-			_draw_analysis(fg, sec, dim, warn, crit)
+			_draw_analysis()
 		Kind.SYSTEMS:
-			_draw_systems(fg, sec, dim, warn, crit, friendly)
+			_draw_systems()
 		Kind.COMMS:
-			_draw_comms(fg, sec, dim, warn, friendly)
+			_draw_comms()
 		Kind.SUPPORT:
-			_draw_support(fg, sec, dim, warn, friendly)
+			_draw_support()
 		Kind.FEED:
-			_draw_feed(fg, sec, dim, warn, crit, friendly)
+			_draw_feed()
+	_title()
 
 
-func _col(f: float, threshold: float, fg: Color, warn: Color, crit: Color) -> Color:
+func _title() -> void:
+	if kind == Kind.TACTICAL:
+		HudDraw.flat(self, Rect2(2, 2, 84, 18), SHADE)
+	_text(Vector2(8, 16), tr(TITLES[kind]), dim, 12)
+
+
+## Good above the threshold, a warning under it, lost at nothing.
+func _cond(f: float, threshold: float, good: Color) -> Color:
 	if f <= 0.0:
 		return crit
-	return warn if f < threshold else fg
+	return warn if f < threshold else good
 
 
-## An outline of line pieces around `r`.
-func _outline(r: Rect2, col: Color, width: float = 2.0) -> void:
-	HudDraw.flat(self, r, col, false, width)
+## The colour of a monster part's qualitative state (0 intact .. 3 gone).
+func _tier(t: int) -> Color:
+	return [sec, warn, warn.lerp(crit, 0.6), crit][clampi(t, 0, 3)]
 
 
-## A gauge: dark track, flat fill over `f`, thin outline.
-func _bar(r: Rect2, f: float, col: Color, vertical: bool = false) -> void:
-	f = clampf(f, 0.0, 1.0)
-	HudDraw.flat(self, r, Color(0.0, 0.0, 0.0, 0.5))
-	var lit: Rect2 = Rect2(r.position.x, r.end.y - r.size.y * f, r.size.x, r.size.y * f) if vertical \
-		else Rect2(r.position, Vector2(r.size.x * f, r.size.y))
-	if f > 0.0:
-		HudDraw.flat(self, lit, Color(col, 0.8))
-	_outline(r, col, 1.0)
+## On for the first `share` of every 1 / `hz` seconds.
+func _flash(hz: float = 4.0, share: float = 0.65) -> bool:
+	return fmod(_clock * hz, 1.0) < share
 
 
-func _draw_schematic(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color) -> void:
+## `n` cells along `r`, lit up to `f` of them.
+func _cells(r: Rect2, f: float, n: int, col: Color, vertical: bool = false) -> void:
+	var gap: float = 1.5
+	var step: float = ((r.size.y if vertical else r.size.x) + gap) / float(n)
+	for i: int in n:
+		var c: Rect2 = Rect2(r.position.x, r.end.y - step * float(i + 1) + gap, r.size.x, step - gap) if vertical \
+			else Rect2(r.position.x + step * float(i), r.position.y, step - gap, r.size.y)
+		HudDraw.flat(self, c, Color(col, 0.18 + 0.77 * clampf(f * float(n) - float(i), 0.0, 1.0)))
+
+
+## A round gauge with its icon in the middle.
+func _dial(c: Vector2, r: float, f: float, col: Color, id: StringName) -> void:
+	HudDraw.gauge(self, c, r, 1.0, Color(col, 0.2), 28, 4.0)
+	HudDraw.gauge(self, c, r, f, col, 28, 4.0)
+	HudDraw.icon(self, id, c, r * 1.15, col)
+
+
+## The mech, every component in its condition's colour.
+func _draw_schematic() -> void:
 	var parts: Dictionary = data["parts"]
-	var marks: Dictionary = data.get("marks", {})
-	var menu_open: bool = bool(data.get("menu_open", false))
-	var sel_part: StringName = data.get("selected_part", &"") as StringName
-	var hov_part: StringName = data.get("hover_part", &"") as StringName
-	var rep_part: StringName = data.get("repairing", &"") as StringName
-	var pulse: bool = fmod(_clock * 4.0, 1.0) < 0.65
+	var marks: Dictionary = data["marks"]
+	var armor: Dictionary = data["armor"]
+	var menu_open: bool = bool(data["menu_open"])
+	var fixing: StringName = data["repairing"] as StringName
+	var focus: StringName = fixing if fixing != &"" else (data["selected_part"] if menu_open else data["hover_part"]) as StringName
+	var xf: Transform2D = ScreenArt.fit(&"mech", MECH_BOX)
 	for c: StringName in BLOCKS:
 		if not parts.has(c):
 			continue
 		var f: float = float(parts[c])
+		var col: Color = _cond(f, float(data["damaged"]), sec if f > 0.75 else fg)
+		var lit: bool = c == focus and _flash()
+		if c == &"reactor":
+			HudDraw.dot(self, REACTOR_AT, 13.0, SHADE, 20)
+			_dial(REACTOR_AT, 12.0, f, fg if lit else col, &"reactor")
+			continue
+		# A lost component is an empty outline.
+		ScreenArt.draw(self, &"mech", c, xf, Color(fg if lit else col, 0.4 if f <= 0.0 else 1.0),
+			Color(fg if lit else col, 0.0 if f <= 0.0 else (0.75 if lit else 0.42)))
+		var tag: Rect2 = TAGS[c]
+		var on_left: bool = tag.position.x < size.x * 0.5
+		var a := Vector2(tag.end.x + 2.0 if on_left else tag.position.x - 2.0, tag.position.y + 3.0)
+		var b: Vector2 = LEADERS[c]
+		var knee := Vector2(b.x + absf(b.y - a.y) * (-1.0 if on_left else 1.0), a.y)
+		HudDraw.path(self, PackedVector2Array([a, knee, b]), 1.0, Color(col, 0.6))
+		HudDraw.dot(self, b, 2.0, col)
+		_cells(Rect2(tag.position, Vector2(tag.size.x, 6.0)), f, 10, fg if lit else col)
+		HudDraw.flat(self, Rect2(tag.position + Vector2(0.0, 7.5), Vector2(tag.size.x * float(armor.get(c, 0.0)), 1.5)), friendly)
+	for c: StringName in marks:  # dents, burns and holes on the plates
 		var r: Rect2 = BLOCKS[c]
-		var col: Color = _col(f, float(data["damaged"]), sec, warn, crit)
-		HudDraw.flat(self, r, Color(col, 0.25 + 0.5 * f))
-		_outline(r, col)
-		var mc: int = int(marks.get(c, 0))
-		if mc > 0:
-			_text(r.position + Vector2(3, 12), "x%d" % mc, warn, 10)
-		if rep_part == c:
-			_outline(r.grow(3.5), fg if pulse else warn)
-		elif (menu_open and sel_part == c) or (not menu_open and hov_part == c):
-			_outline(r.grow(3.0), fg if pulse else sec)
-	var s: float = float(data["structure"])
-	_bar(Rect2(256, 36, 14, 140), s, _col(s, 0.25, fg, warn, crit), true)
-	_text(Vector2(246, 192), tr("STR"), dim, 11)
-	_text(Vector2(8, 190), tr("REPAIR x%d") % int(data["charges"]), fg if int(data["charges"]) > 0 else crit, 13)
-	if rep_part != &"":
-		_text(Vector2(98, 190), tr("FIX %s %.1fs") % [tr(MechIntegrity.part_label(rep_part)), float(data.get("repair_left", 0.0))], fg, 12)
+		for i: int in mini(int(marks[c]), 6):
+			var at: Vector2 = r.get_center() + Vector2.from_angle(float(i) * 2.4 + 0.5) * r.size * (0.24 + 0.03 * float(i))
+			HudDraw.glyph(self, &"cross", at, 9.0, crit, PI * 0.25)
+
+	_cells(Rect2(300, 30, 11, 148), float(data["structure"]), 20, _cond(float(data["structure"]), 0.25, fg), true)
+	_text(Vector2(290, 192), tr("STR"), dim, 11, 30.0)
+	for i: int in int(data["charges_max"]):
+		HudDraw.icon(self, &"repair", Vector2(19.0 + float(i % 3) * 19.0, 184.0 - floorf(float(i) / 3.0) * 19.0), 16.0, fg if i < int(data["charges"]) else Color(fg, 0.18))
+	if bool(data["overheated"]) or bool(data["heat_warn"]):
+		HudDraw.icon(self, &"heat", Vector2(270, 176), 34.0, (crit if bool(data["overheated"]) else warn) if _flash(3.0) else dim)
+
+	var line: String = ""
+	if fixing != &"":
+		var k: float = 1.0 - clampf(float(data["repair_left"]) / maxf(float(data["repair_duration"]), 0.01), 0.0, 1.0)
+		var at: Vector2 = (BLOCKS[fixing] as Rect2).get_center()
+		HudDraw.dot(self, at, 17.0, SHADE, 20)
+		_dial(at, 15.0, k, fg, &"repair")
+		line = "%s %.1fs" % [tr(MechIntegrity.part_label(fixing)), float(data["repair_left"])]
 	elif menu_open:
-		var lbl: String = tr("CANCEL") if sel_part == &"" else "%s %d%%" % [tr(MechIntegrity.part_label(sel_part)), roundi(float(parts.get(sel_part, 0.0)) * 100.0)]
-		_text(Vector2(98, 190), tr("PICK: %s") % lbl, fg if pulse else warn, 12)
-	elif hov_part != &"":
-		_text(Vector2(98, 190), tr("CLICK: %s") % tr(MechIntegrity.part_label(hov_part)), sec, 12)
-	elif bool(data.get("overheated", false)):
-		_text(Vector2(105, 190), tr("OVERHEAT"), crit, 12)
-	elif bool(data.get("heat_warn", false)):
-		_text(Vector2(105, 190), tr("HEAT WARN"), warn, 12)
+		line = tr("CANCEL") if focus == &"" else "%s %d%%" % [tr(MechIntegrity.part_label(focus)), roundi(float(parts.get(focus, 0.0)) * 100.0)]
+	elif focus != &"":
+		line = tr("CLICK: %s") % tr(MechIntegrity.part_label(focus))
+	elif bool(data["overheated"]):
+		line = tr("OVERHEAT")
+	if line != "":
+		_text(Vector2(204, 18), line, fg, 11, 108.0)
 
 
-func _draw_tactical(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color, friendly: Color) -> void:
+func _draw_tactical() -> void:
 	if bool(data["blank"]):
-		_static(0.35, fg)
-		_text(Vector2(96, 108), tr("NO RADAR"), crit, 20)
+		_static(0.35)
+		_text(Vector2(0, 108), tr("NO RADAR"), crit, 20, size.x)
 		return
 	var c := Vector2(size.x * 0.5, size.y * 0.55)
 	var k: float = (size.y * 0.5) / RADAR_RANGE
 	var noise: float = float(data["noise"])
-	for r: float in [0.33, 0.66, 1.0]:
-		HudDraw.arc(self, c, RADAR_RANGE * r * k, 1.0, dim)
-	draw_set_transform_matrix(Transform2D(0.0, Vector2(k, k), 0.0, c) * (data["view"] as Transform2D))
+	var view: Transform2D = data["view"]
+	# The sweep, the pilot's field of view, range rings and compass.
+	var sweep: float = _clock * 1.6
+	for i: int in 10:
+		HudDraw.poly(self, PackedVector2Array([c, c + Vector2.from_angle(sweep - float(i) * 0.07) * 300.0 * k, c + Vector2.from_angle(sweep - float(i + 1) * 0.07) * 300.0 * k]), Color(sec, 0.16 * (1.0 - float(i) / 10.0)))
+	for side: float in [-1.0, 1.0]:
+		HudDraw.seg(self, c, c + Vector2.from_angle(-PI * 0.5 + side * deg_to_rad(50.0)) * 300.0 * k, 1.0, Color(fg, 0.3))
+	draw_set_transform_matrix(Transform2D(0.0, Vector2(k, k), 0.0, c) * view)
 	for b: Array in data["buildings"]:
-		HudDraw.path(self, b[0] as PackedVector2Array, 1.0 / k, Color(fg, 0.18) if bool(b[1]) else Color(fg, 0.45))
+		var foot: PackedVector2Array = (b[0] as PackedVector2Array).slice(0, 4)
+		if bool(b[1]):
+			HudDraw.fill(self, &"hatch", foot, Color(fg, 0.3), 26.0)
+		else:
+			HudDraw.poly(self, foot, Color(fg, 0.22))
+			HudDraw.path(self, foot, 1.0 / k, Color(fg, 0.6), true)
+	for z: Array in data["danger_zones"]:
+		HudDraw.poly(self, z[0] as PackedVector2Array, Color(crit, 0.2))
+		if (z[1] as PackedVector2Array).size() > 2:
+			HudDraw.poly(self, z[1] as PackedVector2Array, Color(crit, 0.3))
+		HudDraw.path(self, z[0] as PackedVector2Array, 1.5 / k, crit, true)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+	for r: float in RINGS:
+		HudDraw.arc(self, c, r * k, 1.0, dim)
+		_tag(c + Vector2.from_angle(PI * 0.75) * r * k, "%d" % int(r), dim, 8)
+	for i: int in 4:
+		var way: Vector2 = view.basis_xform([Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT][i])
+		_tag(c + way * 82.0, tr(["N", "E", "S", "W"][i]), fg if i == 0 else dim, 12)
+
 	for h: Array in data["hazards"]:
-		var hp: Vector2 = c + (h[0] as Vector2) * k
-		HudDraw.poly(self, PackedVector2Array([hp + Vector2(0, -4), hp + Vector2(4, 3), hp + Vector2(-4, 3)]), friendly if bool(h[1]) else warn)
+		HudDraw.icon(self, &"dmg_shock" if bool(h[1]) else &"dmg_explosive", c + (h[0] as Vector2) * k, 11.0, friendly if bool(h[1]) else warn)
 	for f: Vector2 in data["fires"]:
-		HudDraw.dot(self, c + f * k, 2.5, warn)
-	for obj: Vector2 in data.get("objectives", []):
-		_outline(Rect2(c + obj * k - Vector2(4, 4), Vector2(8, 8)), friendly, 1.5)
-	HudDraw.poly(self, PackedVector2Array([c + Vector2(0, -7), c + Vector2(5, 5), c + Vector2(-5, 5)]), sec)
+		HudDraw.icon(self, &"dmg_fire", c + f * k, 10.0, warn if _flash(6.0, 0.7) else crit)
+	for obj: Vector2 in data["objectives"]:
+		HudDraw.glyph(self, &"objective", c + obj * k, 15.0, friendly)
 	if data["mark"] != null:
 		var mk: Vector2 = c + (data["mark"] as Vector2) * k
-		HudDraw.seg(self, mk - Vector2(5, 5), mk + Vector2(5, 5), 2.0, friendly)
-		HudDraw.seg(self, mk - Vector2(5, -5), mk + Vector2(5, -5), 2.0, friendly)
-	if data["monster"] != null:
+		HudDraw.glyph(self, &"reticle", mk, 18.0 if _flash(2.0, 0.5) else 14.0, friendly)
+	for u: Array in data["friendlies"]:
+		HudDraw.icon(self, u[1] as StringName, c + (u[0] as Vector2) * k, 14.0, friendly)
+
+	var edge: float = minf(size.x, size.y) * 0.5 - 8.0
+	for h: Array in data["hostiles"]:
 		var jitter := Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * noise * 30.0
-		var mp: Vector2 = c + ((data["monster"] as Vector2) + jitter) * k
-		var edge: float = minf(size.x, size.y) * 0.5 - 6.0
-		if mp.distance_to(c) > edge:
-			mp = c + (mp - c).normalized() * edge
-		HudDraw.dot(self, mp, 6.0, crit, 14)
-		HudDraw.seg(self, mp, c + (data["monster_fwd"] as Vector2) * k, 2.0, crit)
-	_text(Vector2(8, 194), tr(str(data.get("weather", "")).to_upper()).left(24), dim, 10)
+		var mp: Vector2 = ((h[0] as Vector2) + jitter) * k
+		var dist: String = "%dm" % roundi((h[0] as Vector2).length())
+		if mp.length() > edge:  # off the map: an arrow on its rim
+			var out: Vector2 = mp.normalized()
+			HudDraw.glyph(self, &"arrow", c + out * edge, 16.0, crit, out.angle())
+			_tag(c + out * (edge - 20.0), dist, crit, 10)
+			continue
+		var w: float = float(h[3]) * k
+		_top(h[2] as StringName, c + mp, float(h[1]), w, crit, 0.55)
+		_tag(c + mp + Vector2(w * 0.5 + 16.0, 0.0), dist, crit, 10)
+	_top(&"mech_top", c, 0.0, MIN_BLIP.x, sec, 0.5)
+
+	HudDraw.dot(self, Vector2(299, 20), 16.0, SHADE, 24)
+	HudDraw.icon(self, data["weather"] as StringName, Vector2(299, 20), 22.0, fg)
+	if data["next_weather"] != &"":
+		HudDraw.glyph(self, &"caret", Vector2(299, 37), 8.0, dim)
+		HudDraw.icon(self, data["next_weather"] as StringName, Vector2(299, 50), 16.0, warn if _flash(1.0, 0.6) else dim)
+	var wind: Vector2 = data["wind"]
+	if wind.length() > 1.0:
+		HudDraw.dot(self, Vector2(274, 20), 9.0, SHADE, 16)
+		HudDraw.glyph(self, &"arrow", Vector2(274, 20), 9.0 + minf(wind.length(), 20.0) * 0.4, fg, wind.angle())
 	if noise > 0.0:
-		_static(noise * 0.5, fg)
+		_static(noise * 0.5)
 
 
-## S3 Analysis drawing: qualitative condition tags, weak points, adaptation,
-## size class and element. NEVER draws any enemy health bar or number.
-func _draw_analysis(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color) -> void:
-	_text(Vector2(108, 16), tr("PH %d  %s") % [int(data["phase"]), str(data["size_class"])], warn, 11)
-	_text(Vector2(8, 32), "%s  [%s]" % [str(data["target_name"]), str(data["state"])], fg, 12)
-	var y: float = 48.0
-	for row: Array in data["rows"]:
-		var note: String = str(row[1])
-		var tier: int = int(row[2])
-		var col: Color = crit if (note == "SEVERED" or note == "EXPOSED" or tier >= 3) else (warn if tier >= 1 else sec)
-		_text(Vector2(8, y), str(row[0]), dim, 11)
-		_text(Vector2(128, y), tr(note), col, 11)
-		y += 14.0
-		if y > 162.0:
-			break
-	var wp: Array = data.get("weak_points", [])
-	if not wp.is_empty():
-		_text(Vector2(8, 178), tr("WEAK: ") + ", ".join(wp), warn, 11)
-	var adapt: String = str(data.get("adapt", ""))
-	if adapt != "":
-		_text(Vector2(8, 193), adapt, crit, 11)
+## A short label on a dark plate, centred on `at`.
+func _tag(at: Vector2, s: String, col: Color, fs: int) -> void:
+	var w: float = float(s.length() * _fs(fs)) * 0.55 + 4.0
+	HudDraw.flat(self, Rect2(at.x - w * 0.5, at.y - float(fs) * 0.55, w, float(fs) * 1.1), SHADE)
+	_text(at + Vector2(-20.0, float(fs) * 0.36), s, col, fs, 40.0)
 
 
-func _draw_systems(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color, friendly: Color) -> void:
+## A drawing from above, turned by `angle`, `w` px wide.
+func _top(art: StringName, at: Vector2, angle: float, w: float, col: Color, p_fill: float) -> void:
+	var full: Vector2 = ScreenArt.size_of(art)
+	var k: float = w / full.x
+	ScreenArt.draw(self, art, &"", Transform2D(angle, Vector2(k, k), 0.0, at) * Transform2D(0.0, full * -0.5), col, Color(col, p_fill))
+
+
+## S3: the target's parts by qualitative state, what it is doing and what it
+## has adapted to. NEVER draws any enemy health bar or number.
+func _draw_analysis() -> void:
+	var art: StringName = data["art"]
+	_text(Vector2(8, 34), str(data["target_name"]), fg, 14)
+	var acting: bool = data["attack"] != &""
+	_text(Vector2(8, 47), tr(str(data["state"])), (crit if _flash(5.0, 0.6) else warn) if acting else dim, 11)
+	if art == &"":
+		HudDraw.gauge(self, Vector2(160, 112), 46.0, 1.0, Color(dim, 0.25), 36, 4.0)
+		HudDraw.gauge(self, Vector2(160, 112), 46.0, fposmod(_clock * 0.5, 1.0), dim, 36, 4.0)
+		HudDraw.glyph(self, &"reticle", Vector2(160, 112), 52.0, dim)
+		return
+	var scan: float = float(data["scan_progress"])
+	var tiers: Dictionary = data["tiers"]
+	var busy: Array = data["attack_parts"]
+	var xf: Transform2D = ScreenArt.fit(art, Rect2(6, 42, 206, 146))
+	for id: StringName in ScreenArt.parts(art):
+		var t: int = int(tiers.get(id, 0))
+		var col: Color = _tier(t)
+		if id == &"eyes" or id == &"heart":
+			var shown: bool = bool(data["eyes_open"] if id == &"eyes" else data["core_open"])
+			if shown:
+				ScreenArt.draw(self, art, id, xf, crit if _flash(2.0) else warn, Color(crit, 0.7))
+			continue
+		if id == &"core":
+			col = fg
+		if busy.has(id) and t < 3 and _flash(5.0, 0.5):
+			ScreenArt.draw(self, art, id, xf, crit, Color(crit, 0.8))
+		elif t >= 3:
+			ScreenArt.draw(self, art, id, xf, Color(crit, 0.4))
+		else:
+			ScreenArt.draw(self, art, id, xf, col, Color(col, 0.3 + 0.12 * float(t)))
+	for id: StringName in tiers:  # a cross where a part is gone
+		if int(tiers[id]) >= 3 and id != &"core":
+			HudDraw.glyph(self, &"cross", ScreenArt.point(art, id, xf), 13.0, crit, PI * 0.25)
+	var aim: Array[Vector2] = []
+	if bool(data["eyes_open"]):
+		aim.append(ScreenArt.point(art, &"eye_l", xf))
+	if bool(data["core_open"]):
+		aim.append(ScreenArt.point(art, &"heart", xf))
+	for at: Vector2 in aim:
+		HudDraw.glyph(self, &"reticle", at, 22.0 + 3.0 * sin(_clock * 5.0), warn)
+	if scan > 0.0 and scan < 1.0:
+		var y: float = lerpf(188.0, 42.0, scan)
+		for i: int in 6:
+			HudDraw.flat(self, Rect2(6, y + 5.0 * float(i), 206, 5), Color(friendly, 0.16 * (1.0 - float(i) / 6.0)))
+		HudDraw.flat(self, Rect2(6, y, 206, 1.5), friendly)
+	var known: Array = data["known_weak"]
+	for i: int in mini(known.size(), 2):
+		HudDraw.glyph(self, &"reticle", Vector2(13.0, 57.0 + 13.0 * float(i)), 9.0, warn)
+		_text(Vector2(20.0, 60.5 + 13.0 * float(i)), str(known[i]), warn, 10)
+
+	# The column on the right: phase, size, attacks, adaptation.
+	var x: float = 220.0
+	for i: int in int(data["phases"]):
+		HudDraw.flat(self, Rect2(x + float(i) * 24.0, 9, 20, 7), Color(crit, 0.95 if i < int(data["phase"]) else 0.2))
+	var tall: float = maxf(float(data["height"]), 1.0)
+	var top: float = 44.0 / maxf(tall, MECH_HEIGHT)
+	ScreenArt.draw(self, &"mech", &"", ScreenArt.fit(&"mech", Rect2(x, 24.0 + 44.0 - MECH_HEIGHT * top, 34, MECH_HEIGHT * top)), Color.TRANSPARENT, sec)
+	ScreenArt.draw(self, art, &"", ScreenArt.fit(art, Rect2(x + 30.0, 24.0 + 44.0 - tall * top, 64, tall * top)), Color.TRANSPARENT, crit)
+	HudDraw.flat(self, Rect2(x, 68.5, 92, 1), dim)
+	_text(Vector2(x, 80), str(data["size_class"]).left(16), dim, 10)
+
+	var attacks: Array = data["attacks"]
+	var now: StringName = data["attack"]
+	for i: int in mini(attacks.size(), 8):
+		var at := Vector2(x + 10.0 + 24.0 * float(i % 4), 97.0 + 23.0 * floorf(float(i) / 4.0))
+		var is_now: bool = attacks[i] == now
+		if is_now:
+			HudDraw.flat(self, Rect2(at - Vector2(11.5, 11.0), Vector2(23, 22)), Color(crit, 0.5 if _flash(5.0, 0.5) else 0.15))
+		if scan >= 0.99 or is_now:
+			HudDraw.icon(self, StringName("attack_%s" % attacks[i]), at, 19.0, crit if is_now else fg)
+		else:  # not scanned yet
+			HudDraw.glyph(self, &"box", at, 15.0, dim)
+	var resist: Array = data["resist"]
+	for i: int in resist.size():
+		var at := Vector2(x + 10.0 + 24.0 * float(i % 4), 147.0 + 27.0 * floorf(float(i) / 4.0))
+		var f: float = float(resist[i])
+		var col: Color = crit if f >= 1.0 else (warn if f > 0.01 else dim)
+		HudDraw.icon(self, StringName("dmg_%s" % MonsterAdaptation.NAMES[i].to_lower()), at, 16.0, col)
+		HudDraw.flat(self, Rect2(at.x - 9.0, at.y + 10.0, 18, 3), Color(col, 0.25))
+		HudDraw.flat(self, Rect2(at.x - 9.0, at.y + 10.0, 18.0 * clampf(f, 0.0, 1.0), 3), col)
+
+
+func _draw_systems() -> void:
+	_draw_weapon(data["left_arm"], Rect2(6, 22, 116, 54), true)
+	_draw_weapon(data["right_arm"], Rect2(198, 22, 116, 54), false)
+	var ammo: int = int(data["ammo"])
+	var ammo_col: Color = fg if ammo > 0 else crit
+	var pods: StringName = data["pods"]
+	if ScreenArt.has(pods):
+		ScreenArt.draw(self, pods, &"", ScreenArt.fit(pods, Rect2(129, 14, 62, 46)), ammo_col, Color(ammo_col, 0.35))
+		_text(Vector2(130, 76), "%d" % ammo, ammo_col, 14, 60.0)
+		_cells(Rect2(132, 79, 56, 5), float(ammo) / maxf(float(data["ammo_max"]), 1.0), 12, ammo_col)
+
+	# Power split, then a dial each for heat, shield, jets and overdrive.
 	var al: Vector3 = data["alloc"]
-	var names: Array[String] = ["WPN", "SHD", "MOB"]
 	for i: int in 3:
-		var x: float = 12.0 + 30.0 * float(i)
-		_bar(Rect2(x, 32, 18, 86), al[i], friendly, true)
-		_text(Vector2(x - 1.0, 132), tr(names[i]), dim, 10)
+		var x: float = 12.0 + 23.0 * float(i)
+		_cells(Rect2(x, 98, 16, 40), al[i], 8, friendly, true)
+		HudDraw.icon(self, [&"dmg_kinetic", &"shield", &"mobility"][i], Vector2(x + 8.0, 148), 14.0, friendly)
 	var heat: float = float(data["heat"])
 	var hc: Color = crit if bool(data["overheated"]) else (warn if bool(data["warning"]) else fg)
-	_bar(Rect2(108, 32, 20, 86), heat, hc, true)
-	_text(Vector2(105, 132), tr("HT"), hc, 10)
-	_bar(Rect2(136, 32, 14, 86), float(data["shield"]), crit if bool(data["shield_broken"]) else friendly, true)
-	_text(Vector2(134, 132), tr("SH"), dim, 10)
-	_bar(Rect2(158, 32, 14, 86), float(data["boost"]), sec, true)
-	_text(Vector2(156, 132), tr("BS"), dim, 10)
-	_bar(Rect2(180, 32, 14, 86), float(data["jets"]), fg, true)
-	_text(Vector2(178, 132), tr("JT"), dim, 10)
-	_text(Vector2(204, 44), "L:%s" % str(data["left_arm"]), fg, 10)
-	_text(Vector2(204, 58), "R:%s" % str(data["right_arm"]), fg, 10)
-	_text(Vector2(204, 74), tr("MSL %d/%d") % [int(data["ammo"]), int(data["ammo_max"])], fg if int(data["ammo"]) > 0 else crit, 11)
-	_text(Vector2(204, 90), tr("OD %s") % str(data["overdrive"]), warn, 10)
-	_text(Vector2(204, 106), tr("SYNC %d%%") % roundi(float(data["sync"])), sec, 11)
-	var em: float = float(data.get("emergency_left", -1.0))
+	_dial(Vector2(113, 122), 25.0, heat, hc if not bool(data["warning"]) or _flash(3.0) else dim, &"heat")
+	var broken: bool = bool(data["shield_broken"])
+	_dial(Vector2(168, 122), 21.0, float(data["shield"]), crit if broken else friendly, &"shield_broken" if broken else &"shield")
+	_dial(Vector2(218, 122), 21.0, float(data["jets"]), sec, &"jets")
+	var od: String = str(data["overdrive"])
+	_dial(Vector2(268, 122), 21.0, float(data["overdrive_gauge"]), crit if od == tr("MELTDOWN") else warn, &"overdrive")
+	if od != "":
+		_text(Vector2(244, 152), od, warn, 9, 48.0)
+
+	# Dash charges, sync, the frame's load and the reactor's; the reserve's
+	# clock takes the right side once the reactor is gone.
+	_gauge_row(Vector2(17, 171), &"boost", float(data["boost"]), maxi(int(data["boost_max"]), 1), sec)
+	_gauge_row(Vector2(17, 188), &"sync", float(data["sync"]) / 100.0, 20, sec)
+	var em: float = float(data["emergency_left"])
 	if em >= 0.0:
-		_text(Vector2(204, 122), tr("RES %02d:%02d") % [int(em / 60.0), int(em) % 60], crit, 11)
-	var weight: float = float(data["weight"])
-	var over: bool = weight > float(data["capacity"])
-	_text(Vector2(12, 156), tr("WT %s %d/%dt") % [String(data["class"]).left(1), int(weight), int(data["capacity"])], crit if over else fg, 11)
-	var used: float = float(data["draw"])
-	_text(Vector2(12, 174), tr("PWR %d/%d") % [int(used), int(data["output"])], crit if used > float(data["output"]) else fg, 11)
+		HudDraw.icon(self, &"reserve", Vector2(192, 179), 32.0, crit if _flash(2.0) else dim)
+		_text(Vector2(216, 188), "%02d:%02d" % [int(em / 60.0), int(em) % 60], crit, 26)
+		return
+	var weight: float = float(data["weight"]) / maxf(float(data["capacity"]), 1.0)
+	_gauge_row(Vector2(177, 171), &"weight", weight, 20, crit if weight > 1.0 else fg)
+	var load_f: float = float(data["draw"]) / maxf(float(data["output"]), 1.0)
+	_gauge_row(Vector2(177, 188), &"reactor", load_f, 20, crit if load_f > 1.0 else fg)
 
 
-func _draw_comms(fg: Color, sec: Color, dim: Color, warn: Color, friendly: Color) -> void:
-	# Sound-only comms window: black box, speaker name, animated waveform, no portraits (spec 1.7).
+func _gauge_row(at: Vector2, id: StringName, f: float, n: int, col: Color) -> void:
+	HudDraw.icon(self, id, at, 14.0, col)
+	_cells(Rect2(at.x + 12.0, at.y - 3.5, 120, 7), f, n, col)
+
+
+## An arm weapon: its drawing (the pilot's left one points left), its cells and state.
+func _draw_weapon(w: Dictionary, box: Rect2, on_left: bool) -> void:
+	if w.is_empty() or not ScreenArt.has(w["art"] as StringName):
+		_text(box.position + Vector2(0.0, 32.0), "--", dim, 16, box.size.x)
+		return
+	var usable: bool = bool(w["usable"])
+	var col: Color = crit if not usable else (warn if bool(w["reloading"]) else fg)
+	var xf: Transform2D = ScreenArt.fit(w["art"] as StringName, box, not on_left)
+	ScreenArt.draw(self, w["art"] as StringName, &"", xf, Color(col, 1.0 if usable else 0.4), Color(col, 0.0 if not usable else (0.8 if bool(w["firing"]) else 0.35)))
+	if not usable:
+		HudDraw.glyph(self, &"cross", box.get_center(), 30.0, crit, PI * 0.25)
+	elif bool(w["firing"]):
+		HudDraw.glyph(self, &"hit", ScreenArt.point(w["art"] as StringName, &"muzzle", xf), 20.0, warn)
+	_cells(Rect2(box.position.x, 79, box.size.x, 5), float(w["fill"]), int(w["cells"]), col)
+	if str(w["state"]) != "READY":
+		_text(Vector2(box.position.x, 94), str(w["state"]), col, 9, box.size.x)
+
+
+## Sound-only comms (spec 1.7: a black box, speaker name, waveform, no
+## portraits) over the mission's objective.
+func _draw_comms() -> void:
 	var active: bool = bool(data["active"])
+	var col: Color = friendly if active else dim
 	var box := Rect2(8, 24, 304, 62)
 	HudDraw.flat(self, box, Color(0.0, 0.0, 0.0, 0.92))
-	_outline(box, friendly if active else dim, 1.5)
-	_text(Vector2(14, 40), tr("SOUND ONLY // ") + tr(str(data["speaker"])), friendly if active else dim, 11)
-	var amp: float = 14.0 if active else 1.5
-	var pts := PackedVector2Array()
-	for i: int in 44:
-		var wave: float = sin(_clock * 14.0 + float(i) * 0.7) * cos(_clock * 5.0 + float(i) * 0.3) * amp
-		pts.append(Vector2(16.0 + float(i) * 6.6, 64.0 + wave))
-	HudDraw.path(self, pts, 1.5, sec if active else dim)
-	var body: String = str(data["body"])
-	if body != "":
-		_text(Vector2(10, 108), body.left(38), fg, 12)
-		if body.length() > 38:
-			_text(Vector2(10, 124), body.substr(38, 38), fg, 12)
-	var obj: String = str(data["objective"])
-	if obj != "":
-		_text(Vector2(10, 152), tr("OBJ: ") + obj.left(34), warn, 11)
-	var ms: String = str(data["mission_status"])
-	if ms != "":
-		_text(Vector2(10, 170), ms.left(38), friendly, 11)
-	var bon: String = str(data["bonus"])
-	if bon != "":
-		_text(Vector2(10, 188), tr("BONUS: ") + bon.left(30), dim, 10)
+	HudDraw.flat(self, box, col, false, 1.5)
+	HudDraw.icon(self, &"speaker" if active else &"speaker_off", Vector2(33, 60), 34.0, col)
+	_text(Vector2(16, 37), tr("SOUND ONLY // ") + tr(str(data["speaker"])), col, 10)
+	for i: int in 58:
+		var x: float = float(i) / 57.0
+		# Syllables (slow) under pitch (fast), fading out at both ends.
+		var amp: float = absf(sin(_clock * 9.0 + x * 7.0) * sin(_clock * 3.1 - x * 4.0)) * (0.5 + 0.5 * absf(sin(float(i) * 12.9898 + floorf(_clock * 15.0)))) if active else 0.03
+		var h: float = 2.0 + 38.0 * amp * sin(PI * clampf(x * 1.1 - 0.05, 0.0, 1.0))
+		HudDraw.flat(self, Rect2(58.0 + float(i) * 4.3, 62.0 - h * 0.5, 2.8, h), sec if active else dim)
+	if str(data["body"]) != "":
+		draw_multiline_string(_font, Vector2(10, 102), str(data["body"]), HORIZONTAL_ALIGNMENT_LEFT, 300.0, _fs(12), 3, fg)
+	var left: float = 12.0
+	if data["mission_icon"] != &"":
+		HudDraw.icon(self, data["mission_icon"] as StringName, Vector2(29, 165), 38.0, friendly)
+		left = 56.0
+	if str(data["objective"]) != "":
+		_text(Vector2(left, 154), str(data["objective"]), warn, 12)
+	_text(Vector2(left, 169), str(data["mission_status"]), friendly, 11)
+	if float(data["mission_progress"]) >= 0.0:
+		_cells(Rect2(left, 174, 308.0 - left, 6), float(data["mission_progress"]), 24, friendly)
+	if str(data["bonus"]) != "":
+		_text(Vector2(left, 193), tr("BONUS: ") + str(data["bonus"]), dim, 10)
 
 
-func _draw_support(_fg: Color, sec: Color, dim: Color, warn: Color, friendly: Color) -> void:
-	var slots: Array = data.get("slots", [])
-	var y: float = 38.0
+func _draw_support() -> void:
+	var slots: Array = data["slots"]
 	if slots.is_empty():
-		_text(Vector2(12, 60), tr("NO SUPPORTS ASSIGNED"), dim, 12)
-	for entry: Dictionary in slots:
-		var is_ready: bool = bool(entry["ready"])
+		_text(Vector2(0, 100), tr("NO SUPPORTS ASSIGNED"), dim, 12, size.x)
+	var w: float = minf(100.0, (size.x - 14.0) / maxf(float(slots.size()), 1.0))
+	for i: int in slots.size():
+		var e: Dictionary = slots[i]
+		var card := Rect2((size.x - w * float(slots.size())) * 0.5 + w * float(i) + 3.0, 26, w - 6.0, 146)
+		var is_ready: bool = bool(e["ready"])
+		var spent: bool = not is_ready and float(e["cooled"]) >= 1.0
 		var col: Color = friendly if is_ready else dim
-		_text(Vector2(10, y), "[%s] %s" % [str(entry["key"]), tr(str(entry["name"])).left(18)], col, 12)
-		_text(Vector2(226, y), tr(str(entry["status"])), sec if is_ready else warn, 12)
-		y += 30.0
-	var mark_set: bool = bool(data.get("mark_set", false))
-	_text(Vector2(10, 186), tr("MAP MARK: %s") % tr("SET" if mark_set else "RETICLE"), friendly if mark_set else dim, 11)
+		HudDraw.flat(self, card, Color(col, 0.08))
+		HudDraw.flat(self, card, col, false, 1.5 if is_ready else 1.0)
+		HudDraw.flat(self, Rect2(card.position + Vector2(5, 5), Vector2(17, 16)), col)
+		_text(card.position + Vector2(5, 17.5), str(e["key"]), Color.BLACK, 12, 17.0)
+		for k: int in maxi(int(e["charges_max"]), 0):
+			HudDraw.flat(self, Rect2(card.end.x - 11.0 - 9.0 * float(k), card.position.y + 6.0, 6, 12), Color(col, 0.95 if k < int(e["charges"]) else 0.2))
+		var at := Vector2(card.get_center().x, 86)
+		var r: float = minf(card.size.x * 0.5 - 5.0, 34.0)
+		HudDraw.gauge(self, at, r, 1.0, Color(col, 0.2), 32, 4.0)
+		HudDraw.gauge(self, at, r, float(e["cooled"]) if not spent else 0.0, col if is_ready else warn, 32, 4.0)
+		HudDraw.icon(self, e["icon"] as StringName, at, r * 1.25, Color(col, 1.0 if is_ready else 0.3))
+		if not is_ready:
+			_text(at + Vector2(-30.0, 7.0), "%d" % int(e["seconds"]) if not spent else tr("SPENT"), warn if not spent else dim, 20 if not spent else 12, 60.0)
+		draw_multiline_string(_font, Vector2(card.position.x + 2.0, 137), tr(str(e["name"])), HORIZONTAL_ALIGNMENT_CENTER, card.size.x - 4.0, _fs(11), 2, col)
+	var mark_set: bool = bool(data["mark_set"])
+	HudDraw.glyph(self, &"reticle", Vector2(20, 185), 15.0, friendly if mark_set else dim)
+	_text(Vector2(32, 189), tr("MAP MARK: %s") % tr("SET" if mark_set else "RETICLE"), friendly if mark_set else dim, 11)
 
 
-func _draw_feed(fg: Color, sec: Color, dim: Color, warn: Color, crit: Color, friendly: Color) -> void:
-	var cutin: String = str(data.get("cutin", ""))
-	var view := Rect2(14, 46, 292, 118)
+func _draw_feed() -> void:
+	var cutin: String = str(data["cutin"])
 	if cutin != "":
-		HudDraw.flat(self, Rect2(8, 30, 304, 150), Color(crit, 0.25))
-		_outline(Rect2(8, 30, 304, 150), crit)
-		_text(Vector2(86, 112), cutin, crit, 28)
+		HudDraw.flat(self, Rect2(8, 24, 304, 168), Color(crit, 0.12 if _flash(3.0) else 0.28))
+		HudDraw.flat(self, Rect2(8, 24, 304, 168), crit, false, 2.0)
+		var art: StringName = data["cutin_art"]
+		if art != &"":
+			ScreenArt.draw(self, art, &"", ScreenArt.fit(art, Rect2(20, 32, 280, 120)), Color(crit, 0.8), Color(crit, 0.35))
+		_text(Vector2(0, 182), cutin, crit, 28, size.x)
 		return
-	var mode: int = int(data.get("mode", 0))
+	var view := Rect2(14, 46, 292, 118)
+	var mode: int = int(data["mode"])
 	if mode == Settings.S7FeedMode.REAR_CAM:
 		_text(Vector2(12, 36), tr("REAR OPTIC FEED"), friendly, 12)
 		HudDraw.flat(self, view, Color(fg, 0.08))
-		_outline(view, dim, 1.0)
+		HudDraw.flat(self, view, dim, false)
 		var rear: bool = bool(data["rear_threat"])
-		_text(Vector2(76, 110), tr("HOSTILE BEHIND" if rear else "REAR SECTOR CLEAR"), crit if rear else sec, 15)
+		_text(Vector2(0, 110), tr("HOSTILE BEHIND" if rear else "REAR SECTOR CLEAR"), crit if rear else sec, 15, size.x)
 	elif mode == Settings.S7FeedMode.DRONE_CAM:
 		_text(Vector2(12, 36), tr("OVERWATCH DRONE FEED"), friendly, 12)
 		HudDraw.flat(self, view, Color(friendly, 0.08))
-		_outline(view, friendly, 1.0)
-		_text(Vector2(66, 110), tr("TELEMETRY ACTIVE"), sec, 14)
+		HudDraw.flat(self, view, friendly, false)
+		_text(Vector2(0, 110), tr("TELEMETRY ACTIVE"), sec, 14, size.x)
 	else:
-		# Pilot Vitals (spec v2.1 1.8): cosmetic HR + stress + ECG trace.
-		var bpm: int = int(data["bpm"])
-		var stress: float = float(data["stress"])
-		var col: Color = crit if stress > 0.7 else (warn if stress > 0.4 else sec)
-		_text(Vector2(12, 38), tr("PILOT VITALS"), dim, 11)
-		_text(Vector2(12, 62), tr("HR %d BPM") % bpm, col, 18)
-		_text(Vector2(170, 62), tr("SYNC %d%%") % roundi(float(data["sync"])), fg, 16)
-		var ecg := PackedVector2Array()
-		var freq: float = float(bpm) / 60.0
-		for i: int in 48:
-			var ph: float = fposmod(_clock * freq + float(i) * 0.08, 1.0)
-			var spike: float = 0.0
-			if ph > 0.44 and ph < 0.48:
-				spike = -24.0
-			elif ph >= 0.48 and ph < 0.52:
-				spike = 12.0
-			elif ph > 0.56 and ph < 0.64:
-				spike = -6.0
-			ecg.append(Vector2(12.0 + float(i) * 6.2, 116.0 + spike))
-		HudDraw.path(self, ecg, 2.0, col)
-		_text(Vector2(12, 160), tr("STRESS"), dim, 11)
-		_bar(Rect2(72, 149, 226, 12), stress, col)
+		_draw_vitals()
+
+
+## The pilot (spec v2.1 1.8, cosmetic): the heart at its rate, the ECG,
+## breath, stress and sync.
+func _draw_vitals() -> void:
+	var bpm: int = int(data["bpm"])
+	var stress: float = float(data["stress"])
+	var col: Color = crit if stress > 0.7 else (warn if stress > 0.4 else sec)
+	var beat: float = fposmod(_clock * float(bpm) / 60.0, 1.0)
+	var squeeze: float = exp(-beat * 7.0)
+	HudDraw.icon(self, &"heart", Vector2(56, 74), 74.0 + 12.0 * squeeze, Color(col, 0.7 + 0.3 * squeeze))
+	_text(Vector2(8, 140), "%d" % bpm, col, 26, 96.0)
+	_text(Vector2(8, 154), tr("BPM"), dim, 10, 96.0)
+	# The trace scrolls left, its newest point at the right edge.
+	var ecg := PackedVector2Array()
+	for n: int in range(3, -1, -1):
+		for p: Vector2 in ECG:
+			var ago: float = beat + float(n) - p.x  # beats
+			if ago >= 0.0 and ago * 68.0 <= 192.0:
+				ecg.append(Vector2(304.0 - ago * 68.0, 74.0 + p.y))
+	ecg.insert(0, Vector2(112, 74))
+	for i: int in ECG.size() - 1:
+		if beat >= ECG[i].x and beat < ECG[i + 1].x:
+			ecg.append(Vector2(304, 74.0 + remap(beat, ECG[i].x, ECG[i + 1].x, ECG[i].y, ECG[i + 1].y)))
+	for i: int in 9:
+		HudDraw.flat(self, Rect2(112.0 + 24.0 * float(i), 30, 1, 78), Color(fg, 0.12))
+	for i: int in 4:
+		HudDraw.flat(self, Rect2(112, 30.0 + 26.0 * float(i), 192, 1), Color(fg, 0.12))
+	HudDraw.path(self, ecg, 2.0, col)
+	HudDraw.dot(self, ecg[ecg.size() - 1], 3.0, col)
+	var breath: float = 0.5 + 0.5 * sin(_clock * (1.6 + 2.4 * stress))
+	_dial(Vector2(140, 152), 25.0, breath, sec, &"lungs")
+	_dial(Vector2(208, 152), 25.0, stress, col, &"stress")
+	_dial(Vector2(276, 152), 25.0, float(data["sync"]) / 100.0, fg, &"sync")
 
 
 ## Signal noise: the static pattern at a random offset, stronger with `amount`.
-func _static(amount: float, fg: Color) -> void:
+func _static(amount: float) -> void:
 	var off := Vector2(_rng.randf() * 256.0, _rng.randf() * 256.0)
 	HudDraw.pattern(self, &"static", Rect2(Vector2.ZERO, size), Color(fg, clampf(amount, 0.0, 1.0) * 0.8), 48.0, off)
 
 
-func _text(pos: Vector2, s: String, col: Color, fs: int) -> void:
-	var scaled_fs: int = maxi(roundi(float(fs) * clampf(Settings.hud_scale, 0.8, 1.35)), 8)
-	draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, scaled_fs, col)
+func _fs(fs: int) -> int:
+	return maxi(roundi(float(fs) * clampf(Settings.hud_scale, 0.8, 1.35)), 8)
+
+
+## A line of text, its baseline at `pos`; with a `width`, centred in it.
+func _text(pos: Vector2, s: String, col: Color, fs: int, width: float = -1.0) -> void:
+	draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT if width < 0.0 else HORIZONTAL_ALIGNMENT_CENTER, width, _fs(fs), col)

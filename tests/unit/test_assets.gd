@@ -338,13 +338,50 @@ func test_a4_cockpit_glbs_required_nodes_icons_and_hud() -> void:
 			add_child_autofree(pc)
 			assert_gt(_collect_nodes_and_tris(pc, {}), 100, "%s has real geometry" % slot)
 
-	# Icons & HUD art load cleanly and Credits lists CC-BY 3.0 Game-Icons
-	for k: StringName in [&"cannon", &"missile", &"laser", &"warning", &"radar", &"city", &"volcanic"]:
-		assert_not_null(IconLibrary.get_icon(k), "icon loads: %s" % k)
+	# HUD art loads cleanly and Credits lists CC-BY 3.0 Game-Icons
 	for id: StringName in [&"reticle", &"frame", &"arrow", &"line", &"panel", &"bar_fill", &"hex", &"hatch", &"static"]:
 		assert_not_null(HudDraw.tex(id), "HUD art loads: %s" % id)
 	var credits_md: String = FileAccess.get_file_as_string("res://CREDITS.md")
 	assert_true(credits_md.contains("Game-Icons.net") and credits_md.contains("CC-BY-3.0"), "CREDITS.md includes Game-Icons CC-BY 3.0 attribution")
+
+
+## The screens show nothing where an icon or a drawing is missing, so every id
+## the game can hand them has one.
+func test_console_screens_have_every_icon_and_drawing() -> void:
+	var icons: Array[String] = ["weather_night"]
+	for w: WeatherDef in WeatherManager.table.weathers:
+		icons.append("weather_%s" % w.id)
+	for sup: SupportDef in ItemCatalog.get_catalog().supports:
+		icons.append("support_%s" % sup.id)
+	for kind: String in MissionDef.Kind:
+		icons.append("mission_%s" % kind.to_lower())
+	for cat: String in MonsterAdaptation.NAMES:
+		icons.append("dmg_%s" % cat.to_lower())
+	var gen: MonsterGenConfig = MonsterGenConfig.get_config()
+	var attacks: Array[AttackStats] = gen.base.attacks + gen.moveset
+	for ab: AbilityDef in gen.abilities:
+		attacks.append_array(ab.attacks)
+	for t: TraitDef in gen.traits:
+		attacks.append_array(t.attacks)
+	for a: AttackStats in attacks:
+		icons.append("attack_%s" % a.id)
+	var source: String = FileAccess.get_file_as_string("res://scripts/ui/cockpit_screen.gd")
+	for m: RegExMatch in RegEx.create_from_string("(?:HudDraw\\.icon|_dial|_gauge_row)\\([^\\n]*?&\"([a-z_]+)\"").search_all(source):
+		icons.append(m.get_string(1))
+	assert_gt(icons.size(), 60)
+	for id: String in icons:
+		assert_not_null(IconLibrary.get_icon(StringName(id)), "icon: %s" % id)
+
+	var drawings: Array[String] = ["mech", "mech_top"]
+	for plan: String in BodyPlan.Style:
+		if MonsterBody.MODELS.has(BodyPlan.Style[plan]):
+			drawings.append_array(["kaiju_" + plan.to_lower(), "kaiju_%s_top" % plan.to_lower()])
+	for d: ModuleDef in ItemCatalog.get_catalog().modules:
+		if StatResolver.weapon(ModuleInstance.make(d.id)) != null:
+			drawings.append(ContentRegistry.slot_node("module.%s.mesh" % d.id))
+	assert_gt(drawings.size(), 20)
+	for id: String in drawings:
+		assert_true(ScreenArt.has(StringName(id)), "drawing: %s" % id)
 
 
 func _collect_nodes_and_tris(n: Node, names: Dictionary) -> int:

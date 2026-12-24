@@ -33,6 +33,14 @@ static func glyph(ci: CanvasItem, id: StringName, at: Vector2, width: float, col
 	_quad(ci, t, PackedVector2Array([at - x - y, at + x - y, at + x + y, at - x + y]), col)
 
 
+## The icon `id` (IconLibrary) centred on `at`, `width` px across; draws
+## nothing for an id without one.
+static func icon(ci: CanvasItem, id: StringName, at: Vector2, width: float, col: Color) -> void:
+	var t: Texture2D = IconLibrary.get_icon(id)
+	if t != null:
+		ci.draw_texture_rect(t, Rect2(at - Vector2(width, width) * 0.5, Vector2(width, width)), false, col)
+
+
 ## The line piece stretched from `a` to `b`, `width` px thick.
 static func seg(ci: CanvasItem, a: Vector2, b: Vector2, width: float, col: Color) -> void:
 	var d: Vector2 = b - a
@@ -59,12 +67,12 @@ static func dashed(ci: CanvasItem, a: Vector2, b: Vector2, width: float, col: Co
 
 ## A ring of line pieces around `c`, lit from 12 o'clock clockwise up to
 ## `frac` (a segmented gauge for charge, scan and lock progress).
-static func gauge(ci: CanvasItem, c: Vector2, r: float, frac: float, col: Color, pieces: int = 24) -> void:
+static func gauge(ci: CanvasItem, c: Vector2, r: float, frac: float, col: Color, pieces: int = 24, width: float = 3.0) -> void:
 	var lit: int = roundi(clampf(frac, 0.0, 1.0) * float(pieces))
 	var step: float = TAU / float(pieces)
 	for i: int in lit:
 		var a0: float = -PI * 0.5 + float(i) * step
-		seg(ci, c + Vector2.from_angle(a0) * r, c + Vector2.from_angle(a0 + step * 0.7) * r, 3.0, col)
+		seg(ci, c + Vector2.from_angle(a0) * r, c + Vector2.from_angle(a0 + step * 0.7) * r, width, col)
 
 
 ## A flat rectangle of the line piece, filled or as a `width` px outline

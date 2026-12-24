@@ -230,10 +230,12 @@ accuracy, with Fight again / Retry and Quit to menu.
 
 ## Cockpit
 
-You fight from inside the cockpit. Four console screens under the window
-show the damage schematic, a radar (buildings, the monster, fuel and power
-hazards, fires), the monster's part status and power, heat and ammo. The
-HUD adds a compass with the monster's bearing, arrows for incoming
+You fight from inside the cockpit. The console screens show pictures more
+than text: the mech with every damaged part in its colour, a map with
+buildings, hazards and the kaiju drawn from above, the kaiju's body with its
+severed and attacking parts, the weapons you carry with dials for heat,
+shield, jets and overdrive, and the pilot's heartbeat. The HUD on the glass
+adds a compass with the monster's bearing, arrows for incoming
 attacks, the objective and comms subtitles. The windshield cracks where
 hits land and collects blood, acid, dirt and dust; the wipers (C) clear the
 fluids but leave blood streaks. The interior lights turn amber on a

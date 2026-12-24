@@ -460,7 +460,14 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
 - User request: the console screens draw the old flat look through
   `HudDraw.flat` / `poly` / `dot` / `arc` (the solid line piece), render
   at 2x (`Cockpit.SCREEN_SUPERSAMPLE`) and are kept out of the pixel filter
-  (`PostFx._send_screens`).
+  (`PostFx._send_screens`). They show pictures, not text rows: `ScreenArt`
+  (`data/art/screen_art.tres` and its atlas, traced from the game's models by
+  `tools/render_screen_art.tscn` + `tools/derive_screen_art.py`; rerun both
+  after a mech, weapon or kaiju model changes) and `HudDraw.icon` (icons
+  named by content id, `tools/fetch_icons.py`; new content needs one,
+  `test_assets` checks). `tests/capture/cockpit_capture.tscn` shoots the
+  cockpits and all seven screens (`-- --state=battle --cockpits=<id>
+  --capture-out=<dir>`, ~75 s).
 
 ## Run / test
 

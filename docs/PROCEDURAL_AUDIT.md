@@ -77,7 +77,7 @@ HUD are the bulk; dev and look-dev scenes (`scripts/dev`, `scripts/lookdev`,
 | authored_windshield_maps | 5 | gen_a2_textures.py | ambientCG cracks, splatter, grime | R3: done (P7b, `vfx_texture_set`) |
 | authored_trim_industrial | 3 | gen_a2_textures.py | ambientCG trim sheets | R3: done (P7b, `vfx_texture_set`) |
 | authored_vfx_flipbooks | 13 | gen_a8_vfx.py | OpenGameArt / Kenney CC0 particle and smoke sheets; the blood mist replaced in P5d by OpenGameArt blood sprites (`blood_set`) | R3: done (P7b, `vfx_texture_set`) |
-| authored_hud_overlays | 6 | fetch_a4_icons_and_hud.py | Kenney UI pack, game-icons (CC-BY) frames | R4 |
+| authored_hud_overlays | 6 | (deleted) | Kenney UI pack frames, game-icons (CC-BY) | R4: done (P4a, `kenney_hud_art`; icons by `tools/fetch_icons.py`, `game_icons_cc_by`) |
 | authored_cockpit_kits | 6 | gen_cockpits.py (bpy) | kitbashed real sci-fi interior pieces | R5: done (P7d, `cockpit_kit`) |
 | authored_mech_modules | 12 | gen_mech_assets.py (bpy) | Quaternius / Kenney mech and robot parts, kitbashed | R5: done (P7d, `mech_kit`: UNIT 666 and Poly Haven machinery) |
 | authored_weapon_kit | 14 | gen_mech_assets.py | Quaternius sci-fi weapons, scaled | R5: done (P7d, `mech_kit`) |

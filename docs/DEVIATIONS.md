@@ -1605,3 +1605,30 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   projected corners every frame and `post_fx.gdshader` samples those pixels
   unblocked. The world, the glass HUD and the cockpit around them keep it.
 
+### User request: more visual console screens
+
+- S1 to S7 show pictures and gauges where they had rows of text; the flat
+  look, the double resolution and the unfiltered pixels stay. The drawings
+  are line traces of the game's own models: `tools/render_screen_art.tscn`
+  photographs the mech, the four kaiju, the weapons and the shoulder pods,
+  `tools/derive_screen_art.py` traces them into one atlas
+  (`assets/ui/screens/screen_art.png`) with a line and a fill sprite per
+  body part (`ScreenArt`, `data/art/screen_art.tres`). Rerun both after a
+  model changes.
+- S1 is the mech, each part in its condition's colour (green, amber,
+  orange, red outline when destroyed) with an HP and an armor gauge beside
+  it, structure as a column, repair charges as wrenches. S2 draws mech and
+  kaiju from above, supports and hazards as icons, the next weather as an
+  icon. S3 is the kaiju itself: a severed part is a dashed outline, the
+  attacking parts flash, known weak points carry a reticle; its size beside
+  the mech, its attacks and resistances are icons. Still no health on it
+  (spec v2.1): the parts' colours are the same three states the frames on
+  the glass use. S4 is the equipped weapons and dials, S5 a speaker with
+  the voice's trace (sound only, no portraits), S6 a card per support, S7 a
+  beating heart, the ECG and dials for lungs, stress and sync.
+- Icons are 70 Game-Icons.net SVGs named by what they stand for
+  (`assets/ui/icons/<id>.svg`, `tools/fetch_icons.py`, CC-BY 3.0): the ids
+  come from the data (`weather_<id>`, `support_<id>`, `attack_<id>`,
+  `mission_<kind>`, `dmg_<category>`), and `test_assets` fails when content
+  is added without one. They replace the 26 of the asset pass, of which one
+  was in use.
