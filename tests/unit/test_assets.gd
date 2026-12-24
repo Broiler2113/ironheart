@@ -238,7 +238,6 @@ func test_a2_materials_skies_decals_and_texture_budgets() -> void:
 
 
 func test_a3_audio_core_formats_peaks_and_variants() -> void:
-	AudioManager.wait_ready()
 	var bank: SoundBank = AudioManager.bank
 	assert_not_null(bank)
 	assert_gte(bank.max_sfx_voices, 32, "SoundBank has configured SFX voice cap")
@@ -272,14 +271,17 @@ func _assert_wav_quality(st: AudioStream, label: String) -> void:
 	var wav: AudioStreamWAV = st as AudioStreamWAV
 	assert_eq(wav.mix_rate, 44100, "%s is 44.1 kHz" % label)
 	assert_eq(wav.format, AudioStreamWAV.FORMAT_16_BITS, "%s is 16-bit PCM" % label)
-	var data: PackedByteArray = wav.data
-	assert_gt(data.size(), 100, "%s has audio samples" % label)
-	var peak: int = 0
-	var step: int = maxi(2, floori(float(data.size()) / 4000.0) & ~1)
-	for i: int in range(0, data.size() - 1, step):
-		peak = maxi(peak, absi(data.decode_s16(i)))
+	var peak: int = _peak(wav.data)
 	assert_gt(peak, 16000, "%s is normalized and audible (peak=%d)" % [label, peak])
 	assert_lt(peak, 32500, "%s has zero digital clipping (peak=%d)" % [label, peak])
+
+
+## Loudest sample of 16-bit PCM.
+func _peak(data: PackedByteArray) -> int:
+	var peak: int = 0
+	for i: int in range(0, data.size() - 1, 2):
+		peak = maxi(peak, absi(data.decode_s16(i)))
+	return peak
 
 
 func test_a4_cockpit_glbs_required_nodes_icons_and_hud() -> void:
@@ -684,10 +686,11 @@ func test_a9_biome_kits_trees_water_and_no_coast() -> void:
 
 
 func test_a10_music_ambience_and_comms() -> void:
-	AudioManager.wait_ready()
 	var summary: Dictionary = ContentRegistry.coverage_summary()
 	var acat: Dictionary = summary["audio"] as Dictionary
-	assert_eq(int(acat["bound"]), int(acat["total"]), "all 119 audio slots marked real")
+	assert_eq(int(acat["bound"]), int(acat["total"]), "every audio slot is bound")
+	for ev: SoundEvent in AudioManager.bank.events:
+		assert_true(ContentRegistry.is_real("sfx.%s" % String(ev.id)), "%s plays a recording" % ev.id)
 	var total_real: int = 0
 	var total_slots: int = 0
 	for k: Variant in summary:
@@ -696,26 +699,21 @@ func test_a10_music_ambience_and_comms() -> void:
 		total_slots += int(c["total"])
 	assert_eq(total_real, total_slots, "100%% content slot coverage reached (%d/%d)" % [total_real, total_slots])
 
-	# 3 synced 16.0s bar-aligned OGG music stems with loop enabled and gapless crossfade.
-	var stem_len: float = -1.0
+	# The calm piece and the two fight pieces: OGG loops of a minute and more.
 	for id: StringName in AudioManager.MUSIC:
 		var st: AudioStream = AudioManager.stream(id)
 		assert_true(st is AudioStreamOggVorbis, "%s is OGG Vorbis" % id)
 		var ogg: AudioStreamOggVorbis = st as AudioStreamOggVorbis
 		assert_true(ogg.loop, "%s loops seamlessly" % id)
-		assert_between(ogg.get_length(), 15.8, 16.2, "%s is bar-aligned 16s loop" % id)
-		if stem_len < 0.0:
-			stem_len = ogg.get_length()
-		else:
-			assert_almost_eq(ogg.get_length(), stem_len, 0.05, "%s matches primary stem duration" % id)
+		assert_gt(ogg.get_length(), 60.0, "%s does not repeat every few bars" % id)
 
-	# Music phase escalation starts all 3 synced stems together without dropping playback.
+	# Every piece keeps running through the phases; only its level changes.
 	AudioManager.set_music(0)
 	for phase: int in [1, 2, 3, 4]:
 		AudioManager.set_music(phase)
 		AudioManager._update_music(0.25)
 		for p: AudioStreamPlayer in AudioManager._music:
-			assert_true(p.playing, "music stem keeps playing across phase %d" % phase)
+			assert_true(p.playing, "music keeps playing across phase %d" % phase)
 	AudioManager.set_music(-1)
 
 	# 4 stingers load as non-looping OGGs.

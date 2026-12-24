@@ -14,6 +14,6 @@ dest_files=["res://.godot/imported/music_full.ogg-7248e085389e8838125839a9d5e80a
 
 loop=true
 loop_offset=0
-bpm=120
-beat_count=32
+bpm=0
+beat_count=0
 bar_beats=4

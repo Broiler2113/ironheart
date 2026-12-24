@@ -43,14 +43,14 @@ scenarios pass; two fail.
 | A0 Infrastructure | folders, Git LFS, `ContentRegistry`, 508 slots, `check_assets.sh`, `gen_credits.py`, look-dev scenes | keep, extended (P1 R0) | Provenance fields, the procedural lint and honest slot status added in R0. |
 | A1 Art lock | `ArtPalette`, `master_surface.gdshader`, grading presets, OFL fonts, `CreditsMenu` | keep | Fonts are sourced (real). Grading LUT ramps are utility (allowed as shader inputs, v2.4 1.2). |
 | A2 Materials, skies, decals | 18 Poly Haven sets and HDRIs; trim sheets, decals, windshield maps, detail normals from `gen_a2_textures.py` | keep sourced, superseded generated (R3) | 22 generated texture files to replace. |
-| A3 Audio core | 172 WAVs, 106 events, randomizer pools, voice caps | keep pipeline, superseded files (R2) | Every file comes from `gen_a3_audio.py` (DSP synthesis). The "zero generated audio" claim was wrong under v2.4. |
+| A3 Audio core | 172 WAVs, 106 events, randomizer pools, voice caps | keep pipeline, files replaced (R2, P7e) | Every file came from `gen_a3_audio.py` (DSP synthesis). The "zero generated audio" claim was wrong under v2.4. |
 | A4 Cockpit and HUD | 6 cockpit GLBs, 26 game-icons, fonts | keep icons, superseded GLBs (R5) | See X3. |
 | A5 Mech modules | 37 GLBs (weapons, modules, 9 chassis) | superseded (R5) | `bpy` primitives. Socket and muzzle conventions are kept for the real kits. |
 | A6 City kit | 27 GLBs on the 4 x 3.5 x 4 m grid | superseded (R6) | v2.3 3.2 rescales cities (towers 60-180 m); the grid size is re-checked in S5. |
 | A7 Monsters | 6 skin sets, 15 part GLBs, lineup scene | superseded (P5 Q2, P7 Q5/Q6/R7) | Skins are PIL noise; parts are `bpy`. `MasterOrganic` (Q2) replaces the skin shader path. Lineup shows the Small class, removed in S1. |
 | A8 VFX | 11 flipbooks, shockwave ring and normal | superseded (R3) | `gen_a8_vfx.py`. The shockwave distortion shader stays (shader effect). |
 | A9 Biome kits | 12 nature and landmark GLBs, river shader | superseded models (R6) | Trees must grow to 15-45 m (v2.3 3.2). |
-| A10 Music, ambience, comms | 3 stems, 4 stingers, 5 ambience events, 3 blips | superseded (R2) | `gen_a10_audio.py`. |
+| A10 Music, ambience, comms | 3 stems, 4 stingers, 5 ambience events, 3 blips | replaced (R2, P7e) | `gen_a10_audio.py`, deleted. |
 | A11 Lighting, LOD, budgets | grading in `WeatherView`, mip bias and LOD per tier, `Building.prewarm()` | keep | Budgets move into `PerfBudgets` (S0) and the governor (S2). |
 | A12 Audit and credits | `gen_credits.py --check`, credits test | keep tool, corrected claim | Coverage was 508/508 "real"; honest count is 14 real, 494 generated (see `PROCEDURAL_AUDIT.md`). |
 

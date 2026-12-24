@@ -8,7 +8,6 @@ data/art/grading/dusk.tres	GradientTexture1D	1
 data/art/grading/night.tres	GradientTexture1D	1
 data/art/grading/overcast.tres	GradientTexture1D	1
 data/art/grading/storm.tres	GradientTexture1D	1
-scripts/audio/sound_synth.gd	AudioStreamWAV	1
 scripts/city/building.gd	code_geometry	1
 scripts/city/city.gd	BoxMesh	1
 scripts/city/prop.gd	MeshUtil.flat_material	2

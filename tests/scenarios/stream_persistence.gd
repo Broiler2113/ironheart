@@ -18,7 +18,6 @@ func run() -> void:
 	GameState.god_mode = true
 	var w: StreamWorld = scene as StreamWorld
 	var mech: Mech = w.mech
-	AudioManager.wait_ready()
 	while not w.streamer.idle():
 		await get_tree().process_frame
 	mech.set_controller(ScriptedPilot.new())

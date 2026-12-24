@@ -1,8 +1,6 @@
 class_name SoundEvent
 extends Resource
-## One named sound (spec 10.3). `stream` is the asset slot: drop a real
-## AudioStream in and it plays instead of the procedural recipe in `layers`
-## (SoundSynth documents the layer keys).
+## One named sound (spec 10.3): its recording and how it plays.
 
 @export var id: StringName = &""
 @export var stream: AudioStream = null
@@ -13,7 +11,6 @@ extends Resource
 @export var min_interval: float = 0.0  ## seconds before it may play again
 @export var max_voices: int = 0  ## 0 = unlimited up to bus/global cap
 @export var loop: bool = false
-@export var loop_len: float = 0.0  ## musical loops: exact length, tails wrap to the start
 @export_group("3D")
 @export var unit_size: float = 0.0  ## distance (m) at which it plays at full volume
 @export var max_distance: float = 0.0  ## 0 = no limit
@@ -23,5 +20,3 @@ extends Resource
 @export var size_ref: float = 0.0
 @export var size_pitch: float = 0.0
 @export var min_size: float = 0.0  ## smaller sizes stay silent (chip damage)
-@export_group("Recipe")
-@export var layers: Array[Dictionary] = []

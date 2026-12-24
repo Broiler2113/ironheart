@@ -26,7 +26,6 @@ func test_buses_route_as_specified() -> void:
 
 
 func test_every_event_plays() -> void:
-	AudioManager.wait_ready()
 	var ids: Array[StringName] = AudioManager.event_ids()
 	assert_gt(ids.size(), 60)
 	for id: StringName in ids:
@@ -40,6 +39,7 @@ func test_every_event_plays() -> void:
 				peak = maxi(peak, absi(data.decode_s16(i)))
 			assert_gt(peak, 20000, "%s is not silent" % id)
 		if ev.loop:
+			assert_true(s.loop if s is AudioStreamOggVorbis else (s as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD, "%s loops" % id)
 			AudioManager.loop(id, 1.0)
 			assert_true(AudioManager.is_looping(id), "%s looping" % id)
 			AudioManager.loop(id, 0.0)
@@ -123,7 +123,6 @@ func _event(id: StringName) -> SoundEvent:
 
 
 func test_weather_drives_rain_and_thunder() -> void:
-	AudioManager.wait_ready()
 	AudioManager.set_ambience(true)
 	AudioManager._timers[&"thunder"] = 0.5
 	AudioManager._last.erase(&"thunder")

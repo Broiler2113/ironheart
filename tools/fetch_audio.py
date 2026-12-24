@@ -32,11 +32,11 @@ LICENSES = {  # sound page license link -> manifest license
 # key -> Freesound id; derive_audio.py's recipes name the keys.
 SOUNDS = {
     # weapons
-    "hmg": 165394, "heavy_burst": 39071, "gunshot": 415912,
+    "hmg": 165394, "gunshot": 415912,
     "handgun": 423114, "cannon": 187767, "tank": 239135,
     "cannon2": 448002, "shotgun": 773873, "shotgun_clink": 418435,
-    "grenade": 609587, "minigun": 153492, "minigun2": 98331,
-    "laser_x3": 214990, "scifi_x6": 330293,
+    "grenade": 609587, "minigun": 153492,
+    "laser_x3": 214990,
     "plasma": 427396, "plasma_round": 15350, "mega_charge": 440147,
     "railgun": 162260, "railgun2": 423118, "rocket": 100772,
     "rocket_loop": 146770, "drill": 199929,
@@ -46,17 +46,17 @@ SOUNDS = {
     "heavy_whoosh2": 730959, "stick_swish": 794818,
     "metal_hit": 338969, "pipe_hit": 244983, "big_impact": 430977,
     "punch": 493916, "sword_hit": 536104, "metal_impact": 530486,
-    "anvil": 103632, "steel_noise": 206078, "metal_drop": 872962,
+    "anvil": 103632, "metal_drop": 872962,
     "girders": 675486, "groan": 481787, "clamp": 123253,
-    "chair_hydraulic": 180480, "scifi_door": 739197,
+    "chair_hydraulic": 180480,
     "servos": 177153, "ratchet": 591529,
     # mech
     "robot_step1": 813056, "robot_step2": 813053,
-    "robot_step4": 813055, "robot_step5": 815039,
+    "robot_step5": 815039,
     "mains_hum": 733736, "tube_hum": 541812,
     "wind": 205966, "steam_hiss": 119741, "air_release": 457294,
-    "charging": 257229, "power_charge": 172631, "charge_up": 610361,
-    "power_fail": 844244, "power_down": 169994, "shutdown": 207321,
+    "charging": 257229, "charge_up": 610361,
+    "power_down": 169994,
     "deep_boom": 248150, "dramatic_hit": 222517,
     # cockpit
     "buzzer": 832414, "alarm_siren": 420661, "bad_beep": 216090,
@@ -126,6 +126,17 @@ def source_path(key: str) -> str:
     return os.path.join(FS_DIR, "fs_%d.mp3" % SOUNDS[key])
 
 
+def missing(path: str) -> bool:
+    return not os.path.exists(path) or os.path.getsize(path) == 0
+
+
+def save(path: str, url: str) -> None:
+    data = get(url)[0]
+    if not data:
+        sys.exit("empty download: " + url)
+    open(path, "wb").write(data)
+
+
 def main() -> None:
     manifest = json.load(open(MANIFEST, encoding="utf-8"))
     entries = {e["id"]: e for e in manifest["entries"]}
@@ -136,7 +147,7 @@ def main() -> None:
         mid = "fs_%d" % sid
         path = source_path(key)
         old = entries.get(mid)
-        if old is None:
+        if old is None or missing(path):
             data, page = get("https://freesound.org/s/%d/" % sid)
             html = data.decode("utf-8", "replace")
             m = re.search(r'title="Go to the full license text" href="https?://([^"]+?)/?"', html)
@@ -145,8 +156,8 @@ def main() -> None:
                 sys.exit("%s (%s): license not CC0 or CC-BY: %s" % (key, page, m.group(1) if m else "none found"))
             title, user = re.search(r"<title>Freesound - (.*) by (.*?)</title>", html).groups()
             mp3 = re.search(r'https://cdn\.freesound\.org/previews/[^"]*-hq\.mp3', html).group(0)
-            if not os.path.exists(path):
-                open(path, "wb").write(get(mp3)[0])
+            if missing(path):
+                save(path, mp3)
             old = {"name": html_lib.unescape(title), "author": user, "license": lic, "source_url": page,
                 "date_downloaded": today}
             print("%s: %s by %s (%s)" % (key, old["name"], user, lic))
@@ -163,8 +174,8 @@ def main() -> None:
         mid = "incompetech_" + key
         path = source_path(key)
         url = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/%s.mp3" % urllib.request.quote(title)
-        if not os.path.exists(path):
-            open(path, "wb").write(get(url)[0])
+        if missing(path):
+            save(path, url)
         entries[mid] = {
             "id": mid, "name": '"%s" Kevin MacLeod (incompetech.com)' % title, "type": "music",
             "source_name": "incompetech.com", "source_url": url, "author": "Kevin MacLeod",

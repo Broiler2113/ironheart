@@ -7,15 +7,5 @@ approval, within 5% of its category; R2 to R9 replace them.
 
 | Manifest id | Type | Files | Generator | Release fields |
 |---|---|---|---|---|
-| authored_ambience_beds | sfx | 9 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py | missing justification, search_log, closest_real, seed, gen_approval |
 | authored_biome_kits | model | 12 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_biome_kits.py | missing justification, search_log, closest_real, seed, gen_approval |
-| authored_music_stems | music | 7 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py | missing justification, search_log, closest_real, seed, gen_approval |
-| authored_radio_comms | sfx | 3 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py | missing justification, search_log, closest_real, seed, gen_approval |
-| authored_sfx_cockpit | sfx | 15 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py | missing justification, search_log, closest_real, seed, gen_approval |
-| authored_sfx_destruction | sfx | 24 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py | missing justification, search_log, closest_real, seed, gen_approval |
-| authored_sfx_impacts | sfx | 29 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py | missing justification, search_log, closest_real, seed, gen_approval |
-| authored_sfx_mech | sfx | 16 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py | missing justification, search_log, closest_real, seed, gen_approval |
-| authored_sfx_monsters | sfx | 38 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py | missing justification, search_log, closest_real, seed, gen_approval |
-| authored_sfx_ui | sfx | 3 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py | missing justification, search_log, closest_real, seed, gen_approval |
-| authored_sfx_weapons | sfx | 45 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py | missing justification, search_log, closest_real, seed, gen_approval |
 | authored_vehicles_props | model | 1 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py | missing justification, search_log, closest_real, seed, gen_approval |

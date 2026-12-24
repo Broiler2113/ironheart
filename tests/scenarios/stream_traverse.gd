@@ -19,7 +19,6 @@ func run() -> void:
 	timeout_sec = 600.0
 	var w: StreamWorld = scene as StreamWorld
 	var mech: Mech = w.mech
-	AudioManager.wait_ready()
 	# Let the start area load before the clock runs.
 	while not w.streamer.idle():
 		await get_tree().process_frame

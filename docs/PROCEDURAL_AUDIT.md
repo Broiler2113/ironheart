@@ -42,7 +42,7 @@ HUD are the bulk; dev and look-dev scenes (`scripts/dev`, `scripts/lookdev`,
 | sky | 1 | 1 | Poly Haven HDRI skies (R3) |
 | audio | 1 | 1 | real recordings (R2) |
 
-**audio**: `scripts/audio/sound_synth.gd` (1)
+**audio**: `scripts/audio/sound_synth.gd` (1; deleted in P7e, every sound is a recording)
 
 **code_geometry**: `scripts/city/building.gd` (1), `scripts/util/mesh_util.gd` (1), `scripts/world/weather_view.gd` (1)
 
@@ -62,16 +62,16 @@ HUD are the bulk; dev and look-dev scenes (`scripts/dev`, `scripts/lookdev`,
 
 | Entry | Files | Made by | Replace with | Phase |
 |---|---|---|---|---|
-| authored_sfx_weapons | 45 | gen_a3_audio.py (DSP) | Freesound / OpenGameArt CC0 recordings, layered (derived) | R2 |
-| authored_sfx_monsters | 40 | gen_a3_audio.py | animal and foley recordings pitched and layered (derived) | R2 |
-| authored_sfx_impacts | 29 | gen_a3_audio.py | Freesound CC0 impacts, metal, concrete | R2 |
-| authored_sfx_destruction | 24 | gen_a3_audio.py | Freesound CC0 collapse, glass, debris | R2 |
-| authored_sfx_mech | 16 | gen_a3_audio.py | servo, hydraulic, engine recordings | R2 |
-| authored_sfx_cockpit | 15 | gen_a3_audio.py | switch, alarm, cockpit foley | R2 |
-| authored_sfx_ui | 3 | gen_a3_audio.py | Kenney UI audio (CC0) | R2 |
-| authored_radio_comms | 3 | gen_a10_audio.py | radio squelch recordings (CC0) | R2 |
-| authored_ambience_beds | 9 | gen_a10_audio.py | Freesound CC0 city, wind, rain ambience | R2 |
-| authored_music_stems | 7 | gen_a10_audio.py | Incompetech (CC-BY) / FMA CC0 tracks | R2 |
+| authored_sfx_weapons | 45 | gen_a3_audio.py (DSP) | Freesound / OpenGameArt CC0 recordings, layered (derived) | R2: done (P7e, `tools/fetch_audio.py`, `tools/derive_audio.py`) |
+| authored_sfx_monsters | 40 | gen_a3_audio.py | animal and foley recordings pitched and layered (derived) | R2: done (P7e, `tools/fetch_audio.py`, `tools/derive_audio.py`) |
+| authored_sfx_impacts | 29 | gen_a3_audio.py | Freesound CC0 impacts, metal, concrete | R2: done (P7e, `tools/fetch_audio.py`, `tools/derive_audio.py`) |
+| authored_sfx_destruction | 24 | gen_a3_audio.py | Freesound CC0 collapse, glass, debris | R2: done (P7e, `tools/fetch_audio.py`, `tools/derive_audio.py`) |
+| authored_sfx_mech | 16 | gen_a3_audio.py | servo, hydraulic, engine recordings | R2: done (P7e, `tools/fetch_audio.py`, `tools/derive_audio.py`) |
+| authored_sfx_cockpit | 15 | gen_a3_audio.py | switch, alarm, cockpit foley | R2: done (P7e, `tools/fetch_audio.py`, `tools/derive_audio.py`) |
+| authored_sfx_ui | 3 | gen_a3_audio.py | Kenney UI audio (CC0) | R2: done (P7e, `tools/fetch_audio.py`, `tools/derive_audio.py`) |
+| authored_radio_comms | 3 | gen_a10_audio.py | radio squelch recordings (CC0) | R2: done (P7e, `tools/fetch_audio.py`, `tools/derive_audio.py`) |
+| authored_ambience_beds | 9 | gen_a10_audio.py | Freesound CC0 city, wind, rain ambience | R2: done (P7e, `tools/fetch_audio.py`, `tools/derive_audio.py`) |
+| authored_music_stems | 7 | gen_a10_audio.py | Incompetech (CC-BY) / FMA CC0 tracks | R2: done (P7e, `tools/fetch_audio.py`, `tools/derive_audio.py`) |
 | authored_decal_library | 10 | gen_a2_textures.py (PIL) | ambientCG / Poly Haven decals; the blood splat replaced in P5d by the sourced `blood_set` | R3: done (P7b, `vfx_texture_set`) |
 | authored_detail_and_glass | 4 | gen_a2_textures.py | ambientCG detail normals, glass dirt | R3: done (P7b, `vfx_texture_set`) |
 | authored_windshield_maps | 5 | gen_a2_textures.py | ambientCG cracks, splatter, grime | R3: done (P7b, `vfx_texture_set`) |

@@ -54,7 +54,6 @@ func configure_arena(a: Arena) -> void:
 func run() -> void:
 	timeout_sec = duration + 240.0
 	GameState.god_mode = true
-	AudioManager.wait_ready()
 	if arena:
 		while arena.is_loading():
 			await get_tree().process_frame

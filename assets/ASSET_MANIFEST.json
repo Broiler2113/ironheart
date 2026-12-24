@@ -4,15 +4,15 @@
   "entries": [
     {
       "id": "authored_ambience_beds",
-      "name": "IRONHEART Weather & World Ambience Pack (9 OGG files)",
+      "name": "IRONHEART ambience beds (9 files)",
       "type": "sfx",
-      "source_name": "IRONHEART Project (Deterministic DSP & FFmpeg LUFS Mastered)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
       "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "7d09d24832c98453acdcd27d81c3cc5f3cc9c93ddd1d9f355088e770226bdb5e",
+      "sha256": "b3a9544b12a5fb3db75d11095b8af84d8e480c3f4261b13234b18d4c5c844a80",
       "local_paths": [
         "assets/audio/ambience/distant_boom_01.ogg",
         "assets/audio/ambience/distant_boom_02.ogg",
@@ -24,7 +24,7 @@
         "assets/audio/ambience/thunder_03.ogg",
         "assets/audio/ambience/wind_loop.ogg"
       ],
-      "modifications": "Seamless wind_loop & rain_hull beds, 3D civil-defense siren, and 3-variant distant_boom & thunder mastered to -24.0 LUFS integrated, 44.1 kHz OGG Vorbis.",
+      "modifications": "Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.",
       "used_in_slots": [
         "sfx.distant_boom",
         "sfx.rain_hull",
@@ -33,9 +33,18 @@
         "sfx.wind_loop"
       ],
       "approval": "approved",
-      "provenance": "generated",
-      "derived_from": [],
-      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py"
+      "provenance": "derived",
+      "derived_from": [
+        "fs_412171",
+        "fs_108640",
+        "fs_142598",
+        "fs_149966",
+        "fs_400402",
+        "fs_360328",
+        "fs_527664",
+        "fs_121946",
+        "fs_205966"
+      ]
     },
     {
       "id": "authored_biome_kits",
@@ -80,15 +89,15 @@
     },
     {
       "id": "authored_music_stems",
-      "name": "IRONHEART Adaptive Combat Music & Stingers (7 OGG tracks)",
+      "name": "IRONHEART music stems (7 files)",
       "type": "music",
-      "source_name": "IRONHEART Project (Deterministic Analogue-Synth DSP & FFmpeg LUFS Mastered)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
       "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "72098b44236bbc162e2bf13ef4e37e0c16c9792139784d9042e64a54fa1759e1",
+      "sha256": "698b409f54e1d6eaf6e6c3175de6f6d3fe8d2debe6b02eb9ce5938835e8ac56b",
       "local_paths": [
         "assets/audio/music/music_ambient.ogg",
         "assets/audio/music/music_full.ogg",
@@ -98,7 +107,7 @@
         "assets/audio/music/stinger_start.ogg",
         "assets/audio/music/stinger_victory.ogg"
       ],
-      "modifications": "3 synced 16.0s (120 BPM, 8-bar D-minor) seamless adaptive stems (ambient, percussion, full) + 4 combat/outcome stingers mastered to -18.0 LUFS integrated, 44.1 kHz stereo OGG Vorbis.",
+      "modifications": "Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.",
       "used_in_slots": [
         "sfx.music_ambient",
         "sfx.music_full",
@@ -109,46 +118,57 @@
         "sfx.stinger_victory"
       ],
       "approval": "approved",
-      "provenance": "generated",
-      "derived_from": [],
-      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py"
+      "provenance": "derived",
+      "derived_from": [
+        "incompetech_clash_defiant",
+        "incompetech_five_armies",
+        "incompetech_heroic_age",
+        "incompetech_lightless_dawn",
+        "incompetech_ritual",
+        "incompetech_unseen_horrors",
+        "incompetech_volatile_reaction"
+      ]
     },
     {
       "id": "authored_radio_comms",
-      "name": "IRONHEART Retro VHF Radio Comms Blips (3 WAV files)",
+      "name": "IRONHEART radio comms (3 files)",
       "type": "sfx",
-      "source_name": "IRONHEART Project (Deterministic Retro Radio DSP; Zero TTS)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
       "author": "IRONHEART Project",
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "d7c2a927568b53fade702202db3f7c7096ada5ff10d4966be51af3a90f1d944e",
+      "sha256": "9bb2b896786db04a48b8c3401f3ad06796347433cf68f518adc87706f1357b02",
       "local_paths": [
         "assets/audio/voice/radio_static_01.wav",
         "assets/audio/voice/radio_static_02.wav",
         "assets/audio/voice/radio_static_03.wav"
       ],
-      "modifications": "3 variants of bandpass VHF radio squelch + pitched telemetry blips (zero TTS/AI voice), 44.1 kHz 16-bit PCM WAV normalized to -3.0 dBFS peak.",
+      "modifications": "Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.",
       "used_in_slots": [
         "sfx.radio_static"
       ],
       "approval": "approved",
-      "provenance": "generated",
-      "derived_from": [],
-      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py"
+      "provenance": "derived",
+      "derived_from": [
+        "fs_47646",
+        "fs_524205",
+        "fs_17804",
+        "fs_760245"
+      ]
     },
     {
       "id": "authored_sfx_cockpit",
-      "name": "IRONHEART Cockpit SFX Pack (15 WAV files)",
+      "name": "IRONHEART sfx cockpit (15 files)",
       "type": "sfx",
-      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
       "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "bd0f1b0cedfee1c934dda32d72221e5cdeb1087a994bdda046c716f4915510ec",
+      "sha256": "212e4c64552abcb179599b371b5ddb18bab3aed19a146a8ea14e3eb6ea2b2a31",
       "local_paths": [
         "assets/audio/sfx/cockpit/alarm_critical.wav",
         "assets/audio/sfx/cockpit/alarm_damage.wav",
@@ -166,7 +186,7 @@
         "assets/audio/sfx/cockpit/repair_start.wav",
         "assets/audio/sfx/cockpit/wiper.wav"
       ],
-      "modifications": "Mastered via sox to 44.1 kHz 16-bit WAV, -3.0 dBFS peak, zero clipping (13 events).",
+      "modifications": "Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.",
       "used_in_slots": [
         "sfx.alarm_critical",
         "sfx.alarm_damage",
@@ -183,21 +203,35 @@
         "sfx.wiper"
       ],
       "approval": "approved",
-      "provenance": "generated",
-      "derived_from": [],
-      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py"
+      "provenance": "derived",
+      "derived_from": [
+        "fs_457294",
+        "fs_420661",
+        "fs_216090",
+        "fs_429677",
+        "fs_832414",
+        "fs_123253",
+        "fs_422623",
+        "fs_329744",
+        "fs_189327",
+        "fs_132560",
+        "fs_591529",
+        "fs_277031",
+        "fs_446115",
+        "fs_134964"
+      ]
     },
     {
       "id": "authored_sfx_destruction",
-      "name": "IRONHEART Destruction SFX Pack (24 WAV files)",
+      "name": "IRONHEART sfx destruction (24 files)",
       "type": "sfx",
-      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
       "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "92d7269b47843d31939cbe6b0711328283054cd755adedd76892df4684c30dd3",
+      "sha256": "812e7985a5103dff9cc7d865cd0be47df25116ee926d7ddc2bc3290196df608f",
       "local_paths": [
         "assets/audio/sfx/destruction/building_collapse_01.wav",
         "assets/audio/sfx/destruction/building_collapse_02.wav",
@@ -224,7 +258,7 @@
         "assets/audio/sfx/destruction/hazard_explosion_03.wav",
         "assets/audio/sfx/destruction/power_down.wav"
       ],
-      "modifications": "Mastered via sox to 44.1 kHz 16-bit WAV, -3.0 dBFS peak, zero clipping (10 events).",
+      "modifications": "Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.",
       "used_in_slots": [
         "sfx.building_collapse",
         "sfx.building_crack",
@@ -238,21 +272,46 @@
         "sfx.power_down"
       ],
       "approval": "approved",
-      "provenance": "generated",
-      "derived_from": [],
-      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py"
+      "provenance": "derived",
+      "derived_from": [
+        "fs_430977",
+        "fs_35643",
+        "fs_197772",
+        "fs_197773",
+        "fs_197775",
+        "fs_703247",
+        "fs_703248",
+        "fs_248150",
+        "fs_235968",
+        "fs_156031",
+        "fs_93741",
+        "fs_80401",
+        "fs_506313",
+        "fs_202098",
+        "fs_675486",
+        "fs_221528",
+        "fs_260434",
+        "fs_41348",
+        "fs_567249",
+        "fs_609587",
+        "fs_481787",
+        "fs_169994",
+        "fs_222521",
+        "fs_336023",
+        "fs_315918"
+      ]
     },
     {
       "id": "authored_sfx_impacts",
-      "name": "IRONHEART Impacts SFX Pack (29 WAV files)",
+      "name": "IRONHEART sfx impacts (29 files)",
       "type": "sfx",
-      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
       "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "944d0dabc93e242b19ee180a5bd77b28357d13756c7ec61d2d0d7ed992380693",
+      "sha256": "6bc3beb2e2749f47b2ab6da50db333ebe288777b55a0b935895ee7f0a06aa7a7",
       "local_paths": [
         "assets/audio/sfx/impacts/acid_sizzle.wav",
         "assets/audio/sfx/impacts/air_slam.wav",
@@ -284,7 +343,7 @@
         "assets/audio/sfx/impacts/shield_perfect.wav",
         "assets/audio/sfx/impacts/shock_zap.wav"
       ],
-      "modifications": "Mastered via sox to 44.1 kHz 16-bit WAV, -3.0 dBFS peak, zero clipping (17 events).",
+      "modifications": "Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.",
       "used_in_slots": [
         "sfx.acid_sizzle",
         "sfx.air_slam",
@@ -305,21 +364,52 @@
         "sfx.shock_zap"
       ],
       "approval": "approved",
-      "provenance": "generated",
-      "derived_from": [],
-      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py"
+      "provenance": "derived",
+      "derived_from": [
+        "fs_202094",
+        "fs_103632",
+        "fs_411749",
+        "fs_430977",
+        "fs_333910",
+        "fs_234236",
+        "fs_123253",
+        "fs_703247",
+        "fs_248150",
+        "fs_222517",
+        "fs_398274",
+        "fs_110564",
+        "fs_202098",
+        "fs_702771",
+        "fs_702772",
+        "fs_675486",
+        "fs_41348",
+        "fs_414296",
+        "fs_872962",
+        "fs_530486",
+        "fs_445109",
+        "fs_244983",
+        "fs_169994",
+        "fs_493916",
+        "fs_222521",
+        "fs_167073",
+        "fs_718259",
+        "fs_119741",
+        "fs_536104",
+        "fs_455304",
+        "fs_315918"
+      ]
     },
     {
       "id": "authored_sfx_mech",
-      "name": "IRONHEART Mech SFX Pack (16 WAV files)",
+      "name": "IRONHEART sfx mech (16 files)",
       "type": "sfx",
-      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
       "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "b5a1c6dca275ed9177dc1ddaedda2adafd8479f9cdfc5b5d0585f3f6719fdd95",
+      "sha256": "bac686a7d5242e5365be862f2e79da6fe286f9110fc93a4bf6c72cde73811525",
       "local_paths": [
         "assets/audio/sfx/mech/boost.wav",
         "assets/audio/sfx/mech/component_destroyed.wav",
@@ -338,7 +428,7 @@
         "assets/audio/sfx/mech/speed_wind.wav",
         "assets/audio/sfx/mech/vent_hiss.wav"
       ],
-      "modifications": "Mastered via sox to 44.1 kHz 16-bit WAV, -3.0 dBFS peak, zero clipping (14 events).",
+      "modifications": "Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.",
       "used_in_slots": [
         "sfx.boost",
         "sfx.component_destroyed",
@@ -356,21 +446,45 @@
         "sfx.vent_hiss"
       ],
       "approval": "approved",
-      "provenance": "generated",
-      "derived_from": [],
-      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py"
+      "provenance": "derived",
+      "derived_from": [
+        "fs_457294",
+        "fs_430977",
+        "fs_180480",
+        "fs_257229",
+        "fs_197775",
+        "fs_248150",
+        "fs_235968",
+        "fs_80401",
+        "fs_452768",
+        "fs_675486",
+        "fs_567249",
+        "fs_481787",
+        "fs_733736",
+        "fs_338969",
+        "fs_530486",
+        "fs_169994",
+        "fs_813056",
+        "fs_813053",
+        "fs_815039",
+        "fs_146770",
+        "fs_177153",
+        "fs_32682",
+        "fs_205966",
+        "fs_315918"
+      ]
     },
     {
       "id": "authored_sfx_monsters",
-      "name": "IRONHEART Monsters SFX Pack (40 WAV files)",
+      "name": "IRONHEART sfx monsters (38 files)",
       "type": "sfx",
-      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
       "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "61d518615001fad3b6a3f7bb5c6e015a37fd307de5e680f37dd4c3dc7c873fa5",
+      "sha256": "37848ec9bd8e2f9e8abfa531a758e0523bfbe527b49e0a25969cc46bdc7b76e7",
       "local_paths": [
         "assets/audio/sfx/monsters/acid_gurgle.wav",
         "assets/audio/sfx/monsters/acid_spit.wav",
@@ -411,7 +525,7 @@
         "assets/audio/sfx/monsters/thrash_snarl.wav",
         "assets/audio/sfx/monsters/wounded_rage.wav"
       ],
-      "modifications": "Mastered via sox to 44.1 kHz 16-bit WAV, -3.0 dBFS peak, zero clipping (34 events).",
+      "modifications": "Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.",
       "used_in_slots": [
         "sfx.acid_gurgle",
         "sfx.acid_spit",
@@ -447,46 +561,105 @@
         "sfx.wounded_rage"
       ],
       "approval": "approved",
-      "provenance": "generated",
-      "derived_from": [],
-      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py"
+      "provenance": "derived",
+      "derived_from": [
+        "fs_202094",
+        "fs_170454",
+        "fs_352698",
+        "fs_186673",
+        "fs_867549",
+        "fs_333910",
+        "fs_554907",
+        "fs_234236",
+        "fs_188827",
+        "fs_610361",
+        "fs_512951",
+        "fs_512952",
+        "fs_703248",
+        "fs_248150",
+        "fs_435150",
+        "fs_435151",
+        "fs_320345",
+        "fs_219945",
+        "fs_192365",
+        "fs_427414",
+        "fs_219943",
+        "fs_423009",
+        "fs_222517",
+        "fs_276577",
+        "fs_398274",
+        "fs_527845",
+        "fs_585916",
+        "fs_387924",
+        "fs_260555",
+        "fs_33943",
+        "fs_435896",
+        "fs_414296",
+        "fs_481787",
+        "fs_49127",
+        "fs_697432",
+        "fs_730959",
+        "fs_268829",
+        "fs_234237",
+        "fs_212764",
+        "fs_559600",
+        "fs_440147",
+        "fs_48662",
+        "fs_48688",
+        "fs_753178",
+        "fs_445109",
+        "fs_233183",
+        "fs_49469",
+        "fs_493916",
+        "fs_175677",
+        "fs_342204",
+        "fs_167073",
+        "fs_216882",
+        "fs_794818",
+        "fs_620354",
+        "fs_149190",
+        "fs_541812",
+        "fs_315918"
+      ]
     },
     {
       "id": "authored_sfx_ui",
-      "name": "IRONHEART Ui SFX Pack (3 WAV files)",
+      "name": "IRONHEART sfx ui (3 files)",
       "type": "sfx",
-      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
       "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "89e1a1e081d31e261bc646b833e46f588beb2d15b96d993e66efeb949c9b1060",
+      "sha256": "0fa7ffe38ffb046c44677927af877a7162a552e7ccf636067066c3440c11a98f",
       "local_paths": [
         "assets/audio/sfx/ui/ui_click_01.wav",
         "assets/audio/sfx/ui/ui_click_02.wav",
         "assets/audio/sfx/ui/ui_click_03.wav"
       ],
-      "modifications": "Mastered via sox to 44.1 kHz 16-bit WAV, -3.0 dBFS peak, zero clipping (1 events).",
+      "modifications": "Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.",
       "used_in_slots": [
         "sfx.ui_click"
       ],
       "approval": "approved",
-      "provenance": "generated",
-      "derived_from": [],
-      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py"
+      "provenance": "derived",
+      "derived_from": [
+        "fs_213148",
+        "fs_536108"
+      ]
     },
     {
       "id": "authored_sfx_weapons",
-      "name": "IRONHEART Weapons SFX Pack (45 WAV files)",
+      "name": "IRONHEART sfx weapons (45 files)",
       "type": "sfx",
-      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
       "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "c5a92cbefa4b3b4792772b1261b9a6e9ffc59f7d1bb930b173388b81a1b112ec",
+      "sha256": "32aa3b2593fa15d044430238fc19e3f2e3e29d1d8332ac10fc9453a5dc233f6d",
       "local_paths": [
         "assets/audio/sfx/weapons/plasma_whine.wav",
         "assets/audio/sfx/weapons/rotary_fire.wav",
@@ -534,7 +707,7 @@
         "assets/audio/sfx/weapons/weapon_shotgun_02.wav",
         "assets/audio/sfx/weapons/weapon_shotgun_03.wav"
       ],
-      "modifications": "Mastered via sox to 44.1 kHz 16-bit WAV, -3.0 dBFS peak, zero clipping (17 events).",
+      "modifications": "Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.",
       "used_in_slots": [
         "sfx.plasma_whine",
         "sfx.rotary_fire",
@@ -555,9 +728,37 @@
         "sfx.weapon_shotgun"
       ],
       "approval": "approved",
-      "provenance": "generated",
-      "derived_from": [],
-      "generator": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py"
+      "provenance": "derived",
+      "derived_from": [
+        "fs_430977",
+        "fs_187767",
+        "fs_448002",
+        "fs_248150",
+        "fs_199929",
+        "fs_452768",
+        "fs_609587",
+        "fs_415912",
+        "fs_423114",
+        "fs_165394",
+        "fs_214990",
+        "fs_338969",
+        "fs_153492",
+        "fs_244983",
+        "fs_427396",
+        "fs_15350",
+        "fs_493916",
+        "fs_162260",
+        "fs_423118",
+        "fs_100772",
+        "fs_146770",
+        "fs_773873",
+        "fs_418435",
+        "fs_167073",
+        "fs_475135",
+        "fs_239135",
+        "fs_541812",
+        "fs_315918"
+      ]
     },
     {
       "id": "authored_vehicles_props",
@@ -4283,7 +4484,7 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "a7a9b8a2d0fc50319fdf63b7e2e6ec1dec72eef3468d66f690cd37ee42cac3a1",
+      "sha256": "b87bd15145e8c69ef79fb705dd6383a3663cefb4858651fa585fae7ef54f21a0",
       "local_paths": [
         "assets/models/cockpit/cockpit_kit.glb",
         "assets/models/cockpit/cockpit_kit_BarberShopChair_01_arm_1k.jpg",
@@ -4336,7 +4537,7 @@
         "assets/models/cockpit/cockpit_kit_vintage_spacecraft_instrument_diff_1k.jpg",
         "assets/models/cockpit/cockpit_kit_vintage_spacecraft_instrument_nor_gl_1k.jpg"
       ],
-      "modifications": "tools/derive_cockpit_kit.py: the six cockpits of data/mech/cockpit_bank.tres kitbashed from the MegaKit's wall, floor, column, window and prop pieces (walls, ceiling and floor cut away where the pilot looks out through a pane, window frames trimmed from the floor window, struts from the column) and Poly Haven instruments (the spacecraft instrument, the radio, the multimeter, the breaker box, a circuit board, ceiling tubes, the seat); the shared parts the game places (screen bezels from the floor window, warning lamps, the hanging gas mask and cable, and the panel controls: the item holder's base, the multimeter's dial as the button, the radio's morse key as the switch under the multimeter's handle as its guard, the drill press's feed handle as the lever), scaled and decimated.",
+      "modifications": "tools/derive_cockpit_kit.py: the six cockpits of data/mech/cockpit_bank.tres kitbashed from the MegaKit's wall, floor, column, window and prop pieces (walls, ceiling and floor cut away where the pilot looks out through a pane, window frames trimmed from the floor window, struts from the column) and Poly Haven instruments (the spacecraft instrument, the radio, the multimeter, the breaker box, a circuit board, ceiling tubes, the seat); the shared parts the game places (screen bezels from the floor window, warning lamps, the hanging gas mask and cable, and the panel controls: the item holder's base, the multimeter's dial as the button, the radio's morse key as the switch under the multimeter's handle as its guard, the drill press's feed handle as the lever), scaled and decimated; the textures repainted near black, dulled and worn with the metal plate's rust.",
       "used_in_slots": [
         "cockpit.dome.interior",
         "cockpit.narrow_slit.interior",
@@ -4368,7 +4569,8 @@
         "ph_BarberShopChair_01",
         "ph_circuit_board",
         "ph_modular_electric_cables",
-        "ph_power_box_01"
+        "ph_power_box_01",
+        "ph_metal_plate_02"
       ]
     },
     {
@@ -4390,26 +4592,6 @@
       "provenance": "sourced",
       "derived_from": [],
       "sha256": "b453b770b3d04c26ca3df9d4995138cf227221556f3ce9e76aae2e93f17ecdb3"
-    },
-    {
-      "id": "fs_39071",
-      "name": "heavy.burst.wav",
-      "type": "sfx",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/alienbomb/sounds/39071/",
-      "author": "alienbomb",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-24",
-      "local_paths": [
-        "assets/_source/freesound/fs_39071.mp3"
-      ],
-      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
-      "used_in_slots": [],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": [],
-      "sha256": "74b7e108e9d6b8d90145eb14e2d491aa17018f41e03f2353c72fb141a9888f05"
     },
     {
       "id": "fs_415912",
@@ -4592,26 +4774,6 @@
       "sha256": "8c97863fcba1970b9e30b7410aab392fcd68b0d070e23e8686ff54501723383c"
     },
     {
-      "id": "fs_98331",
-      "name": "minigun.wav",
-      "type": "sfx",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/pgi/sounds/98331/",
-      "author": "pgi",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-24",
-      "local_paths": [
-        "assets/_source/freesound/fs_98331.mp3"
-      ],
-      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
-      "used_in_slots": [],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": [],
-      "sha256": "d55e99bf1c9f7663063e5a8a3eb60699c6a10a2da8a9ef7b97f4fac6e805857c"
-    },
-    {
       "id": "fs_214990",
       "name": "Laser blast x3",
       "type": "sfx",
@@ -4630,26 +4792,6 @@
       "provenance": "sourced",
       "derived_from": [],
       "sha256": "076763cfd1a6a9dcde32bdd0946f80f6b62bff8442031ac4205e179f3dfc6344"
-    },
-    {
-      "id": "fs_330293",
-      "name": "Sci-fi gun shot x6",
-      "type": "sfx",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/humanoide9000/sounds/330293/",
-      "author": "humanoide9000",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-24",
-      "local_paths": [
-        "assets/_source/freesound/fs_330293.mp3"
-      ],
-      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
-      "used_in_slots": [],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": [],
-      "sha256": "a5bb4ef458a632ba663d0c8e5934c89d7a62ebd4641ac3d906e8f47e76193849"
     },
     {
       "id": "fs_427396",
@@ -5072,26 +5214,6 @@
       "sha256": "e3a359040c04b7d203d8a56e3874e4704fb212840ce4ce522bb0e8138dcd2460"
     },
     {
-      "id": "fs_206078",
-      "name": "heavy steel noise 02 130903_00.wav",
-      "type": "sfx",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/klankbeeld/sounds/206078/",
-      "author": "klankbeeld",
-      "license": "CC-BY-4.0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "date_downloaded": "2026-12-24",
-      "local_paths": [
-        "assets/_source/freesound/fs_206078.mp3"
-      ],
-      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
-      "used_in_slots": [],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": [],
-      "sha256": "26f76459ecdc9363a427d3b2598f7f6cd3e7cb7403b86653e2b91f20ab96cb69"
-    },
-    {
       "id": "fs_872962",
       "name": "Small Metal Drop on Portable Grill Surface",
       "type": "sfx",
@@ -5192,26 +5314,6 @@
       "sha256": "465095a69f53de2e27b1d492a69eaedd2b7d484cd9ceabd23f0b4328f661faf2"
     },
     {
-      "id": "fs_739197",
-      "name": "Sci-Fi Mechanical Door",
-      "type": "sfx",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/CheatinSloth/sounds/739197/",
-      "author": "CheatinSloth",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-24",
-      "local_paths": [
-        "assets/_source/freesound/fs_739197.mp3"
-      ],
-      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
-      "used_in_slots": [],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": [],
-      "sha256": "9f7991310460dd0b270597df6a7d790a7443c4da9c1ea02be6ed4b9374da3d2d"
-    },
-    {
       "id": "fs_177153",
       "name": "Various Servo Sounds",
       "type": "sfx",
@@ -5290,26 +5392,6 @@
       "provenance": "sourced",
       "derived_from": [],
       "sha256": "ccf9d7ccfd48d08b8903cd8548b320eabcac754fd56dafe667ca733ec94ddffa"
-    },
-    {
-      "id": "fs_813055",
-      "name": "Big robot footstep 004",
-      "type": "sfx",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/AudioPapkin/sounds/813055/",
-      "author": "AudioPapkin",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-24",
-      "local_paths": [
-        "assets/_source/freesound/fs_813055.mp3"
-      ],
-      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
-      "used_in_slots": [],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": [],
-      "sha256": "f4fdf7a324d4aba1082abc3390e109372ee8c6a344b1725ea54ec7caaac47e92"
     },
     {
       "id": "fs_815039",
@@ -5452,26 +5534,6 @@
       "sha256": "29db12f35eb923d40007cc8798ea8a1cac6bae347a8adab130b58e30255f23da"
     },
     {
-      "id": "fs_172631",
-      "name": "Power Up Charge [Remix of LegoLunatic's Charged laser 151243]",
-      "type": "sfx",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/qubodup/sounds/172631/",
-      "author": "qubodup",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-24",
-      "local_paths": [
-        "assets/_source/freesound/fs_172631.mp3"
-      ],
-      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
-      "used_in_slots": [],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": [],
-      "sha256": "47b6837829136fd385eaa2f72c0dcaae62cd2e268486613ba5d633d5f1578d4a"
-    },
-    {
       "id": "fs_610361",
       "name": "Charge up",
       "type": "sfx",
@@ -5492,26 +5554,6 @@
       "sha256": "48f14a084653e7ca6e95bd89fedd0d9d0047e81046b8c002d704c63be7b688e5"
     },
     {
-      "id": "fs_844244",
-      "name": "Electric Failure \u2013 High Voltage Power Down #2 ATP2 (CC0)",
-      "type": "sfx",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/ATP2-kh/sounds/844244/",
-      "author": "ATP2-kh",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-24",
-      "local_paths": [
-        "assets/_source/freesound/fs_844244.mp3"
-      ],
-      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
-      "used_in_slots": [],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": [],
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
       "id": "fs_169994",
       "name": "Power Down",
       "type": "sfx",
@@ -5530,26 +5572,6 @@
       "provenance": "sourced",
       "derived_from": [],
       "sha256": "0ade6ca24cc9fbc37904f45dff5fc67b182e7249c145f5a9b077c7c274270d8a"
-    },
-    {
-      "id": "fs_207321",
-      "name": "Machine Shutdown",
-      "type": "sfx",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/PatrickLieberkind/sounds/207321/",
-      "author": "PatrickLieberkind",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-24",
-      "local_paths": [
-        "assets/_source/freesound/fs_207321.mp3"
-      ],
-      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
-      "used_in_slots": [],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": [],
-      "sha256": "b2c9918059898fc44eda12f8a4591a844d01b4037c3e2a802db8fd8a978bf85d"
     },
     {
       "id": "fs_248150",

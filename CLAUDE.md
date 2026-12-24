@@ -476,6 +476,19 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   world cross the pillars. A new widget goes in a zone, never at a fixed
   spot. A pane's `opening` in the bank is what the eye sees of it:
   `test_cockpit_variants` checks it against the built cockpit.
+- User request: the cockpits are dark and grimy inside. The kit's textures
+  are repainted by `tools/derive_cockpit_kit.py` (`PAINT`, `PROP_PAINT`:
+  how bright each paint's middle tone may be). The cabin is on
+  `Layers.RENDER_CABIN`, which the sun leaves out, and takes no ambient
+  light; `Cockpit._update_light` lights it: a dim lamp in the alert's
+  colour, the screens' glow, and daylight through the window that follows
+  the sky (`daylight` also dims what sticks to the glass).
+- P7e R2 audio: every sound is a recording. `tools/fetch_audio.py` lists the
+  sources (Freesound CC0 / CC-BY, Kevin MacLeod's music; `assets/_source/`),
+  `tools/derive_audio.py` holds a recipe per sound (cuts, speeds, layers),
+  writes `assets/audio/` and the manifest entries (`derive_audio.py <name>`
+  redoes one; then `--import`). A new sound is a recipe, a `SoundEvent` and
+  a slot. The synth is gone.
 
 ## Run / test
 
@@ -567,10 +580,8 @@ script, scene and resource so they all get parsed.
 - Performance: static pieces built in code that share a material go
   through `MeshUtil.batch(parent, keep)` (or `batch_tree`) once built;
   `keep` lists nodes that move, hide or change on their own. Effects are
-  prewarmed behind the `LoadingScreen` (`VfxManager.prewarm`); synth
-  sounds bake once into `user://sound_cache` (`SoundSynth.cached`, bump
-  `SoundSynth.VERSION` when the synth itself changes). Medium is the
-  default tier.
+  prewarmed behind the `LoadingScreen` (`VfxManager.prewarm`). Medium is
+  the default tier.
 - VFX: spawn named effects through `VfxManager` (`spawn`, `attach`,
   `decal`, `blood_splat`, `blood_pool`, `oil_splat`); never instance
   particles directly.
@@ -585,8 +596,8 @@ script, scene and resource so they all get parsed.
   `Mech._mark_plate`.
 - Audio: play named events through `AudioManager` (`play`, `play_3d`,
   `loop` for sounds held at a level each frame); every event is a
-  `SoundEvent` in `data/audio/sound_bank.tres` with a `SoundSynth` recipe
-  or a real `stream`. An unknown name prints a warning (which fails
+  `SoundEvent` in `data/audio/sound_bank.tres` with a recorded `stream` or
+  `variants`. An unknown name prints a warning (which fails
   check.sh). Buses are in `default_bus_layout.tres`; mech sounds are driven
   by `MechAudio`, most others by `Events` hookups in `AudioManager`.
 - Fight flow: `Arena` builds `FightFlow` last (intro, pause, end screens via
@@ -639,8 +650,6 @@ script, scene and resource so they all get parsed.
   reads 0), emitting particles, integrity slice and collider rebuilds
   (`Building.rebuild_usec_peak`), CPU frame time from wall-clock deltas
   (the `Performance.TIME_*` monitors are not per-frame times headless).
-  It calls `AudioManager.wait_ready()` first: a sound needed before the
-  startup bake finishes is baked on the spot (~170 ms stall).
 - Unit tests that step a `CharacterBody3D` by hand await a physics frame
   first: outside one, `move_and_slide()` uses the idle frame's delta.
 
@@ -693,14 +702,14 @@ milestone added:
 
 - **A0–A1 Infrastructure & Art Lock:** `ContentRegistry` autoload, `tools/check_assets.sh`, `tools/gen_credits.py`, `tools/prune_unused.py`, `tools/asset_coverage.gd`, `ArtPalette` (`data/art/palette.tres`), `GradingPreset` (`data/art/grading/{dawn,day,dusk,night,overcast,storm}.tres`), `ui_theme.tres` with OFL-1.1 fonts (`BarlowCondensed`, `ChakraPetch`, `ShareTechMono`), `scenes/lookdev/style_test.tscn`.
 - **A2 Materials, Skies & Decals:** 8 Poly Haven CC0 PBR surface sets (`worn_asphalt`, `hangar_concrete_floor`, `rock_face_03`, `metal_plate_02`, `sparse_grass`, `sand_01`, `snow_02`, `volcanic_rock_tiles`, `brown_mud_02`, `brown_leather`), 6 Poly Haven CC0 1K HDRIs, detail normal maps, trim sheets, impact decals, and windshield crack/splatter/grime maps.
-- **A3 Audio Core:** 106 combat/mech/monster/cockpit/UI SFX events (172 44.1 kHz 16-bit PCM WAV files, -3 dBFS peak, 33 frequent events with 3-variant `AudioStreamRandomizer` pools, 48-voice cap).
+- **A3 Audio Core:** 106 combat/mech/monster/cockpit/UI SFX events (172 44.1 kHz 16-bit PCM WAV files, -3 dBFS peak, 33 frequent events with 3-variant `AudioStreamRandomizer` pools, 48-voice cap; the files are recordings since P7e).
 - **A4 Cockpit & HUD:** 6 Blender-authored cockpit interior GLBs (`assets/models/cockpit/`) with required mounts/hotspots + 26 CC-BY-3.0 Game-Icons SVG/PNG HUD glyphs.
 - **A5 Mech Modules:** 37 hard-surface GLBs (arm weapons, shoulder/back/torso/head/leg modules, 9 enemy chassis silhouettes) with muzzle/socket nodes and tessellated damage-mark armor plates.
 - **A6 City & Industrial Kit:** 27 modular grid-compliant (4 × 3.5 × 4 m) city/roof/industrial/vehicle/prop GLBs + PBR concrete/facade/rubble materials.
 - **A7 Monsters:** generated kaiju skin sets (`scaled`, `chitin`, `bone`; replaced by real CC0 sets in P5 Q2), 10 sculpted part GLBs + 5 body-plan showcase GLBs (`assets/models/monsters/`; all deleted in P5c, replaced by the kaiju models), `monster_skin.gdshader` (now `master_organic.gdshader`, P5 Q2), Gore-Off safe caps, and 3-size-class lineup (`scenes/lookdev/monster_lineup.tscn`).
 - **A8 VFX Assets:** 11 animated 8×8 flipbook sprite sheets (`assets/textures/vfx/fb_*.png`), `shockwave_ring.png`, `shockwave_distort_normal.png`, `shockwave.gdshader` distortion, `EffectLibrary` integration.
 - **A9 Biome Kits & Weather:** 12 low-poly inland tree (with `LOD_Billboard`) and biome landmark GLBs (`assets/models/nature/`), `shaders/river_water.gdshader`, biome-keyed ground/edge/peak/vent PBR materials.
-- **A10 Music, Ambience & Comms:** 3 bar-aligned synced 16.0 s (120 BPM D-minor) stereo OGG music stems + 4 stingers (-18 LUFS), 5 weather/world ambience events (-24 LUFS, multi-variant `thunder`/`distant_boom`), 3 retro VHF radio-blip WAV variants (-3 dBFS, zero TTS).
+- **A10 Music, Ambience & Comms:** 3 looping stereo OGG music pieces + 4 stingers (-18 LUFS), 5 weather/world ambience events (-24 LUFS, multi-variant `thunder`/`distant_boom`), 3 radio-squelch WAV variants (-3 dBFS, zero TTS); recordings since P7e.
 - **A11 Lighting, LOD & Budgets:** `GradingPreset` LUTs wired into `WeatherView`, `QualityPreset.texture_mipmap_bias` & `mesh_lod_threshold` applied per tier in `EnvironmentBuilder`, `Building.prewarm()` eliminating chunk-streaming PBR load hitches (`stream_traverse` 2.65 ms), VRAM 349.4 MB (Medium) / 732.7 MB (High), 4.36 s cold arena load, 30-min soak 0 warnings, 0 unreferenced assets.
 - **A12 Audit & Credits:** `tools/gen_credits.py --check`, `CreditsMenu` unit test, full unit + scenario regression suite clean.
 - Additional folders: `assets/`, `scripts/art/`, `scripts/lookdev/`, `scenes/lookdev/`, `data/art/`.

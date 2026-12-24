@@ -988,12 +988,12 @@ in four phases, with a set piece at each phase change (`ApexDirector`).
 
 Each event: `bus`, `volume_db`, `pitch_jitter`, `min_interval` (s before it
 may play again), `max_voices` (per-event concurrent voice cap; 0 unlimited),
-`loop` / `loop_len`, 3D `unit_size` (m at full volume) and
+`loop`, 3D `unit_size` (m at full volume) and
 `max_distance`, and size scaling: `play(id, size)` scales the volume by
 size / `size_ref` and the pitch by (`size_ref` / size) ^ `size_pitch`;
-sizes under `min_size` stay silent. `layers` is the procedural recipe
-(keys documented in `SoundSynth`); `stream` replaces it with a single asset,
-and `variants` supplies multiple AudioStreams wrapped in an `AudioStreamRandomizer`.
+sizes under `min_size` stay silent. `stream` is its recording, `variants`
+several takes, one picked at random. The recordings are cut and layered by the
+recipes in `tools/derive_audio.py`.
 `SoundBank.events` holds them all, keyed by name.
 
 | Field | Value | Purpose |

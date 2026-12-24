@@ -1,9 +1,7 @@
 extends Node
 ## Named sound events -> players, bus routing (spec 10.3). The events, their
-## asset slots and the mix numbers are in data/audio/sound_bank.tres; an
-## event without a stream gets a SoundSynth placeholder, loaded from the
-## disk cache or baked on worker threads at startup, loops (music) first
-## (or on first use if the workers are not there yet).
+## recordings (tools/derive_audio.py) and the mix numbers are in
+## data/audio/sound_bank.tres.
 ## Buses come from default_bus_layout.tres: Cockpit and External feed SFX,
 ## External is muffled by a low-pass that glass and cockpit damage
 ## open up. Also runs the looping sounds, the music layers and the city
@@ -27,10 +25,7 @@ var music_phase: int = -1  ## -1 silent, 0 calm, 1..4 the fight phases
 var ambience: bool = false
 
 var _events: Dictionary = {}  ## id -> SoundEvent
-var _streams: Dictionary = {}  ## id -> AudioStream, shared with the bake threads
-var _mutex := Mutex.new()
-var _to_bake: Array[SoundEvent] = []
-var _task: int = -1
+var _streams: Dictionary = {}  ## id -> AudioStream
 var _pool_2d: Array[AudioStreamPlayer] = []
 var _pool_3d: Array[AudioStreamPlayer3D] = []
 var _loops: Dictionary = {}  ## id -> AudioStreamPlayer (meta level, target)
@@ -56,16 +51,7 @@ func _ready() -> void:
 	bank = load(BANK_PATH) as SoundBank
 	for ev: SoundEvent in bank.events:
 		_events[ev.id] = ev
-		if not ev.variants.is_empty():
-			_streams[ev.id] = _make_randomizer(ev)
-		elif ev.stream:
-			_streams[ev.id] = ev.stream
-		else:
-			_to_bake.append(ev)
-	_to_bake.sort_custom(func(a: SoundEvent, b: SoundEvent) -> bool: return a.loop and not b.loop)
-	DirAccess.make_dir_recursive_absolute(SoundSynth.CACHE_DIR)
-	if not _to_bake.is_empty():
-		_task = WorkerThreadPool.add_group_task(_bake, _to_bake.size(), -1, false, "sound bank")
+		_streams[ev.id] = ev.stream if ev.variants.is_empty() else _make_randomizer(ev)
 	_lowpass = AudioServer.get_bus_effect(AudioServer.get_bus_index(&"External"), 0) as AudioEffectLowPassFilter
 	for i: int in POOL_2D:
 		var p := AudioStreamPlayer.new()
@@ -97,7 +83,6 @@ static func _make_randomizer(ev: SoundEvent) -> AudioStreamRandomizer:
 
 
 func _exit_tree() -> void:
-	wait_ready()
 	# Players leaving the tree only pause. Stop them and give the mixer a few
 	# blocks to free their playbacks, or the engine reports them as leaked.
 	for p: Node in get_children():
@@ -112,8 +97,6 @@ func _process(delta: float) -> void:
 
 
 func _probed_process(delta: float) -> void:
-	if _task >= 0 and WorkerThreadPool.is_group_task_completed(_task):
-		wait_ready()
 	var dt: float = minf(delta, 0.1)
 	_update_delayed(dt)
 	_update_impact_mix(dt)
@@ -134,33 +117,9 @@ func event_ids() -> Array[StringName]:
 	return out
 
 
-## Blocks until the startup bake is done.
-func wait_ready() -> void:
-	if _task >= 0:
-		WorkerThreadPool.wait_for_group_task_completion(_task)
-		_task = -1
-
-
-## The event's stream: its asset, or the placeholder (baked now if needed).
+## The event's recording, or a random pick of its variants.
 func stream(id: StringName) -> AudioStream:
-	_mutex.lock()
-	var s: AudioStream = _streams.get(id)
-	_mutex.unlock()
-	if s == null and _events.has(id):
-		s = SoundSynth.cached(_events[id] as SoundEvent)
-		_mutex.lock()
-		_streams[id] = s
-		_mutex.unlock()
-	return s
-
-
-func _bake(i: int) -> void:
-	var ev: SoundEvent = _to_bake[i]
-	var wav: AudioStreamWAV = SoundSynth.cached(ev)
-	_mutex.lock()
-	if not _streams.has(ev.id):
-		_streams[ev.id] = wav
-	_mutex.unlock()
+	return _streams.get(id)
 
 
 # --- playing ----------------------------------------------------------------------

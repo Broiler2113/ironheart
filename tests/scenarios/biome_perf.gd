@@ -24,7 +24,6 @@ func run() -> void:
 	Settings.quality = Settings.Quality.HIGH
 	Settings.apply()
 	GameState.god_mode = true
-	AudioManager.wait_ready()
 	PerfProbe.enabled = true
 	get_tree().physics_frame.connect(_sample)
 	for b: BiomeDef in BiomeDef.all():

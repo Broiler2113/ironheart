@@ -263,11 +263,10 @@ lighting features, shadows, particle counts and the debris and decal caps
 
 ## Audio
 
-All 119 sound events ship with mastered real audio assets (`172` 44.1 kHz 16-bit
-PCM WAV SFX files at -3 dBFS with 3-variant `AudioStreamRandomizer` pools on
-frequent events, `7` stereo OGG adaptive music stems and stingers at -18 LUFS,
-`9` OGG weather/world ambience assets at -24 LUFS, and `3` retro VHF radio-blip
-WAV variants for comms; zero TTS). Inside the cockpit you hear the mech:
+Every sound is a real recording: 147 from Freesound and seven pieces by Kevin
+MacLeod (credits in `CREDITS.md`), cut, layered and mastered into 189 files by
+`tools/derive_audio.py`; frequent sounds have three variants. Inside the cockpit
+you hear the mech:
 footfalls with a sub-bass thump, servos that whine with speed and turning, a
 reactor hum that rises with heat, the rotary's spin-up and fire, the plasma
 charge whine, vents, and alarms for heat, critical damage, lost components,
@@ -275,12 +274,13 @@ lock-on and a monster attack starting close by. Hits sound different on armor,
 flesh and weak points. The outside world (the monster, buildings, explosions,
 debris, sirens, wind) is muffled by the cockpit and comes through clearer as
 the windshield cracks or the cockpit takes damage. Rain drums on the hull and
-thunder rolls in storms. The music builds in three bar-aligned 16 s layers
-(ambient, percussion, full) with stingers for the start, each phase change, the
-win and the loss. Comms lines play retro VHF radio static and telemetry blips.
+thunder rolls in storms. A dark drone plays before the fight, drums join it as
+the monster wakes and a driving piece takes over for the last phases, with
+stingers for the start, each phase change, the win and the loss. Comms lines
+open with radio squelch; nobody speaks.
 
-Every sound is a named event in `data/audio/sound_bank.tres` with its bound
-`stream` / `variants` (retaining `SoundSynth` fallbacks if a stream is cleared).
+Every sound is a named event in `data/audio/sound_bank.tres` with its `stream`
+or `variants`.
 Recorded comms lines can be dropped into events named `vo_<key>_<index>` (the
 line's key in the comms script and its position in that key's list).
 

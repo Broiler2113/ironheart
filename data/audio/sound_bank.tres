@@ -199,31 +199,6 @@ stream = ExtResource("2_xljyp")
 bus = &"External"
 volume_db = -2.0
 unit_size = 50.0
-layers = Array[Dictionary]([{
-"count": 3,
-"detune": 0.03,
-"drive": 0.4,
-"f0": 70.0,
-"f1": 140.0,
-"gain": 0.7,
-"len": 1.4,
-"lp0": 400.0,
-"lp1": 1800.0,
-"wave": "saw"
-}, {
-"attack": 0.3,
-"f0": 220.0,
-"f1": 330.0,
-"gain": 0.3,
-"len": 1.0,
-"wave": "sine"
-}, {
-"gain": 0.3,
-"len": 1.2,
-"lp0": 1200.0,
-"lp1": 300.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="weapon_burst_rifle"]
 script = ExtResource("2")
@@ -234,27 +209,6 @@ bus = &"Cockpit"
 volume_db = -4.0
 pitch_jitter = 0.05
 min_interval = 0.03
-layers = Array[Dictionary]([{
-"drive": 0.3,
-"gain": 0.9,
-"len": 0.14,
-"lp0": 7000.0,
-"lp1": 1500.0,
-"wave": "noise"
-}, {
-"f0": 240.0,
-"f1": 110.0,
-"gain": 0.35,
-"len": 0.08,
-"lp0": 2500.0,
-"wave": "square"
-}, {
-"f0": 120.0,
-"f1": 55.0,
-"gain": 0.7,
-"len": 0.18,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="weapon_marksman"]
 script = ExtResource("2")
@@ -262,29 +216,8 @@ id = &"weapon_marksman"
 stream = ExtResource("6_sf6au")
 variants = Array[AudioStream]([ExtResource("6_sf6au"), ExtResource("7_k5ofm"), ExtResource("8_xyxj0")])
 bus = &"Cockpit"
-volume_db = -1.0
+volume_db = 3.0
 pitch_jitter = 0.03
-layers = Array[Dictionary]([{
-"drive": 0.5,
-"gain": 1.0,
-"len": 0.6,
-"lp0": 9000.0,
-"lp1": 500.0,
-"wave": "noise"
-}, {
-"f0": 1500.0,
-"f1": 180.0,
-"gain": 0.4,
-"len": 0.22,
-"lp0": 5000.0,
-"wave": "saw"
-}, {
-"f0": 85.0,
-"f1": 30.0,
-"gain": 1.0,
-"len": 0.7,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="weapon_autocannon"]
 script = ExtResource("2")
@@ -292,30 +225,9 @@ id = &"weapon_autocannon"
 stream = ExtResource("9_20iqx")
 variants = Array[AudioStream]([ExtResource("9_20iqx"), ExtResource("10_p1hcf"), ExtResource("11_mg28i")])
 bus = &"Cockpit"
-volume_db = -3.0
+volume_db = 0.5
 pitch_jitter = 0.06
 min_interval = 0.05
-layers = Array[Dictionary]([{
-"f0": 75.0,
-"f1": 32.0,
-"gain": 1.0,
-"len": 0.4,
-"wave": "sine"
-}, {
-"drive": 0.3,
-"gain": 0.8,
-"len": 0.32,
-"lp0": 2600.0,
-"lp1": 300.0,
-"wave": "noise"
-}, {
-"f0": 170.0,
-"f1": 80.0,
-"gain": 0.3,
-"len": 0.1,
-"lp0": 1200.0,
-"wave": "square"
-}])
 
 [sub_resource type="Resource" id="weapon_shotgun"]
 script = ExtResource("2")
@@ -323,57 +235,15 @@ id = &"weapon_shotgun"
 stream = ExtResource("12_od0sm")
 variants = Array[AudioStream]([ExtResource("12_od0sm"), ExtResource("13_8s0jq"), ExtResource("14_b1hp0")])
 bus = &"Cockpit"
-volume_db = -1.0
+volume_db = 3.0
 pitch_jitter = 0.05
-layers = Array[Dictionary]([{
-"drive": 0.5,
-"gain": 1.0,
-"len": 0.5,
-"lp0": 5500.0,
-"lp1": 350.0,
-"wave": "noise"
-}, {
-"gain": 0.6,
-"hp": 3000.0,
-"len": 0.07,
-"wave": "noise"
-}, {
-"f0": 62.0,
-"f1": 28.0,
-"gain": 1.0,
-"len": 0.55,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="overdrive"]
 script = ExtResource("2")
 id = &"overdrive"
 stream = ExtResource("15_ym3yn")
 bus = &"Cockpit"
-volume_db = -3.0
-layers = Array[Dictionary]([{
-"count": 3,
-"detune": 0.01,
-"f0": 180.0,
-"f1": 1300.0,
-"gain": 0.6,
-"len": 1.3,
-"lp0": 800.0,
-"lp1": 6000.0,
-"wave": "saw"
-}, {
-"f0": 55.0,
-"f1": 110.0,
-"gain": 0.8,
-"len": 1.3,
-"wave": "sine"
-}, {
-"attack": 0.6,
-"gain": 0.2,
-"hp": 3000.0,
-"len": 1.0,
-"wave": "noise"
-}])
+volume_db = 0.5
 
 [sub_resource type="Resource" id="meltdown"]
 script = ExtResource("2")
@@ -381,27 +251,6 @@ id = &"meltdown"
 stream = ExtResource("16_x4ht8")
 bus = &"Cockpit"
 volume_db = -2.0
-layers = Array[Dictionary]([{
-"f0": 900.0,
-"f1": 180.0,
-"gain": 0.4,
-"len": 1.1,
-"lp0": 3000.0,
-"wave": "square"
-}, {
-"crackle": 0.003,
-"gain": 0.7,
-"len": 1.6,
-"lp0": 3000.0,
-"lp1": 150.0,
-"wave": "noise"
-}, {
-"f0": 55.0,
-"f1": 24.0,
-"gain": 0.9,
-"len": 1.6,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="mech_footstep"]
 script = ExtResource("2")
@@ -411,36 +260,6 @@ variants = Array[AudioStream]([ExtResource("17_ujhsc"), ExtResource("18_j77wk"),
 bus = &"Cockpit"
 volume_db = -2.0
 pitch_jitter = 0.06
-layers = Array[Dictionary]([{
-"f0": 70.0,
-"f1": 30.0,
-"gain": 1.0,
-"len": 0.9,
-"sweep": 0.25,
-"wave": "sine"
-}, {
-"gain": 0.5,
-"len": 0.35,
-"lp0": 900.0,
-"lp1": 120.0,
-"wave": "noise"
-}, {
-"f0": 180.0,
-"f1": 90.0,
-"gain": 0.25,
-"len": 0.12,
-"lp0": 600.0,
-"wave": "square"
-}, {
-"at": 0.03,
-"f0": 310.0,
-"f1": 260.0,
-"gain": 0.12,
-"jitter": 0.6,
-"len": 0.35,
-"lp0": 1200.0,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="servo_whine"]
 script = ExtResource("2")
@@ -449,30 +268,6 @@ stream = ExtResource("20_bh2hp")
 bus = &"Cockpit"
 volume_db = -16.0
 loop = true
-layers = Array[Dictionary]([{
-"f0": 420.0,
-"gain": 0.6,
-"hold": 99.0,
-"jitter": 0.1,
-"len": 2.2,
-"lp0": 1800.0,
-"wave": "saw"
-}, {
-"am": 7.0,
-"am_depth": 0.3,
-"f0": 840.0,
-"gain": 0.3,
-"hold": 99.0,
-"len": 2.2,
-"wave": "sine"
-}, {
-"gain": 0.15,
-"hold": 99.0,
-"hp": 3000.0,
-"len": 2.2,
-"lp0": 7000.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="reactor_hum"]
 script = ExtResource("2")
@@ -481,59 +276,14 @@ stream = ExtResource("21_it3r8")
 bus = &"Cockpit"
 volume_db = -12.0
 loop = true
-layers = Array[Dictionary]([{
-"f0": 55.0,
-"gain": 1.0,
-"hold": 99.0,
-"len": 3.2,
-"wave": "sine"
-}, {
-"f0": 110.0,
-"gain": 0.5,
-"hold": 99.0,
-"len": 3.2,
-"lp0": 300.0,
-"wave": "saw"
-}, {
-"am": 0.5,
-"am_depth": 0.3,
-"f0": 165.0,
-"gain": 0.3,
-"hold": 99.0,
-"len": 3.2,
-"wave": "sine"
-}, {
-"gain": 0.2,
-"hold": 99.0,
-"len": 3.2,
-"lp0": 200.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="rotary_spin"]
 script = ExtResource("2")
 id = &"rotary_spin"
 stream = ExtResource("22_ugfm4")
 bus = &"Cockpit"
-volume_db = -13.0
+volume_db = -20.0
 loop = true
-layers = Array[Dictionary]([{
-"f0": 220.0,
-"gain": 0.5,
-"hold": 99.0,
-"len": 2.2,
-"lp0": 2500.0,
-"wave": "saw"
-}, {
-"am": 30.0,
-"am_depth": 0.5,
-"gain": 0.3,
-"hold": 99.0,
-"hp": 1500.0,
-"len": 2.2,
-"lp0": 4000.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="rotary_fire"]
 script = ExtResource("2")
@@ -542,64 +292,14 @@ stream = ExtResource("23_hnoyj")
 bus = &"Cockpit"
 volume_db = -5.0
 loop = true
-loop_len = 1.0
-layers = Array[Dictionary]([{
-"every": 0.0625,
-"gain": 1.0,
-"len": 0.06,
-"lp0": 3000.0,
-"lp1": 700.0,
-"repeat": 16,
-"wave": "noise"
-}, {
-"every": 0.0625,
-"f0": 130.0,
-"f1": 55.0,
-"gain": 0.7,
-"len": 0.06,
-"repeat": 16,
-"wave": "sine"
-}, {
-"at": 0.03,
-"every": 0.0625,
-"f0": 95.0,
-"gain": 0.25,
-"len": 0.03,
-"lp0": 900.0,
-"repeat": 16,
-"wave": "square"
-}])
 
 [sub_resource type="Resource" id="plasma_whine"]
 script = ExtResource("2")
 id = &"plasma_whine"
 stream = ExtResource("24_hou3t")
 bus = &"Cockpit"
-volume_db = -14.0
+volume_db = -12.0
 loop = true
-layers = Array[Dictionary]([{
-"f0": 600.0,
-"fm": 6.0,
-"fm_depth": 0.02,
-"gain": 0.8,
-"hold": 99.0,
-"len": 2.2,
-"wave": "sine"
-}, {
-"f0": 1200.0,
-"gain": 0.25,
-"hold": 99.0,
-"len": 2.2,
-"lp0": 3000.0,
-"wave": "saw"
-}, {
-"crackle": 0.002,
-"gain": 0.12,
-"hold": 99.0,
-"hp": 4000.0,
-"len": 2.2,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="weapon_plasma"]
 script = ExtResource("2")
@@ -608,28 +308,6 @@ stream = ExtResource("25_serx4")
 variants = Array[AudioStream]([ExtResource("25_serx4"), ExtResource("26_vele3"), ExtResource("27_wqmn8")])
 bus = &"Cockpit"
 volume_db = -1.0
-layers = Array[Dictionary]([{
-"drive": 0.5,
-"f0": 900.0,
-"f1": 60.0,
-"gain": 0.8,
-"len": 0.6,
-"lp0": 6000.0,
-"lp1": 400.0,
-"wave": "saw"
-}, {
-"gain": 0.8,
-"len": 0.8,
-"lp0": 4000.0,
-"lp1": 200.0,
-"wave": "noise"
-}, {
-"f0": 90.0,
-"f1": 35.0,
-"gain": 1.0,
-"len": 0.8,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="weapon_missile"]
 script = ExtResource("2")
@@ -640,25 +318,6 @@ bus = &"Cockpit"
 volume_db = -4.0
 pitch_jitter = 0.08
 min_interval = 0.05
-layers = Array[Dictionary]([{
-"attack": 0.05,
-"gain": 1.0,
-"len": 0.9,
-"lp0": 600.0,
-"lp1": 4000.0,
-"wave": "noise"
-}, {
-"gain": 0.8,
-"len": 0.12,
-"lp0": 1500.0,
-"wave": "noise"
-}, {
-"f0": 160.0,
-"f1": 50.0,
-"gain": 0.5,
-"len": 0.25,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="weapon_melee"]
 script = ExtResource("2")
@@ -666,26 +325,6 @@ id = &"weapon_melee"
 stream = ExtResource("31_dyx57")
 variants = Array[AudioStream]([ExtResource("31_dyx57"), ExtResource("32_4d8ju"), ExtResource("33_nve4b")])
 bus = &"Cockpit"
-layers = Array[Dictionary]([{
-"gain": 1.0,
-"len": 0.5,
-"lp0": 3000.0,
-"lp1": 300.0,
-"wave": "noise"
-}, {
-"f0": 90.0,
-"f1": 40.0,
-"gain": 0.7,
-"len": 0.4,
-"lp0": 800.0,
-"wave": "square"
-}, {
-"at": 0.05,
-"gain": 0.3,
-"hp": 3000.0,
-"len": 0.6,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="weapon_punch"]
 script = ExtResource("2")
@@ -694,108 +333,29 @@ stream = ExtResource("34_2tjnb")
 variants = Array[AudioStream]([ExtResource("34_2tjnb"), ExtResource("35_pwq3n"), ExtResource("36_1max5")])
 bus = &"Cockpit"
 volume_db = -2.0
-layers = Array[Dictionary]([{
-"attack": 0.1,
-"gain": 0.5,
-"len": 0.25,
-"lp0": 500.0,
-"lp1": 2000.0,
-"wave": "noise"
-}, {
-"at": 0.15,
-"f0": 80.0,
-"f1": 40.0,
-"gain": 0.9,
-"len": 0.4,
-"wave": "sine"
-}, {
-"at": 0.15,
-"f0": 300.0,
-"f1": 200.0,
-"gain": 0.4,
-"len": 0.3,
-"lp0": 2500.0,
-"wave": "square"
-}])
 
 [sub_resource type="Resource" id="boost"]
 script = ExtResource("2")
 id = &"boost"
 stream = ExtResource("37_cxvpg")
 bus = &"Cockpit"
-volume_db = -4.0
-layers = Array[Dictionary]([{
-"attack": 0.03,
-"gain": 1.0,
-"len": 1.0,
-"lp0": 800.0,
-"lp1": 3000.0,
-"wave": "noise"
-}, {
-"f0": 60.0,
-"gain": 0.5,
-"len": 0.8,
-"wave": "sine"
-}])
+volume_db = -6.5
 
 [sub_resource type="Resource" id="jets_roar"]
 script = ExtResource("2")
 id = &"jets_roar"
 stream = ExtResource("38_ot5jm")
 bus = &"Cockpit"
-volume_db = -7.0
+volume_db = -2.0
 loop = true
-layers = Array[Dictionary]([{
-"am": 11.0,
-"am_depth": 0.25,
-"gain": 1.0,
-"hold": 99.0,
-"len": 2.2,
-"lp0": 1400.0,
-"wave": "noise"
-}, {
-"f0": 48.0,
-"gain": 0.6,
-"hold": 99.0,
-"len": 2.2,
-"lp0": 220.0,
-"wave": "saw"
-}, {
-"crackle": 0.003,
-"gain": 0.25,
-"hold": 99.0,
-"hp": 2500.0,
-"len": 2.2,
-"lp0": 6000.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="speed_wind"]
 script = ExtResource("2")
 id = &"speed_wind"
 stream = ExtResource("39_6s1kj")
 bus = &"External"
-volume_db = -9.0
+volume_db = -17.5
 loop = true
-layers = Array[Dictionary]([{
-"am": 0.4,
-"am_depth": 0.35,
-"gain": 1.0,
-"hold": 99.0,
-"hp": 300.0,
-"len": 4.2,
-"lp0": 2200.0,
-"wave": "noise"
-}, {
-"am": 0.7,
-"am_depth": 0.6,
-"gain": 0.35,
-"hold": 99.0,
-"hp": 1800.0,
-"len": 4.2,
-"lp0": 5000.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="mech_slide"]
 script = ExtResource("2")
@@ -804,104 +364,27 @@ stream = ExtResource("40_lbmf1")
 bus = &"Cockpit"
 volume_db = -3.0
 pitch_jitter = 0.05
-layers = Array[Dictionary]([{
-"crackle": 0.006,
-"gain": 1.0,
-"len": 1.0,
-"lp0": 3000.0,
-"lp1": 400.0,
-"wave": "noise"
-}, {
-"f0": 55.0,
-"f1": 35.0,
-"gain": 0.6,
-"len": 0.9,
-"wave": "sine"
-}, {
-"f0": 420.0,
-"f1": 300.0,
-"gain": 0.15,
-"jitter": 0.5,
-"len": 0.7,
-"lp0": 1600.0,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="air_slam"]
 script = ExtResource("2")
 id = &"air_slam"
 stream = ExtResource("41_xec7j")
 bus = &"Cockpit"
-layers = Array[Dictionary]([{
-"f0": 60.0,
-"f1": 24.0,
-"gain": 1.0,
-"len": 1.6,
-"sweep": 0.5,
-"wave": "sine"
-}, {
-"gain": 1.0,
-"len": 1.8,
-"lp0": 2500.0,
-"lp1": 90.0,
-"wave": "noise"
-}, {
-"crackle": 0.01,
-"gain": 0.45,
-"len": 0.7,
-"lp0": 6000.0,
-"lp1": 800.0,
-"wave": "noise"
-}, {
-"f0": 110.0,
-"f1": 50.0,
-"gain": 0.3,
-"len": 0.2,
-"lp0": 700.0,
-"wave": "square"
-}])
 
 [sub_resource type="Resource" id="vent_hiss"]
 script = ExtResource("2")
 id = &"vent_hiss"
 stream = ExtResource("42_gwtej")
 bus = &"Cockpit"
-volume_db = -12.0
+volume_db = -15.5
 loop = true
-layers = Array[Dictionary]([{
-"am": 3.0,
-"am_depth": 0.2,
-"gain": 1.0,
-"hold": 99.0,
-"hp": 1500.0,
-"len": 2.2,
-"lp0": 7000.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="overheat"]
 script = ExtResource("2")
 id = &"overheat"
 stream = ExtResource("43_aegs7")
 bus = &"Cockpit"
-volume_db = -4.0
-layers = Array[Dictionary]([{
-"every": 0.35,
-"f0": 440.0,
-"gain": 0.5,
-"hold": 0.25,
-"len": 0.3,
-"lp0": 2500.0,
-"notes": [0.0, -5.0],
-"repeat": 4,
-"wave": "square"
-}, {
-"attack": 0.05,
-"gain": 0.8,
-"hp": 1000.0,
-"len": 1.5,
-"wave": "noise"
-}])
+volume_db = -8.0
 
 [sub_resource type="Resource" id="alarm_heat"]
 script = ExtResource("2")
@@ -910,119 +393,46 @@ stream = ExtResource("44_ud4e2")
 bus = &"Cockpit"
 volume_db = -16.0
 loop = true
-loop_len = 1.0
-layers = Array[Dictionary]([{
-"every": 0.5,
-"f0": 1200.0,
-"gain": 1.0,
-"hold": 0.1,
-"len": 0.12,
-"repeat": 2,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="alarm_critical"]
 script = ExtResource("2")
 id = &"alarm_critical"
 stream = ExtResource("45_jdll6")
 bus = &"Cockpit"
-volume_db = -18.0
+volume_db = -12.0
 loop = true
-loop_len = 1.0
-layers = Array[Dictionary]([{
-"every": 0.25,
-"f0": 880.0,
-"gain": 0.6,
-"hold": 0.2,
-"len": 0.22,
-"lp0": 3000.0,
-"notes": [0.0, -4.0],
-"repeat": 4,
-"wave": "square"
-}])
 
 [sub_resource type="Resource" id="alarm_damage"]
 script = ExtResource("2")
 id = &"alarm_damage"
 stream = ExtResource("46_cft30")
 bus = &"Cockpit"
-volume_db = -10.0
+volume_db = -18.5
 min_interval = 0.5
-layers = Array[Dictionary]([{
-"every": 0.14,
-"f0": 1000.0,
-"gain": 0.6,
-"hold": 0.1,
-"len": 0.12,
-"lp0": 3000.0,
-"notes": [0.0, -3.0, -6.0],
-"wave": "square"
-}])
 
 [sub_resource type="Resource" id="alarm_proximity"]
 script = ExtResource("2")
 id = &"alarm_proximity"
 stream = ExtResource("47_7n8x7")
 bus = &"Cockpit"
-volume_db = -10.0
+volume_db = -19.0
 min_interval = 1.5
-layers = Array[Dictionary]([{
-"every": 0.09,
-"f0": 1500.0,
-"gain": 1.0,
-"hold": 0.05,
-"len": 0.07,
-"repeat": 4,
-"wave": "sine"
-}, {
-"every": 0.09,
-"f0": 750.0,
-"gain": 0.3,
-"hold": 0.05,
-"len": 0.07,
-"lp0": 2000.0,
-"repeat": 4,
-"wave": "square"
-}])
 
 [sub_resource type="Resource" id="lock_tone"]
 script = ExtResource("2")
 id = &"lock_tone"
 stream = ExtResource("48_x40qc")
 bus = &"Cockpit"
-volume_db = -16.0
+volume_db = -10.5
 loop = true
-loop_len = 1.0
-layers = Array[Dictionary]([{
-"every": 0.25,
-"f0": 900.0,
-"gain": 1.0,
-"hold": 0.06,
-"len": 0.08,
-"repeat": 4,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="lock_solid"]
 script = ExtResource("2")
 id = &"lock_solid"
 stream = ExtResource("49_pgwil")
 bus = &"Cockpit"
-volume_db = -22.0
+volume_db = -20.0
 loop = true
-layers = Array[Dictionary]([{
-"f0": 1800.0,
-"gain": 1.0,
-"hold": 99.0,
-"len": 1.4,
-"wave": "sine"
-}, {
-"f0": 1806.0,
-"gain": 0.5,
-"hold": 99.0,
-"len": 1.4,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="hit_armor"]
 script = ExtResource("2")
@@ -1030,28 +440,10 @@ id = &"hit_armor"
 stream = ExtResource("50_6gr1t")
 variants = Array[AudioStream]([ExtResource("50_6gr1t"), ExtResource("51_xpg1l"), ExtResource("52_qw18j")])
 bus = &"Cockpit"
-volume_db = -10.0
+volume_db = -13.5
 pitch_jitter = 0.1
 min_interval = 0.05
 size_ref = 60.0
-layers = Array[Dictionary]([{
-"f0": 2400.0,
-"f1": 2200.0,
-"gain": 0.6,
-"len": 0.25,
-"wave": "sine"
-}, {
-"f0": 1300.0,
-"gain": 0.4,
-"len": 0.06,
-"lp0": 5000.0,
-"wave": "square"
-}, {
-"gain": 0.5,
-"hp": 3000.0,
-"len": 0.05,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="hit_flesh"]
 script = ExtResource("2")
@@ -1063,26 +455,6 @@ volume_db = -7.0
 pitch_jitter = 0.1
 min_interval = 0.05
 size_ref = 60.0
-layers = Array[Dictionary]([{
-"gain": 1.0,
-"len": 0.2,
-"lp0": 600.0,
-"lp1": 150.0,
-"wave": "noise"
-}, {
-"f0": 110.0,
-"f1": 50.0,
-"gain": 0.6,
-"len": 0.15,
-"wave": "sine"
-}, {
-"at": 0.02,
-"crackle": 0.003,
-"gain": 0.2,
-"len": 0.1,
-"lp0": 2000.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="hit_weak"]
 script = ExtResource("2")
@@ -1090,25 +462,8 @@ id = &"hit_weak"
 stream = ExtResource("56_q2km5")
 variants = Array[AudioStream]([ExtResource("56_q2km5"), ExtResource("57_puyoc"), ExtResource("58_n6pm7")])
 bus = &"Cockpit"
-volume_db = -6.0
+volume_db = -8.0
 min_interval = 0.06
-layers = Array[Dictionary]([{
-"f0": 1760.0,
-"gain": 0.7,
-"len": 0.18,
-"wave": "sine"
-}, {
-"at": 0.07,
-"f0": 2637.0,
-"gain": 0.7,
-"len": 0.25,
-"wave": "sine"
-}, {
-"gain": 0.6,
-"len": 0.15,
-"lp0": 500.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="hit_building"]
 script = ExtResource("2")
@@ -1116,17 +471,9 @@ id = &"hit_building"
 stream = ExtResource("59_323wg")
 variants = Array[AudioStream]([ExtResource("59_323wg"), ExtResource("60_jq6la"), ExtResource("61_6s17v")])
 bus = &"Cockpit"
-volume_db = -12.0
+volume_db = -14.5
 pitch_jitter = 0.1
 min_interval = 0.06
-layers = Array[Dictionary]([{
-"crackle": 0.01,
-"gain": 1.0,
-"len": 0.25,
-"lp0": 1500.0,
-"lp1": 300.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="mech_hit"]
 script = ExtResource("2")
@@ -1140,52 +487,14 @@ min_interval = 0.08
 size_ref = 200.0
 size_pitch = 0.15
 min_size = 10.0
-layers = Array[Dictionary]([{
-"gain": 1.0,
-"len": 0.6,
-"lp0": 2500.0,
-"lp1": 200.0,
-"wave": "noise"
-}, {
-"f0": 140.0,
-"f1": 90.0,
-"gain": 0.6,
-"len": 0.5,
-"lp0": 900.0,
-"wave": "square"
-}, {
-"f0": 55.0,
-"f1": 35.0,
-"gain": 0.9,
-"len": 0.7,
-"wave": "sine"
-}, {
-"at": 0.02,
-"f0": 620.0,
-"f1": 560.0,
-"gain": 0.2,
-"jitter": 0.2,
-"len": 0.8,
-"lp0": 1500.0,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="acid_sizzle"]
 script = ExtResource("2")
 id = &"acid_sizzle"
 stream = ExtResource("65_7mhu8")
 bus = &"Cockpit"
-volume_db = -10.0
+volume_db = -18.0
 min_interval = 0.5
-layers = Array[Dictionary]([{
-"attack": 0.05,
-"crackle": 0.02,
-"gain": 1.0,
-"hp": 2500.0,
-"len": 1.5,
-"lp0": 8000.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="shock_zap"]
 script = ExtResource("2")
@@ -1194,183 +503,56 @@ stream = ExtResource("66_mahwr")
 bus = &"Cockpit"
 volume_db = -7.0
 min_interval = 0.3
-layers = Array[Dictionary]([{
-"drive": 0.8,
-"f0": 120.0,
-"fm": 50.0,
-"fm_depth": 0.5,
-"gain": 0.8,
-"len": 0.5,
-"lp0": 4000.0,
-"wave": "saw"
-}, {
-"crackle": 0.05,
-"gain": 0.5,
-"hp": 3000.0,
-"len": 0.5,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="component_destroyed"]
 script = ExtResource("2")
 id = &"component_destroyed"
 stream = ExtResource("67_t73e0")
 bus = &"Cockpit"
-volume_db = -1.0
-layers = Array[Dictionary]([{
-"gain": 1.0,
-"len": 1.0,
-"lp0": 3000.0,
-"lp1": 200.0,
-"wave": "noise"
-}, {
-"f0": 70.0,
-"f1": 30.0,
-"gain": 0.9,
-"len": 1.0,
-"wave": "sine"
-}, {
-"at": 0.1,
-"crackle": 0.03,
-"gain": 0.4,
-"hp": 4000.0,
-"len": 0.8,
-"wave": "noise"
-}])
+volume_db = 1.0
 
 [sub_resource type="Resource" id="shield_block"]
 script = ExtResource("2")
 id = &"shield_block"
 stream = ExtResource("68_5x2fo")
 bus = &"Cockpit"
-volume_db = -7.0
+volume_db = -14.5
 min_interval = 0.08
-layers = Array[Dictionary]([{
-"am": 40.0,
-"am_depth": 0.5,
-"f0": 220.0,
-"f1": 180.0,
-"gain": 0.8,
-"len": 0.4,
-"wave": "sine"
-}, {
-"f0": 440.0,
-"gain": 0.3,
-"len": 0.3,
-"lp0": 1500.0,
-"wave": "saw"
-}, {
-"gain": 0.4,
-"hp": 2000.0,
-"len": 0.15,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="shield_perfect"]
 script = ExtResource("2")
 id = &"shield_perfect"
 stream = ExtResource("69_nljyh")
 bus = &"Cockpit"
-volume_db = -7.0
-layers = Array[Dictionary]([{
-"f0": 880.0,
-"gain": 0.8,
-"len": 0.8,
-"wave": "sine"
-}, {
-"f0": 1320.0,
-"gain": 0.5,
-"len": 0.8,
-"wave": "sine"
-}, {
-"gain": 0.4,
-"hp": 3000.0,
-"len": 0.1,
-"wave": "noise"
-}])
+volume_db = -13.0
 
 [sub_resource type="Resource" id="shield_break"]
 script = ExtResource("2")
 id = &"shield_break"
 stream = ExtResource("70_d0xxo")
 bus = &"Cockpit"
-volume_db = -5.0
-layers = Array[Dictionary]([{
-"f0": 600.0,
-"f1": 80.0,
-"gain": 0.7,
-"len": 0.7,
-"lp0": 3000.0,
-"lp1": 300.0,
-"wave": "saw"
-}, {
-"crackle": 0.01,
-"gain": 0.8,
-"hp": 2000.0,
-"len": 0.6,
-"lp0": 9000.0,
-"wave": "noise"
-}])
+volume_db = -9.0
 
 [sub_resource type="Resource" id="repair_start"]
 script = ExtResource("2")
 id = &"repair_start"
 stream = ExtResource("71_hbw12")
 bus = &"Cockpit"
-volume_db = -12.0
-layers = Array[Dictionary]([{
-"every": 0.08,
-"f0": 300.0,
-"gain": 0.6,
-"len": 0.06,
-"lp0": 2000.0,
-"repeat": 6,
-"wave": "square"
-}, {
-"f0": 400.0,
-"f1": 600.0,
-"gain": 0.4,
-"len": 0.6,
-"lp0": 1500.0,
-"wave": "saw"
-}])
+volume_db = -17.5
 
 [sub_resource type="Resource" id="repair_done"]
 script = ExtResource("2")
 id = &"repair_done"
 stream = ExtResource("72_wleas")
 bus = &"Cockpit"
-volume_db = -12.0
-layers = Array[Dictionary]([{
-"every": 0.12,
-"f0": 880.0,
-"gain": 0.8,
-"len": 0.3,
-"notes": [0.0, 7.0],
-"wave": "sine"
-}])
+volume_db = -18.0
 
 [sub_resource type="Resource" id="emp_hit"]
 script = ExtResource("2")
 id = &"emp_hit"
 stream = ExtResource("73_ccrrr")
 bus = &"Cockpit"
-volume_db = -3.0
-layers = Array[Dictionary]([{
-"crackle": 0.05,
-"gain": 1.0,
-"hp": 500.0,
-"len": 1.6,
-"wave": "noise"
-}, {
-"f0": 800.0,
-"f1": 40.0,
-"gain": 0.7,
-"len": 1.5,
-"lp0": 2000.0,
-"lp1": 100.0,
-"wave": "saw"
-}])
+volume_db = -1.0
 
 [sub_resource type="Resource" id="glass_crack"]
 script = ExtResource("2")
@@ -1378,90 +560,32 @@ id = &"glass_crack"
 stream = ExtResource("74_cosj7")
 variants = Array[AudioStream]([ExtResource("74_cosj7"), ExtResource("75_2t5uh"), ExtResource("76_exoby")])
 bus = &"Cockpit"
-volume_db = -5.0
+volume_db = 1.0
 min_interval = 0.05
 size_ref = 0.6
 size_pitch = 0.2
-layers = Array[Dictionary]([{
-"crackle": 0.05,
-"gain": 1.0,
-"hp": 2500.0,
-"len": 0.12,
-"wave": "noise"
-}, {
-"f0": 3500.0,
-"f1": 2500.0,
-"gain": 0.3,
-"len": 0.2,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="glass_splat"]
 script = ExtResource("2")
 id = &"glass_splat"
 stream = ExtResource("77_fel3d")
 bus = &"Cockpit"
-volume_db = -9.0
+volume_db = -12.5
 min_interval = 0.15
 size_ref = 0.3
-layers = Array[Dictionary]([{
-"crackle": 0.01,
-"gain": 1.0,
-"len": 0.25,
-"lp0": 1200.0,
-"lp1": 300.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="wiper"]
 script = ExtResource("2")
 id = &"wiper"
 stream = ExtResource("78_isbu2")
 bus = &"Cockpit"
-volume_db = -14.0
-layers = Array[Dictionary]([{
-"attack": 0.15,
-"gain": 0.8,
-"hp": 300.0,
-"len": 0.45,
-"lp0": 800.0,
-"lp1": 2500.0,
-"wave": "noise"
-}, {
-"at": 0.4,
-"f0": 70.0,
-"gain": 0.4,
-"len": 0.05,
-"lp0": 400.0,
-"wave": "square"
-}])
+volume_db = -16.0
 
 [sub_resource type="Resource" id="mech_destroyed"]
 script = ExtResource("2")
 id = &"mech_destroyed"
 stream = ExtResource("79_48ykq")
 bus = &"Cockpit"
-layers = Array[Dictionary]([{
-"gain": 1.0,
-"len": 3.0,
-"lp0": 4000.0,
-"lp1": 80.0,
-"wave": "noise"
-}, {
-"f0": 50.0,
-"f1": 20.0,
-"gain": 1.0,
-"len": 3.0,
-"wave": "sine"
-}, {
-"f0": 400.0,
-"f1": 30.0,
-"gain": 0.5,
-"len": 2.5,
-"lp0": 2000.0,
-"lp1": 200.0,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="monster_footstep"]
 script = ExtResource("2")
@@ -1474,27 +598,6 @@ unit_size = 45.0
 max_distance = 900.0
 size_ref = 1.0
 size_pitch = 0.2
-layers = Array[Dictionary]([{
-"f0": 45.0,
-"f1": 24.0,
-"gain": 1.0,
-"len": 1.4,
-"sweep": 0.4,
-"wave": "sine"
-}, {
-"gain": 0.8,
-"len": 1.2,
-"lp0": 600.0,
-"lp1": 60.0,
-"wave": "noise"
-}, {
-"crackle": 0.003,
-"gain": 0.3,
-"len": 0.4,
-"lp0": 2000.0,
-"lp1": 300.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="monster_roar"]
 script = ExtResource("2")
@@ -1503,38 +606,6 @@ stream = ExtResource("83_lvyk6")
 bus = &"External"
 unit_size = 80.0
 max_distance = 1200.0
-layers = Array[Dictionary]([{
-"attack": 0.4,
-"count": 3,
-"detune": 0.03,
-"drive": 0.6,
-"f0": 95.0,
-"f1": 70.0,
-"gain": 1.0,
-"hold": 1.6,
-"jitter": 0.8,
-"len": 3.2,
-"lp0": 900.0,
-"lp1": 500.0,
-"wave": "saw"
-}, {
-"am": 28.0,
-"am_depth": 0.5,
-"attack": 0.3,
-"gain": 0.6,
-"hold": 1.6,
-"len": 3.2,
-"lp0": 1800.0,
-"lp1": 600.0,
-"wave": "noise"
-}, {
-"attack": 0.5,
-"f0": 48.0,
-"gain": 0.6,
-"hold": 1.5,
-"len": 3.0,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="monster_growl"]
 script = ExtResource("2")
@@ -1547,28 +618,6 @@ pitch_jitter = 0.1
 min_interval = 1.0
 unit_size = 50.0
 max_distance = 700.0
-layers = Array[Dictionary]([{
-"am": 18.0,
-"am_depth": 0.6,
-"attack": 0.3,
-"count": 2,
-"detune": 0.04,
-"f0": 55.0,
-"gain": 1.0,
-"hold": 0.6,
-"jitter": 0.6,
-"len": 1.8,
-"lp0": 400.0,
-"wave": "saw"
-}, {
-"am": 12.0,
-"am_depth": 0.5,
-"attack": 0.3,
-"gain": 0.5,
-"len": 1.6,
-"lp0": 300.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="monster_pain"]
 script = ExtResource("2")
@@ -1584,28 +633,6 @@ max_distance = 1000.0
 size_ref = 600.0
 size_pitch = 0.1
 min_size = 120.0
-layers = Array[Dictionary]([{
-"attack": 0.03,
-"count": 3,
-"detune": 0.04,
-"drive": 0.5,
-"f0": 320.0,
-"f1": 180.0,
-"gain": 1.0,
-"hold": 0.2,
-"jitter": 0.8,
-"len": 1.0,
-"lp0": 2500.0,
-"lp1": 800.0,
-"wave": "saw"
-}, {
-"am": 30.0,
-"am_depth": 0.5,
-"gain": 0.4,
-"len": 0.8,
-"lp0": 3000.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="monster_sever"]
 script = ExtResource("2")
@@ -1614,29 +641,6 @@ stream = ExtResource("90_3t7to")
 bus = &"External"
 unit_size = 50.0
 max_distance = 800.0
-layers = Array[Dictionary]([{
-"crackle": 0.02,
-"gain": 1.0,
-"len": 1.2,
-"lp0": 2500.0,
-"lp1": 400.0,
-"wave": "noise"
-}, {
-"f0": 70.0,
-"f1": 40.0,
-"gain": 0.5,
-"jitter": 1.0,
-"len": 0.8,
-"lp0": 300.0,
-"wave": "saw"
-}, {
-"at": 0.3,
-"crackle": 0.01,
-"gain": 0.5,
-"len": 0.9,
-"lp0": 600.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="monster_death"]
 script = ExtResource("2")
@@ -1645,35 +649,6 @@ stream = ExtResource("91_0fii5")
 bus = &"External"
 unit_size = 90.0
 max_distance = 1500.0
-layers = Array[Dictionary]([{
-"attack": 0.2,
-"count": 3,
-"detune": 0.05,
-"drive": 0.5,
-"f0": 200.0,
-"f1": 50.0,
-"gain": 1.0,
-"hold": 1.5,
-"jitter": 1.0,
-"len": 4.0,
-"lp0": 1500.0,
-"lp1": 200.0,
-"wave": "saw"
-}, {
-"am": 20.0,
-"am_depth": 0.5,
-"gain": 0.5,
-"len": 4.0,
-"lp0": 1500.0,
-"lp1": 200.0,
-"wave": "noise"
-}, {
-"f0": 45.0,
-"f1": 25.0,
-"gain": 0.6,
-"len": 4.0,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="monster_landed"]
 script = ExtResource("2")
@@ -1682,110 +657,33 @@ stream = ExtResource("92_l4bve")
 bus = &"External"
 unit_size = 90.0
 max_distance = 1500.0
-layers = Array[Dictionary]([{
-"f0": 35.0,
-"f1": 20.0,
-"gain": 1.0,
-"len": 3.0,
-"sweep": 1.0,
-"wave": "sine"
-}, {
-"gain": 1.0,
-"len": 3.5,
-"lp0": 1500.0,
-"lp1": 60.0,
-"wave": "noise"
-}, {
-"crackle": 0.01,
-"gain": 0.5,
-"len": 1.5,
-"lp0": 4000.0,
-"lp1": 600.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="acid_gurgle"]
 script = ExtResource("2")
 id = &"acid_gurgle"
 stream = ExtResource("93_m7vjw")
 bus = &"External"
+volume_db = 3.0
 unit_size = 50.0
 max_distance = 800.0
-layers = Array[Dictionary]([{
-"attack": 0.1,
-"f0": 180.0,
-"fm": 14.0,
-"fm_depth": 0.4,
-"gain": 0.8,
-"hold": 0.6,
-"jitter": 1.0,
-"len": 1.0,
-"lp0": 900.0,
-"wave": "sine"
-}, {
-"am": 9.0,
-"am_depth": 0.8,
-"crackle": 0.01,
-"gain": 0.6,
-"len": 1.0,
-"lp0": 800.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="charge_snort"]
 script = ExtResource("2")
 id = &"charge_snort"
 stream = ExtResource("95_mxa5a")
 bus = &"External"
+volume_db = 3.0
 unit_size = 50.0
 max_distance = 800.0
-layers = Array[Dictionary]([{
-"attack": 0.03,
-"every": 0.45,
-"gain": 1.0,
-"len": 0.35,
-"lp0": 1200.0,
-"lp1": 400.0,
-"repeat": 2,
-"wave": "noise"
-}, {
-"every": 0.45,
-"f0": 70.0,
-"gain": 0.5,
-"jitter": 1.0,
-"len": 0.35,
-"lp0": 300.0,
-"repeat": 2,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="claw_windup"]
 script = ExtResource("2")
 id = &"claw_windup"
 stream = ExtResource("96_00oqk")
 bus = &"External"
+volume_db = 3.0
 unit_size = 55.0
 max_distance = 800.0
-layers = Array[Dictionary]([{
-"attack": 0.2,
-"count": 2,
-"detune": 0.03,
-"f0": 90.0,
-"f1": 160.0,
-"gain": 1.0,
-"hold": 0.4,
-"jitter": 0.8,
-"len": 0.9,
-"lp0": 800.0,
-"wave": "saw"
-}, {
-"am": 25.0,
-"am_depth": 0.5,
-"gain": 0.4,
-"len": 0.9,
-"lp0": 1500.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="beam_charge"]
 script = ExtResource("2")
@@ -1794,133 +692,42 @@ stream = ExtResource("97_cygu0")
 bus = &"External"
 unit_size = 70.0
 max_distance = 1000.0
-layers = Array[Dictionary]([{
-"attack": 0.5,
-"f0": 200.0,
-"f1": 1600.0,
-"fm": 12.0,
-"fm_depth": 0.03,
-"gain": 0.8,
-"hold": 1.2,
-"len": 2.0,
-"wave": "sine"
-}, {
-"attack": 0.5,
-"f0": 100.0,
-"f1": 800.0,
-"gain": 0.4,
-"hold": 1.2,
-"len": 2.0,
-"lp0": 3000.0,
-"wave": "saw"
-}, {
-"attack": 1.0,
-"crackle": 0.01,
-"gain": 0.3,
-"hp": 3000.0,
-"len": 2.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="grab_windup"]
 script = ExtResource("2")
 id = &"grab_windup"
 stream = ExtResource("98_1nbhp")
 bus = &"External"
+volume_db = 3.0
 unit_size = 50.0
 max_distance = 800.0
-layers = Array[Dictionary]([{
-"attack": 0.2,
-"gain": 0.8,
-"hold": 0.3,
-"hp": 1500.0,
-"len": 0.8,
-"lp0": 5000.0,
-"wave": "noise"
-}, {
-"f0": 80.0,
-"gain": 0.6,
-"jitter": 1.0,
-"len": 0.8,
-"lp0": 400.0,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="roar_inhale"]
 script = ExtResource("2")
 id = &"roar_inhale"
 stream = ExtResource("99_b6l7f")
 bus = &"External"
+volume_db = 3.0
 unit_size = 60.0
 max_distance = 900.0
-layers = Array[Dictionary]([{
-"attack": 1.0,
-"gain": 1.0,
-"hold": 0.1,
-"len": 1.2,
-"lp0": 400.0,
-"lp1": 2500.0,
-"wave": "noise"
-}, {
-"attack": 1.0,
-"f0": 60.0,
-"f1": 90.0,
-"gain": 0.4,
-"jitter": 0.5,
-"len": 1.2,
-"lp0": 300.0,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="stomp_windup"]
 script = ExtResource("2")
 id = &"stomp_windup"
 stream = ExtResource("100_ux5kd")
 bus = &"External"
+volume_db = 2.5
 unit_size = 60.0
 max_distance = 900.0
-layers = Array[Dictionary]([{
-"attack": 0.6,
-"gain": 1.0,
-"hold": 0.3,
-"len": 1.0,
-"lp0": 150.0,
-"lp1": 400.0,
-"wave": "noise"
-}, {
-"attack": 0.6,
-"f0": 50.0,
-"f1": 70.0,
-"gain": 0.6,
-"jitter": 0.6,
-"len": 1.0,
-"lp0": 250.0,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="tail_windup"]
 script = ExtResource("2")
 id = &"tail_windup"
 stream = ExtResource("101_6htax")
 bus = &"External"
+volume_db = 2.0
 unit_size = 55.0
 max_distance = 800.0
-layers = Array[Dictionary]([{
-"attack": 0.7,
-"gain": 1.0,
-"hold": 0.1,
-"len": 0.9,
-"lp0": 300.0,
-"lp1": 1500.0,
-"wave": "noise"
-}, {
-"f0": 75.0,
-"gain": 0.4,
-"jitter": 0.8,
-"len": 0.9,
-"lp0": 350.0,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="thrash_snarl"]
 script = ExtResource("2")
@@ -1929,50 +736,15 @@ stream = ExtResource("102_6omex")
 bus = &"External"
 unit_size = 55.0
 max_distance = 800.0
-layers = Array[Dictionary]([{
-"am": 30.0,
-"am_depth": 0.7,
-"attack": 0.05,
-"count": 3,
-"detune": 0.05,
-"drive": 0.6,
-"f0": 130.0,
-"gain": 1.0,
-"hold": 0.4,
-"jitter": 1.0,
-"len": 0.9,
-"lp0": 1500.0,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="rage_howl"]
 script = ExtResource("2")
 id = &"rage_howl"
 stream = ExtResource("103_4qpui")
 bus = &"External"
+volume_db = 3.0
 unit_size = 80.0
 max_distance = 1200.0
-layers = Array[Dictionary]([{
-"attack": 0.2,
-"count": 3,
-"detune": 0.04,
-"drive": 0.5,
-"f0": 120.0,
-"f1": 320.0,
-"gain": 1.0,
-"hold": 1.0,
-"jitter": 0.8,
-"len": 2.0,
-"lp0": 2500.0,
-"wave": "saw"
-}, {
-"am": 25.0,
-"am_depth": 0.5,
-"gain": 0.4,
-"len": 2.0,
-"lp0": 2500.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="acid_spit"]
 script = ExtResource("2")
@@ -1981,20 +753,6 @@ stream = ExtResource("104_am8av")
 bus = &"External"
 unit_size = 50.0
 max_distance = 800.0
-layers = Array[Dictionary]([{
-"crackle": 0.01,
-"gain": 1.0,
-"len": 0.4,
-"lp0": 3000.0,
-"lp1": 800.0,
-"wave": "noise"
-}, {
-"f0": 200.0,
-"f1": 90.0,
-"gain": 0.4,
-"len": 0.3,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="charge"]
 script = ExtResource("2")
@@ -2003,27 +761,6 @@ stream = ExtResource("106_v7dlo")
 bus = &"External"
 unit_size = 60.0
 max_distance = 900.0
-layers = Array[Dictionary]([{
-"every": 0.35,
-"f0": 50.0,
-"f1": 30.0,
-"gain": 1.0,
-"len": 0.4,
-"repeat": 5,
-"sweep": 0.1,
-"wave": "sine"
-}, {
-"attack": 0.1,
-"count": 2,
-"detune": 0.04,
-"drive": 0.5,
-"f0": 100.0,
-"gain": 0.6,
-"jitter": 1.0,
-"len": 1.8,
-"lp0": 700.0,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="claw_swipe"]
 script = ExtResource("2")
@@ -2032,21 +769,6 @@ stream = ExtResource("107_rukfm")
 bus = &"External"
 unit_size = 55.0
 max_distance = 800.0
-layers = Array[Dictionary]([{
-"attack": 0.25,
-"gain": 1.0,
-"len": 0.45,
-"lp0": 500.0,
-"lp1": 3500.0,
-"wave": "noise"
-}, {
-"at": 0.3,
-"crackle": 0.02,
-"gain": 0.4,
-"hp": 2500.0,
-"len": 0.3,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="core_beam"]
 script = ExtResource("2")
@@ -2055,38 +777,6 @@ stream = ExtResource("108_mfvfd")
 bus = &"External"
 unit_size = 80.0
 max_distance = 1200.0
-layers = Array[Dictionary]([{
-"am": 60.0,
-"am_depth": 0.3,
-"attack": 0.05,
-"count": 3,
-"detune": 0.02,
-"drive": 0.8,
-"f0": 70.0,
-"gain": 0.8,
-"hold": 1.8,
-"len": 2.5,
-"lp0": 1200.0,
-"wave": "saw"
-}, {
-"attack": 0.05,
-"crackle": 0.01,
-"gain": 0.6,
-"hold": 1.8,
-"len": 2.5,
-"lp0": 6000.0,
-"lp1": 1500.0,
-"wave": "noise"
-}, {
-"attack": 0.05,
-"f0": 140.0,
-"fm": 7.0,
-"fm_depth": 0.05,
-"gain": 0.5,
-"hold": 1.8,
-"len": 2.5,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="grab"]
 script = ExtResource("2")
@@ -2095,26 +785,6 @@ stream = ExtResource("109_7ay1h")
 bus = &"External"
 unit_size = 55.0
 max_distance = 800.0
-layers = Array[Dictionary]([{
-"gain": 1.0,
-"len": 0.3,
-"lp0": 2500.0,
-"lp1": 300.0,
-"wave": "noise"
-}, {
-"f0": 90.0,
-"f1": 40.0,
-"gain": 0.8,
-"len": 0.4,
-"wave": "sine"
-}, {
-"f0": 220.0,
-"f1": 150.0,
-"gain": 0.4,
-"len": 0.2,
-"lp0": 1200.0,
-"wave": "square"
-}])
 
 [sub_resource type="Resource" id="roar"]
 script = ExtResource("2")
@@ -2123,36 +793,6 @@ stream = ExtResource("110_i7mep")
 bus = &"External"
 unit_size = 80.0
 max_distance = 1200.0
-layers = Array[Dictionary]([{
-"attack": 0.05,
-"count": 4,
-"detune": 0.05,
-"drive": 0.8,
-"f0": 140.0,
-"f1": 60.0,
-"gain": 1.0,
-"hold": 0.8,
-"jitter": 1.0,
-"len": 2.2,
-"lp0": 2500.0,
-"lp1": 400.0,
-"wave": "saw"
-}, {
-"am": 35.0,
-"am_depth": 0.6,
-"attack": 0.02,
-"gain": 0.8,
-"len": 2.0,
-"lp0": 4000.0,
-"lp1": 300.0,
-"wave": "noise"
-}, {
-"f0": 40.0,
-"f1": 25.0,
-"gain": 0.8,
-"len": 2.0,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="stomp"]
 script = ExtResource("2")
@@ -2161,27 +801,6 @@ stream = ExtResource("111_sbcly")
 bus = &"External"
 unit_size = 80.0
 max_distance = 1200.0
-layers = Array[Dictionary]([{
-"f0": 40.0,
-"f1": 22.0,
-"gain": 1.0,
-"len": 2.0,
-"sweep": 0.6,
-"wave": "sine"
-}, {
-"gain": 1.0,
-"len": 2.2,
-"lp0": 2000.0,
-"lp1": 80.0,
-"wave": "noise"
-}, {
-"crackle": 0.008,
-"gain": 0.4,
-"len": 0.8,
-"lp0": 5000.0,
-"lp1": 700.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="tail_sweep"]
 script = ExtResource("2")
@@ -2190,28 +809,6 @@ stream = ExtResource("112_fukb6")
 bus = &"External"
 unit_size = 60.0
 max_distance = 900.0
-layers = Array[Dictionary]([{
-"attack": 0.5,
-"gain": 1.0,
-"hold": 0.2,
-"len": 1.0,
-"lp0": 200.0,
-"lp1": 1200.0,
-"wave": "noise"
-}, {
-"at": 0.6,
-"gain": 0.6,
-"len": 0.6,
-"lp0": 1000.0,
-"lp1": 200.0,
-"wave": "noise"
-}, {
-"at": 0.6,
-"f0": 50.0,
-"gain": 0.6,
-"len": 0.6,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="thrash"]
 script = ExtResource("2")
@@ -2220,27 +817,6 @@ stream = ExtResource("113_nrcro")
 bus = &"External"
 unit_size = 60.0
 max_distance = 900.0
-layers = Array[Dictionary]([{
-"every": 0.22,
-"f0": 60.0,
-"f1": 35.0,
-"gain": 1.0,
-"len": 0.35,
-"repeat": 6,
-"wave": "sine"
-}, {
-"am": 25.0,
-"am_depth": 0.6,
-"count": 2,
-"detune": 0.05,
-"drive": 0.5,
-"f0": 140.0,
-"gain": 0.6,
-"jitter": 1.0,
-"len": 1.4,
-"lp0": 1500.0,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="wounded_rage"]
 script = ExtResource("2")
@@ -2249,55 +825,15 @@ stream = ExtResource("114_430fl")
 bus = &"External"
 unit_size = 80.0
 max_distance = 1200.0
-layers = Array[Dictionary]([{
-"attack": 0.1,
-"count": 4,
-"detune": 0.05,
-"drive": 0.8,
-"f0": 160.0,
-"f1": 90.0,
-"gain": 1.0,
-"hold": 1.2,
-"jitter": 1.0,
-"len": 2.5,
-"lp0": 2000.0,
-"lp1": 500.0,
-"wave": "saw"
-}, {
-"every": 0.4,
-"f0": 50.0,
-"f1": 30.0,
-"gain": 0.7,
-"len": 0.4,
-"repeat": 6,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="breath_inhale"]
 script = ExtResource("2")
 id = &"breath_inhale"
 stream = ExtResource("115_1m2ed")
 bus = &"External"
+volume_db = 2.5
 unit_size = 60.0
 max_distance = 900.0
-layers = Array[Dictionary]([{
-"attack": 1.0,
-"gain": 1.0,
-"hold": 0.2,
-"len": 1.3,
-"lp0": 300.0,
-"lp1": 2500.0,
-"wave": "noise"
-}, {
-"attack": 0.8,
-"f0": 55.0,
-"f1": 90.0,
-"gain": 0.5,
-"jitter": 0.6,
-"len": 1.3,
-"lp0": 400.0,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="aura_hum"]
 script = ExtResource("2")
@@ -2306,25 +842,6 @@ stream = ExtResource("116_crdav")
 bus = &"External"
 unit_size = 60.0
 max_distance = 900.0
-layers = Array[Dictionary]([{
-"am": 30.0,
-"am_depth": 0.7,
-"attack": 0.6,
-"f0": 120.0,
-"f1": 240.0,
-"gain": 0.8,
-"hold": 0.5,
-"len": 1.2,
-"lp0": 2000.0,
-"wave": "saw"
-}, {
-"attack": 0.5,
-"crackle": 0.02,
-"gain": 0.4,
-"hp": 2500.0,
-"len": 1.2,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="fire_breath"]
 script = ExtResource("2")
@@ -2333,30 +850,6 @@ stream = ExtResource("117_dllq6")
 bus = &"External"
 unit_size = 80.0
 max_distance = 1200.0
-layers = Array[Dictionary]([{
-"am": 12.0,
-"am_depth": 0.3,
-"attack": 0.1,
-"crackle": 0.01,
-"gain": 1.0,
-"hold": 1.4,
-"len": 2.0,
-"lp0": 3000.0,
-"lp1": 900.0,
-"wave": "noise"
-}, {
-"attack": 0.1,
-"count": 3,
-"detune": 0.04,
-"drive": 0.6,
-"f0": 60.0,
-"f1": 45.0,
-"gain": 0.6,
-"hold": 1.4,
-"len": 2.0,
-"lp0": 600.0,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="shock_aura"]
 script = ExtResource("2")
@@ -2365,30 +858,6 @@ stream = ExtResource("118_j5s06")
 bus = &"External"
 unit_size = 80.0
 max_distance = 1200.0
-layers = Array[Dictionary]([{
-"attack": 0.01,
-"crackle": 0.03,
-"gain": 1.0,
-"hp": 1500.0,
-"len": 1.2,
-"wave": "noise"
-}, {
-"f0": 90.0,
-"f1": 30.0,
-"gain": 0.8,
-"len": 1.2,
-"sweep": 0.5,
-"wave": "sine"
-}, {
-"am": 60.0,
-"am_depth": 0.8,
-"f0": 400.0,
-"f1": 100.0,
-"gain": 0.4,
-"len": 0.6,
-"lp0": 4000.0,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="building_collapse"]
 script = ExtResource("2")
@@ -2400,47 +869,6 @@ unit_size = 60.0
 max_distance = 1200.0
 size_ref = 3000.0
 size_pitch = 0.15
-layers = Array[Dictionary]([{
-"attack": 0.4,
-"count": 2,
-"detune": 0.03,
-"f0": 70.0,
-"f1": 55.0,
-"gain": 0.6,
-"hold": 0.8,
-"jitter": 1.0,
-"len": 2.5,
-"lp0": 600.0,
-"wave": "saw"
-}, {
-"at": 0.4,
-"attack": 0.3,
-"gain": 1.0,
-"hold": 1.5,
-"len": 5.0,
-"lp0": 400.0,
-"lp1": 80.0,
-"wave": "noise"
-}, {
-"at": 0.4,
-"attack": 0.2,
-"crackle": 0.01,
-"gain": 0.5,
-"hold": 1.0,
-"len": 4.0,
-"lp0": 2500.0,
-"lp1": 400.0,
-"wave": "noise"
-}, {
-"at": 0.4,
-"attack": 0.5,
-"f0": 38.0,
-"gain": 0.7,
-"hold": 2.0,
-"jitter": 0.3,
-"len": 5.0,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="building_crack"]
 script = ExtResource("2")
@@ -2454,48 +882,17 @@ unit_size = 35.0
 max_distance = 600.0
 size_ref = 6.0
 size_pitch = 0.2
-layers = Array[Dictionary]([{
-"crackle": 0.03,
-"gain": 1.0,
-"len": 0.4,
-"lp0": 4000.0,
-"lp1": 600.0,
-"wave": "noise"
-}, {
-"f0": 90.0,
-"f1": 50.0,
-"gain": 0.6,
-"len": 0.4,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="debris_whistle"]
 script = ExtResource("2")
 id = &"debris_whistle"
 stream = ExtResource("125_gwm6v")
 bus = &"External"
+volume_db = -4.0
 pitch_jitter = 0.1
 min_interval = 0.3
 unit_size = 40.0
 max_distance = 600.0
-layers = Array[Dictionary]([{
-"attack": 0.4,
-"f0": 1400.0,
-"f1": 500.0,
-"fm": 5.0,
-"fm_depth": 0.01,
-"gain": 0.8,
-"hold": 0.8,
-"len": 1.6,
-"wave": "sine"
-}, {
-"attack": 0.5,
-"gain": 0.4,
-"hp": 1500.0,
-"len": 1.6,
-"lp0": 4000.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="debris_impact"]
 script = ExtResource("2")
@@ -2508,20 +905,6 @@ unit_size = 45.0
 max_distance = 900.0
 size_ref = 40.0
 size_pitch = 0.25
-layers = Array[Dictionary]([{
-"crackle": 0.01,
-"gain": 1.0,
-"len": 1.2,
-"lp0": 3000.0,
-"lp1": 150.0,
-"wave": "noise"
-}, {
-"f0": 55.0,
-"f1": 30.0,
-"gain": 0.8,
-"len": 1.0,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="debris_small"]
 script = ExtResource("2")
@@ -2535,21 +918,6 @@ unit_size = 25.0
 max_distance = 400.0
 size_ref = 3.0
 size_pitch = 0.3
-layers = Array[Dictionary]([{
-"crackle": 0.02,
-"gain": 1.0,
-"len": 0.3,
-"lp0": 2000.0,
-"lp1": 400.0,
-"wave": "noise"
-}, {
-"f0": 250.0,
-"f1": 180.0,
-"gain": 0.3,
-"len": 0.15,
-"lp0": 1500.0,
-"wave": "square"
-}])
 
 [sub_resource type="Resource" id="hazard_explosion"]
 script = ExtResource("2")
@@ -2557,29 +925,9 @@ id = &"hazard_explosion"
 stream = ExtResource("132_or6qm")
 variants = Array[AudioStream]([ExtResource("132_or6qm"), ExtResource("133_knp14"), ExtResource("134_bjigm")])
 bus = &"External"
+volume_db = 3.0
 unit_size = 80.0
 max_distance = 1500.0
-layers = Array[Dictionary]([{
-"gain": 1.0,
-"len": 3.0,
-"lp0": 5000.0,
-"lp1": 100.0,
-"wave": "noise"
-}, {
-"f0": 60.0,
-"f1": 25.0,
-"gain": 1.0,
-"len": 2.5,
-"sweep": 1.0,
-"wave": "sine"
-}, {
-"at": 0.2,
-"crackle": 0.02,
-"gain": 0.3,
-"hp": 1500.0,
-"len": 2.5,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="explosion"]
 script = ExtResource("2")
@@ -2587,26 +935,13 @@ id = &"explosion"
 stream = ExtResource("135_83urm")
 variants = Array[AudioStream]([ExtResource("135_83urm"), ExtResource("136_11jqf"), ExtResource("137_pnbtm")])
 bus = &"External"
+volume_db = 2.5
 pitch_jitter = 0.08
 min_interval = 0.05
 unit_size = 50.0
 max_distance = 1200.0
 size_ref = 10.0
 size_pitch = 0.3
-layers = Array[Dictionary]([{
-"gain": 1.0,
-"len": 1.8,
-"lp0": 4000.0,
-"lp1": 120.0,
-"wave": "noise"
-}, {
-"f0": 70.0,
-"f1": 30.0,
-"gain": 0.9,
-"len": 1.5,
-"sweep": 0.5,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="power_down"]
 script = ExtResource("2")
@@ -2615,28 +950,6 @@ stream = ExtResource("138_b2j1q")
 bus = &"External"
 unit_size = 60.0
 max_distance = 1000.0
-layers = Array[Dictionary]([{
-"f0": 120.0,
-"f1": 30.0,
-"gain": 0.6,
-"len": 2.0,
-"lp0": 2000.0,
-"lp1": 200.0,
-"wave": "saw"
-}, {
-"crackle": 0.05,
-"gain": 0.8,
-"hp": 2000.0,
-"len": 0.6,
-"wave": "noise"
-}, {
-"am": 8.0,
-"am_depth": 0.6,
-"f0": 60.0,
-"gain": 0.4,
-"len": 2.0,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="siren"]
 script = ExtResource("2")
@@ -2647,19 +960,6 @@ volume_db = -6.0
 pitch_jitter = 0.05
 unit_size = 80.0
 max_distance = 2000.0
-layers = Array[Dictionary]([{
-"attack": 1.0,
-"count": 2,
-"detune": 0.01,
-"f0": 420.0,
-"fm": 0.25,
-"fm_depth": 0.2,
-"gain": 1.0,
-"hold": 3.5,
-"len": 6.0,
-"lp0": 1500.0,
-"wave": "saw"
-}])
 
 [sub_resource type="Resource" id="distant_boom"]
 script = ExtResource("2")
@@ -2671,45 +971,14 @@ volume_db = -4.0
 pitch_jitter = 0.1
 unit_size = 150.0
 max_distance = 2500.0
-layers = Array[Dictionary]([{
-"gain": 1.0,
-"len": 3.0,
-"lp0": 800.0,
-"lp1": 60.0,
-"wave": "noise"
-}, {
-"f0": 45.0,
-"f1": 25.0,
-"gain": 0.7,
-"len": 2.5,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="wind_loop"]
 script = ExtResource("2")
 id = &"wind_loop"
 stream = ExtResource("143_serx4")
 bus = &"External"
-volume_db = -16.0
+volume_db = -19.5
 loop = true
-layers = Array[Dictionary]([{
-"am": 0.15,
-"am_depth": 0.5,
-"gain": 1.0,
-"hold": 99.0,
-"len": 6.2,
-"lp0": 500.0,
-"wave": "noise"
-}, {
-"am": 0.23,
-"am_depth": 0.7,
-"gain": 0.4,
-"hold": 99.0,
-"hp": 400.0,
-"len": 6.2,
-"lp0": 1500.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="rain_hull"]
 script = ExtResource("2")
@@ -2718,23 +987,6 @@ stream = ExtResource("144_vele3")
 bus = &"Cockpit"
 volume_db = -10.0
 loop = true
-layers = Array[Dictionary]([{
-"crackle": 0.15,
-"gain": 0.7,
-"hold": 99.0,
-"hp": 1200.0,
-"len": 4.1,
-"lp0": 7000.0,
-"wave": "noise"
-}, {
-"am": 0.3,
-"am_depth": 0.3,
-"gain": 0.5,
-"hold": 99.0,
-"len": 4.1,
-"lp0": 350.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="thunder"]
 script = ExtResource("2")
@@ -2744,28 +996,6 @@ variants = Array[AudioStream]([ExtResource("145_wqmn8"), ExtResource("146_akomr"
 bus = &"External"
 volume_db = -2.0
 pitch_jitter = 0.15
-layers = Array[Dictionary]([{
-"crackle": 0.08,
-"gain": 1.0,
-"len": 0.5,
-"lp0": 1500.0,
-"lp1": 80.0,
-"wave": "noise"
-}, {
-"am": 3.0,
-"am_depth": 0.6,
-"gain": 0.9,
-"len": 5.0,
-"lp0": 300.0,
-"lp1": 40.0,
-"wave": "noise"
-}, {
-"f0": 38.0,
-"f1": 24.0,
-"gain": 0.6,
-"len": 4.0,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="radio_static"]
 script = ExtResource("2")
@@ -2775,20 +1005,6 @@ variants = Array[AudioStream]([ExtResource("148_ydqk2"), ExtResource("149_dyx57"
 bus = &"Voice"
 volume_db = -14.0
 min_interval = 0.3
-layers = Array[Dictionary]([{
-"crackle": 0.03,
-"gain": 1.0,
-"hp": 800.0,
-"len": 0.35,
-"lp0": 4000.0,
-"wave": "noise"
-}, {
-"f0": 1000.0,
-"gain": 0.3,
-"hold": 0.06,
-"len": 0.08,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="music_ambient"]
 script = ExtResource("2")
@@ -2797,53 +1013,6 @@ stream = ExtResource("151_nve4b")
 bus = &"Music"
 volume_db = -12.0
 loop = true
-loop_len = 16.0
-layers = Array[Dictionary]([{
-"attack": 0.5,
-"count": 3,
-"detune": 0.006,
-"every": 2.0,
-"f0": 146.83,
-"gain": 0.7,
-"hold": 1.0,
-"len": 2.4,
-"lp0": 700.0,
-"notes": [0.0, -4.0, -7.0, -5.0],
-"wave": "saw"
-}, {
-"attack": 0.5,
-"count": 3,
-"detune": 0.006,
-"every": 2.0,
-"f0": 146.83,
-"gain": 0.5,
-"hold": 1.0,
-"len": 2.4,
-"lp0": 700.0,
-"notes": [3.0, 0.0, -4.0, -1.0],
-"wave": "saw"
-}, {
-"attack": 0.5,
-"count": 3,
-"detune": 0.006,
-"every": 2.0,
-"f0": 146.83,
-"gain": 0.45,
-"hold": 1.0,
-"len": 2.4,
-"lp0": 700.0,
-"notes": [7.0, 3.0, 0.0, 2.0],
-"wave": "saw"
-}, {
-"attack": 1.0,
-"every": 4.0,
-"f0": 73.42,
-"gain": 0.6,
-"hold": 2.5,
-"len": 4.6,
-"notes": [0.0, 0.0],
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="music_percussion"]
 script = ExtResource("2")
@@ -2852,50 +1021,6 @@ stream = ExtResource("152_2tjnb")
 bus = &"Music"
 volume_db = -10.0
 loop = true
-loop_len = 16.0
-layers = Array[Dictionary]([{
-"every": 0.25,
-"f0": 110.0,
-"f1": 42.0,
-"gain": 1.0,
-"len": 0.45,
-"notes": [0.0, -99.0, -99.0, 0.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0, -99.0, 0.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0, -99.0, 0.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0, -99.0, 0.0, 0.0, -99.0, -99.0, -99.0],
-"sweep": 0.07,
-"wave": "sine"
-}, {
-"every": 0.25,
-"gain": 0.5,
-"hp": 900.0,
-"len": 0.2,
-"lp0": 6000.0,
-"lp1": 2000.0,
-"notes": [-99.0, -99.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0],
-"wave": "noise"
-}, {
-"every": 0.25,
-"f0": 190.0,
-"f1": 160.0,
-"gain": 0.25,
-"len": 0.08,
-"notes": [-99.0, -99.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0, -99.0, -99.0, 0.0, -99.0],
-"wave": "sine"
-}, {
-"every": 0.25,
-"gain": 0.2,
-"hp": 6000.0,
-"len": 0.05,
-"repeat": 32,
-"wave": "noise"
-}, {
-"every": 0.25,
-"f0": 80.0,
-"f1": 55.0,
-"gain": 0.8,
-"len": 0.6,
-"notes": [-99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, -99.0, 0.0, 0.0, -3.0, -5.0],
-"sweep": 0.15,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="music_full"]
 script = ExtResource("2")
@@ -2904,60 +1029,6 @@ stream = ExtResource("153_pwq3n")
 bus = &"Music"
 volume_db = -11.0
 loop = true
-loop_len = 16.0
-layers = Array[Dictionary]([{
-"drive": 0.4,
-"every": 0.25,
-"f0": 73.42,
-"gain": 0.9,
-"len": 0.22,
-"lp0": 600.0,
-"lp1": 300.0,
-"notes": [0.0, 0.0, 12.0, 0.0, 0.0, 0.0, 10.0, 0.0, -4.0, -4.0, 8.0, -4.0, -4.0, -4.0, 6.0, -4.0, -7.0, -7.0, 5.0, -7.0, -7.0, -7.0, 3.0, -7.0, -5.0, -5.0, 7.0, -5.0, -5.0, -5.0, -1.0, -5.0],
-"wave": "saw"
-}, {
-"count": 3,
-"detune": 0.008,
-"every": 2.0,
-"f0": 146.83,
-"gain": 0.5,
-"len": 0.5,
-"lp0": 2500.0,
-"lp1": 600.0,
-"notes": [0.0, -4.0, -7.0, -5.0],
-"wave": "saw"
-}, {
-"count": 3,
-"detune": 0.008,
-"every": 2.0,
-"f0": 146.83,
-"gain": 0.4,
-"len": 0.5,
-"lp0": 2500.0,
-"lp1": 600.0,
-"notes": [7.0, 3.0, 0.0, 2.0],
-"wave": "saw"
-}, {
-"at": 0.75,
-"count": 3,
-"detune": 0.008,
-"every": 2.0,
-"f0": 146.83,
-"gain": 0.4,
-"len": 0.4,
-"lp0": 2000.0,
-"lp1": 500.0,
-"notes": [0.0, -4.0, -7.0, -5.0],
-"wave": "saw"
-}, {
-"every": 0.25,
-"f0": 293.66,
-"gain": 0.2,
-"len": 0.12,
-"lp0": 2500.0,
-"notes": [0.0, 3.0, 7.0, 3.0, 12.0, 7.0, 3.0, 7.0, -4.0, 0.0, 3.0, 0.0, 8.0, 3.0, 0.0, 3.0, -7.0, -4.0, 0.0, -4.0, 5.0, 0.0, -4.0, 0.0, -5.0, -1.0, 2.0, -1.0, 7.0, 2.0, -1.0, 2.0],
-"wave": "square"
-}])
 
 [sub_resource type="Resource" id="stinger_start"]
 script = ExtResource("2")
@@ -2965,84 +1036,13 @@ id = &"stinger_start"
 stream = ExtResource("154_1max5")
 bus = &"Music"
 volume_db = -6.0
-layers = Array[Dictionary]([{
-"f0": 70.0,
-"f1": 40.0,
-"gain": 1.0,
-"len": 2.0,
-"sweep": 0.3,
-"wave": "sine"
-}, {
-"attack": 0.02,
-"count": 4,
-"detune": 0.01,
-"f0": 146.83,
-"gain": 0.8,
-"hold": 0.3,
-"len": 2.0,
-"lp0": 2000.0,
-"lp1": 500.0,
-"wave": "saw"
-}, {
-"attack": 0.02,
-"count": 3,
-"detune": 0.01,
-"f0": 220.0,
-"gain": 0.6,
-"hold": 0.3,
-"len": 2.0,
-"lp0": 2000.0,
-"lp1": 500.0,
-"wave": "saw"
-}, {
-"gain": 0.5,
-"len": 1.2,
-"lp0": 3000.0,
-"lp1": 300.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="stinger_phase"]
 script = ExtResource("2")
 id = &"stinger_phase"
 stream = ExtResource("155_cxvpg")
 bus = &"Music"
-volume_db = -5.0
-layers = Array[Dictionary]([{
-"f0": 110.0,
-"fm": 3.0,
-"fm_depth": 0.01,
-"gain": 0.6,
-"len": 4.0,
-"wave": "sine"
-}, {
-"f0": 155.0,
-"gain": 0.4,
-"len": 4.0,
-"wave": "sine"
-}, {
-"f0": 233.0,
-"gain": 0.3,
-"len": 3.0,
-"wave": "sine"
-}, {
-"attack": 0.02,
-"count": 4,
-"detune": 0.012,
-"f0": 73.42,
-"gain": 0.8,
-"hold": 0.3,
-"len": 2.5,
-"lp0": 1800.0,
-"lp1": 300.0,
-"wave": "saw"
-}, {
-"gain": 0.4,
-"len": 2.0,
-"lp0": 6000.0,
-"lp1": 800.0,
-"wave": "noise"
-}])
+volume_db = -8.0
 
 [sub_resource type="Resource" id="stinger_victory"]
 script = ExtResource("2")
@@ -3050,94 +1050,13 @@ id = &"stinger_victory"
 stream = ExtResource("156_ot5jm")
 bus = &"Music"
 volume_db = -7.0
-layers = Array[Dictionary]([{
-"attack": 1.5,
-"count": 3,
-"detune": 0.008,
-"f0": 146.83,
-"gain": 0.7,
-"hold": 2.0,
-"len": 5.0,
-"lp0": 600.0,
-"lp1": 2500.0,
-"wave": "saw"
-}, {
-"attack": 1.5,
-"count": 3,
-"detune": 0.008,
-"f0": 185.0,
-"gain": 0.5,
-"hold": 2.0,
-"len": 5.0,
-"lp0": 600.0,
-"lp1": 2500.0,
-"wave": "saw"
-}, {
-"attack": 1.5,
-"count": 3,
-"detune": 0.008,
-"f0": 220.0,
-"gain": 0.5,
-"hold": 2.0,
-"len": 5.0,
-"lp0": 600.0,
-"lp1": 2500.0,
-"wave": "saw"
-}, {
-"at": 0.5,
-"attack": 1.5,
-"count": 3,
-"detune": 0.008,
-"f0": 293.66,
-"gain": 0.4,
-"hold": 2.0,
-"len": 5.0,
-"lp0": 600.0,
-"lp1": 2500.0,
-"wave": "saw"
-}, {
-"attack": 1.0,
-"f0": 73.42,
-"gain": 0.6,
-"hold": 2.0,
-"len": 5.0,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="stinger_defeat"]
 script = ExtResource("2")
 id = &"stinger_defeat"
 stream = ExtResource("157_6s1kj")
 bus = &"Music"
-volume_db = -7.0
-layers = Array[Dictionary]([{
-"attack": 0.1,
-"count": 3,
-"detune": 0.01,
-"every": 0.9,
-"f0": 146.83,
-"gain": 0.6,
-"hold": 0.4,
-"len": 1.6,
-"lp0": 900.0,
-"lp1": 300.0,
-"notes": [0.0, -2.0, -5.0, -7.0],
-"wave": "saw"
-}, {
-"attack": 0.5,
-"f0": 36.71,
-"gain": 0.7,
-"hold": 2.0,
-"len": 5.0,
-"wave": "sine"
-}, {
-"attack": 1.0,
-"gain": 0.4,
-"hold": 2.0,
-"len": 5.0,
-"lp0": 200.0,
-"wave": "noise"
-}])
+volume_db = -9.0
 
 [sub_resource type="Resource" id="grapple_strain"]
 script = ExtResource("2")
@@ -3146,67 +1065,12 @@ stream = ExtResource("139_cvb21")
 bus = &"Cockpit"
 volume_db = -4.0
 pitch_jitter = 0.12
-layers = Array[Dictionary]([{
-"drive": 0.4,
-"f0": 150.0,
-"f1": 105.0,
-"gain": 0.8,
-"jitter": 0.4,
-"len": 0.5,
-"lp0": 900.0,
-"wave": "saw"
-}, {
-"crackle": 0.01,
-"gain": 0.5,
-"len": 0.4,
-"lp0": 1800.0,
-"lp1": 500.0,
-"wave": "noise"
-}, {
-"at": 0.05,
-"f0": 420.0,
-"f1": 360.0,
-"gain": 0.25,
-"len": 0.35,
-"lp0": 1400.0,
-"wave": "square"
-}])
 
 [sub_resource type="Resource" id="grapple_rip"]
 script = ExtResource("2")
 id = &"grapple_rip"
 stream = ExtResource("140_2417p")
 bus = &"Cockpit"
-layers = Array[Dictionary]([{
-"crackle": 0.03,
-"gain": 1.0,
-"len": 1.3,
-"lp0": 3500.0,
-"lp1": 300.0,
-"wave": "noise"
-}, {
-"drive": 0.5,
-"f0": 65.0,
-"f1": 30.0,
-"gain": 0.7,
-"jitter": 1.0,
-"len": 1.0,
-"lp0": 400.0,
-"wave": "saw"
-}, {
-"f0": 70.0,
-"f1": 32.0,
-"gain": 0.9,
-"len": 0.9,
-"wave": "sine"
-}, {
-"at": 0.35,
-"crackle": 0.015,
-"gain": 0.5,
-"len": 1.0,
-"lp0": 700.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="finisher_charge"]
 script = ExtResource("2")
@@ -3214,72 +1078,12 @@ id = &"finisher_charge"
 stream = ExtResource("141_8rly3")
 bus = &"Cockpit"
 volume_db = -5.0
-layers = Array[Dictionary]([{
-"attack": 0.3,
-"f0": 180.0,
-"f1": 1500.0,
-"fm": 9.0,
-"fm_depth": 0.015,
-"gain": 0.8,
-"hold": 1.8,
-"len": 2.3,
-"sweep": 1.6,
-"wave": "sine"
-}, {
-"attack": 0.3,
-"f0": 90.0,
-"f1": 750.0,
-"gain": 0.4,
-"hold": 1.8,
-"len": 2.3,
-"lp0": 600.0,
-"lp1": 5000.0,
-"sweep": 1.6,
-"wave": "saw"
-}, {
-"attack": 1.5,
-"gain": 0.25,
-"hold": 0.6,
-"hp": 2500.0,
-"len": 2.3,
-"lp0": 3000.0,
-"lp1": 9000.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="finisher_thrust"]
 script = ExtResource("2")
 id = &"finisher_thrust"
 stream = ExtResource("142_ox53t")
 bus = &"Cockpit"
-layers = Array[Dictionary]([{
-"f0": 75.0,
-"f1": 28.0,
-"gain": 1.0,
-"len": 1.6,
-"wave": "sine"
-}, {
-"drive": 0.6,
-"gain": 0.9,
-"len": 1.4,
-"lp0": 6000.0,
-"lp1": 200.0,
-"wave": "noise"
-}, {
-"f0": 130.0,
-"f1": 40.0,
-"gain": 0.5,
-"len": 0.7,
-"lp0": 1200.0,
-"wave": "square"
-}, {
-"at": 0.15,
-"crackle": 0.03,
-"gain": 0.6,
-"len": 1.6,
-"lp0": 1500.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="boot_up"]
 script = ExtResource("2")
@@ -3287,36 +1091,6 @@ id = &"boot_up"
 stream = ExtResource("143_nxxyn")
 bus = &"Cockpit"
 volume_db = -6.0
-layers = Array[Dictionary]([{
-"attack": 0.5,
-"f0": 40.0,
-"f1": 110.0,
-"gain": 0.8,
-"hold": 2.0,
-"len": 3.0,
-"sweep": 2.0,
-"wave": "sine"
-}, {
-"attack": 0.5,
-"f0": 80.0,
-"f1": 220.0,
-"gain": 0.35,
-"hold": 2.0,
-"len": 3.0,
-"lp0": 300.0,
-"lp1": 2500.0,
-"sweep": 2.0,
-"wave": "saw"
-}, {
-"at": 2.2,
-"every": 0.18,
-"f0": 880.0,
-"gain": 0.4,
-"hold": 0.08,
-"len": 0.12,
-"notes": [0.0, 5.0, 7.0, 12.0],
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="ui_click"]
 script = ExtResource("2")
@@ -3325,18 +1099,6 @@ stream = ExtResource("144_5m6m4")
 variants = Array[AudioStream]([ExtResource("144_5m6m4"), ExtResource("145_nqkxc"), ExtResource("146_02ngv")])
 bus = &"UI"
 volume_db = -8.0
-layers = Array[Dictionary]([{
-"f0": 1400.0,
-"f1": 900.0,
-"gain": 0.8,
-"len": 0.06,
-"wave": "sine"
-}, {
-"gain": 0.3,
-"hp": 3000.0,
-"len": 0.03,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="weapon_repeater"]
 script = ExtResource("2")
@@ -3347,27 +1109,6 @@ bus = &"Cockpit"
 volume_db = -4.0
 pitch_jitter = 0.05
 min_interval = 0.03
-layers = Array[Dictionary]([{
-"drive": 0.3,
-"gain": 0.9,
-"len": 0.14,
-"lp0": 7000.0,
-"lp1": 1500.0,
-"wave": "noise"
-}, {
-"f0": 240.0,
-"f1": 110.0,
-"gain": 0.35,
-"len": 0.08,
-"lp0": 2500.0,
-"wave": "square"
-}, {
-"f0": 120.0,
-"f1": 55.0,
-"gain": 0.7,
-"len": 0.18,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="weapon_longbow"]
 script = ExtResource("2")
@@ -3375,29 +1116,8 @@ id = &"weapon_longbow"
 stream = ExtResource("150_5028x")
 variants = Array[AudioStream]([ExtResource("150_5028x"), ExtResource("151_j6tn1"), ExtResource("152_01ma4")])
 bus = &"Cockpit"
-volume_db = -1.0
+volume_db = 1.5
 pitch_jitter = 0.03
-layers = Array[Dictionary]([{
-"drive": 0.5,
-"gain": 1.0,
-"len": 0.6,
-"lp0": 9000.0,
-"lp1": 500.0,
-"wave": "noise"
-}, {
-"f0": 1500.0,
-"f1": 180.0,
-"gain": 0.4,
-"len": 0.22,
-"lp0": 5000.0,
-"wave": "saw"
-}, {
-"f0": 85.0,
-"f1": 30.0,
-"gain": 1.0,
-"len": 0.7,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="weapon_scattergun"]
 script = ExtResource("2")
@@ -3405,27 +1125,8 @@ id = &"weapon_scattergun"
 stream = ExtResource("153_7jyw1")
 variants = Array[AudioStream]([ExtResource("153_7jyw1"), ExtResource("154_e73hw"), ExtResource("155_neymj")])
 bus = &"Cockpit"
-volume_db = -1.0
+volume_db = 3.0
 pitch_jitter = 0.05
-layers = Array[Dictionary]([{
-"drive": 0.5,
-"gain": 1.0,
-"len": 0.5,
-"lp0": 5500.0,
-"lp1": 350.0,
-"wave": "noise"
-}, {
-"gain": 0.6,
-"hp": 3000.0,
-"len": 0.07,
-"wave": "noise"
-}, {
-"f0": 62.0,
-"f1": 28.0,
-"gain": 1.0,
-"len": 0.55,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="weapon_caustic_rifle"]
 script = ExtResource("2")
@@ -3433,30 +1134,9 @@ id = &"weapon_caustic_rifle"
 stream = ExtResource("156_efe1p")
 variants = Array[AudioStream]([ExtResource("156_efe1p"), ExtResource("157_kgdet"), ExtResource("158_reu3w")])
 bus = &"Cockpit"
-volume_db = -4.0
+volume_db = 0.5
 pitch_jitter = 0.05
 min_interval = 0.03
-layers = Array[Dictionary]([{
-"drive": 0.3,
-"gain": 0.9,
-"len": 0.14,
-"lp0": 7000.0,
-"lp1": 1500.0,
-"wave": "noise"
-}, {
-"f0": 240.0,
-"f1": 110.0,
-"gain": 0.35,
-"len": 0.08,
-"lp0": 2500.0,
-"wave": "square"
-}, {
-"f0": 120.0,
-"f1": 55.0,
-"gain": 0.7,
-"len": 0.18,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="weapon_heavy_autocannon"]
 script = ExtResource("2")
@@ -3464,30 +1144,9 @@ id = &"weapon_heavy_autocannon"
 stream = ExtResource("159_u7y7r")
 variants = Array[AudioStream]([ExtResource("159_u7y7r"), ExtResource("160_w7e04"), ExtResource("161_7rf1q")])
 bus = &"Cockpit"
-volume_db = -3.0
+volume_db = 0.5
 pitch_jitter = 0.06
 min_interval = 0.05
-layers = Array[Dictionary]([{
-"f0": 75.0,
-"f1": 32.0,
-"gain": 1.0,
-"len": 0.4,
-"wave": "sine"
-}, {
-"drive": 0.3,
-"gain": 0.8,
-"len": 0.32,
-"lp0": 2600.0,
-"lp1": 300.0,
-"wave": "noise"
-}, {
-"f0": 170.0,
-"f1": 80.0,
-"gain": 0.3,
-"len": 0.1,
-"lp0": 1200.0,
-"wave": "square"
-}])
 
 [sub_resource type="Resource" id="weapon_ion_lance"]
 script = ExtResource("2")
@@ -3495,74 +1154,23 @@ id = &"weapon_ion_lance"
 stream = ExtResource("162_715mr")
 variants = Array[AudioStream]([ExtResource("162_715mr"), ExtResource("163_1mit8"), ExtResource("164_yowns")])
 bus = &"Cockpit"
-volume_db = -1.0
-layers = Array[Dictionary]([{
-"drive": 0.5,
-"f0": 900.0,
-"f1": 60.0,
-"gain": 0.8,
-"len": 0.6,
-"lp0": 6000.0,
-"lp1": 400.0,
-"wave": "saw"
-}, {
-"gain": 0.8,
-"len": 0.8,
-"lp0": 4000.0,
-"lp1": 200.0,
-"wave": "noise"
-}, {
-"f0": 90.0,
-"f1": 35.0,
-"gain": 1.0,
-"len": 0.8,
-"wave": "sine"
-}])
+volume_db = 2.5
 
 [sub_resource type="Resource" id="concussion_ring"]
 script = ExtResource("2")
 id = &"concussion_ring"
 stream = ExtResource("165_7763u")
 bus = &"Cockpit"
-volume_db = -12.0
-layers = Array[Dictionary]([{
-"attack": 0.04,
-"f0": 2400.0,
-"f1": 2360.0,
-"gain": 0.65,
-"hold": 0.6,
-"len": 1.6,
-"wave": "sine"
-}, {
-"f0": 38.0,
-"f1": 24.0,
-"gain": 0.8,
-"len": 0.6,
-"wave": "sine"
-}])
+volume_db = -14.0
 
 [sub_resource type="Resource" id="impact_rumble"]
 script = ExtResource("2")
 id = &"impact_rumble"
 stream = ExtResource("166_34126")
 bus = &"Cockpit"
-volume_db = -3.0
+volume_db = -1.0
 pitch_jitter = 0.05
 size_ref = 1000.0
-layers = Array[Dictionary]([{
-"f0": 46.0,
-"f1": 26.0,
-"gain": 1.0,
-"len": 1.4,
-"sweep": 0.7,
-"wave": "sine"
-}, {
-"gain": 0.85,
-"len": 1.5,
-"lp0": 140.0,
-"lp1": 55.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="building_groan"]
 script = ExtResource("2")
@@ -3573,26 +1181,6 @@ volume_db = -2.0
 pitch_jitter = 0.08
 unit_size = 40.0
 max_distance = 550.0
-layers = Array[Dictionary]([{
-"attack": 0.2,
-"count": 2,
-"detune": 0.04,
-"f0": 82.0,
-"f1": 54.0,
-"gain": 0.75,
-"hold": 0.7,
-"jitter": 0.8,
-"len": 1.6,
-"lp0": 480.0,
-"wave": "saw"
-}, {
-"crackle": 0.02,
-"gain": 0.55,
-"len": 1.5,
-"lp0": 320.0,
-"lp1": 120.0,
-"wave": "noise"
-}])
 
 [sub_resource type="Resource" id="glass_burst"]
 script = ExtResource("2")
@@ -3600,27 +1188,11 @@ id = &"glass_burst"
 stream = ExtResource("168_xwfdt")
 variants = Array[AudioStream]([ExtResource("168_xwfdt"), ExtResource("169_m7vp1"), ExtResource("170_vgqj3")])
 bus = &"External"
-volume_db = -4.0
+volume_db = -1.0
 pitch_jitter = 0.12
 min_interval = 0.06
 unit_size = 28.0
 max_distance = 450.0
-layers = Array[Dictionary]([{
-"crackle": 0.12,
-"gain": 0.9,
-"hp": 2200.0,
-"len": 0.75,
-"lp0": 7800.0,
-"wave": "noise"
-}, {
-"every": 0.07,
-"f0": 3200.0,
-"f1": 1900.0,
-"gain": 0.25,
-"len": 0.28,
-"repeat": 4,
-"wave": "sine"
-}])
 
 [sub_resource type="Resource" id="debris_ping"]
 script = ExtResource("2")
@@ -3628,22 +1200,9 @@ id = &"debris_ping"
 stream = ExtResource("171_wucb7")
 variants = Array[AudioStream]([ExtResource("171_wucb7"), ExtResource("172_8ycui"), ExtResource("173_wlt5f")])
 bus = &"Cockpit"
-volume_db = -6.0
+volume_db = -9.5
 pitch_jitter = 0.18
 min_interval = 0.07
-layers = Array[Dictionary]([{
-"f0": 680.0,
-"f1": 420.0,
-"gain": 0.7,
-"len": 0.22,
-"wave": "sine"
-}, {
-"gain": 0.5,
-"hp": 1200.0,
-"len": 0.14,
-"lp0": 4200.0,
-"wave": "noise"
-}])
 
 [resource]
 script = ExtResource("1")
@@ -3651,7 +1210,7 @@ events = Array[ExtResource("2")]([SubResource("monster_adapt"), SubResource("wea
 muffled_cutoff_hz = 1200.0
 open_cutoff_hz = 16000.0
 proximity_alarm_range = 90.0
-music_levels = Array[Vector3]([Vector3(1, 0, 0), Vector3(1, 0.7, 0), Vector3(0.8, 1, 0.45), Vector3(0.6, 1, 0.85), Vector3(0.5, 1, 1)])
+music_levels = Array[Vector3]([Vector3(1, 0, 0), Vector3(0.9, 0.7, 0), Vector3(0.35, 1, 0), Vector3(0, 0, 1), Vector3(0, 0, 1)])
 music_fade_time = 4.0
 siren_interval = Vector2(25, 45)
 boom_interval = Vector2(12, 30)

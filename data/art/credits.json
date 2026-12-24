@@ -200,6 +200,17 @@
       "approval": "approved"
     },
     {
+      "id": "authored_music_stems",
+      "name": "IRONHEART music stems (7 files)",
+      "type": "music",
+      "author": "IRONHEART Project",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
+      "approval": "approved"
+    },
+    {
       "id": "incompetech_clash_defiant",
       "name": "\"Clash Defiant\" Kevin MacLeod (incompetech.com)",
       "type": "music",
@@ -274,6 +285,94 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "source_name": "incompetech.com",
       "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Volatile%20Reaction.mp3",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_ambience_beds",
+      "name": "IRONHEART ambience beds (9 files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_sfx_cockpit",
+      "name": "IRONHEART sfx cockpit (15 files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_sfx_destruction",
+      "name": "IRONHEART sfx destruction (24 files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_sfx_impacts",
+      "name": "IRONHEART sfx impacts (29 files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_sfx_mech",
+      "name": "IRONHEART sfx mech (16 files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_sfx_monsters",
+      "name": "IRONHEART sfx monsters (38 files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_sfx_ui",
+      "name": "IRONHEART sfx ui (3 files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
+      "approval": "approved"
+    },
+    {
+      "id": "authored_sfx_weapons",
+      "name": "IRONHEART sfx weapons (45 files)",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
       "approval": "approved"
     },
     {
@@ -494,17 +593,6 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/kangaroovindaloo/sounds/205966/",
-      "approval": "approved"
-    },
-    {
-      "id": "fs_206078",
-      "name": "heavy steel noise 02 130903_00.wav",
-      "type": "sfx",
-      "author": "klankbeeld",
-      "license": "CC-BY-4.0",
-      "license_url": "https://creativecommons.org/licenses/by/4.0/",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/klankbeeld/sounds/206078/",
       "approval": "approved"
     },
     {
@@ -1797,113 +1885,14 @@
       "approval": "approved"
     },
     {
-      "id": "authored_music_stems",
-      "name": "IRONHEART Adaptive Combat Music & Stingers (7 OGG tracks)",
-      "type": "music",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Deterministic Analogue-Synth DSP & FFmpeg LUFS Mastered)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_ambience_beds",
-      "name": "IRONHEART Weather & World Ambience Pack (9 OGG files)",
-      "type": "sfx",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Deterministic DSP & FFmpeg LUFS Mastered)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py",
-      "approval": "approved"
-    },
-    {
       "id": "authored_radio_comms",
-      "name": "IRONHEART Retro VHF Radio Comms Blips (3 WAV files)",
+      "name": "IRONHEART radio comms (3 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Deterministic Retro Radio DSP; Zero TTS)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_sfx_cockpit",
-      "name": "IRONHEART Cockpit SFX Pack (15 WAV files)",
-      "type": "sfx",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_sfx_destruction",
-      "name": "IRONHEART Destruction SFX Pack (24 WAV files)",
-      "type": "sfx",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_sfx_impacts",
-      "name": "IRONHEART Impacts SFX Pack (29 WAV files)",
-      "type": "sfx",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_sfx_mech",
-      "name": "IRONHEART Mech SFX Pack (16 WAV files)",
-      "type": "sfx",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_sfx_monsters",
-      "name": "IRONHEART Monsters SFX Pack (40 WAV files)",
-      "type": "sfx",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_sfx_ui",
-      "name": "IRONHEART Ui SFX Pack (3 WAV files)",
-      "type": "sfx",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
-      "approval": "approved"
-    },
-    {
-      "id": "authored_sfx_weapons",
-      "name": "IRONHEART Weapons SFX Pack (45 WAV files)",
-      "type": "sfx",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (DSP & SoX Mastered Audio)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py",
+      "source_name": "IRONHEART Project (edit of real recordings)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
       "approval": "approved"
     },
     {
@@ -2028,17 +2017,6 @@
       "approval": "approved"
     },
     {
-      "id": "fs_172631",
-      "name": "Power Up Charge [Remix of LegoLunatic's Charged laser 151243]",
-      "type": "sfx",
-      "author": "qubodup",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/qubodup/sounds/172631/",
-      "approval": "approved"
-    },
-    {
       "id": "fs_17804",
       "name": "Static.wav",
       "type": "sfx",
@@ -2102,17 +2080,6 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/spookymodem/sounds/202098/",
-      "approval": "approved"
-    },
-    {
-      "id": "fs_207321",
-      "name": "Machine Shutdown",
-      "type": "sfx",
-      "author": "PatrickLieberkind",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/PatrickLieberkind/sounds/207321/",
       "approval": "approved"
     },
     {
@@ -2281,17 +2248,6 @@
       "approval": "approved"
     },
     {
-      "id": "fs_330293",
-      "name": "Sci-fi gun shot x6",
-      "type": "sfx",
-      "author": "humanoide9000",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/humanoide9000/sounds/330293/",
-      "approval": "approved"
-    },
-    {
       "id": "fs_336023",
       "name": "Rocks.wav",
       "type": "sfx",
@@ -2344,17 +2300,6 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/Aegersum/sounds/387924/",
-      "approval": "approved"
-    },
-    {
-      "id": "fs_39071",
-      "name": "heavy.burst.wav",
-      "type": "sfx",
-      "author": "alienbomb",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/alienbomb/sounds/39071/",
       "approval": "approved"
     },
     {
@@ -2776,17 +2721,6 @@
       "approval": "approved"
     },
     {
-      "id": "fs_739197",
-      "name": "Sci-Fi Mechanical Door",
-      "type": "sfx",
-      "author": "CheatinSloth",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/CheatinSloth/sounds/739197/",
-      "approval": "approved"
-    },
-    {
       "id": "fs_760245",
       "name": "Walkie-talkie end of transmission",
       "type": "sfx",
@@ -2831,17 +2765,6 @@
       "approval": "approved"
     },
     {
-      "id": "fs_813055",
-      "name": "Big robot footstep 004",
-      "type": "sfx",
-      "author": "AudioPapkin",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/AudioPapkin/sounds/813055/",
-      "approval": "approved"
-    },
-    {
       "id": "fs_813056",
       "name": "Big robot footstep",
       "type": "sfx",
@@ -2875,17 +2798,6 @@
       "approval": "approved"
     },
     {
-      "id": "fs_844244",
-      "name": "Electric Failure \u2013 High Voltage Power Down #2 ATP2 (CC0)",
-      "type": "sfx",
-      "author": "ATP2-kh",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/ATP2-kh/sounds/844244/",
-      "approval": "approved"
-    },
-    {
       "id": "fs_867549",
       "name": "Bovines - American Bison; Nasal Huffs, Close Perspective",
       "type": "sfx",
@@ -2905,17 +2817,6 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/loganzsound/sounds/872962/",
-      "approval": "approved"
-    },
-    {
-      "id": "fs_98331",
-      "name": "minigun.wav",
-      "type": "sfx",
-      "author": "pgi",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/pgi/sounds/98331/",
       "approval": "approved"
     },
     {
