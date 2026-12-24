@@ -301,9 +301,17 @@ plate back on and clears marks in proportion to the damage it fixes.
 
 ## City
 
-A district of 14–24 procedural buildings around a central boulevard, with a
-landmark tower, an elevated highway, parks, a gas station and a power
-substation, ringed by rubble walls.
+The fight stands in a city 3 to 8 km across: uneven blocks between streets
+that meet at odd angles, a centre of 24 to 57 floor towers, quarters that get
+lower towards the edge, parks, an elevated highway, a gas station and a power
+substation. Cars keep to their lanes and people to the pavements until the
+kaiju comes close. Then drivers run the lights, take the wrong side and the
+kerb, crash or leave the car and run, and some drive straight through the
+crowd. The dead, their blood, the wrecks and the tyre marks stay. At night the
+street lamps light the streets until their post falls or their district loses
+power. No two fights share a city: every quick fight and every mission of a run
+builds its own.
+
 Buildings are grids of columns, window walls and floor slabs. Shots and
 blows knock out cells; floors that lose their columns break off and fall in
 sections, raising dust, throwing debris and leaving rubble the mech can
@@ -313,14 +321,13 @@ or shoot a fuel tank or transformer near it. Gas stations blow up in a chain
 and leave fires; a blown substation blacks out the lights around it. Cars
 flatten under foot and sometimes explode, the monster ploughs through low
 buildings and gets stunned charging into tall ones, and acid pools melt
-what they touch. The layout is fixed by a seed in `data/city/city_layout.tres`
-(`randomise` for a new one each fight).
+what they touch.
 
 ### Free roam
 
 "Free roam" in the main menu drops the mech into a 5 x 5 km streamed city:
-downtown towers in the middle, suburbs to the west, industry to the east,
-two open avenues crossing at the centre. Chunks load around the mech on
+towers in the middle, suburbs to the west, industry to the east, two open
+avenues crossing at the centre. Chunks load around the mech on
 worker threads as it moves (real, destructible buildings close by, merged
 stand-ins in the distance), and damage stays when you come back. There is
 no monster there yet. Esc returns to the menu.

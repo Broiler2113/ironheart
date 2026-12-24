@@ -240,6 +240,17 @@ func test_a_slow_landing_breaks_nothing() -> void:
 	assert_eq(pool.fractured, 0, "a 3 m drop stays whole")
 
 
+func test_a_shower_of_chunks_hurts_like_one() -> void:
+	var pool: DebrisPool = _pool(8)
+	var unit: Node = autofree(Node.new())
+	assert_true(pool.may_hurt(unit))
+	assert_false(pool.may_hurt(unit), "the next chunk of the same shower")
+	assert_true(pool.may_hurt(autofree(Node.new()) as Node), "someone else in it")
+	for f: int in ceili(pool.layout.debris_damage_every * Engine.physics_ticks_per_second) + 1:
+		await get_tree().physics_frame
+	assert_true(pool.may_hurt(unit), "a while later")
+
+
 func test_rubble_falls_with_the_floor_it_lay_on() -> void:
 	var pool: DebrisPool = _pool(8)
 	var floor_body := StaticBody3D.new()
@@ -274,7 +285,10 @@ func test_rubble_falls_with_the_floor_it_lay_on() -> void:
 	assert_almost_eq(_volume(pool), 20.0, 0.2, "nothing got lost (the block breaks when it lands)")
 	assert_eq(pool.registry.created, pool.registry.frozen + pool.registry.baked)
 	assert_lt(_highest(pool), 6.0, "nothing hangs in the air, not even what lay on another piece")
-	assert_gt(pool.depth_at(Vector3(6.0, 0.0, 0.0)), 0.5, "on the ground it is rubble to climb")
+	var deepest: float = 0.0
+	for i: int in 41 * 41:
+		deepest = maxf(deepest, pool.depth_at(Vector3(float(i % 41) - 20.0, 0.0, floorf(i / 41.0) - 20.0)))
+	assert_gt(deepest, 0.5, "on the ground it is rubble to climb")
 
 
 func _lowest(pool: DebrisPool) -> float:

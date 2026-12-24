@@ -5,9 +5,8 @@ extends Resource
 ## stands on the blocks is their zone's (ZoneDef). See docs/TUNING.md.
 
 @export_group("Layout")
+## The city of scenarios and captures; in the game every fight has its own (Arena.city_seed).
 @export var layout_seed: int
-## A new layout every fight instead of `layout_seed`.
-@export var randomise: bool
 ## Arena half extent (m); the edge walls stand just inside it.
 @export var half_size: float
 ## Width of one building cell (m); floor height comes from the archetype.
@@ -33,7 +32,8 @@ extends Resource
 @export var highway: BuildingArchetype
 @export var highway_x: float
 @export var highway_z: Vector2
-## x/z rectangles kept free of buildings (boulevard, monster plaza).
+## x/z rectangles kept free of buildings (boulevard, monster plaza), as wide
+## on either side of x = 0.
 @export var clear_zones: Array[Rect2]
 
 @export_group("Collapse")
@@ -80,6 +80,8 @@ extends Resource
 @export var debris_damage: float
 ## Most one chunk deals (a monster's tail can bat chunks at 80 m/s).
 @export var debris_damage_max: float
+## Seconds until another chunk or falling section can hurt the same mech.
+@export var debris_damage_every: float
 
 @export_group("Props and hazards")
 ## One PropStats per PropStats.Kind used (cars, lamps, trees, station parts).
@@ -170,3 +172,15 @@ extends Resource
 @export var span_sag: float
 ## m/s a hero shatter's shards fly apart.
 @export var hero_spread: float
+
+
+## The layout of city `sd`: in half of them the landmark, the highway, the gas
+## station and the substation stand on the other side of the middle avenue.
+func for_seed(sd: int) -> CityLayout:
+	if sd & 2 == 0:
+		return self
+	var l := duplicate() as CityLayout
+	for f: StringName in [&"landmark_pos", &"gas_station_pos", &"substation_pos"]:
+		l.set(f, (get(f) as Vector2) * Vector2(-1.0, 1.0))
+	l.highway_x = -highway_x
+	return l

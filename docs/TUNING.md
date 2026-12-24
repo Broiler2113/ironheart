@@ -518,7 +518,7 @@ monster's plaza clear. The landmark takes the block nearest `landmark_pos`.
 
 | Field | Purpose | Safe range |
 |---|---|---|
-| layout_seed, randomise | Fixed layout seed, or a new layout every fight | — |
+| layout_seed | The city of scenarios and captures; in the game every fight and every run node has its own | not 0 |
 | highway, highway_x, highway_z | The elevated highway's archetype; it runs along x = highway_x from z = highway_z.x to highway_z.y, over a street cut there first | inside the arena |
 | half_size | Half extent (m) of the district round the middle, with its special sites, street props and fire grid | 640 |
 | cell_size | Width of one building cell (m) | 4 – 6 |
@@ -539,6 +539,7 @@ monster's plaza clear. The landmark takes the block nearest `landmark_pos`.
 | debris_per_cell, debris_per_section | Chance a shot-out cell throws a chunk; chunks per landing section | 0.1 – 0.5, 2 – 10 |
 | debris_life, debris_life_per_m | Longest a chunk stays a rigid body (base plus per metre of size); then, or when it comes to rest, it is baked onto the map for good | 5 – 15, 2 – 6 |
 | debris_damage_size, debris_damage_speed, debris_damage, debris_damage_max | Chunks at least this big and fast hurt the mech/monster: size × speed/10 × damage, at most debris_damage_max a chunk (a tail sweep bats chunks at 60–100 m/s). Chunks of a single broken cell stay under 2.4 m (under debris_damage_size), so only landing sections' chunks hurt | 2 – 3, 8 – 16, 15 – 50, 100 – 250 |
+| debris_damage_every | Seconds until another chunk or falling section can hurt the same mech: a shower of them hurts as one (towers drop many); a kaiju takes them all | 0.5 – 2 |
 
 ### Buildings — `data/city/building_archetype_*.tres` (`BuildingArchetype`)
 
@@ -555,9 +556,10 @@ highway and dam concrete throughout.
 | footprint_min, footprint_max, floors_min, floors_max, floor_height | Size in cells and floors; floor height (m) |
 | column_spacing, max_span | Columns every N cells; how many cells a floor reaches from a grounded column |
 | setbacks | Floor shares above which the floors step in by one more cell on every side, as often as the footprint allows |
-| kit | Facade kit, `assets/models/city/kit_<kit>.glb`: "apartments" (plaster), "factory" (brick), or a tower's sheet of window bays, "glass", "stone", "fins" (`BuildingArchetype.SHEETS`) |
+| kit | Facade kit, `assets/models/city/kit_<kit>.glb`: "apartments" (plaster), "factory" (brick), "house" (each picks one of three walls and roofs), "dam" (cast concrete), or a tower's sheet of window bays, "glass", "stone", "fins" (`BuildingArchetype.SHEETS`) |
 | facade_color, facade_paints, color_jitter, glass_color, windows_per_cell, lit_chance | Look: facade_color multiplies the kit's textures (above 1 lightens; far buildings show up to 4), or one of facade_paints per building does (alpha: how much of the texture's own colour stays under it); no windows (0) draws plain walls |
-| roof | FLAT, WATER_TOWER or ANTENNA |
+| roof | FLAT, WATER_TOWER, ANTENNA or PITCHED (tiled, over a house up to 4 cells deep: kit "house" only) |
+| door_floor, door_middle | The floor its doors are on (0; -1 the top one: a dam's sluice gates); only in the middle of its front and its back (a house) rather than in every cell |
 | weakness | Damage multiplier for its cells |
 | column_hp, wall_hp, slab_hp | Cell HP (±15% seeded jitter) |
 | crack_time, groan_time, shed_time, fall_time, settle_time | Staged collapse timeline durations (s) from initial crack to rubble settle (v2.1 X8) |
@@ -664,7 +666,7 @@ off sets off its neighbours on the gas mains.
 
 What stands past a mission map's edge: `HorizonWorld` wraps a ring of real
 mountains (its `RANGES` say which range, ground and woods a biome gets) and,
-round a city or the dam valley, a skyline of far buildings.
+round a city, a skyline of far buildings.
 
 | Field | Purpose | Safe range |
 |---|---|---|
@@ -865,7 +867,7 @@ numbers below are the shipped biomes'.
 | lava_radius, lava_grow, lava_max, lava_dps | Lava pool start radius, growth per eruption, cap (m), damage per second | 18, 3, 30, 20 – 30 |
 | mud, mud_radius, mud_move_mult | Mud patches, radius range (m), movement in them | 14, 14 – 28, 0.5 – 0.6 |
 | pipelines, pipe_spacing | Fuel tank lines along streets, the tank spacing (m) | 2, 22 – 30 |
-| dam, dam_breach | Dam archetype across the north end; share of its cells lost that breaches it | 0.05 – 0.12 |
+| dam, dam_breach | Dam archetype across the north end; share of its cells lost that breaches it (its 3,050 cells are concrete right through) | 0.02 – 0.08 |
 | flood_depth, flood_rise | Flood depth (m) and seconds to reach it | 4 – 6, 30 – 50 |
 | flood_dps, flood_move_mult | Damage per second while it rises (armor takes its share), movement at full depth | 20 – 40, 0.4 |
 

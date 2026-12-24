@@ -50,6 +50,17 @@ func test_fire_leans_downwind() -> void:
 	assert_gt(_reach(f, Vector2.RIGHT), _reach(f, Vector2.LEFT) + 8.0)
 
 
+func test_embers_past_the_edge_go_nowhere() -> void:
+	for wind: Vector2 in [Vector2(9.0, 4.0), Vector2(-4.0, -9.0)]:
+		var f := _fire(wind, 0.0)
+		f.ember_chance = 1.0
+		for x: float in [2.0, 100.0, 198.0]:
+			for z: float in [2.0, 100.0, 198.0]:
+				f.ignite(Vector2(x, z))
+		_burn(f, 40.0)  # an index outside the grid is an engine error, which fails the test
+		assert_gt(f.state.count(FireGrid.State.BURNT), 100)
+
+
 func test_moisture_slows_fire() -> void:
 	var dry := _fire(Vector2.ZERO, 0.0)
 	var wet := _fire(Vector2.ZERO, 0.8)

@@ -42,7 +42,7 @@ func run() -> void:
 
 func _on_mech_damaged(c: StringName, amount: float, type: int, p: Vector3) -> void:
 	var b: MonsterBrain = arena.monster.ai.brain
-	var key: String = String(b.current.id) if b.current else "other"
+	var key: String = String(b.current.id) if b.current else "other " + String(DamageInfo.Type.find_key(type)).to_lower()
 	mech_damage[key] = snappedf(float(mech_damage.get(key, 0.0)) + amount, 1.0)
 	if amount >= 40.0 and OS.has_environment("BOT_TRACE"):
 		print("  dmg t=%.1f %s %.0f type %d %s state %s d %.0f at %s" % [GameState.fight_time, c, amount, type, key,

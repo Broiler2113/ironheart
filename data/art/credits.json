@@ -3436,6 +3436,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_clay_roof_tiles_03",
+      "name": "Clay Roof Tiles 03",
+      "type": "texture",
+      "author": "Amal Kumar",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/clay_roof_tiles_03",
+      "approval": "approved"
+    },
+    {
       "id": "ph_cliff_side",
       "name": "Cliff Side",
       "type": "texture",
@@ -3444,6 +3455,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/cliff_side",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_concrete_layers_02",
+      "name": "Concrete Layers 02",
+      "type": "texture",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/concrete_layers_02",
       "approval": "approved"
     },
     {
@@ -3491,6 +3513,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_grey_roof_tiles",
+      "name": "Grey Roof Tiles",
+      "type": "texture",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/grey_roof_tiles",
+      "approval": "approved"
+    },
+    {
       "id": "ph_hangar_concrete_floor",
       "name": "Hangar Concrete Floor",
       "type": "texture",
@@ -3535,6 +3568,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_old_stone_wall",
+      "name": "Old Stone Wall",
+      "type": "texture",
+      "author": "Charlotte Baglioni",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/old_stone_wall",
+      "approval": "approved"
+    },
+    {
       "id": "ph_rock_face_03",
       "name": "Rock Face 03",
       "type": "texture",
@@ -3554,6 +3598,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/rocky_terrain_02",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_roof_tiles_14",
+      "name": "Roof Tiles 14",
+      "type": "texture",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/roof_tiles_14",
       "approval": "approved"
     },
     {
@@ -3631,6 +3686,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/volcanic_rock_tiles",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_weathered_plank_siding",
+      "name": "Weathered Plank Siding",
+      "type": "texture",
+      "author": "Dimitrios Savva",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/weathered_plank_siding",
       "approval": "approved"
     },
     {

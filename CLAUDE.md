@@ -496,7 +496,10 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   core and the chunks: `generate(c)`, `within`, `lamps`, `scatter`) fills
   them with lots turned to their street, `CityGenerator.plan` adds the
   core's landmark, highway and hazards. Nothing may assume a grid or an
-  upright box: use `Building.outline()` and a street's `point(t, across)`.
+  upright box: use `Building.outline()` and a street's `point(t, across)`,
+  nor a fixed plan: each fight builds its own (`Arena.city_seed`, from the
+  run's node); only scenarios and captures keep `CityLayout.layout_seed`
+  (another: `-- --city=<seed>`, a capture's `city:<seed>`).
   Towers are archetypes `tower_glass / _stone / _fins` and `landmark` in
   `WorldLayout.centre`, on kits made by `fetch_city.py` and
   `derive_city_kit.py`. Street life: traffic keeps lanes, lights and
@@ -508,6 +511,18 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `TimeOfDayDef.street_light` and `QualityPreset.lamp_reach`, dark once its
   post falls or its district loses power; cars get lights at night
   (`AmbientLife._with_lights`).
+- P7f R8 nature and biome kits: `Ground` (what maps stand on: slices of the
+  `ground_*` texture arrays), `HorizonWorld` (real mountain rings,
+  `tools/derive_terrain.py`), `TreeKit` (`tools/derive_nature.py`; whole
+  near, cards far), photo skies (`sky_panorama.gdshader`, picked by
+  `WeatherView`), the rock kit `terrain_kit.glb` with `crag`, `ice_lake`,
+  `lava_pool`, `bog` and `river_water` shaders. Village houses and the dam
+  are Building kits ("house": `BuildingArchetype.Roof.PITCHED`, wall and
+  roof picked per house by `Building.look`; "dam"). A kit's UV2.y says how
+  `kit_facade` paints a face (0 painted, 1 its own colour, 2 a house's wall,
+  3 its roof, 4 cast concrete; glTF turns it over, hence `1.0 - UV2.y`).
+  `BiomeWorld` keeps the dam's reservoir (`BiomeGen.RESERVOIR`, `RIM`;
+  `BiomeSim.reservoir_level`). Globals `snow_cover`, `tree_detail`.
 - P7e R2 audio: every sound is a recording. `tools/fetch_audio.py` lists the
   sources (Freesound CC0 / CC-BY, Kevin MacLeod's music; `assets/_source/`),
   `tools/derive_audio.py` holds a recipe per sound (cuts, speeds, layers),

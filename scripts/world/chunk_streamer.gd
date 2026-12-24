@@ -69,7 +69,8 @@ static func hlod_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/hlod_facade.gdshader")
 	m.set_shader_parameter(&"facades", load("res://assets/models/city/hlod_facades.png"))
-	m.set_shader_parameter(&"kits", float(BuildingArchetype.KIT_ALBEDO.size()))
+	m.set_shader_parameter(&"kits", float(BuildingArchetype.KIT_ALBEDO.size() + BuildingArchetype.ROOFS))
+	m.set_shader_parameter(&"snow_albedo", load("res://assets/textures/materials/snow_02_albedo.jpg"))
 	return m
 
 

@@ -3,7 +3,7 @@ extends Node3D
 ## What stands past a mission map's edge, so no look around ends at a square
 ## rim: a ring of real mountains (assets/models/nature/horizon_<range>.glb,
 ## USGS elevation bent round the map by tools/derive_terrain.py) with woods
-## on its slopes, and round a city or the dam valley a skyline of far
+## on its slopes, and round a city a skyline of far
 ## buildings. All static, without collision or shadows, a handful of draws
 ## (data/world/horizon.tres).
 
@@ -34,7 +34,7 @@ func setup(p_half: float, p_biome: BiomeDef, p_seed: int, p_config: HorizonDef =
 	var rng := RandomNumberGenerator.new()
 	rng.seed = p_seed
 	var id: StringName = p_biome.id if p_biome else &"city"
-	if id == &"city" or id == &"dam":
+	if id == &"city":
 		root.add_child(_skyline(p_half, rng))
 	root.add_child(_mountains(p_half, id, rng))
 

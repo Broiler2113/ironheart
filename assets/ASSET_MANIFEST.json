@@ -3415,19 +3415,27 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "9a2a0b7bb67efbe40522c58e183becc7a63537bb07e83c3923d1e823fba42f8b",
+      "sha256": "baed973393a2410b993183b002b3af988e145ed4d5f3957dffb92dcd94d6e567",
       "local_paths": [
         "assets/models/city/hlod_facades.png",
         "assets/models/city/kit_apartments.glb",
         "assets/models/city/kit_apartments_albedo.jpg",
         "assets/models/city/kit_apartments_normal.jpg",
         "assets/models/city/kit_apartments_orm.jpg",
+        "assets/models/city/kit_dam.glb",
+        "assets/models/city/kit_dam_albedo.jpg",
+        "assets/models/city/kit_dam_normal.jpg",
+        "assets/models/city/kit_dam_orm.jpg",
         "assets/models/city/kit_factory.glb",
         "assets/models/city/kit_factory_albedo.jpg",
         "assets/models/city/kit_factory_normal.jpg",
         "assets/models/city/kit_factory_orm.jpg",
         "assets/models/city/kit_fins.glb",
         "assets/models/city/kit_glass.glb",
+        "assets/models/city/kit_house.glb",
+        "assets/models/city/kit_house_albedo.jpg",
+        "assets/models/city/kit_house_normal.jpg",
+        "assets/models/city/kit_house_orm.jpg",
         "assets/models/city/kit_stone.glb",
         "assets/models/city/prop_canopy.glb",
         "assets/models/city/prop_canopy_modular_electricity_poles_arm_1k.jpg",
@@ -3542,7 +3550,14 @@
         "ac_facade023b",
         "ac_facade025b",
         "ac_facade021b",
-        "ph_Barrel_01"
+        "ph_weathered_plank_siding",
+        "ph_old_stone_wall",
+        "ph_clay_roof_tiles_03",
+        "ph_grey_roof_tiles",
+        "ph_roof_tiles_14",
+        "ph_concrete_layers_02",
+        "ph_Barrel_01",
+        "ac_leaking001"
       ]
     },
     {
@@ -8747,6 +8762,150 @@
       "modifications": "2K Color/NormalGL/Emission maps renamed; ORM packed at 1K from AmbientOcclusion, Roughness and Metalness.",
       "used_in_slots": [
         "city.building.tower_fins"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_weathered_plank_siding",
+      "name": "Weathered Plank Siding",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/weathered_plank_siding",
+      "author": "Dimitrios Savva",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-24",
+      "sha256": "54395bfb9183cc43eb287ff5435ea0efc46791ef691d441661abb09143287ede",
+      "local_paths": [
+        "assets/_source/ph_weathered_plank_siding/weathered_plank_siding_diff_1k.jpg",
+        "assets/_source/ph_weathered_plank_siding/weathered_plank_siding_nor_gl_1k.jpg",
+        "assets/_source/ph_weathered_plank_siding/weathered_plank_siding_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of kit_house_*.jpg by tools/derive_city_kit.py.",
+      "used_in_slots": [
+        "city.building.house"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_old_stone_wall",
+      "name": "Old Stone Wall",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/old_stone_wall",
+      "author": "Charlotte Baglioni",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-24",
+      "sha256": "dba6df8f80d83f3bee5e68c8e6b7fcc151e4a2392841639e5f350a90ed7514ab",
+      "local_paths": [
+        "assets/_source/ph_old_stone_wall/old_stone_wall_diff_1k.jpg",
+        "assets/_source/ph_old_stone_wall/old_stone_wall_nor_gl_1k.jpg",
+        "assets/_source/ph_old_stone_wall/old_stone_wall_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of kit_house_*.jpg by tools/derive_city_kit.py.",
+      "used_in_slots": [
+        "city.building.house"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_clay_roof_tiles_03",
+      "name": "Clay Roof Tiles 03",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/clay_roof_tiles_03",
+      "author": "Amal Kumar",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-24",
+      "sha256": "57c69ff594d0b7aef01385361747d2c972a3afab5c9370bc3c17bd901f6159f0",
+      "local_paths": [
+        "assets/_source/ph_clay_roof_tiles_03/clay_roof_tiles_03_diff_1k.jpg",
+        "assets/_source/ph_clay_roof_tiles_03/clay_roof_tiles_03_nor_gl_1k.jpg",
+        "assets/_source/ph_clay_roof_tiles_03/clay_roof_tiles_03_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of kit_house_*.jpg by tools/derive_city_kit.py.",
+      "used_in_slots": [
+        "city.building.house"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_grey_roof_tiles",
+      "name": "Grey Roof Tiles",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/grey_roof_tiles",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-24",
+      "sha256": "331f65480a7e1e7b3fe2d4dae795b60a25607bdde6774c317edf618f3db4a431",
+      "local_paths": [
+        "assets/_source/ph_grey_roof_tiles/grey_roof_tiles_diff_1k.jpg",
+        "assets/_source/ph_grey_roof_tiles/grey_roof_tiles_nor_gl_1k.jpg",
+        "assets/_source/ph_grey_roof_tiles/grey_roof_tiles_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of kit_house_*.jpg by tools/derive_city_kit.py.",
+      "used_in_slots": [
+        "city.building.house"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_roof_tiles_14",
+      "name": "Roof Tiles 14",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/roof_tiles_14",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-24",
+      "sha256": "bb896d0f983dfc89d1b65e5ff0167b7ee50db4fecc7ea8a3f997a50f5cc40e2d",
+      "local_paths": [
+        "assets/_source/ph_roof_tiles_14/roof_tiles_14_diff_1k.jpg",
+        "assets/_source/ph_roof_tiles_14/roof_tiles_14_nor_gl_1k.jpg",
+        "assets/_source/ph_roof_tiles_14/roof_tiles_14_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of kit_house_*.jpg by tools/derive_city_kit.py.",
+      "used_in_slots": [
+        "city.building.house"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_concrete_layers_02",
+      "name": "Concrete Layers 02",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/concrete_layers_02",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-24",
+      "sha256": "e397dbcbc3db0e74d033f969b782c40b1e58c2d0e380d2c29ba0f915303b1328",
+      "local_paths": [
+        "assets/_source/ph_concrete_layers_02/concrete_layers_02_diff_1k.jpg",
+        "assets/_source/ph_concrete_layers_02/concrete_layers_02_nor_gl_1k.jpg",
+        "assets/_source/ph_concrete_layers_02/concrete_layers_02_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of kit_dam_*.jpg by tools/derive_city_kit.py.",
+      "used_in_slots": [
+        "city.building.dam"
       ],
       "approval": "approved",
       "provenance": "sourced",

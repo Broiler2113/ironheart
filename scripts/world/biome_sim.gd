@@ -147,10 +147,19 @@ func flood_level() -> float:
 	return def.flood_depth * clampf(flood_time / def.flood_rise, 0.0, 1.0) if breached and def.flood_rise > 0.0 else 0.0
 
 
-## Flood water above a point: only below (south of) the dam.
+## The reservoir's level over the valley floor (m): it runs dry as the valley fills.
+func reservoir_level() -> float:
+	return BiomeGen.FULL * (1.0 - (clampf(flood_time / def.flood_rise, 0.0, 1.0) if breached else 0.0)) if def.dam else 0.0
+
+
+## Water above a point: the flood below (south of) the dam, the reservoir behind it.
 func water_depth(pos: Vector3) -> float:
-	var level: float = flood_level()
-	return maxf(level - pos.y, 0.0) if level > 0.0 and pos.z > BiomeGen.DAM_Z else 0.0
+	var level: float = 0.0
+	if pos.z > BiomeGen.DAM_Z:
+		level = flood_level()
+	elif BiomeGen.RESERVOIR.has_point(Vector2(pos.x, pos.z)):
+		level = reservoir_level()
+	return maxf(level - pos.y, 0.0) if level > 0.0 else 0.0
 
 
 ## Movement multiplier for feet at `pos`: mud, the water of broken ice,

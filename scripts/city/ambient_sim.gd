@@ -82,6 +82,12 @@ class Net:
 			var rd := Road.new()
 			rd.street = s
 			rd.ends = _inside(s, area)
+			var shut: Vector2 = _inside(s, plan.barred)
+			if shut.x < shut.y and plan.barred.has_area():  # what is left of it on this side
+				if centre.dot(s.dir) < (shut.x + shut.y) * 0.5:
+					rd.ends.y = minf(rd.ends.y, shut.x)
+				else:
+					rd.ends.x = maxf(rd.ends.x, shut.y)
 			if s.width >= narrowest and rd.ends.y - rd.ends.x > 1.0:
 				roads[s.id] = rd
 		for id: int in roads:
@@ -91,6 +97,8 @@ class Net:
 				if o == null or not roads.has(o.id) or not is_equal_approx(rd.ends[k], rd.street.crosses(o)):
 					continue  # it leaves the area first
 				var there: float = o.dir.dot(rd.street.point(rd.ends[k]))
+				if there < roads[o.id].ends.x - 1.0 or there > roads[o.id].ends.y + 1.0:
+					continue  # beyond the bar
 				var phase: float = float(absi(hash([id, k])) % 1000) * 0.1
 				_stop(rd, rd.ends[k], roads[o.id], there, 0.0, phase)
 				_stop(roads[o.id], there, rd, rd.ends[k], 1.0 if k == 0 else -1.0, phase)

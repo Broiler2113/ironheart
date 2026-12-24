@@ -64,6 +64,8 @@ class Block:
 
 var layout: CityLayout
 var land: Rect2
+## Traffic ends at its edge and no fight starts in it: a reservoir.
+var barred := Rect2()
 var _seed: int
 
 
@@ -88,7 +90,7 @@ func crossing_near(p: Vector2) -> Vector2:
 	var best := Vector2.INF
 	for s: Street in within(Rect2(p - Vector2.ONE * 300.0, Vector2.ONE * 600.0))["streets"] as Array[Street]:
 		for o: Street in s.over:
-			if o and s.point(s.crosses(o)).distance_squared_to(p) < best.distance_squared_to(p):
+			if o and s.point(s.crosses(o)).distance_squared_to(p) < best.distance_squared_to(p) and not barred.has_point(s.point(s.crosses(o))):
 				best = s.point(s.crosses(o))
 	return best
 

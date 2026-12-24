@@ -44,6 +44,7 @@ var _slow := PackedFloat32Array()  ## seconds under the settle thresholds
 var _size := PackedFloat32Array()
 var _color: Array[Color] = []
 var _vel: Array[Vector3] = []  ## last frame's velocity (for impact damage)
+var _hurt: Dictionary = {}  ## mech -> when (s) a chunk or section last hurt it
 var _shed: Array[Node] = []  ## what shed each chunk (it does not hurt them)
 var _order: Array[int] = []  ## active bodies, oldest first
 var _queue: Array[Dictionary] = []  ## spawns waiting for a body
@@ -881,10 +882,22 @@ func _on_body_entered(other: Node, i: int) -> void:
 		return
 	var b: RigidBody3D = _bodies[i]
 	AudioManager.play_3d(&"debris_small", b.global_position, _size[i])
+	if other is Mech and not may_hurt(other):
+		return
 	var info := DamageInfo.make(minf(_size[i] * speed * 0.1 * layout.debris_damage, layout.debris_damage_max), DamageInfo.Type.KINETIC, b.global_position, _vel[i].normalized(), self)
 	info.poise = _size[i] * 2.0
 	Combat.explode(get_world_3d().direct_space_state, b.global_position, _size[i] + 3.0, info, Layers.MECH_HITBOX | Layers.MONSTER_HITBOX, false)
 	_vel[i] = Vector3.ZERO  # one hit per impact
+
+
+## A shower of chunks and falling sections hurts a mech like one piece, every
+## debris_damage_every seconds. (A kaiju takes them all: drop towers on it.)
+func may_hurt(unit: Node) -> bool:
+	var now: float = float(Engine.get_physics_frames()) / float(Engine.physics_ticks_per_second)
+	if now - float(_hurt.get(unit, -INF)) < layout.debris_damage_every:
+		return false
+	_hurt[unit] = now
+	return true
 
 
 ## Spec 6.4: a chunk's kinetic energy over what the building's structure

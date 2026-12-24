@@ -25,6 +25,8 @@ const FIELDS: int = 32
 const SHORE: float = 1.1
 ## Fires burn out under water this deep (m).
 const DOUSE_DEPTH: float = 0.5
+## Units wade this deep (m) in the reservoir.
+const WADING: float = 4.0
 
 var def: BiomeDef = null
 var sim: BiomeSim = null
@@ -39,6 +41,7 @@ var _ice: Array[Image] = []  ## per lake: its cells' states, as the ice shader r
 var _ice_maps: Array[ImageTexture] = []
 var _lava: Array[MeshInstance3D] = []
 var _water: MeshInstance3D = null
+var _basin: Node3D = null  ## the reservoir's water, until it has run out: at its surface
 var _doused: bool = false
 var _rng := RandomNumberGenerator.new()
 
@@ -57,10 +60,10 @@ func setup(p_city: City, p_def: BiomeDef, features: Dictionary) -> void:
 		dam = city.buildings[d]
 		_dam_cells = dam.grid.alive_count
 		var reach: float = maxf(GameState.map_half, city.layout.half_size) + 400.0  # to the hills' foot
-		_water = MeshUtil.add(piece("lake"), _worn("river_water", {&"water_normal": "water_normal", &"water_foam": "water_foam"},
-			{&"from_z": BiomeGen.DAM_Z}), self)
+		_water = MeshUtil.add(piece("lake"), _river({&"lo": Vector3(-reach, -1.0, BiomeGen.RESERVOIR.end.y), &"soft": 30.0}), self)
 		_water.scale = Vector3(reach, 1.0, reach)
 		_water.visible = false
+		_build_reservoir()
 		Events.building_damaged.connect(_on_building_damaged)
 	Events.explosion.connect(_on_explosion)
 	Events.monster_footstep.connect(_on_footstep)
@@ -96,6 +99,11 @@ func _probed_physics_process(delta: float) -> void:
 		_water.visible = level > 0.05
 		if level > DOUSE_DEPTH:
 			_douse()  # every frame: the water spreads as it rises and puts out fires lit since
+		if _basin:
+			_basin.position.y = sim.reservoir_level()
+			if _basin.position.y <= 0.0:
+				_basin.queue_free()
+				_basin = null
 	_tick -= delta
 	if _tick > 0.0:
 		return
@@ -226,8 +234,31 @@ static func _rock(slug: String, foot: Ground.Layer, snow: float, tint: Color = C
 		&"snow": maxf(snow, WeatherManager.season_def().snow_cover)})
 
 
+static func _river(values: Dictionary) -> ShaderMaterial:
+	return _worn("river_water", {&"water_normal": "water_normal", &"water_foam": "water_foam"}, values)
+
+
+## The reservoir: still, deep water behind the dam, whose face pours out where
+## the dam is gone.
+func _build_reservoir() -> void:
+	var rc: Rect2 = BiomeGen.RESERVOIR
+	var half: Vector2 = rc.size * 0.5
+	_basin = Node3D.new()
+	_basin.name = "Reservoir"
+	_basin.position.y = BiomeGen.FULL
+	add_child(_basin)
+	var top := MeshUtil.add(piece("lake"), _river({&"lo": Vector3(-half.x, -1.0, -half.y), &"hi": Vector3(half.x, 1.0, half.y),
+		&"speed": 0.5, &"shallow": Color(0.21, 0.29, 0.26), &"deep": Color(0.06, 0.12, 0.13)}), _basin, _v3(rc.get_center()))
+	top.scale = Vector3.ONE * half.length() * 1.2
+	var face := MeshUtil.add(piece("lake"), _river({&"lo": Vector3(-half.x, -BiomeGen.FULL, -1.0), &"hi": Vector3(half.x, 0.0, 1.0),
+		&"speed": 16.0, &"churn": 0.5}), _basin, _v3(Vector2(0.0, rc.end.y)), Vector3(90.0, 0.0, 0.0))
+	face.scale = Vector3.ONE * half.length() * 1.2
+	var bed: StaticBody3D = _solid(_v3(rc.get_center()) + Vector3.DOWN * BiomeGen.FULL, half, half, BiomeGen.FULL - WADING, _basin)
+	bed.collision_layer = Layers.SHALLOWS
+
+
 ## A frustum of rock to stand on and be stopped by.
-func _solid(at: Vector3, base: Vector2, top: Vector2, h: float) -> void:
+func _solid(at: Vector3, base: Vector2, top: Vector2, h: float, parent: Node3D = self) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.collision_layer = Layers.WORLD
 	body.collision_mask = 0
@@ -237,7 +268,8 @@ func _solid(at: Vector3, base: Vector2, top: Vector2, h: float) -> void:
 	shape.points = Building.frustum_points(base, top, h)
 	cs.shape = shape
 	body.add_child(cs)
-	add_child(body)
+	parent.add_child(body)
+	return body
 
 
 func _build_peaks(peaks: Array[Dictionary]) -> void:

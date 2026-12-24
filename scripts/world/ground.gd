@@ -77,5 +77,6 @@ static func _worn(shader: String) -> ShaderMaterial:
 
 
 static func _dress(m: ShaderMaterial) -> void:
+	RenderingServer.global_shader_parameter_set(&"snow_cover", WeatherManager.season_def().snow_cover)  # the roofs'
 	m.set_shader_parameter(&"grass_tint", TreeKit.season_tint())
 	m.set_shader_parameter(&"snow", WeatherManager.season_def().snow_cover)

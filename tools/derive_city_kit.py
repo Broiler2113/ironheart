@@ -2,7 +2,7 @@
 modular building pieces on the cell grid) from the Poly Haven glTFs
 tools/fetch_city.py fetched.
 
-    blender -b --factory-startup --python tools/derive_city_kit.py [-- towers]
+    blender -b --factory-startup --python tools/derive_city_kit.py [-- towers | -- house dam]
 
 Each facade kit (apartments: plaster, factory: brick) becomes
 assets/models/city/kit_<style>.glb with one object per Building part, cut
@@ -35,15 +35,24 @@ Each kit's opaque texture sets are slices of three texture arrays
 (kit_<kit>_albedo / _normal / _orm.jpg, UV2.x the slice): one opaque
 material per piece.
 
+The biome kits (BIOMES, spec v2.4 R8): `house`, the villages' (sash windows
+and doors of the apartments kit in walls of boards, plaster or stone; `eave`,
+`slope` and `ridge` are its tiled roof, a storey higher per row of cells, and
+`chimney` is brick), and `dam` (concrete, the factory's steel shutters as the
+sluice gates of its `door`). They wear texture sets of their own (WEAR): some of
+their slices stand side by side for a building or a cell to pick from, told by
+UV2.y (the KIND of a face).
+
 The towers' kits (TOWERS: glass, stone, fins; all that `-- towers` makes
 anew) wear a sheet of window bays (kit_<style>_albedo / _normal / _orm / _glow.jpg,
 tools/fetch_city.py): `panel`, `door` and `block` are cut in relief after its
 depth map, UV one cell of it (tower_facade.gdshader picks which); the rest
 comes from the apartments kit.
 
-HLOD (far buildings, WorldGen): hlod_facades.png, the panel piece of each
-kit rendered head-on side by side, a 5 x 3 m cell per kit, then the towers'
-sheets' mean cell; alpha is 0 on the glass, where the far windows light up.
+HLOD (far buildings, WorldGen): hlod_facades.png, a 5 x 3 m cell side by side
+per kit in BuildingArchetype.KIT_ALBEDO's order (HLOD): the panel piece
+rendered head-on, for a tower its sheet's mean cell; then a cell of each roof a
+house can have. Alpha is 0 on the glass, where the far windows light up.
 
 Rubble (DebrisPool): rubble.glb, `chunk` (Poly Haven rock 07, decimated)
 and `rebar` (a threaded bolt of the utility pole set), each fitted to the
@@ -80,6 +89,28 @@ TOWERS = {
     "stone": dict(sheet=(12, 12), bays=1, pier=0.11, bands=((0.0, 0.125, 0.4), (0.125, 0.17, 0.2), (0.828, 1.0, 0.4)), glass=0.6),
     "fins": dict(sheet=(16, 12), bays=2, pier=0.195, bands=((0.0, 0.015, 0.5), (0.015, 0.07, 0.35), (0.93, 1.0, 0.5)), glass=0.65),
 }
+
+
+APARTMENTS, FACTORY = KITS["apartments"]["src"], KITS["factory"]["src"]
+# What a face of a biome kit is to kit_facade.gdshader (UV2.y's whole part): painted with
+# the building's colour, or left as it is, or one of a WEAR's slices: a painted wall
+# and a roof (the building's pick), cast concrete (the cell's).
+PAINTED, OWN, WALL, ROOF, CAST = range(5)
+# Material -> its kind and slices: a texture set (its files' path up to the map's name),
+# how often it repeats across a slice (3 m) and, of leaking001, how much has run down it.
+WEAR = {
+    "house_wall": (WALL, [("ph_weathered_plank_siding/weathered_plank_siding", 2, 0.0),
+        ("ph_%s/textures/%s_plaster" % (APARTMENTS, APARTMENTS), 1, 0.0), ("ph_old_stone_wall/old_stone_wall", 2, 0.0)]),
+    "house_roof": (ROOF, [("ph_clay_roof_tiles_03/clay_roof_tiles_03", 1, 0.0), ("ph_grey_roof_tiles/grey_roof_tiles", 1, 0.0),
+        ("ph_roof_tiles_14/roof_tiles_14", 2, 0.0)]),
+    "house_board": (OWN, [("ph_weathered_plank_siding/weathered_plank_siding", 2, 0.0)]),
+    "dam_wall": (CAST, [("ph_concrete_layers_02/concrete_layers_02", 1, leak) for leak in (0.0, 0.45, 0.8)]),
+}
+WALL_TONE = 0.17  # the mean brightness (linear) of a house's walls, which its paints multiply
+# Joinery and trim of the apartments kit as a house wears them: painted white, grey stone.
+REPAINT = {APARTMENTS + "_objects": (0.62, 0.6, 0.54), APARTMENTS + "_trim_01": (0.36, 0.34, 0.31), FACTORY + "_garage": (0.11, 0.1, 0.085)}
+# hlod_facades.png's cells: BuildingArchetype.KIT_ALBEDO's kits, then a house's roofs.
+HLOD = ["apartments", "factory", "glass", "stone", "fins", "house", "dam", "roof0", "roof1", "roof2"]
 
 
 def tris(o):
@@ -125,12 +156,15 @@ def frame(objs, ref):
 
 
 def dissolve(o):
-    """Flat pieces (the walls are finely cut planes): merge to a few triangles."""
+    """Flat pieces (the walls are finely cut planes): merge to a few
+    triangles, each lit flat (a rounded edge would shade the whole wall)."""
     bm = bmesh.new()
     bm.from_mesh(o.data)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
     bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(1.0), verts=bm.verts, edges=bm.edges)
     bmesh.ops.triangulate(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.smooth = False
     bm.to_mesh(o.data)
     bm.free()
 
@@ -158,8 +192,7 @@ def apply(o, mod):
 def solidify(o, t):
     mod = o.modifiers.new("solidify", "SOLIDIFY")
     mod.thickness = t
-    mod.offset = -1.0  # behind the face: the facade stays on the cell's skin
-    mod.use_even_offset = True
+    mod.offset = -1.0  # behind the face: the facade stays on the cell's skin (no even offset: it throws spikes at the folds round an opening)
     apply(o, mod)
 
 
@@ -260,31 +293,33 @@ def export(objs, path):
         export_image_format="AUTO" if alpha else "JPEG", export_jpeg_quality=90, export_apply=True)
 
 
-def kit(style, k):
-    src = load(k["src"])
-    pieces = {n: copy(src[n], n) for n in (k["window"] + k["door"] + (k["wall"], k["cornice"]))}
+def pick(src, names):
+    """Copies of the named modules, alone in the scene; those of a pair (wall, frame) framed together."""
+    pieces = {n: copy(src[n], n) for pair in names for n in pair}
     for o in list(bpy.context.scene.objects):
         if o not in pieces.values():
             bpy.data.objects.remove(o, do_unlink=True)
-    wall, cornice = pieces[k["wall"]], pieces[k["cornice"]]
-    frame([wall, cornice], wall)
-    for wname, fname in (k["window"], k["door"]):
-        frame([pieces[wname], pieces[fname]], pieces[wname])
-    out = []
-    for part, (wname, fname) in (("panel", k["window"]), ("door", k["door"])):
-        w = copy(pieces[wname], part + "_wall")
-        dissolve(w)
-        solidify(w, WALL_T)
-        f = copy(pieces[fname], part + "_frame")
-        decimate(f, 260)
-        sides = wall_face(wall, cornice, W, part + "_sides", mid=False)
-        face = join([w, f, sides], part)
-        face.data.transform(Matrix.Translation((0, W / 2, -H / 2)))
-        s = place(slab(wall, W - WALL_T, part + "_slab"), Matrix.Translation((0, 0, -H / 2 + SLAB_T)))
-        out.append(join([face, s], part))
-    plain = wall_face(wall, cornice, W, "wall")
-    plain.data.transform(Matrix.Translation((0, W / 2, -H / 2)))
-    out.append(join([plain, place(slab(wall, W - WALL_T, "wall_slab"), Matrix.Translation((0, 0, -H / 2 + SLAB_T)))], "wall"))
+    for pair in names:
+        frame([pieces[n] for n in pair], pieces[pair[0]])
+    return pieces
+
+
+def opening(pieces, names, wall, cornice, name):
+    """A cell's wall W wide round a window or door module (which may be wider), facing +Y on the plane y = 0."""
+    m = module(pieces, names, name)
+    lo, hi = bounds(m)
+    return m if hi[0] - lo[0] > W - 0.1 else join([m, wall_face(wall, cornice, W, name + "_sides", mid=False)], name)
+
+
+def cell(face, wall, name):
+    """A cell's piece: the face on its skin, the floor slab."""
+    face.data.transform(Matrix.Translation((0, W / 2, -H / 2)))
+    return join([face, place(slab(wall, W - WALL_T, name + "_slab"), Matrix.Translation((0, 0, -H / 2 + SLAB_T)))], name)
+
+
+def plain(wall, cornice, but=()):
+    """The parts without an opening: `wall`, `block`, `pillar`, `pillar_floor`, `plate`, less `but`."""
+    out = [cell(wall_face(wall, cornice, W, "wall"), wall, "wall")]
     block = ring(lambda n: wall_face(wall, cornice, W, n), W / 2, "block")
     block.append(place(slab(wall, W - WALL_T, "block_slab"), Matrix.Translation((0, 0, -H / 2 + SLAB_T))))
     out.append(join(block, "block"))
@@ -293,16 +328,32 @@ def kit(style, k):
     pf.append(place(slab(wall, W - WALL_T, "pf_slab"), Matrix.Translation((0, 0, -H / 2 + SLAB_T))))
     out.append(join(pf, "pillar_floor"))
     out.append(place(slab(wall, W - WALL_T, "plate"), Matrix.Translation((0, 0, -H / 2 + SLAB_T))))
-    if style == "apartments":
-        shop(pieces, k, wall, cornice)
+    for o in [o for o in out if o.name in but]:
+        out.remove(o)
+        bpy.data.objects.remove(o, do_unlink=True)
+    return out
+
+
+def finish(out, style, front="panel"):
+    """Renders `front` for the far buildings and writes the kit."""
     for o in list(bpy.context.scene.objects):
         if o not in out:
             bpy.data.objects.remove(o, do_unlink=True)
     for o in out:
         print("%-12s %-13s %6d tris" % (style, o.name, tris(o)))
-    facade(next(o for o in out if o.name == "panel"), style)
+    facade(next(o for o in out if o.name == front), style)
     layers(out, style)
     export(out, os.path.join(OUT, "kit_%s.glb" % style))
+
+
+def kit(style, k):
+    pieces = pick(load(k["src"]), [k["window"], k["door"], (k["wall"], k["cornice"])])
+    wall, cornice = pieces[k["wall"]], pieces[k["cornice"]]
+    out = [cell(opening(pieces, k[n], wall, cornice, part), wall, part) for part, n in (("panel", "window"), ("door", "door"))]
+    out += plain(wall, cornice)
+    if style == "apartments":
+        shop(pieces, k, wall, cornice)
+    finish(out, style)
 
 
 LAYER = 1024  # a material's slice in the kit's texture arrays
@@ -321,7 +372,16 @@ def layers(out, style):
             if m is not None and "glass" not in m.name and m not in mats:
                 mats.append(m)
     maps = {"albedo": [], "normal": [], "orm": []}
+    own, first = [], []  # a material's kind and its (first) slice
     for m in mats:
+        first.append(len(maps["albedo"]))
+        own.append(WEAR[m.name][0] if m.name in WEAR else OWN if style in BIOMES else PAINTED)
+        if m.name in WEAR:
+            for s in WEAR[m.name][1]:
+                for k in maps:
+                    maps[k].append(worn(s, k, WALL_TONE if own[-1] == WALL else None))
+            print("%-12s layer %d %-45s %d of its own" % (style, first[-1], m.name, len(maps["albedo"]) - first[-1]))
+            continue
         found = {}
         if m.name == "slab":
             found = {"albedo": CONCRETE % "albedo", "normal": CONCRETE % "normal", "orm": CONCRETE % "orm"}
@@ -348,8 +408,9 @@ def layers(out, style):
         uv2 = o.data.uv_layers.new(name="layer")
         idx = [mats.index(m) if m in mats else -1 for m in o.data.materials]
         for poly in o.data.polygons:
+            k = max(idx[poly.material_index], 0)
             for li in poly.loop_indices:
-                uv2.data[li].uv = (max(idx[poly.material_index], 0) + 0.5, 0.5)
+                uv2.data[li].uv = (first[k] + 0.5, own[k] + 0.5)
         for i, m in enumerate(o.data.materials):
             if m in mats:
                 o.data.materials[i] = one
@@ -366,18 +427,71 @@ def layers(out, style):
         o.data.polygons.foreach_set("material_index", [uniq.index(slots[i]) for i in mi])
 
 
-def pixels(src, default):
-    """A texture's pixels at LAYER x LAYER (rows from the bottom), as stored."""
+def pixels(src, default=None, n=LAYER):
+    """A texture's pixels at n x n (rows from the bottom), as stored."""
     if src is None:
-        return np.tile(np.array(default, np.float32), (LAYER, LAYER, 1))
-    img = bpy.data.images.load(src, check_existing=True) if isinstance(src, str) else src.copy()
-    if tuple(img.size) != (LAYER, LAYER):
-        img.scale(LAYER, LAYER)
-    a = np.empty(LAYER * LAYER * 4, np.float32)
+        return np.tile(np.array(default, np.float32), (n, n, 1))
+    img = bpy.data.images.load(src) if isinstance(src, str) else src
+    if tuple(img.size) != (n, n):
+        img = img.copy()
+        img.scale(n, n)
+    a = np.empty(n * n * 4, np.float32)
     img.pixels.foreach_get(a)
-    a = a.reshape(LAYER, LAYER, 4)
+    a = a.reshape(n, n, 4)
     a[..., 3] = 1.0
     return a
+
+
+def linear(a):
+    return np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+
+
+def stored(a):
+    a = np.clip(a, 0.0, 1.0)
+    return np.where(a <= 0.0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - 0.055)
+
+
+LUMA = np.array((0.2126, 0.7152, 0.0722))
+
+
+def worn(source, k, tone=None):
+    """Map k of one of a WEAR's slices: its set repeated, brought to a mean `tone`, streaked where it leaked."""
+    stem, n, leak = source
+    name = os.path.join(SRC, stem + "_%s_1k.jpg" % {"albedo": "diff", "normal": "nor_gl", "orm": "arm"}[k])
+    a = np.tile(pixels(name, n=LAYER // n), (n, n, 1))
+    if k == "albedo" and tone is not None:
+        c = linear(a[..., :3])
+        a[..., :3] = stored(c * tone / (c @ LUMA).mean())
+    if k == "albedo" and leak > 0.0:
+        run = pixels(os.path.join(SRC, "ac_leaking001", "Leaking001_1K-JPG_Opacity.jpg"))[..., :1]
+        a[..., :3] *= 1.0 - leak * run
+    return a
+
+
+def image(name, a):
+    img = bpy.data.images.new(name, a.shape[1], a.shape[0])
+    img.pixels.foreach_set(a.astype(np.float32).ravel())
+    return img
+
+
+def dress(out, swap):
+    """Gives the pieces' materials the WEAR of a biome kit (material -> WEAR) and repaints the REPAINT ones."""
+    for name, wear in swap.items():
+        m = bpy.data.materials.get(wear) or tex_mat(wear, None)
+        kind, slices = WEAR[wear]
+        m.node_tree.nodes["Image Texture"].image = image(wear, worn(slices[len(slices) // 2], "albedo", WALL_TONE if kind == WALL else None))
+        for o in out:
+            for i, was in enumerate(o.data.materials):
+                if was.name == name:
+                    o.data.materials[i] = m
+    for name, colour in REPAINT.items():
+        if name not in bpy.data.materials:
+            continue
+        node = next(n for n in bpy.data.materials[name].node_tree.nodes if n.type == "TEX_IMAGE" and "diff" in n.image.name.lower())
+        a = pixels(node.image)
+        c = linear(a[..., :3]) @ LUMA  # an atlas in another colour: its own light and dark stay
+        a[..., :3] = stored(np.clip(0.55 + 0.45 * c / c.mean(), 0.0, 1.3)[..., None] * np.array(colour))
+        node.image = image(name + "_diff", a)
 
 
 def array_import(png, n):
@@ -441,22 +555,168 @@ def facade(panel, style):
         panel.data.materials[i] = m
 
 
-def hlod_atlas():
-    """The kits' renders side by side (KITS order: WorldGen's kit index)."""
-    cells = []
-    for k in KITS:
-        files = [os.path.join(OUT, "_hlod_%s%s.png" % (k, lit)) for lit in ("", "_lit")]
-        wall, lit = [np.array(bpy.data.images.load(f).pixels, np.float32).reshape(HLOD_H, HLOD_W, 4) for f in files]
-        wall[..., 3] = lit[..., :3].mean(2) - wall[..., :3].mean(2) < 0.35
-        cells.append(wall)
-        for f in files:
-            os.remove(f)
-    atlas = bpy.data.images.new("hlod_facades", HLOD_W * len(cells), HLOD_H, alpha=True)
-    atlas.alpha_mode = "CHANNEL_PACKED"
-    atlas.pixels = np.concatenate(cells, 1).ravel()
-    atlas.filepath_raw = os.path.join(OUT, "hlod_facades.png")
-    atlas.file_format = "PNG"
-    atlas.save()
+def rendered(style):
+    """facade()'s two renders as a cell of the atlas."""
+    files = [os.path.join(OUT, "_hlod_%s%s.png" % (style, lit)) for lit in ("", "_lit")]
+    wall, lit = [np.array(bpy.data.images.load(f).pixels, np.float32).reshape(HLOD_H, HLOD_W, 4) for f in files]
+    wall[..., 3] = lit[..., :3].mean(2) - wall[..., :3].mean(2) < 0.35
+    for f in files:
+        os.remove(f)
+    return wall
+
+
+def hlod(cells):
+    """Puts cells (name -> pixels) into hlod_facades.png; the others stay."""
+    path = os.path.join(OUT, "hlod_facades.png")
+    atlas = np.zeros((HLOD_H, HLOD_W * len(HLOD), 4), np.float32)
+    if os.path.exists(path):
+        old = bpy.data.images.load(path)
+        old.alpha_mode = "CHANNEL_PACKED"
+        old = np.array(old.pixels, np.float32).reshape(HLOD_H, -1, 4)[:, :atlas.shape[1]]
+        atlas[:, :old.shape[1]] = old
+    for name, c in cells.items():
+        x = HLOD.index(name) * HLOD_W
+        atlas[:, x:x + HLOD_W] = c
+    img = bpy.data.images.new("hlod_all", atlas.shape[1], HLOD_H, alpha=True)
+    img.alpha_mode = "CHANNEL_PACKED"
+    img.pixels = atlas.ravel()
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+
+
+def shell(name, polys):
+    """A mesh of flat faces, each: its corners in order round it, what maps a
+    corner to its UV, its material, which way it faces."""
+    me = bpy.data.meshes.new(name)
+    verts, faces, uvs, slots, mats = [], [], [], [], []
+    for points, uv, mat, out in polys:
+        points = [Vector(p) for p in points]
+        if (points[1] - points[0]).cross(points[2] - points[0]).dot(Vector(out)) < 0.0:
+            points.reverse()
+        faces.append(range(len(verts), len(verts) + len(points)))
+        verts += points
+        uvs += [uv(p) for p in points]
+        if mat not in mats:
+            mats.append(mat)
+        slots.append(mats.index(mat))
+    me.from_pydata(verts, [], faces)
+    layer = me.uv_layers.new(name="UVMap")
+    for loop, uv in zip(layer.data, uvs):
+        loop.uv = uv
+    for m in mats:
+        me.materials.append(m)
+    me.polygons.foreach_set("material_index", slots)
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+PITCH = H / W  # a roof climbs a storey per cell
+EAVE, TILES, CAP = 0.7, 0.28, 0.35  # m it reaches out past the wall, its thickness, half its ridge's
+# The gable stands this far from a cell's middle: Building stretches the end cells
+# by VERGE along the ridge, which puts it on the wall and the roof's edge past it.
+VERGE = 1.1
+GABLE = W / VERGE - W / 2
+
+
+def roofing(name, wall, tiles, board):
+    """A cell of a pitched roof, low end to +Y, tiled in the sourced sets and
+    closed by gables: `eave` over the walls (its low end the cell's bottom),
+    `slope` a row further up to the ridge, `ridge` the middle row of three."""
+    polys = []
+    x, z = W / 2, lambda y: -y * PITCH
+    low, high = x + EAVE if name == "eave" else x, 0.0 if name == "ridge" else -x
+    for s in (1, -1) if name == "ridge" else (1,):
+        at = lambda px, y, up: (px, s * y, z(y) + up)
+        along = lambda p: (p.x * 2 / W, (x - s * p.y) * 2 / W)  # two repeats a cell: seamless
+        planks = lambda p: (p.x / 3, (p.z + p.y) / 3)
+        polys.append(([at(-x, low, 0), at(x, low, 0), at(x, high, 0), at(-x, high, 0)], along, tiles, (0, 0, 1)))
+        polys.append(([at(-x, low, -TILES), at(x, low, -TILES), at(x, high, -TILES), at(-x, high, -TILES)], planks, board, (0, 0, -1)))
+        polys.append(([at(-x, low, 0), at(x, low, 0), at(x, low, -TILES), at(-x, low, -TILES)], planks, board, (0, s, 0)))
+        for side in (-1, 1):
+            polys.append(([at(side * x, low, 0), at(side * x, high, 0), at(side * x, high, -TILES), at(side * x, low, -TILES)],
+                lambda p: (p.y / 3, p.z / 3), board, (side, 0, 0)))
+        if name != "eave":  # its half of the ridge's cap
+            up, rows = 0.07, lambda p: (s * p.y * 2 / W, p.x * 2 / W)
+            polys.append(([at(-x, high + CAP, up), at(x, high + CAP, up), at(x, high, up), at(-x, high, up)], rows, tiles, (0, 0, 1)))
+            polys.append(([at(-x, high + CAP, up), at(x, high + CAP, up), at(x, high + CAP, 0), at(-x, high + CAP, 0)], rows, tiles, (0, s, 0)))
+    foot = -H / 2 - (0.0 if name == "eave" else H)  # a row up, the wall under it is a storey higher
+    edge = [(-x, foot), (-x, z(-x) - TILES), (min(x, (H / 2 - TILES) / PITCH), foot)] if name == "eave" else (
+        [(-x, foot), (-x, z(x) - TILES), (0, -TILES), (x, z(x) - TILES), (x, foot)] if name == "ridge" else
+        [(-x, foot), (-x, z(-x) - TILES), (x, z(x) - TILES), (x, foot)])
+    for side in (-1, 1):
+        polys.append(([(side * GABLE, y, h) for y, h in edge], lambda p: (p.y / 3, (p.z + H / 2) / 3), wall, (side, 0, 0)))
+    return shell(name, polys)
+
+
+def house():
+    window, door = ("wall_window_centered_double_03", "window_centered_double_03"), ("wall_door_window_small_09", "door_window_small_09")
+    pieces = pick(load(APARTMENTS), [window, door, ("wall_standard_standard_01",)])
+    wall = pieces["wall_standard_standard_01"]
+    out = [cell(opening(pieces, n, wall, None, part), wall, part) for part, n in (("panel", window), ("door", door))]
+    out += plain(wall, None, but="block")
+    # A corner has windows in both its outer walls: +Y and +X (Building turns it).
+    face = lambda n: opening(pieces, window, wall, None, n) if n[-1] in "03" else wall_face(wall, None, W, n)
+    floor = place(slab(wall, W - WALL_T, "corner_slab"), Matrix.Translation((0, 0, -H / 2 + SLAB_T)))
+    out.append(join(ring(face, W / 2, "block") + [floor], "block"))
+    tiles, board = tex_mat("tiles", None), tex_mat("board", None)
+    out += [roofing(n, wall.data.materials[0], tiles, board) for n in ("eave", "slope", "ridge")]
+    brick = copy(next(o for n, o in imp(FACTORY).items() if n.startswith("wall_standard_standard_01")), "brick")
+    frame([brick], brick)
+    cap = place(slab(brick, 1.35, "cap"), Matrix.Translation((0, 0, H / 2 + 0.2)) @ Matrix.Diagonal((1, 1, 0.33, 1)))
+    out.append(join(ring(lambda n: wall_face(brick, None, 1.0, n), 0.5, "chimney") + [cap], "chimney"))
+    dress(out, {APARTMENTS + "_plaster": "house_wall", "tiles": "house_roof", "board": "house_board"})
+    finish(out, "house")
+
+
+def dam():
+    gate = ("wall_door_garage_centered_01", "door_garage_centered_01")
+    pieces = pick(load(FACTORY), [gate, ("wall_standard_standard_01",)])
+    wall = pieces["wall_standard_standard_01"]
+
+    def face(wide, tall, name):
+        """A flat wall on y = 0, its foot's middle at the origin."""
+        f = copy(wall, name)
+        dissolve(f)
+        f.data.transform(Matrix.Diagonal((wide / 3, 1, tall / H, 1)))
+        for loop in f.data.uv_layers[0].data:
+            loop.uv = (loop.uv[0] * wide / 3, loop.uv[1] * tall / H)
+        return f
+
+    def beam(size, at, name):
+        """A box of the wall, front at y = 0, middle and foot at `at`."""
+        b = face(size[0], size[2], name)
+        solidify(b, size[1])
+        return place(b, Matrix.Translation(at))
+
+    def solid(name):
+        """A cell of a dam is concrete right through."""
+        lids = [place(face(W, W, name), Matrix.Rotation(s * math.pi / 2, 4, "X") @ Matrix.Translation((0, H / 2, -W / 2))) for s in (1, -1)]
+        return join(ring(lambda n: face(W, H, n), W / 2, name) + lids, name)
+
+    # The crest: a sluice gate between two piers, a parapet over it.
+    crest = [opening(pieces, gate, wall, None, "gate"), beam((W, 0.35, 0.6), (0, 0, H), "parapet")]
+    crest += [beam((0.7, 0.8, H + 0.6), (side * (W / 2 - 0.35), 0.8, 0), "pier") for side in (-1, 1)]
+    out = [cell(join(crest, "door"), wall, "door")] + plain(wall, None, but=("wall", "block", "pillar_floor", "plate"))
+    out += [solid(n) for n in ("panel", "wall", "block", "pillar_floor")]
+    out.append(place(slab(wall, W, "plate"), Matrix.Translation((0, 0, -H / 2 + SLAB_T))))
+    dress(out, {FACTORY + "_brick": "dam_wall", "slab": "dam_wall"})
+    for o in out:  # its storeys are 5 m, not 3: the concrete's own proportions
+        for p in o.data.polygons:
+            if o.data.materials[p.material_index].name == "dam_wall" and abs(p.normal.z) < 0.5:
+                for li in p.loop_indices:
+                    o.data.uv_layers[0].data[li].uv.y *= 5.0 / H
+    finish(out, "dam")
+
+
+def roof_cell(source):
+    """A roof's cell for the far houses: its tiles as roofing() lays them."""
+    img = image("roof_cell", worn((source[0], source[1] * 2, 0.0), "albedo"))
+    img.scale(HLOD_W, HLOD_H)
+    c = np.array(img.pixels, np.float32).reshape(HLOD_H, HLOD_W, 4)
+    c[..., 3] = 1.0
+    return c
 
 
 def tower(style, t):
@@ -538,11 +798,8 @@ def tower(style, t):
 
 
 def tower_cells():
-    """Adds the towers' mean cells to hlod_facades.png, after the KITS'."""
-    path = os.path.join(OUT, "hlod_facades.png")
-    old = bpy.data.images.load(path)
-    old.alpha_mode = "CHANNEL_PACKED"
-    cells = [np.array(old.pixels, np.float32).reshape(HLOD_H, -1, 4)[:, :HLOD_W * len(KITS)]]
+    """The mean cell of each tower's sheet."""
+    cells = {}
     for style, t in TOWERS.items():
         mean = {}
         for k in ("albedo", "glow"):
@@ -550,15 +807,9 @@ def tower_cells():
             across, floors = t["sheet"][0] // t["bays"], t["sheet"][1]
             img.scale(HLOD_W * across, HLOD_H * floors)
             mean[k] = np.array(img.pixels, np.float32).reshape(floors, HLOD_H, across, HLOD_W, 4).mean((0, 2))
-        cell = mean["albedo"]
-        cell[..., 3] = mean["glow"][..., :3].mean(2) < 0.08
-        cells.append(cell)
-    atlas = bpy.data.images.new("hlod_all", HLOD_W * (len(KITS) + len(TOWERS)), HLOD_H, alpha=True)
-    atlas.alpha_mode = "CHANNEL_PACKED"
-    atlas.pixels = np.concatenate(cells, 1).ravel()
-    atlas.filepath_raw = path
-    atlas.file_format = "PNG"
-    atlas.save()
+        cells[style] = mean["albedo"]
+        cells[style][..., 3] = mean["glow"][..., :3].mean(2) < 0.08
+    return cells
 
 
 def base_origin(o):
@@ -605,10 +856,15 @@ def tank():
 
 
 def module(pieces, names, name):
-    """A window or door module (wall and frame) at y = 0, x -1.5..1.5."""
+    """A window or door module (wall and frame) at y = 0, x -1.5..1.5 (a garage door's: a whole cell wide)."""
     w = copy(pieces[names[0]], name + "_wall")
+    crop(w, -W / 2, W / 2)
     dissolve(w)
+    decimate(w, 140)  # the roundings of its openings
+    lo, hi = bounds(w)
     solidify(w, WALL_T)
+    for v in w.data.vertices:  # a fold it left over turns inside the wall, not out of it
+        v.co.y = min(max(v.co.y, lo[1] - WALL_T), hi[1])
     f = copy(pieces[names[1]], name + "_frame")
     decimate(f, 260)
     return join([w, f], name)
@@ -660,7 +916,7 @@ def tex_mat(name, path):
     m.use_nodes = True
     bsdf = m.node_tree.nodes["Principled BSDF"]
     t = m.node_tree.nodes.new("ShaderNodeTexImage")
-    t.image = bpy.data.images.load(path)
+    t.image = bpy.data.images.load(path) if path else None
     m.node_tree.links.new(t.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.5
     return m
@@ -812,18 +1068,29 @@ def rubble():
     export([unit(chunk, "chunk"), unit(bar, "rebar")], os.path.join(OUT, "rubble.glb"))
 
 
+BIOMES = {"house": house, "dam": dam}
 os.makedirs(OUT, exist_ok=True)
-if "towers" not in sys.argv:
+only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+cells = {}
+if not only:
     for style, k in KITS.items():
         kit(style, k)
-    hlod_atlas()
+        cells[style] = rendered(style)
     cars()
     street_props()
     rubble()
     roof("roof_ac", "exterior_aircon_unit", ["exterior_aircon_unit_rusted"], 600)
     roof("roof_mast", "modular_electricity_poles", ["preset_02_"], 900)
     tank()
-for style, t in TOWERS.items():
-    tower(style, t)
-bpy.ops.wm.read_factory_settings(use_empty=True)
-tower_cells()
+for style, make in BIOMES.items():
+    if not only or style in only:
+        make()
+        cells[style] = rendered(style)
+if not only or "house" in only:
+    cells.update(("roof%d" % i, roof_cell(s)) for i, s in enumerate(WEAR["house_roof"][1]))
+if not only or "towers" in only:
+    for style, t in TOWERS.items():
+        tower(style, t)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    cells.update(tower_cells())
+hlod(cells)

@@ -19,6 +19,7 @@ var time: StringName = &"day"
 
 func _init() -> void:
 	play_intro = false
+	city_seed = 1337
 	for a: String in OS.get_cmdline_user_args():
 		var v: String = a.get_slice("=", 1)
 		match a.get_slice("=", 0):

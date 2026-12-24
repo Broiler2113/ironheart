@@ -114,6 +114,8 @@ static func _street_props(blocks: Array[StreetPlan.Block], gen: WorldGen, rng: R
 		var p: Vector2 = b.poly[i] + e * rng.randf_range(0.15, 0.85) + e.normalized().orthogonal() * CAR_OFFSET
 		if blocks.any(func(o: StreetPlan.Block) -> bool: return (o.green or b.green) and Geometry2D.is_point_in_polygon(p, o.poly)):
 			continue  # no street on this side: a green's edge
+		if gen.keep_out.any(func(r: Rect2) -> bool: return r.has_point(p)):
+			continue  # a biome's feature lies over the street
 		props.append({"kind": PropStats.Kind.CAR, "pos": Vector3(p.x, 0.0, p.y), "rot": atan2(e.x, e.y) + (PI if rng.randf() < 0.5 else 0.0),
 			"seed": rng.randi(), "block": b.id})
 	for b: StreetPlan.Block in blocks:

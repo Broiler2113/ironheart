@@ -50,6 +50,8 @@ var governor: PerfGovernor = null
 ## stands on the blocks, there and out to the edge; the horizon starts past it.
 var map_half: float = 0.0
 var streamer: ChunkStreamer = null
+## The city's seed. 0: a capture's "city:<seed>", else the run node's, else a new one every fight.
+var city_seed: int = 0
 ## Where the monster starts (a Hunt: MissionDef.start_distance from the mech).
 var monster_start: Vector3 = MONSTER_START
 var _loading_frames: int = 0
@@ -86,7 +88,11 @@ func _ready() -> void:
 		city = City.new()
 		city.name = "City"
 		add_child(city)
-		city.build(null, biome, map_half)
+		if city_seed == 0:
+			city_seed = DebugOverlay.setup_value("city").to_int()
+		if city_seed == 0:
+			city_seed = (RunState.node_rng(node, &"city") if node else RunRng.stream(&"map")).randi()
+		city.build(null, biome, map_half, city_seed)
 		GameState.city = city
 		var world := BiomeWorld.new()
 		world.name = "Biome"
@@ -185,6 +191,8 @@ static func facing(from: Vector3, to: Vector3) -> float:
 func _far_start(range_m: Vector2, r: RandomNumberGenerator) -> Vector3:
 	var a: float = r.randf() * TAU
 	var dir := Vector3(sin(a), 0.0, cos(a))
+	if biome.dam:
+		dir.z = absf(dir.z)  # not behind the reservoir
 	var edge: float = map_half - 150.0
 	var reach: float = INF
 	for k: int in [0, 2]:

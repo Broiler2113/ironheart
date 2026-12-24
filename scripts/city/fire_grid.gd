@@ -138,10 +138,9 @@ func step(dt: float) -> Array[int]:
 			if rng.randf() < chance:
 				_ignite(j, lit)
 		if gust > 0.0 and rng.randf() < ember_chance * gust * dt:
-			var to: Vector2 = Vector2(c) + wind / gust * float(rng.randi_range(2, maxi(ember_range, 2)))
-			var j: int = roundi(to.x) + roundi(to.y) * w
-			if to.x >= 0.0 and to.y >= 0.0 and to.x < float(w) and to.y < float(h) and moisture[j] < 0.8:
-				_ignite(j, lit)
+			var to := Vector2i((Vector2(c) + wind / gust * float(rng.randi_range(2, maxi(ember_range, 2)))).round())
+			if to.x >= 0 and to.y >= 0 and to.x < w and to.y < h and moisture[to.x + to.y * w] < 0.8:
+				_ignite(to.x + to.y * w, lit)
 	burning = still
 	burning.append_array(lit)
 	return lit

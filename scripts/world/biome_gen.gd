@@ -25,6 +25,18 @@ const VENT: float = 56.0
 ## The dam: its centre line and half length (m).
 const DAM_Z: float = -270.0
 const DAM_HALF: float = 150.0
+## The reservoir behind it: its water, from the dam's back, and how high that
+## stands; the middles of the peaks that hold it, the first two against the
+## dam's ends, how far (m) those are off them at most, their sides and heights.
+const RESERVOIR := Rect2(-180.0, -640.0, 360.0, 352.5)
+const FULL: float = 44.0
+const RIM: Array[Vector2] = [Vector2(-162.0, -275.0), Vector2(162.0, -275.0), Vector2(-186.0, -330.0), Vector2(186.0, -330.0),
+	Vector2(-188.0, -385.0), Vector2(188.0, -385.0), Vector2(-188.0, -440.0), Vector2(188.0, -440.0), Vector2(-188.0, -495.0), Vector2(188.0, -495.0),
+	Vector2(-183.0, -550.0), Vector2(183.0, -550.0), Vector2(-156.0, -605.0), Vector2(156.0, -605.0),
+	Vector2(-105.0, -638.0), Vector2(-52.0, -648.0), Vector2(0.0, -650.0), Vector2(52.0, -648.0), Vector2(105.0, -638.0)]
+const RIM_OFF: float = 4.0
+const RIM_WIDE := Vector2(98.0, 116.0)
+const RIM_HIGH := Vector2(64.0, 86.0)
 
 
 static func layout(def: BiomeDef, base: CityLayout) -> CityLayout:
@@ -39,6 +51,15 @@ static func plan(def: BiomeDef, gen: WorldGen, blocks: Array[StreetPlan.Block]) 
 	var l: CityLayout = gen.city
 	var r := RandomNumberGenerator.new()
 	r.seed = hash([gen.map_seed, def.id])
+	var peaks: Array[Dictionary] = []
+	if def.dam:
+		_keep(gen, RESERVOIR)
+		gen.streets.barred = Rect2(RESERVOIR.position, Vector2(RESERVOIR.size.x, DAM_Z + 8.0 - RESERVOIR.position.y))  # into the dam's front
+		for at: Vector2 in RIM:
+			var wide: float = r.randf_range(RIM_WIDE.x, RIM_WIDE.y)
+			var rim := Rect2(at + Vector2(r.randf_range(-RIM_OFF, RIM_OFF), r.randf_range(-RIM_OFF, RIM_OFF)) - Vector2.ONE * wide * 0.5, Vector2.ONE * wide)
+			_keep(gen, rim)
+			peaks.append({"rect": rim, "height": r.randf_range(RIM_HIGH.x, RIM_HIGH.y)})
 	var free: Array[StreetPlan.Block] = blocks.filter(func(b: StreetPlan.Block) -> bool:
 		return not gen.clear.any(func(rc: Rect2) -> bool: return rc.intersects(b.square(PEAK.y))))
 	for i: int in range(free.size() - 1, 0, -1):  # seeded Fisher-Yates
@@ -49,7 +70,6 @@ static func plan(def: BiomeDef, gen: WorldGen, blocks: Array[StreetPlan.Block]) 
 	# Peaks take the outermost blocks: canyon walls and passes.
 	var outer: Array[StreetPlan.Block] = free.duplicate()
 	outer.sort_custom(func(a: StreetPlan.Block, b: StreetPlan.Block) -> bool: return absf(a.centre.x) > absf(b.centre.x))
-	var peaks: Array[Dictionary] = []
 	var slabs: Array[Dictionary] = []
 	for b: StreetPlan.Block in outer.slice(0, def.peaks):
 		var rc: Rect2 = _take(gen, b, r.randf_range(PEAK.x, PEAK.y))

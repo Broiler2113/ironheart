@@ -684,7 +684,7 @@ func _setup_legs() -> void:
 	_from.resize(_legs.size())
 	_in_air.resize(_legs.size())
 	_lift.resize(_legs.size())
-	_ray.collision_mask = Layers.WORLD | Layers.DEBRIS | Layers.RUBBLE
+	_ray.collision_mask = Layers.WORLD | Layers.DEBRIS | Layers.RUBBLE | Layers.SHALLOWS
 
 
 ## Runs the gait cycle by the distance walked (a step is MotionProfile.stride

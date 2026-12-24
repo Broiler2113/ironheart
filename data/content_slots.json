@@ -5286,7 +5286,7 @@
       "manifest_ids": [
         "city_kit"
       ],
-      "path": "res://assets/models/city/kit_factory.glb",
+      "path": "res://assets/models/city/kit_dam.glb",
       "priority": 3,
       "slot_id": "city.building.dam",
       "status": "real"
@@ -5308,7 +5308,7 @@
       "manifest_ids": [
         "city_kit"
       ],
-      "path": "res://assets/models/city/kit_apartments.glb",
+      "path": "res://assets/models/city/kit_house.glb",
       "priority": 3,
       "slot_id": "city.building.house",
       "status": "real"

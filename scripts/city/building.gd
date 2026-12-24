@@ -10,19 +10,21 @@ extends StaticBody3D
 ## rubble pile, hurting whatever stands underneath. A building counts as
 ## destroyed once its live cells drop to destroyed_ratio of the start.
 
-enum Part { BLOCK, PANEL, PILLAR, PILLAR_FLOOR, PLATE, DOOR }
+enum Part { BLOCK, PANEL, PILLAR, PILLAR_FLOOR, PLATE, DOOR, EAVE, SLOPE, RIDGE }
 
-const PART_COUNT: int = 6
+const PART_COUNT: int = 9
 const LIT: Array[int] = [Part.PANEL, Part.DOOR, Part.BLOCK]  ## the parts with windows
 const PLATE_T: float = 0.7
 const RUBBLE_MARGIN: float = 4.0
 ## The kit piece per Part (PANEL without windows: "wall"), cut for KIT_CELL
 ## (width, height) and scaled to the grid's cells.
-const KIT_PIECES: Array[String] = ["block", "panel", "pillar", "pillar_floor", "plate", "door"]
+const KIT_PIECES: Array[String] = ["block", "panel", "pillar", "pillar_floor", "plate", "door", "eave", "slope", "ridge"]
 const KIT_CELL := Vector2(5.0, 3.0)
 const KIT_PATH: String = "res://assets/models/city/kit_%s.glb"
 const ROOF_PATH: String = "res://assets/models/city/%s.glb"
 const FLAT_LOD: float = 0.15  ## m: the error at which a tower's relief goes (Viewport.mesh_lod_threshold)
+const TURNS: Array[float] = [0.0, -PI * 0.5, PI, PI * 0.5]  ## to face each of BuildingGrid.DIRS
+const VERGE: float = 1.1  ## a pitched roof's end cells are this much longer (derive_city_kit.py)
 ## Instance colour multipliers per damage stage: intact, cracked, rebar.
 const STAGE_TINT: Array[Color] = [Color(1.0, 1.0, 1.0), Color(0.72, 0.7, 0.68), Color(0.5, 0.38, 0.32)]
 ## Effects spawned per hit at most (a big blast kills many cells at once).
@@ -50,6 +52,7 @@ var destroyed: bool = false
 var lights: bool = true
 var rubble_height: float = 0.0
 var base_color: Color = Color.WHITE
+var worn := Vector2.ZERO  ## its look()
 ## Current collapse stage and ordered history of stages reached during collapse.
 var collapse_stage: StringName = &""
 var collapse_history: Array[StringName] = []
@@ -58,7 +61,7 @@ var _mmi: Array[MultiMeshInstance3D] = []  ## per Part (null when unused)
 var _part: PackedByteArray = PackedByteArray()  ## per cell: Part of its main instance
 var _main: PackedInt32Array = PackedInt32Array()  ## per cell: index in its part (-1 none)
 var _stage: PackedByteArray = PackedByteArray()  ## per cell: damage stage shown
-var _roof: PackedInt32Array = PackedInt32Array()  ## per cell: roof plate index in PLATE (-1 none)
+var _roof: PackedInt32Array = PackedInt32Array()  ## per cell: roof piece index in its _roof_on() part (-1 none)
 var block: int = 0  ## the StreetPlan.Block it stands on (0: none)
 var _props: Dictionary = {}  ## cell -> Node3D standing on its roof
 var _queue: Array[PackedInt32Array] = []  ## bands waiting to break off, lowest first
@@ -164,6 +167,7 @@ func prepare(spec: Dictionary, width: float) -> void:
 	else:
 		grid = BuildingGrid.tower(archetype, width, nx, ny, nz, int(spec["seed"]))
 	base_color = tint(archetype, _rng)
+	worn = look(int(spec["seed"]))
 	_initial = grid.alive_count
 	_build_stress()  # design loads from the intact grid, before any saved damage
 	if spec.has("record"):
@@ -180,6 +184,12 @@ static func tint(arch: BuildingArchetype, r: RandomNumberGenerator) -> Color:
 	var j: float = arch.color_jitter
 	var paint: Color = arch.facade_color if arch.facade_paints.is_empty() else arch.facade_paints[r.randi() % arch.facade_paints.size()]
 	return paint * Color(1.0 + r.randf_range(-j, j), 1.0 + r.randf_range(-j, j), 1.0 + r.randf_range(-j, j))
+
+
+## Which of a house's walls (x) and roofs (y) it has, as shares of the kit's.
+static func look(of: int) -> Vector2:
+	var h: int = absi(hash(of))
+	return Vector2(float(h % 3) + 0.5, float(floori(h / 3.0) % BuildingArchetype.ROOFS) + 0.5) / Vector2(3.0, float(BuildingArchetype.ROOFS))
 
 
 func _build_stress() -> void:
@@ -703,7 +713,7 @@ func _detach(cells: PackedInt32Array, order: int) -> void:
 		if _main[i] >= 0:
 			(lists[_part[i]] as Array).append(_main[i])
 		if _roof[i] >= 0:
-			(lists[Part.PLATE] as Array).append(_roof[i])
+			(lists[_roof_on(i).x] as Array).append(_roof[i])
 		var prop: Node3D = _props.get(i) as Node3D
 		if prop:
 			_props.erase(i)
@@ -847,7 +857,11 @@ func _land(s: Dictionary) -> void:
 		_enter_collapse_stage(&"dust_pulse")
 	var info := DamageInfo.make(float(cells) * layout.collapse_damage_per_cell, DamageInfo.Type.EXPLOSIVE, at, Vector3.DOWN, self)
 	info.poise = float(cells) * layout.collapse_poise_per_cell
-	Combat.explode(get_world_3d().direct_space_state, at + Vector3(0.0, 6.0, 0.0), size + 6.0, info, Layers.MECH_HITBOX | Layers.MONSTER_HITBOX, false)
+	var mask: int = Layers.MONSTER_HITBOX
+	# A tower comes down in a dozen sections: the mech is in one shower with their chunks.
+	if mech != null and is_instance_valid(mech) and mech.global_position.distance_to(at) < size + 12.0 and city.debris.may_hurt(mech):
+		mask |= Layers.MECH_HITBOX
+	Combat.explode(get_world_3d().direct_space_state, at + Vector3(0.0, 6.0, 0.0), size + 6.0, info, mask, false)
 	_rubble_volume += sec_mass * layout.rubble_fill
 	var area: float = footprint_size().x * footprint_size().y
 	var cap: float = minf(footprint_size().x, footprint_size().y) * layout.rubble_max_ratio
@@ -956,8 +970,10 @@ func _visual_data() -> void:
 	_roof.resize(n)
 	_roof.fill(-1)
 	var xf: Array = []
+	var sky: Array = []  # per instance: 1 for what the snow falls on
 	for p: int in PART_COUNT:
 		xf.append([])
+		sky.append([])
 	for i: int in n:
 		if not grid.is_alive(i):
 			continue
@@ -965,9 +981,13 @@ func _visual_data() -> void:
 		_part[i] = p
 		_main[i] = (xf[p] as Array).size()
 		(xf[p] as Array).append(_part_transform(i, p))
+		(sky[p] as Array).append(0.0)
 		if _needs_roof(i):
-			_roof[i] = (xf[Part.PLATE] as Array).size()
-			(xf[Part.PLATE] as Array).append(Transform3D(Basis.IDENTITY, grid.center(i) + Vector3(0.0, grid.cell.y - PLATE_T, 0.0)))
+			var on: Vector2i = _roof_on(i)
+			_roof[i] = (xf[on.x] as Array).size()
+			(xf[on.x] as Array).append(_roof_transform(i, on))
+			(sky[on.x] as Array).append(1.0)
+	var solid: bool = archetype.kit == "dam"  # its stains run over the whole face
 	_bufs.resize(PART_COUNT)
 	for p: int in PART_COUNT:
 		var list: Array = xf[p]
@@ -994,6 +1014,9 @@ func _visual_data() -> void:
 			buf[o + 14] = col.b
 			buf[o + 15] = col.a
 			buf[o + 16] = _rng.randf()
+			buf[o + 17] = t.origin.x if solid else worn.x
+			buf[o + 18] = t.origin.y if solid else worn.y
+			buf[o + 19] = sky[p][k]
 		_bufs[p] = buf
 
 
@@ -1050,7 +1073,11 @@ func _part_for(i: int) -> int:
 		return Part.PILLAR_FLOOR if grid.type[i] == BuildingGrid.Cell.COLUMN else Part.PLATE
 	if out.y > 1:
 		return Part.BLOCK
-	return Part.DOOR if grid.coords(i).y == 0 and archetype.windows_per_cell > 0 else Part.PANEL
+	var c: Vector3i = grid.coords(i)
+	var gates: bool = archetype.door_floor < 0
+	if c.y != (grid.ny - 1 if gates else archetype.door_floor) or not (gates or archetype.windows_per_cell > 0):
+		return Part.PANEL
+	return Part.DOOR if not archetype.door_middle or (c.x == floori(grid.nx * 0.5) and out.x in [0, 2]) else Part.PANEL
 
 
 ## The first side facing out (an index into BuildingGrid.DIRS, or -1) and how
@@ -1072,11 +1099,45 @@ func _needs_roof(i: int) -> bool:
 	return grid.type_at(c.x, c.y + 1, c.z) == BuildingGrid.Cell.EMPTY
 
 
+## A corner's windows are in its -Z and +X walls: it is turned until they face out.
 func _part_transform(i: int, p: int) -> Transform3D:
-	var b := Basis.IDENTITY
-	if p == Part.PANEL or p == Part.DOOR:
-		b = Basis(Vector3.UP, [0.0, -PI * 0.5, PI, PI * 0.5][maxi(_outward(i).x, 0)] as float)
-	return Transform3D(b, grid.center(i))
+	var side: int = 0
+	if p in LIT and archetype.kind == BuildingArchetype.Kind.TOWER:
+		side = maxi(_outward(i).x, 0)
+		var c: Vector3i = grid.coords(i)
+		if p == Part.BLOCK and side == 0 and grid.type_at(c.x + 1, c.y, c.z) != BuildingGrid.Cell.EMPTY:
+			side = 3
+	return Transform3D(Basis(Vector3.UP, TURNS[side]), grid.center(i))
+
+
+## What covers cell i, a roof or its part of one: which Part, and the side
+## (of BuildingGrid.DIRS) its low end faces.
+## ponytail: at most four cells across, and no collider (feet go through a pitched roof).
+func _roof_on(i: int) -> Vector2i:
+	if archetype.roof != BuildingArchetype.Roof.PITCHED:
+		return Vector2i(Part.PLATE, 0)
+	var c: Vector3i = grid.coords(i)
+	var along_x: bool = grid.nx >= grid.nz
+	var across: int = grid.nz if along_x else grid.nx
+	var at: int = c.z if along_x else c.x
+	var part: int = Part.EAVE if at == 0 or at == across - 1 else (Part.RIDGE if across == 3 else Part.SLOPE)
+	var low: bool = at * 2 < across
+	return Vector2i(part, (0 if low else 2) if along_x else (3 if low else 1))
+
+
+func _roof_transform(i: int, on: Vector2i) -> Transform3D:
+	var t := Transform3D(Basis(Vector3.UP, TURNS[on.y]), grid.center(i))
+	if on.x == Part.PLATE:
+		t.origin.y += grid.cell.y - PLATE_T
+		return t
+	t.origin.y += grid.cell.y * (1.0 if on.x == Part.EAVE else 2.0)
+	# The last cells reach out over the gables.
+	var ridge: Vector3 = Vector3.RIGHT if grid.nx >= grid.nz else Vector3.BACK
+	var end: float = signf(t.origin.dot(ridge)) if absf(t.origin.dot(ridge)) > (maxf(footprint_size().x, footprint_size().y) - grid.cell.x) * 0.5 - 0.1 else 0.0
+	if end != 0.0:
+		t.basis.x *= VERGE
+		t.origin += ridge * end * grid.cell.x * (VERGE - 1.0) * 0.5
+	return t
 
 
 ## Instance colour: the building's tint of its kit (all parts).
@@ -1094,8 +1155,8 @@ func _debris_color() -> Color:
 func _hide_cell(i: int) -> void:
 	if _main[i] >= 0 and _mmi[_part[i]]:
 		_mmi[_part[i]].multimesh.set_instance_transform(_main[i], _hidden)
-	if _roof[i] >= 0 and _mmi[Part.PLATE]:
-		_mmi[Part.PLATE].multimesh.set_instance_transform(_roof[i], _hidden)
+	if _roof[i] >= 0 and _mmi[_roof_on(i).x]:
+		_mmi[_roof_on(i).x].multimesh.set_instance_transform(_roof[i], _hidden)
 
 
 # --- roof props -------------------------------------------------------------------
@@ -1114,18 +1175,18 @@ func _build_props() -> void:
 		return
 	var tops := PackedInt32Array()
 	for i: int in grid.size():
-		if grid.is_alive(i) and _roof[i] >= 0 and grid.coords(i).y == grid.ny - 1 and grid.type[i] != BuildingGrid.Cell.WALL:
+		if grid.is_alive(i) and _roof[i] >= 0 and grid.coords(i).y == grid.ny - 1 and grid.type[i] != BuildingGrid.Cell.WALL and _roof_on(i).x != Part.EAVE:
 			tops.append(i)
 	if tops.is_empty():
 		return
 	var cell_i: int = tops[_rng.randi() % tops.size()]
 	var tall: int = 0
-	if archetype.roof != BuildingArchetype.Roof.WATER_TOWER:
+	if archetype.roof == BuildingArchetype.Roof.ANTENNA:
 		tall = roundi(_rng.randf_range(14.0, 24.0))
 	var prop: Node3D = _roof_prop(archetype.roof, tall).instantiate() as Node3D
 	prop.name = "RoofProp"
 	add_child(prop)
-	prop.position = grid.center(cell_i) + Vector3(0.0, grid.cell.y * 0.5, 0.0)
+	prop.position = grid.center(cell_i) + Vector3(0.0, grid.cell.y * (2.0 if archetype.roof == BuildingArchetype.Roof.PITCHED else 0.5), 0.0)
 	_props[cell_i] = prop
 
 
@@ -1144,30 +1205,33 @@ static func prewarm() -> void:
 	for f: String in DirAccess.get_files_at("res://data/city"):
 		if f.begins_with("building_archetype_") and f.ends_with(".tres"):
 			var arch := load("res://data/city/" + f) as BuildingArchetype
-			for p: int in PART_COUNT:
+			for p: int in (PART_COUNT if arch.roof == BuildingArchetype.Roof.PITCHED else Part.EAVE):
 				_mesh(p, Vector3(size, arch.floor_height, size), arch.kit, arch.windows_per_cell > 0)
 	for kind: int in Prop.PROP_SLOTS:  # and the street props' (PropField builds tiles on the main thread)
 		for model: int in (Prop.CAR_VARIANTS if kind == PropStats.Kind.CAR else 1):
 			Prop._mesh(kind, model)
 	_roof_prop(BuildingArchetype.Roof.WATER_TOWER, 0)
+	_roof_prop(BuildingArchetype.Roof.PITCHED, 0)
 	for h: int in range(14, 25):
 		_roof_prop(BuildingArchetype.Roof.ANTENNA, h)
 
 
 ## Roof dressing from the derived roof pieces (tools/derive_city_kit.py):
 ## the wooden tank on its poles, or a utility pole mast scaled to `tall`,
-## each with two air conditioners.
+## each with two air conditioners; a house's chimney.
 static func _roof_prop(roof: int, tall: int) -> PackedScene:
 	var key := Vector2i(roof, tall)
 	if _roof_props.has(key):
 		return _roof_props[key] as PackedScene
 	var prop := Node3D.new()
-	if roof == BuildingArchetype.Roof.WATER_TOWER:
-		_roof_piece(prop, "roof_tank", Vector3.ZERO, 1.0)
+	if roof == BuildingArchetype.Roof.PITCHED:
+		_roof_piece(prop, _dressed(KIT_PATH % "house", "chimney", Transform3D.IDENTITY), Vector3.ZERO, 1.0)
 	else:
-		_roof_piece(prop, "roof_mast", Vector3.ZERO, float(tall) / 6.16)
-	_roof_piece(prop, "roof_ac", Vector3(3.6, 0.0, 1.5), 2.6)
-	_roof_piece(prop, "roof_ac", Vector3(-3.2, 0.0, -2.0), 2.6)
+		var tank: bool = roof == BuildingArchetype.Roof.WATER_TOWER
+		_roof_piece(prop, MeshUtil.from_scene(ROOF_PATH % ("roof_tank" if tank else "roof_mast")), Vector3.ZERO, 1.0 if tank else float(tall) / 6.16)
+		var ac: Mesh = MeshUtil.from_scene(ROOF_PATH % "roof_ac")
+		_roof_piece(prop, ac, Vector3(3.6, 0.0, 1.5), 2.6)
+		_roof_piece(prop, ac, Vector3(-3.2, 0.0, -2.0), 2.6)
 	var scene := PackedScene.new()
 	scene.pack(prop)
 	prop.free()
@@ -1175,9 +1239,9 @@ static func _roof_prop(roof: int, tall: int) -> PackedScene:
 	return scene
 
 
-static func _roof_piece(prop: Node3D, slug: String, at: Vector3, s: float) -> void:
+static func _roof_piece(prop: Node3D, mesh: Mesh, at: Vector3, s: float) -> void:
 	var mi := MeshInstance3D.new()
-	mi.mesh = MeshUtil.from_scene(ROOF_PATH % slug)
+	mi.mesh = mesh
 	mi.position = at
 	mi.scale = Vector3.ONE * s
 	prop.add_child(mi)
@@ -1201,13 +1265,17 @@ static func _mesh(p: int, c: Vector3, kit: String, windows: bool) -> ArrayMesh:
 	var key: String = "%s:%s:%.2f:%.2f" % [kit, piece, c.x, c.y]
 	if not _meshes.has(key):
 		var k: float = c.x / KIT_CELL.x
-		var am := MeshUtil.from_scene(KIT_PATH % kit, piece, Transform3D(Basis.from_scale(Vector3(k, c.y / KIT_CELL.y, k)), Vector3.ZERO)).duplicate() as ArrayMesh
-		if BuildingArchetype.SHEETS.has(kit):
-			am = _with_flat_lod(am, c)
-		for si: int in am.get_surface_count():
-			am.surface_set_material(si, _kit_material(am.surface_get_material(si)))
-		_meshes[key] = am
+		var am: ArrayMesh = _dressed(KIT_PATH % kit, piece, Transform3D(Basis.from_scale(Vector3(k, c.y / KIT_CELL.y, k)), Vector3.ZERO))
+		_meshes[key] = _with_flat_lod(am, c) if BuildingArchetype.SHEETS.has(kit) else am
 	return _meshes[key] as ArrayMesh
+
+
+## A copy of a kit's piece in its game materials.
+static func _dressed(path: String, piece: String, xform: Transform3D) -> ArrayMesh:
+	var am := MeshUtil.from_scene(path, piece, xform).duplicate() as ArrayMesh
+	for si: int in am.get_surface_count():
+		am.surface_set_material(si, _kit_material(am.surface_get_material(si)))
+	return am
 
 
 ## Far off, a tower's facade is only its window plane: its relief is in the
@@ -1244,6 +1312,7 @@ static func _kit_shader(kit: String) -> ShaderMaterial:
 		sm.shader = load("res://shaders/%s_facade.gdshader" % ("tower" if sheet else "kit")) as Shader
 		for map: String in ["albedo", "normal", "orm"] + (["glow"] if sheet else []):
 			sm.set_shader_parameter(map + "_tex", load("res://assets/models/city/kit_%s_%s.jpg" % [kit, map]))
+		sm.set_shader_parameter(&"snow_albedo", load("res://assets/textures/materials/snow_02_albedo.jpg"))
 		if sheet:
 			sm.set_shader_parameter(&"cells", BuildingArchetype.SHEETS[kit])
 		_kit_mats[kit] = sm

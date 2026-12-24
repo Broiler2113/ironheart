@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Spec v2.4 R7: fetches the real CC0 models the city kit is made of (the two
-modular facade kits, roof dressing, street props, cars) into
-assets/_source/<id>/ with their manifest entries, and the towers' facades
-(ambientCG) as assets/models/city/kit_<style>_<map>.jpg. Then run
+"""Spec v2.4 R7 and R8: fetches the real CC0 models the city kit is made of
+(the two modular facade kits, roof dressing, street props, cars) and the
+texture sets of the villages' houses and the dam into assets/_source/<id>/
+with their manifest entries, and the towers' facades (ambientCG) as
+assets/models/city/kit_<style>_<map>.jpg. Then run
 tools/derive_city_kit.py (Blender), the Godot import,
 `fetch_city.py --derived` (the derived entry and the slots),
 tools/gen_credits.py and tools/asset_policy.py --write.
@@ -17,8 +18,8 @@ import zipfile
 from PIL import Image
 
 from fetch_blood import LICENSE_URL, MANIFEST, OGA, ROOT, SLOTS, fetch as fetch_files, get, sha
-from fetch_scatter import fetch
-from fetch_world import import_as
+from fetch_scatter import API, fetch
+from fetch_world import SRC, entry, import_as, keep
 
 # Poly Haven id -> piece (tools/derive_city_kit.py)
 MODELS = {
@@ -40,12 +41,16 @@ OGA_MODELS = [
 # Kit -> the sheet of window bays it wears, with lit rooms behind the glass
 # (tools/derive_city_kit.py TOWERS).
 TOWERS = {"glass": "Facade023B", "stone": "Facade025B", "fins": "Facade021B"}
-SOURCES = ["ph_" + p for p in MODELS] + [m[0] for m in OGA_MODELS] + ["ac_" + a.lower() for a in TOWERS.values()] + ["ph_Barrel_01"]
+# Poly Haven texture set -> the kit whose walls or roofs it is (tools/derive_city_kit.py WEAR).
+SETS = {"weathered_plank_siding": "house", "old_stone_wall": "house", "clay_roof_tiles_03": "house", "grey_roof_tiles": "house",
+    "roof_tiles_14": "house", "concrete_layers_02": "dam"}
+SOURCES = (["ph_" + p for p in MODELS] + [m[0] for m in OGA_MODELS] + ["ac_" + a.lower() for a in TOWERS.values()]
+    + ["ph_" + p for p in SETS] + ["ph_Barrel_01", "ac_leaking001"])
 OUT = os.path.join("assets", "models", "city")
 # Slot -> the derived file it binds (all of them city_kit).
 BIND = {
-    "city.building.%s" % a: "kit_%s.glb" % k for a, k in (("residential", "apartments"), ("house", "apartments"),
-        ("landmark", "glass"), ("office", "factory"), ("warehouse", "factory"), ("dam", "factory"),
+    "city.building.%s" % a: "kit_%s.glb" % k for a, k in (("residential", "apartments"), ("house", "house"),
+        ("landmark", "glass"), ("office", "factory"), ("warehouse", "factory"), ("dam", "dam"),
         ("highway", "factory"), ("tower_glass", "glass"), ("tower_stone", "stone"), ("tower_fins", "fins"))
 } | {"city.prop.car": "prop_car.glb", "city.prop.lamp_post": "prop_lamp.glb", "city.prop.fuel_tank": "prop_fuel_tank.glb",
     "city.prop.fuel_pump": "prop_pump.glb", "city.prop.canopy": "prop_canopy.glb",
@@ -79,6 +84,13 @@ def main() -> None:
                 "Roughness and Metalness.",
             "used_in_slots": ["city.building.tower_" + style], "approval": "approved", "provenance": "sourced", "derived_from": [],
         }
+    for pid, style in SETS.items():
+        files = json.loads(get("%s/files/%s" % (API, pid)))
+        urls = [files[m]["1k"]["jpg"]["url"] for m in ("Diffuse", "nor_gl", "arm")]
+        paths = [keep(u, os.path.join(SRC, "ph_" + pid, os.path.basename(u))) for u in urls]
+        entries["ph_" + pid] = entry("ph_" + pid, pid, "texture", paths, paths, "1K diffuse, nor_gl and arm maps, unmodified; slices of "
+            "kit_%s_*.jpg by tools/derive_city_kit.py." % style, ["city.building." + style])
+        print("set", pid)
     manifest["entries"] = list(entries.values())
     json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=2)
     open(MANIFEST, "a").write("\n")

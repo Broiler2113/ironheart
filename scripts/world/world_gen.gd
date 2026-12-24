@@ -200,6 +200,9 @@ func arrays(d: Dictionary, tops: Dictionary = {}) -> Dictionary:
 			hlod.box(s["pos"], float(s["rot"]), size, col, Vector2(city.cell_size, arch.floor_height), BuildingArchetype.KIT_ALBEDO.keys().find(arch.kit))
 			if size.y >= h:
 				break
+		if arch.roof == BuildingArchetype.Roof.PITCHED and h >= float(s["ny"]) * arch.floor_height:
+			hlod.gable(s["pos"], float(s["rot"]), Vector3(float(s["nx"]) * city.cell_size, h, float(s["nz"]) * city.cell_size), col,
+				Vector2(city.cell_size, arch.floor_height), Building.look(s["seed"]))
 	return {"pads": pads.arrays(), "streets": roads.arrays(), "hlod": hlod.arrays()}
 
 
@@ -251,6 +254,29 @@ class Pieces:
 				var along: float = (p - (o - du - dv)).dot(v)
 				_add(foot + turn * p, turn * n, col if n == Vector3.UP else col.darkened(0.12),
 					Vector2(along / tile.x + own, (size.y - p.y) / tile.y) if n != Vector3.UP else Vector2(0.05, 0.5), Vector2(float(kit), 0.0))
+
+	## The pitched roof (Building.look's `y`) and the gables on the box of a
+	## house: as steep as `tile`, a storey up per cell, out over the walls.
+	func gable(foot: Vector3, yaw: float, size: Vector3, col: Color, tile: Vector2, look: Vector2) -> void:
+		var turn := Basis(Vector3.UP, yaw)
+		var ridge: Vector3 = Vector3.RIGHT if size.x >= size.z else Vector3.BACK
+		var side: Vector3 = ridge.cross(Vector3.UP)
+		var wide: float = absf(size.dot(side)) * 0.5
+		var long: Vector3 = ridge * absf(size.dot(ridge)) * 0.5
+		var steep: float = tile.y / tile.x
+		var top := Vector3(0.0, size.y + wide * steep, 0.0)
+		var roof := Vector2(float(BuildingArchetype.KIT_ALBEDO.size() + floori(look.y * BuildingArchetype.ROOFS)), 0.0)
+		var wall := Vector2(float(BuildingArchetype.KIT_ALBEDO.keys().find("house")), 0.0)
+		for s: float in [-1.0, 1.0]:
+			var n: Vector3 = (side * s * steep + Vector3.UP).normalized()
+			var low: Vector3 = side * s * (wide + 0.7) + Vector3(0.0, size.y - 0.7 * steep, 0.0)
+			var end: Vector3 = long + ridge * 0.5
+			var up: float = top.y / tile.y
+			for q: Array in [[low - end * s, 0.0], [top + end * s, up], [low + end * s, 0.0], [low - end * s, 0.0], [top - end * s, up], [top + end * s, up]]:
+				var p: Vector3 = q[0]
+				_add(foot + turn * p, turn * n, Color(0.25, 0.25, 0.25, 0.25), Vector2(p.dot(ridge) / tile.x, -float(q[1])), roof)
+			for p: Vector3 in [side * wide * s + Vector3(0.0, size.y, 0.0), top, side * wide * -s + Vector3(0.0, size.y, 0.0)]:
+				_add(foot + turn * (p + long * s), turn * ridge * s, col.darkened(0.12), Vector2(0.05, 0.5), wall)
 
 	## A block's slab, filled with `layer` (Ground.Layer) inside its kerb and
 	## sidewalk (`pad` shader): each edge has the part of the top nearest to

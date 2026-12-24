@@ -53,11 +53,12 @@ var _fires: Array[Fire] = []
 var _rng := RandomNumberGenerator.new()
 
 
-## `half`: half the map's side (m; 0: the WorldLayout's).
-func build(p_layout: CityLayout = null, p_biome: BiomeDef = null, half: float = 0.0) -> void:
+## `half`: half the map's side (m; 0: the WorldLayout's); `p_seed` 0: the layout's own.
+func build(p_layout: CityLayout = null, p_biome: BiomeDef = null, half: float = 0.0, p_seed: int = 0) -> void:
 	biome = p_biome
 	_base(BiomeGen.layout(biome, p_layout if p_layout else load(LAYOUT_PATH) as CityLayout) if biome else p_layout)
-	city_seed = RunRng.stream(&"map").randi() if layout.randomise else layout.layout_seed
+	city_seed = p_seed if p_seed != 0 else layout.layout_seed
+	layout = layout.for_seed(city_seed)
 	_rng.seed = city_seed + 2
 	gen = WorldGen.new(load(StreamWorld.WORLD_PATH) as WorldLayout, layout, city_seed, half, biome)
 	plan = CityGenerator.plan(gen, biome)

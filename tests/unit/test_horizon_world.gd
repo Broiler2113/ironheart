@@ -1,6 +1,6 @@
 extends GutTest
 ## The far horizon: a full 360-degree ring of static, non-colliding scenery
-## past the smallest map's edge, with a skyline only for urban/dam arenas.
+## past the smallest map's edge, with a skyline only round the city.
 
 
 func test_city_horizon_wraps_the_arena() -> void:

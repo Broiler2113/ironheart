@@ -18,7 +18,6 @@
 [resource]
 script = ExtResource("1")
 layout_seed = 1337
-randomise = false
 half_size = 640.0
 cell_size = 5.0
 block_size = 88.0
@@ -54,6 +53,7 @@ debris_damage_size = 2.5
 debris_damage_speed = 12.0
 debris_damage = 30.0
 debris_damage_max = 150.0
+debris_damage_every = 1.0
 stress_step_time = 0.25
 stress_failures_per_pass = 1
 stress_cells_per_job = 200

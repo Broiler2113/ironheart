@@ -48,7 +48,7 @@ func test_generation_is_deterministic_and_clear() -> void:
 			str(b[2]["buildings"].map(func(x: Dictionary) -> Vector3: return x["pos"])), "%s: same buildings" % def.id)
 		var f: Dictionary = a[3]
 		var plan: Dictionary = a[2]
-		assert_eq(f["peaks"].size(), def.peaks, "%s peaks" % def.id)
+		assert_eq(f["peaks"].size(), def.peaks + (BiomeGen.RIM.size() if def.dam else 0), "%s peaks" % def.id)
 		assert_eq(f["slabs"].size(), def.peaks * def.slabs, "%s slabs" % def.id)
 		assert_lte(f["slabs"].size(), BiomeWorld.FIELDS, "%s: the rock's shader shows them all" % def.id)
 		assert_eq(f["lakes"].size(), def.lakes, "%s lakes" % def.id)
@@ -82,9 +82,38 @@ func test_generation_is_deterministic_and_clear() -> void:
 
 
 func test_peaks_wall_the_sides() -> void:
-	var f: Dictionary = _features(&"dam")[3]
-	for p: Dictionary in f["peaks"]:
+	var a: Array = _features(&"dam")
+	var peaks: Array = a[3]["peaks"]
+	for p: Dictionary in peaks.slice(BiomeGen.RIM.size()):
 		assert_gt(absf((p["rect"] as Rect2).get_center().x), 100.0, "canyon walls stand at the sides")
+	# The first ones hold the reservoir: at its surface there is rock all round it.
+	var top: float = (a[0] as BiomeDef).peak_top
+	var water: Rect2 = BiomeGen.RESERVOIR
+	for k: int in 200:
+		var out := Vector2.UP.rotated(lerpf(-PI, PI, k / 200.0))
+		var at := Vector2(0.0, -430.0)
+		var held: bool = false
+		while not held and water.grow(60.0).has_point(at) and at.y < BiomeGen.DAM_Z:
+			at += out * 2.0
+			held = peaks.slice(0, BiomeGen.RIM.size()).any(func(p: Dictionary) -> bool:
+				var rc: Rect2 = p["rect"]
+				var wide: float = lerpf(1.0, top, BiomeGen.FULL / float(p["height"]))
+				return Rect2(rc.get_center() - rc.size * wide * 0.5, rc.size * wide).has_point(at))
+		assert_true(held or absf(at.x) < BiomeGen.DAM_HALF - 10.0, "no way out for the water at %s" % at)
+
+
+func test_roads_end_at_the_reservoir() -> void:
+	var gen: WorldGen = _features(&"dam")[4]
+	var net := AmbientSim.Net.new(gen.streets, Vector2(0.0, 0.0), 900.0, 0.0)
+	assert_true(gen.streets.barred.has_area())
+	var inner: Rect2 = gen.streets.barred.grow(-1.0)
+	assert_gt(net.roads.size(), 5)
+	for rd: AmbientSim.Road in net.roads.values():
+		for t: float in 60:
+			var p: Vector2 = rd.street.point(lerpf(rd.ends.x, rd.ends.y, t / 59.0))
+			assert_false(inner.has_point(p), "road %d runs into it at %s" % [rd.street.id, p])
+		for s: AmbientSim.Stop in rd.stops:
+			assert_between(s.at, rd.ends.x - 1.0, rd.ends.y + 1.0, "it is left where it still is")
 
 
 func test_pipelines_chain() -> void:
@@ -182,12 +211,15 @@ func test_flood_after_breach() -> void:
 	var sim := BiomeSim.new(def, a[3], 1)
 	sim.step(30.0)
 	assert_eq(sim.flood_level(), 0.0, "no flood before the breach")
+	assert_eq(sim.water_depth(Vector3(0.0, BiomeGen.FULL - 4.0, BiomeGen.DAM_Z - 20.0)), 4.0, "the reservoir is full")
+	assert_eq(sim.water_depth(Vector3(0.0, 0.0, BiomeGen.DAM_Z + 20.0)), 0.0, "and holds")
 	sim.breach()
 	sim.step(def.flood_rise * 0.5)
+	assert_almost_eq(sim.reservoir_level(), BiomeGen.FULL * 0.5, 0.01, "it runs out as the valley fills")
 	assert_almost_eq(sim.flood_level(), def.flood_depth * 0.5, 0.01, "rising")
 	sim.step(def.flood_rise)
 	assert_almost_eq(sim.flood_level(), def.flood_depth, 0.01, "full")
-	assert_eq(sim.water_depth(Vector3(0.0, 0.0, BiomeGen.DAM_Z - 20.0)), 0.0, "the reservoir side is not the valley")
+	assert_eq(sim.water_depth(Vector3(0.0, 0.0, BiomeGen.DAM_Z - 20.0)), 0.0, "the reservoir has run dry")
 	assert_almost_eq(sim.move_mult(Vector3(0.0, 0.0, 0.0)), def.flood_move_mult, 0.01, "full depth slows most")
 	var half: float = sim.move_mult(Vector3(0.0, def.flood_depth * 0.5, 0.0))
 	assert_between(half, def.flood_move_mult + 0.01, 0.99, "shallower water slows less")

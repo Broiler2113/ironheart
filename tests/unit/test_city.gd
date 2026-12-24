@@ -8,7 +8,7 @@ var layout: CityLayout = load(LAYOUT) as CityLayout
 
 
 func _gen(p_seed: int, half: float = 900.0) -> WorldGen:
-	return WorldGen.new(load(StreamWorld.WORLD_PATH) as WorldLayout, layout, p_seed, half)
+	return WorldGen.new(load(StreamWorld.WORLD_PATH) as WorldLayout, layout.for_seed(p_seed), p_seed, half)
 
 
 ## The core's plan and all the buildings round it: [plan, specs].
@@ -99,6 +99,7 @@ func test_the_core_has_its_landmarks_hazards_and_street_props() -> void:
 		var plan: Dictionary = made[0]
 		var special: Array = plan["buildings"].map(func(s: Dictionary) -> BuildingArchetype: return s["archetype"])
 		assert_eq(special, [layout.landmark, layout.highway], "seed %d" % sd)
+		assert_eq(signf(plan["buildings"][0]["pos"].x), -signf(plan["buildings"][1]["pos"].x), "seed %d: the landmark across the avenue from the highway" % sd)
 		var feet: Dictionary[Vector2i, Array] = {}  # 50 m squares -> footprints
 		for s: Dictionary in made[1]:
 			if s["archetype"] != layout.highway:
@@ -194,6 +195,35 @@ func test_every_generated_building_starts_supported() -> void:
 			if not g.unsupported().is_empty():
 				fail_test("%s (seed %d) does not stand" % [what, sd])
 	assert_gt(seen.size(), 100, "many shapes of building (%d)" % seen.size())
+
+
+## Every top cell of a house wears its part of one gable roof, without a gap.
+func test_a_pitched_roof_closes_over_its_house() -> void:
+	var arch := load("res://data/city/building_archetype_house.tres") as BuildingArchetype
+	for n: Vector2i in [Vector2i(3, 3), Vector2i(4, 3), Vector2i(3, 4), Vector2i(4, 4)]:
+		var b: Building = autofree(Building.new())
+		b.prepare({"archetype": arch, "seed": 5, "nx": n.x, "ny": 2, "nz": n.y}, layout.cell_size)
+		var g: BuildingGrid = b.grid
+		var tris := PackedVector3Array()
+		for i: int in g.size():
+			assert_eq(b._roof[i] >= 0, g.coords(i).y == 1, "a roof on the top cells only")
+			if g.coords(i).y == 1:
+				var on: Vector2i = b._roof_on(i)
+				tris.append_array(b._roof_transform(i, on) * Building._mesh(on.x, g.cell, arch.kit, true).get_faces())
+		var half: Vector2 = b.footprint_size() * 0.5
+		var worst: float = 0.0
+		for xi: int in int(half.x * 2.0):
+			for zi: int in int(half.y * 2.0):
+				var x: float = 0.5 + float(xi) - half.x
+				var z: float = 0.5 + float(zi) - half.y
+				var top: float = -INF
+				for t: int in range(0, tris.size(), 3):
+					var hit: Variant = Geometry3D.ray_intersects_triangle(Vector3(x, 60.0, z), Vector3.DOWN, tris[t], tris[t + 1], tris[t + 2])
+					if hit != null:
+						top = maxf(top, (hit as Vector3).y)
+				var from_eave: float = half.y - absf(z) if n.x >= n.y else half.x - absf(x)
+				worst = maxf(worst, absf(top - g.height() - from_eave * g.cell.y / g.cell.x))
+		assert_lt(worst, 0.5, "%s: the farthest its tiles are off the slope (m)" % n)
 
 
 func test_debris_pool_queues_past_the_cap_and_keeps_every_piece() -> void:

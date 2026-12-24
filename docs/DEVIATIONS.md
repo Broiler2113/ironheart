@@ -1350,10 +1350,9 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   governor's AMBIENT knob, which hide agents but never wrecks. How they
   behave and die, and how many there are, is under "User requests: the city
   and its streets".
-- P6.31 Impostors (spec v2.3 4.3): tree kinds draw their models'
-  `LOD_Billboard` stand-ins past `ScatterDef.impostor` (260 m) in place of
-  the full tree, per 256 m group (a group switches as one). The billboards
-  are the asset pass's generated ones until P7 replaces the trees. HLOD
+- P6.31 Impostors (spec v2.3 4.3): a tree is drawn whole up to
+  `QualityPreset.tree_detail` and as two cards of its own picture past it,
+  each tree by its own distance, dithered over (`TreeKit`, P7f). HLOD
   (chunk merges) and visibility ranges were already in place; city
   occluders are the intact buildings' own boxes (`Building._add_occluder`).
 - P6.32 Performance after S6 (spec v2.3 2.1 budgets in `perf_budget`): the
@@ -1604,6 +1603,43 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   enough not to wear out (114 to 138 s against 16 s).
 - Comms stay sound-only: radio squelch and handset clicks, no speech.
 
+### P7f R4/R8 nature, terrain and biome kits (v2.4 R8)
+
+- Skies: six 2K photographs of open sky (Poly Haven `*_puresky`), one per
+  time of day and one each for overcast and storm, drawn by
+  `sky_panorama.gdshader`; the generated gradient is gone. Below the horizon
+  the haze goes on, so no dark band shows past the edge.
+- Horizon: real mountains. `tools/derive_terrain.py` bends USGS elevation
+  data (public domain) of four places into rings round the map (`hills`,
+  `alps`, `volcano`, `mesa`); the city has a skyline of far buildings in its
+  own facades besides.
+- Ground: every map stands on real sets (`Ground`: 13 slices of one pair of
+  texture arrays, two per biome in patches). Streets, kerbs, slabs and road
+  paint are laid on it by the shader in metres; only their layout is
+  generated, which v2.4 allows for terrain.
+- Rock: peaks, vents, heaps and pool shores are cut from a scanned cliff
+  (`terrain_kit.glb`). Ice, lava, slime and lightning are photographs.
+- Trees: a fir, a broadleaf, a swamp tree, a quiver tree and a burnt fir
+  from Poly Haven (`tools/derive_nature.py`): the real trunk, and the crown
+  as cards rendered from the tree's own boughs (the originals have
+  millions of triangles). The two largest sources (the fir, 487 MB, and the
+  street tree, 100 MB) are not kept in the repository; `fetch_nature.py`
+  downloads them again.
+- Village houses (kit "house"): Poly Haven's apartment walls and windows in
+  stone, plaster or weathered boards, tiled gable roofs in three kinds, a
+  brick chimney. Each house picks its wall, roof and paint by its seed. No
+  free barn, silo or cottage kit fitted: those found are share-alike or GPL.
+- The dam (kit "dam") is concrete right through, stepped, with sluice gates
+  on its crest, stained by the leaks of a photographed wall. Its 3,050 cells
+  make `dam_breach` a smaller share than before (0.033).
+- The dam holds a reservoir (user-visible gap: it stood on an open plain):
+  a lake ringed by crags, level with the crest, 44 m deep. A breach lets
+  water fall through the hole, the level sinks as the valley floods, and
+  whoever is in the lake wades on a footing 4 m under the surface
+  (`Layers.SHALLOWS`; chunks and wrecks sink through it). Roads end at the
+  dam. The lake has no swimming and no current.
+- Snow lies on roofs and ledges by the season (`snow_cover`).
+
 ### User request: a darker, gloomier cockpit
 
 - The CC0 kit is a clean white spaceship. `tools/derive_cockpit_kit.py` now
@@ -1753,6 +1789,20 @@ into crowds, street lamps that light the streets.
   core and the streamed outskirts are the same plan: no seam between them.
   A lot may stay open and a block be a park (`fill_chance`, `park_chance` of
   a zone or biome). The core keeps two clear zones for the fight's start.
+- What towers brought to the fight: a mech is hurt at most once every
+  `debris_damage_every` seconds by whatever falls on it, chunks and landing
+  sections alike (a tower comes down in a dozen sections and dozens of
+  chunks: 2,000 damage in one fight). A kaiju takes them all. Rubble that lay
+  on a floor falls with it and raises no hill in the street below. The kaiju
+  digs through a heap that covers the mech, and steers round towers.
+  Missiles turn in tighter for their dive on the back plates.
+- Every fight has its own city: a run's node seeds it (the same again when
+  the run is continued), a quick fight draws a new one (`Arena.city_seed`).
+  In half of them the landmark, the elevated highway, the gas station and the
+  substation stand on the other side of the middle avenue
+  (`CityLayout.for_seed`). Until now `randomise` was off, so every fight had
+  the plan of seed 1337. Scenarios and captures still do (`layout_seed`;
+  `-- --city=<seed>` or a capture's `city:<seed>` for another).
 - Towers: a centre zone (`WorldLayout.centre_radius`) of 24 to 44 floors
   (`tower_glass`, `tower_stone`, `tower_fins`; three facade kits from
   ambientCG's CC0 sets) and a landmark of 55 to 57, up to 235 m, with

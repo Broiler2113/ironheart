@@ -3,7 +3,7 @@ extends Node
 ## Base for headless scripted scenarios: loads the arena (or scene_path), runs the `run()`
 ## coroutine, prints PASS/FAIL per check and quits with exit code 0 when
 ## every check passed (1 otherwise, or on timeout). Every scenario starts its
-## run from the same seed (`run_seed`); the fight is a run's mission only
+## run from the same seed (`run_seed`) in the same city (Arena.city_seed); the fight is a run's mission only
 ## when `in_run` (set in _init), and saves go to a test file. An empty
 ## scene_path loads nothing: run() builds its own scenes.
 
@@ -30,6 +30,10 @@ func _ready() -> void:
 		arena = scene as Arena
 		if arena:
 			arena.play_intro = false
+			arena.city_seed = (load(City.LAYOUT_PATH) as CityLayout).layout_seed
+			for arg: String in OS.get_cmdline_user_args():
+				if arg.begins_with("--city="):  # the same scenario in another city
+					arena.city_seed = arg.get_slice("=", 1).to_int()
 			configure_arena(arena)
 		add_child(scene)
 	await get_tree().physics_frame

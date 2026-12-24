@@ -506,20 +506,35 @@ func test_r7_city_kit_fits_the_grid_and_props() -> void:
 		add_child_autofree(inst)
 		for piece: String in Building.KIT_PIECES + ["wall"]:
 			var mi := inst.find_child(piece, true, false) as MeshInstance3D
-			assert_not_null(mi, "%s has %s" % [kit, piece])
+			var pitched: bool = piece in ["eave", "slope", "ridge"]
+			assert_eq(mi != null, kit == "house" or not pitched, "%s has %s" % [kit, piece])
 			if mi == null:
 				continue
 			var box: AABB = mi.mesh.get_aabb()
-			assert_lte(maxf(box.size.x, box.size.z), Building.KIT_CELL.x + 0.21, "%s %s fits the cell (cornices overhang) (%s)" % [kit, piece, box.size])
-			assert_lte(box.size.y, Building.KIT_CELL.y + 0.7, "%s %s height (%s)" % [kit, piece, box.size])
-			assert_lte(_collect_nodes_and_tris(mi, {}), 700, "%s %s tris" % [kit, piece])
+			var over: float = 0.81 if pitched else (0.66 if kit == "dam" else 0.21)  # eaves, a dam's piers, cornices
+			assert_lte(maxf(box.size.x, box.size.z), Building.KIT_CELL.x + over, "%s %s fits the cell (%s)" % [kit, piece, box.size])
+			assert_lte(box.size.y, Building.KIT_CELL.y + (3.2 if pitched else 0.7), "%s %s height (%s)" % [kit, piece, box.size])
+			assert_lte(_collect_nodes_and_tris(mi, {}), 1400 if kit == "house" and piece == "block" else 700, "%s %s tris" % [kit, piece])
+			# What kit_facade paints each corner as: 0 painted, 1 its own colour, 2 a house's wall, 3 a roof, 4 cast concrete.
+			var kinds: Dictionary = {}
+			for si: int in mi.mesh.get_surface_count():
+				if mi.mesh.surface_get_material(si).resource_name == "kit_" + kit:
+					for u: Vector2 in mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_TEX_UV2] as PackedVector2Array:
+						kinds[floori(1.0 - u.y)] = true
+			if kit == "dam":
+				assert_true(kinds.has(4), "dam %s is concrete (%s)" % [piece, kinds.keys()])
+			elif kit == "house":
+				assert_true(kinds.has(3 if pitched else (1 if piece == "plate" else 2)), "house %s (%s)" % [piece, kinds.keys()])
+			else:
+				assert_true(kinds.keys().all(func(k: int) -> bool: return k in [0, 1]), "%s %s (%s)" % [kit, piece, kinds.keys()])
 		var panel: Mesh = (inst.find_child("panel", true, false) as MeshInstance3D).mesh
 		var mats: Array[String] = []
 		for si: int in panel.get_surface_count():
 			mats.append(panel.surface_get_material(si).resource_name)
 		var tower: bool = BuildingArchetype.SHEETS.has(kit)  # its panels are one photographed facade, the rest is of the apartments' kit
-		assert_true(mats.any(func(n: String) -> bool: return n.contains("glass")) or tower, "%s panel has glass (%s)" % [kit, mats])
-		assert_eq(mats.size(), 2, "%s panel: one opaque surface (texture array slices) and the glass (%s)" % [kit, mats])
+		var solid: bool = kit == "dam"  # concrete right through
+		assert_true(mats.any(func(n: String) -> bool: return n.contains("glass")) or tower or solid, "%s panel has glass (%s)" % [kit, mats])
+		assert_eq(mats.size(), 1 if solid else 2, "%s panel: one opaque surface (texture array slices) and the glass (%s)" % [kit, mats])
 		assert_true(mats.has("kit_" + kit), "%s panel wears its kit's textures" % kit)
 		assert_true(mats.has("kit_apartments") or not tower, "%s panel's frame" % kit)
 		var slices: int = (load("res://assets/models/city/kit_%s_albedo.jpg" % ("apartments" if tower else kit)) as TextureLayered).get_layers()

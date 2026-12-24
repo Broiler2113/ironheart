@@ -124,6 +124,8 @@ static func _inside(p: Vector2, lot: PackedVector2Array, holes: Array[PackedVect
 
 static func _roof(d: ScatterDef, s: Dictionary, cell: float, rng: RandomNumberGenerator) -> PackedFloat32Array:
 	var out: PackedFloat32Array = []
+	if (s["archetype"] as BuildingArchetype).roof == BuildingArchetype.Roof.PITCHED:
+		return out
 	var roof: Vector2 = Vector2(float(s["nx"]), float(s["nz"])) * cell * 0.5 - Vector2.ONE * 1.5
 	var turn := Transform3D(Basis(Vector3.UP, float(s["rot"])), s["pos"])
 	var y: float = float(s["ny"]) * (s["archetype"] as BuildingArchetype).floor_height

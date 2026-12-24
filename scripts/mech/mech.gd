@@ -169,7 +169,7 @@ func _ready() -> void:
 		Events.fight_won.connect(func() -> void: sync.on_kill())
 	power.supply = stats.power_supply
 	collision_layer = Layers.ENEMY_MECH_BODY if is_enemy else Layers.MECH_BODY
-	collision_mask = Layers.WORLD | Layers.BUILDINGS | Layers.RUBBLE | (Layers.MECH_BODY | Layers.MONSTER_BODY if is_enemy else Layers.MONSTER_BODY)
+	collision_mask = Layers.WORLD | Layers.BUILDINGS | Layers.RUBBLE | Layers.SHALLOWS | (Layers.MECH_BODY | Layers.MONSTER_BODY if is_enemy else Layers.MONSTER_BODY)
 	floor_snap_length = 2.5
 	floor_max_angle = deg_to_rad(50.0)
 	var cs := CollisionShape3D.new()

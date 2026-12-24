@@ -43,7 +43,7 @@ func _ready() -> void:
 	var k: float = stats.body_scale
 	model.configure(stats, GameState.difficulty.monster_hp_mult)
 	collision_layer = Layers.MONSTER_BODY
-	collision_mask = Layers.WORLD
+	collision_mask = Layers.WORLD | Layers.SHALLOWS
 	_shape = CollisionShape3D.new()
 	var cs: CollisionShape3D = _shape
 	var cap := CapsuleShape3D.new()

@@ -18,6 +18,8 @@ const ENEMY_MECH_BODY: int = 1 << 10
 ## heaps; a kaiju wades through them (its body leaves this layer out, its
 ## feet plant on it).
 const RUBBLE: int = 1 << 11
+## The footing mechs and kaiju find in deep water; everything else sinks.
+const SHALLOWS: int = 1 << 12
 
 ## What player projectiles can hit.
 const PLAYER_SHOTS: int = WORLD | BUILDINGS | LOW_BUILDINGS | MONSTER_HITBOX | ENEMY_MECH_HITBOX | DEBRIS | PROPS | RUBBLE
