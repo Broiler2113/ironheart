@@ -32,7 +32,7 @@ func setup(mech_stats: MechStats, eye_pos: Vector3) -> void:
 	camera = Camera3D.new()
 	camera.name = "Camera"
 	camera.near = 0.05
-	camera.far = 4000.0
+	camera.far = 12000.0  # the mountains past a Large map's far edge
 	camera.cull_mask &= ~Layers.RENDER_OWN_HULL
 	camera.fov = Settings.vertical_fov(Settings.fov)
 	add_child(camera)

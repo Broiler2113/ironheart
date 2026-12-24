@@ -43,7 +43,6 @@ var commit_usec_peak: int = 0
 var step_usec_peak: int = 0
 var step_peak_what: String = ""
 var _did: String = ""  ## what the last step did
-var _material: StandardMaterial3D = null
 var _hlod_material: ShaderMaterial = null
 var _focus := Vector2.ZERO
 var _ahead := Vector2.ZERO
@@ -55,18 +54,21 @@ func setup(p_gen: WorldGen, p_city: City) -> void:
 	gen = p_gen
 	world = gen.world
 	city = p_city
-	_material = StandardMaterial3D.new()
-	_material.vertex_color_use_as_albedo = true
-	_material.roughness = 0.9
-	_hlod_material = ShaderMaterial.new()
-	_hlod_material.shader = load("res://shaders/hlod_facade.gdshader")
-	_hlod_material.set_shader_parameter(&"facades", load("res://assets/models/city/hlod_facades.png"))
-	_hlod_material.set_shader_parameter(&"kits", float(BuildingArchetype.KIT_ALBEDO.size()))
+	_hlod_material = hlod_material()
 	city.debris.chunk_size = world.chunk_size
 	city.debris.bounds_half = gen.map_half
 	Building.prewarm()
 	for z: ZoneDef in ([gen.zone_override] if gen.zone_override else [world.downtown, world.suburbs, world.industrial]):
 		ScatterField.request(z.scatter)
+
+
+## What far building boxes wear (WorldGen.Boxes with a kit).
+static func hlod_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/hlod_facade.gdshader")
+	m.set_shader_parameter(&"facades", load("res://assets/models/city/hlod_facades.png"))
+	m.set_shader_parameter(&"kits", float(BuildingArchetype.KIT_ALBEDO.size()))
+	return m
 
 
 ## The point to stream around (map metres on x/z) and how it moves: chunks
@@ -278,7 +280,7 @@ func _step(c: Chunk) -> bool:
 		return false
 	_did = "pads"
 	if c.pads == null and not (c.arrays["pads"] as Array).is_empty():
-		c.pads = _mesh(c.arrays["pads"] as Array, "Pads%d_%d" % [c.key.x, c.key.y])
+		c.pads = _mesh(c.arrays["pads"] as Array, "Pads%d_%d" % [c.key.x, c.key.y], Ground.pads())
 		return true
 	# Its dressing goes into the city's field a kind a step, the first time.
 	var kinds: Dictionary = c.arrays.get("scatter", {})
@@ -321,13 +323,14 @@ func _show_scatter(c: Chunk, ring: int) -> void:
 	c.scatter_ring = ring
 
 
-func _mesh(arrays: Array, label: String) -> MeshInstance3D:
+func _mesh(arrays: Array, label: String, material: Material) -> MeshInstance3D:
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mi := MeshInstance3D.new()
 	mi.name = label
 	mi.mesh = am
-	mi.material_override = _material
+	mi.material_override = material
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	return mi
 
@@ -342,9 +345,7 @@ func _make_hlod(c: Chunk) -> void:
 		c.hlod = MeshInstance3D.new()  # nothing standing: an empty stand-in keeps the steps simple
 		add_child(c.hlod)
 		return
-	c.hlod = _mesh(a, "Hlod%d_%d" % [c.key.x, c.key.y])
-	c.hlod.material_override = _hlod_material
-	c.hlod.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	c.hlod = _mesh(a, "Hlod%d_%d" % [c.key.x, c.key.y], _hlod_material)
 
 
 ## Starts a worker task preparing the chunk's buildings still to make

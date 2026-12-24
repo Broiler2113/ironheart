@@ -45,7 +45,6 @@ func apply_to(env: Environment, sun: DirectionalLight3D = null) -> void:
 		env.fog_density = fog_density
 		env.fog_sky_affect = fog_sky_affect
 		env.ambient_light_energy = ambient_energy
-		env.background_energy_multiplier = sky_energy
 	if sun != null:
 		sun.light_color = sun_color
 		sun.light_energy = sun_energy

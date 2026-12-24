@@ -7,15 +7,10 @@ extends Resource
 @export var ground_margin: float = 1500.0
 
 @export_group("City skyline")
+## Buildings round a Small map (1.5 km from middle to edge); more round a larger one.
 @export var skyline_count: int = 190
-## Distances beyond the playable half extent (m).
+## Distances past the map's edge (m).
 @export var skyline_radius: Vector2 = Vector2(120.0, 540.0)
 @export var skyline_height: Vector2 = Vector2(45.0, 210.0)
 @export var skyline_width: Vector2 = Vector2(38.0, 95.0)
 
-@export_group("Mountain skirt")
-@export var mountain_count: int = 150
-## Distances beyond the playable half extent (m).
-@export var mountain_radius: Vector2 = Vector2(660.0, 1460.0)
-@export var mountain_height: Vector2 = Vector2(130.0, 460.0)
-@export var mountain_width: Vector2 = Vector2(180.0, 520.0)

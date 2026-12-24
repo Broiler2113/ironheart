@@ -19,7 +19,7 @@ const MIN_BLOCK: float = 20.0
 ## Smallest footprint (cells) a lot may shrink a building to.
 const MIN_CELLS: int = 3
 ## Parked cars stand this far out from the block edge; lamps this far.
-const CAR_OFFSET: float = 5.0
+const CAR_OFFSET: float = 1.9
 const LAMP_OFFSET: float = 2.0
 ## Gas station and substation parts around their block's centre: kind, x, y, z.
 const GAS_STATION: Array = [

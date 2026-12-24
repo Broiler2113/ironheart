@@ -10,6 +10,7 @@ extends Node3D
 ## their crushed state stay.
 
 const TILE: float = 256.0
+const GROVE: float = 64.0  ## m: near trees are drawn by cells this wide
 const CELL: float = 32.0  ## crush lookup cells (m)
 const TIP: float = 1.45  ## a crushed T1 piece lies this far over (rad)
 const FLAT: float = 0.15  ## a crushed T0 piece keeps this much of its height
@@ -23,9 +24,10 @@ class Slot:
 	var pinned: bool  ## the fight core's: always shown
 	var data: PackedFloat32Array  ## ScatterGen.STRIDE per piece
 	var crushed: PackedByteArray
-	var mm: MultiMesh
+	var mm: MultiMesh  ## trees: their far cards (TreeKit)
 	var mmi: MultiMeshInstance3D
-	var far: MultiMesh  ## the impostors past def.impostor, or null
+	var groves: Array[MultiMeshInstance3D]  ## trees: the near ones, by GROVE cell
+	var starts: PackedInt32Array  ## each grove's first piece
 
 
 var biome: StringName = &"city"
@@ -34,7 +36,7 @@ var crushed_count: int = 0
 var _by_key: Dictionary = {}  ## Vector2i -> Array[int] (streamed slots)
 var _cells: Dictionary = {}  ## Vector2i -> Array of [slot, PackedInt32Array pieces]
 var _sweep: int = 0
-static var _meshes: Dictionary = {}  ## model path or tree biome -> Mesh
+static var _meshes: Dictionary = {}  ## model path -> Mesh
 static var _pending: Dictionary = {}  ## model paths requested but not yet taken
 
 
@@ -51,23 +53,34 @@ func _ready() -> void:
 	Events.mech_footstep.connect(func(pos: Vector3, _side: int) -> void: crush(pos, 3.0))
 	Events.monster_footstep.connect(func(pos: Vector3, strength: float) -> void: crush(pos, 5.0 + 6.0 * strength))
 	Events.monster_landed.connect(func(pos: Vector3) -> void: crush(pos, 30.0))
+	Settings.changed.connect(_on_settings_changed)
+
+
+func _on_settings_changed() -> void:
+	for slot: Slot in slots:
+		for g: MultiMeshInstance3D in slot.groves:
+			g.visibility_range_end = TreeKit.reach(GROVE)
 
 
 ## The fight core's pieces (def -> ScatterGen instances), tiled and shown.
 func add_core(placed: Dictionary) -> void:
 	for d: ScatterDef in placed:
-		var data: PackedFloat32Array = placed[d]
-		var tiles: Dictionary = {}  ## Vector2i -> Array of piece starts
-		for i: int in range(0, data.size(), ScatterGen.STRIDE):
-			var k := Vector2i(floori(data[i] / TILE), floori(data[i + 2] / TILE))
-			if not tiles.has(k):
-				tiles[k] = []
-			(tiles[k] as Array).append(i)
+		var tiles: Dictionary = _split(placed[d] as PackedFloat32Array, TILE)
 		for k: Vector2i in tiles:
-			var part := PackedFloat32Array()
-			for i: int in tiles[k] as Array:
-				part.append_array(data.slice(i, i + ScatterGen.STRIDE))
-			_add_slot(d, k, true, prepare(d, part))
+			_add_slot(d, k, true, prepare(d, tiles[k] as PackedFloat32Array))
+
+
+## `data`'s pieces by square cell `size` m wide: Vector2i -> data.
+static func _split(data: PackedFloat32Array, size: float) -> Dictionary:
+	var cells: Dictionary = {}
+	for b: int in range(0, data.size(), ScatterGen.STRIDE):
+		var c := Vector2i(floori(data[b] / size), floori(data[b + 2] / size))
+		if not cells.has(c):
+			cells[c] = []
+		(cells[c] as Array).append_array(data.slice(b, b + ScatterGen.STRIDE))
+	for c: Vector2i in cells:
+		cells[c] = PackedFloat32Array(cells[c] as Array)
+	return cells
 
 
 ## One kind of a streamed chunk's pieces (`prepared` from the worker), the
@@ -164,14 +177,28 @@ func _crush(slot: Slot, i: int, away: float) -> void:
 		slot.data[i * ScatterGen.STRIDE + 3] = away  # it lies the way it was pushed
 	var xf: Transform3D = _xform(slot.def, slot.data, i * ScatterGen.STRIDE, true)
 	slot.mm.set_instance_transform(i, xf)
-	if slot.far:
-		slot.far.set_instance_transform(i, xf)
+	if slot.def.tree:
+		var g: int = grove_of(slot, i)
+		slot.groves[g].multimesh.set_instance_transform(i - slot.starts[g], xf)
 	crushed_count += 1
 
 
-## [instances, MultiMesh buffer, crush cells] for a kind's pieces (thread
-## safe: chunk workers make them).
+## The grove tree `i` of a slot stands in.
+static func grove_of(slot: Slot, i: int) -> int:
+	return slot.starts.bsearch(i, false) - 1
+
+
+## [instances (trees sorted into their groves), MultiMesh buffer, crush
+## cells, groves' first pieces] for a kind's pieces (thread safe: chunk
+## workers make them).
 static func prepare(d: ScatterDef, data: PackedFloat32Array) -> Array:
+	var starts := PackedInt32Array()
+	if d.tree:
+		var groves: Dictionary = _split(data, GROVE)
+		data = PackedFloat32Array()
+		for c: Vector2i in groves:
+			starts.append(pieces(data))
+			data.append_array(groves[c] as PackedFloat32Array)
 	var cells: Dictionary = {}  ## Vector2i -> PackedInt32Array
 	for i: int in pieces(data):
 		var c := Vector2i(floori(data[i * ScatterGen.STRIDE] / CELL), floori(data[i * ScatterGen.STRIDE + 2] / CELL))
@@ -180,7 +207,7 @@ static func prepare(d: ScatterDef, data: PackedFloat32Array) -> Array:
 		(cells[c] as Array).append(i)
 	for c: Vector2i in cells:
 		cells[c] = PackedInt32Array(cells[c] as Array)
-	return [data, buffer(d, data, PackedByteArray()), cells]
+	return [data, buffer(d, data, PackedByteArray()), cells, starts]
 
 
 func _add_slot(d: ScatterDef, key: Vector2i, pinned: bool, prepared: Array) -> int:
@@ -191,39 +218,23 @@ func _add_slot(d: ScatterDef, key: Vector2i, pinned: bool, prepared: Array) -> i
 	slot.pinned = pinned
 	slot.data = data
 	slot.crushed.resize(pieces(data))
-	slot.mm = MultiMesh.new()
-	slot.mm.transform_format = MultiMesh.TRANSFORM_3D
-	slot.mm.mesh = mesh_for(d, biome)
-	slot.mm.instance_count = slot.crushed.size()
-	slot.mm.buffer = prepared[1]
-	slot.mmi = MultiMeshInstance3D.new()
+	slot.mmi = _drawn(d, TreeKit.mesh(biome, true) if d.tree else mesh_for(d), prepared[1] as PackedFloat32Array)
+	slot.mm = slot.mmi.multimesh
 	slot.mmi.name = "%s_%d_%d%s" % [d.id, key.x, key.y, "" if pinned else "s"]
-	slot.mmi.multimesh = slot.mm
-	slot.mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if d.shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	slot.mmi.visibility_range_end = d.visibility + TILE * 0.7  # a group is culled as one: keep its far edge in
-	slot.mmi.visibility_range_end_margin = d.visibility * 0.15
-	slot.mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	slot.mmi.visible = pinned
 	add_child(slot.mmi)
-	var stand_in: Mesh = mesh_for(d, biome, true) if d.impostor > 0.0 else null
-	if stand_in:  # spec v2.3 4.3: past `impostor` the group draws its stand-ins
-		slot.far = MultiMesh.new()
-		slot.far.transform_format = MultiMesh.TRANSFORM_3D
-		slot.far.mesh = stand_in
-		slot.far.instance_count = slot.crushed.size()
-		slot.far.buffer = prepared[1]
-		var far := MultiMeshInstance3D.new()
-		far.name = slot.mmi.name + "_far"
-		far.multimesh = slot.far
-		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		far.visibility_range_begin = d.impostor
-		far.visibility_range_begin_margin = d.impostor * 0.1
-		far.visibility_range_end = slot.mmi.visibility_range_end
-		far.visibility_range_end_margin = slot.mmi.visibility_range_end_margin
-		far.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-		slot.mmi.visibility_range_end = d.impostor
-		slot.mmi.visibility_range_end_margin = d.impostor * 0.1
-		slot.mmi.add_child(far)  # shown and hidden with it
+	if d.tree:  # the same trees whole, by grove; `foliage` shows each as one or the other
+		slot.starts = prepared[3]
+		for g: int in slot.starts.size():
+			var to: int = slot.starts[g + 1] if g + 1 < slot.starts.size() else slot.crushed.size()
+			var near := _drawn(d, TreeKit.mesh(biome), (prepared[1] as PackedFloat32Array).slice(slot.starts[g] * 12, to * 12))
+			near.visibility_range_end = TreeKit.reach(GROVE)
+			slot.groves.append(near)
+			slot.mmi.add_child(near)  # shown and hidden with it
+	else:
+		slot.mmi.visibility_range_end_margin = d.visibility * 0.15
+		slot.mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	var s: int = slots.size()
 	slots.append(slot)
 	var cells: Dictionary = prepared[2]
@@ -232,6 +243,18 @@ func _add_slot(d: ScatterDef, key: Vector2i, pinned: bool, prepared: Array) -> i
 			_cells[c] = []
 		(_cells[c] as Array).append([s, cells[c]])
 	return s
+
+
+static func _drawn(d: ScatterDef, mesh: Mesh, instances: PackedFloat32Array) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = floori(instances.size() / 12.0)
+	mm.buffer = instances
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if d.shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mmi
 
 
 ## A MultiMesh buffer for `data` (thread safe: chunk workers make them).
@@ -278,23 +301,17 @@ static func pieces(data: PackedFloat32Array) -> int:
 	return floori(data.size() / float(ScatterGen.STRIDE))
 
 
-## The kind's mesh: its GLB (the biome's tree for a tree) with every piece
-## but the LOD_ stand-ins merged, one surface per material.
-static func mesh_for(d: ScatterDef, p_biome: StringName, stand_in: bool = false) -> Mesh:
-	var path: String = str(Prop.BIOME_TREES.get(p_biome, Prop.BIOME_TREES[&"city"])) if d.tree else d.model
-	if not _meshes.has(path):
-		var requested: bool = _pending.erase(path)
-		var st: SceneState = ((ResourceLoader.load_threaded_get(path) if requested else load(path)) as PackedScene).get_state()
-		_meshes[path] = _merge(_parts(st, false))
-		_meshes[path + "#lod"] = _merge(_parts(st, true))
-	return _meshes[path + ("#lod" if stand_in else "")] as Mesh
+## A model's GLB with every piece merged, one surface per material.
+static func mesh_for(d: ScatterDef) -> Mesh:
+	if not _meshes.has(d.model):
+		var requested: bool = _pending.erase(d.model)
+		_meshes[d.model] = _merge(_parts(((ResourceLoader.load_threaded_get(d.model) if requested else load(d.model)) as PackedScene).get_state()))
+	return _meshes[d.model] as Mesh
 
 
 ## One mesh of the parts, one surface per material (the part itself when it
-## is the only one and untransformed); null for none.
+## is the only one and untransformed).
 static func _merge(parts: Array) -> Mesh:
-	if parts.is_empty():
-		return null
 	if parts.size() == 1 and (parts[0][1] as Transform3D).is_equal_approx(Transform3D.IDENTITY):
 		return parts[0][0]
 	var am := ArrayMesh.new()
@@ -315,9 +332,8 @@ static func request(defs: Array[ScatterDef]) -> void:
 			_pending[d.model] = true
 
 
-## [mesh, transform] of every MeshInstance3D in the scene but the LOD_
-## stand-ins (only those with `stand_ins`), read from its state.
-static func _parts(st: SceneState, stand_ins: bool) -> Array:
+## [mesh, transform] of every MeshInstance3D in the scene, read from its state.
+static func _parts(st: SceneState) -> Array:
 	var parts: Array = []
 	var xf: Dictionary = {}  ## node path -> transform under the root
 	for i: int in st.get_node_count():
@@ -333,7 +349,7 @@ static func _parts(st: SceneState, stand_ins: bool) -> Array:
 		var up: NodePath = st.get_node_path(i, true)
 		t = (xf.get(up, Transform3D.IDENTITY) as Transform3D) * t if i > 0 else Transform3D.IDENTITY
 		xf[path] = t
-		if mesh and st.get_node_type(i) == &"MeshInstance3D" and String(st.get_node_name(i)).begins_with("LOD_") == stand_ins:
+		if mesh and st.get_node_type(i) == &"MeshInstance3D":
 			parts.append([mesh, t])
 	return parts
 

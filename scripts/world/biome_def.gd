@@ -25,12 +25,8 @@ const DIR: String = "res://data/world/biomes/"
 @export var archetypes: Array[BuildingArchetype]
 ## Its dressing instead of the district's (spec v2.3 4.1; empty: keep it).
 @export var density: Array[ScatterDef]
-@export var ground: Color
-@export var edge: Color
 ## Extra fog density (dense forest, swamp haze).
 @export var fog_add: float
-## Share of `ground` mixed into the parks' grass (0: the season's foliage).
-@export var park_tint: float
 
 @export_group("Weather")
 ## Season weights instead of the table's (empty: the table's).

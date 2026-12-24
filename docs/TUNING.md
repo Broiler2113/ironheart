@@ -41,6 +41,7 @@ losing.
 | decal_cap | Size of the projected decal pool (spec v2.2 3.4: 80 / 200 / 400 / 600); older decals bake into flat quads that stay on the map |
 | texture_mipmap_bias | Runtime texture mipmap bias (positive downsizes texture mips on Low/Medium to save VRAM) |
 | mesh_lod_threshold | Viewport mesh LOD pixel threshold (higher switches to coarser LODs earlier) |
+| tree_detail | Trees nearer than this (m) are drawn whole, farther ones as their two far cards (`TreeKit`) |
 | render_scale | 3D render resolution share of the output; below 1.0 the image is upscaled with FSR2 (spec v2.3 2.1: 0.75 on Medium). The governor's ceiling |
 | ambient_life | Share of `AmbientConfig`'s traffic and crowds (0.3 / 0.6 / 1 / 1); the governor's AMBIENT knob scales it further at runtime |
 
@@ -48,12 +49,12 @@ Shipped values (checked against the `.tres` files by `tests/unit/test_vfx.gd`,
 which also checks that applying a tier sets them on the renderer and the VFX
 manager):
 
-| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | DOF | MSAA | Particles | Debris cap | Decal cap | Mip bias | Mesh LOD | Render scale |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.35 | 60 | 80 | 1.0 | 3.5 | 0.6 |
-| Medium | off | on | off | off | on | on | 250 | 2048 | 2 | off | 0 | 1.0 | 100 | 200 | 0.5 | 2.0 | 0.75 |
-| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.5 | 150 | 400 | 0.0 | 1.0 | 1.0 |
-| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 2.5 | 220 | 600 | -0.25 | 0.75 | 1.0 |
+| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | DOF | MSAA | Particles | Debris cap | Decal cap | Mip bias | Mesh LOD | Render scale | Trees |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.35 | 60 | 80 | 1.0 | 3.5 | 0.6 | 60 |
+| Medium | off | on | off | off | on | on | 250 | 2048 | 2 | off | 0 | 1.0 | 100 | 200 | 0.5 | 2.0 | 0.75 | 110 |
+| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.5 | 150 | 400 | 0.0 | 1.0 | 1.0 | 160 |
+| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 2.5 | 220 | 600 | -0.25 | 0.75 | 1.0 | 220 |
 
 Medium is the default tier (the spec's 60 FPS target on a mid-range GPU).
 Every tier also uses the cheaper renderer settings in `project.godot`
@@ -548,7 +549,7 @@ highway and dam concrete throughout.
 | column_spacing, max_span | Columns every N cells; how many cells a floor reaches from a grounded column |
 | setback_at | Floor share above which the floors step in one cell (0 = none) |
 | kit | Facade kit: "apartments" (plaster) or "factory" (brick), `assets/models/city/kit_<kit>.glb` |
-| facade_color, color_jitter, glass_color, windows_per_cell, lit_chance | Look: facade_color multiplies the kit's textures (above 1 lightens); no windows (0) draws plain walls |
+| facade_color, facade_paints, color_jitter, glass_color, windows_per_cell, lit_chance | Look: facade_color multiplies the kit's textures (above 1 lightens; far buildings show up to 4), or one of facade_paints per building does (alpha: how much of the texture's own colour stays under it); no windows (0) draws plain walls |
 | roof | FLAT, WATER_TOWER or ANTENNA |
 | weakness | Damage multiplier for its cells |
 | column_hp, wall_hp, slab_hp | Cell HP (±15% seeded jitter) |
@@ -653,15 +654,14 @@ off sets off its neighbours on the gas mains.
 
 ## Horizon — `data/world/horizon.tres` (`HorizonDef`)
 
-The fight arena's cosmetic far rim. `HorizonWorld` wraps a 360-degree city
-skyline and mountain skirt around the playable half extent, so no square map
-edge is visible. Rings are data-driven, static, non-colliding and batched.
+What stands past a mission map's edge: `HorizonWorld` wraps a ring of real
+mountains (its `RANGES` say which range, ground and woods a biome gets) and,
+round a city or the dam valley, a skyline of far buildings.
 
 | Field | Purpose | Safe range |
 |---|---|---|
-| ground_margin | Ground past the mission map's edge, under the horizon rings (m) | 1200 – 2500 |
-| skyline_count, skyline_radius, skyline_height, skyline_width | Distant towers: count, distance beyond the playable half extent (m), height range (m), width range (m) | 80 – 300, 80 – 700, 30 – 280, 20 – 120 |
-| mountain_count, mountain_radius, mountain_height, mountain_width | Distant ridges: count, distance beyond the playable half extent (m), height range (m), base width range (m) | 60 – 240, 500 – 1800, 80 – 600, 120 – 700 |
+| ground_margin | Ground past the mission map's edge, under the mountains' foot (m) | 1200 – 2500 |
+| skyline_count, skyline_radius, skyline_height, skyline_width | Distant towers: count round a Small map (more round a larger one), distance past the edge (m), height range (m), width range (m) | 80 – 600, 80 – 700, 30 – 280, 20 – 120 |
 
 ## Large city — `data/world/world_layout.tres` (`WorldLayout`, `ZoneDef`)
 
@@ -690,7 +690,7 @@ and building archetypes come from `CityLayout`.
 | archetypes | Building archetypes its lots pick from (evenly) | — |
 | park_chance, two_lot_chance, four_lot_chance | A block is a park; splits in two; in four | 0 – 0.3, 0 – 0.6, 0 – 1 |
 | fill_chance | A lot gets a building | 0.4 – 0.9 |
-| pad_color | The block's paving colour in the chunk mesh | — |
+| pad | What fills its blocks' slabs inside the kerb and sidewalk (`Ground.Layer`; -1: no slabs) | -1 – 11 |
 | scatter | Its dressing (`ScatterDef`s): kerbs, yards, parks, roofs | — |
 
 ### Ambient life — `data/city/ambient.tres` (`AmbientConfig`)
@@ -737,7 +737,6 @@ lot, forest parks 8,000 trees a km² (8 per 1,000 m²).
 | scale | Uniform scale range | 0.5 – 20 |
 | shadow | Casts shadows (keep off for small dressing) | — |
 | visibility | Drawn out to this (m); in a streamed chunk past the near ring only if farther | 80 – 700 |
-| impostor | Past this (m) a 256 m group draws the model's `LOD_` stand-ins (trees' billboards; 0: none). Groups switch as one, so keep it past 180 | 0, 200 – 400 |
 
 ## Weather — `data/weather/weather_table.tres` (`WeatherTable`, `WeatherDef`, `SeasonDef`, `TimeOfDayDef`)
 
@@ -792,7 +791,6 @@ stream (same seed, same plan); the weather may change part-way through.
 |---|---|---|
 | id, weight | Name and roll weight | 0 – 3 |
 | sun_pitch, sun_color, sun_energy | Sun angle (degrees, negative above the horizon), colour and energy | -70 – -5, —, 0.1 – 2 |
-| sky_top, sky_horizon | Sky colours | — |
 | ambient_energy | Ambient light | 0.1 – 1 |
 | window_glow | Lit window brightness (2.2 reads as dusk) | 0 – 4 |
 
@@ -812,9 +810,7 @@ numbers below are the shipped biomes'.
 | layout | `CityLayout` fields set over the district's (null drops the landmark or highway) | — |
 | archetypes | Building archetypes instead of the district's (empty keeps them) | — |
 | density | Its dressing (`ScatterDef`s) instead of the district's (empty keeps it) | — |
-| ground, edge | Ground and edge rubble colour | — |
 | fog_add | Fog density added to the weather's | 0 – 0.004 |
-| park_tint | Share of `ground` mixed into park grass | 0 – 1 |
 | seasons | Season weights instead of the table's (empty keeps them) | — |
 | weathers | Weather weights set over the season's; sandstorm and ash only come this way | 0 – 4 |
 | moisture_add | Added to ground moisture (fire spread) | -0.1 – 0.4 |
@@ -1437,7 +1433,8 @@ Filmic tonemapping, colour-grading 1D LUT, fog, and directional light presets pe
 | brightness, contrast, saturation | Global colour grading adjustments | 0.85 – 1.2, 0.95 – 1.25, 0.65 – 1.05 |
 | color_correction | 1D colour-correction `GradientTexture1D` LUT | 64-px gradient |
 | fog_enabled, fog_color, fog_density, fog_sky_affect | Atmospheric haze and sky blend | density 0.0004 – 0.003 |
-| ambient_energy, sky_energy | Sky/HDRI ambient and background energy multipliers | 0.2 – 1.2 |
+| ambient_energy | Ambient light of the style test | 0.2 – 1.2 |
+| sky_energy | How bright the preset's sky panorama is drawn (each photograph has its own exposure) | 0.1 – 1.2 |
 | sun_color, sun_energy, sun_pitch_deg, sun_yaw_deg | Key directional light hue, strength, and elevation/azimuth | energy 0.4 – 2.5 |
 
 ## Real-Asset Performance & Memory Budgets (Asset Pass A11)

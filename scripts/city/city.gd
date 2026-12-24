@@ -13,9 +13,6 @@ extends Node3D
 const LAYOUT_PATH: String = "res://data/city/city_layout.tres"
 const FOG_CAP: int = 6
 const FOG_TIME: float = 9.0
-const SIDEWALK := Color(0.33, 0.32, 0.31)
-const GRASS := Color(0.2, 0.27, 0.13)
-const EDGE_ROCK := Color(0.3, 0.27, 0.24)
 var layout: CityLayout = null
 ## The biome (null: the plain city) and what BiomeGen placed for it.
 var biome: BiomeDef = null
@@ -60,11 +57,6 @@ func build(p_layout: CityLayout = null, p_biome: BiomeDef = null) -> void:
 	if biome:
 		features = BiomeGen.plan(biome, layout, plan, city_seed)
 	_build_ground_cover()
-	# Arena builds paint a 360-degree HorizonWorld past the city. A hard
-	# rubble rectangle at the playable half extent reads as the map ending,
-	# especially in natural biomes, so only standalone city builds keep it.
-	if biome == null:
-		_build_edge()
 	for spec: Dictionary in plan["buildings"]:
 		var b := Building.new()
 		b.name = "Building%d" % buildings.size()
@@ -86,6 +78,7 @@ func build(p_layout: CityLayout = null, p_biome: BiomeDef = null) -> void:
 ## pool and the integrity slicing only.
 func build_streamed(p_layout: CityLayout, p_seed: int) -> void:
 	_base(p_layout)
+	TreeKit.mesh(&"city")  # loaded here, not with the first park to stream in
 	city_seed = p_seed
 	_rng.seed = city_seed + 2
 	set_process(false)
@@ -164,10 +157,7 @@ func _build_props() -> void:
 		var st: PropStats = by_kind.get(spec["kind"]) as PropStats
 		if st == null:
 			continue
-		var c: Color = Color.WHITE  # the models wear their own textures
-		if st.kind == PropStats.Kind.TREE:
-			c = snowed(WeatherManager.season_def().foliage, 0.5)
-		prop_field.add(st, self, c, int(spec["seed"]), spec["pos"] as Vector3, float(spec["rot"]))
+		prop_field.add(st, self, Color.WHITE, int(spec["seed"]), spec["pos"] as Vector3, float(spec["rot"]))
 	prop_field.build()
 
 
@@ -216,11 +206,6 @@ func _build_sims() -> void:
 	for p: Prop in props:
 		if p.stats.kind == PropStats.Kind.LAMP:
 			(_district_nodes[utilities.nearest(UtilityGraph.Kind.DISTRICT, _xz(p.position))] as Array).append(p)
-
-
-## A ground colour under the season's snow cover (`share` of it for trees).
-static func snowed(c: Color, share: float = 1.0) -> Color:
-	return c.lerp(Color(0.86, 0.88, 0.92), WeatherManager.season_def().snow_cover * share)
 
 
 static func _xz(v: Vector3) -> Vector2:
@@ -466,75 +451,18 @@ func _fog_done(fog: FogVolume) -> void:
 # --- static scenery -------------------------------------------------------------
 
 ## Sidewalk slabs under every block, grass on the parks.
+## The blocks' slabs; the wild biomes have none (`Ground.plane` is their ground).
 func _build_ground_cover() -> void:
-	var rects: Array = []
+	if biome and biome.id != &"city":
+		return
+	var pads := WorldGen.Boxes.new()
 	for r: Rect2 in plan["blocks"]:
-		rects.append([r, 0.25, snowed(SIDEWALK)])
-	for r: Rect2 in plan["parks"]:
-		var grass: Color = WeatherManager.season_def().foliage.darkened(0.3)
-		rects.append([r.grow(-4.0), 0.4, snowed(grass.lerp(biome.ground, biome.park_tint) if biome else grass)])
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = BoxMesh.new()
-	mm.instance_count = rects.size()
-	for i: int in rects.size():
-		var r: Rect2 = rects[i][0]
-		var h: float = rects[i][1]
-		var c: Vector2 = r.get_center()
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(r.size.x, h, r.size.y)), Vector3(c.x, h * 0.5, c.y)))
-		mm.set_instance_color(i, rects[i][2] as Color)
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "GroundCover"
-	mmi.multimesh = mm
-	var ground_slug: String = "hangar_concrete_floor"
-	if biome != null:
-		match biome.id:
-			&"forest":
-				ground_slug = "sparse_grass"
-			&"desert":
-				ground_slug = "sand_01"
-			&"tundra":
-				ground_slug = "snow_02"
-			&"volcanic":
-				ground_slug = "volcanic_rock_tiles"
-			&"swamp":
-				ground_slug = "brown_mud_02"
-			&"mountains", &"dam":
-				ground_slug = "rock_face_03"
-	mmi.material_override = MeshUtil.pbr_mat(ground_slug, Color(1.25, 1.25, 1.25), 0.94, 0.0, 0.14, true, true)
-	add_child(mmi)
-
-
-## Collapsed rubble walls just inside the arena bounds (the barrier the
-## mech stops at), steep enough to read as impassable.
-func _build_edge() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = city_seed + 1
-	var xf: Array[Transform3D] = []
-	var reach: float = layout.half_size + 4.0
-	for side: int in 4:
-		var along: float = -reach
-		while along < reach:
-			var w: float = rng.randf_range(30.0, 60.0)
-			var size := Vector3(w, rng.randf_range(14.0, 38.0), rng.randf_range(22.0, 34.0))
-			var p := Vector3(along + w * 0.5, 0.0, reach + size.z * 0.25)
-			var t := Transform3D(Basis(Vector3.UP, rng.randf_range(-0.15, 0.15)).scaled(size), Vector3.ZERO)
-			xf.append(Transform3D(Basis(Vector3.UP, PI * 0.5 * float(side)), Vector3.ZERO) * Transform3D(t.basis, p))
-			along += w * 0.7
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = Building.frustum_mesh(Building.frustum_points(Vector2(0.5, 0.5), Vector2(0.18, 0.12), 1.0))
-	mm.instance_count = xf.size()
-	for i: int in xf.size():
-		mm.set_instance_transform(i, xf[i])
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "EdgeRubble"
-	mmi.multimesh = mm
-	var edge_tint: Color = snowed(biome.edge if biome else EDGE_ROCK, 0.5).lerp(Color.WHITE, 0.35)
-	var edge_slug: String = "volcanic_rock_tiles" if biome != null and biome.id == &"volcanic" else ("snow_02" if biome != null and biome.id == &"tundra" else "rock_face_03")
-	mmi.material_override = MeshUtil.pbr_mat(edge_slug, edge_tint, 0.98, 0.0, 0.10, true, false)
-	add_child(mmi)
+		pads.pad(r, Ground.Layer.GRASS if (plan["parks"] as Array).has(r) else Ground.Layer.PAVING)
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, pads.arrays())
+	var mi := MeshUtil.add(mesh, Ground.pads(), self)
+	mi.name = "GroundCover"
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 # --- debug ------------------------------------------------------------------------

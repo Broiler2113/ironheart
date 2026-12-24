@@ -7,3 +7,7 @@ tests/screens/*.png
 # Extracted from the committed source archives by hand before tools/derive_kaiju.py
 assets/_source/oga_*/*.blend
 __pycache__/
+
+# Raw sources over 50 MB: tools/fetch_nature.py downloads them again
+assets/_source/ph_fir_tree_01/
+assets/_source/ph_tree_small_02/

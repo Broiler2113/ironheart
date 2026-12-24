@@ -50,7 +50,7 @@ park_chance = 0.06
 two_lot_chance = 0.4
 four_lot_chance = 0.55
 fill_chance = 0.95
-pad_color = Color(0.33, 0.32, 0.31, 1)
+pad = 1
 scatter = Array[ExtResource("s_scatter")]([ExtResource("sc_kerb_trash_bag"), ExtResource("sc_kerb_box"), ExtResource("sc_kerb_trash_can"), ExtResource("sc_kerb_hydrant"), ExtResource("sc_kerb_bench"), ExtResource("sc_kerb_barrier"), ExtResource("sc_kerb_planter"), ExtResource("sc_roof_tank"), ExtResource("sc_roof_barrel"), ExtResource("sc_roof_crate"), ExtResource("sc_park_tree"), ExtResource("sc_park_shrub"), ExtResource("sc_park_bench"), ExtResource("sc_park_trash_can")])
 
 [sub_resource type="Resource" id="suburbs"]
@@ -61,7 +61,7 @@ park_chance = 0.2
 two_lot_chance = 0.0
 four_lot_chance = 1.0
 fill_chance = 0.5
-pad_color = Color(0.24, 0.3, 0.17, 1)
+pad = 2
 scatter = Array[ExtResource("s_scatter")]([ExtResource("sc_sub_trash_can"), ExtResource("sc_sub_trash_bag"), ExtResource("sc_sub_hydrant"), ExtResource("sc_sub_planter"), ExtResource("sc_yard_tree"), ExtResource("sc_yard_shrub"), ExtResource("sc_yard_tank"), ExtResource("sc_yard_rim"), ExtResource("sc_park_tree"), ExtResource("sc_park_shrub"), ExtResource("sc_park_bench")])
 
 [sub_resource type="Resource" id="industrial"]
@@ -72,7 +72,7 @@ park_chance = 0.1
 two_lot_chance = 0.5
 four_lot_chance = 0.0
 fill_chance = 0.6
-pad_color = Color(0.36, 0.34, 0.3, 1)
+pad = 0
 scatter = Array[ExtResource("s_scatter")]([ExtResource("sc_ind_fence"), ExtResource("sc_ind_barrier"), ExtResource("sc_ind_trash_bag"), ExtResource("sc_yard_barrel"), ExtResource("sc_yard_crate"), ExtResource("sc_yard_plastic_crate"), ExtResource("sc_yard_lpg"), ExtResource("sc_yard_propane"), ExtResource("sc_yard_rims"), ExtResource("sc_yard_box"), ExtResource("sc_yard_bag"), ExtResource("sc_roof_tank"), ExtResource("sc_roof_barrel"), ExtResource("sc_park_shrub")])
 
 [resource]

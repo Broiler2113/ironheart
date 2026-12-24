@@ -93,7 +93,7 @@ static func flat(ci: CanvasItem, r: Rect2, col: Color, filled: bool = true, widt
 static func poly(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
 	var uvs := PackedVector2Array()
 	uvs.resize(pts.size())
-	RenderingServer.canvas_item_add_polygon(ci.get_canvas_item(), pts, PackedColorArray([col]), uvs, tex(&"line").get_rid())
+	_fan(ci, tex(&"line"), pts, uvs, col)
 
 
 ## A dot: a filled `sides`-gon of radius `r`.
@@ -149,8 +149,17 @@ static func fill(ci: CanvasItem, id: StringName, pts: PackedVector2Array, col: C
 
 
 static func _quad(ci: CanvasItem, t: Texture2D, pts: PackedVector2Array, col: Color) -> void:
-	var uvs := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
-	RenderingServer.canvas_item_add_polygon(ci.get_canvas_item(), pts, PackedColorArray([col]), uvs, t.get_rid())
+	_fan(ci, t, pts, PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]), col)
+
+
+## A convex outline as a triangle fan. canvas_item_add_polygon would work the
+## triangles out itself, and print an error for a sliver (a nearly empty bar).
+static func _fan(ci: CanvasItem, t: Texture2D, pts: PackedVector2Array, uvs: PackedVector2Array, col: Color) -> void:
+	var tris := PackedInt32Array()
+	for i: int in range(1, pts.size() - 1):
+		tris.append_array([0, i, i + 1])
+	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), tris, pts, PackedColorArray([col]), uvs,
+		PackedInt32Array(), PackedFloat32Array(), t.get_rid())
 
 
 static func _nine(ci: CanvasItem, t: Texture2D, rect: Rect2, margin: float, col: Color) -> void:

@@ -9,7 +9,7 @@ extends GutTest
 
 const TIER_FIELDS: Array[String] = ["sdfgi", "ssao", "ssr", "volumetric_fog", "glow", "fog", "shadow_distance",
 	"shadow_atlas_size", "shadow_splits", "dof", "msaa", "particle_mult", "debris_cap", "decal_cap",
-	"texture_mipmap_bias", "mesh_lod_threshold", "render_scale"]
+	"texture_mipmap_bias", "mesh_lod_threshold", "render_scale", "tree_detail"]
 
 var _gore: int
 var _quality: int

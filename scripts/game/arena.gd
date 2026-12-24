@@ -211,10 +211,9 @@ func _build_outskirts() -> void:
 		var zone := world.suburbs.duplicate() as ZoneDef
 		zone.archetypes = biome.archetypes
 		zone.park_chance = float(biome.layout.get(&"park_chance", zone.park_chance))
-		zone.pad_color = biome.ground
+		zone.pad = -1
 		zone.scatter = biome.density
 		gen.zone_override = zone
-	gen.grass = City.snowed(WeatherManager.season_def().foliage.darkened(0.3))
 	streamer = ChunkStreamer.new()
 	streamer.name = "Outskirts"
 	add_child(streamer)
@@ -298,18 +297,6 @@ func _apply_quality() -> void:
 	governor.apply(get_viewport(), env_nodes, Settings.quality_preset())
 
 
-const BIOME_GROUND_TEX: Dictionary = {
-	&"city": "worn_asphalt",
-	&"forest": "sparse_grass",
-	&"mountains": "rock_face_03",
-	&"tundra": "snow_02",
-	&"volcanic": "volcanic_rock_tiles",
-	&"desert": "sand_01",
-	&"swamp": "brown_mud_02",
-	&"dam": "hangar_concrete_floor",
-}
-
-
 func _build_ground() -> void:
 	var ground := StaticBody3D.new()
 	ground.name = "Ground"
@@ -322,11 +309,9 @@ func _build_ground() -> void:
 	cs.shape = shape
 	cs.position = Vector3(0.0, -1.0, 0.0)
 	ground.add_child(cs)
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(extent, extent)
-	var slug: String = str(BIOME_GROUND_TEX.get(biome.id if biome else &"city", "worn_asphalt"))
-	var tint: Color = City.snowed(biome.ground, 0.6).lerp(Color.WHITE, 0.42)
-	MeshUtil.add(plane, MeshUtil.pbr_mat(slug, tint, 0.94, 0.0, 0.08, true, false), ground)
+	var layout := load(City.LAYOUT_PATH) as CityLayout
+	var streets: float = map_half - (load(StreamWorld.WORLD_PATH) as WorldLayout).edge_margin if build_city else 0.0
+	ground.add_child(Ground.plane(extent, biome.id if biome else &"city", layout, CityGenerator.grid_offset(layout), streets))
 	add_child(ground)
 
 

@@ -138,3 +138,15 @@ func test_hud_draws_no_vector_shapes() -> void:
 	var shape := RegEx.create_from_string("\\bdraw_(line|rect|arc|circle|polyline|polygon|colored_polygon|multiline|dashed_line)\\(")
 	for p: String in ["res://scripts/ui/hud_canvas.gd", "res://scripts/ui/cockpit_screen.gd", "res://scripts/ui/map_view.gd"]:
 		assert_null(shape.search(FileAccess.get_file_as_string(p)), "%s draws vector shapes" % p)
+
+
+func test_slivers_draw_without_an_error() -> void:
+	# A bar at almost nothing: the renderer's own triangulation refused it.
+	var ci := Control.new()
+	ci.draw.connect(func() -> void:
+		for w: float in [0.0, 1e-8, 1e-4, 0.01, 1.0]:
+			HudDraw.flat(ci, Rect2(10.0, 10.0, w, 12.0), Color.WHITE)
+			HudDraw.dot(ci, Vector2(40.0, 40.0), w, Color.WHITE))
+	add_child_autofree(ci)
+	await wait_process_frames(2)
+	assert_engine_error_count(0)

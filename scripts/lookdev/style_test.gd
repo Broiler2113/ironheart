@@ -7,7 +7,6 @@ extends Node3D
 ## concrete/brick/glass/asphalt street block, organic kaiju hide boulder, chrome & grey
 ## calibration spheres, palette swatches, and a retro-phosphor UI typography card.
 
-const HDRI_PATH: String = "res://assets/textures/skies/overcast_industrial_courtyard_1k.hdr"
 const THEME_PATH: String = "res://data/art/ui_theme.tres"
 
 var active_grading: StringName = &"overcast"
@@ -31,15 +30,8 @@ func _ready() -> void:
 
 
 func _build_lighting() -> void:
-	var sky_mat := PanoramaSkyMaterial.new()
-	if ResourceLoader.exists(HDRI_PATH):
-		sky_mat.panorama = load(HDRI_PATH) as Texture2D
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
-
 	_env = Environment.new()
 	_env.background_mode = Environment.BG_SKY
-	_env.sky = sky
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	_env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
@@ -69,11 +61,12 @@ func apply_grading(preset_id: StringName) -> void:
 		return
 	active_grading = preset_id
 	g.apply_to(_env, _sun)
+	EnvironmentBuilder.set_sky(_env, preset_id)
 	if _env != null:
 		_env.ambient_light_color = g.fog_color.lerp(g.sun_color, 0.45)
 		_env.ambient_light_sky_contribution = 0.45 if preset_id == &"dusk" or preset_id == &"night" else 0.85
 	if _grading_label != null:
-		_grading_label.text = "GRADING: %s  |  HDRI: OVERCAST INDUSTRIAL COURTYARD (CC0)" % g.display_name.to_upper()
+		_grading_label.text = "GRADING: %s" % g.display_name.to_upper()
 
 
 func _mat(id: String) -> Material:

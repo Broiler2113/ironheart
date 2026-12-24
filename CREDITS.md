@@ -205,6 +205,8 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
   - Modifications: None (raw source files).
 - **Broken glass: batch of 7 seamless textures with normal maps** (`texture`) — by Keith333. License: [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/). Source: [OpenGameArt.org](https://opengameart.org/content/broken-glass-batch-of-7-seamless-textures-with-normalmaps).
   - Modifications: None (raw source files).
+- **Water - Batch of 15 Seamless Textures with normalmaps** (`texture`) — by Keith333. License: [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/). Source: [OpenGameArt.org](https://opengameart.org/content/water-batch-of-15-seamless-textures-with-normalmaps).
+  - Modifications: Four of the pictures scaled to 1024 px squares and renamed; the foam in grey.
 - **Game-Icons.net icons (70 SVGs)** (`ui`) — by DarkZaitzev, Delapouite, Lorc, PriorBlue, Quoting, Sbed, Skoll (via Game-Icons.net). License: [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/). Source: [Game-Icons.net (github.com/game-icons/icons)](https://github.com/game-icons/icons).
   - Modifications: tools/fetch_icons.py: background square removed, rasterised at 128 px on import; unmodified originals in assets/_source/game_icons/.
 - **Console screen drawings (traced from the game's mech, kaiju and weapon models)** (`ui`) — by Esteban Lopez (elopez7); Colorado Stark; Poly Haven artists (see the sources); Esteban Lopez (UNIT 666, OpenGameArt.org); sunburn. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Derived from this game's sourced models](https://opengameart.org/content/unit-666-mech).
@@ -214,17 +216,15 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 
 ## Public Domain / CC0 Acknowledgments
 
-- **Industrial Sunset 02** (`hdri`) — by Sergej Majboroda. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/industrial_sunset_02).
-- **Kiara 1 Dawn** (`hdri`) — by Greg Zaal. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/kiara_1_dawn).
+- **Belfast Sunset (Pure Sky)** (`hdri`) — by Greg Zaal, Dimitrios Savva, Jarod Guest. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/belfast_sunset_puresky).
 - **Kloofendal 48d Partly Cloudy (Pure Sky)** (`hdri`) — by Greg Zaal, Jarod Guest. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky).
-- **Kloofendal Overcast** (`hdri`) — by Greg Zaal. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/kloofendal_overcast).
-- **Modern Buildings Night** (`hdri`) — by Greg Zaal. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modern_buildings_night).
-- **Overcast Industrial Courtyard** (`hdri`) — by Grzegorz Wronkowski. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/overcast_industrial_courtyard).
+- **Kloppenheim 06 (Pure Sky)** (`hdri`) — by Greg Zaal, Jarod Guest. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/kloppenheim_06_puresky).
+- **Kloppenheim 07 (Pure Sky)** (`hdri`) — by Greg Zaal, Jarod Guest. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/kloppenheim_07_puresky).
+- **Mud Road (Pure Sky)** (`hdri`) — by Sergey Rudavin, Jarod Guest. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/mud_road_puresky).
+- **Overcast Soil (Pure Sky)** (`hdri`) — by Jarod Guest, Sergej Majboroda. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/overcast_soil_puresky).
 - **Kenney Crosshair Pack (used files)** (`icon`) — by Kenney (www.kenney.nl). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [kenney.nl](https://kenney.nl/assets/crosshair-pack).
 - **Kenney Pattern Pack (used files)** (`icon`) — by Kenney (www.kenney.nl). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [kenney.nl](https://kenney.nl/assets/pattern-pack).
 - **Kenney UI Pack: Sci-fi (used files)** (`icon`) — by Kenney (www.kenney.nl). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [kenney.nl](https://kenney.nl/assets/ui-pack-sci-fi).
-- **IRONHEART Inland Biome Nature & Landmark Kit (12 GLBs)** (`model`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Blender 4.0.2 bpy Authoring)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_biome_kits.py).
-- **Generated tree prop (replaced in R8)** (`model`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py).
 - **City kit: building cells, roof dressing, street props, cars, rubble** (`model`) — by Poly Haven artists (see the sources); GGBotNet, Mehozavr (OpenGameArt.org). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Poly Haven](https://polyhaven.com/a/modular_urban_apartments_facade).
 - **Cockpit interiors and controls** (`model`) — by Quaternius (Modular SciFi MegaKit); Poly Haven artists (see the sources). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/modular-sci-fi-megakit).
 - **Animated Human** (`model`) — by Quaternius. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/animated-human-low-poly).
@@ -243,7 +243,9 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Drill Press 01** (`model`) — by Viktor. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/drill_press_01).
 - **Exterior Aircon Unit** (`model`) — by Monsta3D. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/exterior_aircon_unit).
 - **Fern 02** (`model`) — by Rob Tuytel, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/fern_02).
+- **Fir Tree 01** (`model`) — by Rob Tuytel, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/fir_tree_01).
 - **Fire Hydrant** (`model`) — by Gonçalo Felício. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/fire_hydrant).
+- **Island Tree 02** (`model`) — by Rob Tuytel, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/island_tree_02).
 - **Metal Trash Can** (`model`) — by GurJas Studios. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/metal_trash_can).
 - **Modular Airduct Circular 01** (`model`) — by Riley Queen. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modular_airduct_circular_01).
 - **Modular Chainlink Fence** (`model`) — by James Ray Cock, Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modular_chainlink_fence).
@@ -252,6 +254,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Modular Factory Facade** (`model`) — by James Ray Cock. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modular_factory_facade).
 - **Modular Industrial Pipes 01** (`model`) — by Jorge Camacho. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modular_industrial_pipes_01).
 - **Modular Urban Apartments Facade** (`model`) — by James Ray Cock. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modular_urban_apartments_facade).
+- **Mountainside** (`model`) — by Dario Barresi, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/mountainside).
 - **Mounted Fluorescent Lights** (`model`) — by Ulan Cabanilla. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/mounted_fluorescent_lights).
 - **Old Gas Mask** (`model`) — by Michał Wiśniewski. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/old_gas_mask).
 - **Old Military Compressor** (`model`) — by Brian Speight. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/old_military_compressor).
@@ -264,6 +267,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Power Box 01** (`model`) — by Rico Cilliers, Yann Kervran. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/power_box_01).
 - **Propane Tank** (`model`) — by Slinc. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/propane_tank).
 - **Propane Torch 02** (`model`) — by Divine. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/propane_torch_02).
+- **Quiver Tree 01** (`model`) — by James Ray Cock, Dario Barresi, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/quiver_tree_01).
 - **Retro Multimeter** (`model`) — by elli moeller. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/retro_multimeter).
 - **Rock 07** (`model`) — by Jenelle van Heerden. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rock_07).
 - **Rock 09** (`model`) — by Jenelle van Heerden. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rock_09).
@@ -275,6 +279,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Small Lpg Tank** (`model`) — by Ulan Cabanilla. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/small_lpg_tank).
 - **Street Lamp 01** (`model`) — by Josh Dean. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/street_lamp_01).
 - **Trashbag** (`model`) — by Benny Weimer. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/trashbag).
+- **Tree Small 02** (`model`) — by Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/tree_small_02).
 - **Tree Stump 01** (`model`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/tree_stump_01).
 - **Utility Box 01** (`model`) — by James Ray Cock. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/utility_box_01).
 - **Utility Box 02** (`model`) — by James Ray Cock. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/utility_box_02).
@@ -282,6 +287,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Vintage Spacecraft Instrument** (`model`) — by Michał Wiśniewski. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/vintage_spacecraft_instrument).
 - **Wooden Bucket 02** (`model`) — by James Ray Cock. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/wooden_bucket_02).
 - **Wooden Crate 02** (`model`) — by James Ray Cock, Jurita Burger. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/wooden_crate_02).
+- **3DEP elevation: Teton Range, Wyoming; Great Smoky Mountains, Tennessee; Monument Valley, Utah and Arizona; Three Sisters volcanoes, Oregon** (`model`) — by U.S. Geological Survey. License: [Public Domain (U.S. Government work)](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits). Source: [USGS 3D Elevation Program (Terrain Tiles on AWS Open Data)](https://registry.opendata.aws/terrain-tiles/).
 - **IRONHEART radio comms (3 files)** (`sfx`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
 - **EMP Blast.wav** (`sfx`) — by 2887679652. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/2887679652/sounds/110564/).
 - **MechanicalClamp.wav** (`sfx`) — by Skullsmasha. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Skullsmasha/sounds/123253/).
@@ -369,33 +375,57 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Small Metal Drop on Portable Grill Surface** (`sfx`) — by loganzsound. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/loganzsound/sounds/872962/).
 - **Asphalt Damage Set 002** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [ambientCG](https://ambientcg.com/view?id=AsphaltDamageSet002).
 - **Ice 002** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [ambientCG](https://ambientcg.com/view?id=Ice002).
+- **Ice003** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://docs.ambientcg.com/license/). Source: [ambientCG](https://ambientcg.com/view?id=Ice003).
 - **Ivory 001 A** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://docs.ambientcg.com/license/). Source: [ambientCG](https://ambientcg.com/view?id=Ivory001A).
+- **Lava001** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://docs.ambientcg.com/license/). Source: [ambientCG](https://ambientcg.com/view?id=Lava001).
+- **Lava004** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://docs.ambientcg.com/license/). Source: [ambientCG](https://ambientcg.com/view?id=Lava004).
 - **Leaking 001 (decal)** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [ambientCG](https://ambientcg.com/view?id=Leaking001).
 - **Leaking 006 (decal)** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [ambientCG](https://ambientcg.com/view?id=Leaking006).
 - **Leather 008 (crocodile skin)** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://docs.ambientcg.com/license/). Source: [ambientCG](https://ambientcg.com/view?id=Leather008).
+- **PavingStones128** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://docs.ambientcg.com/license/). Source: [ambientCG](https://ambientcg.com/view?id=PavingStones128).
+- **RoadLines004** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://docs.ambientcg.com/license/). Source: [ambientCG](https://ambientcg.com/view?id=RoadLines004).
+- **RoadLines010** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://docs.ambientcg.com/license/). Source: [ambientCG](https://ambientcg.com/view?id=RoadLines010).
+- **Rock035** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://docs.ambientcg.com/license/). Source: [ambientCG](https://ambientcg.com/view?id=Rock035).
 - **Surface Imperfections 003** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [ambientCG](https://ambientcg.com/view?id=SurfaceImperfections003).
 - **Surface Imperfections 013** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [ambientCG](https://ambientcg.com/view?id=SurfaceImperfections013).
 - **Travertine 009** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://docs.ambientcg.com/license/). Source: [ambientCG](https://ambientcg.com/view?id=Travertine009).
+- **Ground layers and street paint** (`texture`) — by Poly Haven artists, Lennart Demes (see the sources). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Poly Haven, ambientCG](https://polyhaven.com/a/aerial_asphalt_01).
 - **Blood Splatter** (`texture`) — by ExileGL. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/blood-splatter).
 - **Bloodsplatter and Bloodsplash Animation** (`texture`) — by overcrafted. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/bloodsplatter-and-bloodsplash-animation).
 - **Blood splat** (`texture`) — by TobiasM. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/blood-splat).
 - **Animated flame fire sprite sheet** (`texture`) — by highwizard. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/animated-flame-fire-sprite-sheet).
 - **Particle Pack** (`texture`) — by Kenney. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/particle-pack-80-sprites).
+- **Lightning animation** (`texture`) — by Calinou. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/lightning-animation).
 - **More explosions** (`texture`) — by StumpyStrust. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/more-explosions).
 - **Smoke particle assets** (`texture`) — by Kenney. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/smoke-particle-assets).
 - **Smoke sprite sheet** (`texture`) — by ohyhei. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/smoke-sprite-sheet).
+- **Aerial Asphalt 01** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/aerial_asphalt_01).
+- **Aerial Grass Rock** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/aerial_grass_rock).
+- **Aerial Ground Rock** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/aerial_ground_rock).
+- **Aerial Mud 1** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/aerial_mud_1).
+- **Aerial Rocks 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/aerial_rocks_02).
+- **Aerial Rocks 04** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/aerial_rocks_04).
+- **Aerial Sand** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/aerial_sand).
+- **Aerial Wood Snips** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/aerial_wood_snips).
 - **Brown Leather** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/brown_leather).
 - **Brown Mud 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/brown_mud_02).
-- **Burned Ground 01** (`texture`) — by Rob Tuytel (Poly Haven). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Poly Haven](https://polyhaven.com/a/burned_ground_01).
+- **Burned Ground 01** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/burned_ground_01).
+- **Cliff Side** (`texture`) — by James Ray Cock, Jenelle van Heerden, Dario Barresi. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/cliff_side).
+- **Dirt Aerial 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/dirt_aerial_02).
+- **Dirt Aerial 03** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/dirt_aerial_03).
 - **Factory Brick** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/factory_brick).
 - **Green Metal Rust** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/green_metal_rust).
 - **Hangar Concrete Floor** (`texture`) — by Dimitrios Savva. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/hangar_concrete_floor).
 - **Leather Red 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/leather_red_02).
+- **Marble Cliff 05** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/marble_cliff_05).
 - **Metal Plate 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/metal_plate_02).
 - **Rock Face 03** (`texture`) — by Dario Barresi, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rock_face_03).
+- **Rocky Terrain 02** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rocky_terrain_02).
 - **Rubber Tiles** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rubber_tiles).
+- **Rubble** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rubble).
 - **Sand 01** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/sand_01).
 - **Snow 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/snow_02).
+- **Snow Field Aerial** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/snow_field_aerial).
 - **Sparse Grass** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/sparse_grass).
 - **Volcanic Rock Tiles** (`texture`) — by Charlotte Baglioni. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/volcanic_rock_tiles).
 - **Worn Asphalt** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/worn_asphalt).

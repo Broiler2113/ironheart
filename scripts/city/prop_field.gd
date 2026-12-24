@@ -6,6 +6,7 @@ extends Node3D
 ## hopping, swaying, a lit fuse) are stepped here.
 
 const TILE: float = 256.0  ## m; a tile is culled and range-faded as one (one draw call per kind)
+const TREE_RANGE: float = 700.0  ## m trees are drawn out to (ScatterDef's woods)
 
 var props: Array[Prop] = []
 var hazards: Array[Prop] = []  ## the ones that blow up (the radar marks them)
@@ -43,7 +44,7 @@ func add(st: PropStats, city: City, color: Color, p_seed: int, pos: Vector3, rot
 
 
 ## Draws every prop added since the last build: one MultiMesh per tile and
-## mesh (lamps twice: lit and unlit bulbs).
+## mesh (lamps twice: lit and unlit bulbs; trees twice: near and far).
 func build() -> void:
 	var groups: Dictionary = {}  ## [tile, mesh key] -> Array[Prop]
 	for p: Prop in props:
@@ -59,8 +60,8 @@ func build() -> void:
 		var st: PropStats = list[0].stats
 		var lamp: bool = st.kind == PropStats.Kind.LAMP
 		var on: MultiMesh = _tile(list, _mesh_for(list[0], true), st.casts_shadow)
-		var off: MultiMesh = _tile(list, _mesh_for(list[0], false), st.casts_shadow) if lamp else null
-		if off:
+		var off: MultiMesh = _tile(list, _mesh_for(list[0], false), st.casts_shadow) if lamp or st.kind == PropStats.Kind.TREE else null
+		if lamp:
 			off.visible_instance_count = 0  # no draw call until a lamp goes dark (Prop.set_lit)
 		for i: int in list.size():
 			list[i].mm = on
@@ -79,33 +80,26 @@ func _tile(list: Array[Prop], mesh: Mesh, shadow: bool) -> MultiMesh:
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# A tile is TILE wide: keep its far edge out to the per-prop range.
-	mmi.visibility_range_end = Prop.VIS_RANGE + TILE * 0.7
+	mmi.visibility_range_end = (Prop.VIS_RANGE if list[0].stats.kind != PropStats.Kind.TREE else TREE_RANGE) + TILE * 0.7
 	add_child(mmi)
 	return mm
 
 
 static func _mesh_key(p: Prop) -> String:
-	if p.stats.kind == PropStats.Kind.TREE and p.city != null and p.city.biome != null:
-		return "tree_%s" % p.city.biome.id
 	return "%d_%d" % [p.stats.kind, p.variant]
 
 
 static var _tile_meshes: Dictionary = {}  ## mesh key + lit -> ArrayMesh
 
 
-## The prop's mesh (trees: the shared paint on surface 0; lamps: the bulb
-## material on the glass and bulb).
-static func _mesh_for(p: Prop, lit: bool) -> ArrayMesh:
+## The prop's mesh (trees: the biome's, or its far cards when not `lit`;
+## lamps: the bulb material on the glass and bulb).
+static func _mesh_for(p: Prop, lit: bool) -> Mesh:
+	if p.stats.kind == PropStats.Kind.TREE:
+		return TreeKit.mesh(p.city.biome.id if p.city and p.city.biome else &"city", not lit)
 	var key: String = "%s_%s" % [_mesh_key(p), lit]
 	if not _tile_meshes.has(key):
-		var base: ArrayMesh
-		if p.stats.kind == PropStats.Kind.TREE and p.city != null and p.city.biome != null:
-			base = Prop._tree_mesh_for_biome(p.city.biome.id)
-		else:
-			base = Prop._mesh(p.stats.kind, p.variant)
-		var am := base.duplicate() as ArrayMesh
-		if p.stats.kind == PropStats.Kind.TREE:
-			am.surface_set_material(0, Prop.paint())
+		var am := Prop._mesh(p.stats.kind, p.variant).duplicate() as ArrayMesh
 		if p.stats.kind == PropStats.Kind.LAMP:
 			for si: int in am.get_surface_count():
 				var n: String = am.surface_get_material(si).resource_name

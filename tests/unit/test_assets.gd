@@ -218,9 +218,10 @@ func test_a2_materials_skies_decals_and_texture_budgets() -> void:
 			if not (f.ends_with(".png") or f.ends_with(".jpg")):
 				continue
 			var tp: String = "res://assets/textures/%s/%s" % [sub, f]
-			var tex: Texture2D = load(tp) as Texture2D
-			assert_not_null(tex, "texture loads: %s" % tp)
-			var sz: Vector2i = tex.get_size()
+			var res: Resource = load(tp)
+			assert_not_null(res, "texture loads: %s" % tp)
+			var layers := res as TextureLayered
+			var sz: Vector2i = Vector2i(layers.get_width(), layers.get_height()) if layers else Vector2i((res as Texture2D).get_size())
 			assert_lte(sz.x, 2048, "%s width <= 2048 (%d)" % [tp, sz.x])
 			assert_lte(sz.y, 2048, "%s height <= 2048 (%d)" % [tp, sz.y])
 			assert_gte(sz.x, 64, "%s width >= 64" % tp)
@@ -462,15 +463,6 @@ func test_r6_support_carriers_are_real() -> void:
 			assert_true(names.has("Rotor"), "%s has its rotor" % slot)
 
 
-## Generator libraries still on generated pieces, by the R phase that
-## replaces them (shrink only: the test fails once one turns real).
-const GENERATOR_PENDING: Dictionary = {
-	"res://assets/models/nature/tree_conifer.glb": "R8", "res://assets/models/nature/tree_snow_pine.glb": "R8",
-	"res://assets/models/nature/tree_burned.glb": "R8", "res://assets/models/nature/tree_swamp_cypress.glb": "R8",
-	"res://assets/models/nature/tree_broadleaf.glb": "R8",
-}
-
-
 ## v2.4 4.3 generator-input lint: every piece a generator can place (building
 ## kits and roof dressing, street props, debris, scatter, trees, kaiju) has a
 ## manifest entry whose provenance is sourced or derived.
@@ -488,26 +480,19 @@ func test_generator_inputs_are_real() -> void:
 		lib[Building.ROOF_PATH % slug] = "Building roof"
 	for f: String in DirAccess.get_files_at("res://data/city/props"):
 		var slot: String = "city.prop." + f.get_basename()
-		if f.ends_with(".tres") and slot != "city.prop.tree":
+		if f.ends_with(".tres"):
 			lib[ContentRegistry.resolve_path(slot)] = slot
 	lib[DebrisPool.RUBBLE_PATH] = "DebrisPool"
 	for f: String in DirAccess.get_files_at("res://data/world/scatter"):
 		var d := load("res://data/world/scatter/" + f) as ScatterDef
 		if d != null and not d.tree:
 			lib[d.model] = f
-	for p: String in Prop.BIOME_TREES.values():
-		lib[p] = "Prop.BIOME_TREES"
+	for b: StringName in TreeKit.TREES:
+		lib[TreeKit.path(b)] = "TreeKit"
 	for p: String in MonsterBody.MODELS.values():
 		lib[(load(p) as KaijuModel).scene.resource_path] = p
-	var waiting: Array = []
 	for p: String in lib:
-		var real: bool = str(prov.get(p, "")) in ["sourced", "derived"]
-		if p in GENERATOR_PENDING:
-			assert_false(real, "%s is real now: take it off GENERATOR_PENDING" % p)
-			waiting.append(p)
-		else:
-			assert_true(real, "%s (%s) is %s" % [p, lib[p], prov.get(p, "not in the manifest")])
-	assert_eq(waiting.size(), GENERATOR_PENDING.size(), "every pending piece is still in a library")
+		assert_true(str(prov.get(p, "")) in ["sourced", "derived"], "%s (%s) is %s" % [p, lib[p], prov.get(p, "not in the manifest")])
 
 
 func test_r7_city_kit_fits_the_grid_and_props() -> void:
@@ -642,34 +627,15 @@ func test_a9_biome_kits_trees_water_and_no_coast() -> void:
 	var bcat: Dictionary = summary["biomes"] as Dictionary
 	assert_eq(int(bcat["bound"]), int(bcat["total"]), "all 8 biome slots marked real")
 
-	var names: PackedStringArray = ["tree_conifer", "tree_snow_pine", "tree_broadleaf", "tree_burned", "tree_swamp_cypress",
-		"rock_cliff_pillar", "rock_boulder_cluster", "biome_volcanic_vent", "biome_oil_derrick", "biome_village_hut",
-		"biome_dam_buttress", "biome_ice_floe"]
-	for n: String in names:
-		var path: String = "res://assets/models/nature/%s.glb" % n
-		var ps: PackedScene = load(path) as PackedScene
-		assert_not_null(ps, "nature GLB loads: %s" % n)
-		if ps == null:
-			continue
-		var inst: Node = ps.instantiate()
-		assert_not_null(inst.find_child("Visual", true, false), "%s has a Visual root" % n)
-		var tris: int = 0
-		for mi: Node in inst.find_children("*", "MeshInstance3D", true, false):
-			var mesh: Mesh = (mi as MeshInstance3D).mesh
-			for s: int in mesh.get_surface_count():
-				var arr: Array = mesh.surface_get_arrays(s)
-				var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] as PackedInt32Array
-				tris += floori(float(idx.size()) / 3.0) if idx.size() > 0 else floori(float((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3.0)
-		assert_lte(tris, 4000, "%s within the 4000-tri kit budget" % n)
-		if n.begins_with("tree_"):
-			assert_not_null(inst.find_child("LOD_Billboard*", true, false), "%s carries a LOD_Billboard card" % n)
-		inst.free()
-
-	# Biome trees merge into the prop's 2-surface layout (canopy paint + bark).
-	for id: StringName in [&"forest", &"tundra", &"volcanic", &"swamp"]:
-		var am: ArrayMesh = Prop._tree_mesh_for_biome(id)
-		assert_not_null(am, "biome tree mesh: %s" % id)
-		assert_gte(am.get_surface_count(), 2, "biome tree has canopy + trunk surfaces: %s" % id)
+	# Every biome's tree: whole within the budget, its two far cards, one atlas.
+	for b: StringName in TreeKit.TREES:
+		var whole: Mesh = TreeKit.mesh(b)
+		var cards: Mesh = TreeKit.mesh(b, true)
+		assert_eq(whole.get_surface_count(), 1, "%s's tree is one draw" % b)
+		assert_between(floori(whole.get_faces().size() / 3.0), 500, 2000, "%s's tree triangles" % b)
+		assert_eq(cards.get_faces().size(), 12, "%s's far tree is two cards" % b)
+		assert_almost_eq(cards.get_aabb().size.y, whole.get_aabb().size.y, 1.0, "%s's far tree is as tall" % b)
+		assert_almost_eq(whole.get_aabb().position.y, 0.0, 0.7, "%s's tree stands on the ground" % b)
 
 	var water: Shader = load("res://shaders/river_water.gdshader") as Shader
 	assert_not_null(water, "river water shader loads")

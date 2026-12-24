@@ -47,6 +47,7 @@ func test_generation_is_deterministic_and_clear() -> void:
 		var plan: Dictionary = a[2]
 		assert_eq(f["peaks"].size(), def.peaks, "%s peaks" % def.id)
 		assert_eq(f["slabs"].size(), def.peaks * def.slabs, "%s slabs" % def.id)
+		assert_lte(f["slabs"].size(), BiomeWorld.FIELDS, "%s: the rock's shader shows them all" % def.id)
 		assert_eq(f["lakes"].size(), def.lakes, "%s lakes" % def.id)
 		assert_eq(f["vents"].size(), def.vents, "%s vents" % def.id)
 		assert_eq(f["mud"].size(), def.mud, "%s mud" % def.id)

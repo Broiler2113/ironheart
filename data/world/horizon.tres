@@ -9,7 +9,3 @@ skyline_count = 190
 skyline_radius = Vector2(120, 540)
 skyline_height = Vector2(45, 210)
 skyline_width = Vector2(38, 95)
-mountain_count = 150
-mountain_radius = Vector2(660, 1460)
-mountain_height = Vector2(130, 460)
-mountain_width = Vector2(180, 520)

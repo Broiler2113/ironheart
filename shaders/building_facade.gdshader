@@ -7,9 +7,9 @@ shader_type spatial;
 instance uniform vec3 glass_color : source_color = vec3(0.1, 0.13, 0.17);
 instance uniform float lit_chance = 0.3;
 uniform vec3 lit_color : source_color = vec3(1.0, 0.78, 0.45);
-uniform float lit_energy = 2.2;
-// Share of the lit windows still on (city lights die as the fight goes on).
-uniform float lights_left = 1.0;
+// How bright lit windows are (the time of day) and the share of them still on
+// (city lights die as the fight goes on).
+global uniform vec2 window_light;
 
 varying flat float seed;
 varying float height;
@@ -24,10 +24,10 @@ float hash(vec2 p) {
 }
 
 void fragment() {
-	float lit = step(1.0 - lit_chance * lights_left, hash(vec2(seed * 97.0, 1.3)));
+	float lit = step(1.0 - lit_chance * window_light.y, hash(vec2(seed * 97.0, 1.3)));
 	ALBEDO = glass_color;
 	ROUGHNESS = 0.08;
 	METALLIC = 0.35;
 	SPECULAR = 0.7;
-	EMISSION = lit_color * lit_energy * lit * (0.55 + 0.45 * smoothstep(-1.0, 1.0, height));
+	EMISSION = lit_color * window_light.x * lit * (0.55 + 0.45 * smoothstep(-1.0, 1.0, height));
 }

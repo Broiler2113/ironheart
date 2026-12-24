@@ -18,3 +18,5 @@ assets/models/city/*.jpg filter=lfs diff=lfs merge=lfs -text
 assets/models/city/*.png filter=lfs diff=lfs merge=lfs -text
 assets/models/cockpit/*.jpg filter=lfs diff=lfs merge=lfs -text
 assets/models/support/*.jpg filter=lfs diff=lfs merge=lfs -text
+assets/models/nature/*.jpg filter=lfs diff=lfs merge=lfs -text
+assets/models/nature/*.png filter=lfs diff=lfs merge=lfs -text

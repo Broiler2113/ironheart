@@ -36,8 +36,8 @@ Each kit's opaque texture sets are slices of three texture arrays
 material per piece.
 
 HLOD (far buildings, WorldGen): hlod_facades.png, the panel piece of each
-kit rendered head-on (Workbench, flat, its textures) side by side, a
-5 x 3 m cell per kit.
+kit rendered head-on side by side, a 5 x 3 m cell per kit; alpha is 0 on the
+glass, where the far windows light up.
 
 Rubble (DebrisPool): rubble.glb, `chunk` (Poly Haven rock 07, decimated)
 and `rebar` (a threaded bolt of the utility pole set), each fitted to the
@@ -392,7 +392,8 @@ def facade(panel, style):
         o.hide_render = o is not panel
     dark = bpy.data.materials.new("hlod_glass")
     dark.use_nodes = True
-    dark.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.05, 0.06, 0.07, 1)
+    shine = dark.node_tree.nodes["Principled BSDF"].inputs
+    shine["Base Color"].default_value = (0.05, 0.06, 0.07, 1)
     keep = list(panel.data.materials)
     for i, m in enumerate(panel.data.materials):
         if m is not None and "glass" in m.name:
@@ -414,8 +415,11 @@ def facade(panel, style):
     sc.cycles.use_denoising = False
     sc.view_settings.view_transform = "Standard"
     sc.render.resolution_x, sc.render.resolution_y = HLOD_W, HLOD_H
-    sc.render.filepath = os.path.join(OUT, "_hlod_%s.png" % style)
-    bpy.ops.render.render(write_still=True)
+    for k, glow in (("", 0.0), ("_lit", 9.0)):  # a second time with glowing glass: where they differ is a window
+        shine["Emission Color"].default_value = (1, 1, 1, 1)
+        shine["Emission Strength"].default_value = glow
+        sc.render.filepath = os.path.join(OUT, "_hlod_%s%s.png" % (style, k))
+        bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(cam, do_unlink=True)
     for i, m in enumerate(keep):
         panel.data.materials[i] = m
@@ -423,21 +427,20 @@ def facade(panel, style):
 
 def hlod_atlas():
     """The kits' renders side by side (KITS order: WorldGen's kit index)."""
-    imgs = [bpy.data.images.load(os.path.join(OUT, "_hlod_%s.png" % k)) for k in KITS]
-    atlas = bpy.data.images.new("hlod_facades", HLOD_W * len(imgs), HLOD_H)
-    px = [0.0] * (HLOD_W * len(imgs) * HLOD_H * 4)
-    for i, img in enumerate(imgs):
-        src = list(img.pixels)
-        for y in range(HLOD_H):
-            row = src[y * HLOD_W * 4:(y + 1) * HLOD_W * 4]
-            at = (y * HLOD_W * len(imgs) + i * HLOD_W) * 4
-            px[at:at + HLOD_W * 4] = row
-    atlas.pixels = px
+    cells = []
+    for k in KITS:
+        files = [os.path.join(OUT, "_hlod_%s%s.png" % (k, lit)) for lit in ("", "_lit")]
+        wall, lit = [np.array(bpy.data.images.load(f).pixels, np.float32).reshape(HLOD_H, HLOD_W, 4) for f in files]
+        wall[..., 3] = lit[..., :3].mean(2) - wall[..., :3].mean(2) < 0.35
+        cells.append(wall)
+        for f in files:
+            os.remove(f)
+    atlas = bpy.data.images.new("hlod_facades", HLOD_W * len(cells), HLOD_H, alpha=True)
+    atlas.alpha_mode = "CHANNEL_PACKED"
+    atlas.pixels = np.concatenate(cells, 1).ravel()
     atlas.filepath_raw = os.path.join(OUT, "hlod_facades.png")
     atlas.file_format = "PNG"
     atlas.save()
-    for k in KITS:
-        os.remove(os.path.join(OUT, "_hlod_%s.png" % k))
 
 
 def base_origin(o):

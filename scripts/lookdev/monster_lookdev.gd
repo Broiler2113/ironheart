@@ -7,15 +7,15 @@ extends Node3D
 ##   user://x.png 90 "preset:dusk,size:0,plan:biped,angle:30,dist:1.6" (size before plan)
 
 const PRESETS: Dictionary = {
-	&"day": {"sky": "sky.hdri.day", "sky_energy": 1.0, "sun": Color(1.0, 0.97, 0.92), "sun_energy": 1.5,
+	&"day": {"sky": "day", "sun": Color(1.0, 0.97, 0.92), "sun_energy": 1.5,
 		"sun_angle": Vector2(-48.0, 30.0), "fog": 0.0006, "fog_color": Color(0.62, 0.68, 0.76), "wet": 0.0, "fire": 0.0},
-	&"dusk": {"sky": "sky.hdri.dusk", "sky_energy": 0.8, "sun": Color(1.0, 0.62, 0.36), "sun_energy": 2.2,
+	&"dusk": {"sky": "dusk", "sun": Color(1.0, 0.62, 0.36), "sun_energy": 2.2,
 		"sun_angle": Vector2(-7.0, 180.0), "fog": 0.0012, "fog_color": Color(0.75, 0.5, 0.36), "wet": 0.0, "fire": 0.0},
-	&"night_fire": {"sky": "sky.hdri.night", "sky_energy": 0.35, "sun": Color(0.55, 0.62, 0.85), "sun_energy": 0.25,
+	&"night_fire": {"sky": "night", "sun": Color(0.55, 0.62, 0.85), "sun_energy": 0.25,
 		"sun_angle": Vector2(-35.0, -60.0), "fog": 0.0015, "fog_color": Color(0.12, 0.07, 0.05), "wet": 0.0, "fire": 1.0},
-	&"storm": {"sky": "sky.hdri.storm", "sky_energy": 0.55, "sun": Color(0.8, 0.84, 0.9), "sun_energy": 0.6,
+	&"storm": {"sky": "storm", "sun": Color(0.8, 0.84, 0.9), "sun_energy": 0.6,
 		"sun_angle": Vector2(-60.0, 20.0), "fog": 0.0025, "fog_color": Color(0.34, 0.37, 0.4), "wet": 1.0, "fire": 0.0},
-	&"overcast": {"sky": "sky.hdri.overcast", "sky_energy": 0.9, "sun": Color(0.9, 0.92, 0.95), "sun_energy": 0.7,
+	&"overcast": {"sky": "overcast", "sun": Color(0.9, 0.92, 0.95), "sun_energy": 0.7,
 		"sun_angle": Vector2(-65.0, 60.0), "fog": 0.003, "fog_color": Color(0.6, 0.62, 0.64), "wet": 0.25, "fire": 0.0},
 }
 
@@ -49,8 +49,6 @@ var _box := AABB()
 func _ready() -> void:
 	_env = Environment.new()
 	_env.background_mode = Environment.BG_SKY
-	_env.sky = Sky.new()
-	_env.sky.sky_material = PanoramaSkyMaterial.new()
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	_env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	_env.tonemap_mode = Environment.TONE_MAPPER_AGX
@@ -253,9 +251,7 @@ func _frame(subject: Node3D) -> void:
 
 func _apply() -> void:
 	var p: Dictionary = PRESETS.get(preset, PRESETS[&"day"])
-	var path: String = ContentRegistry.resolve_path(String(p["sky"]))
-	(_env.sky.sky_material as PanoramaSkyMaterial).panorama = load(path) as Texture2D
-	(_env.sky.sky_material as PanoramaSkyMaterial).energy_multiplier = float(p["sky_energy"])
+	EnvironmentBuilder.set_sky(_env, StringName(p["sky"]))
 	_env.fog_density = float(p["fog"])
 	_env.fog_light_color = p["fog_color"]
 	var sa: Vector2 = p["sun_angle"]

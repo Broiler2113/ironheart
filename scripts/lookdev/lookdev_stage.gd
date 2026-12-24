@@ -35,16 +35,9 @@ func _ready() -> void:
 
 
 func _build_environment() -> void:
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.36, 0.40, 0.46)
-	sky_mat.sky_horizon_color = Color(0.56, 0.58, 0.62)
-	sky_mat.ground_bottom_color = Color(0.18, 0.18, 0.18)
-	sky_mat.ground_horizon_color = Color(0.38, 0.38, 0.40)
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
-	env.sky = sky
+	EnvironmentBuilder.set_sky(env, &"overcast")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.75
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC

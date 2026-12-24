@@ -8,7 +8,6 @@ extends Node3D
 ## city, streamer) and sits at -WorldOrigin.offset.
 
 const WORLD_PATH: String = "res://data/world/world_layout.tres"
-const EDGE_WALL := Vector2(24.0, 40.0)  ## thickness, height (m)
 
 ## Where the mech starts, in map metres (on the east-west avenue).
 var start := Vector3(-2350.0, 0.0, 0.0)
@@ -48,7 +47,6 @@ func _ready() -> void:
 	city.build_streamed(null, map_seed)
 	GameState.city = city
 	gen = WorldGen.new(world, city.layout, map_seed)
-	gen.grass = City.snowed(WeatherManager.season_def().foliage.darkened(0.3))
 	streamer = ChunkStreamer.new()
 	streamer.name = "Streamer"
 	map.add_child(streamer)
@@ -114,7 +112,10 @@ func _follow() -> void:
 
 
 func _build_ground() -> void:
-	var size: float = world.map_half * 2.0 + 400.0
+	var horizon := HorizonWorld.new()
+	horizon.name = "HorizonWorld"
+	var def := load(HorizonWorld.DEF_PATH) as HorizonDef
+	var size: float = (world.map_half + def.ground_margin) * 2.0
 	var ground := StaticBody3D.new()
 	ground.name = "Ground"
 	ground.collision_layer = Layers.WORLD
@@ -125,19 +126,14 @@ func _build_ground() -> void:
 	cs.shape = shape
 	cs.position = Vector3(0.0, -1.0, 0.0)
 	ground.add_child(cs)
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(size, size)
-	MeshUtil.add(plane, MeshUtil.mat(Color(0.2, 0.19, 0.19), 0.95), ground)
-	# The map's edge: rubble walls you can see, planes that stop you.
-	var rock := MeshUtil.mat(City.EDGE_ROCK, 1.0)
-	var h: float = world.map_half
+	ground.add_child(Ground.plane(size, &"city", load(City.LAYOUT_PATH) as CityLayout, 0.0, world.map_half - world.edge_margin))
+	# Planes stop the mech at the map's edge; the skyline and hills stand past it.
 	for n: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
 		var wall := CollisionShape3D.new()
 		var plane_shape := WorldBoundaryShape3D.new()
-		plane_shape.plane = Plane(-n, -h)
+		plane_shape.plane = Plane(-n, -world.map_half)
 		wall.shape = plane_shape
 		ground.add_child(wall)
-		var along: Vector3 = Vector3(absf(n.z), 0.0, absf(n.x)) * (h * 2.0 + EDGE_WALL.x * 2.0)
-		var size3: Vector3 = along + Vector3(absf(n.x), 0.0, absf(n.z)) * EDGE_WALL.x + Vector3.UP * EDGE_WALL.y
-		MeshUtil.box(size3, rock, ground, n * (h + EDGE_WALL.x * 0.5) + Vector3.UP * EDGE_WALL.y * 0.5)
 	map.add_child(ground)
+	map.add_child(horizon)
+	horizon.setup(world.map_half, null, 1, def)

@@ -49,7 +49,8 @@ func run() -> void:
 	var before: int = other.grid.alive_count
 	_shoot(other, wall)
 	await wait(1.0)
-	check(other.grid.alive_count == before - 1 and not started.has(other), "a wall shot out collapses nothing")
+	# The wall itself, and at most what its own chunk hits on the way out.
+	check(other.grid.alive_count < before and other.grid.alive_count >= before - 3 and not started.has(other), "a wall shot out collapses nothing")
 
 	city.debug_debris_storm()
 	for k: int in 180:

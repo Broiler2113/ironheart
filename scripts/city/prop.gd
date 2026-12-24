@@ -41,7 +41,7 @@ var position: Vector3 = Vector3.ZERO
 var global_position: Vector3 = Vector3.ZERO
 var rotation_y: float = 0.0
 ## Set by PropField: the body, the tile that draws it and its slot there
-## (lamps: drawn lit in `mm`, unlit in `mm_off`).
+## (lamps: drawn lit in `mm`, unlit in `mm_off`; trees: near and far).
 var body: RID
 var mm: MultiMesh = null
 var mm_off: MultiMesh = null
@@ -118,8 +118,9 @@ func draw() -> void:
 	mm.set_instance_color(slot, _tint)
 	if mm_off:
 		mm_off.set_instance_color(slot, _tint)
-		mm.set_instance_transform(slot, gone if _hidden or not lit else t)
-		mm_off.set_instance_transform(slot, gone if _hidden or lit else t)
+		var tree: bool = stats.kind == PropStats.Kind.TREE  # both looks: the shader shows one
+		mm.set_instance_transform(slot, gone if _hidden or not (lit or tree) else t)
+		mm_off.set_instance_transform(slot, gone if _hidden or (lit and not tree) else t)
 	else:
 		mm.set_instance_transform(slot, gone if _hidden else t)
 
@@ -290,32 +291,12 @@ func _explode() -> void:
 const PROP_SLOTS: Dictionary = {
 	PropStats.Kind.CAR: "city.prop.car",
 	PropStats.Kind.LAMP: "city.prop.lamp_post",
-	PropStats.Kind.TREE: "city.prop.tree",
 	PropStats.Kind.FUEL_TANK: "city.prop.fuel_tank",
 	PropStats.Kind.PUMP: "city.prop.fuel_pump",
 	PropStats.Kind.CANOPY: "city.prop.canopy",
 	PropStats.Kind.TRANSFORMER: "city.prop.transformer",
 	PropStats.Kind.SHOP: "city.prop.shop",
 }
-
-
-static func _collect_glb_parts(node: Node, parent_xf: Transform3D, surf0: Array, surf1: Array, is_lamp: bool) -> void:
-	var xf: Transform3D = parent_xf * (node as Node3D).transform if node is Node3D else parent_xf
-	if node is MeshInstance3D:
-		var mi: MeshInstance3D = node as MeshInstance3D
-		if mi.mesh != null:
-			var n_low: String = mi.name.to_lower()
-			var to_s1: bool = false
-			if is_lamp:
-				to_s1 = n_low.contains("head") or n_low.contains("bulb") or n_low.contains("lamp")
-			else:
-				to_s1 = n_low.contains("wheel") or n_low.contains("cabin") or n_low.contains("trunk") or n_low.contains("cradle") or n_low.contains("insulator") or n_low.contains("post") or n_low.contains("island") or n_low.contains("fin")
-			if to_s1:
-				surf1.append([mi.mesh, xf])
-			else:
-				surf0.append([mi.mesh, xf])
-	for c: Node in node.get_children():
-		_collect_glb_parts(c, xf, surf0, surf1, is_lamp)
 
 
 ## The prop's real model (its slot's GLB, tools/derive_city_kit.py; a car
@@ -339,60 +320,6 @@ static func _tinted(m: Material) -> Material:
 		c.vertex_color_is_srgb = true
 		_tinted_mats[m] = c
 	return _tinted_mats[m] as Material
-
-
-const BIOME_TREES: Dictionary = {
-	&"forest": "res://assets/models/nature/tree_conifer.glb",
-	&"mountains": "res://assets/models/nature/tree_conifer.glb",
-	&"dam": "res://assets/models/nature/tree_conifer.glb",
-	&"tundra": "res://assets/models/nature/tree_snow_pine.glb",
-	&"volcanic": "res://assets/models/nature/tree_burned.glb",
-	&"desert": "res://assets/models/nature/tree_burned.glb",
-	&"swamp": "res://assets/models/nature/tree_swamp_cypress.glb",
-	&"city": "res://assets/models/nature/tree_broadleaf.glb",
-}
-static var _biome_trees: Dictionary = {}  ## biome id -> ArrayMesh
-
-
-## The A9 tree for this biome, merged into the prop's 2-surface layout
-## (surface 0 canopy takes the paint, surface 1 trunk takes bark). The
-## distant LOD_Billboard card is left out: props already cut off at VIS_RANGE.
-static func _tree_mesh_for_biome(id: StringName) -> ArrayMesh:
-	if _biome_trees.has(id):
-		return _biome_trees[id] as ArrayMesh
-	var am: ArrayMesh = null
-	var gpath: String = str(BIOME_TREES.get(id, ""))
-	if gpath != "" and ResourceLoader.exists(gpath):
-		var ps: PackedScene = load(gpath) as PackedScene
-		if ps != null:
-			var inst: Node = ps.instantiate()
-			for lod: Node in inst.find_children("LOD_Billboard*", "", true, false):
-				lod.get_parent().remove_child(lod)
-				lod.free()
-			var s0: Array = []
-			var s1: Array = []
-			_collect_glb_parts(inst, Transform3D.IDENTITY, s0, s1, false)
-			inst.free()
-			if not s0.is_empty():
-				am = MeshUtil.merged(s0, null)
-				if not s1.is_empty():
-					MeshUtil.merged(s1, MeshUtil.pbr_mat("brown_leather", Color(0.38, 0.26, 0.16), 0.92, 0.0, 0.5), am)
-	if am == null:
-		am = _mesh(PropStats.Kind.TREE)
-	_biome_trees[id] = am
-	return am
-
-
-## The paint every prop's surface 0 wears; each instance's colour tints it.
-static func paint() -> StandardMaterial3D:
-	if _paint_mat == null:
-		_paint_mat = MeshUtil.pbr_mat("metal_plate_02", Color.WHITE, 0.65, 0.25, 0.35)
-		_paint_mat.vertex_color_use_as_albedo = true
-		_paint_mat.vertex_color_is_srgb = true
-	return _paint_mat
-
-
-static var _paint_mat: StandardMaterial3D = null
 
 
 static func bulb(on: bool) -> StandardMaterial3D:

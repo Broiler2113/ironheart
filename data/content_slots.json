@@ -97,9 +97,9 @@
       "category": "skies",
       "fallback_path": "res://data/weather/weather_table.tres",
       "manifest_ids": [
-        "ph_kiara_1_dawn"
+        "ph_kloppenheim_06_puresky"
       ],
-      "path": "res://assets/textures/skies/kiara_1_dawn_1k.hdr",
+      "path": "res://assets/textures/skies/kloppenheim_06_puresky_2k.hdr",
       "priority": 1,
       "slot_id": "sky.hdri.dawn",
       "status": "real"
@@ -110,7 +110,7 @@
       "manifest_ids": [
         "ph_kloofendal_48d_partly_cloudy_puresky"
       ],
-      "path": "res://assets/textures/skies/kloofendal_48d_partly_cloudy_puresky_1k.hdr",
+      "path": "res://assets/textures/skies/kloofendal_48d_partly_cloudy_puresky_2k.hdr",
       "priority": 1,
       "slot_id": "sky.hdri.day",
       "status": "real"
@@ -119,9 +119,9 @@
       "category": "skies",
       "fallback_path": "res://data/weather/weather_table.tres",
       "manifest_ids": [
-        "ph_industrial_sunset_02"
+        "ph_belfast_sunset_puresky"
       ],
-      "path": "res://assets/textures/skies/industrial_sunset_02_1k.hdr",
+      "path": "res://assets/textures/skies/belfast_sunset_puresky_2k.hdr",
       "priority": 1,
       "slot_id": "sky.hdri.dusk",
       "status": "real"
@@ -130,9 +130,9 @@
       "category": "skies",
       "fallback_path": "res://data/weather/weather_table.tres",
       "manifest_ids": [
-        "ph_modern_buildings_night"
+        "ph_kloppenheim_07_puresky"
       ],
-      "path": "res://assets/textures/skies/modern_buildings_night_1k.hdr",
+      "path": "res://assets/textures/skies/kloppenheim_07_puresky_2k.hdr",
       "priority": 1,
       "slot_id": "sky.hdri.night",
       "status": "real"
@@ -141,9 +141,9 @@
       "category": "skies",
       "fallback_path": "res://data/weather/weather_table.tres",
       "manifest_ids": [
-        "ph_kloofendal_overcast"
+        "ph_mud_road_puresky"
       ],
-      "path": "res://assets/textures/skies/kloofendal_overcast_1k.hdr",
+      "path": "res://assets/textures/skies/mud_road_puresky_2k.hdr",
       "priority": 1,
       "slot_id": "sky.hdri.overcast",
       "status": "real"
@@ -152,9 +152,9 @@
       "category": "skies",
       "fallback_path": "res://data/weather/weather_table.tres",
       "manifest_ids": [
-        "ph_kloofendal_overcast"
+        "ph_overcast_soil_puresky"
       ],
-      "path": "res://assets/textures/skies/kloofendal_overcast_1k.hdr",
+      "path": "res://assets/textures/skies/overcast_soil_puresky_2k.hdr",
       "priority": 1,
       "slot_id": "sky.hdri.storm",
       "status": "real"
@@ -5405,12 +5405,12 @@
       "category": "city_props",
       "fallback_path": "res://data/city/props/tree.tres",
       "manifest_ids": [
-        "authored_vehicles_props"
+        "ph_tree_small_02"
       ],
-      "path": "res://assets/models/props/prop_tree.glb",
+      "path": "res://assets/models/nature/tree_broadleaf.glb",
       "priority": 3,
       "slot_id": "city.prop.tree",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "monsters",
@@ -5889,137 +5889,106 @@
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/city.tres",
       "manifest_ids": [
-        "authored_biome_kits",
-        "ph_rock_face_03",
-        "ph_snow_02",
-        "ph_volcanic_rock_tiles",
-        "ph_brown_mud_02",
-        "ph_sand_01",
-        "ph_sparse_grass"
+        "ph_tree_small_02"
       ],
       "path": "res://assets/models/nature/tree_broadleaf.glb",
       "priority": 5,
       "slot_id": "biome.city.kit",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/dam.tres",
       "manifest_ids": [
-        "authored_biome_kits",
         "ph_rock_face_03",
-        "ph_snow_02",
-        "ph_volcanic_rock_tiles",
-        "ph_brown_mud_02",
-        "ph_sand_01",
-        "ph_sparse_grass"
+        "oga_water_batch",
+        "ph_mountainside"
       ],
-      "path": "res://assets/models/nature/biome_dam_buttress.glb",
+      "path": "res://assets/models/nature/terrain_kit.glb",
       "priority": 5,
       "slot_id": "biome.dam.kit",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/desert.tres",
       "manifest_ids": [
-        "authored_biome_kits",
-        "ph_rock_face_03",
-        "ph_snow_02",
-        "ph_volcanic_rock_tiles",
-        "ph_brown_mud_02",
         "ph_sand_01",
-        "ph_sparse_grass"
+        "ph_quiver_tree_01",
+        "ph_cliff_side"
       ],
-      "path": "res://assets/models/nature/biome_oil_derrick.glb",
+      "path": "res://assets/models/nature/tree_quiver.glb",
       "priority": 5,
       "slot_id": "biome.desert.kit",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/forest.tres",
       "manifest_ids": [
-        "authored_biome_kits",
-        "ph_rock_face_03",
-        "ph_snow_02",
-        "ph_volcanic_rock_tiles",
-        "ph_brown_mud_02",
-        "ph_sand_01",
-        "ph_sparse_grass"
+        "ph_sparse_grass",
+        "ph_fir_tree_01"
       ],
-      "path": "res://assets/models/nature/tree_conifer.glb",
+      "path": "res://assets/models/nature/tree_fir.glb",
       "priority": 5,
       "slot_id": "biome.forest.kit",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/mountains.tres",
       "manifest_ids": [
-        "authored_biome_kits",
         "ph_rock_face_03",
-        "ph_snow_02",
-        "ph_volcanic_rock_tiles",
-        "ph_brown_mud_02",
-        "ph_sand_01",
-        "ph_sparse_grass"
+        "ph_mountainside"
       ],
-      "path": "res://assets/models/nature/rock_cliff_pillar.glb",
+      "path": "res://assets/models/nature/terrain_kit.glb",
       "priority": 5,
       "slot_id": "biome.mountains.kit",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/swamp.tres",
       "manifest_ids": [
-        "authored_biome_kits",
-        "ph_rock_face_03",
-        "ph_snow_02",
-        "ph_volcanic_rock_tiles",
         "ph_brown_mud_02",
-        "ph_sand_01",
-        "ph_sparse_grass"
+        "ph_island_tree_02",
+        "oga_water_batch"
       ],
-      "path": "res://assets/models/nature/tree_swamp_cypress.glb",
+      "path": "res://assets/models/nature/tree_swamp.glb",
       "priority": 5,
       "slot_id": "biome.swamp.kit",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/tundra.tres",
       "manifest_ids": [
-        "authored_biome_kits",
-        "ph_rock_face_03",
         "ph_snow_02",
-        "ph_volcanic_rock_tiles",
-        "ph_brown_mud_02",
-        "ph_sand_01",
-        "ph_sparse_grass"
+        "ph_fir_tree_01",
+        "ac_ice003",
+        "oga_water_batch",
+        "ph_mountainside"
       ],
-      "path": "res://assets/models/nature/biome_ice_floe.glb",
+      "path": "res://assets/models/nature/terrain_kit.glb",
       "priority": 5,
       "slot_id": "biome.tundra.kit",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "biomes",
       "fallback_path": "res://data/world/biomes/volcanic.tres",
       "manifest_ids": [
-        "authored_biome_kits",
-        "ph_rock_face_03",
-        "ph_snow_02",
         "ph_volcanic_rock_tiles",
-        "ph_brown_mud_02",
-        "ph_sand_01",
-        "ph_sparse_grass"
+        "ph_burned_ground_01",
+        "ac_rock035",
+        "ac_lava004",
+        "ac_lava001",
+        "ph_mountainside"
       ],
-      "path": "res://assets/models/nature/biome_volcanic_vent.glb",
+      "path": "res://assets/models/nature/terrain_kit.glb",
       "priority": 5,
       "slot_id": "biome.volcanic.kit",
-      "status": "generated"
+      "status": "real"
     },
     {
       "category": "mech",

@@ -11,8 +11,6 @@ extends RefCounted
 var world: WorldLayout
 var city: CityLayout
 var map_seed: int = 0
-## Park grass (the season's; set before any chunk is generated).
-var grass: Color = City.GRASS
 ## Half the map's side (m); the WorldLayout's unless a mission map sets it.
 var map_half: float = 0.0
 ## No blocks inside this half-side (m): a mission map's fight core.
@@ -113,22 +111,22 @@ static func chunk_hash(d: Dictionary) -> int:
 	return hash(var_to_str(flat))
 
 
-## Mesh arrays for a chunk, made on the worker: "pads" (block paving and
-## parks, shown at any distance; coloured by vertex) and "hlod" (one box
+## Mesh arrays for a chunk, made on the worker: "pads" (the blocks' slabs,
+## shown at any distance; none in the wild) and "hlod" (one box
 ## per building, shown while the chunk is too far for real buildings: its
 ## sides wear the kit's rendered facade a cell and a floor per tile, UV2.x
 ## the kit, `hlod_facade.gdshader`).
 ## `tops` (building index -> height) shortens damaged buildings.
 func arrays(d: Dictionary, tops: Dictionary = {}) -> Dictionary:
-	var pads := _Boxes.new()
+	var pads := Boxes.new()
 	for b: Array in d["blocks"]:
 		var r: Rect2 = b[0]
-		var zone: ZoneDef = _zone(b[1])
-		pads.add(Vector3(r.get_center().x, 0.06, r.get_center().y), Vector3(r.size.x, 0.12, r.size.y), zone.pad_color)
-	for r: Rect2 in d["parks"]:
-		pads.add(Vector3(r.get_center().x, 0.1, r.get_center().y), Vector3(r.size.x - 4.0, 0.12, r.size.y - 4.0), grass)
-	var hlod := _Boxes.new()
+		var fill: int = _zone(b[1]).pad
+		if fill >= 0:
+			pads.pad(r, Ground.Layer.GRASS if (d["parks"] as Array).has(r) else fill)
+	var hlod := Boxes.new()
 	var list: Array = d["buildings"]
+	var paint := RandomNumberGenerator.new()
 	for i: int in list.size():
 		var s: Dictionary = list[i]
 		var arch: BuildingArchetype = s["archetype"]
@@ -136,7 +134,8 @@ func arrays(d: Dictionary, tops: Dictionary = {}) -> Dictionary:
 		if h <= 0.0:
 			continue
 		var p: Vector3 = s["pos"]
-		hlod.add(Vector3(p.x, h * 0.5, p.z), Vector3(float(s["nx"]) * city.cell_size, h, float(s["nz"]) * city.cell_size), arch.facade_color,
+		paint.seed = int(s["seed"])
+		hlod.add(Vector3(p.x, h * 0.5, p.z), Vector3(float(s["nx"]) * city.cell_size, h, float(s["nz"]) * city.cell_size), Building.tint(arch, paint) * 0.25,
 			Vector2(city.cell_size, arch.floor_height), BuildingArchetype.KIT_ALBEDO.keys().find(arch.kit))
 	return {"pads": pads.arrays(), "hlod": hlod.arrays()}
 
@@ -171,7 +170,8 @@ func scatter(d: Dictionary) -> Dictionary:
 
 
 ## Box geometry with vertex colours, five faces (no bottom).
-class _Boxes:
+class Boxes:
+	const PAD: float = 0.15  ## how high a block's slab stands (m)
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
@@ -179,9 +179,10 @@ class _Boxes:
 	var uv2s := PackedVector2Array()
 
 	## `tile` (m): a UV unit across and up the sides; `kit` goes in UV2.x
-	## (-1: no UVs, the pads).
+	## (-1: no UVs, the pads). `hlod_facade` takes `col` times four.
 	func add(c: Vector3, size: Vector3, col: Color, tile := Vector2.ONE, kit: int = -1) -> void:
 		var h: Vector3 = size * 0.5
+		var own: float = float(absi(hash(c.snappedf(0.1))) % 97)  # whole cells: other windows lit per building
 		for n: Vector3 in [Vector3.UP, Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
 			var u: Vector3 = Vector3.FORWARD if n == Vector3.UP else Vector3.UP
 			var v: Vector3 = n.cross(u)
@@ -196,8 +197,17 @@ class _Boxes:
 				if kit >= 0:
 					# Sides: along the face from its corner, up from the ground (the facade's top is v = 0).
 					var along: float = (p - (o - du - dv)).dot(v.normalized())
-					uvs.append(Vector2(along / tile.x, (c.y + h.y - p.y) / tile.y) if n != Vector3.UP else Vector2(0.05, 0.5))
+					uvs.append(Vector2(along / tile.x + own, (c.y + h.y - p.y) / tile.y) if n != Vector3.UP else Vector2(0.05, 0.5))
 					uv2s.append(Vector2(float(kit), 0.0))
+
+	## A block's slab, filled with `layer` (Ground.Layer) inside its kerb and
+	## sidewalk (`pad` shader).
+	func pad(r: Rect2, layer: int) -> void:
+		var from: int = verts.size()
+		add(Vector3(r.get_center().x, PAD * 0.5, r.get_center().y), Vector3(r.size.x, PAD, r.size.y), Color8(layer, 0, 0))
+		for i: int in range(from, verts.size()):
+			uvs.append(Vector2(verts[i].x, verts[i].z) - r.position)
+			uv2s.append(r.size)
 
 	func arrays() -> Array:
 		if verts.is_empty():

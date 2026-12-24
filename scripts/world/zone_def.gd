@@ -8,6 +8,6 @@ extends Resource
 @export var two_lot_chance: float  ## a block splits in two lots
 @export var four_lot_chance: float  ## ... in four
 @export var fill_chance: float  ## a lot gets a building
-@export var pad_color: Color  ## the block's paving in the chunk mesh
+@export var pad: int = -1  ## what fills its blocks' slabs (Ground.Layer; -1: no slabs, the wild)
 ## Its dressing (spec v2.3 4.1): kerbs, yards, parks, roofs.
 @export var scatter: Array[ScatterDef] = []

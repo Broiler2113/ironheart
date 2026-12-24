@@ -1,24 +1,13 @@
 class_name EnvironmentBuilder
 extends RefCounted
-## Dusk sky, sun and post-processing environment, plus the quality-tier
+## Sky, sun and post-processing environment, plus the quality-tier
 ## application (also used by tests to verify each tier's parameters).
 
 
 static func build(parent: Node3D) -> Dictionary:
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.18, 0.13, 0.22)
-	sky_mat.sky_horizon_color = Color(0.95, 0.42, 0.18)
-	sky_mat.sky_curve = 0.12
-	sky_mat.ground_bottom_color = Color(0.06, 0.05, 0.05)
-	sky_mat.ground_horizon_color = Color(0.55, 0.28, 0.16)
-	sky_mat.sun_angle_max = 8.0
-	sky_mat.sun_curve = 0.08
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
-
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
-	env.sky = sky
+	set_sky(env, &"day")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
@@ -67,6 +56,18 @@ static func build(parent: Node3D) -> Dictionary:
 	return {"environment": env, "world_environment": we, "sun": sun}
 
 
+## The sky of a grading preset (slot sky.hdri.<key>), at its energy times `light`.
+static func set_sky(env: Environment, key: StringName, light: float = 1.0) -> void:
+	if env.sky == null:
+		var made := ShaderMaterial.new()
+		made.shader = load("res://shaders/sky_panorama.gdshader")
+		env.sky = Sky.new()
+		env.sky.sky_material = made
+	var mat := env.sky.sky_material as ShaderMaterial
+	mat.set_shader_parameter(&"panorama", ContentRegistry.fetch("sky.hdri.%s" % key))
+	mat.set_shader_parameter(&"energy", GradingPreset.load_preset(key).sky_energy * light)
+
+
 static func apply_quality(env: Environment, sun: DirectionalLight3D, viewport: Viewport, preset: QualityPreset, attrs: CameraAttributesPractical = null) -> void:
 	env.sdfgi_enabled = preset.sdfgi
 	env.ssao_enabled = preset.ssao
@@ -86,6 +87,7 @@ static func apply_quality(env: Environment, sun: DirectionalLight3D, viewport: V
 		viewport.mesh_lod_threshold = preset.mesh_lod_threshold
 		set_render_scale(viewport, preset.render_scale)
 	RenderingServer.directional_shadow_atlas_set_size(preset.shadow_atlas_size, true)
+	RenderingServer.global_shader_parameter_set(&"tree_detail", preset.tree_detail)
 
 
 ## 3D resolution share: below 1 upscaled with FSR2, at 1 native.

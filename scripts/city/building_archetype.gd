@@ -29,6 +29,9 @@ enum Roof { FLAT, WATER_TOWER, ANTENNA }
 @export var kit: String
 ## Multiplies the kit's textures (above 1 lightens them).
 @export var facade_color: Color
+## Instead of facade_color, one of these per building. Alpha: how much of
+## the texture's own colour is left under it (0: painted over).
+@export var facade_paints: Array[Color]
 @export var color_jitter: float
 @export var glass_color: Color
 @export var windows_per_cell: int

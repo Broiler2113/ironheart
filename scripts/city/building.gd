@@ -23,7 +23,6 @@ const KIT_PATH: String = "res://assets/models/city/kit_%s.glb"
 const ROOF_PATH: String = "res://assets/models/city/%s.glb"
 ## Instance colour multipliers per damage stage: intact, cracked, rebar.
 const STAGE_TINT: Array[Color] = [Color(1.0, 1.0, 1.0), Color(0.72, 0.7, 0.68), Color(0.5, 0.38, 0.32)]
-const RUBBLE_COLOR := Color(0.36, 0.34, 0.31)
 ## Effects spawned per hit at most (a big blast kills many cells at once).
 const FX_PER_HIT: int = 4
 ## Ordered staged collapse timeline (spec v2.1 4.5).
@@ -158,8 +157,7 @@ func prepare(spec: Dictionary, width: float) -> void:
 		grid = BuildingGrid.elevated(archetype, width, nx, ny, nz, int(spec["seed"]))
 	else:
 		grid = BuildingGrid.tower(archetype, width, nx, ny, nz, int(spec["seed"]))
-	var j: float = archetype.color_jitter
-	base_color = archetype.facade_color * Color(1.0 + _rng.randf_range(-j, j), 1.0 + _rng.randf_range(-j, j), 1.0 + _rng.randf_range(-j, j))
+	base_color = tint(archetype, _rng)
 	_initial = grid.alive_count
 	_build_stress()  # design loads from the intact grid, before any saved damage
 	if spec.has("record"):
@@ -169,6 +167,13 @@ func prepare(spec: Dictionary, width: float) -> void:
 				_hurt.append(i)
 	_visual_data()
 	_boxes = grid.boxes()
+
+
+## What a building's facade is painted: the first draws of its seed's `r`.
+static func tint(arch: BuildingArchetype, r: RandomNumberGenerator) -> Color:
+	var j: float = arch.color_jitter
+	var paint: Color = arch.facade_color if arch.facade_paints.is_empty() else arch.facade_paints[r.randi() % arch.facade_paints.size()]
+	return paint * Color(1.0 + r.randf_range(-j, j), 1.0 + r.randf_range(-j, j), 1.0 + r.randf_range(-j, j))
 
 
 func _build_stress() -> void:
@@ -912,15 +917,13 @@ func _rebuild_rubble() -> void:
 		_rubble.set_meta(&"rubble", true)
 		add_child(_rubble)
 		_rubble.add_child(CollisionShape3D.new())
-		_rubble.add_child(MeshInstance3D.new())
+		MeshUtil.add(BiomeWorld.piece("heap"), _rubble_material(), _rubble)
 	var f: Vector2 = footprint_size() * 0.5
 	var pts: PackedVector3Array = frustum_points(f + Vector2.ONE * RUBBLE_MARGIN, f * 0.5, rubble_height)
 	var shape := ConvexPolygonShape3D.new()
 	shape.points = pts
 	(_rubble.get_child(0) as CollisionShape3D).shape = shape
-	var mi: MeshInstance3D = _rubble.get_child(1) as MeshInstance3D
-	mi.mesh = frustum_mesh(pts)
-	mi.material_override = _rubble_material()
+	(_rubble.get_child(1) as MeshInstance3D).scale = Vector3((f.x + RUBBLE_MARGIN) * 2.0, rubble_height, (f.y + RUBBLE_MARGIN) * 2.0)
 
 
 ## Corners of a frustum: base half-extents, top half-extents, height.
@@ -928,18 +931,6 @@ static func frustum_points(base: Vector2, top: Vector2, h: float) -> PackedVecto
 	return PackedVector3Array([
 		Vector3(-base.x, 0.0, -base.y), Vector3(base.x, 0.0, -base.y), Vector3(base.x, 0.0, base.y), Vector3(-base.x, 0.0, base.y),
 		Vector3(-top.x, h, -top.y), Vector3(top.x, h, -top.y), Vector3(top.x, h, top.y), Vector3(-top.x, h, top.y)])
-
-
-## Flat-shaded mesh of frustum_points (no bottom face).
-static func frustum_mesh(pts: PackedVector3Array) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(-1)
-	for quad: Array in [[4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]:
-		for k: int in [0, 1, 2, 0, 2, 3]:  # clockwise seen from outside: Godot's front faces
-			st.add_vertex(pts[quad[k] as int])
-	st.generate_normals()
-	return st.commit()
 
 
 # --- visuals --------------------------------------------------------------------
@@ -1083,7 +1074,9 @@ func _cell_color(_i: int) -> Color:
 
 ## What breaks off it looks like its walls.
 func _debris_color() -> Color:
-	return base_color * (BuildingArchetype.KIT_ALBEDO.get(archetype.kit, Color.WHITE) as Color)
+	var own: Color = BuildingArchetype.KIT_ALBEDO.get(archetype.kit, Color.WHITE)
+	var grey: float = own.get_luminance()
+	return Color(base_color * Color(grey, grey, grey).lerp(own, base_color.a), 1.0)
 
 
 func _hide_cell(i: int) -> void:
@@ -1221,16 +1214,6 @@ static func _kit_shader(kit: String) -> ShaderMaterial:
 	return _kit_mats[kit] as ShaderMaterial
 
 
-## Time of day sets how bright lit windows are; WeatherManager.lights_left()
-## how many of them are still on.
-static func set_window_glow(energy: float) -> void:
-	_facade().set_shader_parameter(&"lit_energy", energy)
-
-
-static func set_lights_left(left: float) -> void:
-	_facade().set_shader_parameter(&"lights_left", left)
-
-
 static func _facade() -> ShaderMaterial:
 	if _facade_mat == null:
 		_facade_mat = ShaderMaterial.new()
@@ -1240,7 +1223,7 @@ static func _facade() -> ShaderMaterial:
 
 static func _rubble_material() -> StandardMaterial3D:
 	if _rubble_mat == null:
-		_rubble_mat = MeshUtil.pbr_mat("rock_face_03", RUBBLE_COLOR * 1.45, 0.96, 0.0, 0.22, true, false)
+		_rubble_mat = MeshUtil.pbr_mat("rubble", Color.WHITE, 0.96, 0.0, 0.17, true, false)
 	return _rubble_mat
 
 

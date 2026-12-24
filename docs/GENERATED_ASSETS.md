@@ -7,5 +7,4 @@ approval, within 5% of its category; R2 to R9 replace them.
 
 | Manifest id | Type | Files | Generator | Release fields |
 |---|---|---|---|---|
-| authored_biome_kits | model | 12 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_biome_kits.py | missing justification, search_log, closest_real, seed, gen_approval |
-| authored_vehicles_props | model | 1 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py | missing justification, search_log, closest_real, seed, gen_approval |
+| (none) | | | | |

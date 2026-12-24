@@ -139,17 +139,25 @@ func test_field_crushes_tips_and_drops() -> void:
 	assert_eq(field.crushed_count, 3)
 
 
-func test_far_trees_are_impostors() -> void:
+func test_trees_are_drawn_whole_near_and_as_cards_far() -> void:
 	var field := ScatterField.new()
 	add_child_autofree(field)
 	var tree: ScatterDef = load("res://data/world/scatter/park_tree.tres")
-	field.add_core({tree: PackedFloat32Array([0, 0, 0, 0, 1, 40, 0, 0, 0, 1])})
+	field.add_core({tree: PackedFloat32Array([70, 0, 0, 0, 1, 1, 0, 0, 0, 1, 90, 0, 0, 0, 1, 2, 0, 9, 0, 1])})
+	assert_eq(field.slots.size(), 1, "one tile of far cards")
 	var slot: ScatterField.Slot = field.slots[0]
-	assert_not_null(slot.far, "a stand-in MultiMesh past the impostor distance")
-	assert_lt(slot.far.mesh.get_faces().size(), floori(slot.mm.mesh.get_faces().size() / 10.0), "the billboard, not the tree")
-	assert_eq(slot.mmi.visibility_range_end, tree.impostor)
-	field.crush(Vector3.ZERO, 3.0)
-	assert_eq(slot.far.get_instance_transform(0), slot.mm.get_instance_transform(0), "a felled tree's stand-in falls too")
+	assert_eq(slot.groves.size(), 2, "its near trees by 64 m grove")
+	assert_eq(slot.starts, PackedInt32Array([0, 2]))
+	assert_lt(slot.mm.mesh.get_faces().size(), floori(slot.groves[0].multimesh.mesh.get_faces().size() / 50.0), "the cards, not the tree")
+	# (A headless MultiMesh keeps no transforms: what it was given is checked.)
+	for i: int in 4:
+		assert_eq(ScatterField.grove_of(slot, i), floori(i / 2.0), "tree %d's grove" % i)
+		assert_eq(floori(field.piece_transform(0, i).origin.x / ScatterField.GROVE), 1 - floori(i / 2.0), "and its trees stand in it")
+	assert_eq(slot.groves[1].multimesh.instance_count, 2)
+	field.crush(Vector3(1.0, 0.0, 0.0), 3.0)
+	assert_eq(field.crushed_count, 1)
+	assert_lt(field.piece_transform(0, 2).basis.y.y, 0.3, "the felled one lies")
+	assert_gt(field.piece_transform(0, 0).basis.y.y, 0.9, "the others stand")
 
 
 static func _hash(placed: Dictionary) -> int:
