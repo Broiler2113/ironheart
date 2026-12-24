@@ -1282,11 +1282,19 @@ tree_detail={
 }
 window_light={
 "type": "vec2",
-"value": Vector2(0.3, 1)
+"value": Vector2(0.12, 1)
+}
+street_light={
+"type": "vec2",
+"value": Vector2(0, 0)
 }
 monster_under_glow={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
+}
+ambient_time={
+"type": "float",
+"value": 0.0
 }
 ambient_now={
 "type": "float",

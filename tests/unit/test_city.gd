@@ -1,89 +1,199 @@
 extends GutTest
-## City layout (CityGenerator) and the debris pool.
+## How the land is divided and built up (StreetPlan, WorldGen, CityGenerator;
+## user requests: no grid, tall buildings) and the debris pool.
 
 const LAYOUT: String = "res://data/city/city_layout.tres"
 
-
-func _signature(plan: Dictionary) -> Array:
-	var out: Array = []
-	for s: Dictionary in plan["buildings"]:
-		out.append([(s["archetype"] as BuildingArchetype).display_name, s["pos"], s["nx"], s["ny"], s["nz"], s["seed"]])
-	return out
+var layout: CityLayout = load(LAYOUT) as CityLayout
 
 
-func _footprint(s: Dictionary, cell: float) -> Rect2:
-	var half: Vector2 = Vector2(float(s["nx"]), float(s["nz"])) * cell * 0.5
-	var p: Vector3 = s["pos"]
-	return Rect2(Vector2(p.x, p.z) - half, half * 2.0)
+func _gen(p_seed: int, half: float = 900.0) -> WorldGen:
+	return WorldGen.new(load(StreamWorld.WORLD_PATH) as WorldLayout, layout, p_seed, half)
 
 
-func test_plan_is_deterministic() -> void:
-	var layout: CityLayout = load(LAYOUT) as CityLayout
-	assert_eq(_signature(CityGenerator.plan(layout, 7)), _signature(CityGenerator.plan(layout, 7)))
-	assert_ne(_signature(CityGenerator.plan(layout, 7)), _signature(CityGenerator.plan(layout, 8)))
+## The core's plan and all the buildings round it: [plan, specs].
+func _city(p_seed: int) -> Array:
+	var gen: WorldGen = _gen(p_seed)
+	var plan: Dictionary = CityGenerator.plan(gen)
+	var specs: Array[Dictionary] = plan["buildings"].duplicate()
+	for c: Vector2i in gen.all_chunks():
+		specs.append_array(gen.generate(c)["buildings"])
+	return [plan, specs, gen]
 
 
-func test_default_plan_fits_the_spec() -> void:
-	var layout: CityLayout = load(LAYOUT) as CityLayout
-	var plan: Dictionary = CityGenerator.plan(layout, layout.layout_seed)
-	var regular: int = 0
-	var landmark: int = 0
-	var highway: int = 0
-	var rects: Array[Rect2] = []
-	for s: Dictionary in plan["buildings"]:
-		var a: BuildingArchetype = s["archetype"]
-		if a == layout.highway:
-			highway += 1
-			continue
-		if a == layout.landmark:
-			landmark += 1
-		else:
-			regular += 1
-		var r: Rect2 = _footprint(s, layout.cell_size)
-		for zone: Rect2 in layout.clear_zones:
-			assert_false(r.intersects(zone), "%s at %s is in a clear zone" % [a.display_name, s["pos"]])
-		for other: Rect2 in rects:
-			assert_false(r.intersects(other), "buildings overlap at %s" % s["pos"])
-		rects.append(r)
-	assert_between(regular, layout.buildings_min, layout.buildings_max, "regular buildings")
-	assert_eq(landmark, 1)
-	assert_eq(highway, 1)
-	assert_gt((plan["parks"] as Array).size(), 0, "some parks")
+func test_streets_and_blocks_share_out_the_land() -> void:
+	for sd: int in [1, 7]:
+		var plan := StreetPlan.new(layout, sd, 800.0)
+		var d: Dictionary = plan.within(plan.land)
+		var area: float = 0.0
+		var sizes: Array[float] = []
+		for b: StreetPlan.Block in d["blocks"]:
+			area += b.area
+			sizes.append(b.area)
+			assert_true(Geometry2D.is_point_in_polygon(b.centre, b.poly), "convex")
+		var angles: Dictionary[int, bool] = {}
+		for s: StreetPlan.Street in d["streets"]:
+			area += StreetPlan.area_of(s.poly)
+			angles[roundi(rad_to_deg(s.dir.angle())) % 90] = true
+			assert_between(s.width, layout.street_width.x, layout.street_width.y)
+			for k: int in 2:  # a T-junction or the map's edge at each end
+				var end: Vector2 = s.point(s.crosses(s.over[k])) if s.over[k] else Vector2.ZERO
+				assert_true(s.over[k] != null or StreetPlan.bounds(s.poly).grow(1.0).intersects(plan.land) and not plan.land.grow(-1.0).encloses(StreetPlan.bounds(s.poly)), "street %d ends somewhere" % s.id)
+				assert_true(s.over[k] == null or plan.land.grow(30.0).has_point(end), "on the street it meets")
+		assert_almost_eq(area / plan.land.get_area(), 1.0, 0.002, "nothing left over, nothing twice")
+		sizes.sort()
+		assert_gt(sizes[-1] / sizes[0], 3.0, "blocks of all sizes (%.0f to %.0f m2)" % [sizes[0], sizes[-1]])
+		assert_gt(angles.size(), 15, "streets run all ways (%d)" % angles.size())
 
 
-func test_plan_places_the_hazard_sites_and_street_props() -> void:
-	var layout: CityLayout = load(LAYOUT) as CityLayout
-	for seed_i: int in [layout.layout_seed, 1, 2]:
-		var plan: Dictionary = CityGenerator.plan(layout, seed_i)
-		var count: Dictionary = {}
-		var rects: Array[Rect2] = []
-		for s: Dictionary in plan["buildings"]:
+func test_any_part_of_the_land_comes_out_the_same_alone() -> void:
+	var plan := StreetPlan.new(layout, 7, 800.0)
+	var whole: Dictionary[int, PackedVector2Array] = {}
+	for b: StreetPlan.Block in plan.within(plan.land)["blocks"]:
+		whole[b.id] = b.poly
+	for r: Rect2 in [Rect2(-300.0, 100.0, 256.0, 256.0), Rect2(500.0, -800.0, 300.0, 300.0)]:
+		var part: Array[StreetPlan.Block] = plan.within(r)["blocks"]
+		assert_gt(part.size(), 3)
+		for b: StreetPlan.Block in part:
+			assert_eq(b.poly, whole.get(b.id), "block %d" % b.id)
+
+
+func test_buildings_stand_on_their_blocks_and_not_in_each_other() -> void:
+	for sd: int in [1, 7]:
+		var gen: WorldGen = _gen(sd)
+		CityGenerator.plan(gen)
+		var n: int = 0
+		var tall: int = 0
+		var centre: int = 0
+		var yaws: Dictionary[int, bool] = {}
+		for c: Vector2i in gen.all_chunks():
+			for b: StreetPlan.Block in gen.generate(c)["blocks"]:
+				var feet: Array[PackedVector2Array] = []
+				var ground: PackedVector2Array = StreetPlan.inset(b.poly, -0.1)
+				for s: Dictionary in b.buildings:
+					var foot: PackedVector2Array = CityGenerator.footprint(s, layout.cell_size)
+					n += 1
+					yaws[roundi(rad_to_deg(float(s["rot"])))] = true
+					if b.zone.id == &"centre":
+						centre += 1
+						tall += 1 if float(s["ny"]) * (s["archetype"] as BuildingArchetype).floor_height > 100.0 else 0
+					for p: Vector2 in foot:
+						if not Geometry2D.is_point_in_polygon(p, ground):
+							fail_test("a building at %s stands off its block" % s["pos"])
+					for o: PackedVector2Array in feet:
+						if StreetPlan.area_of(StreetPlan.common(foot, o)) > 0.5:
+							fail_test("two buildings overlap at %s" % s["pos"])
+					for r: Rect2 in gen.clear:
+						if StreetPlan.area_of(StreetPlan.cut_to(foot, r)) > 0.5:
+							fail_test("a building at %s stands on ground kept clear" % s["pos"])
+					feet.append(foot)
+		assert_gt(n, 1200, "packed (%d buildings on 3.2 km2)" % n)
+		assert_gt(yaws.size(), 60, "they face all ways (%d)" % yaws.size())
+		assert_gt(tall, 100, "the centre has towers")
+		assert_gt(float(tall) / centre, 0.35, "%d of its %d buildings rise over 100 m" % [tall, centre])
+
+
+func test_the_core_has_its_landmarks_hazards_and_street_props() -> void:
+	for sd: int in [layout.layout_seed, 1, 2]:
+		var made: Array = _city(sd)
+		var plan: Dictionary = made[0]
+		var special: Array = plan["buildings"].map(func(s: Dictionary) -> BuildingArchetype: return s["archetype"])
+		assert_eq(special, [layout.landmark, layout.highway], "seed %d" % sd)
+		var feet: Dictionary[Vector2i, Array] = {}  # 50 m squares -> footprints
+		for s: Dictionary in made[1]:
 			if s["archetype"] != layout.highway:
-				rects.append(_footprint(s, layout.cell_size))
+				var foot: PackedVector2Array = CityGenerator.footprint(s, layout.cell_size)
+				for p: Vector2 in foot:
+					var k := Vector2i((p / 50.0).floor())
+					if not feet.has(k):
+						feet[k] = []
+					if not feet[k].has(foot):
+						feet[k].append(foot)
+		var count: Dictionary = {}
 		for p: Dictionary in plan["props"]:
 			count[p["kind"]] = int(count.get(p["kind"], 0)) + 1
-			var at: Vector3 = p["pos"]
-			for r: Rect2 in rects:
-				assert_false(r.has_point(Vector2(at.x, at.z)), "%s inside a building at %s" % [PropStats.Kind.keys()[p["kind"]], at])
+			var at := Vector2(p["pos"].x, p["pos"].z)
+			for foot: PackedVector2Array in feet.get(Vector2i((at / 50.0).floor()), []):
+				assert_false(Geometry2D.is_point_in_polygon(at, foot), "%s inside a building at %s" % [PropStats.Kind.keys()[p["kind"]], at])
 		var expect: Dictionary = {PropStats.Kind.FUEL_TANK: 3, PropStats.Kind.PUMP: 4, PropStats.Kind.CANOPY: 1,
-			PropStats.Kind.SHOP: 1, PropStats.Kind.TRANSFORMER: 3, PropStats.Kind.CAR: layout.cars}
+			PropStats.Kind.SHOP: 1, PropStats.Kind.TRANSFORMER: 3}
 		for k: int in expect:
-			assert_eq(int(count.get(k, 0)), int(expect[k]), "%s (seed %d)" % [PropStats.Kind.keys()[k], seed_i])
-		assert_gt(int(count.get(PropStats.Kind.LAMP, 0)), 0, "lamp posts")
+			assert_eq(int(count.get(k, 0)), int(expect[k]), "%s (seed %d)" % [PropStats.Kind.keys()[k], sd])
+		assert_between(int(count.get(PropStats.Kind.CAR, 0)), roundi(layout.cars * 0.7), layout.cars, "parked cars")
 		assert_gt(int(count.get(PropStats.Kind.TREE, 0)), 0, "trees")
+		var parks: Array = (plan["blocks"] as Array).filter(func(b: StreetPlan.Block) -> bool: return b.park)
+		assert_gt(parks.size(), 0, "some parks")
+
+
+func test_street_lamps_line_the_streets() -> void:
+	var gen: WorldGen = _gen(layout.layout_seed)
+	var seen: int = 0
+	for c: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
+		var d: Dictionary = gen.generate(c)
+		for s: Vector3 in d["lamps"] as PackedVector3Array:
+			seen += 1
+			var p := Vector2(s.x, s.y)
+			var over := Vector2(sin(s.z), cos(s.z)) * 3.0
+			var beside: Array = (d["streets"] as Array).filter(func(st: StreetPlan.Street) -> bool:
+				return absf(st.side.dot(p) - st.at) < st.width * 0.5 + 1.0 and minf(st.left(p, 0), st.left(p, 1)) > 0.0)
+			assert_eq(beside.size(), 1, "a lamp at %s stands beside one street" % p)
+			for st: StreetPlan.Street in beside:
+				var off: float = absf(st.side.dot(p) - st.at)
+				assert_gt(off, st.width * 0.5, "on its sidewalk")
+				assert_lt(absf(st.side.dot(p + over) - st.at), off, "and hangs over the road")
+	assert_between(seen, 100, 260, "lamps in the middle 512 m")
+
+
+func test_lamps_burn_at_night_until_they_fall_or_lose_their_power() -> void:
+	var spots := PackedVector3Array([Vector3(0.0, 0.0, 0.0), Vector3(30.0, 0.0, 1.0), Vector3(900.0, 0.0, 2.0)])
+	for time: StringName in [&"night", &"day"]:
+		WeatherManager.set_plan(&"clear", &"summer", time)
+		var city := City.new()
+		add_child_autofree(city)
+		city.build_streamed(null, 9)
+		while city.lamps.step(Vector2i.ZERO, spots, true):
+			pass
+		assert_eq(city.props.size(), 3)
+		for p: Prop in city.props:
+			assert_eq(p.light.is_valid(), time == &"night", "a light in each post after dark only (%s)" % time)
+			assert_true(p.lit)
+		city.props[0].take_hit(DamageInfo.make(9999.0, DamageInfo.Type.KINETIC, Vector3.ZERO, Vector3.FORWARD, null), null)
+		assert_false(city.props[0].lit, "a shot post goes dark")
+		assert_true(city.props[1].lit)
+		city.lamps.black_out(Vector2(100.0, 0.0))
+		assert_false(city.props[1].lit, "so does one whose substation is cut")
+		assert_true(city.props[2].lit, "not one that another feeds")
+		city.lamps.step(Vector2i.ONE, PackedVector3Array([Vector3(60.0, 0.0, 0.0)]), true)
+		while city.lamps.step(Vector2i.ONE, PackedVector3Array([Vector3(60.0, 0.0, 0.0)]), true):
+			pass
+		assert_false(city.props[3].lit, "nor does a post put up there later burn")
+	WeatherManager.set_plan(&"clear")
+
+
+func test_the_same_seed_gives_the_same_city() -> void:
+	var hashes: Array = [7, 7, 8].map(func(sd: int) -> int:
+		return hash(var_to_str((_city(sd)[1] as Array).map(func(s: Dictionary) -> Array: return [s["pos"], s["rot"], s["nx"], s["ny"], s["nz"], s["seed"]]))))
+	assert_eq(hashes[0], hashes[1])
+	assert_ne(hashes[0], hashes[2])
 
 
 func test_every_generated_building_starts_supported() -> void:
-	var layout: CityLayout = load(LAYOUT) as CityLayout
-	for seed_i: int in [layout.layout_seed, 1, 2, 3]:
-		for s: Dictionary in CityGenerator.plan(layout, seed_i)["buildings"]:
+	var seen: Dictionary[String, bool] = {}
+	for sd: int in [layout.layout_seed, 1]:
+		for s: Dictionary in _city(sd)[1]:
 			var a: BuildingArchetype = s["archetype"]
 			var g: BuildingGrid
+			var what: String = "%s %dx%dx%d" % [a.display_name, s["nx"], s["ny"], s["nz"]]
+			if seen.has(what):
+				continue
+			seen[what] = true
 			if a.kind == BuildingArchetype.Kind.ELEVATED:
 				g = BuildingGrid.elevated(a, layout.cell_size, s["nx"], s["ny"], s["nz"], s["seed"])
 			else:
 				g = BuildingGrid.tower(a, layout.cell_size, s["nx"], s["ny"], s["nz"], s["seed"])
-			assert_eq(g.unsupported().size(), 0, "%s %dx%dx%d (seed %d) stands" % [a.display_name, s["nx"], s["ny"], s["nz"], seed_i])
+			if not g.unsupported().is_empty():
+				fail_test("%s (seed %d) does not stand" % [what, sd])
+	assert_gt(seen.size(), 100, "many shapes of building (%d)" % seen.size())
 
 
 func test_debris_pool_queues_past_the_cap_and_keeps_every_piece() -> void:

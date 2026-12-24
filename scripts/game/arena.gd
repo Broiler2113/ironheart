@@ -11,6 +11,9 @@ const DUMMY_POS := Vector3(0.0, 0.0, 60.0)
 const MONSTER_START := Vector3(0.0, 0.0, -60.0)
 ## Frames the loading screen covers (shader compiles, VfxManager.prewarm).
 const LOADING_FRAMES: int = 6
+## The most seconds spent on the far city's stand-ins before the fight shows
+## (what is left comes in while it runs).
+const FAR_LOAD: float = 5.0
 
 var env_nodes: Dictionary = {}
 var mech: Mech = null
@@ -43,8 +46,8 @@ var _loading: LoadingScreen = null
 var governor: PerfGovernor = null
 ## Half the side of the mission map (m): set before _ready, else the run
 ## node's (RunMapConfig.map_half_for), a capture's "map:<m>", or Small. The
-## fight core (City.build) sits in the middle; a ChunkStreamer fills the rest
-## out to the edge, and the horizon rings start past it.
+## fight core (City.build) sits in the middle; a ChunkStreamer brings what
+## stands on the blocks, there and out to the edge; the horizon starts past it.
 var map_half: float = 0.0
 var streamer: ChunkStreamer = null
 ## Where the monster starts (a Hunt: MissionDef.start_distance from the mech).
@@ -83,7 +86,7 @@ func _ready() -> void:
 		city = City.new()
 		city.name = "City"
 		add_child(city)
-		city.build(null, biome)
+		city.build(null, biome, map_half)
 		GameState.city = city
 		var world := BiomeWorld.new()
 		world.name = "Biome"
@@ -95,7 +98,7 @@ func _ready() -> void:
 		var horizon_seed := RandomNumberGenerator.new()
 		horizon_seed.seed = RunRng.derive(&"horizon")
 		horizon.setup(map_half, biome, horizon_seed.randi(), horizon_def)
-		_build_outskirts()
+		_build_streamer()
 	projectiles = ProjectileManager.new()
 	projectiles.name = "Projectiles"
 	add_child(projectiles)
@@ -148,7 +151,7 @@ func _ready() -> void:
 		if is_rival_node and monster_stats == null:
 			var r_specs: Array[Dictionary] = SquadBuilder.plan_mission(node.node_seed, node.region,
 				MissionDef.Kind.DUEL, RunState.rival, true, false)
-			SquadBuilder.spawn_squad(self, r_specs, Vector3(85.0, 0.0, -30.0), RunState.depth, mech, RunState.rival)
+			SquadBuilder.spawn_squad(self, r_specs, Vector3(62.0, 0.0, -30.0), RunState.depth, mech, RunState.rival)
 	if node and node.combat() and (monster != null or is_mech_mission):
 		mission = MissionTracker.new()
 		mission.name = "Mission"
@@ -166,7 +169,9 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_loading = LoadingScreen.new()
 	add_child(_loading)
-	_stream()
+	if streamer:
+		_stream()
+		streamer.load_now(FAR_LOAD if DisplayServer.get_name() != "headless" else 0.0)
 
 
 ## The rotation.y that faces `to` from `from` (a node's forward is -Z).
@@ -188,42 +193,20 @@ func _far_start(range_m: Vector2, r: RandomNumberGenerator) -> Vector3:
 	var p: Vector3 = MECH_START + dir * minf(r.randf_range(range_m.x, range_m.y), reach)
 	if city == null:
 		return p
-	# On a street crossing, clear of the blocks streamed in around it.
-	var pitch: float = city.layout.block_size + city.layout.street_width
-	var off: float = CityGenerator.grid_offset(city.layout) + 0.5
-	return Vector3((roundf(p.x / pitch - off) + off) * pitch, 0.0, (roundf(p.z / pitch - off) + off) * pitch)
+	var at: Vector2 = city.gen.streets.crossing_near(Vector2(p.x, p.z))  # clear of the buildings
+	return Vector3(at.x, 0.0, at.y)
 
 
-## The map past the fight core: streamed city blocks out to map_half, in
-## the biome's outskirts zone (WorldLayout's zones for the city).
-func _build_outskirts() -> void:
-	var core: float = CityGenerator.blocks_half(city.layout)
-	if map_half <= core + city.layout.street_width:
-		return
-	var world := load(StreamWorld.WORLD_PATH) as WorldLayout
-	var gen := WorldGen.new(world, city.layout, city.city_seed + 7)
-	gen.map_half = map_half
-	gen.core_half = core
-	gen.offset = CityGenerator.grid_offset(city.layout)
-	if biome and not biome.archetypes.is_empty():
-		# A biome's outskirts are its own buildings at its park share; the
-		# city's are WorldLayout's zones by distance.
-		var zone := world.suburbs.duplicate() as ZoneDef
-		zone.archetypes = biome.archetypes
-		zone.park_chance = float(biome.layout.get(&"park_chance", zone.park_chance))
-		zone.pad = -1
-		zone.scatter = biome.density
-		gen.zone_override = zone
+## What stands on the city's blocks, streamed in around the fight.
+func _build_streamer() -> void:
 	streamer = ChunkStreamer.new()
-	streamer.name = "Outskirts"
+	streamer.name = "Streamer"
 	add_child(streamer)
-	streamer.setup(gen, city)
+	streamer.setup(city.gen, city)
 
 
 ## Streams around the mech and the monster (both stand on real buildings).
 func _stream() -> void:
-	if streamer == null or Engine.get_process_frames() % 6 != 0:
-		return  # re-ranking every chunk is a few hundred lookups: a tenth of a second is soon enough
 	var extra: Array[Vector2] = []
 	var m: Node3D = GameState.monster
 	if is_instance_valid(m):
@@ -247,13 +230,14 @@ func _probed_process(_delta: float) -> void:
 	governor.tick(_delta, get_viewport(), env_nodes)
 	if city and city.ambient:
 		city.ambient.density = governor.value(PerfGovernor.Knob.AMBIENT)
-	_stream()
+	if streamer and Engine.get_process_frames() % 6 == 0:  # re-ranking every chunk is a few hundred lookups
+		_stream()
 	if _loading == null:
 		return
 	_loading_frames += 1
 	if _loading_frames == 2:
 		VfxManager.prewarm(mech.aim_origin() + mech.aim_direction() * 60.0)
-	elif _loading_frames >= LOADING_FRAMES and (streamer == null or streamer.near_ready()):
+	elif _loading_frames >= LOADING_FRAMES:
 		_loading.queue_free()
 		_loading = null
 
@@ -268,23 +252,34 @@ func _exit_tree() -> void:
 
 
 ## DebugOverlay --capture-setup hook: "aerial" looks over the map from high
-## above its south edge; "street" down a street of the core from a lamp
-## post's height (the traffic and crowds); "cracks" breaks the windshield.
+## above its south edge; "street" down a street from a lamp post's height
+## (the traffic and crowds), "panic" down one towards the monster; "cracks"
+## breaks the windshield.
 func debug_capture_setup(setup: String) -> void:
 	var toks: PackedStringArray = setup.split(",")
 	if toks.has("cracks") and GameState.mech and GameState.mech.cockpit:  # spec v2.4 R3 review: the glass's real cracks
 		for uv: Vector2 in [Vector2(0.3, 0.45), Vector2(0.68, 0.35), Vector2(0.55, 0.7)]:
 			GameState.mech.cockpit.glass_state.impact(uv, 0.9)
-	if toks.has("aerial") or (toks.has("street") and city and city.ambient):
+	if toks.has("aerial") or ((toks.has("street") or toks.has("panic")) and city and city.ambient):
 		var cam := Camera3D.new()
 		cam.far = 6000.0
 		add_child(cam)
 		if toks.has("aerial"):
 			cam.look_at_from_position(Vector3(0.0, 560.0, 1050.0), Vector3(0.0, 0.0, -80.0))
 		else:
-			var s: AmbientSim = city.ambient.sim
-			var z: float = s.zs[1]  # an edge street, far from the monster's start: not yet evacuated
-			cam.look_at_from_position(Vector3(s.xs[1] - 6.0, 9.0, z + 4.0), Vector3(s.xs[1] + 120.0, 0.0, z))
+			var beast := Vector2(monster.global_position.x, monster.global_position.z) if monster else Vector2.ZERO
+			var pilot := Vector2(GameState.mech.global_position.x, GameState.mech.global_position.z)
+			var best: float = -INF
+			for rd: AmbientSim.Road in city.ambient.sim.net.roads.values():
+				for m: float in [rd.ends.x + 8.0, (rd.ends.x + rd.ends.y) * 0.5]:
+					var a: Vector2 = rd.street.point(m, rd.street.width * 0.3)
+					var b: Vector2 = rd.street.point(m + 120.0)
+					# "street": the calm ones, past its reach but not the crowds'; "panic": those that lead to it
+					var good: float = -absf(b.distance_to(beast) - 60.0) if toks.has("panic") \
+						else minf(minf(a.distance_to(beast), b.distance_to(beast)), 430.0) - maxf(maxf(a.distance_to(pilot), b.distance_to(pilot)) - 260.0, 0.0)
+					if m + 130.0 < rd.ends.y and a.length() < 900.0 and good + rd.street.width > best:
+						best = good + rd.street.width
+						cam.look_at_from_position(Vector3(a.x, 9.0, a.y), Vector3(b.x, 0.0, b.y))
 		cam.make_current()
 
 
@@ -309,9 +304,8 @@ func _build_ground() -> void:
 	cs.shape = shape
 	cs.position = Vector3(0.0, -1.0, 0.0)
 	ground.add_child(cs)
-	var layout := load(City.LAYOUT_PATH) as CityLayout
-	var streets: float = map_half - (load(StreamWorld.WORLD_PATH) as WorldLayout).edge_margin if build_city else 0.0
-	ground.add_child(Ground.plane(extent, biome.id if biome else &"city", layout, CityGenerator.grid_offset(layout), streets))
+	var town: float = map_half - (load(StreamWorld.WORLD_PATH) as WorldLayout).edge_margin if build_city else 0.0
+	ground.add_child(Ground.plane(extent, biome.id if biome else &"city", town))
 	add_child(ground)
 
 

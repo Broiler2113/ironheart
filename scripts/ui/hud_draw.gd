@@ -128,7 +128,7 @@ static func bar(ci: CanvasItem, rect: Rect2, frac: float, col: Color, vertical: 
 	_nine(ci, tex(&"bar_fill"), lit, BAR_MARGIN, col)
 
 
-## A pattern (hex, hatch, static) tiled over `rect` at `tile` px per repeat,
+## A pattern (triangles, hatch, static) tiled over `rect` at `tile` px per repeat,
 ## shifted by `offset` px.
 static func pattern(ci: CanvasItem, id: StringName, rect: Rect2, col: Color, tile: float = 64.0, offset: Vector2 = Vector2.ZERO) -> void:
 	var t: Texture2D = tex(id)

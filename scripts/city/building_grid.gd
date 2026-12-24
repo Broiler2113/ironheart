@@ -101,29 +101,34 @@ func _alloc(p_nx: int, p_ny: int, p_nz: int, p_cell: Vector3, span: int) -> void
 	alive.fill(0)
 
 
+## The floors from which a tower stands one more cell back on every side.
+static func steps(arch: BuildingArchetype, p_nx: int, p_ny: int, p_nz: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for share: float in arch.setbacks.slice(0, maxi(floori((mini(p_nx, p_nz) - 3) * 0.5), 0)):  # 3 cells are left
+		out.append(maxi(roundi(float(p_ny) * share), 1))
+	return out
+
+
 ## A tower: columns on a grid (every column_spacing cells, the far edges and
-## the corners), window walls around the rest of the perimeter, slabs inside.
-## Above setback_at the floors step in by one cell on every side.
+## the corners), window walls around the rest of the perimeter, slabs inside;
+## its floors step in as steps() says.
 static func tower(arch: BuildingArchetype, width: float, p_nx: int, p_ny: int, p_nz: int, p_seed: int) -> BuildingGrid:
 	var g := BuildingGrid.new()
 	g._alloc(p_nx, p_ny, p_nz, Vector3(width, arch.floor_height, width), arch.max_span)
 	var sp: int = maxi(arch.column_spacing, 1)
-	var step_at: int = p_ny
-	if arch.setback_at > 0.0 and mini(p_nx, p_nz) >= 5:
-		step_at = maxi(roundi(float(p_ny) * arch.setback_at), 1)
+	var step_at: PackedInt32Array = steps(arch, p_nx, p_ny, p_nz)
+	var s: int = 0
 	for y: int in p_ny:
-		var s: int = 1 if y >= step_at else 0
+		s += step_at.count(y)
 		for z: int in range(s, p_nz - s):
+			var in_z: int = mini(z, p_nz - 1 - z)
 			for x: int in range(s, p_nx - s):
-				var edge_x: bool = x == s or x == p_nx - 1 - s
-				var edge_z: bool = z == s or z == p_nz - 1 - s
+				var in_x: int = mini(x, p_nx - 1 - x)
 				var on_grid: bool = (x % sp == 0 or x == p_nx - 1) and (z % sp == 0 or z == p_nz - 1)
-				# the setback's corner columns run down to the ground
-				var setback_corner: bool = step_at < p_ny and (x == 1 or x == p_nx - 2) and (z == 1 or z == p_nz - 2)
 				var t: int = Cell.SLAB
-				if (edge_x and edge_z) or on_grid or setback_corner:
+				if on_grid or (in_x == in_z and in_x <= step_at.size()):  # each step's corner columns run down to the ground
 					t = Cell.COLUMN
-				elif edge_x or edge_z:
+				elif in_x == s or in_z == s:
 					t = Cell.WALL
 				g.type[g.idx(x, y, z)] = t
 	g._fill_hp(arch, p_seed)

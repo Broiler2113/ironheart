@@ -36,6 +36,14 @@ func set_target(new_yaw: float, new_pitch: float) -> void:
 	target_pitch = clampf(new_pitch, pitch_min, pitch_max)
 
 
+## Stops dead where it points.
+func halt() -> void:
+	target_yaw = yaw
+	target_pitch = pitch
+	yaw_vel = 0.0
+	pitch_vel = 0.0
+
+
 ## Legs turned by d_heading: keep the aim stable in world space where the
 ## twist limit allows it.
 func on_legs_turned(d_heading: float) -> void:

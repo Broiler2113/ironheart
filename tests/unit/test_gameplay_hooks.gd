@@ -3,8 +3,6 @@ extends GutTest
 ## - Sync ratio gain/loss rules and threshold effects (<60% aim latency <= 80 ms +
 ##   HUD glitch, 100..120% +5% dmg & cooldown, >120% +10% dmg & boost + glow;
 ##   ZERO time effects).
-## - Emergency power countdown (reactor < 30% -> 5:00 reserve at reduced output;
-##   0 -> 5 s shutdown; repairing reactor > 30% ends it; overdrive -> 8 s reserve).
 ## - Analysis scan timing by sensor tier (Basic 2.0 s, Advanced 1.4 s, Elite 0.8 s)
 ##   and smoke/ECM interruption.
 ## - Banner priority queue, anti-spam cooldowns, and tr() HUD strings.
@@ -65,42 +63,6 @@ func test_sync_ratio_gains_losses_and_threshold_effects() -> void:
 	assert_almost_eq(s.aim_latency_sec(), 0.08, 0.001)
 
 
-func test_emergency_power_reactor_and_overdrive_timing() -> void:
-	var ep := EmergencyPower.new()
-	ep.configure()
-	assert_false(ep.is_active())
-	assert_eq(ep.output_mult(), 1.0)
-
-	# Overdrive activates 8 s reserve while reactor is healthy.
-	ep.update(0.1, 1.0, true, 7.9)
-	assert_eq(ep.mode, EmergencyPower.Mode.OVERDRIVE_RESERVE)
-	assert_almost_eq(ep.display_left(), 7.9, 0.05)
-	assert_eq(ep.output_mult(), 1.0)
-	ep.update(0.1, 1.0, false, 0.0)
-	assert_eq(ep.mode, EmergencyPower.Mode.NORMAL)
-
-	# Reactor below 30% triggers 5:00 (300 s) reserve at reduced output.
-	ep.update(1.0, 0.25, false, 0.0)
-	assert_eq(ep.mode, EmergencyPower.Mode.REACTOR_RESERVE)
-	assert_almost_eq(ep.display_left(), 299.0, 0.1)
-	assert_lt(ep.output_mult(), 1.0, "reactor emergency runs at reduced output")
-	assert_true(ep.formatted_countdown().begins_with("04:59"))
-
-	# Repairing reactor above 30% ends emergency power immediately.
-	ep.update(0.5, 0.45, false, 0.0)
-	assert_eq(ep.mode, EmergencyPower.Mode.NORMAL)
-	assert_false(ep.is_active())
-
-	# Running down to 0 triggers 5 s full shutdown.
-	ep.update(1.0, 0.2, false, 0.0)
-	ep.update(300.0, 0.2, false, 0.0)
-	assert_true(ep.is_shutdown(), "reaching 0 triggers 5 s shutdown")
-	assert_eq(ep.output_mult(), 0.0)
-	assert_almost_eq(ep.display_left(), 5.0, 0.05)
-	ep.update(5.1, 0.5, false, 0.0)
-	assert_false(ep.is_shutdown(), "recovers after 5 s shutdown")
-
-
 func test_analysis_scan_timing_by_tier_and_interruption() -> void:
 	var bank: SensorTierBank = SensorTierBank.get_bank()
 	var expected: Array = [
@@ -126,9 +88,9 @@ func test_analysis_scan_timing_by_tier_and_interruption() -> void:
 func test_banner_queue() -> void:
 	var hud_c := HudCanvas.new()
 	add_child_autofree(hud_c)
-	hud_c.push_banner(&"low", "LOW", "", Color.YELLOW, 1, 3.0)
-	hud_c.push_banner(&"mid", "MID", "", Color.ORANGE, 5, 3.0)
-	hud_c.push_banner(&"high", "HIGH", "", Color.RED, 9, 3.0)
+	hud_c.push_banner(&"low", "LOW", "", 1, 3.0)
+	hud_c.push_banner(&"mid", "MID", "", 5, 3.0)
+	hud_c.push_banner(&"high", "HIGH", "", 9, 3.0)
 	assert_eq(hud_c.active_banners.size(), 2, "at most 2 banners visible at once")
 	assert_eq(hud_c.active_banners[0]["key"], &"high")
 	assert_eq(hud_c.active_banners[1]["key"], &"mid")

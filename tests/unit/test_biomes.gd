@@ -7,8 +7,9 @@ extends GutTest
 func _features(id: StringName, p_seed: int = 1337) -> Array:
 	var def := BiomeDef.get_def(id)
 	var l: CityLayout = BiomeGen.layout(def, load(City.LAYOUT_PATH) as CityLayout)
-	var plan: Dictionary = CityGenerator.plan(l, p_seed)
-	return [def, l, plan, BiomeGen.plan(def, l, plan, p_seed)]
+	var gen := WorldGen.new(load(StreamWorld.WORLD_PATH) as WorldLayout, l, p_seed, 900.0, def)
+	var plan: Dictionary = CityGenerator.plan(gen, def)
+	return [def, l, plan, plan["features"], gen]
 
 
 func test_every_biome_loads() -> void:
@@ -27,13 +28,15 @@ func test_every_biome_loads() -> void:
 
 func test_layout_overrides_leave_the_district_alone() -> void:
 	var base := load(City.LAYOUT_PATH) as CityLayout
-	var forest: CityLayout = BiomeGen.layout(BiomeDef.get_def(&"forest"), base)
+	var def: BiomeDef = BiomeDef.get_def(&"forest")
+	var forest: CityLayout = BiomeGen.layout(def, base)
 	assert_null(forest.landmark, "no tower in the woods")
 	assert_null(forest.highway)
-	assert_eq(forest.archetypes.size(), 1, "houses only")
-	assert_gt(forest.park_chance, 0.5)
+	assert_gt(forest.block_size, base.block_size, "roads far apart")
+	assert_eq(def.archetypes.size(), 1, "houses only")
+	assert_gt(def.park_chance, 0.5, "and few of them")
 	assert_not_null(base.landmark, "the district keeps its landmark")
-	assert_eq(base.archetypes.size(), 3)
+	assert_not_null(base.highway)
 
 
 func test_generation_is_deterministic_and_clear() -> void:
@@ -56,11 +59,18 @@ func test_generation_is_deterministic_and_clear() -> void:
 		for p: Dictionary in f["peaks"]:
 			taken.append(p["rect"] as Rect2)
 		taken.append_array(f["lakes"] as Array[Rect2])
+		var specs: Array[Dictionary] = []
 		for i: int in plan["buildings"].size():
-			if i == int(f["dam"]):
-				continue
-			var at: Vector3 = plan["buildings"][i]["pos"]
-			assert_false(taken.any(func(r: Rect2) -> bool: return r.has_point(Vector2(at.x, at.z))), "%s: no building on a feature" % def.id)
+			if i != int(f["dam"]):
+				specs.append(plan["buildings"][i])
+		var gen: WorldGen = a[4]
+		for c: Vector2i in gen.all_chunks():
+			specs.append_array(gen.generate(c)["buildings"])
+		assert_gt(specs.size(), 20, "%s has houses" % def.id)
+		for s: Dictionary in specs:
+			for r: Rect2 in taken:
+				if StreetPlan.area_of(StreetPlan.cut_to(CityGenerator.footprint(s, a[1].cell_size), r)) > 0.5:
+					fail_test("%s: a building at %s on a feature" % [def.id, s["pos"]])
 		for p: Dictionary in plan["props"]:
 			var at: Vector3 = p["pos"]
 			assert_false(taken.any(func(r: Rect2) -> bool: return r.has_point(Vector2(at.x, at.z))), "%s: no prop on a feature" % def.id)

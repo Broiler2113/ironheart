@@ -246,7 +246,7 @@ func _build_hud_card() -> void:
 	banner.text = "IRONHEART // A1 ART DIRECTION LOCK — USED FUTURE INDUSTRIAL"
 	banner.add_theme_font_size_override(&"font_size", 28)
 	banner.add_theme_color_override(&"font_color", pal.ui_amber)
-	var bfont: Font = load("res://assets/ui/fonts/BarlowCondensed-ExtraBold.ttf") as Font
+	var bfont: Font = load("res://assets/ui/fonts/B612-Bold.ttf") as Font
 	if bfont:
 		banner.add_theme_font_override(&"font", bfont)
 	vb.add_child(banner)
@@ -254,7 +254,7 @@ func _build_hud_card() -> void:
 	_grading_label = Label.new()
 	_grading_label.text = "GRADING: OVERCAST INDUSTRIAL"
 	_grading_label.add_theme_font_size_override(&"font_size", 15)
-	var mfont: Font = load("res://assets/ui/fonts/ShareTechMono-Regular.ttf") as Font
+	var mfont: Font = load("res://assets/ui/fonts/B612Mono-Regular.ttf") as Font
 	if mfont:
 		_grading_label.add_theme_font_override(&"font", mfont)
 	_grading_label.add_theme_color_override(&"font_color", pal.ui_green)

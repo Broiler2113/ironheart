@@ -133,3 +133,14 @@ func test_save_round_trip_and_migration() -> void:
 	var d: Dictionary = SaveManager.migrate(old)["data"]
 	assert_eq(d["supports"], ["artillery", "repair_drone"])
 	assert_eq(d["used_once"], [])
+
+
+func test_aircraft_climb_over_the_towers_on_their_way() -> void:
+	var u: SupportUnit = autofree(SupportUnit.new())
+	u._start = Vector3(0.0, SupportUnit.ALTITUDE, 0.0)
+	u._roofs = [Vector2(600.0, 230.0), Vector2(700.0, 120.0)] as Array[Vector2]
+	assert_eq(u._altitude(0.0), SupportUnit.ALTITUDE)
+	assert_eq(u._altitude(600.0), 230.0)
+	assert_gte(u._altitude(700.0), 120.0)
+	for x: int in range(0, 1200, 20):
+		assert_almost_eq(u._altitude(x + 20.0), u._altitude(x), 20.0 * SupportUnit.CLIMB + 0.01, "no jumps")

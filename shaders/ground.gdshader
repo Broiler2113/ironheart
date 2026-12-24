@@ -1,8 +1,11 @@
 shader_type spatial;
-// The ground a map stands on (Ground): one plane round the map's middle. Two
-// real sets lie on it in slow patches; along the block grid's streets run
-// roads (real asphalt with worn lane paint, zebras at the crossings, a
-// sidewalk along the open blocks) or, in the wild, vehicle tracks.
+// The ground a map stands on (Ground): one plane round the map's middle, two
+// real sets on it in slow patches (the city's yards within `limit`), and the
+// `street`s that lie on it (WorldGen.Pieces.street): roads of real asphalt
+// with worn lane paint and a zebra where they end on another, or, in the
+// wild, vehicle tracks. A street's UV: m right of its middle and along it,
+// UV2: m to its two ends, COLOR: its width (m / 100), its own number and
+// its direction (x and z, 0 to 1).
 
 #include "res://shaders/ground.gdshaderinc"
 
@@ -11,10 +14,8 @@ uniform int base = 4;
 uniform int over = 2;
 uniform float over_share : hint_range(0.0, 1.0) = 0.5;
 uniform bool paved = false;
-uniform float pitch = 78.0;  // m from block to block
-uniform float block = 56.0;
-uniform float offset = 0.5;  // blocks centre on whole + offset pitches
-uniform float limit = 100000.0;  // the streets' reach from the middle
+uniform bool street = false;
+uniform float limit = 100000.0;  // the city's reach from the middle
 
 const vec3 PAINT = vec3(0.50, 0.49, 0.46);
 
@@ -27,33 +28,29 @@ void vertex() {
 void fragment() {
 	vec2 dx = dFdx(at);
 	vec2 dy = dFdy(at);
+	vec2 sx = dFdx(UV);
+	vec2 sy = dFdy(UV);
+	float width = COLOR.r * 100.0;
 	float broad = slow(at, 410.0);
 	float patchy = slow(TURN * at + 71.0, 130.0);
-	vec2 d = at / pitch - offset;
-	vec2 s = (d - floor(d) - 0.5) * pitch;  // m from the nearest street's middle, along x and z
-	vec2 a = abs(s);
-	bool town = max(abs(at.x), abs(at.y)) < limit;
-	float half_street = (pitch - block) * 0.5;
-	float rim = min(a.x, a.y) - half_street;  // m into a block
 	vec3 c;
 	vec2 n;
 	float sealed = 0.25;
 	float thin = 1.0;
-	if (paved && town) {
+	if (street ? paved : paved && max(abs(at.x), abs(at.y)) < limit) {
 		spread(YARD, at, dx, dy, smoothstep(0.9, 1.1, patchy), c, n);
 		c *= mix(1.0, broad, 0.5);
 		sealed = 1.0;
 		thin = 0.85;
-		if (rim > 0.0) {
-			sidewalk(rim, a.x < a.y ? at.y : at.x, at, dx, dy, c, n);
-		} else {
+		if (street) {
 			thin = 0.6;
-			bool along_z = a.x < a.y;
-			vec2 across = along_z ? vec2(s.x, at.y) : vec2(s.y, at.x);
-			vec2 ax = along_z ? dx : dx.yx;
-			vec2 ay = along_z ? dy : dy.yx;
-			float worn = max(a.x, a.y) < 17.0 ? textureGrad(marks, vec3(s / 34.0 + 0.5, 1.0), dx / 34.0, dy / 34.0).r
-				: textureGrad(marks, vec3(across / vec2(22.0, 30.0) + vec2(0.5, 0.0), 0.0), ax / vec2(22.0, 30.0), ay / vec2(22.0, 30.0)).r;
+			const vec2 LANES = vec2(22.0, 30.0);
+			const float CROSSING = 34.0;
+			float fit = LANES.x / width;
+			float end = min(UV2.x, UV2.y);
+			float worn = end < 6.0
+				? textureGrad(marks, vec3(vec2(UV.x * fit, end + LANES.x * 0.5) / CROSSING + 0.5, 1.0), sx * vec2(fit, 1.0) / CROSSING, sy * vec2(fit, 1.0) / CROSSING).r
+				: textureGrad(marks, vec3(vec2(UV.x * fit, UV.y) / LANES + vec2(0.5, 0.0), 0.0), sx * vec2(fit, 1.0) / LANES, sy * vec2(fit, 1.0) / LANES).r;
 			c = mix(c, PAINT * (0.7 + 2.0 * c), worn * 0.85);
 		}
 	} else {
@@ -65,19 +62,18 @@ void fragment() {
 		float share = smoothstep(0.3, 0.7, over_share + (broad - 1.0) * 1.6 + (patchy - 1.0) * 1.2 + edge * 0.6);
 		c = mix(c, oc, share) * mix(1.0, broad, 0.35);
 		n = mix(n, on, share);
-		if (town) {
-			// Tracks wander along one street in a few, the middle one first.
-			vec2 m = floor(d) + offset + 0.5;
-			vec2 off = s + sin(at.yx * 0.019 + m * 2.1) * 3.5 + sin(at.yx * 0.047 + m * 5.3) * 1.3;
-			vec2 on_it = (1.0 - smoothstep(vec2(2.6), vec2(4.8), abs(off) + (dot(c, vec3(1.0)) - 0.3) * 1.5)) * step(fract(m * 0.618034 + vec2(0.0, 0.4)), vec2(0.22));
-			bool along_z = on_it.x > on_it.y;
-			float driven = max(on_it.x, on_it.y);
-			vec2 w = along_z ? vec2(at.y, off.x) : vec2(at.x, off.y);
-			vec2 tx = along_z ? dx.yx : dx;
-			vec2 ty = along_z ? dy.yx : dy;
+		if (street) {
+			// Its ruts across the whole width, the edges broken by the ground's grain.
+			float rim = width * 0.5 - abs(UV.x) + sin(UV.y * 0.23 + COLOR.g * 50.0) * 0.4;
+			float driven = smoothstep(0.2, 2.2, rim - (dot(c, vec3(1.0)) - 0.3) * 1.5);
+			float fit = TILE[TRACK] / width;
+			vec2 w = vec2(UV.y, UV.x * fit);
+			vec2 tx = vec2(sx.y, sx.x * fit);
+			vec2 ty = vec2(sy.y, sy.x * fit);
+			vec2 along = COLOR.ba * 2.0 - 1.0;
 			vec2 tn = slope(TRACK, w, tx, ty);
 			c = mix(c, c * slice(TRACK, w, tx, ty) / mean_of(TRACK) * 0.85, driven);
-			n = mix(n, along_z ? tn.yx : tn, driven);
+			n = mix(n, along * tn.x + vec2(-along.y, along.x) * tn.y, driven);
 			thin = 1.0 - 0.45 * driven;
 		}
 	}

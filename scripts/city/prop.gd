@@ -17,7 +17,6 @@ const VIS_RANGE: float = 450.0
 ## Car models in prop_car.glb (car_0 ...); the ambient traffic drives the
 ## grey sedan, painted per car.
 const CAR_VARIANTS: int = 9
-const AMBIENT_CAR: int = 7
 
 static var _meshes: Dictionary = {}  ## Vector2i(kind, variant) -> ArrayMesh
 static var _tinted_mats: Dictionary = {}  ## source material -> its copy taking the instance colour
@@ -46,6 +45,8 @@ var body: RID
 var mm: MultiMesh = null
 var mm_off: MultiMesh = null
 var slot: int = -1
+## A street lamp's light after dark (StreetLamps): it goes where its head goes.
+var light: RID
 
 var _tilt: Basis = Basis.IDENTITY  ## world-space lean (fall, hop, sway)
 var _squash: Vector3 = Vector3.ONE
@@ -79,6 +80,14 @@ func setup(p_stats: PropStats, p_city: City, p_field: PropField, p_color: Color,
 	set_meta(&"damage_target", self)
 
 
+## Puts it where the field is now (free roam shifts the origin).
+func place() -> void:
+	global_position = field.global_transform * position
+	PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_TRANSFORM,
+		field.global_transform * Transform3D(Basis(Vector3.UP, rotation_y), position))
+	draw()
+
+
 func take_hit(info: DamageInfo, _collider: Object) -> int:
 	if broken:
 		return DamageInfo.Hit.BUILDING
@@ -106,6 +115,8 @@ func set_lit(on: bool) -> void:
 	lit = on
 	if not on and mm_off:
 		mm_off.visible_instance_count = -1
+	if not on and stats.kind == PropStats.Kind.LAMP:
+		city.lamps.went_out(self)
 	draw()
 
 
@@ -116,6 +127,9 @@ func draw() -> void:
 	var t := Transform3D(_tilt * Basis(Vector3.UP, rotation_y) * Basis.from_scale(_squash), position + Vector3(0.0, _lift, 0.0))
 	var gone := Transform3D(Basis.from_scale(Vector3.ZERO), position)
 	mm.set_instance_color(slot, _tint)
+	if light.is_valid():
+		RenderingServer.instance_set_visible(light, lit and not _hidden)
+		RenderingServer.instance_set_transform(light, field.global_transform * t * StreetLamps.head())
 	if mm_off:
 		mm_off.set_instance_color(slot, _tint)
 		var tree: bool = stats.kind == PropStats.Kind.TREE  # both looks: the shader shows one

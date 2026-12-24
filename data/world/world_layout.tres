@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="3"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_office.tres" id="office"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_residential.tres" id="residential"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_tower_glass.tres" id="tower_glass"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_tower_stone.tres" id="tower_stone"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_tower_fins.tres" id="tower_fins"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_warehouse.tres" id="warehouse"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_house.tres" id="house"]
 [ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="s_scatter"]
@@ -42,14 +45,29 @@
 [ext_resource type="Resource" path="res://data/world/scatter/yard_tank.tres" id="sc_yard_tank"]
 [ext_resource type="Resource" path="res://data/world/scatter/yard_tree.tres" id="sc_yard_tree"]
 
+[sub_resource type="Resource" id="centre"]
+script = ExtResource("2")
+id = &"centre"
+archetypes = Array[ExtResource("3")]([ExtResource("tower_glass"), ExtResource("tower_stone"), ExtResource("tower_fins"), ExtResource("office"), ExtResource("residential")])
+park_chance = 0.05
+park_under = 700.0
+fill_chance = 0.99
+gap = Vector2(0.4, 2.5)
+setback = Vector2(0, 2)
+turn = 0.8
+pad = 1
+scatter = Array[ExtResource("s_scatter")]([ExtResource("sc_kerb_trash_bag"), ExtResource("sc_kerb_box"), ExtResource("sc_kerb_trash_can"), ExtResource("sc_kerb_hydrant"), ExtResource("sc_kerb_bench"), ExtResource("sc_kerb_barrier"), ExtResource("sc_kerb_planter"), ExtResource("sc_roof_tank"), ExtResource("sc_roof_barrel"), ExtResource("sc_roof_crate"), ExtResource("sc_park_tree"), ExtResource("sc_park_shrub"), ExtResource("sc_park_bench"), ExtResource("sc_park_trash_can")])
+
 [sub_resource type="Resource" id="downtown"]
 script = ExtResource("2")
 id = &"downtown"
-archetypes = Array[ExtResource("3")]([ExtResource("office"), ExtResource("residential")])
-park_chance = 0.06
-two_lot_chance = 0.4
-four_lot_chance = 0.55
-fill_chance = 0.95
+archetypes = Array[ExtResource("3")]([ExtResource("office"), ExtResource("residential"), ExtResource("office"), ExtResource("residential"), ExtResource("tower_stone"), ExtResource("tower_glass")])
+park_chance = 0.05
+park_under = 700.0
+fill_chance = 0.99
+gap = Vector2(0.4, 2)
+setback = Vector2(0, 1.5)
+turn = 0.8
 pad = 1
 scatter = Array[ExtResource("s_scatter")]([ExtResource("sc_kerb_trash_bag"), ExtResource("sc_kerb_box"), ExtResource("sc_kerb_trash_can"), ExtResource("sc_kerb_hydrant"), ExtResource("sc_kerb_bench"), ExtResource("sc_kerb_barrier"), ExtResource("sc_kerb_planter"), ExtResource("sc_roof_tank"), ExtResource("sc_roof_barrel"), ExtResource("sc_roof_crate"), ExtResource("sc_park_tree"), ExtResource("sc_park_shrub"), ExtResource("sc_park_bench"), ExtResource("sc_park_trash_can")])
 
@@ -57,10 +75,12 @@ scatter = Array[ExtResource("s_scatter")]([ExtResource("sc_kerb_trash_bag"), Ext
 script = ExtResource("2")
 id = &"suburbs"
 archetypes = Array[ExtResource("3")]([ExtResource("house")])
-park_chance = 0.2
-two_lot_chance = 0.0
-four_lot_chance = 1.0
-fill_chance = 0.5
+park_chance = 0.12
+park_under = 1200.0
+fill_chance = 0.8
+gap = Vector2(3, 9)
+setback = Vector2(4, 9)
+turn = 4.0
 pad = 2
 scatter = Array[ExtResource("s_scatter")]([ExtResource("sc_sub_trash_can"), ExtResource("sc_sub_trash_bag"), ExtResource("sc_sub_hydrant"), ExtResource("sc_sub_planter"), ExtResource("sc_yard_tree"), ExtResource("sc_yard_shrub"), ExtResource("sc_yard_tank"), ExtResource("sc_yard_rim"), ExtResource("sc_park_tree"), ExtResource("sc_park_shrub"), ExtResource("sc_park_bench")])
 
@@ -69,22 +89,34 @@ script = ExtResource("2")
 id = &"industrial"
 archetypes = Array[ExtResource("3")]([ExtResource("warehouse")])
 park_chance = 0.1
-two_lot_chance = 0.5
-four_lot_chance = 0.0
-fill_chance = 0.6
+fill_chance = 0.75
+gap = Vector2(4, 14)
+setback = Vector2(2, 8)
+turn = 1.5
 pad = 0
 scatter = Array[ExtResource("s_scatter")]([ExtResource("sc_ind_fence"), ExtResource("sc_ind_barrier"), ExtResource("sc_ind_trash_bag"), ExtResource("sc_yard_barrel"), ExtResource("sc_yard_crate"), ExtResource("sc_yard_plastic_crate"), ExtResource("sc_yard_lpg"), ExtResource("sc_yard_propane"), ExtResource("sc_yard_rims"), ExtResource("sc_yard_box"), ExtResource("sc_yard_bag"), ExtResource("sc_roof_tank"), ExtResource("sc_roof_barrel"), ExtResource("sc_park_shrub")])
+
+[sub_resource type="Resource" id="wild"]
+script = ExtResource("2")
+id = &"wild"
+gap = Vector2(8, 30)
+setback = Vector2(3, 14)
+turn = 10.0
+pad = -1
 
 [resource]
 script = ExtResource("1")
 map_half = 2500.0
 chunk_size = 256.0
 edge_margin = 60.0
+centre_radius = 430.0
 downtown_radius = 900.0
 industrial_from = 1100.0
+centre = SubResource("centre")
 downtown = SubResource("downtown")
 suburbs = SubResource("suburbs")
 industrial = SubResource("industrial")
+wild = SubResource("wild")
 near_radius = 320.0
 far_radius = 1800.0
 prefetch_time = 3.0

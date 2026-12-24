@@ -133,6 +133,22 @@ func test_hud_text_goes_through_tr() -> void:
 			assert_null(bare.search(lines[i]), "%s:%d draws an untranslated literal" % [p, i + 1])
 
 
+func test_the_glass_is_one_amber_and_all_english() -> void:
+	# User request: no Japanese text, amber, triangles instead of hexagons.
+	for p: String in ["res://scripts/ui/hud_canvas.gd", "res://data/ui/condition_events.tres"]:
+		var text: String = FileAccess.get_file_as_string(p)
+		var other := RegEx.create_from_string("[\\x{3000}-\\x{9FFF}\\x{FF00}-\\x{FFEF}]").search(text)
+		assert_null(other, "%s writes %s" % [p, other.get_string() if other else ""])
+		for word: String in ["secondary\"]", "alert\"]", "danger\"]", "friendly\"]", "Color.", "&\"hex"]:
+			assert_false(text.contains(word), "%s uses %s" % [p, word])
+
+
+func test_objectives_fit_the_comms_screen() -> void:
+	var font: Font = IconLibrary.hud_font("ui.font.hud_mono")
+	for s: String in (load("res://data/comms/comms_script.tres") as CommsScript).objectives:
+		assert_lt(font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, 252.0, 10).y, font.get_height(10) * 2.5, "two lines: " + s)
+
+
 func test_hud_draws_no_vector_shapes() -> void:
 	# v2.4: HUD art is real textures (HudDraw); shaders may add scanlines and glow.
 	var shape := RegEx.create_from_string("\\bdraw_(line|rect|arc|circle|polyline|polygon|colored_polygon|multiline|dashed_line)\\(")

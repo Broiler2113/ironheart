@@ -1311,8 +1311,9 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   Apex Large); quick fights and scenarios outside a run are Small. The fight
   core (`City.build`, 1.28 km: props, fire, smoke, utilities, biome
   features) sits in the middle; a `ChunkStreamer` over `WorldGen` fills the
-  rest of the map with blocks on the core's grid (`core_half`, `offset`), in
-  WorldLayout's zones for the city or the biome's archetypes elsewhere.
+  rest of the map, in WorldLayout's zones for the city or the biome's
+  archetypes elsewhere. Both take their streets, blocks and lots from the
+  same plan (`StreetPlan`, "User requests: the city and its streets").
   Fire, smoke and the utility grids stay core-sized. The streamer keeps
   real buildings around the monster as well as the mech, and the loading
   screen waits for them. The ground runs `HorizonDef.ground_margin` past the
@@ -1340,26 +1341,15 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   no free shipping containers, silos or cranes were found (P7). Trees reuse
   the generated asset-pass tree models until P7 replaces them.
 - P6.30 Ambient life (spec v2.3 4.4): `AmbientSim` (RefCounted) runs the
-  fight core's traffic and crowds on its street lines (1,300 cars, 25+ a
-  km of road as the Downtown target asks, and 1,400 people walking in
-  crowds of one to six who take the same turns, at full density); a frame
-  steps it at most 0.1 s, so a hitch slows the traffic rather than
-  throwing it past its crossings; `AmbientLife` draws them
-  as two MultiMeshes the GPU moves between crossings (`ambient_motion`:
-  each instance is an anchor, a velocity and a start time on the
-  `ambient_now` clock), so the CPU wakes each agent every sixth frame or at
-  a crossing (0.3 ms a frame for 1,800 agents). People are the Quaternius
-  CC0 animated human posed by `tools/derive_civilian.py` into four walk,
-  four run and one fallen frame, played back from a pose texture (vertex
-  animation, no skeletons). Within `flee_radius` of the monster everyone
-  flees along the streets away from it and leaves the map at its edge
-  (evacuating cars bunch into convoys on the outbound streets); cars
-  within `abandon_radius` stop for good. "Ragdoll-lite" is a fallen pose:
-  feet, blasts and landing sections knock people down and flatten cars into
-  wrecks, which stay (spec 5). Counts scale with `QualityPreset.ambient_life`
-  and the governor's AMBIENT knob, which hide agents but never wrecks. The
-  streamed outskirts have no ambient life. The car is still the asset
-  pass's generated model until P7.
+  traffic and the crowds, `AmbientLife` draws them as MultiMeshes the GPU
+  moves (`ambient_motion`: each instance is an anchor, a velocity and a
+  start time on the `ambient_now` clock), so the CPU touches an agent only
+  where its leg ends. People are a CC0 animated human posed by
+  `tools/derive_civilian.py` into a pose texture (vertex animation, no
+  skeletons). Counts scale with `QualityPreset.ambient_life` and the
+  governor's AMBIENT knob, which hide agents but never wrecks. How they
+  behave and die, and how many there are, is under "User requests: the city
+  and its streets".
 - P6.31 Impostors (spec v2.3 4.3): tree kinds draw their models'
   `LOD_Billboard` stand-ins past `ScatterDef.impostor` (260 m) in place of
   the full tree, per 256 m group (a group switches as one). The billboards
@@ -1676,20 +1666,23 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   is added without one. They replace the 26 of the asset pass, of which one
   was in use.
 
-### User request: cockpits that split the window don't cut the glass HUD
+### User requests: the HUD on the glass
 
 Spec v2.1 1.3 draws the HUD additively on each pane's quad, depth-tested, so
 pillars and crossbars cut it in half and whatever met one became an edge
-arrow. Instead:
+arrow. The user asked for a HUD that split windows don't ruin, then for no
+mark on the cockpit's metal at all, then for a look closer to Evangelion,
+then for that look without Japanese, all in amber, with triangles for its
+hexagons, and in a more serious typeface.
 
-- The HUD is one flat canvas over the whole window, pillars included
-  (`CockpitDef.hud_rect`; one canvas pixel is one screen pixel at 1080p in
-  the default view). `PostFx` lays it over the finished picture through the
-  pilot's camera (`Cockpit.hud_projection`, `glass_hud.gdshader`), so it
-  still stays put on the window as the head moves, but no frame hides it and
-  neither the upscaler nor the pixel filter blurs it. Console screens in
-  front of the window still hide it. It is ordinary alpha with a dark halo:
-  additive amber vanished on a bright sky and on white frames.
+- The HUD is one flat canvas over the whole window (`CockpitDef.hud_rect`;
+  one canvas pixel is one screen pixel at 1080p in the default view).
+  `PostFx` lays it over the finished picture through the pilot's camera
+  (`Cockpit.hud_projection`, `glass_hud.gdshader`), so it still stays put on
+  the window as the head moves, but neither the upscaler nor the pixel
+  filter blurs it. Console screens in front of the window still hide it. It
+  is ordinary alpha with a dark halo: additive amber vanished on a bright
+  sky and on white frames.
 - Every fixed widget (compass and speed, warnings, prompts, repair menu) has
   a zone that lies on one pane (`HudCanvas.lay_out`). With one wide pane they
   stand over, under and beside the reticle; with split panes the left ones
@@ -1697,19 +1690,97 @@ arrow. Instead:
   A pane that shatters shows nothing and the others take its widgets.
   Warnings are one list, the most urgent first, that runs through the zones,
   so two never overlap.
-- The reticle, target frames, ground zones and projectile arcs belong to the
-  world behind the glass and cross the pillars whole. A target hidden behind
-  a pillar keeps its frame, dashed; arrows are left for targets outside the
-  window. A blind spot is still blind: only the tracked frame shows there.
+- Nothing is drawn on metal. A mark, frame or label whose box does not lie
+  on one intact pane is left out (`_shown`, `_put`, `_wedge`), and lines that
+  belong to the world behind the glass (danger zones, projectile arcs) are
+  cut at the pane's edge by the shader's mask (`panes`, two boxes a pane:
+  `opening` and, where the glass is no rectangle, `more_glass`).
+- Where a pillar hides the reticle (the split and the quad window) wedges
+  and rulers on the glass beside it point at the aim from each side, and
+  threats stand in the same lane, clear of the warnings.
 - What the eye sees of each pane is measured, not derived (neighbouring
-  frames and side screens cover parts of some): `opening` in the bank.
-  `test_cockpit_variants` casts rays through every opening of the built
-  cockpits, checks each widget's zone lies on one pane, with a pane broken
-  too, and that the shader and the drawing agree on where things are.
+  frames and side screens cover parts of some). `test_cockpit_variants`
+  casts rays through every opening of the built cockpits, checks each
+  widget's zone lies on one pane, with a pane broken too, that no box reaches
+  over metal, and that the shader and the drawing agree on where things are.
+- The look is that of the show's command screens, by its grammar and not by
+  any of its names, marks or logos: black slabs with a heavy headline and a
+  small line under it, hazard stripes at both ends, triangle alarms, a
+  compass as a ruler, a phase card. All of it is one amber (or the chosen
+  colour-blind hue), so danger shows by form: solid blocks instead of
+  outlines, blinking, hazard stripes. The console screens keep their colours.
+- One typeface throughout, B612 (OFL): the glass, the console screens (B612
+  Mono) and the menus. It was drawn for airliner cockpits, so its figures
+  stay apart at a glance; it replaces Barlow Condensed, Chakra Petch and
+  Share Tech Mono of the asset pass.
+- A body part's frame carries its name only; one that is neither aimed at
+  nor weak goes without where another label stands (the best sensors track
+  every part, and their labels covered the monster).
 - The narrow slit's three upper screens stood on pedestals and a post in
   front of its window and other screens; they hang on arms from the front
   wall now, and its window sits 0.1 m lower so the reticle is on the glass.
-- A target's name tag that would print across the reticle stands beside it.
-  Short of power the glass dims to half, not to a third, so its warnings stay
-  readable. The hatched and hex patterns repeat now; they never had, so
+- Short of power the glass dims to half, not to a third, so its warnings stay
+  readable. The hatched and triangle patterns repeat now; they never had, so
   banner ends and danger zones were solid blocks.
+
+### User requests: a mech out of action
+
+- **No control at all while disabled.** Overheated, hit by an EMP, stunned
+  or held (`Mech.disabled`), the mech locks up as it stands: legs (to a stop
+  in `seize_time`), hull, arms in mid-punch, the hand cursor and the pilot's
+  head. Spec v2 7.5 calls an overheat a forced shutdown; ours took only the
+  weapons and the shield, and v2.30 above left the pilot free to look
+  round. A held player can still mash boost to break free, which is all
+  there is to do then. Bots and enemy mechs live by the same rule.
+- **No internal battery.** Spec v2.1 1.8's reserve (five minutes at reduced
+  output once the reactor is nearly gone, then a shutdown; eight seconds in
+  overdrive) is gone. A damaged reactor still lowers the power there is to
+  share out, as in spec v2, and overdrive keeps its own gauge.
+
+### User requests: the city and its streets
+
+Asked for: a city off the grid, more tall buildings, more people and
+traffic that panic realistically, people who bleed and cars that plough
+into crowds, street lamps that light the streets.
+
+- Streets come from `StreetPlan` (RefCounted, pure data): a street cuts the
+  map in two, others cut the halves, a little off the middle and up to
+  `street_tilt` degrees off square, until blocks of 34 to 150 m are left. So
+  blocks are uneven, streets differ in width and meet at T-junctions at odd
+  angles. Only the two middle avenues and the street under the elevated
+  highway are set. `WorldGen` cuts blocks into lots along their own edges
+  and turns every building to its street, so no two rows line up. The fight
+  core and the streamed outskirts are the same plan: no seam between them.
+  A lot may stay open and a block be a park (`fill_chance`, `park_chance` of
+  a zone or biome). The core keeps two clear zones for the fight's start.
+- Towers: a centre zone (`WorldLayout.centre_radius`) of 24 to 44 floors
+  (`tower_glass`, `tower_stone`, `tower_fins`; three facade kits from
+  ambientCG's CC0 sets) and a landmark of 55 to 57, up to 235 m, with
+  setbacks. Towers have wider cells than houses, so a 200 m one costs about
+  what a 60 m block did. Support aircraft climb over the roofs on their way
+  (`SupportUnit._altitude`), a kilometre of skyline was raised to match.
+- Traffic obeys lanes, lights and headways until something frightens it.
+  Then drivers leave their lanes, run the lights, pass on the wrong side and
+  over the kerb, crash, or abandon the car and run; people run from what
+  they fled, hide in doorways, or stand (`AmbientConfig`: `nerve`,
+  `ruthless`, `dodge`, `patience`, `abandon_chance`, `hide_chance`). A few
+  drivers do not brake for a crowd. Everyone lives in 1,000 cars and 3,400
+  people within 450 m of the player; who falls behind is brought back ahead,
+  out of sight. The far rings have none.
+- A person run over, stepped on or blown up leaves a body, a pool and
+  splats, a car that hits one trails blood behind its wheels
+  (`StreetRemains`, blocks of 128 per 128 m tile, only ever added to). None
+  of it is pooled, faded or removed. Blood shows at full gore only, as every
+  other decal of it; below that the dead lie clean. The marks are cut from
+  the blood sets of P5d and ambientCG's tyre tracks (`tools/fetch_blood.py`).
+- Street lamps (spec v2.3 2.3 caps lights at 24 + 2) are outside that
+  budget, which is the effects': about 800 a km², static, without shadows,
+  one to two reaching any spot, switched off past `QualityPreset.lamp_reach`
+  (some 60 burn at once on Medium). They light at dusk
+  (`TimeOfDayDef.street_light`), fall with their pole and go dark with the
+  district's power. Traffic drives with its lights on after dark
+  (`car_lights.gdshader`: glows and the light on the road, drawn with the
+  cars, no real lights).
+- Quitting while several chunks were queued hung the game (Godot's worker
+  pool waits for low-priority jobs that no thread takes):
+  `GameState._exit_tree` finishes them first.

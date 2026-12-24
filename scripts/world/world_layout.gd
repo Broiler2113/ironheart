@@ -7,11 +7,14 @@ extends Resource
 @export var map_half: float  ## the map is 2 x map_half metres square
 @export var chunk_size: float  ## metres
 @export var edge_margin: float  ## no blocks this close to the boundary
-@export var downtown_radius: float  ## blocks this close to the centre are downtown
+@export var centre_radius: float  ## blocks this close to the middle are the centre, with its towers ...
+@export var downtown_radius: float  ## ... and this close downtown
 @export var industrial_from: float  ## blocks east of this x are industrial
+@export var centre: ZoneDef
 @export var downtown: ZoneDef
 @export var suburbs: ZoneDef
 @export var industrial: ZoneDef
+@export var wild: ZoneDef  ## a biome's blocks, with the BiomeDef's buildings, parks and dressing
 @export_group("Streaming")
 @export var near_radius: float  ## chunks this close get real buildings and physics
 @export var far_radius: float  ## ... this close a merged box mesh (HLOD)

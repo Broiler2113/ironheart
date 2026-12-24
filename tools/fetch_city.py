@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
 """Spec v2.4 R7: fetches the real CC0 models the city kit is made of (the two
 modular facade kits, roof dressing, street props, cars) into
-assets/_source/<id>/ with their manifest entries. Then run
+assets/_source/<id>/ with their manifest entries, and the towers' facades
+(ambientCG) as assets/models/city/kit_<style>_<map>.jpg. Then run
 tools/derive_city_kit.py (Blender), the Godot import,
 `fetch_city.py --derived` (the derived entry and the slots),
 tools/gen_credits.py and tools/asset_policy.py --write.
 """
 import datetime
+import io
 import json
 import os
 import sys
+import zipfile
 
-from fetch_blood import LICENSE_URL, MANIFEST, OGA, ROOT, SLOTS, fetch as fetch_files, sha
+from PIL import Image
+
+from fetch_blood import LICENSE_URL, MANIFEST, OGA, ROOT, SLOTS, fetch as fetch_files, get, sha
 from fetch_scatter import fetch
+from fetch_world import import_as
 
 # Poly Haven id -> piece (tools/derive_city_kit.py)
 MODELS = {
@@ -31,13 +37,16 @@ OGA_MODELS = [
     ("oga_uaz_452", "UAZ-452 utility van (lowpoly)", "https://opengameart.org/content/uaz-452-utility-van-lowpoly",
         "Mehozavr", {OGA + "uaz-452_onlymodelandtex.zip#" + n: n for n in ("uaz_452.fbx", "UazTex.png", "Wheel.png")}),
 ]
-SOURCES = ["ph_" + p for p in MODELS] + [m[0] for m in OGA_MODELS] + ["ph_Barrel_01"]
+# Kit -> the sheet of window bays it wears, with lit rooms behind the glass
+# (tools/derive_city_kit.py TOWERS).
+TOWERS = {"glass": "Facade023B", "stone": "Facade025B", "fins": "Facade021B"}
+SOURCES = ["ph_" + p for p in MODELS] + [m[0] for m in OGA_MODELS] + ["ac_" + a.lower() for a in TOWERS.values()] + ["ph_Barrel_01"]
 OUT = os.path.join("assets", "models", "city")
 # Slot -> the derived file it binds (all of them city_kit).
 BIND = {
     "city.building.%s" % a: "kit_%s.glb" % k for a, k in (("residential", "apartments"), ("house", "apartments"),
-        ("landmark", "apartments"), ("office", "factory"), ("warehouse", "factory"), ("dam", "factory"),
-        ("highway", "factory"))
+        ("landmark", "glass"), ("office", "factory"), ("warehouse", "factory"), ("dam", "factory"),
+        ("highway", "factory"), ("tower_glass", "glass"), ("tower_stone", "stone"), ("tower_fins", "fins"))
 } | {"city.prop.car": "prop_car.glb", "city.prop.lamp_post": "prop_lamp.glb", "city.prop.fuel_tank": "prop_fuel_tank.glb",
     "city.prop.fuel_pump": "prop_pump.glb", "city.prop.canopy": "prop_canopy.glb",
     "city.prop.transformer": "prop_transformer.glb", "city.prop.shop": "prop_shop.glb",
@@ -59,9 +68,36 @@ def main() -> None:
             "modifications": "None (the files used, out of the archive).", "used_in_slots": [],
             "approval": "approved", "provenance": "sourced", "derived_from": [],
         }
+    for style, asset in TOWERS.items():
+        files = facade(style, asset)
+        eid = "ac_" + asset.lower()
+        entries[eid] = {
+            "id": eid, "name": asset, "type": "texture", "source_name": "ambientCG", "source_url": "https://ambientcg.com/view?id=" + asset,
+            "author": "Lennart Demes (ambientCG)", "license": "CC0-1.0", "license_url": "https://docs.ambientcg.com/license/",
+            "date_downloaded": entries.get(eid, {}).get("date_downloaded", today), "sha256": sha([os.path.join(ROOT, f) for f in files]),
+            "local_paths": files, "modifications": "2K Color/NormalGL/Emission maps renamed; ORM packed at 1K from AmbientOcclusion, "
+                "Roughness and Metalness.",
+            "used_in_slots": ["city.building.tower_" + style], "approval": "approved", "provenance": "sourced", "derived_from": [],
+        }
     manifest["entries"] = list(entries.values())
     json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=2)
     open(MANIFEST, "a").write("\n")
+
+
+def facade(style: str, asset: str) -> list:
+    """A tower's facade maps, unless they are there."""
+    files = {k: os.path.join(OUT, "kit_%s_%s.jpg" % (style, k)) for k in ("albedo", "normal", "orm", "glow")}
+    if not all(os.path.exists(os.path.join(ROOT, f)) for f in files.values()):
+        z = zipfile.ZipFile(io.BytesIO(get("https://ambientcg.com/get?file=%s_2K-JPG.zip" % asset)))
+        read = lambda m: z.read("%s_2K-JPG_%s.jpg" % (asset, m))
+        for k, m in {"albedo": "Color", "normal": "NormalGL", "glow": "Emission"}.items():
+            open(os.path.join(ROOT, files[k]), "wb").write(read(m))
+        orm = [Image.open(io.BytesIO(read(m))).convert("L").resize((1024, 1024), Image.BOX) for m in ("AmbientOcclusion", "Roughness", "Metalness")]
+        Image.merge("RGB", orm).save(os.path.join(ROOT, files["orm"]), quality=92)
+    for k, f in files.items():
+        import_as(f, mipmaps__generate=True, compress__normal_map=int(k == "normal"))
+    print("facade", style, asset)
+    return list(files.values())
 
 
 def derived() -> None:
@@ -69,9 +105,11 @@ def derived() -> None:
     Godot import made) and the slots it binds. Run after the import."""
     manifest = json.load(open(MANIFEST, encoding="utf-8"))
     entries = {e["id"]: e for e in manifest["entries"]}
+    fetched = [f for a in TOWERS.values() for f in entries["ac_" + a.lower()]["local_paths"]]
     files = sorted(os.path.join(OUT, f) for f in os.listdir(os.path.join(ROOT, OUT)) if not f.endswith(".import"))
+    files = [f for f in files if f not in fetched]
     paths = [os.path.join(ROOT, f) for f in files]
-    for mid in SOURCES[:-1]:  # the barrel is the scatter's too
+    for mid in ["ph_" + p for p in MODELS] + [m[0] for m in OGA_MODELS]:
         entries[mid]["used_in_slots"] = []
     entries["city_kit"] = {
         "id": "city_kit", "name": "City kit: building cells, roof dressing, street props, cars, rubble", "type": "model",
@@ -85,7 +123,8 @@ def derived() -> None:
             "roof dressing from the air conditioner, a utility pole preset and the wooden bucket on four poles; street "
             "props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a "
             "canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels "
-            "placed; rubble chunks cut from the kit walls. Decimated to budgets.",
+            "placed; rubble chunks cut from the kit walls. Decimated to budgets. Towers: cell pieces cut in relief after the "
+            "facade sheets' depth maps, backed with the kit's walls.",
         "used_in_slots": sorted(BIND), "approval": "approved", "provenance": "derived", "derived_from": SOURCES,
     }
     slots = json.load(open(SLOTS, encoding="utf-8"))

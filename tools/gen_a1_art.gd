@@ -169,9 +169,9 @@ func _make_grading(id: StringName, dname: String, exp_v: float, bright: float, c
 
 func _build_theme(pal: ArtPalette) -> Theme:
 	var th := Theme.new()
-	var body_font: Font = load("res://assets/ui/fonts/ChakraPetch-Regular.ttf") as Font
-	var bold_font: Font = load("res://assets/ui/fonts/ChakraPetch-Bold.ttf") as Font
-	var mono_font: Font = load("res://assets/ui/fonts/ShareTechMono-Regular.ttf") as Font
+	var body_font: Font = load("res://assets/ui/fonts/B612-Regular.ttf") as Font
+	var bold_font: Font = load("res://assets/ui/fonts/B612-Bold.ttf") as Font
+	var mono_font: Font = load("res://assets/ui/fonts/B612Mono-Regular.ttf") as Font
 	if body_font:
 		th.default_font = body_font
 		th.default_font_size = 18

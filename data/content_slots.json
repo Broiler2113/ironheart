@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "slot_count": 497,
+  "slot_count": 517,
   "slots": [
     {
       "category": "materials",
@@ -163,9 +163,9 @@
       "category": "ui_fonts",
       "fallback_path": "res://scenes/main_menu/main_menu.tscn",
       "manifest_ids": [
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
-      "path": "res://assets/ui/fonts/ShareTechMono-Regular.ttf",
+      "path": "res://assets/ui/fonts/B612Mono-Regular.ttf",
       "priority": 1,
       "slot_id": "ui.font.hud_mono",
       "status": "real"
@@ -174,9 +174,9 @@
       "category": "ui_fonts",
       "fallback_path": "res://scenes/main_menu/main_menu.tscn",
       "manifest_ids": [
-        "font_chakra_petch"
+        "font_b612"
       ],
-      "path": "res://assets/ui/fonts/ChakraPetch-Bold.ttf",
+      "path": "res://assets/ui/fonts/B612-Bold.ttf",
       "priority": 1,
       "slot_id": "ui.font.ui_heading",
       "status": "real"
@@ -185,9 +185,9 @@
       "category": "ui_fonts",
       "fallback_path": "res://scenes/main_menu/main_menu.tscn",
       "manifest_ids": [
-        "font_barlow_condensed"
+        "font_b612"
       ],
-      "path": "res://assets/ui/fonts/BarlowCondensed-ExtraBold.ttf",
+      "path": "res://assets/ui/fonts/B612-Bold.ttf",
       "priority": 1,
       "slot_id": "ui.font.banner_display",
       "status": "real"
@@ -445,7 +445,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -457,7 +457,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -469,7 +469,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -481,7 +481,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -493,7 +493,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -505,7 +505,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -517,7 +517,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -529,7 +529,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -541,7 +541,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -553,7 +553,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -565,7 +565,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -577,7 +577,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -589,7 +589,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -601,7 +601,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -613,7 +613,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -625,7 +625,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -641,7 +641,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ]
     },
     {
@@ -649,7 +649,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -661,7 +661,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono"
+        "font_b612_mono"
       ],
       "path": "res://assets/ui/hud/frame.png",
       "priority": 2,
@@ -673,7 +673,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono",
+        "font_b612_mono",
         "screen_art",
         "game_icons_cc_by"
       ],
@@ -687,7 +687,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono",
+        "font_b612_mono",
         "screen_art",
         "game_icons_cc_by"
       ],
@@ -701,7 +701,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono",
+        "font_b612_mono",
         "screen_art",
         "game_icons_cc_by"
       ],
@@ -715,7 +715,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono",
+        "font_b612_mono",
         "screen_art",
         "game_icons_cc_by"
       ],
@@ -729,7 +729,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono",
+        "font_b612_mono",
         "screen_art",
         "game_icons_cc_by"
       ],
@@ -743,7 +743,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono",
+        "font_b612_mono",
         "screen_art",
         "game_icons_cc_by"
       ],
@@ -757,7 +757,7 @@
       "fallback_path": "res://scripts/ui/hud_widget_registry.gd",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_share_tech_mono",
+        "font_b612_mono",
         "screen_art",
         "game_icons_cc_by"
       ],
@@ -771,7 +771,7 @@
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_barlow_condensed"
+        "font_b612"
       ],
       "path": "res://assets/ui/hud/hatch.png",
       "priority": 2,
@@ -783,7 +783,7 @@
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_barlow_condensed"
+        "font_b612"
       ],
       "path": "res://assets/ui/hud/hatch.png",
       "priority": 2,
@@ -795,7 +795,7 @@
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_barlow_condensed"
+        "font_b612"
       ],
       "path": "res://assets/ui/hud/hatch.png",
       "priority": 2,
@@ -807,7 +807,7 @@
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_barlow_condensed"
+        "font_b612"
       ],
       "path": "res://assets/ui/hud/hatch.png",
       "priority": 2,
@@ -819,7 +819,7 @@
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_barlow_condensed"
+        "font_b612"
       ],
       "path": "res://assets/ui/hud/hatch.png",
       "priority": 2,
@@ -831,7 +831,7 @@
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_barlow_condensed"
+        "font_b612"
       ],
       "path": "res://assets/ui/hud/hatch.png",
       "priority": 2,
@@ -843,7 +843,7 @@
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_barlow_condensed"
+        "font_b612"
       ],
       "path": "res://assets/ui/hud/hatch.png",
       "priority": 2,
@@ -855,7 +855,7 @@
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_barlow_condensed"
+        "font_b612"
       ],
       "path": "res://assets/ui/hud/hatch.png",
       "priority": 2,
@@ -867,7 +867,7 @@
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_barlow_condensed"
+        "font_b612"
       ],
       "path": "res://assets/ui/hud/hatch.png",
       "priority": 2,
@@ -879,7 +879,7 @@
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_barlow_condensed"
+        "font_b612"
       ],
       "path": "res://assets/ui/hud/hatch.png",
       "priority": 2,
@@ -891,7 +891,7 @@
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_barlow_condensed"
+        "font_b612"
       ],
       "path": "res://assets/ui/hud/hatch.png",
       "priority": 2,
@@ -903,7 +903,7 @@
       "fallback_path": "res://data/ui/condition_events.tres",
       "manifest_ids": [
         "kenney_hud_art",
-        "font_barlow_condensed"
+        "font_b612"
       ],
       "path": "res://assets/ui/hud/hatch.png",
       "priority": 2,
@@ -5237,6 +5237,50 @@
       "status": "real"
     },
     {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_destruction"
+      ],
+      "path": "res://assets/audio/sfx/destruction/car_crash_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.car_crash",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_destruction"
+      ],
+      "path": "res://assets/audio/sfx/destruction/car_horn_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.car_horn",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_destruction"
+      ],
+      "path": "res://assets/audio/sfx/destruction/body_hit_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.body_hit",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_ambience_beds"
+      ],
+      "path": "res://assets/audio/ambience/crowd_panic.ogg",
+      "priority": 2,
+      "slot_id": "sfx.crowd_panic",
+      "status": "real"
+    },
+    {
       "category": "city_buildings",
       "fallback_path": "res://data/city/building_archetype_dam.tres",
       "manifest_ids": [
@@ -5275,7 +5319,7 @@
       "manifest_ids": [
         "city_kit"
       ],
-      "path": "res://assets/models/city/kit_apartments.glb",
+      "path": "res://assets/models/city/kit_glass.glb",
       "priority": 3,
       "slot_id": "city.building.landmark",
       "status": "real"
@@ -5300,6 +5344,39 @@
       "path": "res://assets/models/city/kit_apartments.glb",
       "priority": 3,
       "slot_id": "city.building.residential",
+      "status": "real"
+    },
+    {
+      "category": "city_buildings",
+      "fallback_path": "res://data/city/building_archetype_tower_fins.tres",
+      "manifest_ids": [
+        "city_kit"
+      ],
+      "path": "res://assets/models/city/kit_fins.glb",
+      "priority": 3,
+      "slot_id": "city.building.tower_fins",
+      "status": "real"
+    },
+    {
+      "category": "city_buildings",
+      "fallback_path": "res://data/city/building_archetype_tower_glass.tres",
+      "manifest_ids": [
+        "city_kit"
+      ],
+      "path": "res://assets/models/city/kit_glass.glb",
+      "priority": 3,
+      "slot_id": "city.building.tower_glass",
+      "status": "real"
+    },
+    {
+      "category": "city_buildings",
+      "fallback_path": "res://data/city/building_archetype_tower_stone.tres",
+      "manifest_ids": [
+        "city_kit"
+      ],
+      "path": "res://assets/models/city/kit_stone.glb",
+      "priority": 3,
+      "slot_id": "city.building.tower_stone",
       "status": "real"
     },
     {

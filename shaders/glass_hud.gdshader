@@ -3,9 +3,9 @@ render_mode blend_premul_alpha, unshaded;
 
 // The glass HUD (spec v2.1 1.3): the GlassHudViewport's canvas lies on the
 // window's plane and is seen through the pilot's camera. It goes over the
-// finished picture (PostFx), so pillars never cut it and the upscaler and the
-// pixel filter leave it sharp; the console screens standing before the window
-// still hide it. A dark halo keeps the lines readable on sky and frames.
+// finished picture (PostFx), so the upscaler and the pixel filter leave it
+// sharp, and only where there is glass: none on the metal between the panes or
+// on the console screens before them. A dark halo keeps it readable on the sky.
 // Cracks, sensor damage, EMP and power loss distort, dim or blank it, and a
 // shattered pane shows none of it.
 
@@ -14,7 +14,7 @@ render_mode blend_premul_alpha, unshaded;
 uniform sampler2D hud_tex : filter_linear, repeat_disable; // premultiplied
 uniform mat3 to_canvas; // screen UV to canvas UV (homogeneous)
 uniform vec2 px = vec2(0.0005); // one canvas pixel in canvas UV
-uniform vec4 panes[4]; // canvas UV corners (left, top, right, bottom)
+uniform vec4 panes[8]; // the clear glass, two boxes a pane: canvas UV corners (left, top, right, bottom)
 uniform vec4 pane_damage = vec4(0.0); // 0..1 per pane, 2 when shattered
 uniform float brightness = 1.0;
 uniform float contrast = 1.0;
@@ -39,13 +39,15 @@ void fragment() {
 		discard;
 	}
 	float crack = crack_amount;
-	for (int i = 0; i < 4; i++) {
-		if (all(greaterThan(at, panes[i].xy)) && all(lessThan(at, panes[i].zw))) {
-			if (pane_damage[i] > 1.0) {
-				discard;
-			}
-			crack = max(crack, pane_damage[i]);
+	bool on_glass = false;
+	for (int i = 0; i < 8; i++) {
+		if (pane_damage[i / 2] <= 1.0 && all(greaterThan(at, panes[i].xy)) && all(lessThan(at, panes[i].zw))) {
+			on_glass = true;
+			crack = max(crack, pane_damage[i / 2]);
 		}
+	}
+	if (!on_glass) {
+		discard;
 	}
 	vec2 uv = at;
 	float g = clamp(degradation + emp, 0.0, 1.0);

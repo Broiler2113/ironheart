@@ -9,9 +9,12 @@ var local_center: Vector3 = Vector3.ZERO
 var local_basis: Basis = Basis.IDENTITY
 var size: Vector2 = Vector2(2.0, 1.5)
 ## The clear glass seen from the eye, in tangents of the view (x right, y up):
-## no frame, pillar or console screen in front of it. The HUD's fixed widgets
-## stay inside (`test_cockpit_variants` checks it against the built cockpit).
+## no frame, pillar or console screen in front of it. The HUD's widgets and
+## marks stay inside (`test_cockpit_variants` checks it against the built cockpit).
 var opening: Rect2 = Rect2()
+## More of its glass, where a console or a slanted frame makes it no rectangle:
+## the HUD's lines on the world (danger zones, paths) go on over it.
+var more_glass: Rect2 = Rect2()
 var max_hp: float = 100.0
 var hp: float = 100.0
 var crack_seed: int = 1

@@ -9,8 +9,8 @@ extends Control
 const ARENA: String = "res://scenes/arena/arena.tscn"
 const FREE_ROAM: String = "res://scenes/world/stream_world.tscn"
 const UI_THEME: String = "res://data/art/ui_theme.tres"
-const BANNER_FONT: String = "res://assets/ui/fonts/BarlowCondensed-ExtraBold.ttf"
-const MONO_FONT: String = "res://assets/ui/fonts/ShareTechMono-Regular.ttf"
+const BANNER_FONT: String = "res://assets/ui/fonts/B612-Bold.ttf"
+const MONO_FONT: String = "res://assets/ui/fonts/B612Mono-Regular.ttf"
 
 var _settings: SettingsMenu = null
 var _hangar: Hangar = null

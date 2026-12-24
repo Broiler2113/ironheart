@@ -240,6 +240,60 @@ func test_a_slow_landing_breaks_nothing() -> void:
 	assert_eq(pool.fractured, 0, "a 3 m drop stays whole")
 
 
+func test_rubble_falls_with_the_floor_it_lay_on() -> void:
+	var pool: DebrisPool = _pool(8)
+	var floor_body := StaticBody3D.new()
+	floor_body.collision_layer = Layers.BUILDINGS
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(20.0, 1.0, 20.0)
+	cs.shape = box
+	floor_body.add_child(cs)
+	add_child(floor_body)
+	floor_body.position = Vector3(0.0, 30.0, 0.0)
+	await get_tree().physics_frame
+	pool.spawn(Vector3(0.0, 32.0, 0.0), Vector3(3.0, 2.0, 3.0), Vector3.ZERO)
+	pool.spawn(Vector3(6.0, 32.0, 0.0), Vector3.ONE, Vector3.ZERO)
+	for f: int in 300:
+		await get_tree().physics_frame
+		if pool.active_count() == 0:
+			break
+	pool.flush()
+	pool._lay(Transform3D(Basis.IDENTITY, Vector3(0.0, 40.0, 0.0)), Color.GRAY)  # a small one on the big one
+	pool.flush()
+	assert_eq(pool.registry.records(), 3)
+	assert_gt(_lowest(pool), 30.0, "all of it lies on the floor")
+	assert_eq(pool.depth_at(Vector3(6.0, 0.0, 0.0)), 0.0, "and makes no hill in the street below")
+	floor_body.free()
+	pool.undermine(Vector3.ZERO, 15.0)
+	for f: int in 600:
+		await get_tree().physics_frame
+		if f > 60 and pool.active_count() == 0:
+			break
+	pool.flush()
+	assert_almost_eq(_volume(pool), 20.0, 0.2, "nothing got lost (the block breaks when it lands)")
+	assert_eq(pool.registry.created, pool.registry.frozen + pool.registry.baked)
+	assert_lt(_highest(pool), 6.0, "nothing hangs in the air, not even what lay on another piece")
+	assert_gt(pool.depth_at(Vector3(6.0, 0.0, 0.0)), 0.5, "on the ground it is rubble to climb")
+
+
+func _lowest(pool: DebrisPool) -> float:
+	return _heights_of(pool).min()
+
+
+func _highest(pool: DebrisPool) -> float:
+	return _heights_of(pool).max()
+
+
+func _heights_of(pool: DebrisPool) -> Array:
+	var out: Array = []
+	for c: DebrisRegistry.Cell in pool.registry.cells.values():
+		for a: PackedFloat32Array in [c.small, c.big]:
+			for i: int in DebrisRegistry.count(a):
+				out.append(DebrisRegistry.record_xf(a, i).origin.y)
+	return out
+
+
 func test_a_chunk_hangs_from_rebar_then_snaps() -> void:
 	var pool: DebrisPool = _pool(8)
 	await get_tree().physics_frame

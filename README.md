@@ -452,7 +452,7 @@ survival (also written to `user://balance_report.md`; the last report is in
   variants trade field of view and HUD glass space against cockpit exposure.
 - **Vision Assist & Gameplay Hooks:** Three sensor tiers unlock target/part
   frames, exact attack-shape danger zones, structural integrity overlays, and
-  smoke/fog wireframe vision; Sync Ratio, Emergency Power countdown, Analysis
+  smoke/fog wireframe vision; Sync Ratio, Analysis
   Scan, Attack Pattern Readout, and Briefing Consensus tie cockpit feel into
   combat decisions.
 - **Enemy Mechs, Rival & Module Salvage:** Seven hostile archetypes across nine
@@ -479,8 +479,8 @@ until the R phases replace them (`docs/PROCEDURAL_AUDIT.md`,
 `godot --headless --path . --script res://tools/asset_coverage.gd`):
 
 - **Manifest & Licenses:** 49 entries in `assets/ASSET_MANIFEST.json` — strictly
-  `CC0-1.0`, `CC-BY-3.0` (Game-Icons HUD glyphs), and `SIL OFL-1.1` (Barlow
-  Condensed, Chakra Petch, Share Tech Mono). Zero Tier 3 licenses, zero
+  `CC0-1.0`, `CC-BY-3.0` (Game-Icons HUD glyphs), and `SIL OFL-1.1` (B612,
+  B612 Mono). Zero Tier 3 licenses, zero
   AI-generated assets, zero TTS, zero coastal/ocean assets. Each entry has a
   `provenance` (sourced, derived, generated or placeholder).
 - **Credits:** Generated into `CREDITS.md` and `data/art/credits.json` by

@@ -87,7 +87,6 @@ ICON_SOURCES = {
     "heat": "delapouite/thermometer-hot",
     "overdrive": "lorc/power-lightning",
     "reactor": "sbed/reactor",
-    "reserve": "priorblue/battery-minus",
     "weight": "delapouite/weight",
     "jets": "lorc/jetpack",
     "boost": "lorc/afterburn",
@@ -103,7 +102,7 @@ ICON_SOURCES = {
     "skull": "lorc/skull-crossed-bones",
     "warning": "lorc/hazard-sign",
 }
-AUTHORS = {"lorc": "Lorc", "delapouite": "Delapouite", "skoll": "Skoll", "sbed": "Sbed", "priorblue": "PriorBlue",
+AUTHORS = {"lorc": "Lorc", "delapouite": "Delapouite", "skoll": "Skoll", "sbed": "Sbed",
            "quoting": "Quoting", "darkzaitzev": "DarkZaitzev"}
 
 

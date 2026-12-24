@@ -63,6 +63,7 @@ sprint_speed = 45.0
 accel_time = 1.0
 sprint_accel_time = 1.5
 decel_time = 0.9
+seize_time = 0.3
 air_control = 0.3
 leg_turn_rate_deg = 120.0
 gravity = 30.0

@@ -11,9 +11,20 @@ const TREE_RANGE: float = 700.0  ## m trees are drawn out to (ScatterDef's woods
 var props: Array[Prop] = []
 var hazards: Array[Prop] = []  ## the ones that blow up (the radar marks them)
 var _active: Array[Prop] = []
+var _new: Array[Prop] = []  ## added since the last build()
 var _shapes: Dictionary = {}  ## PropStats -> box shape RID
 var _tiles: Dictionary = {}  ## Vector2i -> Array[Prop], for ring queries
 var _source: Node3D = null
+
+
+func _init() -> void:
+	set_notify_transform(true)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED:
+		for p: Prop in props:
+			p.place()
 
 
 ## A prop at `pos` (this field's space). Call build() once the batch is in.
@@ -27,13 +38,13 @@ func add(st: PropStats, city: City, color: Color, p_seed: int, pos: Vector3, rot
 	p.body = PhysicsServer3D.body_create()
 	PhysicsServer3D.body_set_mode(p.body, PhysicsServer3D.BODY_MODE_STATIC)
 	PhysicsServer3D.body_add_shape(p.body, _shapes[st] as RID, Transform3D(Basis.IDENTITY, Vector3(0.0, st.size.y * 0.5, 0.0)))
-	PhysicsServer3D.body_set_state(p.body, PhysicsServer3D.BODY_STATE_TRANSFORM,
-		global_transform * Transform3D(Basis(Vector3.UP, rot), pos))
+	p.place()
 	PhysicsServer3D.body_set_collision_layer(p.body, Layers.PROPS)
 	PhysicsServer3D.body_set_collision_mask(p.body, 0)
 	PhysicsServer3D.body_attach_object_instance_id(p.body, p.get_instance_id())
 	PhysicsServer3D.body_set_space(p.body, get_world_3d().space)
 	props.append(p)
+	_new.append(p)
 	if st.break_mode == PropStats.Break.EXPLODE:
 		hazards.append(p)
 	var key := Vector2i(floori(pos.x / TILE), floori(pos.z / TILE))
@@ -47,14 +58,13 @@ func add(st: PropStats, city: City, color: Color, p_seed: int, pos: Vector3, rot
 ## mesh (lamps twice: lit and unlit bulbs; trees twice: near and far).
 func build() -> void:
 	var groups: Dictionary = {}  ## [tile, mesh key] -> Array[Prop]
-	for p: Prop in props:
-		if p.mm != null:
-			continue
+	for p: Prop in _new:
 		var tile := Vector2i(floori(p.position.x / TILE), floori(p.position.z / TILE))
 		var key: Array = [tile, _mesh_key(p)]
 		if not groups.has(key):
 			groups[key] = [] as Array[Prop]
 		(groups[key] as Array[Prop]).append(p)
+	_new.clear()
 	for key: Array in groups:
 		var list: Array[Prop] = groups[key]
 		var st: PropStats = list[0].stats
@@ -167,11 +177,14 @@ func _probed_physics_process(delta: float) -> void:
 func _exit_tree() -> void:
 	for p: Prop in props:
 		PhysicsServer3D.free_rid(p.body)
+		if p.light.is_valid():
+			RenderingServer.free_rid(p.light)
 		p.remove_meta(&"damage_target")  # it points at itself: a RefCounted cycle
 	for shape: RID in _shapes.values():
 		PhysicsServer3D.free_rid(shape)
 	props.clear()
 	hazards.clear()
 	_active.clear()
+	_new.clear()
 	_tiles.clear()
 	_shapes.clear()

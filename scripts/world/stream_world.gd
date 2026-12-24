@@ -126,7 +126,7 @@ func _build_ground() -> void:
 	cs.shape = shape
 	cs.position = Vector3(0.0, -1.0, 0.0)
 	ground.add_child(cs)
-	ground.add_child(Ground.plane(size, &"city", load(City.LAYOUT_PATH) as CityLayout, 0.0, world.map_half - world.edge_margin))
+	ground.add_child(Ground.plane(size, &"city", world.map_half - world.edge_margin))
 	# Planes stop the mech at the map's edge; the skyline and hills stand past it.
 	for n: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
 		var wall := CollisionShape3D.new()

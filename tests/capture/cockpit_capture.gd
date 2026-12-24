@@ -7,7 +7,8 @@ extends Arena
 ##     res://tests/capture/cockpit_capture.tscn -- --capture-out=user://cockpits [--state=battle,alerts] [--cockpits=<id>,<id>] [--city] [--time=night]
 ## States (one or more, comma separated): calm; battle (hurt mech and monster, an attack winding up, a
 ## mission, an aircraft on call); repair (the menu); alerts (every warning at
-## once, a reactor on reserve); phase (the phase card and cut-in).
+## once, the mech overheated); phase (the phase card, a shield hit and all that
+## the best sensors draw on the world).
 
 var out: String = "user://cockpits"
 var states: PackedStringArray = ["battle"]
@@ -41,7 +42,7 @@ func _ready() -> void:
 
 
 ## The fight core alone: no streamed map around it.
-func _build_outskirts() -> void:
+func _build_streamer() -> void:
 	pass
 
 
@@ -69,7 +70,10 @@ func _shoot() -> void:
 		await _frames(26)  # the upscaler settles
 		for s: String in states:
 			say(s)
-			await _frames(4)
+			await _frames(3)
+			if s == "phase":
+				Events.mech_shield_blocked.emit(true)  # its ripple is short
+			await _frames(1)
 			await _save(get_viewport().get_texture(), "%s_%s" % [s, ids[i]])
 	var sheet := Image.create_empty(CockpitScreen.SIZE.x * 8, CockpitScreen.SIZE.y * 4, false, Image.FORMAT_RGBA8)
 	for i: int in 7:
@@ -126,6 +130,9 @@ func say(s: String) -> void:
 	it.menu_index = it.ids.find(&"torso")
 	it.hp[&"reactor"] = it.max_hp(&"reactor") * (0.2 if s == "alerts" else 1.0)
 	mech.heat.heat = mech.heat.max_heat * 0.82
+	mech.heat.overheat_left = 60.0 if s == "alerts" else 0.0
+	mech.heat.overheat_duration = 60.0
+	mech.stats.sensor_tier = SensorTierDef.Tier.ELITE if s == "phase" else SensorTierDef.Tier.BASIC
 	if s == "phase":
 		Events.phase_changed.emit(1, 2)
 	elif s == "alerts":

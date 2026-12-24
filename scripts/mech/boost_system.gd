@@ -44,6 +44,10 @@ func try_start(dir: Vector3) -> bool:
 	return true
 
 
+func stop() -> void:
+	_active = false
+
+
 func is_active() -> bool:
 	return _active
 

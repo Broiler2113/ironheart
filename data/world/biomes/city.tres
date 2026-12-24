@@ -12,6 +12,7 @@ regions = PackedInt32Array(0, 1, 2)
 weight = 3.0
 layout = Dictionary[StringName, Variant]({})
 archetypes = Array[ExtResource("s_arch")]([])
+traffic = 1.0
 fog_add = 0.0
 seasons = Dictionary[StringName, float]({})
 weathers = Dictionary[StringName, float]({})

@@ -1,14 +1,15 @@
 class_name City
 extends Node3D
-## The destructible district (spec 9): builds CityGenerator's plan (blocks,
-## parks, rubble walls at the edge, buildings, props), owns the debris pool
-## and the fires, runs damaged buildings' structural-integrity passes in
+## The destructible district (spec 9): builds CityGenerator's plan (the
+## landmark, the highway, props, traffic); a ChunkStreamer brings the
+## buildings on the blocks (WorldGen, `gen`) and takes them away. It owns
+## the debris pool and the fires, runs damaged buildings' structural-integrity passes in
 ## time slices (WorkScheduler queue "integrity"), and steps the world
 ## sims (spec v2 13.5-13.7): FireGrid spreads fire, SmokeGrid carries smoke,
 ## UtilityGraph decides which districts a blown substation darkens and how
-## far a gas blast chains. Registered as GameState.city. In a streamed
-## world (spec v2 M12, build_streamed) a ChunkStreamer adds and removes the
-## buildings and there are no sims yet (fire, smoke and utilities stay null).
+## far a gas blast chains. Registered as GameState.city. In the free-roam
+## world (spec v2 M12, build_streamed) there are no sims (fire, smoke and
+## utilities stay null).
 
 const LAYOUT_PATH: String = "res://data/city/city_layout.tres"
 const FOG_CAP: int = 6
@@ -17,13 +18,16 @@ var layout: CityLayout = null
 ## The biome (null: the plain city) and what BiomeGen placed for it.
 var biome: BiomeDef = null
 var features: Dictionary = {}
+## The map's blocks and streets: what the arena's ChunkStreamer builds from.
+var gen: WorldGen = null
 var debris: DebrisPool = null
-var buildings: Array[Building] = []
+var buildings: Array[Building] = []  ## the special ones and those streamed in
 var props: Array[Prop] = []  ## prop_field.props
 var prop_field: PropField = null
-## The dressing (spec v2.3 4.2): the core's and the streamed chunks'.
+## The dressing (spec v2.3 4.2) of the streamed chunks.
 var scatter: ScatterField = null
-var ambient: AmbientLife = null  ## the core's traffic and crowds
+var lamps: StreetLamps = null  ## the street lamps of the streamed chunks
+var ambient: AmbientLife = null  ## the traffic and crowds round the player
 var plan: Dictionary = {}
 var city_seed: int = 0
 ## Buildings shorter than this are LOW_BUILDINGS (the mech's wading height).
@@ -42,31 +46,31 @@ var _sim_clock: float = 0.0
 var _smoke_clock: float = 0.0
 var _smoke_live: bool = false
 var _node_prop: Dictionary = {}  ## utility node -> Prop
-var _district_nodes: Dictionary = {}  ## district node -> Array (Buildings, lamp Props)
+var _districts := PackedInt64Array()  ## the blocks (ids) in the order of their nodes
+var _dark: Dictionary = {}  ## block id -> true once its power is out
 var _fogs: Array[FogVolume] = []
 var _fires: Array[Fire] = []
 var _rng := RandomNumberGenerator.new()
 
 
-func build(p_layout: CityLayout = null, p_biome: BiomeDef = null) -> void:
+## `half`: half the map's side (m; 0: the WorldLayout's).
+func build(p_layout: CityLayout = null, p_biome: BiomeDef = null, half: float = 0.0) -> void:
 	biome = p_biome
 	_base(BiomeGen.layout(biome, p_layout if p_layout else load(LAYOUT_PATH) as CityLayout) if biome else p_layout)
 	city_seed = RunRng.stream(&"map").randi() if layout.randomise else layout.layout_seed
 	_rng.seed = city_seed + 2
-	plan = CityGenerator.plan(layout, city_seed)
-	if biome:
-		features = BiomeGen.plan(biome, layout, plan, city_seed)
-	_build_ground_cover()
+	gen = WorldGen.new(load(StreamWorld.WORLD_PATH) as WorldLayout, layout, city_seed, half, biome)
+	plan = CityGenerator.plan(gen, biome)
+	features = plan["features"]
+	_build_props()
+	_build_ambient()
+	_build_sims()
 	for spec: Dictionary in plan["buildings"]:
 		var b := Building.new()
 		b.name = "Building%d" % buildings.size()
 		add_child(b)
 		b.setup(spec, layout, self)
-		buildings.append(b)
-	_build_props()
-	_build_scatter()
-	_build_ambient()
-	_build_sims()
+		join(b)
 	Events.power_failure.connect(_on_power_failure)
 	Events.hazard_triggered.connect(_on_hazard)
 	Events.building_destroyed.connect(_on_building_destroyed)
@@ -74,8 +78,17 @@ func build(p_layout: CityLayout = null, p_biome: BiomeDef = null) -> void:
 	set_physics_process(false)
 
 
+## Takes a building in: one of its own, or one a ChunkStreamer brings.
+func join(b: Building) -> void:
+	buildings.append(b)
+	if fire:
+		fire.set_fuel(b.outline(), layout.fuel_building)
+	if _dark.has(b.block):
+		b.set_lights(false)
+
+
 ## A city whose buildings a ChunkStreamer brings and takes away: the debris
-## pool and the integrity slicing only.
+## pool, the integrity slicing and the street lamps only.
 func build_streamed(p_layout: CityLayout, p_seed: int) -> void:
 	_base(p_layout)
 	TreeKit.mesh(&"city")  # loaded here, not with the first park to stream in
@@ -101,58 +114,33 @@ func _base(p_layout: CityLayout) -> void:
 	scatter.name = "Scatter"
 	scatter.biome = biome.id if biome else &"city"
 	add_child(scatter)
-	ScatterField.request(biome.density if biome and not biome.density.is_empty() else layout.scatter)
+	prop_field = PropField.new()
+	prop_field.name = "Props"
+	add_child(prop_field)
+	props = prop_field.props
+	lamps = StreetLamps.new()
+	lamps.name = "Lamps"
+	add_child(lamps)
+	lamps.setup(self)
 
 
-## The core's dressing (ScatterGen per block, the biome's `density` or the
-## district's `scatter`), blocks placed in parallel.
 func _build_ambient() -> void:
-	var blocks: Array[Rect2] = plan["blocks"]
-	if layout.ambient == null or blocks.is_empty():
+	if layout.ambient == null:
 		return
 	ambient = AmbientLife.new()
 	ambient.name = "Ambient"
 	add_child(ambient)
-	ambient.setup(blocks, layout.street_width, layout.ambient, city_seed + 11, Settings.quality_preset().ambient_life)
-
-
-func _build_scatter() -> void:
-	var defs: Array[ScatterDef] = biome.density if biome and not biome.density.is_empty() else layout.scatter
-	if defs.is_empty():
-		return
-	var blocks: Array[Rect2] = plan["blocks"]
-	var parks: Array[Rect2] = plan["parks"]
-	var specs: Array = plan["buildings"]
-	var outs: Array = []
-	outs.resize(blocks.size())
-	var cell: float = layout.cell_size
-	var seed_base: int = city_seed
-	var task: int = WorkerThreadPool.add_group_task(func(i: int) -> void:
-		var r: Rect2 = blocks[i]
-		var on: Array = []
-		for sp: Dictionary in specs:
-			var p: Vector3 = sp["pos"]
-			if r.has_point(Vector2(p.x, p.z)) and (sp["archetype"] as BuildingArchetype).kind == BuildingArchetype.Kind.TOWER:
-				on.append(sp)
-		var o: Dictionary = {}
-		ScatterGen.block(o, defs, r, parks.has(r), on, cell, hash([seed_base, r.position]), ScatterGen.density_map(seed_base))
-		outs[i] = o, blocks.size(), -1, true, "scatter")
-	WorkerThreadPool.wait_for_group_task_completion(task)
-	var placed: Dictionary = {}
-	for o: Dictionary in outs:
-		for d: ScatterDef in o:
-			placed[d] = (placed.get(d, PackedFloat32Array()) as PackedFloat32Array) + (o[d] as PackedFloat32Array)
-	scatter.add_core(placed)
+	ambient.setup(gen.streets, layout.ambient, city_seed + 11, (biome.traffic if biome else 1.0) * Settings.quality_preset().ambient_life,
+		gen.zone_at(Vector2.ZERO).pad >= 0)
+	for p: Prop in props:
+		if p.stats.kind == PropStats.Kind.CAR:
+			ambient.sim.park(_xz(p.position))
 
 
 func _build_props() -> void:
 	var by_kind: Dictionary = {}
 	for st: PropStats in layout.props:
 		by_kind[st.kind] = st
-	prop_field = PropField.new()
-	prop_field.name = "Props"
-	add_child(prop_field)
-	props = prop_field.props
 	for spec: Dictionary in plan["props"]:
 		var st: PropStats = by_kind.get(spec["kind"]) as PropStats
 		if st == null:
@@ -165,14 +153,11 @@ func _build_sims() -> void:
 	var bounds := Rect2(-layout.half_size, -layout.half_size, layout.half_size * 2.0, layout.half_size * 2.0).grow(40.0)
 	fire = FireGrid.new()
 	fire.setup(bounds.position, bounds.size, layout.fire_cell, layout, city_seed + 3)
-	fire.fuel.fill(layout.fuel_street)
+	fire.fuel.fill(layout.fuel_ground)
 	fire.moisture.fill(clampf(WeatherManager.moisture, 0.0, 1.0))
-	for r: Rect2 in plan["blocks"]:
-		fire.set_fuel(r, layout.fuel_block)
-	for r: Rect2 in plan["parks"]:
-		fire.set_fuel(r, layout.fuel_park)
-	for b: Building in buildings:
-		fire.set_fuel(_footprint(b), layout.fuel_building)
+	for block: StreetPlan.Block in plan["blocks"]:
+		if block.park or block.zone.pad < 0:
+			fire.set_fuel(block.poly, layout.fuel_park)
 	fire.wind = WeatherManager.wind
 	smoke = SmokeGrid.new()
 	smoke.setup(bounds.position, bounds.size, layout.smoke_cell, layout.smoke_keep)
@@ -189,8 +174,9 @@ func _build_sims() -> void:
 			gas.append(_xz(p.position))
 			gas_props.append(p)
 	var districts := PackedVector2Array()
-	for r: Rect2 in plan["blocks"]:
-		districts.append(r.get_center())
+	for block: StreetPlan.Block in plan["blocks"]:
+		districts.append(block.centre)
+		_districts.append(block.id)
 	utilities = UtilityGraph.build(Vector2(bounds.position.x, 0.0), subs, districts, gas, layout.substation_range)
 	# build() adds the plant, the substations, the districts, then the gas
 	# main's root and the gas nodes, each in the order given.
@@ -199,26 +185,10 @@ func _build_sims() -> void:
 	var gas0: int = 2 + subs.size() + districts.size()
 	for k: int in gas_props.size():
 		_node_prop[gas0 + k] = gas_props[k]
-	for d: int in districts.size():
-		_district_nodes[1 + subs.size() + d] = []
-	for b: Building in buildings:
-		(_district_nodes[utilities.nearest(UtilityGraph.Kind.DISTRICT, _xz(b.position))] as Array).append(b)
-	for p: Prop in props:
-		if p.stats.kind == PropStats.Kind.LAMP:
-			(_district_nodes[utilities.nearest(UtilityGraph.Kind.DISTRICT, _xz(p.position))] as Array).append(p)
 
 
 static func _xz(v: Vector3) -> Vector2:
 	return Vector2(v.x, v.z)
-
-
-## A building's ground rect on the map (axis-aligned around its rotation).
-func _footprint(b: Building) -> Rect2:
-	var half: Vector2 = b.footprint_size() * 0.5
-	var r := Rect2(_xz(b.to_global(Vector3(-half.x, 0.0, -half.y))), Vector2.ZERO)
-	for c: Vector3 in [Vector3(half.x, 0.0, -half.y), Vector3(-half.x, 0.0, half.y), Vector3(half.x, 0.0, half.y)]:
-		r = r.expand(_xz(b.to_global(c)))
-	return r
 
 
 func _process(delta: float) -> void:
@@ -326,18 +296,20 @@ func fire_count() -> int:
 	return fires().size()
 
 
-## A blown substation: every district the grid no longer reaches goes dark
-## (windows and street lamps).
+## A blown substation: every district the grid no longer reaches goes dark,
+## and the street lamps round it.
 func _on_power_failure(pos: Vector3, _radius: float) -> void:
 	var n: int = utilities.nearest(UtilityGraph.Kind.SUBSTATION, _xz(pos))
 	if n < 0:
 		return
+	var first: int = utilities.kinds.find(UtilityGraph.Kind.DISTRICT)
 	for d: int in utilities.cut_node(n):
-		for node: Object in _district_nodes[d] as Array:
-			if node is Building:
-				(node as Building).set_lights(false)
-			elif node is Prop:
-				(node as Prop).set_lit(false)
+		var block: int = _districts[d - first]
+		_dark[block] = true
+	lamps.black_out(_xz((_node_prop[n] as Prop).position))
+	for b: Building in buildings:
+		if _dark.has(b.block):
+			b.set_lights(false)
 
 
 ## Blasts raise smoke; a gas node going off sets off the next ones along
@@ -446,23 +418,6 @@ func fog_burst(at: Vector3, size: float) -> void:
 func _fog_done(fog: FogVolume) -> void:
 	_fogs.erase(fog)
 	fog.queue_free()
-
-
-# --- static scenery -------------------------------------------------------------
-
-## Sidewalk slabs under every block, grass on the parks.
-## The blocks' slabs; the wild biomes have none (`Ground.plane` is their ground).
-func _build_ground_cover() -> void:
-	if biome and biome.id != &"city":
-		return
-	var pads := WorldGen.Boxes.new()
-	for r: Rect2 in plan["blocks"]:
-		pads.pad(r, Ground.Layer.GRASS if (plan["parks"] as Array).has(r) else Ground.Layer.PAVING)
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, pads.arrays())
-	var mi := MeshUtil.add(mesh, Ground.pads(), self)
-	mi.name = "GroundCover"
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 # --- debug ------------------------------------------------------------------------

@@ -4,24 +4,25 @@ processing of a real model) from Quaternius' CC0 Animated Human
 
     blender -b --factory-startup --python tools/derive_civilian.py
 
-The body is decimated once to a crowd budget, then posed: four frames of the
-Walk cycle, four of Run and the last of Death (lying), each a node of
+The body is decimated to a crowd budget (and again, further, for those far
+off: the same nodes named far_*), then posed: four frames of the Walk cycle,
+four of Run and the last of Death (lying), each a node of
 assets/models/ambient/civilian.glb (walk_0..3, run_0..3, down) with the same
 vertices in the same order, 1.75 m tall, origin between the feet, facing +Z
 in Godot. UV2.x holds each vertex's index (+ 0.5), so
 AmbientLife bakes the poses into a texture the crowd shader animates from.
-The palette textures go beside it, one crowd variant each.
+UV.y says which part of a person a vertex is (the source's palette: skin,
+shoes, hair, top, trousers from the top down), which that shader colours.
 """
-import bpy, os, shutil
+import bpy, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets", "_source", "oga_animated_human")
 OUT = os.path.join(ROOT, "assets", "models", "ambient")
 HEIGHT = 1.75
-BUDGET = 500  # triangles
+BUDGETS = {"": 500, "far_": 120}  # triangles
 POSES = [("walk_%d" % i, "Walk", 1 + i * 6) for i in range(4)] + \
 	[("run_%d" % i, "Run", 1 + i * 4) for i in range(4)] + [("down", "Death", 85)]
-SKINS = ["ClothedLightSkin", "ClothedDarkSkin1", "ClothedLightSkin2"]
 
 
 def tris(me):
@@ -34,22 +35,14 @@ arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 body = next(o for o in bpy.data.objects if o.type == "MESH")
 actions = {a.name.split("|")[-1]: a for a in bpy.data.actions}
 dec = body.modifiers.new("dec", "DECIMATE")
-dec.ratio = BUDGET / tris(body.data)
 bpy.context.view_layer.objects.active = body
 while body.modifiers[0].name != "dec":
 	bpy.ops.object.modifier_move_up(modifier="dec")
-img = bpy.data.images.load(os.path.join(SRC, SKINS[0] + ".png"))
 mat = bpy.data.materials.new("civilian")
-mat.use_nodes = True
-tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
-tex.image = img
-tex.interpolation = "Closest"
-bsdf = mat.node_tree.nodes["Principled BSDF"]
-mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-bsdf.inputs["Roughness"].default_value = 0.9
 frame_of = None
 made = []
-for name, act, frame in POSES:
+for name, act, frame in [(far + n, a, f) for far in BUDGETS for n, a, f in POSES]:
+	dec.ratio = BUDGETS["far_" if name.startswith("far_") else ""] / tris(body.data)
 	arm.animation_data.action = actions[act]
 	bpy.context.scene.frame_set(frame)
 	dg = bpy.context.evaluated_depsgraph_get()
@@ -57,8 +50,10 @@ for name, act, frame in POSES:
 	me.transform(body.matrix_world)
 	if frame_of is None:  # the first pose sets the scale and origin for all
 		xs, ys, zs = ([v.co[k] for v in me.vertices] for k in range(3))
-		frame_of = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, min(zs), HEIGHT / (max(zs) - min(zs)), len(me.vertices))
-	cx, cy, base, scale, count = frame_of
+		frame_of = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, min(zs), HEIGHT / (max(zs) - min(zs)))
+	cx, cy, base, scale = frame_of
+	if name.endswith(POSES[0][0]):
+		count = len(me.vertices)
 	assert len(me.vertices) == count, "poses share the decimated vertices"
 	for v in me.vertices:
 		v.co.x = (v.co.x - cx) * scale
@@ -81,5 +76,3 @@ for o in list(bpy.data.objects):
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "civilian.glb"), export_format="GLB",
 	use_selection=True, export_image_format="AUTO", export_apply=True, export_animations=False)
-for i, skin in enumerate(SKINS):
-	shutil.copy(os.path.join(SRC, skin + ".png"), os.path.join(OUT, "civilian_skin_%d.png" % i))

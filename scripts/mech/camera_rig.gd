@@ -13,6 +13,8 @@ var zoom: float = 1.0
 ## Panel mode held: the head eases down to the console (panel 0..1).
 var panel_on: bool = false
 var panel: float = 0.0
+## The mech is disabled: the pilot's head stays where it is (shakes still show).
+var frozen: bool = false
 
 var _base_pos: Vector3 = Vector3.ZERO
 var _bob: Vector3 = Vector3.ZERO
@@ -72,7 +74,9 @@ func apply_camera_impact(trauma_add: float, kick_deg: Vector3, fov_punch_deg: fl
 
 
 func update_rig(delta: float, look_input: Vector2, free_look_active: bool, idle: bool) -> void:
-	if free_look_active:
+	if frozen:
+		pass
+	elif free_look_active:
 		var yl: float = deg_to_rad(stats.head_yaw_limit_deg)
 		var pl: float = deg_to_rad(stats.head_pitch_limit_deg)
 		look = Vector2(clampf(look.x + look_input.x, -yl, yl), clampf(look.y + look_input.y, -pl, pl))
@@ -93,7 +97,8 @@ func update_rig(delta: float, look_input: Vector2, free_look_active: bool, idle:
 	var breath: float = sin(_t * 1.7) * stats.breathing_amp * (1.0 if idle else 0.35) * Settings.head_bob
 	position = _base_pos + _bob * Settings.head_bob + shake_off + Vector3(0.0, breath, 0.0)
 	var kick_scale: float = Settings.camera_shake
-	panel = move_toward(panel, 1.0 if panel_on else 0.0, delta / maxf(stats.panel_ease_time, 0.01))
+	if not frozen:
+		panel = move_toward(panel, 1.0 if panel_on else 0.0, delta / maxf(stats.panel_ease_time, 0.01))
 	var down: float = -deg_to_rad(stats.panel_pitch_deg) * smoothstep(0.0, 1.0, panel)
 	rotation = Vector3(look.y + down + _kick.x * kick_scale + shake_rot.x, look.x + _kick.y * kick_scale + shake_rot.y, _kick.z * Settings.head_bob + shake_rot.z)
 	_fov_kick = move_toward(_fov_kick, 0.0, delta * 22.0)

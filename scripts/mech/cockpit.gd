@@ -3,8 +3,8 @@ extends Node3D
 ## Diegetic cockpit interior built around the pilot's eye point (spec v2.1 1 & 2):
 ## - Required nodes: Camera_Eye, GlassRegion_*, Strut_*, Screen_S1..S7, Panel_*, Light_*.
 ## - Glass HUD: GlassHudViewport (transparent SubViewport), one flat canvas over
-##   the whole window, pillars included (`hud_rect`); PostFx draws it with
-##   shaders/glass_hud.gdshader through `hud_projection`.
+##   the whole window (`hud_rect`); PostFx draws it on the panes, never on the
+##   metal between them, with shaders/glass_hud.gdshader and `hud_projection`.
 ## - `project_world_to_glass` finds a world point on that canvas, and whether
 ##   it is seen through an intact pane or hides behind a strut.
 ## - All 7 required physical screens S1..S7 with SubViewport bindings and full
@@ -315,11 +315,11 @@ func _fit_glass_hud() -> void:
 	hud_mat.set_shader_parameter(&"px", Vector2.ONE / glass_hud.size)
 	var corners: Array[Vector4] = []
 	for r: GlassRegion in glass_regions:
-		var o: Rect2 = r.opening.grow(0.07)  # with the pane's edge under the frame
-		var a: Vector2 = hud_px(Vector2(o.position.x, o.end.y)) / glass_hud.size
-		var b: Vector2 = hud_px(Vector2(o.end.x, o.position.y)) / glass_hud.size
-		corners.append(Vector4(a.x, a.y, b.x, b.y))
-	corners.resize(4)
+		for o: Rect2 in [r.opening, r.more_glass]:
+			var a: Vector2 = hud_px(Vector2(o.position.x, o.end.y)) / glass_hud.size
+			var b: Vector2 = hud_px(Vector2(o.end.x, o.position.y)) / glass_hud.size
+			corners.append(Vector4(a.x, a.y, b.x, b.y))
+	corners.resize(8)
 	hud_mat.set_shader_parameter(&"panes", corners)
 
 
@@ -328,12 +328,13 @@ func hud_px(at: Vector2) -> Vector2:
 	return Vector2(at.x - hud_rect.position.x, hud_rect.end.y - at.y) / hud_rect.size * glass_hud.size
 
 
-## The intact panes' clear glass inside the default view, in canvas pixels.
-func hud_panes() -> Array[Rect2]:
+## The intact panes' clear glass in canvas pixels: what the default view shows
+## of it, or all of it (`whole`).
+func hud_panes(whole: bool = false) -> Array[Rect2]:
 	var half := Vector2(1.0, 9.0 / 16.0) * tan(deg_to_rad(Settings.fov) * 0.5)
 	var out: Array[Rect2] = []
 	for r: GlassRegion in glass_regions:
-		var o: Rect2 = r.opening.intersection(Rect2(-half, half * 2.0))
+		var o: Rect2 = r.opening if whole else r.opening.intersection(Rect2(-half, half * 2.0))
 		if not r.shattered and o.has_area():
 			var at: Vector2 = hud_px(Vector2(o.position.x, o.end.y))
 			out.append(Rect2(at, hud_px(Vector2(o.end.x, o.position.y)) - at))
@@ -373,6 +374,7 @@ func _build_glass_regions_from_def() -> void:
 				float(pane.get("hp", 100.0)),
 				int(pane.get("seed", 1))
 			)
+			region.more_glass = pane.get("more_glass", Rect2()) as Rect2
 			_attach_glass_region(region)
 	else:
 		var region := GlassRegion.make(&"main", Vector3(0.0, WINDOW_CENTER_Y, WINDOW_Z),

@@ -11,8 +11,8 @@ func before_each() -> void:
 func _fire(wind: Vector2, moisture: float) -> FireGrid:
 	var f := FireGrid.new()
 	f.setup(Vector2.ZERO, Vector2(200.0, 200.0), 4.0, layout, 7)
-	f.set_fuel(Rect2(0.0, 0.0, 200.0, 200.0), 0.9)
-	f.set_moisture(Rect2(0.0, 0.0, 200.0, 200.0), moisture)
+	f.set_fuel(StreetPlan.corners(Rect2(0.0, 0.0, 200.0, 200.0)), 0.9)
+	f.set_moisture(StreetPlan.corners(Rect2(0.0, 0.0, 200.0, 200.0)), moisture)
 	f.wind = wind
 	return f
 
@@ -63,7 +63,7 @@ func test_moisture_slows_fire() -> void:
 func test_firebreak_stops_fire() -> void:
 	var f := _fire(Vector2.ZERO, 0.0)
 	f.ember_chance = 0.0
-	f.set_fuel(Rect2(120.0, 0.0, 12.0, 200.0), 0.0)
+	f.set_fuel(StreetPlan.corners(Rect2(120.0, 0.0, 12.0, 200.0)), 0.0)
 	f.ignite(Vector2(100.0, 100.0))
 	_burn(f, 600.0)
 	assert_eq(f.state[f.index(Vector2(150.0, 100.0))], FireGrid.State.UNBURNT)
@@ -72,7 +72,7 @@ func test_firebreak_stops_fire() -> void:
 
 func test_nothing_burns_without_fuel() -> void:
 	var f := _fire(Vector2.ZERO, 0.0)
-	f.set_fuel(Rect2(0.0, 0.0, 200.0, 200.0), 0.0)
+	f.set_fuel(StreetPlan.corners(Rect2(0.0, 0.0, 200.0, 200.0)), 0.0)
 	assert_false(f.ignite(Vector2(100.0, 100.0)))
 
 

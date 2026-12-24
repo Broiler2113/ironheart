@@ -4,7 +4,7 @@
   "entries": [
     {
       "id": "authored_ambience_beds",
-      "name": "IRONHEART ambience beds (9 files)",
+      "name": "IRONHEART ambience beds (10 files)",
       "type": "sfx",
       "source_name": "IRONHEART Project (edit of real recordings)",
       "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
@@ -12,8 +12,9 @@
       "license": "CC-BY-4.0",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "b3a9544b12a5fb3db75d11095b8af84d8e480c3f4261b13234b18d4c5c844a80",
+      "sha256": "8ec2d1e690f0217e7d9ca35859e0867e14657c05158ce91b22538029e23bd901",
       "local_paths": [
+        "assets/audio/ambience/crowd_panic.ogg",
         "assets/audio/ambience/distant_boom_01.ogg",
         "assets/audio/ambience/distant_boom_02.ogg",
         "assets/audio/ambience/distant_boom_03.ogg",
@@ -39,6 +40,8 @@
         "fs_108640",
         "fs_142598",
         "fs_149966",
+        "fs_491405",
+        "fs_459101",
         "fs_400402",
         "fs_360328",
         "fs_527664",
@@ -182,7 +185,7 @@
     },
     {
       "id": "authored_sfx_destruction",
-      "name": "IRONHEART sfx destruction (24 files)",
+      "name": "IRONHEART sfx destruction (33 files)",
       "type": "sfx",
       "source_name": "IRONHEART Project (edit of real recordings)",
       "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
@@ -190,8 +193,11 @@
       "license": "CC-BY-4.0",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "812e7985a5103dff9cc7d865cd0be47df25116ee926d7ddc2bc3290196df608f",
+      "sha256": "716b5eb31c66174537419580f5c780e25e68207fcc290e6a0a4561d1273b806f",
       "local_paths": [
+        "assets/audio/sfx/destruction/body_hit_01.wav",
+        "assets/audio/sfx/destruction/body_hit_02.wav",
+        "assets/audio/sfx/destruction/body_hit_03.wav",
         "assets/audio/sfx/destruction/building_collapse_01.wav",
         "assets/audio/sfx/destruction/building_collapse_02.wav",
         "assets/audio/sfx/destruction/building_collapse_03.wav",
@@ -199,6 +205,12 @@
         "assets/audio/sfx/destruction/building_crack_02.wav",
         "assets/audio/sfx/destruction/building_crack_03.wav",
         "assets/audio/sfx/destruction/building_groan.wav",
+        "assets/audio/sfx/destruction/car_crash_01.wav",
+        "assets/audio/sfx/destruction/car_crash_02.wav",
+        "assets/audio/sfx/destruction/car_crash_03.wav",
+        "assets/audio/sfx/destruction/car_horn_01.wav",
+        "assets/audio/sfx/destruction/car_horn_02.wav",
+        "assets/audio/sfx/destruction/car_horn_03.wav",
         "assets/audio/sfx/destruction/debris_impact_01.wav",
         "assets/audio/sfx/destruction/debris_impact_02.wav",
         "assets/audio/sfx/destruction/debris_impact_03.wav",
@@ -234,7 +246,12 @@
       "provenance": "derived",
       "derived_from": [
         "fs_430977",
+        "fs_673424",
         "fs_35643",
+        "fs_237375",
+        "fs_847085",
+        "fs_592388",
+        "fs_438617",
         "fs_197772",
         "fs_197773",
         "fs_197775",
@@ -251,9 +268,13 @@
         "fs_221528",
         "fs_260434",
         "fs_41348",
+        "fs_414296",
         "fs_567249",
         "fs_609587",
         "fs_481787",
+        "fs_331540",
+        "fs_636503",
+        "fs_739009",
         "fs_169994",
         "fs_222521",
         "fs_336023",
@@ -720,44 +741,23 @@
       ]
     },
     {
-      "id": "font_barlow_condensed",
-      "name": "Barlow Condensed",
+      "id": "font_b612",
+      "name": "B612",
       "type": "font",
       "source_name": "Google Fonts (github.com/google/fonts)",
-      "source_url": "https://github.com/google/fonts/tree/main/ofl/barlowcondensed",
-      "author": "Jeremy Tribby",
+      "source_url": "https://github.com/google/fonts/tree/main/ofl/b612",
+      "author": "The B612 Project Authors",
       "license": "OFL-1.1",
-      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/OFL.txt",
-      "date_downloaded": "2026-12-15",
-      "sha256": "724c9c25952d5f4a2d87185d9767aa006144c5f0d944dc05bf7d5d603551c260",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/b612/OFL.txt",
+      "date_downloaded": "2026-12-24",
+      "sha256": "6bd8a8b648a7f5d83669168a99aa6d0fa6d4cae392ac2fc49162f3e57e5dcc3b",
       "local_paths": [
-        "assets/ui/fonts/BarlowCondensed-ExtraBold.ttf"
+        "assets/ui/fonts/B612-Regular.ttf",
+        "assets/ui/fonts/B612-Bold.ttf"
       ],
       "modifications": "None; unmodified SIL OFL TTF copied from _source.",
       "used_in_slots": [
-        "ui.font.banner_display"
-      ],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": []
-    },
-    {
-      "id": "font_chakra_petch",
-      "name": "Chakra Petch",
-      "type": "font",
-      "source_name": "Google Fonts (github.com/google/fonts)",
-      "source_url": "https://github.com/google/fonts/tree/main/ofl/chakrapetch",
-      "author": "Cadson Demak",
-      "license": "OFL-1.1",
-      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/chakrapetch/OFL.txt",
-      "date_downloaded": "2026-12-15",
-      "sha256": "98fcd638baa5c81ff0316b7538ce330ee3b23b1302726de3526d5933a8ecf986",
-      "local_paths": [
-        "assets/ui/fonts/ChakraPetch-Regular.ttf",
-        "assets/ui/fonts/ChakraPetch-Bold.ttf"
-      ],
-      "modifications": "None; unmodified SIL OFL TTF copied from _source.",
-      "used_in_slots": [
+        "ui.font.banner_display",
         "ui.font.ui_heading"
       ],
       "approval": "approved",
@@ -765,18 +765,18 @@
       "derived_from": []
     },
     {
-      "id": "font_share_tech_mono",
-      "name": "Share Tech Mono",
+      "id": "font_b612_mono",
+      "name": "B612 Mono",
       "type": "font",
       "source_name": "Google Fonts (github.com/google/fonts)",
-      "source_url": "https://github.com/google/fonts/tree/main/ofl/sharetechmono",
-      "author": "Ralph Oliver du Carrois",
+      "source_url": "https://github.com/google/fonts/tree/main/ofl/b612mono",
+      "author": "The B612 Project Authors",
       "license": "OFL-1.1",
-      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sharetechmono/OFL.txt",
-      "date_downloaded": "2026-12-15",
-      "sha256": "9ceab1f87414829af259c0f537573ae03ef7dd3147c0b27a36a1a0beb6732677",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/b612mono/OFL.txt",
+      "date_downloaded": "2026-12-24",
+      "sha256": "b98cb96cc8a6206dae08c063d60902df7e6d40f86139ebdb97256704253c9c69",
       "local_paths": [
-        "assets/ui/fonts/ShareTechMono-Regular.ttf"
+        "assets/ui/fonts/B612Mono-Regular.ttf"
       ],
       "modifications": "None; unmodified SIL OFL TTF copied from _source.",
       "used_in_slots": [
@@ -788,11 +788,11 @@
     },
     {
       "id": "game_icons_cc_by",
-      "name": "Game-Icons.net icons (70 SVGs)",
+      "name": "Game-Icons.net icons (69 SVGs)",
       "type": "ui",
       "source_name": "Game-Icons.net (github.com/game-icons/icons)",
       "source_url": "https://github.com/game-icons/icons",
-      "author": "DarkZaitzev, Delapouite, Lorc, PriorBlue, Quoting, Sbed, Skoll (via Game-Icons.net)",
+      "author": "DarkZaitzev, Delapouite, Lorc, Quoting, Sbed, Skoll (via Game-Icons.net)",
       "license": "CC-BY-3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "date_downloaded": "2026-12-24",
@@ -835,7 +835,6 @@
         "assets/ui/icons/overdrive.svg",
         "assets/ui/icons/reactor.svg",
         "assets/ui/icons/repair.svg",
-        "assets/ui/icons/reserve.svg",
         "assets/ui/icons/shield.svg",
         "assets/ui/icons/shield_broken.svg",
         "assets/ui/icons/skull.svg",
@@ -908,7 +907,7 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-20",
-      "sha256": "f743d0a3aca77c8a8c6a084dbde105891bb83cf736a12d844a2c6e8764529b4d",
+      "sha256": "9b4ceb02f01cefdea849f250cd6a03b63177cb53c1287cfdc05a79a49c8a1463",
       "local_paths": [
         "assets/ui/hud/reticle.png",
         "assets/ui/hud/hit.png",
@@ -932,11 +931,11 @@
         "assets/ui/hud/panel_notch.png",
         "assets/ui/hud/panel_notches.png",
         "assets/ui/hud/panel_tab.png",
-        "assets/ui/hud/hex.png",
+        "assets/ui/hud/triangles.png",
         "assets/ui/hud/hatch.png",
         "assets/ui/hud/static.png"
       ],
-      "modifications": "tools/derive_hud_art.py: RGBA conversion, crop to one glyph, pattern luminance to alpha.",
+      "modifications": "tools/derive_hud_art.py: RGBA conversion, crop to one glyph, pattern luminance to alpha, the triangles from a lattice and a frame pattern.",
       "used_in_slots": [
         "hud.widget.*",
         "hud.condition.*"
@@ -1846,7 +1845,7 @@
       "license": "CC-BY-3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "date_downloaded": "2026-12-21",
-      "sha256": "c37bcc3045e1d704b285bc5e96a29ed459c9fae189d96109ae1d7be57baf18a9",
+      "sha256": "6df336ffccec3b000b8c02ec01f366888b35564eea286d61bd8e34219787c01d",
       "local_paths": [
         "assets/textures/blood/glass_run.png",
         "assets/textures/blood/glass_smear.png",
@@ -1912,9 +1911,10 @@
         "assets/textures/blood/streak_05.png",
         "assets/textures/blood/streak_05_n.png",
         "assets/textures/blood/streak_06.png",
-        "assets/textures/blood/streak_06_n.png"
+        "assets/textures/blood/streak_06_n.png",
+        "assets/textures/blood/street.png"
       ],
-      "modifications": "tools/fetch_blood.py: splats cut around the densest clusters of ExileGL's spatter sheet and PWL's splats upscaled with clean edges; streaks from PWL's sprays and long bands of the sheet; pools from PWL's splats fattened; all as a grey shade with alpha (the BloodProfile colour tints them) and a normal map of the liquid's edge. Sprites: TobiasM's splat (burst), single drops cut from the sheet (4x4, long axis along the velocity), Kenney's white puffs without their rims (mist, 4x4), overcrafted's splash frames (3x2 flipbook), flesh (Leather Red 02) and ivory (Ivory 001 A) sets cut by PWL's masks (gibs). Windshield: sheet and PWL splats (4x4), ambientCG Leaking 006 (runs) and 001 (wiper smear) opacity maps.",
+      "modifications": "tools/fetch_blood.py: splats cut around the densest clusters of ExileGL's spatter sheet and PWL's splats upscaled with clean edges; streaks from PWL's sprays and long bands of the sheet; pools from PWL's splats fattened; all as a grey shade with alpha (the BloodProfile colour tints them) and a normal map of the liquid's edge. Sprites: TobiasM's splat (burst), single drops cut from the sheet (4x4, long axis along the velocity), Kenney's white puffs without their rims (mist, 4x4), overcrafted's splash frames (3x2 flipbook), flesh (Leather Red 02) and ivory (Ivory 001 A) sets cut by PWL's masks (gibs). Windshield: sheet and PWL splats (4x4), ambientCG Leaking 006 (runs) and 001 (wiper smear) opacity maps. Streets: the pools and splats again, smears from Leaking 001 and 006, tyre tracks from Tire Tracks 001's height map, the gibs' flesh on spatter.",
       "used_in_slots": [
         "vfx.blood_puff",
         "vfx.blood_spray",
@@ -1934,6 +1934,7 @@
         "oga_blood_overcrafted",
         "ac_leaking006",
         "ac_leaking001",
+        "ac_tiretracks001",
         "oga_smoke_kenney",
         "ph_leather_red_02",
         "ac_ivory001a"
@@ -2802,13 +2803,9 @@
         "assets/_source/oga_animated_human/ClothedLightSkin2.png",
         "assets/_source/oga_animated_human/License.txt",
         "assets/_source/oga_animated_human/animated_human.fbx",
-        "assets/models/ambient/civilian.glb",
-        "assets/models/ambient/civilian_ClothedLightSkin.png",
-        "assets/models/ambient/civilian_skin_0.png",
-        "assets/models/ambient/civilian_skin_1.png",
-        "assets/models/ambient/civilian_skin_2.png"
+        "assets/models/ambient/civilian.glb"
       ],
-      "modifications": "tools/derive_civilian.py: decimated to 500 triangles, posed in four Walk and four Run frames and the last Death frame, scaled to 1.75 m, written as nodes of assets/models/ambient/civilian.glb with each vertex's index in UV2; three of its palette textures copied as the crowd variants.",
+      "modifications": "tools/derive_civilian.py: decimated to 500 triangles (and to 120 for those far off), posed in four Walk and four Run frames and the last Death frame, scaled to 1.75 m, written as nodes of assets/models/ambient/civilian.glb with each vertex's index in UV2; shaders/crowd.gdshader colours its flat palette per person.",
       "used_in_slots": [
         "world.ambient.civilian"
       ],
@@ -3418,7 +3415,7 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "6111822f4927494167b3cda04986c4404411c95fdf5105be9b58671aa0e0d302",
+      "sha256": "9a2a0b7bb67efbe40522c58e183becc7a63537bb07e83c3923d1e823fba42f8b",
       "local_paths": [
         "assets/models/city/hlod_facades.png",
         "assets/models/city/kit_apartments.glb",
@@ -3429,6 +3426,9 @@
         "assets/models/city/kit_factory_albedo.jpg",
         "assets/models/city/kit_factory_normal.jpg",
         "assets/models/city/kit_factory_orm.jpg",
+        "assets/models/city/kit_fins.glb",
+        "assets/models/city/kit_glass.glb",
+        "assets/models/city/kit_stone.glb",
         "assets/models/city/prop_canopy.glb",
         "assets/models/city/prop_canopy_modular_electricity_poles_arm_1k.jpg",
         "assets/models/city/prop_canopy_modular_electricity_poles_diff_1k.jpg",
@@ -3505,7 +3505,7 @@
         "assets/models/city/rubble_rock_07_diff_1k.jpg",
         "assets/models/city/rubble_rock_07_nor_gl_1k.jpg"
       ],
-      "modifications": "tools/derive_city_kit.py: the facade kits' window, door and plain wall modules cut into 5 x 3 m cell pieces (side strips cut from the wall, Solidify thickness, the wall laid flat as the slab); roof dressing from the air conditioner, a utility pole preset and the wooden bucket on four poles; street props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels placed; rubble chunks cut from the kit walls. Decimated to budgets.",
+      "modifications": "tools/derive_city_kit.py: the facade kits' window, door and plain wall modules cut into 5 x 3 m cell pieces (side strips cut from the wall, Solidify thickness, the wall laid flat as the slab); roof dressing from the air conditioner, a utility pole preset and the wooden bucket on four poles; street props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels placed; rubble chunks cut from the kit walls. Decimated to budgets. Towers: cell pieces cut in relief after the facade sheets' depth maps, backed with the kit's walls.",
       "used_in_slots": [
         "city.building.dam",
         "city.building.highway",
@@ -3513,6 +3513,9 @@
         "city.building.landmark",
         "city.building.office",
         "city.building.residential",
+        "city.building.tower_fins",
+        "city.building.tower_glass",
+        "city.building.tower_stone",
         "city.building.warehouse",
         "city.fracture.patterns",
         "city.prop.canopy",
@@ -3536,6 +3539,9 @@
         "ph_utility_box_02",
         "oga_psx_cars",
         "oga_uaz_452",
+        "ac_facade023b",
+        "ac_facade025b",
+        "ac_facade021b",
         "ph_Barrel_01"
       ]
     },
@@ -8417,6 +8423,330 @@
         "biome.dam.kit",
         "biome.tundra.kit",
         "biome.volcanic.kit"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ac_tiretracks001",
+      "name": "Tire Tracks 001 (decal)",
+      "type": "texture",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=TireTracks001",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "sha256": "5fe21659c7fce5c56625c49f6a8c8c8003acd0a66322fabc40c7ac5954b34d1b",
+      "local_paths": [
+        "assets/_source/ac_tiretracks001/TireTracks001_1K-JPG_Displacement.jpg"
+      ],
+      "modifications": "None (raw source files).",
+      "used_in_slots": [
+        "vfx.blood_puff",
+        "vfx.blood_spray",
+        "vfx.blood_mist",
+        "vfx.gore_chunks",
+        "vfx.bone_shards",
+        "vfx.wound_ooze",
+        "vfx.blood_fountain",
+        "vfx.oil_spray"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "fs_438617",
+      "name": "G37-12-Assorted Car Horns.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/438617/",
+      "author": "craigsmith",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_438617.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "044fd19ec09ed1ebbb87749b80a9ac6bc47982dbd75316fea0b72d21ee898dfb"
+    },
+    {
+      "id": "fs_331540",
+      "name": "2000 Nissan Maxima Car Horn.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/jmpeeples/sounds/331540/",
+      "author": "jmpeeples",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_331540.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "73856a1fde453bd5093cd48fcd56d31e5e7d464b60db89d8149ae44100e3bac5"
+    },
+    {
+      "id": "fs_636503",
+      "name": "Car Horn From Outside of 1990 Volvo 240 Sedan",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/j_soundeffects/sounds/636503/",
+      "author": "j_soundeffects",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_636503.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "bf219a6d490bfe65ca3c8c2cd267e11ec70d377aae88f4fb0af9a8cf9162400a"
+    },
+    {
+      "id": "fs_734253",
+      "name": "Car Horn",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/yfjesse/sounds/734253/",
+      "author": "yfjesse",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_734253.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "1d04bc29b84473620fc793702d8803932a8bac6ce88ffdb686c1b4c7c4f65c5e"
+    },
+    {
+      "id": "fs_592388",
+      "name": "Car Crash (with Glass)",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/magnuswaker/sounds/592388/",
+      "author": "magnuswaker",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_592388.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "0169d0fe29c4aba3cf1b0dd94c186a5fb917e9eef975c9a1485568d4a325d822"
+    },
+    {
+      "id": "fs_237375",
+      "name": "Car Crash",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/squareal/sounds/237375/",
+      "author": "squareal",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_237375.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "6587ffc83281ecea17bf41a37e461c93d73424b478759e78dad35d71310823da"
+    },
+    {
+      "id": "fs_847085",
+      "name": "custom_metal_crash_with_glass_debris_03022026",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Artninja/sounds/847085/",
+      "author": "Artninja",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_847085.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "f185544291f73edf2df43429e03f0c744c5be31f08c2239339f9e59168b635d8"
+    },
+    {
+      "id": "fs_491405",
+      "name": "Crowd in panic",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/IENBA/sounds/491405/",
+      "author": "IENBA",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_491405.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "995217e66185ee85649b940dd9bdd99206f9a9339d224e0ac6bfa8abf34293dc"
+    },
+    {
+      "id": "fs_459101",
+      "name": "Crowd Screaming",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/DigestContent/sounds/459101/",
+      "author": "DigestContent",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_459101.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "c099bb15b2cba2132c3f84ed71503532ee5a2d4d3e202b3e5ab7b864a387cc4d"
+    },
+    {
+      "id": "fs_673424",
+      "name": "Falling body hits the floor",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/courtneyeck/sounds/673424/",
+      "author": "courtneyeck",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_673424.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "27e887fee4d1c622950d637b283a5a04a1b10160fc964eab3e3fc2b12e6ae625"
+    },
+    {
+      "id": "fs_739009",
+      "name": "Limp Mass Hit Floor",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/BewareOfTheElmo/sounds/739009/",
+      "author": "BewareOfTheElmo",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_739009.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "df911249f90825f4bd1d8590d395c6cbb7315d2aa554582cb9616ef0ebcce8e0"
+    },
+    {
+      "id": "ac_facade023b",
+      "name": "Facade023B",
+      "type": "texture",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Facade023B",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://docs.ambientcg.com/license/",
+      "date_downloaded": "2026-12-24",
+      "sha256": "a93f76abba37ff22d245e738465c84aee979610fb1632e800b759f25b0d3e3ea",
+      "local_paths": [
+        "assets/models/city/kit_glass_albedo.jpg",
+        "assets/models/city/kit_glass_normal.jpg",
+        "assets/models/city/kit_glass_orm.jpg",
+        "assets/models/city/kit_glass_glow.jpg"
+      ],
+      "modifications": "2K Color/NormalGL/Emission maps renamed; ORM packed at 1K from AmbientOcclusion, Roughness and Metalness.",
+      "used_in_slots": [
+        "city.building.tower_glass"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ac_facade025b",
+      "name": "Facade025B",
+      "type": "texture",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Facade025B",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://docs.ambientcg.com/license/",
+      "date_downloaded": "2026-12-24",
+      "sha256": "c79495dd439f521e511545aea3308e6073d2d6575ae53c4072434ed6926adcc1",
+      "local_paths": [
+        "assets/models/city/kit_stone_albedo.jpg",
+        "assets/models/city/kit_stone_normal.jpg",
+        "assets/models/city/kit_stone_orm.jpg",
+        "assets/models/city/kit_stone_glow.jpg"
+      ],
+      "modifications": "2K Color/NormalGL/Emission maps renamed; ORM packed at 1K from AmbientOcclusion, Roughness and Metalness.",
+      "used_in_slots": [
+        "city.building.tower_stone"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ac_facade021b",
+      "name": "Facade021B",
+      "type": "texture",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Facade021B",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://docs.ambientcg.com/license/",
+      "date_downloaded": "2026-12-24",
+      "sha256": "6ea806949ddc882294205fc92728696af40e9f7db9f9666f0729233342d86076",
+      "local_paths": [
+        "assets/models/city/kit_fins_albedo.jpg",
+        "assets/models/city/kit_fins_normal.jpg",
+        "assets/models/city/kit_fins_orm.jpg",
+        "assets/models/city/kit_fins_glow.jpg"
+      ],
+      "modifications": "2K Color/NormalGL/Emission maps renamed; ORM packed at 1K from AmbientOcclusion, Roughness and Metalness.",
+      "used_in_slots": [
+        "city.building.tower_fins"
       ],
       "approval": "approved",
       "provenance": "sourced",

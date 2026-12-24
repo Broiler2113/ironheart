@@ -1,8 +1,8 @@
 extends Scenario
 ## S6a (spec v2 Hunt, map sizes): a run's first Hunt is fought on a Small
-## (3 km) map. The fight core sits in the middle, streamed blocks fill the
-## rest out to the edge, the monster starts 1 to 3 km off (kept inside the
-## map) and walks in, and the streamer keeps real buildings around it.
+## (3 km) map. Its blocks are streamed in round the player out to the edge,
+## the monster starts 1 to 3 km off (kept inside the map) and walks in, and
+## the streamer keeps real buildings around it.
 
 
 func _init() -> void:
@@ -23,15 +23,15 @@ func run() -> void:
 	check(d0 >= 900.0 and d0 <= 3000.0, "the monster starts %.0f m off" % d0)
 	var p: Vector3 = monster.global_position
 	check(absf(p.x) < arena.map_half and absf(p.z) < arena.map_half, "inside the map (%.0f, %.0f)" % [p.x, p.z])
-	check(arena.streamer != null, "the outskirts stream")
-	var core: int = arena.city.buildings.size()
+	check(arena.streamer != null, "the map streams")
+	var core: int = (arena.city.plan["buildings"] as Array).size()
 	var limit: float = 60.0
 	while not arena.streamer.near_ready() and limit > 0.0:
 		await wait(0.5)
 		limit -= 0.5
 	check(arena.streamer.near_ready(), "the near chunks are built")
 	var near_monster: int = 0
-	var core_half: float = CityGenerator.blocks_half(arena.city.layout)
+	var core_half: float = arena.city.layout.half_size
 	for b: Building in arena.city.buildings:
 		var q: Vector3 = b.global_position
 		if maxf(absf(q.x), absf(q.z)) > core_half:

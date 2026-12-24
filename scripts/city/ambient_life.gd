@@ -1,45 +1,140 @@
 class_name AmbientLife
 extends Node3D
-## Spec v2.3 4.4: the fight core's traffic and crowds (AmbientSim) drawn as
-## two MultiMeshes the GPU moves between crossings (`ambient_motion`): the
-## cars in their paint, the people in the crowd shader, which animates their
-## walk, run and fall from poses baked off the civilian model. An instance is
-## rewritten only when its agent's leg changes. Feet, blasts and landing
-## sections crush them like the dressing; wrecks and the fallen stay. The
-## share shown scales with the quality tier and `density` (the governor's
-## AMBIENT knob, set by the arena); wrecks and the fallen always show.
+## Spec v2.3 4.4: the streets' traffic and crowds. AmbientSim decides what
+## they do on a worker thread, a step for every frame, and the worker writes
+## what changed into the buffers of four MultiMeshes: cars and people, near by
+## (whole, with shadows) and far off (their coarsest level of detail). The
+## main thread only tells it what there is to run from, answers what needs
+## the physics space (who finds a house to hide in), sends the buffers up and
+## plays what is heard and seen of it near by. The shaders move everybody from
+## leg to leg. What it leaves lying is StreetRemains'.
+##
+## The quality tier sets how many there are, `density` (the governor's
+## AMBIENT knob, set by the arena) how many of them are about.
 
 const CIVILIAN: String = "res://assets/models/ambient/civilian.glb"
 const POSES: PackedStringArray = ["walk_0", "walk_1", "walk_2", "walk_3", "run_0", "run_1", "run_2", "run_3", "down"]
-const SKINS: int = 3
-const WAKE_EVERY: int = 6  ## each agent is checked every this many frames
-const MAX_STEP: float = 0.1  ## a long frame (loading, a hitch) slows the traffic, not teleports it past its wake
+const SPATTER: String = "res://assets/textures/blood/splat_00.png"
+const MAX_STEP: float = 0.1  ## a long frame (loading, a hitch) slows the streets, not teleports them
+const NEAR: float = 120.0  ## m: nearer than this they are drawn whole
+const NEAR_ROOM: Array[int] = [384, 1024]  ## cars and people that can be
+const CAR_TRIANGLES: Array[int] = [580, 150]  ## a car's near by and far off, at most
+const PAINTED: Array[int] = [3, 6, 7]  ## the models of car (prop_car.glb) that are grey, to take a paint
+const SKIN_SIZE: int = 256
+const NET_HALF: float = 1000.0  ## m: the streets known round the player,
+const NET_STALE: float = 400.0  ## found anew this far from their middle
+const NARROWEST: float = 5.0  ## m: tracks have no traffic,
+const SWEEP: int = 24  ## steps in which everybody's distance is looked at again
+const RAYS: int = 6  ## doors looked for a frame
+const BLAST_TIME: float = 4.0  ## s a blast frightens
+const HEARD: float = 260.0  ## m
+
+
+## A MultiMesh and whom it draws.
+class Herd:
+	var mm: MultiMesh = null
+	var node: MultiMeshInstance3D = null
+	var data := PackedFloat32Array()
+	var who := PackedInt32Array()  ## slot -> agent
+	var count: int = 0
+
+	func put(slot: int, row: PackedFloat32Array) -> void:
+		for k: int in 12:
+			data[slot * 12 + k] = row[k]
+
 
 var sim := AmbientSim.new()
-var density: float = 1.0  ## the governor's share of `tier` (0 to 1)
-var tier: float = 1.0  ## QualityPreset.ambient_life
-var cars_mm: MultiMesh = null
-var people_mm: MultiMesh = null
+var remains := StreetRemains.new()
+var density: float = 1.0  ## the governor's share of them (0 to 1)
+var fleeing_near: int = 0  ## people running within NEAR
+var herds: Array[Herd] = []  ## near cars, far cars, near people, far people
 
-var _share: float = -1.0  ## the share last drawn
-var _frame: int = 0
+var _plan: StreetPlan = null
+var _clock: float = 0.0  ## the drawn one, up to a frame ahead of the sim's
+var _task: int = -1
+var _net_task: int = -1
+var _net: AmbientSim.Net = null  ## made by _net_task
+var _blows: Array[Vector4] = []  ## AmbientSim.crush calls to come
+var _blasts: Array[Vector4] = []  ## x, z, reach and until when (_clock)
+var _herd := PackedByteArray()  ## agent -> 1 + its herd, 0 when it is in none
+var _slot := PackedInt32Array()
+var _changed: Array[int] = []
+var _swept: int = 0
+var _running: int = 0
+var _evacuees: float = 0.0
 
 
-func setup(blocks: Array[Rect2], street: float, cfg: AmbientConfig, p_seed: int, p_tier: float) -> void:
-	tier = p_tier
-	sim.setup(blocks, street, cfg, p_seed, cfg.cars, cfg.people)
-	cars_mm = _multimesh(_car_mesh(), cfg.cars, true)
-	people_mm = _multimesh(_people_mesh(cfg), cfg.people, false)
-	for i: int in cfg.cars:
-		cars_mm.set_instance_color(i, cfg.car_colors[int(sim.look[i])] if not cfg.car_colors.is_empty() else Color.GRAY)
-	_redraw_all()
+## `traffic`: the share of the config's cars and people there are at all;
+## `at`: where the player is (x, z).
+func setup(plan: StreetPlan, cfg: AmbientConfig, p_seed: int, traffic: float = 1.0, paved: bool = true, at := Vector2.ZERO) -> void:
+	_plan = plan
+	sim.setup(AmbientSim.Net.new(plan, at, NET_HALF, NARROWEST), cfg, p_seed, roundi(cfg.cars * traffic), roundi(cfg.people * traffic), paved, at)
+	_herd.resize(sim.count())
+	_slot.resize(sim.count())
+	remains.name = "Remains"
+	add_child(remains)
+	var looks: Array[ArrayMesh] = _car_meshes(cfg)
+	looks.append_array([_people_mesh(cfg, ""), _people_mesh(cfg, "far_")])
+	for k: int in 4:
+		var h := Herd.new()
+		var all: int = sim.cars if k < 2 else sim.count() - sim.cars
+		var room: int = maxi(all if k % 2 == 1 else mini(all, NEAR_ROOM[k >> 1]), 1)
+		h.data.resize(room * 12)
+		h.who.resize(room)
+		h.node = StreetRemains.instances(looks[k], room, AABB(-Vector3.ONE, Vector3.ONE * 2.0))
+		h.mm = h.node.multimesh
+		if k % 2 == 1:
+			h.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(h.node)
+		herds.append(h)
+	for kind: int in 2:  # StreetRemains.Kind.WRECK and BODY
+		remains.meshes[kind] = herds[kind * 2].mm.mesh
+		remains.far_meshes[kind] = herds[kind * 2 + 1].mm.mesh
+	if WeatherManager.time_def().street_light > 0.0:  # the living drive with their lights on
+		for k: int in 2:
+			herds[k].mm.mesh = _with_lights(herds[k].mm.mesh as ArrayMesh)
+	for i: int in sim.count():
+		_pack(i)
+	_send()
 
 
 func _ready() -> void:
-	Events.explosion.connect(func(pos: Vector3, radius: float, _damage: float) -> void: crush(pos, radius))
+	Events.explosion.connect(_on_explosion)
 	Events.mech_footstep.connect(func(pos: Vector3, _side: int) -> void: crush(pos, 3.0))
 	Events.monster_footstep.connect(func(pos: Vector3, strength: float) -> void: crush(pos, 5.0 + 6.0 * strength))
 	Events.monster_landed.connect(func(pos: Vector3) -> void: crush(pos, 30.0))
+	Settings.changed.connect(_on_settings_changed)
+
+
+func _exit_tree() -> void:
+	for task: int in [_task, _net_task]:
+		if task >= 0:
+			WorkerThreadPool.wait_for_task_completion(task)
+	_task = -1
+	_net_task = -1
+
+
+func _on_settings_changed() -> void:
+	for h: Herd in herds:
+		(h.mm.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"gore", VfxManager.gore_scale())
+
+
+func _on_explosion(pos: Vector3, radius: float, _damage: float) -> void:
+	crush(pos, radius, 15.0)
+	var p: Vector3 = to_local(pos)
+	var alarm := Vector4(p.x, p.z, radius * sim.cfg.blast_radius if sim.cfg else 0.0, _clock + BLAST_TIME)
+	for k: int in _blasts.size():  # a salvo is one thing to run from
+		if Vector2(_blasts[k].x, _blasts[k].y).distance_to(Vector2(p.x, p.z)) < 30.0:
+			_blasts[k] = Vector4(_blasts[k].x, _blasts[k].y, maxf(_blasts[k].z, alarm.z), alarm.w)
+			return
+	_blasts.append(alarm)
+
+
+## Crushes who and what is within `radius` of `at` (global) in the next
+## step: see AmbientSim.crush.
+func crush(at: Vector3, radius: float, push: float = 0.0) -> void:
+	var p: Vector3 = to_local(at)
+	_blows.append(Vector4(p.x, p.z, radius, push))
 
 
 func _process(delta: float) -> void:
@@ -51,123 +146,316 @@ func _process(delta: float) -> void:
 func _probed_process(delta: float) -> void:
 	if sim.count() == 0:
 		return
-	var m: Node3D = GameState.monster
-	var has: bool = is_instance_valid(m)
-	var threat: Vector3 = to_local(m.global_position) if has else Vector3.ZERO
-	_frame += 1
-	for i: int in sim.step(minf(delta, MAX_STEP), threat, has, _frame % WAKE_EVERY, WAKE_EVERY):
-		_draw_agent(i)
-	RenderingServer.global_shader_parameter_set(&"ambient_now", sim.clock)
-	if not is_equal_approx(_share, tier * density):
-		_redraw_all()
+	_clock += minf(delta, MAX_STEP)
+	RenderingServer.global_shader_parameter_set(&"ambient_now", _clock)
+	RenderingServer.global_shader_parameter_set(&"ambient_time", GameState.shader_time)
+	if _task < 0 or WorkerThreadPool.is_task_completed(_task):
+		finish()
+		_begin()
 
 
-## Wrecks and knocks down what is within `radius` of `at` (global).
-func crush(at: Vector3, radius: float) -> int:
-	var hit: PackedInt32Array = sim.crush(to_local(at), radius)
-	for i: int in hit:
-		_draw_agent(i)
-	return hit.size()
+# --- the worker's step ------------------------------------------------------------------
+
+## Starts the next step, up to the drawn moment.
+func _begin() -> void:
+	var eye: Camera3D = get_viewport().get_camera_3d()
+	var player: Node3D = eye if eye else GameState.mech
+	if is_instance_valid(player):
+		var p: Vector3 = to_local(player.global_position)
+		sim.centre = Vector2(p.x, p.z)
+		sim.view = Vector2(-player.global_basis.z.x, -player.global_basis.z.z).normalized()
+	sim.share = density
+	sim.dangers = _dangers()
+	_doors(_clock - sim.clock)
+	_streets()
+	var blows: Array[Vector4] = _blows
+	_blows = []
+	_task = WorkerThreadPool.add_task(_step.bind(_clock - sim.clock, blows), true, "ambient life")
 
 
-## Wrecked cars and fallen people.
-func casualties() -> Vector2i:
-	var n := Vector2i.ZERO
-	for i: int in sim.count():
-		if sim.state[i] == AmbientSim.State.DOWN:
-			if i < sim.cars:
-				n.x += 1
-			else:
-				n.y += 1
-	return n
+func _step(dt: float, blows: Array[Vector4]) -> void:
+	_changed = sim.step(dt, blows)
+	for i: int in _changed:
+		_pack(i)
+	for n: int in ceili(sim.count() / float(SWEEP)):  # whom the player has come nearer to, or left behind
+		_swept += 1
+		if _swept >= sim.count():
+			_swept = 0
+			fleeing_near = _running
+			_running = 0
+		if _herd[_swept] != _herd_of(_swept):
+			_pack(_swept)
+		if _herd[_swept] == 3 and sim.state[_swept] == AmbientSim.State.FLEEING:
+			_running += 1
+	remains.take(sim)
 
 
-func _redraw_all() -> void:
-	_share = tier * density
-	for i: int in sim.count():
-		_draw_agent(i)
+## 1 + the herd agent i belongs to now, 0 for none.
+func _herd_of(i: int) -> int:
+	if sim.state[i] == AmbientSim.State.GONE:
+		return 0
+	var kind: int = 0 if i < sim.cars else 2
+	var near: float = NEAR + (10.0 if _herd[i] == kind + 1 else -10.0)
+	if sim.from[i].distance_squared_to(sim.centre) < near * near and (_herd[i] == kind + 1 or herds[kind].count < herds[kind].who.size()):
+		return kind + 1
+	return kind + 2
 
 
-## Drawn: wrecks, the fallen and the abandoned always; the others up to the
-## share.
-func shown(i: int) -> bool:
-	var s: int = sim.state[i]
-	var person: bool = i >= sim.cars
-	var k: int = i - sim.cars if person else i
-	return s == AmbientSim.State.DOWN or s == AmbientSim.State.STOPPED \
-			or (s != AmbientSim.State.GONE and k < roundi((sim.count() - sim.cars if person else sim.cars) * _share))
+## Writes agent i where it is drawn from now on.
+func _pack(i: int) -> void:
+	var to: int = _herd_of(i)
+	if to != _herd[i]:
+		if _herd[i] > 0:  # the last one takes its place
+			var old: Herd = herds[_herd[i] - 1]
+			var hole: int = _slot[i]
+			old.count -= 1
+			old.who[hole] = old.who[old.count]
+			_slot[old.who[hole]] = hole
+			for k: int in 12:
+				old.data[hole * 12 + k] = old.data[old.count * 12 + k]
+		_herd[i] = to
+		if to > 0:
+			var new: Herd = herds[to - 1]
+			_slot[i] = new.count
+			new.who[new.count] = i
+			new.count += 1
+	if to > 0:
+		herds[to - 1].put(_slot[i], sim.row(i))
 
 
-func _draw_agent(i: int) -> void:
-	var s: int = sim.state[i]
-	var person: bool = i >= sim.cars
-	var k: int = i - sim.cars if person else i
-	var mm: MultiMesh = people_mm if person else cars_mm
-	if not shown(i):
-		mm.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
+# --- between two steps ------------------------------------------------------------------
+
+## Waits for the step under way, if there is one, and shows what came of it.
+func finish() -> void:
+	if _task < 0:
 		return
-	var h: Vector3 = sim.heading(i)
-	var v: Vector3 = h * sim.speed[i]
-	var xf := Transform3D(Basis(Vector3.UP, atan2(h.x, h.z) if person else atan2(-h.x, -h.z)), sim.anchor(i))
-	var pack: float = 0.0  # people: cycle x 10 + palette + phase x 0.9 (crowd.gdshader)
-	var down: bool = s == AmbientSim.State.DOWN
-	if person:
-		pack = (20.0 if down else (10.0 if s == AmbientSim.State.FLEEING else 0.0)) + float(k % SKINS) + (0.0 if down else sim.look[i] * 0.9)
-		if down:
-			xf.basis = Basis(Vector3.UP, sim.look[i])
-	elif down:
-		xf.basis = xf.basis.scaled(Vector3(1.08, 0.4, 1.04))  # a wreck
-	mm.set_instance_transform(k, xf)
-	mm.set_instance_custom_data(k, Color(v.x, v.z, sim.since[i], pack))
+	WorkerThreadPool.wait_for_task_completion(_task)
+	_task = -1
+	_send()
+	remains.send(8)
+	_tell()
 
 
-func _multimesh(mesh: Mesh, n: int, colors: bool) -> MultiMesh:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = colors
-	mm.use_custom_data = true
-	mm.mesh = mesh
-	mm.instance_count = n
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if colors else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var lo := Vector2(sim.xs[0], sim.zs[0])
-	var hi := Vector2(sim.xs[sim.xs.size() - 1], sim.zs[sim.zs.size() - 1])
-	mmi.custom_aabb = AABB(Vector3(lo.x - 20.0, -5.0, lo.y - 20.0), Vector3(hi.x - lo.x + 40.0, 15.0, hi.y - lo.y + 40.0))  # they move off their anchors
-	add_child(mmi)
-	return mm
+func _send() -> void:
+	for h: Herd in herds:
+		h.mm.buffer = h.data
+		h.mm.visible_instance_count = h.count
+		var reach: float = sim.cfg.reach + 60.0
+		var box := AABB(Vector3(sim.centre.x - reach, -1.0, sim.centre.y - reach), Vector3(reach * 2.0, 5.0, reach * 2.0))
+		if not h.node.custom_aabb.is_equal_approx(box):
+			h.node.custom_aabb = box
 
 
-## The props' grey sedan in the moving car shader, its body painted.
-static func _car_mesh() -> ArrayMesh:
-	var am := Prop._mesh(PropStats.Kind.CAR, Prop.AMBIENT_CAR).duplicate() as ArrayMesh
-	var shader: Shader = load("res://shaders/ambient_car.gdshader")
-	for surf: int in am.get_surface_count():
-		var src := am.surface_get_material(surf) as BaseMaterial3D
+## What there is to run from: x, z and how far off it frightens.
+func _dangers() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var beast: Node3D = GameState.monster
+	if is_instance_valid(beast) and beast.is_inside_tree() and not beast.get(&"dead"):
+		out.append(_danger(beast, sim.cfg.flee_radius))
+	for m: Node3D in GameState.enemy_mechs + [GameState.mech]:
+		if is_instance_valid(m) and m.is_inside_tree():
+			out.append(_danger(m, sim.cfg.mech_radius))
+	_blasts = _blasts.filter(func(b: Vector4) -> bool: return b.w > _clock)
+	for b: Vector4 in _blasts:
+		out.append(Vector3(b.x, b.y, b.z))
+	return out
+
+
+func _danger(what: Node3D, reach: float) -> Vector3:
+	var p: Vector3 = to_local(what.global_position)
+	return Vector3(p.x, p.z, reach)
+
+
+## Finds those who want to hide a house, and lets others run out of the
+## houses round what there is to run from.
+func _doors(dt: float) -> void:
+	var rays: int = RAYS
+	while rays > 0 and not sim.wants.is_empty():
+		var i: int = sim.wants.pop_back()
+		if sim.state[i] != AmbientSim.State.FLEEING or sim.after[i] != AmbientSim.Then.GO_ON or not sim.net.roads.has(sim.road[i]):
+			continue
+		var r: StreetPlan.Street = sim.net.roads[sim.road[i]].street
+		var p: Vector2 = sim.spot(i, sim.clock)
+		var way: Vector2 = r.side * (1.0 if p.dot(r.side) > r.at else -1.0)
+		var wall: float = _wall(p, way)
+		if wall < INF:
+			sim.hide(i, way, wall)
+		rays -= 1
+	if sim.wants.size() > 200:
+		sim.wants.clear()
+	if sim.dangers.is_empty() or sim.dangers[0].z < sim.cfg.flee_radius * 0.99:
+		return
+	_evacuees = minf(_evacuees + dt * sim.cfg.evacuees, 4.0)
+	while rays > 0 and _evacuees >= 1.0:
+		_evacuees -= 1.0
+		rays -= 1
+		var kerb: Array = sim.kerb_near(sim.dangers[0])
+		if not kerb.is_empty():
+			var wall: float = _wall(kerb[1], kerb[2])
+			if wall < INF:
+				sim.come_out(kerb[0], kerb[1], kerb[2], wall)
+
+
+## m from `p` towards `way` to the next house; INF when there is none within
+## reach.
+func _wall(p: Vector2, way: Vector2) -> float:
+	var a: Vector3 = to_global(Vector3(p.x, 1.2, p.y))
+	var q := PhysicsRayQueryParameters3D.create(a, a + Vector3(way.x, 0.0, way.y) * sim.cfg.hide_reach, Layers.BUILDINGS | Layers.LOW_BUILDINGS)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+	return a.distance_to(hit["position"]) if not hit.is_empty() else INF
+
+
+## Finds out about the streets ahead when the player gets far from the
+## middle of those known.
+func _streets() -> void:
+	if _net_task >= 0:
+		if WorkerThreadPool.is_task_completed(_net_task):
+			WorkerThreadPool.wait_for_task_completion(_net_task)
+			_net_task = -1
+			sim.use(_net)
+	elif sim.centre.distance_to(sim.net.centre) > NET_STALE:
+		var at: Vector2 = sim.centre
+		_net_task = WorkerThreadPool.add_task(func() -> void: _net = AmbientSim.Net.new(_plan, at, NET_HALF, NARROWEST), false, "ambient streets")
+
+
+## What is heard and seen of the last step near by.
+func _tell() -> void:
+	for p: Vector2 in sim.crashes:
+		if p.distance_to(sim.centre) < HEARD:
+			AudioManager.play_3d(&"car_crash", _global(p, 0.8))
+			VfxManager.spawn(&"sparks", _global(p, 0.8), Vector3.UP, 0.6)
+	if not sim.jams.is_empty() and sim.jams[0].distance_to(sim.centre) < HEARD:
+		AudioManager.play_3d(&"car_horn", _global(sim.jams[0], 1.0))
+	for k: int in mini(sim.new_dead.size(), 6):
+		var r: PackedFloat32Array = sim.new_dead[k]
+		var p := Vector2(r[3], r[11])
+		if p.distance_to(sim.centre) < HEARD:
+			AudioManager.play_3d(&"body_hit", _global(p, 1.0))
+			VfxManager.spawn(&"blood_puff", _global(p, 1.0), Vector3(r[4], 4.0, r[5]).normalized(), 0.25)
+	if fleeing_near > 0:
+		AudioManager.loop(&"crowd_panic", clampf(fleeing_near / 120.0, 0.0, 1.0))
+
+
+func _global(p: Vector2, y: float) -> Vector3:
+	return to_global(Vector3(p.x, y, p.y))
+
+
+## Wrecked or abandoned cars and people killed so far.
+func casualties() -> Vector2i:
+	finish()
+	return Vector2i(sim.wreck_at.size(), sim.killed)
+
+
+# --- the models -----------------------------------------------------------------------------
+
+## All the props' models of car in one mesh, for near by and for far off: a
+## vertex looks its place up in the texture `cars` by its number, three rows of
+## it a model (place and layer of `skins`; normal and whether it takes the
+## paint; UV), so one draw call shows them all.
+static func _car_meshes(cfg: AmbientConfig) -> Array[ArrayMesh]:
+	var skins: Array[Image] = []
+	var layers: Dictionary[Material, int] = {}
+	var mats: Array[ShaderMaterial] = []
+	var out: Array[ArrayMesh] = []
+	for most: int in CAR_TRIANGLES:
+		var rows: Array[PackedColorArray] = []
+		var wide: int = 0
+		for model: int in Prop.CAR_VARIANTS:
+			var car: ArrayMesh = _coarse(Prop._mesh(PropStats.Kind.CAR, model), most)
+			var at := PackedColorArray()
+			var normal := PackedColorArray()
+			var uv := PackedColorArray()
+			for s: int in car.get_surface_count():
+				var src := car.surface_get_material(s) as BaseMaterial3D
+				if not layers.has(src):
+					layers[src] = skins.size()
+					skins.append(_skin(src.albedo_texture))
+				var painted: float = float(model in PAINTED and not src.resource_name.contains("wheel"))
+				var a: Array = car.surface_get_arrays(s)
+				for k: int in a[Mesh.ARRAY_INDEX] as PackedInt32Array:
+					var p: Vector3 = a[Mesh.ARRAY_VERTEX][k]
+					var n: Vector3 = a[Mesh.ARRAY_NORMAL][k]
+					at.append(Color(p.x, p.y, p.z, layers[src]))
+					normal.append(Color(n.x, n.y, n.z, painted))
+					uv.append(Color(a[Mesh.ARRAY_TEX_UV][k].x, a[Mesh.ARRAY_TEX_UV][k].y, 0.0))
+			rows.append_array([at, normal, uv])
+			wide = maxi(wide, at.size())
+		var img := Image.create_empty(wide, rows.size(), false, Image.FORMAT_RGBAF)
+		for r: int in rows.size():
+			for k: int in rows[r].size():
+				img.set_pixel(k, r, rows[r][k])
 		var mat := ShaderMaterial.new()
-		mat.shader = shader
-		mat.set_shader_parameter(&"albedo_tex", src.albedo_texture)
-		mat.set_shader_parameter(&"painted", not src.resource_name.contains("wheel"))
-		am.surface_set_material(surf, mat)
-	return am
+		mat.shader = load("res://shaders/ambient_car.gdshader") as Shader
+		mat.set_shader_parameter(&"cars", ImageTexture.create_from_image(img))
+		mat.set_shader_parameter(&"paints", cfg.car_colors)
+		mat.set_shader_parameter(&"gore", VfxManager.gore_scale())
+		mat.set_shader_parameter(&"blood_tex", load(SPATTER))
+		mats.append(mat)
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		for kind: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL]:
+			var none := PackedVector3Array()
+			none.resize(wide)
+			arrays[kind] = none
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(0, mat)
+		out.append(mesh)
+	var sheet := Texture2DArray.new()
+	sheet.create_from_images(skins)
+	for mat: ShaderMaterial in mats:
+		mat.set_shader_parameter(&"skins", sheet)
+	return out
 
 
-## The civilian's first pose, its material the crowd shader with every pose
-## baked into a texture (a column per vertex: UV2.x is its index + 0.5).
-static func _people_mesh(cfg: AmbientConfig) -> Mesh:
+## `cars` with the lamps' light as a second surface (car_lights.gdshader).
+static func _with_lights(cars: ArrayMesh) -> ArrayMesh:
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	var verts := PackedVector3Array()
+	for which: int in 5:
+		for c: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, 1.0), Vector2(1.0, -1.0), Vector2(-1.0, -1.0), Vector2(-1.0, 1.0), Vector2(1.0, 1.0)]:
+			verts.append(Vector3(c.x, c.y, which))
+	a[Mesh.ARRAY_VERTEX] = verts
+	var out := cars.duplicate() as ArrayMesh
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/car_lights.gdshader") as Shader
+	var widths := PackedFloat32Array()
+	for model: int in Prop.CAR_VARIANTS:
+		widths.append(Prop._mesh(PropStats.Kind.CAR, model).get_aabb().size.x * 0.36)
+	mat.set_shader_parameter(&"widths", widths)
+	out.surface_set_material(1, mat)
+	return out
+
+
+static func _skin(tex: Texture2D) -> Image:
+	var img: Image = tex.get_image()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGB8)
+	img.resize(SKIN_SIZE, SKIN_SIZE)
+	img.generate_mipmaps()
+	return img
+
+
+## The civilian's first pose (`far`: "far_" for the coarse one), its material
+## the crowd shader with every pose baked into a texture (a column per vertex:
+## UV2.x is its index + 0.5).
+static func _people_mesh(cfg: AmbientConfig, far: String) -> ArrayMesh:
 	var st: SceneState = (load(CIVILIAN) as PackedScene).get_state()
 	var meshes: Dictionary = {}
 	for i: int in st.get_node_count():
 		for p: int in st.get_node_property_count(i):
 			if st.get_node_property_name(i, p) == &"mesh":
 				meshes[String(st.get_node_name(i))] = st.get_node_property_value(i, p)
-	var base: Mesh = meshes[POSES[0]]
+	var base: ArrayMesh = meshes[far + POSES[0]]
 	var verts: int = 0
 	for v: Vector2 in base.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2] as PackedVector2Array:
 		verts = maxi(verts, floori(v.x) + 1)
 	var img := Image.create_empty(verts, POSES.size(), false, Image.FORMAT_RGBF)
 	for r: int in POSES.size():
-		var a: Array = (meshes[POSES[r]] as Mesh).surface_get_arrays(0)
+		var a: Array = (meshes[far + POSES[r]] as Mesh).surface_get_arrays(0)
 		var uv2: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
 		var pos: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		for k: int in pos.size():
@@ -178,8 +466,44 @@ static func _people_mesh(cfg: AmbientConfig) -> Mesh:
 	mat.set_shader_parameter(&"poses", ImageTexture.create_from_image(img))
 	mat.set_shader_parameter(&"walk_rate", cfg.walk_rate)
 	mat.set_shader_parameter(&"run_rate", cfg.run_rate)
-	for s: int in SKINS:
-		mat.set_shader_parameter(&"skin%d" % s, load("res://assets/models/ambient/civilian_skin_%d.png" % s))
-	var mesh := base.duplicate() as Mesh
+	mat.set_shader_parameter(&"styles", _styles(cfg))
+	mat.set_shader_parameter(&"gore", VfxManager.gore_scale())
+	mat.set_shader_parameter(&"blood_tex", load(SPATTER))
+	var mesh := base.duplicate() as ArrayMesh
 	mesh.surface_set_material(0, mat)
 	return mesh
+
+
+## A row per look: the colours of skin, shoes, hair, top and trousers.
+static func _styles(cfg: AmbientConfig) -> ImageTexture:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var img := Image.create_empty(5, AmbientSim.STYLES, false, Image.FORMAT_RGB8)
+	for y: int in AmbientSim.STYLES:
+		var parts: Array[PackedColorArray] = [cfg.skin_tones, PackedColorArray([Color(0.09, 0.08, 0.08)]), cfg.hair_colors, cfg.tops, cfg.trousers]
+		for x: int in parts.size():
+			img.set_pixel(x, y, parts[x][rng.randi() % parts[x].size()])
+	return ImageTexture.create_from_image(img)
+
+
+## `mesh` in about `triangles` triangles at most: every surface's first level
+## of detail with no more than its share.
+static func _coarse(mesh: ArrayMesh, triangles: int) -> ArrayMesh:
+	var all: int = 0
+	for s: int in mesh.get_surface_count():
+		all += mesh.surface_get_array_index_len(s)
+	var out := ArrayMesh.new()
+	for s: int in mesh.get_surface_count():
+		var arrays: Array = mesh.surface_get_arrays(s)
+		var most: float = triangles * 3.0 * mesh.surface_get_array_index_len(s) / maxf(all, 1.0)
+		if all > triangles * 3:
+			var im := ImporterMesh.new()
+			im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			im.generate_lods(60.0, 25.0, [])
+			for l: int in im.get_surface_lod_count(0):
+				arrays[Mesh.ARRAY_INDEX] = im.get_surface_lod_indices(0, l)
+				if (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() <= most:
+					break
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		out.surface_set_material(s, mesh.surface_get_material(s))
+	return out

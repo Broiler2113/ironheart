@@ -9,6 +9,8 @@ extends Node3D
 
 const ALTITUDE: float = 90.0
 const PLANE_SPEED: float = 140.0
+const ROOF_ROOM: float = 20.0  ## m an aircraft clears the roofs on its way by,
+const CLIMB: float = 0.35  ## m up or down for each m it flies
 const SHELL_HEIGHT: float = 400.0
 const DRONE_HEIGHT: float = 30.0
 const GROUND_MASK: int = Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.RUBBLE
@@ -30,6 +32,7 @@ var _rolled: bool = false
 var _hit_at: float = -1.0
 var _dir: Vector3 = Vector3.FORWARD
 var _start: Vector3 = Vector3.ZERO
+var _roofs: Array[Vector2] = []  ## under an aircraft's way: m along it, the height to be at there
 var _mesh: Node3D = null
 var _rotors: Array[Node3D] = []
 var _ray := PhysicsRayQueryParameters3D.new()
@@ -54,6 +57,11 @@ func _ready() -> void:
 	match def.carrier:
 		SupportDef.Carrier.AIRCRAFT:
 			_start = target - _dir * (def.spread * 0.5 + PLANE_SPEED * def.call_delay) + Vector3.UP * ALTITUDE
+			var city := GameState.city as City
+			for b: Building in (city.buildings if city and is_instance_valid(city) else []):
+				var to: Vector3 = b.global_position - _start
+				if not b.destroyed and absf(to.dot(_dir.cross(Vector3.UP))) < 12.0 + b.footprint_size().length() * 0.5:
+					_roofs.append(Vector2(to.dot(_dir), b.global_position.y + b.height() + ROOF_ROOM))
 		SupportDef.Carrier.DRONE:
 			_start = mech.global_position + Vector3.UP * 12.0
 		SupportDef.Carrier.SHELL:
@@ -110,8 +118,10 @@ func end_time() -> float:
 func _move() -> void:
 	match def.carrier:
 		SupportDef.Carrier.AIRCRAFT:
-			global_position = _start + _dir * PLANE_SPEED * t
-			_mesh.look_at(global_position + _dir, Vector3.UP)
+			var along: float = PLANE_SPEED * t
+			global_position = _start + _dir * along
+			global_position.y = _altitude(along)
+			_mesh.look_at(global_position + _dir * 50.0 + Vector3.UP * (_altitude(along + 25.0) - _altitude(along - 25.0)), Vector3.UP)
 		SupportDef.Carrier.SHELL:
 			var k: float = clampf(t / maxf(def.call_delay, 0.01), 0.0, 1.0)
 			global_position = _start.lerp(target, k)
@@ -124,6 +134,14 @@ func _move() -> void:
 				global_position += Vector3.UP * 20.0 * get_physics_process_delta_time()
 			else:
 				global_position = global_position.lerp(station, 0.05)
+
+
+## How high an aircraft is `along` its way: at its altitude, or over the towers.
+func _altitude(along: float) -> float:
+	var y: float = _start.y
+	for r: Vector2 in _roofs:
+		y = maxf(y, r.y - absf(r.x - along) * CLIMB)
+	return y
 
 
 ## Where a drone hovers: off the monster's flank toward the mech (attack

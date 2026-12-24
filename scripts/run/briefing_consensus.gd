@@ -5,9 +5,9 @@ extends RefCounted
 ## monster size, element, and threat from the mission seed, with noise that
 ## shrinks when Scout Intel is purchased (v2 5.5).
 
-const MODULE_NAMES: PackedStringArray = ["MAGI-A (MELCHIOR)", "MAGI-B (BALTHASAR)", "MAGI-C (CASPER)"]
+const MODULE_NAMES: PackedStringArray = ["MODULE A", "MODULE B", "MODULE C"]
 const ELEMENTS: PackedStringArray = ["KINETIC", "BIO-ACID", "THERMAL", "BIO-ELECTRIC"]
-const SIZES: PackedStringArray = ["LIGHT", "STANDARD", "HEAVY", "COLOSSAL", "APEX"]
+const SIZES: PackedStringArray = ["STANDARD", "LARGE"]
 
 
 ## Generates deterministic consensus data for a mission node and monster stats.

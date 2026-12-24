@@ -19,6 +19,13 @@ var fight_time: float = 0.0
 var difficulty: DifficultyPreset = null
 var stats: Dictionary = {}
 
+## What TIME will be in the shaders of the frame at hand: the renderer adds
+## up the frame times the same way. Lets a shader that runs on a clock of its
+## own tell the frame before, when it is asked for motion vectors.
+var shader_time: float = 0.0
+var _drawn: int = -1
+var _last_delta: float = 0.0
+var _rollover: float = float(ProjectSettings.get_setting("rendering/limits/time/time_rollover_secs", 3600.0))
 var mech: Node3D = null
 var monster: Node3D = null
 var enemy_mechs: Array[Node3D] = []
@@ -74,6 +81,14 @@ func in_fight() -> bool:
 	return flow == Flow.FIGHT or flow == Flow.FINISHER
 
 
+## The engine never gets out of closing down when jobs of low priority still
+## queue then (pipelines being compiled, soon after a level loads): the workers
+## that went to sleep meanwhile are not asked again whether they are idle. So
+## get in line behind those jobs first.
+func _exit_tree() -> void:
+	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(func() -> void: pass, false, "last in line"))
+
+
 func _process(delta: float) -> void:
 	var probe_t0: int = PerfProbe.start()
 	_probed_process(delta)
@@ -81,6 +96,11 @@ func _process(delta: float) -> void:
 
 
 func _probed_process(delta: float) -> void:
+	if Engine.get_frames_drawn() == _drawn:
+		shader_time -= _last_delta  # the frame before was not drawn
+	_drawn = Engine.get_frames_drawn()
+	_last_delta = delta
+	shader_time = fmod(shader_time + delta, _rollover)
 	if flow == Flow.FIGHT and not get_tree().paused:
 		fight_time += delta
 

@@ -11,7 +11,7 @@ extends Control
 ##   S3 ANALYSIS   - the target, each part by qualitative state (NO HEALTH), weak
 ##                   points, size, phase, attacks, adaptation
 ##   S4 SYSTEMS    - the two arm weapons, missiles, power, heat, shield, jets,
-##                   boost, overdrive, weight and draw, sync, reserve
+##                   boost, overdrive, weight and draw, sync
 ##   S5 COMMS      - sound-only comms waveform + subtitles, mission objective
 ##   S6 SUPPORT    - a card per support: icon, cooldown ring, charges, key
 ##   S7 FEED       - pilot vitals, phase cut-ins, rear / drone telemetry
@@ -473,7 +473,6 @@ func _systems() -> Dictionary:
 		"overdrive_gauge": mech.overdrive.gauge() if mech.overdrive else 0.0,
 		"boost_max": mech.boost.max_charges,
 		"sync": mech.get(&"sync_ratio") if mech.get(&"sync_ratio") != null else 80.0,
-		"emergency_left": mech.get(&"emergency_power_left") if mech.get(&"emergency_power_left") != null else -1.0,
 		"weight": mech.stats.loadout_weight,
 		"capacity": mech.stats.weight_capacity,
 		"class": StatResolver.WeightClass.keys()[mech.stats.weight_class],
@@ -947,15 +946,9 @@ func _draw_systems() -> void:
 	if od != "":
 		_text(Vector2(244, 152), od, warn, 9, 48.0)
 
-	# Dash charges, sync, the frame's load and the reactor's; the reserve's
-	# clock takes the right side once the reactor is gone.
+	# Dash charges, sync, the frame's load and the reactor's.
 	_gauge_row(Vector2(17, 171), &"boost", float(data["boost"]), maxi(int(data["boost_max"]), 1), sec)
 	_gauge_row(Vector2(17, 188), &"sync", float(data["sync"]) / 100.0, 20, sec)
-	var em: float = float(data["emergency_left"])
-	if em >= 0.0:
-		HudDraw.icon(self, &"reserve", Vector2(192, 179), 32.0, crit if _flash(2.0) else dim)
-		_text(Vector2(216, 188), "%02d:%02d" % [int(em / 60.0), int(em) % 60], crit, 26)
-		return
 	var weight: float = float(data["weight"]) / maxf(float(data["capacity"]), 1.0)
 	_gauge_row(Vector2(177, 171), &"weight", weight, 20, crit if weight > 1.0 else fg)
 	var load_f: float = float(data["draw"]) / maxf(float(data["output"]), 1.0)
@@ -1007,8 +1000,10 @@ func _draw_comms() -> void:
 	if data["mission_icon"] != &"":
 		HudDraw.icon(self, data["mission_icon"] as StringName, Vector2(29, 165), 38.0, friendly)
 		left = 56.0
-	if str(data["objective"]) != "":
-		_text(Vector2(left, 154), str(data["objective"]), warn, 12)
+	if str(data["objective"]) != "":  # two lines at most, the last one always here
+		var room: float = 308.0 - left
+		var rows: float = _font.get_multiline_string_size(str(data["objective"]), HORIZONTAL_ALIGNMENT_LEFT, room, _fs(11), 2).y
+		draw_multiline_string(_font, Vector2(left, 155.0 - rows + _font.get_height(_fs(11))), str(data["objective"]), HORIZONTAL_ALIGNMENT_LEFT, room, _fs(11), 2, warn)
 	_text(Vector2(left, 169), str(data["mission_status"]), friendly, 11)
 	if float(data["mission_progress"]) >= 0.0:
 		_cells(Rect2(left, 174, 308.0 - left, 6), float(data["mission_progress"]), 24, friendly)
@@ -1113,8 +1108,9 @@ func _static(amount: float) -> void:
 	HudDraw.pattern(self, &"static", Rect2(Vector2.ZERO, size), Color(fg, clampf(amount, 0.0, 1.0) * 0.8), 48.0, off)
 
 
+## The drawings' font sizes in B612 Mono, whose letters are big for their size.
 func _fs(fs: int) -> int:
-	return maxi(roundi(float(fs) * clampf(Settings.hud_scale, 0.8, 1.35)), 8)
+	return maxi(roundi(float(fs) * 0.9 * clampf(Settings.hud_scale, 0.8, 1.35)), 8)
 
 
 ## A line of text, its baseline at `pos`; with a `width`, centred in it.

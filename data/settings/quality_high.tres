@@ -23,4 +23,5 @@ texture_mipmap_bias = 0.0
 mesh_lod_threshold = 1.0
 render_scale = 1.0
 tree_detail = 160.0
+lamp_reach = 220.0
 ambient_life = 1.0

@@ -135,9 +135,9 @@ func _sense() -> void:
 	var s: MonsterStats = monster.stats
 	var m: Vector3 = _mech.global_position
 	sense.high = m.y - monster.global_position.y > s.reach_height
-	var perch: Building = _perch() if sense.high else null
+	var perch: Node3D = _perch() if sense.high else null
 	sense.perched = perch != null
-	_target = _nearest_on(perch, monster.global_position) if perch else m
+	_target = _nearest_on(perch as Building, monster.global_position, s.reach_height) if perch is Building else m
 	var to: Vector3 = _flat(_target - monster.global_position)
 	var model: MonsterDamageModel = monster.model
 	sense.distance = to.length()
@@ -279,7 +279,7 @@ func _transition_smash() -> void:
 			best_d = d
 	if best == null:
 		return
-	var at: Vector3 = _nearest_on(best, monster.global_position) + Vector3(0.0, 8.0, 0.0)
+	var at: Vector3 = _nearest_on(best, monster.global_position, monster.stats.reach_height) + Vector3(0.0, 8.0, 0.0)
 	_smash(at, 20.0, DamageInfo.Type.KINETIC, monster.stats.transition_smash_damage)
 	VfxManager.spawn(&"debris_dust", at, _flat(monster.global_position - at).normalized(), 2.5)
 	_impact(&"thrash", at)
@@ -818,26 +818,28 @@ func _in_reach() -> bool:
 	return _mech.global_position.y - monster.global_position.y <= monster.stats.reach_height
 
 
-## The building under the mech's feet, or null: the floor it last slid on
-## (its capsule can rest on the rim of a hole dug under its centre), else a
-## ray down from its centre.
-func _perch() -> Building:
+## The building or the rubble heap (DebrisPool) under the mech's feet, or
+## null: what it last slid on (its capsule can rest on the rim of a hole dug
+## under its centre, or wedged between two blocks: walls alone do not count),
+## else a ray down from its centre.
+func _perch() -> Node3D:
 	for i: int in _mech.get_slide_collision_count():
 		var k: KinematicCollision3D = _mech.get_slide_collision(i)
-		if k.get_normal().y > 0.7 and k.get_collider() is Building:
-			return k.get_collider() as Building
+		if k.get_normal().y > 0.2 and (k.get_collider() is Building or k.get_collider() is DebrisPool):
+			return k.get_collider() as Node3D
 	var m: Vector3 = _mech.global_position
-	var hit: Dictionary = _cast(m + Vector3.UP, m + Vector3.DOWN * 4.0, Layers.BUILDINGS | Layers.LOW_BUILDINGS)
-	return hit.get("collider") as Building if not hit.is_empty() else null
+	var hit: Dictionary = _cast(m + Vector3.UP, m + Vector3.DOWN * 4.0, Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.RUBBLE)
+	return hit.get("collider") as Node3D if not hit.is_empty() else null
 
 
-## The live cell of b's bottom floors nearest p, on the ground, so the
+## The live cell of b nearest p on the floors within `reach` m of the ground
+## (what holds its body off counts, not only the foot of the wall), so the
 ## monster digs in once the near wall is gone; else b's footprint edge.
-static func _nearest_on(b: Building, p: Vector3) -> Vector3:
+static func _nearest_on(b: Building, p: Vector3, reach: float) -> Vector3:
 	var g: BuildingGrid = b.grid
 	var local: Vector3 = b.to_local(p) * Vector3(1.0, 0.0, 1.0)
 	var best := Vector3.INF
-	for i: int in mini(3, g.ny) * g.nx * g.nz:  # y-major: the bottom three floors
+	for i: int in mini(maxi(ceili(reach / g.cell.y), 1), g.ny) * g.nx * g.nz:  # y-major
 		if g.is_alive(i):
 			var c: Vector3 = g.center(i) * Vector3(1.0, 0.0, 1.0)
 			if c.distance_squared_to(local) < best.distance_squared_to(local):
@@ -874,6 +876,10 @@ func _smash(pos: Vector3, radius: float, type: int, amount: float) -> void:
 	info.radius = radius
 	Combat.explode(monster.get_world_3d().direct_space_state, pos, radius, info,
 		Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.PROPS, false)
+	var city := GameState.city as City
+	if city and is_instance_valid(city):  # and it digs through the rubble there
+		var rubble: RubbleConfig = city.debris.cfg
+		city.debris.wake(pos, radius, minf(amount * rubble.blast_wake, rubble.blast_wake_max), rubble.wake_per_frame)
 
 
 func _cast(from: Vector3, to: Vector3, mask: int, areas: bool = false) -> Dictionary:

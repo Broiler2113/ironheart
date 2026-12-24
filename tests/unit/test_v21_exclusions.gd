@@ -53,6 +53,10 @@ func test_hard_exclusions_and_complete_v21_roster() -> void:
 	_scan_dir("res://autoload", re_dmg_num, hits)
 	assert_eq(hits.size(), 0, "no floating damage number classes/helpers: " + ", ".join(hits))
 
+	var borrowed: Array[String] = []  # the screens borrow a show's style, none of its names
+	_scan_dir("res://scripts", RegEx.create_from_string("(?i)\\b(magi|melchior|balthasar|nerv|seele|evangelion)\\b"), borrowed)
+	assert_eq(borrowed.size(), 0, "no names from Evangelion: " + ", ".join(borrowed))
+
 	# 3. No collateral penalty: destroying buildings never reduces mission payout.
 	RunState.new_run(42)
 	var base_stats: MechStats = RunState.mech_stats()

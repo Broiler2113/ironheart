@@ -304,6 +304,7 @@ sun_color = Color(1.0, 0.7, 0.55, 1)
 sun_energy = 0.9
 ambient_energy = 0.45
 window_glow = 1.6
+street_light = 0.55
 
 [sub_resource type="Resource" id="t_day"]
 script = ExtResource("4")
@@ -313,7 +314,8 @@ sun_pitch = -50.0
 sun_color = Color(1.0, 0.96, 0.9, 1)
 sun_energy = 1.6
 ambient_energy = 0.8
-window_glow = 0.3
+window_glow = 0.12
+street_light = 0.0
 
 [sub_resource type="Resource" id="t_dusk"]
 script = ExtResource("4")
@@ -324,6 +326,7 @@ sun_color = Color(1.0, 0.62, 0.38, 1)
 sun_energy = 1.25
 ambient_energy = 0.55
 window_glow = 2.2
+street_light = 0.75
 
 [sub_resource type="Resource" id="t_night"]
 script = ExtResource("4")
@@ -333,7 +336,8 @@ sun_pitch = -35.0
 sun_color = Color(0.55, 0.65, 1.0, 1)
 sun_energy = 0.18
 ambient_energy = 0.12
-window_glow = 3.0
+window_glow = 2.0
+street_light = 1.0
 
 [resource]
 script = ExtResource("1")

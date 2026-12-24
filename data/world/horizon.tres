@@ -7,5 +7,5 @@ script = ExtResource("1")
 ground_margin = 1500.0
 skyline_count = 190
 skyline_radius = Vector2(120, 540)
-skyline_height = Vector2(45, 210)
+skyline_height = Vector2(60, 250)
 skyline_width = Vector2(38, 95)

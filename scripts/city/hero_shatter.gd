@@ -5,7 +5,8 @@ extends Node3D
 ## one shatter at a time, a few shards a physics frame (WorkScheduler
 ## "detach"). Shards are bodies that freeze where they come to rest and stay
 ## (they never become rubble records: those are boxes). Awake shards hold
-## places in the debris pool's body cap (`DebrisPool.reserved`).
+## places in the debris pool's body cap (`DebrisPool.reserved`). One whose
+## floor gives way falls again (`undermine`).
 
 static var busy: HeroShatter = null
 
@@ -30,6 +31,7 @@ var _age := PackedFloat32Array()
 ## `vel` (plus `spread` m/s outward).
 func start(pool: DebrisPool, xf: Transform3D, size: Vector3, n: int, vel: Vector3, spread: float, mat: Material, rng: RandomNumberGenerator) -> void:
 	busy = self
+	add_to_group(&"hero_shatter")
 	_pool = pool  # n slots already reserved (DebrisPool.reserve)
 	global_transform = xf
 	_half = size * 0.5
@@ -70,6 +72,28 @@ func _probed_physics_process(delta: float) -> void:
 			awake += 1
 	if _next >= _seeds.size() and awake == 0:
 		set_physics_process(false)
+
+
+## Floors gave way within `r` of `at`: the frozen shards there that lie on
+## nothing fall (DebrisPool calls it). Did any?
+func undermine(at: Vector3, r: float) -> bool:
+	var fell: bool = false
+	for k: int in shards.size():
+		var b: RigidBody3D = shards[k]
+		var off: Vector3 = b.global_position - at
+		if not b.freeze or Vector2(off.x, off.z).length() > r:
+			continue
+		var low: float = (b.global_transform * (b.get_child(1) as MeshInstance3D).get_aabb()).position.y
+		if _pool.lies(b.global_position, b.global_position.y - low, [b.get_rid()]):
+			continue
+		b.freeze = false
+		_still[k] = 0.0
+		_age[k] = 0.0
+		_pool.reserved += 1
+		fell = true
+	if fell:
+		set_physics_process(true)
+	return fell
 
 
 func _shard(k: int) -> void:

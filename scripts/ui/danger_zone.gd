@@ -1,7 +1,7 @@
 class_name DangerZone
 extends RefCounted
 ## Ground danger-zone projection geometry matched 1:1 to MonsterAI hit shapes
-## (spec v2.1 1.6 & X4 accept). Drives hex-patterned ground telegraph overlays
+## (spec v2.1 1.6 & X4 accept). Drives the ground telegraph overlays
 ## that fill linearly as the telegraph timer runs.
 
 const GROUND_Y: float = 0.35
@@ -121,37 +121,3 @@ func _polygon(scale_t: float, segments: int) -> PackedVector3Array:
 			pts.append(c3)
 			pts.append(c0)
 	return pts
-
-
-## Generates hex-cell polylines inside the active filled danger zone for the
-## Evangelion-inspired hex ground overlay (spec v2.1 1.6).
-func hex_cells(spacing: float = 14.0, max_cells: int = 14) -> Array[PackedVector3Array]:
-	var out: Array[PackedVector3Array] = []
-	var step_x: float = maxf(spacing, 6.0)
-	var step_z: float = step_x * 0.8660254
-	var rad: float = step_x * 0.42
-	var cur_reach: float = maxf(reach * maxf(progress, 0.15), step_x * 0.6)
-	var right := Vector3(-forward.z, 0.0, forward.x)
-	var half_span: float = half_width if shape == AttackStats.Shape.CHARGE else cur_reach
-	var min_f: float = 0.0 if shape == AttackStats.Shape.CHARGE else -cur_reach
-	var rows: int = clampi(int(ceil((cur_reach - min_f) / step_z)), 1, 6)
-	var cols: int = clampi(int(ceil(half_span * 2.0 / step_x)), 1, 6)
-	for rz: int in rows:
-		var f_dist: float = lerpf(min_f + step_z * 0.4, cur_reach - step_z * 0.3, float(rz) / float(maxi(rows - 1, 1)))
-		for cx: int in cols:
-			if out.size() >= max_cells:
-				return out
-			var side_d: float = lerpf(-half_span * 0.85, half_span * 0.85, float(cx) / float(maxi(cols - 1, 1)))
-			if rz % 2 == 1:
-				side_d += step_x * 0.35
-			var center: Vector3 = origin + forward * f_dist + right * side_d
-			if not contains_point(center, 0.0):
-				continue
-			if shape != AttackStats.Shape.CHARGE and center.distance_to(origin) > cur_reach:
-				continue
-			var hex := PackedVector3Array()
-			for k: int in 7:
-				var ang: float = float(k) * TAU / 6.0
-				hex.append(center + Vector3(cos(ang) * rad, 0.0, sin(ang) * rad))
-			out.append(hex)
-	return out

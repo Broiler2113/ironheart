@@ -2,36 +2,25 @@
   "schema_version": 1,
   "attributed": [
     {
-      "id": "font_barlow_condensed",
-      "name": "Barlow Condensed",
+      "id": "font_b612",
+      "name": "B612",
       "type": "font",
-      "author": "Jeremy Tribby",
+      "author": "The B612 Project Authors",
       "license": "OFL-1.1",
-      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/OFL.txt",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/b612/OFL.txt",
       "source_name": "Google Fonts (github.com/google/fonts)",
-      "source_url": "https://github.com/google/fonts/tree/main/ofl/barlowcondensed",
+      "source_url": "https://github.com/google/fonts/tree/main/ofl/b612",
       "approval": "approved"
     },
     {
-      "id": "font_chakra_petch",
-      "name": "Chakra Petch",
+      "id": "font_b612_mono",
+      "name": "B612 Mono",
       "type": "font",
-      "author": "Cadson Demak",
+      "author": "The B612 Project Authors",
       "license": "OFL-1.1",
-      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/chakrapetch/OFL.txt",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/b612mono/OFL.txt",
       "source_name": "Google Fonts (github.com/google/fonts)",
-      "source_url": "https://github.com/google/fonts/tree/main/ofl/chakrapetch",
-      "approval": "approved"
-    },
-    {
-      "id": "font_share_tech_mono",
-      "name": "Share Tech Mono",
-      "type": "font",
-      "author": "Ralph Oliver du Carrois",
-      "license": "OFL-1.1",
-      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sharetechmono/OFL.txt",
-      "source_name": "Google Fonts (github.com/google/fonts)",
-      "source_url": "https://github.com/google/fonts/tree/main/ofl/sharetechmono",
+      "source_url": "https://github.com/google/fonts/tree/main/ofl/b612mono",
       "approval": "approved"
     },
     {
@@ -289,7 +278,7 @@
     },
     {
       "id": "authored_ambience_beds",
-      "name": "IRONHEART ambience beds (9 files)",
+      "name": "IRONHEART ambience beds (10 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC-BY-4.0",
@@ -311,7 +300,7 @@
     },
     {
       "id": "authored_sfx_destruction",
-      "name": "IRONHEART sfx destruction (24 files)",
+      "name": "IRONHEART sfx destruction (33 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC-BY-4.0",
@@ -1025,6 +1014,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_636503",
+      "name": "Car Horn From Outside of 1990 Volvo 240 Sedan",
+      "type": "sfx",
+      "author": "j_soundeffects",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/j_soundeffects/sounds/636503/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_718259",
       "name": "Sword Stab  Body Hit",
       "type": "sfx",
@@ -1033,6 +1033,17 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/-GeorgeDiamond-/sounds/718259/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_739009",
+      "name": "Limp Mass Hit Floor",
+      "type": "sfx",
+      "author": "BewareOfTheElmo",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/BewareOfTheElmo/sounds/739009/",
       "approval": "approved"
     },
     {
@@ -1055,6 +1066,17 @@
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/steveygos93/sounds/80401/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_847085",
+      "name": "custom_metal_crash_with_glass_debris_03022026",
+      "type": "sfx",
+      "author": "Artninja",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Artninja/sounds/847085/",
       "approval": "approved"
     },
     {
@@ -1114,9 +1136,9 @@
     },
     {
       "id": "game_icons_cc_by",
-      "name": "Game-Icons.net icons (70 SVGs)",
+      "name": "Game-Icons.net icons (69 SVGs)",
       "type": "ui",
-      "author": "DarkZaitzev, Delapouite, Lorc, PriorBlue, Quoting, Sbed, Skoll (via Game-Icons.net)",
+      "author": "DarkZaitzev, Delapouite, Lorc, Quoting, Sbed, Skoll (via Game-Icons.net)",
       "license": "CC-BY-3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "source_name": "Game-Icons.net (github.com/game-icons/icons)",
@@ -2237,6 +2259,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_237375",
+      "name": "Car Crash",
+      "type": "sfx",
+      "author": "squareal",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/squareal/sounds/237375/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_239135",
       "name": "Tank Shots",
       "type": "sfx",
@@ -2300,6 +2333,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/humanoide9000/sounds/329744/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_331540",
+      "name": "2000 Nissan Maxima Car Horn.wav",
+      "type": "sfx",
+      "author": "jmpeeples",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/jmpeeples/sounds/331540/",
       "approval": "approved"
     },
     {
@@ -2468,6 +2512,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_438617",
+      "name": "G37-12-Assorted Car Horns.wav",
+      "type": "sfx",
+      "author": "craigsmith",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/438617/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_440147",
       "name": "SciFi Gun - Mega Charge Cannon",
       "type": "sfx",
@@ -2534,6 +2589,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_459101",
+      "name": "Crowd Screaming",
+      "type": "sfx",
+      "author": "DigestContent",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/DigestContent/sounds/459101/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_475135",
       "name": "FX - Swoosh - Low Pitch",
       "type": "sfx",
@@ -2564,6 +2630,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/Crinkem/sounds/481787/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_491405",
+      "name": "Crowd in panic",
+      "type": "sfx",
+      "author": "IENBA",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/IENBA/sounds/491405/",
       "approval": "approved"
     },
     {
@@ -2666,6 +2743,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_592388",
+      "name": "Car Crash (with Glass)",
+      "type": "sfx",
+      "author": "magnuswaker",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/magnuswaker/sounds/592388/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_609587",
       "name": "Grenade Explosion SFX (medium-sized, meaty, realistic)",
       "type": "sfx",
@@ -2685,6 +2773,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/BrickDeveloper171/sounds/610361/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_673424",
+      "name": "Falling body hits the floor",
+      "type": "sfx",
+      "author": "courtneyeck",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/courtneyeck/sounds/673424/",
       "approval": "approved"
     },
     {
@@ -2773,6 +2872,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/chungus43A/sounds/733736/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_734253",
+      "name": "Car Horn",
+      "type": "sfx",
+      "author": "yfjesse",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/yfjesse/sounds/734253/",
       "approval": "approved"
     },
     {
@@ -2883,6 +2993,39 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "ambientCG",
       "source_url": "https://ambientcg.com/view?id=AsphaltDamageSet002",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_facade021b",
+      "name": "Facade021B",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://docs.ambientcg.com/license/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Facade021B",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_facade023b",
+      "name": "Facade023B",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://docs.ambientcg.com/license/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Facade023B",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_facade025b",
+      "name": "Facade025B",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://docs.ambientcg.com/license/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Facade025B",
       "approval": "approved"
     },
     {
@@ -3037,6 +3180,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "ambientCG",
       "source_url": "https://ambientcg.com/view?id=SurfaceImperfections013",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_tiretracks001",
+      "name": "Tire Tracks 001 (decal)",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=TireTracks001",
       "approval": "approved"
     },
     {

@@ -1,8 +1,8 @@
 class_name CityLayout
 extends Resource
-## The district (data/city/city_layout.tres, spec 9): seed, block grid,
-## which archetypes go where, and the collapse and debris tuning. See
-## docs/TUNING.md.
+## The district (data/city/city_layout.tres, spec 9): seed, streets and
+## blocks, its special buildings, and the collapse and debris tuning. What
+## stands on the blocks is their zone's (ZoneDef). See docs/TUNING.md.
 
 @export_group("Layout")
 @export var layout_seed: int
@@ -12,26 +12,28 @@ extends Resource
 @export var half_size: float
 ## Width of one building cell (m); floor height comes from the archetype.
 @export var cell_size: float
+## StreetPlan cuts the land until a piece is block_size to block_size x
+## block_vary metres long; no side of a block comes out under block_min.
 @export var block_size: float
-@export var street_width: float
-@export var buildings_min: int
-@export var buildings_max: int
-@export var park_chance: float
-## Chance a block is split into two lots.
-@export var two_lot_chance: float
-## Chance a block splits into four lots instead (packed downtown).
-@export var four_lot_chance: float
-## Gap between a building and its lot edge (m).
+@export var block_vary: float
+@export var block_min: float
+## Street widths (m): between small pieces of land, between big ones and the avenues.
+@export var street_width: Vector2
+## How far off square streets run (degrees, a standard deviation).
+@export var street_tilt: float
+## The sidewalk: lots start this far in from the kerb (m).
 @export var lot_margin: float
-@export var archetypes: Array[BuildingArchetype]
+## Metres of paved street to a street lamp, on its two sides in turn.
+@export var lamp_spacing: float
 ## The tallest building, placed on the block nearest landmark_pos (x, z).
 @export var landmark: BuildingArchetype
 @export var landmark_pos: Vector2
-## Elevated highway along x = highway_x from z = highway_z.x to highway_z.y.
+## Elevated highway along x = highway_x (a street runs under it) from
+## z = highway_z.x to highway_z.y.
 @export var highway: BuildingArchetype
 @export var highway_x: float
 @export var highway_z: Vector2
-## x/z rectangles kept free of blocks (boulevard, monster plaza).
+## x/z rectangles kept free of buildings (boulevard, monster plaza).
 @export var clear_zones: Array[Rect2]
 
 @export_group("Collapse")
@@ -82,8 +84,6 @@ extends Resource
 @export_group("Props and hazards")
 ## One PropStats per PropStats.Kind used (cars, lamps, trees, station parts).
 @export var props: Array[PropStats]
-## The district's dressing (spec v2.3 4.1; a biome's `density` replaces it).
-@export var scatter: Array[ScatterDef]
 @export var ambient: AmbientConfig  ## traffic and crowds on the core's streets (spec v2.3 4.4)
 @export var cars: int
 @export var trees_min: int
@@ -120,11 +120,10 @@ extends Resource
 ## Ember chance per second per m/s of wind, and their reach in cells.
 @export var fire_ember_chance: float
 @export var fire_ember_range: int
-## Fuel by ground: building footprints, parks, blocks (sidewalks), streets.
+## Fuel by ground: building footprints, parks, everything else.
 @export var fuel_building: float
 @export var fuel_park: float
-@export var fuel_block: float
-@export var fuel_street: float
+@export var fuel_ground: float
 ## Smoke (SmokeGrid, spec v2 13.7): cell size (m), share left after a second.
 @export var smoke_cell: float
 @export var smoke_keep: float

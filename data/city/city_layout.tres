@@ -2,10 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/city/city_layout.gd" id="1"]
 [ext_resource type="Resource" path="res://data/city/fracture_patterns.tres" id="fracture"]
-[ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="2"]
-[ext_resource type="Resource" path="res://data/city/building_archetype_office.tres" id="office"]
-[ext_resource type="Resource" path="res://data/city/building_archetype_residential.tres" id="residential"]
-[ext_resource type="Resource" path="res://data/city/building_archetype_warehouse.tres" id="warehouse"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_landmark.tres" id="landmark"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_highway.tres" id="highway"]
 [ext_resource type="Script" path="res://scripts/city/prop_stats.gd" id="3"]
@@ -17,22 +13,7 @@
 [ext_resource type="Resource" path="res://data/city/props/canopy.tres" id="p_canopy"]
 [ext_resource type="Resource" path="res://data/city/props/transformer.tres" id="p_transformer"]
 [ext_resource type="Resource" path="res://data/city/props/shop.tres" id="p_shop"]
-[ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="s_scatter"]
 [ext_resource type="Resource" path="res://data/city/ambient.tres" id="ambient"]
-[ext_resource type="Resource" path="res://data/world/scatter/kerb_trash_bag.tres" id="sc_kerb_trash_bag"]
-[ext_resource type="Resource" path="res://data/world/scatter/kerb_box.tres" id="sc_kerb_box"]
-[ext_resource type="Resource" path="res://data/world/scatter/kerb_trash_can.tres" id="sc_kerb_trash_can"]
-[ext_resource type="Resource" path="res://data/world/scatter/kerb_hydrant.tres" id="sc_kerb_hydrant"]
-[ext_resource type="Resource" path="res://data/world/scatter/kerb_bench.tres" id="sc_kerb_bench"]
-[ext_resource type="Resource" path="res://data/world/scatter/kerb_barrier.tres" id="sc_kerb_barrier"]
-[ext_resource type="Resource" path="res://data/world/scatter/kerb_planter.tres" id="sc_kerb_planter"]
-[ext_resource type="Resource" path="res://data/world/scatter/roof_tank.tres" id="sc_roof_tank"]
-[ext_resource type="Resource" path="res://data/world/scatter/roof_barrel.tres" id="sc_roof_barrel"]
-[ext_resource type="Resource" path="res://data/world/scatter/roof_crate.tres" id="sc_roof_crate"]
-[ext_resource type="Resource" path="res://data/world/scatter/park_tree.tres" id="sc_park_tree"]
-[ext_resource type="Resource" path="res://data/world/scatter/park_shrub.tres" id="sc_park_shrub"]
-[ext_resource type="Resource" path="res://data/world/scatter/park_bench.tres" id="sc_park_bench"]
-[ext_resource type="Resource" path="res://data/world/scatter/park_trash_can.tres" id="sc_park_trash_can"]
 
 [resource]
 script = ExtResource("1")
@@ -40,15 +21,13 @@ layout_seed = 1337
 randomise = false
 half_size = 640.0
 cell_size = 5.0
-block_size = 56.0
-street_width = 22.0
-buildings_min = 200
-buildings_max = 220
-park_chance = 0.06
-two_lot_chance = 0.35
-four_lot_chance = 0.45
+block_size = 88.0
+block_vary = 1.7
+block_min = 34.0
+street_width = Vector2(16, 26)
+street_tilt = 6.0
 lot_margin = 1.5
-archetypes = Array[ExtResource("2")]([ExtResource("office"), ExtResource("residential"), ExtResource("warehouse")])
+lamp_spacing = 28.0
 landmark = ExtResource("landmark")
 landmark_pos = Vector2(135, -45)
 highway = ExtResource("highway")
@@ -90,7 +69,6 @@ cascade_step = 0.07
 span_sag = 1.2
 hero_spread = 4.0
 props = Array[ExtResource("3")]([ExtResource("p_car"), ExtResource("p_lamp_post"), ExtResource("p_tree"), ExtResource("p_fuel_tank"), ExtResource("p_fuel_pump"), ExtResource("p_canopy"), ExtResource("p_transformer"), ExtResource("p_shop")])
-scatter = Array[ExtResource("s_scatter")]([ExtResource("sc_kerb_trash_bag"), ExtResource("sc_kerb_box"), ExtResource("sc_kerb_trash_can"), ExtResource("sc_kerb_hydrant"), ExtResource("sc_kerb_bench"), ExtResource("sc_kerb_barrier"), ExtResource("sc_kerb_planter"), ExtResource("sc_roof_tank"), ExtResource("sc_roof_barrel"), ExtResource("sc_roof_crate"), ExtResource("sc_park_tree"), ExtResource("sc_park_shrub"), ExtResource("sc_park_bench"), ExtResource("sc_park_trash_can")])
 ambient = ExtResource("ambient")
 cars = 40
 trees_min = 3
@@ -113,8 +91,7 @@ fire_ember_chance = 0.004
 fire_ember_range = 5
 fuel_building = 0.9
 fuel_park = 0.7
-fuel_block = 0.05
-fuel_street = 0.0
+fuel_ground = 0.05
 smoke_cell = 12.0
 smoke_keep = 0.96
 smoke_per_fire = 0.03

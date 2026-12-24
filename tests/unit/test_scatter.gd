@@ -1,6 +1,6 @@
 extends GutTest
-## S6b (spec v2.3 4.1, 4.2): dressing placement is Poisson-disc, deterministic
-## by seed, and meets the density targets counted per chunk; the field
+## S6b (spec v2.3 4.1, 4.2): dressing keeps its spacing, is deterministic by
+## seed, and meets the density targets counted per chunk; the field
 ## crushes T0 flat, tips T1 over and drops roof pieces, keeping them all.
 
 var world: WorldLayout = load(StreamWorld.WORLD_PATH) as WorldLayout
@@ -22,16 +22,30 @@ func _keys() -> Array[Vector2i]:
 	return out
 
 
-func test_poisson_keeps_its_spacing() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 4
-	var pts: PackedVector2Array = ScatterGen.poisson(Rect2(0, 0, 60, 40), 3.0, rng)
-	assert_gt(pts.size(), 150, "it fills the area (%d)" % pts.size())
-	var closest: float = INF
-	for i: int in pts.size():
-		for j: int in range(i + 1, pts.size()):
-			closest = minf(closest, pts[i].distance_to(pts[j]))
-	assert_true(closest >= 3.0 - 0.001, "nothing closer than the spacing (%.2f)" % closest)
+func test_pieces_keep_their_distance_and_off_the_buildings() -> void:
+	var gen: WorldGen = _gen(world.suburbs)
+	var density: FastNoiseLite = ScatterGen.density_map(3)
+	var n: int = 0
+	var close: int = 0
+	var inside: int = 0
+	for b: StreetPlan.Block in gen.generate(Vector2i(2, 3))["blocks"]:
+		var out: Dictionary = {}
+		ScatterGen.block(out, b, [], city_layout.cell_size, 5, density)
+		var at: Array[Vector3] = []  # x, z, spacing
+		for d: ScatterDef in out:
+			if d.rule == ScatterDef.Rule.ROOF:
+				continue
+			for i: int in ScatterField.pieces(out[d]):
+				at.append(Vector3(out[d][i * ScatterGen.STRIDE], out[d][i * ScatterGen.STRIDE + 2], d.spacing))
+		n += at.size()
+		for i: int in at.size():
+			var p := Vector2(at[i].x, at[i].y)
+			inside += 1 if b.buildings.any(func(s: Dictionary) -> bool: return Geometry2D.is_point_in_polygon(p, CityGenerator.footprint(s, city_layout.cell_size))) else 0
+			for j: int in i:
+				close += 1 if p.distance_to(Vector2(at[j].x, at[j].y)) < minf((at[i].z + at[j].z) * 0.5, 8.0) - 0.001 else 0  # it looks 8 m round
+	assert_gt(n, 100, "it dresses the blocks (%d)" % n)
+	assert_eq(close, 0, "nothing closer than the spacing")
+	assert_eq(inside, 0, "nothing inside a house")
 
 
 func test_placement_is_deterministic() -> void:
@@ -54,14 +68,14 @@ func test_downtown_density() -> void:
 	for k: Vector2i in _keys():
 		var d: Dictionary = gen.generate(k)
 		var placed: Dictionary = gen.scatter(d)
-		for b: Array in d["blocks"]:
-			var r: Rect2 = b[0]
-			kerb += (r.size.x + r.size.y) * 2.0
-			if not (d["parks"] as Array).has(r):
-				lot_area += r.get_area()
+		for b: StreetPlan.Block in d["blocks"]:
+			for i: int in b.poly.size():
+				kerb += b.poly[i].distance_to(b.poly[(i + 1) % b.poly.size()])
+			if not b.park:
+				lot_area += b.area
 		for s: Dictionary in d["buildings"]:
 			buildings += 1
-			foot += ScatterGen.footprint(s, city_layout.cell_size).get_area()
+			foot += StreetPlan.area_of(CityGenerator.footprint(s, city_layout.cell_size))
 		for def: ScatterDef in placed:
 			var data: PackedFloat32Array = (placed[def] as Array)[0]
 			if def.rule == ScatterDef.Rule.SIDEWALK:
@@ -96,23 +110,18 @@ func test_suburb_density() -> void:
 
 
 func test_forest_density() -> void:
-	var forest: BiomeDef = BiomeDef.get_def(&"forest")
-	var zone := world.suburbs.duplicate() as ZoneDef
-	zone.archetypes = forest.archetypes
-	zone.park_chance = float(forest.layout.get(&"park_chance", zone.park_chance))
-	zone.scatter = forest.density
-	var gen: WorldGen = _gen(zone)
-	var park_area: float = 0.0
+	var gen := WorldGen.new(world, BiomeGen.layout(BiomeDef.get_def(&"forest"), city_layout), 3, 0.0, BiomeDef.get_def(&"forest"))
+	var land: float = 0.0
 	var trees: int = 0
 	for k: Vector2i in _keys():
 		var d: Dictionary = gen.generate(k)
-		for r: Rect2 in d["parks"]:
-			park_area += r.get_area()
+		for b: StreetPlan.Block in d["blocks"]:
+			land += b.area
 		var placed: Dictionary = gen.scatter(d)
 		for def: ScatterDef in placed:
-			if def.tree and def.rule == ScatterDef.Rule.PARK:
+			if def.tree:
 				trees += ScatterField.pieces((placed[def] as Array)[0])
-	var per_km2: float = float(trees) / (park_area / 1e6)
+	var per_km2: float = float(trees) / (land / 1e6)
 	assert_gte(per_km2, 8000.0, "trees per km² of woods (%.0f)" % per_km2)
 
 
@@ -122,10 +131,8 @@ func test_field_crushes_tips_and_drops() -> void:
 	var flat: ScatterDef = load("res://data/world/scatter/kerb_trash_bag.tres")
 	var tips: ScatterDef = load("res://data/world/scatter/kerb_bench.tres")
 	var roof: ScatterDef = load("res://data/world/scatter/roof_barrel.tres")
-	field.add_core({
-		flat: PackedFloat32Array([0, 0, 0, 0, 1, 10, 0, 0, 0, 1]),
-		tips: PackedFloat32Array([2, 0, 0, 0, 1]),
-		roof: PackedFloat32Array([0, 30, 0, 0, 1])})
+	for d: Array in [[flat, [0, 0, 0, 0, 1, 10, 0, 0, 0, 1]], [tips, [2, 0, 0, 0, 1]], [roof, [0, 30, 0, 0, 1]]]:
+		field.add_chunk(Vector2i.ZERO, d[0], ScatterField.prepare(d[0], PackedFloat32Array(d[1] as Array)))
 	assert_eq(field.crush(Vector3(0, 0, 0), 4.0), 2, "the bag and the bench, not the far bag or the roof")
 	assert_eq(field.count(flat), Vector2i(2, 1), "the far bag is untouched and nothing is deleted")
 	var bag: Transform3D = field.piece_transform(0, 0)
@@ -143,7 +150,7 @@ func test_trees_are_drawn_whole_near_and_as_cards_far() -> void:
 	var field := ScatterField.new()
 	add_child_autofree(field)
 	var tree: ScatterDef = load("res://data/world/scatter/park_tree.tres")
-	field.add_core({tree: PackedFloat32Array([70, 0, 0, 0, 1, 1, 0, 0, 0, 1, 90, 0, 0, 0, 1, 2, 0, 9, 0, 1])})
+	field.add_chunk(Vector2i.ZERO, tree, ScatterField.prepare(tree, PackedFloat32Array([70, 0, 0, 0, 1, 1, 0, 0, 0, 1, 90, 0, 0, 0, 1, 2, 0, 9, 0, 1])))
 	assert_eq(field.slots.size(), 1, "one tile of far cards")
 	var slot: ScatterField.Slot = field.slots[0]
 	assert_eq(slot.groves.size(), 2, "its near trees by 64 m grove")

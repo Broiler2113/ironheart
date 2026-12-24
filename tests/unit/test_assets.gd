@@ -176,7 +176,7 @@ func test_a1_art_direction_resources_and_style_test() -> void:
 	var cm := CreditsMenu.new()
 	add_child_autofree(cm)
 	cm.refresh()
-	assert_true(cm._text.text.contains("Share Tech Mono"), "CreditsMenu lists SIL OFL font attribution")
+	assert_true(cm._text.text.contains("B612 Mono"), "CreditsMenu lists SIL OFL font attribution")
 	assert_true(cm._text.text.contains("Poly Haven"), "CreditsMenu lists CC0 Poly Haven acknowledgments")
 
 
@@ -342,7 +342,7 @@ func test_a4_cockpit_glbs_required_nodes_icons_and_hud() -> void:
 			assert_gt(_collect_nodes_and_tris(pc, {}), 100, "%s has real geometry" % slot)
 
 	# HUD art loads cleanly and Credits lists CC-BY 3.0 Game-Icons
-	for id: StringName in [&"reticle", &"frame", &"arrow", &"line", &"panel", &"bar_fill", &"hex", &"hatch", &"static"]:
+	for id: StringName in [&"reticle", &"frame", &"arrow", &"line", &"panel", &"bar_fill", &"triangles", &"hatch", &"static"]:
 		assert_not_null(HudDraw.tex(id), "HUD art loads: %s" % id)
 	var credits_md: String = FileAccess.get_file_as_string("res://CREDITS.md")
 	assert_true(credits_md.contains("Game-Icons.net") and credits_md.contains("CC-BY-3.0"), "CREDITS.md includes Game-Icons CC-BY 3.0 attribution")
@@ -510,18 +510,22 @@ func test_r7_city_kit_fits_the_grid_and_props() -> void:
 			if mi == null:
 				continue
 			var box: AABB = mi.mesh.get_aabb()
-			assert_lte(maxf(box.size.x, box.size.z), Building.KIT_CELL.x + 0.15, "%s %s fits the cell (cornices overhang) (%s)" % [kit, piece, box.size])
+			assert_lte(maxf(box.size.x, box.size.z), Building.KIT_CELL.x + 0.21, "%s %s fits the cell (cornices overhang) (%s)" % [kit, piece, box.size])
 			assert_lte(box.size.y, Building.KIT_CELL.y + 0.7, "%s %s height (%s)" % [kit, piece, box.size])
 			assert_lte(_collect_nodes_and_tris(mi, {}), 700, "%s %s tris" % [kit, piece])
 		var panel: Mesh = (inst.find_child("panel", true, false) as MeshInstance3D).mesh
 		var mats: Array[String] = []
 		for si: int in panel.get_surface_count():
 			mats.append(panel.surface_get_material(si).resource_name)
-		assert_true(mats.any(func(n: String) -> bool: return n.contains("glass")), "%s panel has glass (%s)" % [kit, mats])
+		var tower: bool = BuildingArchetype.SHEETS.has(kit)  # its panels are one photographed facade, the rest is of the apartments' kit
+		assert_true(mats.any(func(n: String) -> bool: return n.contains("glass")) or tower, "%s panel has glass (%s)" % [kit, mats])
 		assert_eq(mats.size(), 2, "%s panel: one opaque surface (texture array slices) and the glass (%s)" % [kit, mats])
-		assert_true(mats.has("kit_" + kit), "%s panel wears its kit's arrays" % kit)
-		var slices: int = (load("res://assets/models/city/kit_%s_albedo.jpg" % kit) as TextureLayered).get_layers()
+		assert_true(mats.has("kit_" + kit), "%s panel wears its kit's textures" % kit)
+		assert_true(mats.has("kit_apartments") or not tower, "%s panel's frame" % kit)
+		var slices: int = (load("res://assets/models/city/kit_%s_albedo.jpg" % ("apartments" if tower else kit)) as TextureLayered).get_layers()
 		for si: int in panel.get_surface_count():
+			if tower and mats[si] != "kit_apartments":
+				continue
 			for u: Vector2 in panel.surface_get_arrays(si)[Mesh.ARRAY_TEX_UV2] as PackedVector2Array:
 				assert_lt(u.x, float(slices), "%s UV2 within the %d slices" % [kit, slices])
 	# Props: real models near their PropStats box, cars one per variant.

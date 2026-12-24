@@ -73,6 +73,7 @@ func test_game_names_exist() -> void:
 
 func test_glass_damage_opens_low_pass() -> void:
 	var bank: SoundBank = AudioManager.bank
+	AudioManager._concussion_left = 0.0  # of a blast in an earlier test
 	AudioManager.set_glass_damage(0.0)
 	assert_almost_eq(AudioManager.external_cutoff(), bank.muffled_cutoff_hz, 1.0)
 	var glass := GlassState.new()

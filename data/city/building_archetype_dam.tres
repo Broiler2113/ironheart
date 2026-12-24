@@ -15,7 +15,6 @@ floors_max = 7
 floor_height = 5.0
 column_spacing = 2
 max_span = 3
-setback_at = 0.0
 kit = "factory"
 facade_color = Color(1.2, 1.4, 1.6, 1)
 color_jitter = 0.04

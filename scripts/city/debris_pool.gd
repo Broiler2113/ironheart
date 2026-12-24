@@ -12,7 +12,9 @@ extends Node3D
 ## queue_age is laid straight onto the surface below. Blasts and footsteps
 ## wake records back into bodies. Cells in streamed-out chunks are packed
 ## and come back as they were. A piece that falls out of the world is put
-## back on the surface. Big fast chunks hurt the mech or monster they hit.
+## back on the surface. A piece on a building falls once the floor under it is
+## gone (`undermine`), and none freezes in mid-air. Big fast chunks hurt the
+## mech or monster they hit.
 
 const CONFIG_PATH: String = "res://data/city/rubble.tres"
 ## Rigid bodies the monster can shed outside the pool (two arms, the tail,
@@ -79,6 +81,7 @@ var _gen := PackedInt32Array()  ## per body: bumped on every start (stale entrie
 var _breaks: Array[Vector2i] = []  ## (body, gen) waiting to fracture
 var _hangs: Array[Dictionary] = []  ## {"i", "gen", "joint", "at" (body local), "t"}
 var _hanging := PackedByteArray()  ## per body: 1 while it hangs
+var _undermined: Dictionary = {}  ## where floors were lost (pool space) -> (radius, physics frame)
 var _rebar: MultiMeshInstance3D = null
 
 
@@ -216,7 +219,7 @@ func fracture(i: int) -> void:
 			_spawn_xf(Transform3D(xf.basis, at), a.size, v + out, color, null)
 		else:
 			var local := Transform3D((global_basis.inverse() * xf.basis) * Basis.from_scale(a.size), to_local(at))
-			_mark(registry.put_new(_on_surface(local), color))
+			_lay(local, color)
 
 
 func active_count() -> int:
@@ -377,7 +380,7 @@ func _probed_physics_process(delta: float) -> void:
 		var q: Dictionary = _queue.pop_front()
 		var size: Vector3 = q["size"]
 		var xf: Transform3D = q["xf"]
-		_mark(registry.put_new(_on_surface(Transform3D(xf.basis * Basis.from_scale(size), xf.origin)), q["color"] as Color))
+		_lay(Transform3D(xf.basis * Basis.from_scale(size), xf.origin), q["color"] as Color)
 	var probe_t0: int = PerfProbe.start()
 	_rebuild()
 	PerfProbe.stop(&"debris_pool.rebuild", probe_t0)
@@ -428,6 +431,7 @@ func _free_body() -> int:
 func _start(i: int, xf: Transform3D, size: Vector3, vel: Vector3, color: Color, shed_by: Node) -> void:
 	var b: RigidBody3D = _bodies[i]
 	var s: float = maxf(size.x, maxf(size.y, size.z))
+	color.a = 1.0  # a woken record's may say it lay on a building
 	_size[i] = s
 	_slow[i] = 0.0
 	_life[i] = layout.debris_life + s * layout.debris_life_per_m
@@ -459,9 +463,61 @@ func _settle(i: int) -> Vector2i:
 	var mi: MeshInstance3D = b.get_child(1) as MeshInstance3D
 	var local: Transform3D = global_transform.affine_inverse() * b.global_transform
 	var xf := Transform3D(local.basis.orthonormalized() * Basis.from_scale(mi.scale), local.origin)
-	var k: Vector2i = registry.add(xf, _color[i])
+	# It may have come to rest on the mech or the monster, or be frozen at the
+	# top of its flight: down it goes. (Its centre may be over a gap it spans.)
+	if not lies(b.global_position, DebrisRegistry.half_height(xf.basis) + _size[i], [b.get_rid()]):
+		xf = _on_surface(xf)
+	var k: Vector2i = registry.add(xf, _noted(xf, _color[i]))
 	_mark(k)
 	return k
+
+
+## Records a new piece on the surface below `xf` (pool space).
+func _lay(xf: Transform3D, color: Color) -> void:
+	xf = _on_surface(xf)
+	_mark(registry.put_new(xf, _noted(xf, color)))
+
+
+## `color` as the record of a piece at `xf` keeps it: alpha 0 when it lies up
+## on something (a floor, a roof, a crag), not on the ground or on a heap there.
+func _noted(xf: Transform3D, color: Color) -> Color:
+	var g: Vector3 = to_global(xf.origin)
+	var q := PhysicsRayQueryParameters3D.create(g, g + Vector3.DOWN * (maxf(xf.origin.y, 0.0) + 1.0), Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+	return Color(color, 0.0 if not hit.is_empty() and to_local(hit["position"] as Vector3).y > 0.5 else 1.0)
+
+
+## Is there anything that stays under a piece whose centre is `high` m above
+## its lowest point (`at` global)?
+func lies(at: Vector3, high: float, but: Array[RID] = []) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * (high + 0.8),
+		Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.RUBBLE | Layers.DEBRIS, but)
+	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## Floors within `r` of `at` (global) are gone: what lay on them falls once
+## their colliders have gone too.
+func undermine(at: Vector3, r: float) -> void:
+	_undermined[to_local(at)] = Vector2(r, Engine.get_physics_frames())
+	set_physics_process(true)
+
+
+## The pieces within `r` of `at` (pool space) that lie on nothing any more
+## fall: as bodies while there are free ones, the rest through the queue.
+## Did any?
+func _drop_from(at: Vector3, r: float) -> bool:
+	var recs: Array[Dictionary] = registry.take_held(DebrisRegistry.key_of(at - Vector3(r, 0.0, r)), DebrisRegistry.key_of(at + Vector3(r, 0.0, r)),
+		func(p: Vector3, high: float) -> bool: return not lies(to_global(p), high))
+	for rec: Dictionary in recs:
+		var xf: Transform3D = rec["xf"]
+		_mark(DebrisRegistry.key_of(xf.origin))
+		registry.replaced()  # _spawn_xf counts it again
+		_spawn_xf(Transform3D(global_basis * xf.basis.orthonormalized(), to_global(xf.origin)),
+			Vector3(xf.basis.x.length(), xf.basis.y.length(), xf.basis.z.length()), Vector3.DOWN, rec["color"] as Color, null)
+	var fell: bool = not recs.is_empty()
+	for hs: Node in get_tree().get_nodes_in_group(&"hero_shatter"):
+		fell = (hs as HeroShatter).undermine(to_global(at), r) or fell
+	return fell
 
 
 ## A pool-space box transform laid onto the surface below it.
@@ -471,9 +527,7 @@ func _on_surface(xf: Transform3D) -> Transform3D:
 	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 600.0, Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.RUBBLE)
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
 	var ground: Vector3 = to_local(hit["position"] as Vector3) if not hit.is_empty() else Vector3(xf.origin.x, 0.0, xf.origin.z)
-	# Half the box's height along up, so it sits on the surface.
-	var up: float = 0.5 * (absf(xf.basis.x.y) + absf(xf.basis.y.y) + absf(xf.basis.z.y))
-	xf.origin = ground + Vector3.UP * up
+	xf.origin = ground + Vector3.UP * DebrisRegistry.half_height(xf.basis)
 	return xf
 
 
@@ -521,7 +575,7 @@ func _crater(pos: Vector3, radius: float) -> void:
 		var a: float = TAU * (float(k) + rng.randf() * 0.6) / float(cfg.crater_pieces)
 		var at: Vector3 = to_local(pos + Vector3(cos(a), 0.0, sin(a)) * r * rng.randf_range(0.85, 1.15))
 		var b := Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_scale(Vector3(s * rng.randf_range(0.8, 1.6), s * rng.randf_range(0.5, 0.9), s * rng.randf_range(0.8, 1.4)))
-		_mark(registry.put_new(_on_surface(Transform3D(b, at)), cfg.crater_color))
+		_lay(Transform3D(b, at), cfg.crater_color)
 	craters += 1
 
 
@@ -602,6 +656,17 @@ func _rebuild() -> void:
 		_build_block(bk)
 		WorkScheduler.charge(&"rubble", Time.get_ticks_usec() - t0)
 	var now: int = Engine.get_physics_frames()
+	for at: Vector3 in _undermined.keys():
+		var u: Vector2 = _undermined[at]
+		if u.y >= float(now):
+			continue
+		if not WorkScheduler.allow(&"rubble"):
+			break
+		var t0: int = Time.get_ticks_usec()
+		_undermined.erase(at)
+		if _drop_from(at, u.x):
+			_undermined[at] = Vector2(u.x, now + BODY_WAIT * 2)  # then what lay on those
+		WorkScheduler.charge(&"rubble", Time.get_ticks_usec() - t0)
 	for k: Vector2i in _body_due.keys():
 		if int(_body_due[k]) > now:
 			continue

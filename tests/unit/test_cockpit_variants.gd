@@ -178,8 +178,9 @@ func test_split_cockpit_center_pillar_blind_spot_and_per_pane_shatter() -> void:
 	assert_true(bool(cp.project_world_to_glass(right_pt, eye_w)["visible"]), "intact right pane keeps HUD projection")
 
 
-func test_glass_hud_stays_whole_in_every_cockpit() -> void:
-	# User request: a window split by pillars or frames never cuts the glass HUD.
+func test_glass_hud_keeps_to_the_glass_in_every_cockpit() -> void:
+	# User requests: a window split by pillars or frames never cuts the glass
+	# HUD's widgets, and nothing of it shows on the metal.
 	for d: CockpitDef in CockpitBank.get_bank().cockpits:
 		var cp := Cockpit.new()
 		add_child_autofree(cp)
@@ -201,10 +202,36 @@ func test_glass_hud_stays_whole_in_every_cockpit() -> void:
 							return not (m[0] as TriangleMesh).intersect_ray(xf * cp.eye_position, (xf.basis * dir).normalized()).is_empty()):
 						blocked.append(at)
 			assert_eq(blocked.size(), 0, "%s: nothing in front of pane %s (blocked at %s)" % [d.id, r.id, blocked])
+			if r.more_glass.has_area():  # the lines on the world; the shader takes the consoles out
+				var metal: int = 0
+				for i: int in 24 * 16:
+					var at: Vector2 = r.more_glass.position + r.more_glass.size * Vector2((float(i % 24) + 0.5) / 24.0, (floorf(float(i) / 24.0) + 0.5) / 16.0)
+					var dir := Vector3(at.x, at.y, -1.0)
+					if not cp.screen_quads.any(func(q: MeshInstance3D) -> bool: return _on_quad(cp, q, dir)) and solid.any(func(m: Array) -> bool:
+							var xf: Transform3D = m[1]
+							return not (m[0] as TriangleMesh).intersect_ray(xf * cp.eye_position, (xf.basis * dir).normalized()).is_empty()):
+						metal += 1
+				assert_lt(metal, 12, "%s: the lines on pane %s stay off the metal (corners at most)" % [d.id, r.id])
+		var hud: HudCanvas = cp.glass_hud
+		hud._refresh_zones()
+		assert_eq(hud.glass.size(), cp.glass_regions.size(), "%s: marks keep to its panes" % d.id)
+		for g: Rect2 in hud.glass:
+			assert_true(hud._shown(Rect2(g.get_center(), Vector2.ZERO).grow(20.0)), "%s: a mark on a pane shows" % d.id)
+			assert_false(hud._shown(Rect2(g.position, Vector2.ZERO).grow(20.0)), "%s: one that sticks out over its frame does not" % d.id)
 		_check_zones(cp, String(d.id))
 		if cp.glass_regions.size() > 1:  # one pane gone: the rest take its widgets
 			cp.glass_regions[0].apply_damage(999.0)
 			_check_zones(cp, "%s without %s" % [d.id, cp.glass_regions[0].id])
+
+
+## The cockpit ray `dir` from the eye meets console screen `q` or its frame.
+func _on_quad(cp: Cockpit, q: MeshInstance3D, dir: Vector3) -> bool:
+	var xf: Transform3D = q.global_transform.affine_inverse() * cp.global_transform
+	var from: Vector3 = xf * cp.eye_position
+	var to: Vector3 = xf.basis * dir
+	var at: Vector3 = from - to * (from.z / to.z)
+	var half: Vector2 = (q.mesh as QuadMesh).size * 0.5 * Cockpit.BEZEL_OUTER / Cockpit.BEZEL
+	return from.z / to.z < 0.0 and absf(at.x) <= half.x and absf(at.y) <= half.y
 
 
 ## Every fixed widget's zone lies on one intact pane and off the others' zones.

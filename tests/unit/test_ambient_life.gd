@@ -1,139 +1,250 @@
 extends GutTest
-## Spec v2.3 4.4 ambient life: traffic and crowds stay on the streets, cars
-## are abandoned near the monster, people run from it and leave at the map's
-## edge, crushed ones stay; the crowd's poses bake from the civilian model.
+## Spec v2.3 4.4 ambient life and the user's requests for it: calm traffic
+## keeps to its lanes, the lights and its distance, crowds walk together on
+## the sidewalks; near the monster everybody runs and drives away as they
+## can, people are run over, cars crash; whatever is left lying stays.
 
 var cfg: AmbientConfig = load("res://data/city/ambient.tres") as AmbientConfig
+var streets: StreetPlan = null
+var net: AmbientSim.Net = null
 
 
-func _blocks() -> Array[Rect2]:
-	var out: Array[Rect2] = []
-	for z: int in 4:
-		for x: int in 4:
-			out.append(Rect2(x * 78.0, z * 78.0, 56.0, 56.0))
-	return out
+func before_all() -> void:
+	var gen := WorldGen.new(load("res://data/world/world_layout.tres") as WorldLayout, load("res://data/city/city_layout.tres") as CityLayout, 7, 1500.0)
+	streets = gen.streets
+	net = AmbientSim.Net.new(streets, Vector2.ZERO, AmbientLife.NET_HALF, AmbientLife.NARROWEST)
 
 
 func _sim(p_seed: int = 5) -> AmbientSim:
 	var s := AmbientSim.new()
-	s.setup(_blocks(), 22.0, cfg, p_seed, 60, 80)
+	s.setup(net, cfg, p_seed, cfg.cars, cfg.people)
 	return s
 
 
-func test_everyone_stays_on_the_streets() -> void:
+func _living(s: AmbientSim, cars: bool) -> Array[int]:
+	var out: Array[int] = []
+	for i: int in (range(s.cars) if cars else range(s.cars, s.count())):
+		if s.state[i] != AmbientSim.State.GONE:
+			out.append(i)
+	return out
+
+
+## m right of the middle of its road.
+func _across(s: AmbientSim, i: int) -> float:
+	var r: StreetPlan.Street = net.roads[s.road[i]].street
+	return s.spot(i, s.clock).dot(r.side) - r.at
+
+
+## Pairs of cars whose outlines overlap.
+func _touching(s: AmbientSim) -> int:
+	var out: int = 0
+	var grid: Dictionary[Vector2i, Array] = {}
+	for i: int in _living(s, true):
+		var p: Vector2 = s.spot(i, s.clock)
+		var way: Vector2 = Vector2.UP.rotated(-s.facing[i])
+		var box := PackedVector2Array()
+		for c: Vector2 in [Vector2(0.8, 2.1), Vector2(0.8, -2.1), Vector2(-0.8, -2.1), Vector2(-0.8, 2.1)]:
+			box.append(p + way * c.y + way.orthogonal() * c.x)
+		var at := Vector2i((p / 6.0).floor())
+		for x: int in 3:
+			for y: int in 3:
+				for o: PackedVector2Array in grid.get(at + Vector2i(x - 1, y - 1), []):
+					out += 1 if not Geometry2D.intersect_polygons(box, o).is_empty() else 0
+		if not grid.has(at):
+			grid[at] = []
+		grid[at].append(box)
+	return out
+
+
+func test_calm_traffic_keeps_to_the_rules() -> void:
 	var s: AmbientSim = _sim()
-	assert_eq(s.xs.size(), 5, "a street line each side of every block column")
-	var inside: int = 0
-	for f: int in 600:
-		s.step(0.1, Vector3.ZERO, false)
-		for i: int in s.count():
-			var p: Vector3 = s.position(i)
-			for b: Rect2 in _blocks():
-				if b.grow(-1.0).has_point(Vector2(p.x, p.z)):
-					inside += 1
-	assert_eq(inside, 0, "no car or person ever off the street and its sidewalks")
+	var km: float = 0.0
+	for rd: AmbientSim.Road in net.roads.values():
+		for m: float in range(rd.ends.x, rd.ends.y, 10.0):
+			km += 0.01 if rd.street.point(m).length() < cfg.reach else 0.0
+	assert_gte(s.cars / km, 25.0, "spec v2.3 4.1: 25+ vehicles a km of road (%.0f over %.1f km)" % [s.cars / km, km])
+	var wrong: int = 0
+	var driving: int = 0
+	var ran_red: int = 0
+	var off: int = 0
+	var touching: int = 0
+	for f: int in 400:
+		s.step(0.1)
+		if f % 20 != 19 or f < 60:  # the first ones appear anywhere: they sort themselves out
+			continue
+		touching += _touching(s)
+		for i: int in _living(s, true):
+			var rd: AmbientSim.Road = net.roads[s.road[i]]
+			var p: Vector2 = s.spot(i, s.clock)
+			var m: float = p.dot(rd.street.dir)
+			off += 1 if absf(_across(s, i)) > rd.street.width * 0.5 + 0.5 and absf(m - s.past[i]) > 26.0 else 0
+			if s.going(i, s.clock).dot(rd.street.dir) * s.dir[i] < 4.0 or absf(m - s.past[i]) < 26.0:
+				continue
+			driving += 1
+			wrong += 1 if _across(s, i) * s.dir[i] < 0.0 else 0
+			for st: AmbientSim.Stop in rd.stops:
+				if absf(st.at - m) < 5.0 and s._red(st, s.clock) > 0.0 and s._red(st, s.clock - 5.0) > 0.0:
+					ran_red += 1
+	assert_gt(driving, 3000, "traffic flows")
+	assert_eq(wrong, 0, "on the right side of the road")
+	assert_eq(off, 0, "and on the road")
+	assert_lt(ran_red, driving / 200.0, "red lights are kept (%d of %d)" % [ran_red, driving])
+	assert_lt(touching / 17.0, 15.0, "hardly any of a thousand cars touch at a time")
+	assert_eq(s.killed + s.wreck_at.size(), 0, "nobody gets hurt")
 
 
-func test_traffic_moves_and_is_deterministic() -> void:
-	var a: AmbientSim = _sim()
-	var b: AmbientSim = _sim()
-	var start: Vector3 = a.position(0)
-	for f: int in 100:
-		a.step(0.1, Vector3.ZERO, false)
-		b.step(0.1, Vector3.ZERO, false)
-	assert_gt(a.position(0).distance_to(start), 20.0, "a car drives")
-	for i: int in a.count():
-		assert_eq(a.position(i), b.position(i), "same seed, same streets")
-
-
-func test_monster_empties_the_streets() -> void:
+func test_people_walk_in_crowds_on_the_sidewalks() -> void:
 	var s: AmbientSim = _sim()
-	var monster := Vector3(150.0, 0.0, 150.0)
-	for f: int in 600:
-		s.step(0.1, monster, true)
-	var stopped: Dictionary = {}
-	var gone: int = 0
-	for i: int in s.count():
-		assert_ne(s.state[i], AmbientSim.State.MOVING, "nobody carries on as before")
-		if s.state[i] == AmbientSim.State.STOPPED:
-			stopped[i] = s.position(i)
-			assert_lt(Vector2(s.position(i).x - monster.x, s.position(i).z - monster.z).length(), cfg.abandon_radius + 1.0, "abandoned only close to it")
-		gone += 1 if s.state[i] == AmbientSim.State.GONE else 0
-	assert_gt(stopped.size(), 0, "some cars are abandoned")
-	assert_gt(gone, 80, "most evacuate off the map (%d of 140)" % gone)
-	for f: int in 50:
-		s.step(0.1, monster, true)
-	for i: int in stopped:
-		assert_eq(s.position(i), stopped[i], "abandoned cars do not move")
-
-
-func test_crushed_ones_stay() -> void:
-	var s: AmbientSim = _sim()
-	var at: Vector3 = s.position(3)
-	assert_gt(s.crush(at, 6.0).size(), 0)
-	assert_eq(s.state[3], AmbientSim.State.DOWN)
-	for f: int in 100:
-		s.step(0.1, Vector3.ZERO, false)
-	assert_eq(s.position(3), at, "a wreck stays where it was crushed")
-
-
-func test_agents_wake_staggered_and_catch_up() -> void:
-	var a: AmbientSim = _sim()
-	var b: AmbientSim = _sim()
 	for f: int in 300:
-		a.step(1.0 / 60.0, Vector3.ZERO, false)
-		b.step(1.0 / 60.0, Vector3.ZERO, false, f % 6, 6)
+		s.step(0.1)
+	var crowds: Dictionary[int, Array] = {}
+	var on_it: int = 0
+	var all: Array[int] = _living(s, false)
+	for i: int in all:
+		on_it += 1 if absf(absf(_across(s, i)) - net.roads[s.road[i]].street.width * 0.5 - cfg.sidewalk) < 1.5 else 0
+		if not crowds.has(s.group[i]):
+			crowds[s.group[i]] = []
+		crowds[s.group[i]].append(s.spot(i, s.clock))
+	assert_eq(all.size(), cfg.people)
+	assert_gt(on_it, all.size() * 0.85, "the others are crossing a street (%d of %d on a sidewalk)" % [on_it, all.size()])
+	assert_lt(crowds.size(), all.size() * 0.5, "most walk with others (%d crowds)" % crowds.size())
+	var together: int = 0
+	for c: Array in crowds.values():
+		together += c.filter(func(p: Vector2) -> bool: return p.distance_to(c[0]) < 20.0).size()
+	assert_gt(together, all.size() * 0.95, "a crowd takes the same turns and stays together")
+
+
+func test_everybody_wakes_again_and_the_same_seed_gives_the_same_streets() -> void:
+	var a: AmbientSim = _sim()
+	var b: AmbientSim = _sim()
+	for f: int in 150:
+		if f == 50:
+			a.dangers = [Vector3(0.0, -150.0, cfg.flee_radius)]
+			b.dangers = a.dangers
+		a.step(0.1)
+		b.step(0.1)
+	var lost: int = 0
+	var apart: int = 0
 	for i: int in a.count():
-		assert_almost_eq(b.position(i).distance_to(a.position(i)), 0.0, 0.5, "woken every 6th frame, agent %d is where it would be" % i)
+		apart += 1 if a.position(i) != b.position(i) or a.state[i] != b.state[i] else 0
+		if a.state[i] != AmbientSim.State.GONE:
+			lost += 1 if a.next[i] < a.clock - AmbientSim.SLOT or a.next[i] > a.clock + AmbientSim.SLOTS * AmbientSim.SLOT else 0
+	assert_eq(apart, 0)
+	assert_eq(lost, 0, "each one's next decision lies ahead, within the calendar")
 
 
-func test_density_hides_the_rest() -> void:
-	var life := AmbientLife.new()
-	add_child_autofree(life)
-	life.setup(_blocks(), 22.0, cfg, 5, 0.5)
-	assert_true(life.shown(0), "the first half drive")
-	assert_false(life.shown(cfg.cars - 1), "the rest are hidden")
-	life.sim.crush(life.sim.position(cfg.cars - 1), 1.0)
-	assert_true(life.shown(cfg.cars - 1), "a wreck always shows")
-
-
-func test_crowd_poses_bake_from_the_model() -> void:
-	var life := AmbientLife.new()
-	add_child_autofree(life)
-	life.setup(_blocks(), 22.0, cfg, 5, 1.0)
-	var mat := life.people_mm.mesh.surface_get_material(0) as ShaderMaterial
-	var poses := mat.get_shader_parameter(&"poses") as ImageTexture
-	assert_eq(poses.get_height(), AmbientLife.POSES.size(), "a row per pose")
-	var img: Image = poses.get_image()
-	var top_stand: float = 0.0
-	var top_down: float = 0.0
-	for x: int in img.get_width():
-		top_stand = maxf(top_stand, img.get_pixel(x, 0).g)
-		top_down = maxf(top_down, img.get_pixel(x, 8).g)
-	assert_almost_eq(top_stand, 1.75, 0.05, "standing 1.75 m")
-	assert_lt(top_down, 0.6, "the fallen lie")
-	assert_eq(life.cars_mm.instance_count, cfg.cars)
-	var hit: int = life.crush(life.to_global(life.sim.position(0)), 3.0)
-	assert_gt(hit, 0)
-	assert_eq(life.casualties().x + life.casualties().y, hit)
-
-
-
-func test_traffic_meets_the_density_target_and_crowds_hold_together() -> void:
-	var plan: Dictionary = CityGenerator.plan(load("res://data/city/city_layout.tres") as CityLayout, 1)
-	var full := AmbientSim.new()
-	full.setup(plan["blocks"], 22.0, cfg, 1, cfg.cars, 0)
-	var km: float = (full.zs.size() * (full.xs[-1] - full.xs[0]) + full.xs.size() * (full.zs[-1] - full.zs[0])) / 1000.0
-	assert_gte(cfg.cars / km, 25.0, "spec v2.3 4.1: 25+ vehicles a km of road (%.1f over %.0f km)" % [cfg.cars / km, km])
+func test_near_the_monster_everybody_runs_for_it() -> void:
 	var s: AmbientSim = _sim()
-	var groups: Dictionary = {}
-	for i: int in range(s.cars, s.count()):
-		groups[s.group[i]] = (groups.get(s.group[i], []) as Array) + [i]
-	assert_lt(groups.size(), 60, "80 people walk in fewer groups (%d)" % groups.size())
-	for f: int in 400:  # past several crossings
-		s.step(0.1, Vector3.ZERO, false)
-	var apart: float = 0.0
-	for g: int in groups:
-		for i: int in groups[g]:
-			apart = maxf(apart, s.position(i).distance_to(s.position(g)))
-	assert_lt(apart, 12.0, "a crowd takes the same turns and stays together (%.1f m)" % apart)
+	var remains := StreetRemains.new()
+	add_child_autofree(remains)
+	for f: int in 100:
+		s.step(0.1)
+	var beast := Vector2(0.0, -150.0)
+	var far_before: Dictionary[int, float] = {}
+	for i: int in s.count():
+		if s.state[i] != AmbientSim.State.GONE and s.spot(i, s.clock).distance_to(beast) < 300.0:
+			far_before[i] = s.spot(i, s.clock).distance_to(beast)
+	s.dangers = [Vector3(beast.x, beast.y, cfg.flee_radius)]
+	var wrong_side: Dictionary[int, bool] = {}
+	var on_foot_in_the_road: Dictionary[int, bool] = {}
+	var ran_over: int = 0
+	var left: Vector3i = Vector3i.ZERO
+	for f: int in 300:
+		var stomp: Array[Vector4] = []
+		if f % 10 == 0:
+			stomp.append(Vector4(beast.x, beast.y, 9.0, 0.0))
+		s.step(0.1, stomp)
+		remains.take(s)
+		var now := Vector3i(remains.count(StreetRemains.Kind.WRECK), remains.count(StreetRemains.Kind.BODY), remains.count(StreetRemains.Kind.BLOOD))
+		if now.x < left.x or now.y < left.y or now.z < left.z:
+			fail_test("something that lay there went away")
+		left = now
+		for r: PackedFloat32Array in s.new_dead:
+			ran_over += 1 if r[8] == 0.0 else 0
+		if f == 40:
+			var fled: int = 0
+			var further: int = 0
+			for i: int in far_before:
+				fled += 1 if s.state[i] != AmbientSim.State.MOVING else 0
+				further += 1 if s.state[i] == AmbientSim.State.GONE or s.spot(i, s.clock).distance_to(beast) > far_before[i] else 0
+			assert_gt(fled, far_before.size() * 0.95, "within 4 s nearly all of %d have noticed (%d)" % [far_before.size(), fled])
+			assert_gt(further, far_before.size() * 0.75, "and most got away from it (%d)" % further)
+		if f % 10 == 0:
+			for i: int in s.count():
+				if s.state[i] == AmbientSim.State.FLEEING:
+					var x: float = _across(s, i)
+					if i < s.cars and s.going(i, s.clock).length() > 3.0 and (x * s.dir[i] < -1.0 or absf(x) > net.roads[s.road[i]].street.width * 0.5):
+						wrong_side[i] = true
+					elif i >= s.cars and absf(x) < net.roads[s.road[i]].street.width * 0.5 - 1.0:
+						on_foot_in_the_road[i] = true
+	assert_gt(wrong_side.size(), 100, "cars drive on the wrong side and over the sidewalk")
+	assert_gt(on_foot_in_the_road.size(), 500, "people run on the road")
+	assert_gt(ran_over, 10, "some drivers plough through them")
+	assert_lt(ran_over, 400, "but not through everybody")
+	assert_gt(s.wreck_at.size(), 10, "cars crash and are left standing")
+	assert_eq(left.x, s.wreck_at.size(), "every wreck stays")
+	assert_eq(left.y, s.killed, "everybody killed stays")
+	assert_gte(left.z, s.killed, "and has bled")
+	var trails: int = 0
+	for b: StreetRemains.Block in remains._blocks:
+		for k: int in b.count:
+			trails += 1 if b.kind == StreetRemains.Kind.BLOOD and b.data[k * 12 + 2] == 2.0 else 0
+	assert_gt(trails, 10, "tyres print the blood on (%d)" % trails)
+	s.dangers = []
+	s.centre = Vector2(300.0, 0.0)  # the player goes elsewhere
+	for f: int in 350:
+		s.step(0.1)
+		remains.take(s)
+	assert_eq(_living(s, true).filter(func(i: int) -> bool: return s.state[i] == AmbientSim.State.FLEEING).size(), 0, "calm again")
+	assert_gte(remains.count(StreetRemains.Kind.BLOOD), left.z, "the blood is still there")
+	assert_gte(remains.count(StreetRemains.Kind.BODY), left.y)
+	assert_gte(remains.count(StreetRemains.Kind.WRECK), left.x)
+	assert_gt(_living(s, true).size(), cfg.cars * 0.45, "and there is traffic again")
+
+
+func test_the_crushed_stay_where_they_were() -> void:
+	var s: AmbientSim = _sim()
+	s.step(0.1)
+	var i: int = _living(s, true)[3]
+	var at: Vector2 = s.spot(i, s.clock)
+	s.step(0.0, [Vector4(at.x, at.y, 3.0, 0.0)])
+	assert_gt(s.new_wrecks.size(), 0)
+	assert_lt(Vector2(s.new_wrecks[0][3], s.new_wrecks[0][11]).distance_to(at), 6.0)
+	assert_almost_eq(s.new_wrecks[0][10], AmbientSim.FLAT, 0.01, "flat")
+	assert_eq(s.state[i], AmbientSim.State.GONE, "its slot is free for another car")
+
+
+func test_the_streets_are_drawn() -> void:
+	var life := AmbientLife.new()
+	add_child_autofree(life)
+	life.setup(streets, cfg, 5, 0.3)
+	for f: int in 20:
+		await wait_process_frames(1)
+	life.finish()
+	var shown: int = 0
+	for h: AmbientLife.Herd in life.herds:
+		assert_eq(h.mm.visible_instance_count, h.count)
+		shown += h.count
+	assert_eq(shown, _living(life.sim, true).size() + _living(life.sim, false).size(), "everybody about is in one of the four herds")
+	assert_lte(life.herds[0].count, AmbientLife.NEAR_ROOM[0])
+	for k: int in 2:  # the cars: one mesh for all the models
+		var mesh: Mesh = life.herds[k].mm.mesh
+		assert_lte(mesh.surface_get_array_len(0) / 3.0, AmbientLife.CAR_TRIANGLES[k] * 1.5)
+		var cars := (mesh.surface_get_material(0) as ShaderMaterial).get_shader_parameter(&"cars") as ImageTexture
+		assert_eq(cars.get_height(), Prop.CAR_VARIANTS * 3, "three rows a model")
+	for k: int in 2:
+		var mesh: Mesh = life.herds[2 + k].mm.mesh
+		assert_lte(mesh.surface_get_array_index_len(0) / 3.0, [500.0, 120.0][k])
+		var poses := (mesh.surface_get_material(0) as ShaderMaterial).get_shader_parameter(&"poses") as ImageTexture
+		assert_eq(poses.get_height(), AmbientLife.POSES.size(), "a row per pose")
+		var img: Image = poses.get_image()
+		var tall: Array[float] = [0.0, 0.0]
+		for x: int in img.get_width():
+			tall[0] = maxf(tall[0], img.get_pixel(x, 0).g)
+			tall[1] = maxf(tall[1], img.get_pixel(x, AmbientLife.POSES.size() - 1).g)
+		assert_almost_eq(tall[0], 1.75, 0.08, "standing 1.75 m")
+		assert_lt(tall[1], 0.6, "the fallen lie")
+	life.crush(life.to_global(life.sim.position(_living(life.sim, true)[0])), 3.0)
+	await wait_process_frames(4)
+	assert_gt(life.casualties().x, 0, "a crushed car is a wreck")
+	assert_eq(life.remains.count(StreetRemains.Kind.WRECK), life.casualties().x)

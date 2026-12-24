@@ -1,15 +1,14 @@
 class_name ScatterField
 extends Node3D
 ## A city's dressing (spec v2.3 4.2, 4.3): ScatterGen's pieces drawn as one
-## MultiMesh per kind and group (a 256 m tile of the fight core, or a
-## streamed chunk), each range-faded by its kind; no node, body or Prop per
-## piece. Feet, blasts, falling sections and the mech's hull crush what they
+## MultiMesh per kind and streamed chunk, each range-faded by its kind; no
+## node, body or Prop per piece. Feet, blasts, falling sections and the mech's hull crush what they
 ## touch (T0 dressing flattens, a T1 crushable tips over away from it into a
 ## wreck) and roof pieces fall with what they stood on. Nothing is deleted:
 ## a streamed chunk out of range only hides its MultiMeshes, its pieces and
 ## their crushed state stay.
 
-const TILE: float = 256.0
+const CHUNK: float = 256.0  ## m a chunk is wide (WorldLayout.chunk_size)
 const GROVE: float = 64.0  ## m: near trees are drawn by cells this wide
 const CELL: float = 32.0  ## crush lookup cells (m)
 const TIP: float = 1.45  ## a crushed T1 piece lies this far over (rad)
@@ -21,7 +20,6 @@ const HULL_RADIUS: float = 4.0  ## the mech's legs crush this far round
 class Slot:
 	var def: ScatterDef
 	var key: Vector2i
-	var pinned: bool  ## the fight core's: always shown
 	var data: PackedFloat32Array  ## ScatterGen.STRIDE per piece
 	var crushed: PackedByteArray
 	var mm: MultiMesh  ## trees: their far cards (TreeKit)
@@ -33,7 +31,7 @@ class Slot:
 var biome: StringName = &"city"
 var slots: Array[Slot] = []
 var crushed_count: int = 0
-var _by_key: Dictionary = {}  ## Vector2i -> Array[int] (streamed slots)
+var _by_key: Dictionary = {}  ## chunk (Vector2i) -> Array[int] of slots
 var _cells: Dictionary = {}  ## Vector2i -> Array of [slot, PackedInt32Array pieces]
 var _sweep: int = 0
 static var _meshes: Dictionary = {}  ## model path -> Mesh
@@ -62,14 +60,6 @@ func _on_settings_changed() -> void:
 			g.visibility_range_end = TreeKit.reach(GROVE)
 
 
-## The fight core's pieces (def -> ScatterGen instances), tiled and shown.
-func add_core(placed: Dictionary) -> void:
-	for d: ScatterDef in placed:
-		var tiles: Dictionary = _split(placed[d] as PackedFloat32Array, TILE)
-		for k: Vector2i in tiles:
-			_add_slot(d, k, true, prepare(d, tiles[k] as PackedFloat32Array))
-
-
 ## `data`'s pieces by square cell `size` m wide: Vector2i -> data.
 static func _split(data: PackedFloat32Array, size: float) -> Dictionary:
 	var cells: Dictionary = {}
@@ -88,7 +78,7 @@ static func _split(data: PackedFloat32Array, size: float) -> Dictionary:
 func add_chunk(key: Vector2i, d: ScatterDef, prepared: Array) -> void:
 	if not _by_key.has(key):
 		_by_key[key] = [] as Array[int]
-	(_by_key[key] as Array[int]).append(_add_slot(d, key, false, prepared))
+	(_by_key[key] as Array[int]).append(_add_slot(d, key, prepared))
 
 
 ## Shows a streamed chunk's kinds for its ring: everything near, only the
@@ -210,19 +200,18 @@ static func prepare(d: ScatterDef, data: PackedFloat32Array) -> Array:
 	return [data, buffer(d, data, PackedByteArray()), cells, starts]
 
 
-func _add_slot(d: ScatterDef, key: Vector2i, pinned: bool, prepared: Array) -> int:
+func _add_slot(d: ScatterDef, key: Vector2i, prepared: Array) -> int:
 	var data: PackedFloat32Array = prepared[0]
 	var slot := Slot.new()
 	slot.def = d
 	slot.key = key
-	slot.pinned = pinned
 	slot.data = data
 	slot.crushed.resize(pieces(data))
 	slot.mmi = _drawn(d, TreeKit.mesh(biome, true) if d.tree else mesh_for(d), prepared[1] as PackedFloat32Array)
 	slot.mm = slot.mmi.multimesh
-	slot.mmi.name = "%s_%d_%d%s" % [d.id, key.x, key.y, "" if pinned else "s"]
-	slot.mmi.visibility_range_end = d.visibility + TILE * 0.7  # a group is culled as one: keep its far edge in
-	slot.mmi.visible = pinned
+	slot.mmi.name = "%s_%d_%d" % [d.id, key.x, key.y]
+	slot.mmi.visibility_range_end = d.visibility + CHUNK * 0.7  # a group is culled as one: keep its far edge in
+	slot.mmi.visible = false
 	add_child(slot.mmi)
 	if d.tree:  # the same trees whole, by grove; `foliage` shows each as one or the other
 		slot.starts = prepared[3]

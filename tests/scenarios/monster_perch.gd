@@ -2,7 +2,10 @@ extends Scenario
 ## The mech on top of a tall building, out of the monster's reach: no blow
 ## or ground wave may land on it while it is up there, every attack the
 ## monster starts must be one that can reach it (MonsterBrain.reaches), and
-## the monster brings the building down within a minute.
+## the monster brings the building down, and the heap of rubble it leaves,
+## within a minute and a half.
+
+const PATIENCE: float = 90.0  ## s the monster has to bring the mech down
 
 var monster: Monster = null
 var mech: Mech = null
@@ -27,7 +30,7 @@ func run() -> void:
 	mech.velocity = Vector3.ZERO
 	var t: float = 0.0
 	var was_perched: bool = false
-	while t < 60.0 and mech.global_position.y > monster.stats.reach_height:
+	while t < PATIENCE and mech.global_position.y > monster.stats.reach_height:
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
 		was_perched = was_perched or monster.ai.sense.perched
@@ -49,6 +52,7 @@ func _on_attack(id: StringName, _at: Vector3) -> void:
 
 
 func _on_damaged(c: StringName, a: float, t: int, _p: Vector3) -> void:
-	if _high() and mech.is_on_floor():
+	# EXPLOSIVE is the tower coming down round it, none of the monster's blows.
+	if _high() and mech.is_on_floor() and t != DamageInfo.Type.EXPLOSIVE:
 		high_hits += 1
 		print("hit while out of reach: %s %.0f (type %d)" % [c, a, t])

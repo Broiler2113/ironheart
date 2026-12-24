@@ -1,6 +1,6 @@
 shader_type spatial;
-// A city block's slab (WorldGen.Boxes.pad): kerb stones, a sidewalk, and
-// what fills the block. UV: m in from its corner, UV2: its size,
+// A city block's slab (WorldGen.Pieces.pad): kerb stones, a sidewalk, and
+// what fills the block. UV: m in from the nearest kerb and along it,
 // COLOR.r: the filling (Ground.Layer / 255).
 
 #include "res://shaders/ground.gdshaderinc"
@@ -20,8 +20,7 @@ void fragment() {
 	vec3 c;
 	vec2 n;
 	spread(fill, at, dx, dy, smoothstep(0.85, 1.15, broad), c, n);
-	vec2 rim = min(UV, UV2 - UV);
-	sidewalk(min(rim.x, rim.y), rim.x < rim.y ? at.y : at.x, at, dx, dy, c, n);
+	sidewalk(UV.x, UV.y, at, dx, dy, c, n);
 	float rough;
 	weather(at, dx, dy, broad, fill == GRASS ? 0.0 : 1.0, 1.0, c, n, rough);
 	ALBEDO = c;

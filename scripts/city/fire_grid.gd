@@ -64,20 +64,34 @@ func center(i: int) -> Vector2:
 	return origin + (Vector2(i % w, floori(float(i) / float(w))) + Vector2(0.5, 0.5)) * cell
 
 
-func set_fuel(r: Rect2, amount: float) -> void:
-	_each(r, func(i: int) -> void: fuel[i] = amount)
+## Fuel for the cells of a convex outline that have not burnt yet.
+func set_fuel(area: PackedVector2Array, amount: float) -> void:
+	_each(area, func(i: int) -> void:
+		if state[i] == State.UNBURNT:
+			fuel[i] = amount)
 
 
-func set_moisture(r: Rect2, amount: float) -> void:
-	_each(r, func(i: int) -> void: moisture[i] = clampf(amount, 0.0, 1.0))
+func set_moisture(area: PackedVector2Array, amount: float) -> void:
+	_each(area, func(i: int) -> void: moisture[i] = clampf(amount, 0.0, 1.0))
 
 
-func _each(r: Rect2, f: Callable) -> void:
-	var a: Vector2i = Vector2i(floori((r.position.x - origin.x) / cell), floori((r.position.y - origin.y) / cell))
-	var b: Vector2i = Vector2i(ceili((r.end.x - origin.x) / cell), ceili((r.end.y - origin.y) / cell))
-	for y: int in range(maxi(a.y, 0), mini(b.y, h)):
-		for x: int in range(maxi(a.x, 0), mini(b.x, w)):
-			f.call(x + y * w)
+## Calls `f` with every cell whose middle lies in a convex outline.
+func _each(area: PackedVector2Array, f: Callable) -> void:
+	var box: Rect2 = StreetPlan.bounds(area)
+	for y: int in range(maxi(floori((box.position.y - origin.y) / cell), 0), mini(ceili((box.end.y - origin.y) / cell), h)):
+		var z: float = origin.y + (float(y) + 0.5) * cell
+		var from: float = INF
+		var to: float = -INF
+		for i: int in area.size():
+			var a: Vector2 = area[i]
+			var b: Vector2 = area[(i + 1) % area.size()]
+			if (a.y <= z) != (b.y <= z):
+				var x: float = lerpf(a.x, b.x, (z - a.y) / (b.y - a.y))
+				from = minf(from, x)
+				to = maxf(to, x)
+		if from < to:
+			for x: int in range(maxi(ceili((from - origin.x) / cell - 0.5), 0), mini(floori((to - origin.x) / cell + 0.5), w)):
+				f.call(x + y * w)
 
 
 ## Sets a cell burning if it has fuel. Returns true if it caught.

@@ -9,6 +9,9 @@ there) and derives assets/textures/blood/ from them:
   p_burst, p_drops (4x4), p_mist (4x4), p_splash (3x2 flipbook),
   p_chunks (4x4), p_shards (4x4) lit particle sprites (+ _n)
   glass_splats (4x4), glass_run, glass_smear   windshield blood
+  street                         what people killed on the streets leave, a
+                                 texture array in the order of
+                                 StreetRemains.LAYERS
 Then upserts the manifest entries and binds the blood effects' content
 slots. Run from the repo root, then tools/gen_credits.py.
 """
@@ -49,6 +52,8 @@ SOURCES = [
         "CC0-1.0", {"https://ambientcg.com/get?file=Leaking006_1K-JPG.zip": "Leaking006_1K-JPG_Opacity.jpg"}),
     ("ac_leaking001", "Leaking 001 (decal)", "https://ambientcg.com/view?id=Leaking001", "Lennart Demes (ambientCG)",
         "CC0-1.0", {"https://ambientcg.com/get?file=Leaking001_1K-JPG.zip": "Leaking001_1K-JPG_Opacity.jpg"}),
+    ("ac_tiretracks001", "Tire Tracks 001 (decal)", "https://ambientcg.com/view?id=TireTracks001", "Lennart Demes (ambientCG)",
+        "CC0-1.0", {"https://ambientcg.com/get?file=TireTracks001_1K-JPG.zip": "TireTracks001_1K-JPG_Displacement.jpg"}),
     ("oga_smoke_kenney", "Smoke particle assets", "https://opengameart.org/content/smoke-particle-assets", "Kenney",
         "CC0-1.0", {OGA + "smokeParticleAssets.zip#%s" % n: n for n in ["license.txt"] + ["whitePuff%02d.png" % i for i in range(16)]}),
 ]
@@ -349,6 +354,56 @@ def glass(sh: Sheets) -> list:
     return ["glass_splats.png", "glass_run.png", "glass_smear.png"]
 
 
+def street(sh: Sheets) -> list:
+    """Pools, splats, dragged smears, tyre tracks and remains, 512 px each:
+    grey shade and alpha like the decals; only flesh has its own colour."""
+    def read(name: str) -> np.ndarray:
+        return rgba(Image.open(os.path.join(OUT, name + ".png")))
+
+    def grey(alpha: np.ndarray, shade: float = 0.85) -> np.ndarray:
+        return np.concatenate([np.full(alpha.shape + (3,), shade, np.float32), np.clip(alpha, 0, 1)[..., None]], -1)
+
+    layers = [read("pool_%02d" % i) for i in range(4)] + [read("splat_%02d" % i) for i in (10, 11, 12, 4)]
+    # A smear runs down the sheet: Leaking 001's streaks, thick where they
+    # begin, round the band of Leaking 006 the body itself drew.
+    streaks = np.asarray(Image.open(os.path.join(SRC, "ac_leaking001", "Leaking001_1K-JPG_Opacity.jpg")).convert("L")).astype(np.float32) / 255
+    band = np.asarray(Image.open(os.path.join(SRC, "ac_leaking006", "Leaking006_1K-JPG_Opacity.jpg")).convert("L")).astype(np.float32) / 255
+    side = 1.0 - smooth(0.55, 1.0, np.abs(np.linspace(-1, 1, N, dtype=np.float32)))
+    ends = np.interp(np.linspace(0, 1, N), [0, 0.05, 0.8, 1], [0, 1, 0.8, 0]).astype(np.float32)[:, None]
+    for x in (0, 330, 640):
+        a = resize(streaks[:, x:x + 384], (N, N)) * side * 1.5
+        a = np.maximum(a, resize(band, (N, N)) * smooth(0.25, 0.8, a + 0.35))
+        layers.append(grey(a * ends, 0.8))
+    # Two tyres 1.5 m apart on 2 m of road (it repeats): what the tread's
+    # lugs pressed down, low in Tire Tracks 001's height map.
+    tread = np.asarray(Image.open(os.path.join(SRC, "ac_tiretracks001", "TireTracks001_1K-JPG_Displacement.jpg")).convert("L")).astype(np.float32) / 255
+    one = resize(1.0 - smooth(0.3, 0.55, np.rot90(tread)), (68, N // 2))
+    one = np.concatenate([one, one]) * (1.0 - smooth(0.7, 1.0, np.abs(np.linspace(-1, 1, 68, dtype=np.float32))))
+    a = np.zeros((N, N), np.float32)
+    for x in (N // 8, N * 7 // 8):
+        a[:, x - 34:x + 34] = one
+    layers.append(grey(a, 0.8))
+    # Pieces of flesh (the gibs' cells) in spatter.
+    cells = np.stack([c for r in np.split(read("p_chunks"), 4, 0) for c in np.split(r, 4, 1)])
+    rng = np.random.default_rng(7)
+    for i in (2, 6):
+        base = Image.fromarray((read("splat_%02d" % i) * 255).astype(np.uint8), "RGBA")
+        for _ in range(16):
+            c = Image.fromarray((cells[rng.integers(16)] * 255).astype(np.uint8), "RGBA")
+            size = int(rng.uniform(34, 84))
+            c = c.resize((size, int(size * rng.uniform(0.55, 1.0))), Image.LANCZOS).rotate(rng.uniform(0, 360), Image.BICUBIC, expand=True)
+            r, t = 170 * rng.uniform(0, 1) ** 0.7, rng.uniform(0, 2 * np.pi)
+            base.alpha_composite(c, (int(256 + r * np.cos(t) - c.size[0] / 2), int(256 + r * np.sin(t) - c.size[1] / 2)))
+        layers.append(np.asarray(base).astype(np.float32) / 255)
+    sheet = (np.clip(np.concatenate(layers), 0, 1) * 255 + 0.5).astype(np.uint8)
+    path = os.path.join(OUT, "street.png")
+    Image.fromarray(sheet, "RGBA").save(path, optimize=True)
+    if not os.path.exists(path + ".import"):
+        open(path + ".import", "w").write('[remap]\n\nimporter="2d_array_texture"\ntype="CompressedTexture2DArray"\n\n[params]\n\n'
+            "compress/mode=2\ncompress/high_quality=false\nmipmaps/generate=true\nslices/horizontal=1\nslices/vertical=%d\n" % len(layers))
+    return ["street.png"]
+
+
 def main() -> None:
     os.makedirs(OUT, exist_ok=True)
     manifest = json.load(open(MANIFEST, encoding="utf-8"))
@@ -368,7 +423,7 @@ def main() -> None:
             "provenance": "sourced", "derived_from": [],
         }
     sh = Sheets()
-    files = decals(sh) + particles(sh) + glass(sh)
+    files = decals(sh) + particles(sh) + glass(sh) + street(sh)
     paths = [os.path.join(OUT, f) for f in files]
     entries["blood_set"] = {
         "id": "blood_set", "name": "Blood decals, particle sprites and windshield blood", "type": "texture",
@@ -383,7 +438,8 @@ def main() -> None:
             "normal map of the liquid's edge. Sprites: TobiasM's splat (burst), single drops cut from the sheet (4x4, "
             "long axis along the velocity), Kenney's white puffs without their rims (mist, 4x4), "
             "overcrafted's splash frames (3x2 flipbook), flesh (Leather Red 02) and ivory (Ivory 001 A) sets cut by "
-            "PWL's masks (gibs). Windshield: sheet and PWL splats (4x4), ambientCG Leaking 006 (runs) and 001 (wiper smear) opacity maps.",
+            "PWL's masks (gibs). Windshield: sheet and PWL splats (4x4), ambientCG Leaking 006 (runs) and 001 (wiper smear) opacity maps. "
+            "Streets: the pools and splats again, smears from Leaking 001 and 006, tyre tracks from Tire Tracks 001's height map, the gibs' flesh on spatter.",
         "used_in_slots": ["vfx." + e for e in BLOOD_EFFECTS], "approval": "approved", "provenance": "derived",
         "derived_from": [s[0] for s in SOURCES] + ["ph_leather_red_02", "ac_ivory001a"],
     }

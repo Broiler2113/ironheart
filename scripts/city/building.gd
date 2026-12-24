@@ -13,6 +13,7 @@ extends StaticBody3D
 enum Part { BLOCK, PANEL, PILLAR, PILLAR_FLOOR, PLATE, DOOR }
 
 const PART_COUNT: int = 6
+const LIT: Array[int] = [Part.PANEL, Part.DOOR, Part.BLOCK]  ## the parts with windows
 const PLATE_T: float = 0.7
 const RUBBLE_MARGIN: float = 4.0
 ## The kit piece per Part (PANEL without windows: "wall"), cut for KIT_CELL
@@ -21,6 +22,7 @@ const KIT_PIECES: Array[String] = ["block", "panel", "pillar", "pillar_floor", "
 const KIT_CELL := Vector2(5.0, 3.0)
 const KIT_PATH: String = "res://assets/models/city/kit_%s.glb"
 const ROOF_PATH: String = "res://assets/models/city/%s.glb"
+const FLAT_LOD: float = 0.15  ## m: the error at which a tower's relief goes (Viewport.mesh_lod_threshold)
 ## Instance colour multipliers per damage stage: intact, cracked, rebar.
 const STAGE_TINT: Array[Color] = [Color(1.0, 1.0, 1.0), Color(0.72, 0.7, 0.68), Color(0.5, 0.38, 0.32)]
 ## Effects spawned per hit at most (a big blast kills many cells at once).
@@ -57,6 +59,7 @@ var _part: PackedByteArray = PackedByteArray()  ## per cell: Part of its main in
 var _main: PackedInt32Array = PackedInt32Array()  ## per cell: index in its part (-1 none)
 var _stage: PackedByteArray = PackedByteArray()  ## per cell: damage stage shown
 var _roof: PackedInt32Array = PackedInt32Array()  ## per cell: roof plate index in PLATE (-1 none)
+var block: int = 0  ## the StreetPlan.Block it stands on (0: none)
 var _props: Dictionary = {}  ## cell -> Node3D standing on its roof
 var _queue: Array[PackedInt32Array] = []  ## bands waiting to break off, lowest first
 var _queued_bands: int = 0
@@ -101,10 +104,11 @@ var _cascade: Array[Vector2] = []  ## (wall cell, seconds left): glass bursting 
 var _buckled: Dictionary = {}  ## column -> true once shown bent
 
 
-## spec: {archetype, pos, nx, ny, nz, seed, rot} from CityGenerator.plan.
+## spec: {archetype, pos, nx, ny, nz, seed, rot, block} from CityGenerator.
 func setup(spec: Dictionary, p_layout: CityLayout, p_city: City) -> void:
 	layout = p_layout
 	city = p_city
+	block = int(spec.get("block", 0))
 	if grid == null:
 		prepare(spec, layout.cell_size)
 	position = spec["pos"] as Vector3
@@ -124,17 +128,19 @@ func setup(spec: Dictionary, p_layout: CityLayout, p_city: City) -> void:
 
 
 ## An intact building hides what is behind it from the renderer (spec v2.3
-## 2.7 occlusion culling): a box a little inside its walls, dropped at the
-## first lost cell so a hole never hides anything.
+## 2.7 occlusion culling): a box a little inside its walls (up to its first
+## step), dropped at the first lost cell so a hole never hides anything.
 func _add_occluder() -> void:
-	if grid.alive_count < grid.size():
+	if grid.alive_count < _initial:
 		return
 	var fp: Vector2 = footprint_size()
+	var floors: PackedInt32Array = BuildingGrid.steps(archetype, grid.nx, grid.ny, grid.nz)
+	var tall: float = float(floors[0] if not floors.is_empty() else grid.ny) * grid.cell.y
 	var box := BoxOccluder3D.new()
-	box.size = Vector3(fp.x * 0.9, grid.height() * 0.95, fp.y * 0.9)
+	box.size = Vector3(fp.x * 0.9, tall * 0.95, fp.y * 0.9)
 	_occluder = OccluderInstance3D.new()
 	_occluder.occluder = box
-	_occluder.position.y = grid.height() * 0.475
+	_occluder.position.y = tall * 0.475
 	add_child(_occluder)
 
 
@@ -277,7 +283,7 @@ func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3) -> void:
 			VfxManager.spawn(m.break_effect, at, (at - from).normalized(), m.break_scale)
 			if m.dust_amount >= 1.0:
 				VfxManager.spawn(&"rubble_puff", at, Vector3.UP, m.dust_amount)
-		if (_part[i] == Part.PANEL or _part[i] == Part.DOOR) and facade != null and facade.cascade:
+		if grid.type[i] == BuildingGrid.Cell.WALL and facade != null and facade.cascade:
 			_start_cascade(i)
 		if _rng.randf() < layout.debris_per_cell:
 			var out: Vector3 = (at - from).normalized() if at.distance_squared_to(from) > 1.0 else Vector3.UP
@@ -801,7 +807,7 @@ func _land(s: Dictionary) -> void:
 	if city.scatter:
 		city.scatter.crush(at, size + 4.0)
 		if city.ambient:
-			city.ambient.crush(at, size + 4.0)
+			city.ambient.crush(at, size + 4.0, -1.0)
 	VfxManager.ground_stain(&"scorch", Vector3(at.x, 0.0, at.z), maxf(half.x, half.y) * 2.0 + 8.0, Color(0.62, 0.58, 0.52, 0.45))  # its dust settles for good
 	# The section breaks along a pre-baked fracture pattern scaled to its
 	# footprint (spec v2 13.2).
@@ -901,6 +907,8 @@ func _rebuild_collision() -> void:
 	rebuild_usec += Time.get_ticks_usec() - start
 	rebuild_usec_peak = maxi(rebuild_usec_peak, rebuild_usec)
 	WorkScheduler.charge(&"colliders", Time.get_ticks_usec() - start)
+	if city and city.debris:
+		city.debris.undermine(global_position, footprint_size().length() * 0.5 + 2.0)
 
 
 ## The rubble pile: a frustum over the footprint whose sides stay walkable
@@ -1018,7 +1026,7 @@ func _new_multimesh(mesh: Mesh, count: int) -> MultiMesh:
 
 
 func _style(mmi: MultiMeshInstance3D, p: int) -> void:
-	if p != Part.PANEL and p != Part.DOOR:
+	if p not in LIT:
 		return
 	mmi.set_instance_shader_parameter(&"glass_color", archetype.glass_color)
 	mmi.set_instance_shader_parameter(&"lit_chance", archetype.lit_chance if lights else 0.0)
@@ -1027,30 +1035,34 @@ func _style(mmi: MultiMeshInstance3D, p: int) -> void:
 ## Window lights on or off (blackouts).
 func set_lights(on: bool) -> void:
 	lights = on
-	for p: int in [Part.PANEL, Part.DOOR]:
+	for p: int in LIT:
 		if _mmi.size() > p and _mmi[p]:
 			_style(_mmi[p], p)
 
 
+## Piers stand at the corners only: a column in the middle of a wall is
+## behind the windows.
 func _part_for(i: int) -> int:
 	if archetype.kind == BuildingArchetype.Kind.ELEVATED:
 		return Part.BLOCK if grid.coords(i).y == grid.ny - 1 else Part.PILLAR
-	match grid.type[i]:
-		BuildingGrid.Cell.COLUMN:
-			return Part.BLOCK if _outward(i) >= 0 else Part.PILLAR_FLOOR
-		BuildingGrid.Cell.WALL:
-			return Part.DOOR if grid.coords(i).y == 0 and archetype.windows_per_cell > 0 else Part.PANEL
-	return Part.PLATE
+	var out: Vector2i = _outward(i)
+	if out.x < 0:
+		return Part.PILLAR_FLOOR if grid.type[i] == BuildingGrid.Cell.COLUMN else Part.PLATE
+	if out.y > 1:
+		return Part.BLOCK
+	return Part.DOOR if grid.coords(i).y == 0 and archetype.windows_per_cell > 0 else Part.PANEL
 
 
-## Index into BuildingGrid.DIRS of the first side facing out, or -1.
-func _outward(i: int) -> int:
+## The first side facing out (an index into BuildingGrid.DIRS, or -1) and how
+## many do.
+func _outward(i: int) -> Vector2i:
 	var c: Vector3i = grid.coords(i)
+	var out := Vector2i(-1, 0)
 	for k: int in BuildingGrid.DIRS.size():
 		var d: Vector2i = BuildingGrid.DIRS[k]
 		if grid.type_at(c.x + d.x, c.y, c.z + d.y) == BuildingGrid.Cell.EMPTY:
-			return k
-	return -1
+			out = Vector2i(k if out.x < 0 else out.x, out.y + 1)
+	return out
 
 
 func _needs_roof(i: int) -> bool:
@@ -1063,7 +1075,7 @@ func _needs_roof(i: int) -> bool:
 func _part_transform(i: int, p: int) -> Transform3D:
 	var b := Basis.IDENTITY
 	if p == Part.PANEL or p == Part.DOOR:
-		b = Basis(Vector3.UP, [0.0, -PI * 0.5, PI, PI * 0.5][maxi(_outward(i), 0)] as float)
+		b = Basis(Vector3.UP, [0.0, -PI * 0.5, PI, PI * 0.5][maxi(_outward(i).x, 0)] as float)
 	return Transform3D(b, grid.center(i))
 
 
@@ -1190,26 +1202,50 @@ static func _mesh(p: int, c: Vector3, kit: String, windows: bool) -> ArrayMesh:
 	if not _meshes.has(key):
 		var k: float = c.x / KIT_CELL.x
 		var am := MeshUtil.from_scene(KIT_PATH % kit, piece, Transform3D(Basis.from_scale(Vector3(k, c.y / KIT_CELL.y, k)), Vector3.ZERO)).duplicate() as ArrayMesh
+		if BuildingArchetype.SHEETS.has(kit):
+			am = _with_flat_lod(am, c)
 		for si: int in am.get_surface_count():
 			am.surface_set_material(si, _kit_material(am.surface_get_material(si)))
 		_meshes[key] = am
 	return _meshes[key] as ArrayMesh
 
 
-## Glass gets the window shader; the rest of a kit ("kit_<kit>": its
-## texture sets as array slices, UV2.x the slice) `kit_facade.gdshader`,
-## tinted by the instance colour (building tint, damage stages).
+## Far off, a tower's facade is only its window plane: its relief is in the
+## sheet's shading too.
+static func _with_flat_lod(from: ArrayMesh, c: Vector3) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for si: int in from.get_surface_count():
+		var a: Array = from.surface_get_arrays(si)
+		var at: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var all: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var flat := PackedInt32Array()
+		for i: int in range(0, all.size(), 3):
+			var area: Vector3 = (at[all[i + 1]] - at[all[i]]).cross(at[all[i + 2]] - at[all[i]]) * 0.5
+			if Vector2(area.x, area.z).length() > c.x * c.y * 0.45:
+				flat.append_array(all.slice(i, i + 3))
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {FLAT_LOD: flat} if not flat.is_empty() else {})
+		out.surface_set_material(si, from.surface_get_material(si))
+	return out
+
+
+## A material "kit_<kit>" gets `kit_facade.gdshader` (its texture sets as
+## array slices, UV2.x the slice) or a sheet's `tower_facade.gdshader`, tinted
+## by the instance colour (building tint, damage stages); glass the window
+## shader.
 static func _kit_material(m: Material) -> Material:
 	var n: String = m.resource_name if m != null else ""
-	return _facade() if n.contains("glass") else _kit_shader(n.trim_prefix("kit_"))
+	return _kit_shader(n.trim_prefix("kit_")) if n.begins_with("kit_") else _facade()
 
 
 static func _kit_shader(kit: String) -> ShaderMaterial:
 	if not _kit_mats.has(kit):
 		var sm := ShaderMaterial.new()
-		sm.shader = load("res://shaders/kit_facade.gdshader") as Shader
-		for map: String in ["albedo", "normal", "orm"]:
+		var sheet: bool = BuildingArchetype.SHEETS.has(kit)
+		sm.shader = load("res://shaders/%s_facade.gdshader" % ("tower" if sheet else "kit")) as Shader
+		for map: String in ["albedo", "normal", "orm"] + (["glow"] if sheet else []):
 			sm.set_shader_parameter(map + "_tex", load("res://assets/models/city/kit_%s_%s.jpg" % [kit, map]))
+		if sheet:
+			sm.set_shader_parameter(&"cells", BuildingArchetype.SHEETS[kit])
 		_kit_mats[kit] = sm
 	return _kit_mats[kit] as ShaderMaterial
 

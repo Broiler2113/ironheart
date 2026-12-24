@@ -11,3 +11,5 @@ extends Resource
 @export var ambient_energy: float
 ## Lit window brightness (global shader parameter window_light; 2.2 reads as dusk).
 @export var window_glow: float
+## How bright the street lamps burn (StreetLamps; 0: off).
+@export var street_light: float

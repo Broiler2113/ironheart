@@ -41,8 +41,8 @@ func setup(p_half: float, p_biome: BiomeDef, p_seed: int, p_config: HorizonDef =
 
 ## Far buildings in a band past the edge, drawn like the streamed city's.
 func _skyline(half: float, rng: RandomNumberGenerator) -> MeshInstance3D:
-	var boxes := WorldGen.Boxes.new()
-	var kinds: Array[BuildingArchetype] = (load(City.LAYOUT_PATH) as CityLayout).archetypes
+	var boxes := WorldGen.Pieces.new()
+	var kinds: Array[BuildingArchetype] = (load(StreamWorld.WORLD_PATH) as WorldLayout).downtown.archetypes
 	var count: int = roundi(config.skyline_count * half / HALF)
 	for i: int in count:
 		var a: float = TAU * (float(i) + rng.randf_range(-0.35, 0.35)) / float(count)
@@ -52,7 +52,7 @@ func _skyline(half: float, rng: RandomNumberGenerator) -> MeshInstance3D:
 		var h: float = lerpf(config.skyline_height.x, config.skyline_height.y, tall * tall)
 		var w: float = lerpf(config.skyline_width.x, config.skyline_width.y, tall)
 		var kind: BuildingArchetype = kinds[rng.randi() % kinds.size()]
-		boxes.add(Vector3(at.x, h * 0.5, at.z), Vector3(w, h, w * rng.randf_range(0.7, 1.4)), Building.tint(kind, rng) * 0.25,
+		boxes.box(at, rng.randf() * PI, Vector3(w, h, w * rng.randf_range(0.7, 1.4)), Building.tint(kind, rng) * 0.25,
 			Vector2(5.0, 3.2), BuildingArchetype.KIT_ALBEDO.keys().find(kind.kit))
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, boxes.arrays())

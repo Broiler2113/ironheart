@@ -5,9 +5,9 @@ extends Node3D
 ## made (data first): a damaged building whose chunk unloads leaves a
 ## BuildingGrid record that is put back when it loads again. Rings by
 ## distance: NEAR chunks get real Building nodes (physics, destruction) in
-## `city`; FAR chunks their block paving and one merged box mesh (HLOD);
-## beyond far_radius nothing. Scene work goes in small steps, at most
-## commit_budget_ms of them a frame. Sits, like `city`, under a node at
+## `city`; FAR chunks their blocks and streets and one merged box mesh
+## (HLOD); beyond far_radius nothing. Scene work goes in small steps, at most
+## commit_budget_ms of them a frame (`load_now`: all at once). Sits, like `city`, under a node at
 ## -WorldOrigin.offset, so both use map coordinates.
 
 enum Ring { NONE, FAR, NEAR }
@@ -21,7 +21,7 @@ class Chunk:
 	var want: int = Ring.NONE
 	var ring: int = Ring.NONE  ## what is on screen once its work is done
 	var dirty: bool = false
-	var pads: MeshInstance3D = null
+	var land: MeshInstance3D = null  ## its block slabs and streets
 	var hlod: MeshInstance3D = null
 	var hlod_stale: bool = false
 	var buildings: Array = []  ## per data building: Building or null
@@ -58,11 +58,13 @@ func setup(p_gen: WorldGen, p_city: City) -> void:
 	city.debris.chunk_size = world.chunk_size
 	city.debris.bounds_half = gen.map_half
 	Building.prewarm()
-	for z: ZoneDef in ([gen.zone_override] if gen.zone_override else [world.downtown, world.suburbs, world.industrial]):
+	Ground.pads()
+	Ground.streets(city.biome.id if city.biome else &"city")
+	for z: ZoneDef in ([gen.zone_override] if gen.zone_override else [world.centre, world.downtown, world.suburbs, world.industrial]):
 		ScatterField.request(z.scatter)
 
 
-## What far building boxes wear (WorldGen.Boxes with a kit).
+## What far building boxes wear (WorldGen.Pieces.box).
 static func hlod_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/hlod_facade.gdshader")
@@ -160,9 +162,23 @@ func _process(_delta: float) -> void:
 
 
 func _probed_process(_delta: float) -> void:
+	commit_usec = _work(int(world.commit_budget_ms * 1000.0))
+	commit_usec_peak = maxi(commit_usec_peak, commit_usec)
+
+
+## Loads what the focus wants while a loading screen is up: the near ring
+## whatever it takes, the far one within `most` seconds.
+func load_now(most: float) -> void:
+	var start: int = Time.get_ticks_msec()
+	while not near_ready() or (not idle() and float(Time.get_ticks_msec() - start) < most * 1000.0):
+		if _work(50000) < 1000:
+			OS.delay_msec(1)  # the workers are at it
+
+
+## Scene work, nearest chunk first, until `budget` µs are up; returns what it took.
+func _work(budget: int) -> int:
 	var start: int = Time.get_ticks_usec()
 	_poll()
-	var budget: int = int(world.commit_budget_ms * 1000.0)
 	var cs: float = world.chunk_size
 	var half_cs: float = cs * 0.5
 	var fx: float = _focus.x
@@ -201,8 +217,7 @@ func _probed_process(_delta: float) -> void:
 					_persist(best_c.key, best_c.want == Ring.NEAR)
 				best_c.ring = best_c.want
 				break
-	commit_usec = Time.get_ticks_usec() - start
-	commit_usec_peak = maxi(commit_usec_peak, commit_usec)
+	return Time.get_ticks_usec() - start
 
 
 ## Spec v2.3 5.5: a chunk's rubble and stains unpack when it comes into the
@@ -270,17 +285,22 @@ func _step(c: Chunk) -> bool:
 		if c.scatter_ring != Ring.NONE:
 			_show_scatter(c, Ring.NONE)
 			return true
-		if c.pads or c.hlod:
-			for m: MeshInstance3D in [c.pads, c.hlod]:
+		if c.land or c.hlod:
+			for m: MeshInstance3D in [c.land, c.hlod]:
 				if m:
 					m.queue_free()
-			c.pads = null
+			c.land = null
 			c.hlod = null
+			city.lamps.drop(c.key)
 			return true
 		return false
-	_did = "pads"
-	if c.pads == null and not (c.arrays["pads"] as Array).is_empty():
-		c.pads = _mesh(c.arrays["pads"] as Array, "Pads%d_%d" % [c.key.x, c.key.y], Ground.pads())
+	_did = "land"
+	if c.land == null:
+		c.land = _mesh([[c.arrays["pads"], Ground.pads()], [c.arrays["streets"], Ground.streets(city.biome.id if city.biome else &"city")]],
+			"Land%d_%d" % [c.key.x, c.key.y])
+		return true
+	_did = "lamps"
+	if city.lamps.step(c.key, c.data["lamps"], c.want == Ring.NEAR):
 		return true
 	# Its dressing goes into the city's field a kind a step, the first time.
 	var kinds: Dictionary = c.arrays.get("scatter", {})
@@ -323,13 +343,16 @@ func _show_scatter(c: Chunk, ring: int) -> void:
 	c.scatter_ring = ring
 
 
-func _mesh(arrays: Array, label: String, material: Material) -> MeshInstance3D:
+## `surfaces`: [mesh arrays, material] each; empty ones are left out.
+func _mesh(surfaces: Array, label: String) -> MeshInstance3D:
 	var am := ArrayMesh.new()
-	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	for s: Array in surfaces:
+		if not (s[0] as Array).is_empty():
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, s[0] as Array)
+			am.surface_set_material(am.get_surface_count() - 1, s[1] as Material)
 	var mi := MeshInstance3D.new()
 	mi.name = label
 	mi.mesh = am
-	mi.material_override = material
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	return mi
@@ -341,11 +364,7 @@ func _make_hlod(c: Chunk) -> void:
 		c.hlod = null
 	var a: Array = (gen.arrays(c.data, c.tops)["hlod"] if c.hlod_stale else c.arrays["hlod"]) as Array
 	c.hlod_stale = false
-	if a.is_empty():
-		c.hlod = MeshInstance3D.new()  # nothing standing: an empty stand-in keeps the steps simple
-		add_child(c.hlod)
-		return
-	c.hlod = _mesh(a, "Hlod%d_%d" % [c.key.x, c.key.y], _hlod_material)
+	c.hlod = _mesh([[a, _hlod_material]], "Hlod%d_%d" % [c.key.x, c.key.y])
 
 
 ## Starts a worker task preparing the chunk's buildings still to make
@@ -382,7 +401,7 @@ func _build_next(c: Chunk) -> void:
 	b.name = "B%d_%d_%d" % [c.key.x, c.key.y, i]
 	city.add_child(b)
 	b.setup(c.data["buildings"][i] as Dictionary, city.layout, city)
-	city.buildings.append(b)
+	city.join(b)
 	c.buildings[i] = b
 
 

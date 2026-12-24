@@ -58,7 +58,6 @@ func test_danger_zone_shape_matches_true_attack_hit_shape_for_all_attacks() -> v
 		var dz: DangerZone = DangerZone.from_attack(a, origin, fwd, target_pos, mon_stats.body_radius, 0.65)
 		assert_gte(dz.outline_points(16).size(), 5, "%s produces closed outline" % a.id)
 		assert_gte(dz.fill_points(0.5, 16).size(), 5, "%s produces fill polygon" % a.id)
-		assert_gt(dz.hex_cells(16.0, 8).size(), 0, "%s produces hex overlay cells" % a.id)
 		# Sample a 2D grid around the attack area and assert 100% match with true hit predicate.
 		var span: float = maxf(a.reach, 40.0) + 20.0
 		var center: Vector3 = target_pos if a.shape == AttackStats.Shape.PROJECTILE else origin

@@ -112,7 +112,8 @@ func update(delta: float, can_fire: bool) -> void:
 	var bunker: bool = _update_arm(LEFT, delta, inp.fire_left, inp.alt_left, inp.alt_left_pressed, left_ok, rate, wmult)
 	bunker = _update_arm(RIGHT, delta, inp.fire_right, inp.alt_right, inp.alt_right_pressed, right_ok, rate, wmult) or bunker
 	_update_missiles(delta, inp.shoulder_pressed, can_fire, wmult)
-	match arms.update(delta, inp.melee_pressed, bunker, left_ok, right_ok):
+	# A disabled mech's arms stop where they are, a punch halfway too.
+	match MechMelee.Move.NONE if mech.disabled() else arms.update(delta, inp.melee_pressed, bunker, left_ok, right_ok):
 		MechMelee.Move.PUNCH:
 			strike(punch, mech.body.fist(arms.side).global_position, arms.damage_mult())
 		MechMelee.Move.BUNKER:

@@ -51,43 +51,26 @@ func test_chunks_are_the_same_whatever_the_order_or_thread() -> void:
 
 func test_zones_avenues_and_edges() -> void:
 	var gen := WorldGen.new(world, city_layout, 5)
-	assert_eq(gen.zone_at(Vector2.ZERO).id, world.downtown.id)
+	assert_eq(gen.zone_at(Vector2.ZERO).id, world.centre.id)
+	assert_eq(gen.zone_at(Vector2(0.0, world.centre_radius + 10.0)).id, world.downtown.id)
 	assert_eq(gen.zone_at(Vector2(world.map_half - 100.0, 0.0)).id, world.industrial.id)
 	assert_eq(gen.zone_at(Vector2(-world.map_half + 100.0, 0.0)).id, world.suburbs.id)
 	var count: int = 0
 	var zones: Dictionary = {}
+	var avenue: float = city_layout.street_width.y * 0.5
 	for k: Vector2i in gen.all_chunks():
 		var d: Dictionary = gen.generate(k)
-		for b: Array in d["blocks"]:
-			zones[b[1]] = true
+		for b: StreetPlan.Block in d["blocks"]:
+			zones[b.zone.id] = true
 		for s: Dictionary in d["buildings"]:
 			count += 1
-			var p: Vector3 = s["pos"]
-			assert_true(absf(p.x) > city_layout.block_size * 0.5 and absf(p.z) > city_layout.block_size * 0.5,
-				"no building on an avenue (%s)" % p)
-			assert_true(maxf(absf(p.x), absf(p.z)) < world.map_half - world.edge_margin, "no building past the edge (%s)" % p)
-	assert_gt(count, 1500, "a large city (%d buildings)" % count)
-	assert_eq(zones.size(), 3, "downtown, suburbs and industry all appear")
-
-
-## S6a: a mission map's outskirts leave the fight core empty and carry on
-## its block grid out to the map's own edge.
-func test_mission_outskirts_skip_the_core_and_line_up() -> void:
-	var gen := WorldGen.new(world, city_layout, 5)
-	gen.map_half = 1500.0
-	gen.core_half = CityGenerator.blocks_half(city_layout)
-	gen.offset = CityGenerator.grid_offset(city_layout)
-	var pitch: float = city_layout.block_size + city_layout.street_width
-	var n: int = 0
-	for k: Vector2i in gen.all_chunks():
-		for b: Array in gen.generate(k)["blocks"]:
-			var r: Rect2 = b[0]
-			n += 1
-			assert_false(r.intersects(Rect2(-Vector2.ONE * gen.core_half, Vector2.ONE * gen.core_half * 2.0)), "no block in the core (%s)" % r)
-			assert_lt(maxf(absf(r.end.x), absf(r.position.x)), 1500.0, "inside the map (%s)" % r)
-			var f: float = r.get_center().x / pitch - gen.offset
-			assert_almost_eq(f, roundf(f), 0.001, "on the core's grid (%s)" % r)
-	assert_gt(n, 500, "the outskirts fill the map (%d blocks)" % n)
+			for p: Vector2 in CityGenerator.footprint(s, city_layout.cell_size):
+				if absf(p.x) < avenue or absf(p.y) < avenue:
+					fail_test("a building on an avenue (%s)" % p)
+				if maxf(absf(p.x), absf(p.y)) > world.map_half - world.edge_margin:
+					fail_test("a building past the edge (%s)" % p)
+	assert_gt(count, 5000, "a large city (%d buildings)" % count)
+	assert_eq(zones.size(), 4, "centre, downtown, suburbs and industry all appear")
 
 
 func test_map_size_by_node() -> void:
@@ -154,7 +137,7 @@ func test_a_chunk_goes_near_far_away_and_back_with_its_damage() -> void:
 	s.set_focus(centre + Vector2(w.far_radius + w.chunk_size * 2.0, 0.0))
 	await _wait_idle(s)
 	assert_eq(s.shown(key), ChunkStreamer.Ring.NONE)
-	assert_true(c.pads == null and c.hlod == null, "nothing of it is drawn")
+	assert_true(c.land == null and c.hlod == null, "nothing of it is drawn")
 	assert_false(c.data.is_empty(), "its data stays")
 
 	s.set_focus(centre)

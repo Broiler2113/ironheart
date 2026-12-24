@@ -117,6 +117,7 @@ func _apply() -> void:
 		_set_particles(active_w)
 	_env.ambient_light_energy = t.ambient_energy * lerpf(1.0, light, 0.5) + _flash * 2.0
 	RenderingServer.global_shader_parameter_set(&"window_light", Vector2(t.window_glow, w.lights_left()))
+	RenderingServer.global_shader_parameter_set(&"street_light", Vector2(t.street_light, _env.fog_density if _env.fog_enabled else 0.0))
 	if _particles:
 		_particles.amount_ratio = w.value(&"particle_amount") if Settings.weather else 0.0
 

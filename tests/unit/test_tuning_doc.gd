@@ -11,7 +11,7 @@ func test_every_tunable_is_documented() -> void:
 		ConsumableDef, EconomyConfig, SupportDef, MonsterGenConfig, BodyPlan, SizeClass, PartVariant, AbilityDef,
 		TraitDef, RunMapConfig, MissionDef, EventDef, EventChoice, BiomeDef, HorizonDef, MetaConfig, MetaUnlock, ApexDef,
 		ImpactConfig, ImpactBank, ImpactProfile, HudWidgetDef, ConditionEvent, ConditionEventBank,
-		CockpitDef, CockpitBank, SensorTierDef, SensorTierBank, SyncConfig, EmergencyPowerConfig,
+		CockpitDef, CockpitBank, SensorTierDef, SensorTierBank, SyncConfig,
 		PilotProfile, EnemyMechDef, EnemyMechBank, DropConfig, ArtPalette, GradingPreset, PerfBudgets, GovernorConfig, WorkSchedulerConfig,
 		HitProxyConfig, AimAssistConfig, OrganicMaterialDef, FluidProfile, MotionProfile, RubbleConfig, MaterialDef, ScatterDef, AmbientConfig, EffectBudgetConfig, SprayProfile]
 	var doc: String = FileAccess.get_file_as_string("res://docs/TUNING.md")

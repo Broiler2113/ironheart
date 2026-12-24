@@ -2,9 +2,10 @@ class_name Ground
 extends RefCounted
 ## What the maps stand on (spec v2.4 R8): real terrain sets, the slices of
 ## one pair of texture arrays (tools/fetch_world.py GROUND), on one plane
-## (`ground` shader: the biome's two sets in patches, its block grid's
-## streets as roads or tracks) and on the city's block slabs (`pad` shader,
-## WorldGen.Boxes.pad).
+## (`ground` shader: the biome's two sets in patches), on the streets that
+## lie on it (the same shader: roads, or tracks in the wild;
+## WorldGen.Pieces.street) and on the city's block slabs (`pad` shader,
+## WorldGen.Pieces.pad).
 
 ## In fetch_world.py's order; the shaders hold how many metres each covers.
 enum Layer { YARD, PAVING, GRASS, LITTER, EARTH, STONES, SAND, MUD, TRACK, ASH, SNOW, SNOWFIELD, BASALT }
@@ -19,21 +20,13 @@ const BIOMES: Dictionary[StringName, Array] = {
 }
 
 static var _pads: ShaderMaterial = null
+static var _streets: ShaderMaterial = null
 
 
-## The plane under a map: `extent` m a side, streets on `city`'s block grid
-## (WorldGen's `offset`) out to `limit` m from the middle.
-static func plane(extent: float, biome: StringName, city: CityLayout, offset: float, limit: float) -> MeshInstance3D:
-	var m := _worn("ground")
-	var how: Array = BIOMES.get(biome, BIOMES[&"city"])
-	m.set_shader_parameter(&"marks", load(DIR + "street_marks.jpg"))
-	m.set_shader_parameter(&"base", how[0])
-	m.set_shader_parameter(&"over", how[1])
-	m.set_shader_parameter(&"over_share", how[2])
-	m.set_shader_parameter(&"paved", biome == &"city")
-	m.set_shader_parameter(&"pitch", city.block_size + city.street_width)
-	m.set_shader_parameter(&"block", city.block_size)
-	m.set_shader_parameter(&"offset", offset)
+## The plane under a map: `extent` m a side, the city's yards out to `limit`
+## m from the middle.
+static func plane(extent: float, biome: StringName, limit: float) -> MeshInstance3D:
+	var m := _surface(biome)
 	m.set_shader_parameter(&"limit", limit)
 	var mesh := PlaneMesh.new()
 	mesh.size = Vector2(extent, extent)
@@ -43,6 +36,27 @@ static func plane(extent: float, biome: StringName, city: CityLayout, offset: fl
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
+
+
+## What the streets wear.
+static func streets(biome: StringName) -> ShaderMaterial:
+	if _streets == null or _streets.get_meta(&"biome") != biome:
+		_streets = _surface(biome)
+		_streets.set_meta(&"biome", biome)
+		_streets.set_shader_parameter(&"street", true)
+	_dress(_streets)
+	return _streets
+
+
+static func _surface(biome: StringName) -> ShaderMaterial:
+	var m := _worn("ground")
+	var how: Array = BIOMES.get(biome, BIOMES[&"city"])
+	m.set_shader_parameter(&"marks", load(DIR + "street_marks.jpg"))
+	m.set_shader_parameter(&"base", how[0])
+	m.set_shader_parameter(&"over", how[1])
+	m.set_shader_parameter(&"over_share", how[2])
+	m.set_shader_parameter(&"paved", biome == &"city")
+	return m
 
 
 ## What the block slabs wear, for the season.

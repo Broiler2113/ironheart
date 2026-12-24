@@ -8,8 +8,10 @@ extends RefCounted
 ## created == active + frozen + baked at all times; waking a record turns it
 ## back into an Active body. Records live per 32 m cell in the MultiMesh
 ## buffer layout (3x4 transform rows, then RGBA: 64 bytes a piece), in the
-## pool's space (map coordinates). A cell whose chunk streams out is packed
-## (compressed) and comes back byte for byte.
+## pool's space (map coordinates). Alpha 0 marks a piece that lies up on a
+## floor or a crag: it raises no heightfield (that would be a hill as high as
+## its floor) and falls when the floor goes (`take_held`). A cell whose chunk streams out is
+## packed (compressed) and comes back byte for byte.
 
 const CELL: float = 32.0
 const STRIDE: int = 16  ## floats per record
@@ -24,6 +26,7 @@ class Cell:
 	var heights := PackedFloat32Array()  ## HF x HF metres above y = 0; empty: flat
 	var packed := PackedByteArray()  ## compressed small + big while streamed out
 	var packed_counts := Vector2i.ZERO  ## (small, big) records in `packed`
+	var held: int = 0  ## records that lie up on something
 
 
 var big: float = 1.5  ## m: largest side from which a piece is Frozen, not Baked
@@ -66,6 +69,7 @@ func put(xf: Transform3D, color: Color) -> Vector2i:
 	var b: Basis = xf.basis
 	var r := PackedFloat32Array([b.x.x, b.y.x, b.z.x, xf.origin.x, b.x.y, b.y.y, b.z.y, xf.origin.y,
 		b.x.z, b.y.z, b.z.z, xf.origin.z, color.r, color.g, color.b, color.a])
+	c.held += int(color.a < 0.5)
 	if size_of(xf.basis) >= big:
 		c.big.append_array(r)
 		frozen += 1
@@ -170,6 +174,7 @@ func take(center: Vector3, radius: float, n: int, small_only: bool = false) -> A
 		var i: int = found_i[j]
 		var a: PackedFloat32Array = c.small if which == 0 else c.big
 		out.append({"xf": record_xf(a, i), "color": record_color(a, i)})
+		c.held -= int(a[i * STRIDE + 15] < 0.5)
 		if not drop.has(c):
 			drop[c] = [PackedInt32Array(), PackedInt32Array()]
 		(drop[c][which] as PackedInt32Array).append(i)
@@ -184,6 +189,41 @@ func take(center: Vector3, radius: float, n: int, small_only: bool = false) -> A
 		if not (drop[c][0] as PackedInt32Array).is_empty():
 			c.heights = PackedFloat32Array()
 	return out
+
+
+## Takes the pieces lying up on something in the loaded cells `lo` to `hi` for which
+## `falls` (centre, half height) is true; they count as Active again.
+func take_held(lo: Vector2i, hi: Vector2i, falls: Callable) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for x: int in range(lo.x, hi.x + 1):
+		for z: int in range(lo.y, hi.y + 1):
+			var c: Cell = cells.get(Vector2i(x, z)) as Cell
+			if c == null or c.held == 0 or not c.packed.is_empty():
+				continue
+			for which: int in 2:
+				var a: PackedFloat32Array = c.small if which == 0 else c.big
+				var gone := PackedInt32Array()
+				for i: int in count(a):
+					if a[i * STRIDE + 15] > 0.5:
+						continue
+					var xf: Transform3D = record_xf(a, i)
+					if falls.call(xf.origin, half_height(xf.basis)):
+						out.append({"xf": xf, "color": record_color(a, i)})
+						gone.append(i)
+				c.held -= gone.size()
+				active += gone.size()
+				if which == 0:
+					baked -= gone.size()
+					c.small = _without(c.small, gone)
+				else:
+					frozen -= gone.size()
+					c.big = _without(c.big, gone)
+	return out
+
+
+## Half the height of a unit cube under `b`.
+static func half_height(b: Basis) -> float:
+	return 0.5 * (absf(b.x.y) + absf(b.y.y) + absf(b.z.y))
 
 
 ## Removes records by index: the last record moves into each hole, highest
@@ -205,7 +245,8 @@ static func _without(a: PackedFloat32Array, gone: PackedInt32Array) -> PackedFlo
 
 ## The cell's rubble heightfield (HF x HF, 1 m apart from the cell's corner),
 ## built from its Baked pieces' tops and ramped down at `slope` around each
-## heap so a mech walks up it. Empty when the cell has no Baked pieces.
+## heap so a mech walks up it. Empty when the cell has no Baked pieces on the
+## ground.
 func heights(c: Cell) -> PackedFloat32Array:
 	if not c.heights.is_empty() or c.small.is_empty():
 		return c.heights
@@ -213,8 +254,12 @@ func heights(c: Cell) -> PackedFloat32Array:
 	h.resize(HF * HF)
 	var origin := Vector2(c.key) * CELL
 	var a: PackedFloat32Array = c.small
+	var any: bool = false
 	for i: int in count(a):
 		var o: int = i * STRIDE
+		if a[o + 15] < 0.5:
+			continue
+		any = true
 		# The rotated box's half extents on x, z and up (its columns' spans).
 		var hx: float = 0.5 * (absf(a[o]) + absf(a[o + 1]) + absf(a[o + 2]))
 		var hy: float = 0.5 * (absf(a[o + 4]) + absf(a[o + 5]) + absf(a[o + 6]))
@@ -232,6 +277,8 @@ func heights(c: Cell) -> PackedFloat32Array:
 		for z: int in range(z0, z1 + 1):
 			for x: int in range(x0, x1 + 1):
 				h[z * HF + x] = maxf(h[z * HF + x], top)
+	if not any:
+		return PackedFloat32Array()
 	# Ramps: a forward and a backward chamfer sweep (rise <= slope per metre).
 	var diag: float = slope * sqrt(2.0)
 	for pass_i: int in 2:
@@ -260,6 +307,8 @@ func depth_at(p: Vector3) -> float:
 	if c == null or not c.packed.is_empty() or c.small.is_empty():
 		return 0.0
 	var h: PackedFloat32Array = heights(c)
+	if h.is_empty():
+		return 0.0
 	var x: int = clampi(roundi(p.x - float(c.key.x) * CELL), 0, HF - 1)
 	var z: int = clampi(roundi(p.z - float(c.key.y) * CELL), 0, HF - 1)
 	return h[z * HF + x]

@@ -40,10 +40,8 @@ var shield := ShieldSystem.new()
 var weapons := MechWeapons.new()
 var overdrive := Overdrive.new()
 var sync := SyncSystem.new()
-var emergency_power := EmergencyPower.new()
 var scan := AnalysisScan.new()
 var sync_ratio: float = 80.0
-var emergency_power_left: float = -1.0
 var _proxy_local: Array = []  ## HitProxy.local_capsule, measured on first use
 var _aim_smooth: Vector2 = Vector2.ZERO
 var integrity: MechIntegrity = null
@@ -158,10 +156,8 @@ func _ready() -> void:
 	shield.configure(stats)
 	overdrive.configure(stats)
 	sync.configure()
-	emergency_power.configure()
 	scan.reset()
 	sync_ratio = sync.ratio
-	emergency_power_left = -1.0
 	if not is_enemy:
 		Events.hit_confirmed.connect(func(kind: StringName, _p: Vector3, _d: float) -> void:
 			if kind == &"weak" or kind == &"weakpoint":
@@ -266,15 +262,13 @@ func _probed_physics_process(delta: float) -> void:
 		controller.call(&"poll", delta)
 	elif not controls_enabled:
 		input.clear_all()
-	if cockpit and rig:
-		cockpit.update_panel(input, rig.camera)
-		rig.panel_on = input.panel
-	if held_by:
-		if input.boost_pressed:
+	if disabled():
+		if held_by and input.boost_pressed:
 			struggle_presses += 1
 		input.clear_all()
-	elif stun_left > 0.0 or emp_left > 0.0 or emergency_power.is_shutdown():
-		input.clear_all()  # stunned, EMP blackout, or emergency power shutdown: no control
+	elif cockpit and rig:
+		cockpit.update_panel(input, rig.camera)
+		rig.panel_on = input.panel
 	if input.wipe_pressed and not destroyed and cockpit:
 		cockpit.wipe()
 	if input.mark.is_finite() and support:
@@ -304,6 +298,7 @@ func _probed_physics_process(delta: float) -> void:
 	_update_shield_visual(delta)
 	if rig:
 		rig.zoom = weapons.zoom()
+		rig.frozen = disabled()
 		rig.update_rig(delta, input.look_delta, input.free_look, absf(speed) + absf(strafe_speed) < 0.2)
 
 
@@ -348,6 +343,10 @@ func torso_world_yaw() -> float:
 
 
 func _update_aim(delta: float) -> void:
+	if disabled():
+		torso.halt()
+		_aim_smooth = Vector2.ZERO
+		return
 	if input.aim_target.is_finite():
 		var to: Vector3 = input.aim_target - aim_origin()
 		var world_yaw: float = atan2(-to.x, -to.z)
@@ -371,6 +370,8 @@ func _update_aim(delta: float) -> void:
 
 ## Combined multiplier for travel speed and turn rate.
 func mobility_mult() -> float:
+	if disabled():
+		return 0.0
 	return terrain_mult * power.mult(PowerSystem.System.MOBILITY) * (stats.vent_move_mult if venting else 1.0) \
 		* integrity.move_mult() * overdrive.speed_mult() * WeatherManager.move_mult(stats.weight_class)
 
@@ -404,6 +405,11 @@ func ground_speed() -> float:
 ## footsteps.
 func _update_movement(delta: float) -> void:
 	var grounded: bool = _was_on_floor
+	var stop_time: float = stats.decel_time
+	if disabled():  # seized up: no dash or slide carries it on
+		boost.stop()
+		_slide_left = 0.0
+		stop_time = stats.seize_time
 	var mob: float = mobility_mult()
 	var d_heading: float = -input.turn * deg_to_rad(stats.leg_turn_rate_deg) * mob * delta
 	if input.strafe_mode:
@@ -432,14 +438,14 @@ func _update_movement(delta: float) -> void:
 	var top: float = stats.sprint_speed if input.sprint and input.move > 0.0 else stats.cruise_speed
 	var local := Vector2(input.strafe, input.move).limit_length(1.0)
 	var target_speed: float = local.y * top * mob
-	var strafe_rate: float = stats.cruise_speed / (stats.accel_time if absf(local.x) > 0.05 else stats.decel_time)
+	var strafe_rate: float = stats.cruise_speed / (stats.accel_time if absf(local.x) > 0.05 else stop_time)
 	if sliding():
 		speed = move_toward(speed, 0.0, stats.slide_friction * delta)
 		strafe_speed = move_toward(strafe_speed, 0.0, stats.slide_friction * delta)
 		_slide_left = maxf(_slide_left - delta, 0.0)
 	else:
 		var accelerating: bool = absf(target_speed) > absf(speed) and (signf(target_speed) == signf(speed) or absf(speed) < 0.05)
-		var rate: float = stats.cruise_speed / stats.decel_time
+		var rate: float = stats.cruise_speed / stop_time
 		if accelerating:
 			rate = stats.cruise_speed / stats.accel_time
 			if absf(speed) >= stats.cruise_speed * mob:
@@ -674,9 +680,7 @@ func _update_systems(delta: float) -> void:
 			rig.add_trauma(0.4)
 		if not is_enemy:
 			AudioManager.play(&"meltdown")
-	emergency_power.update(delta, integrity.fraction(&"reactor"), overdrive.state == Overdrive.State.ACTIVE, overdrive.left)
-	emergency_power_left = emergency_power.display_left()
-	power.pool_mult = integrity.power_pool_mult() * emergency_power.output_mult()
+	power.pool_mult = integrity.power_pool_mult()
 	power.update(delta)
 	heat.dissipation_mult = (1.0 if is_enemy else GameState.difficulty.heat_dissipation_mult) * integrity.heat_dissipation_mult() * overdrive.dissipation_mult() \
 		* WeatherManager.heat_dissipation_mult()
@@ -712,14 +716,12 @@ func _update_systems(delta: float) -> void:
 		var scan_id: StringName = &"monster" if GameState.monster and is_instance_valid(GameState.monster) else &""
 		if scan.update(delta, scan_id, on_target, tier, disrupted):
 			if cockpit and cockpit.glass_hud:
-				cockpit.glass_hud.push_banner(&"scan_done", tr("ANALYSIS COMPLETE"),
-					tr("S3 UPDATED"), Settings.hud_colors()["secondary"] as Color, 4, 2.2)
+				cockpit.glass_hud.push_banner(&"scan_done", tr("ANALYSIS COMPLETE"), tr("S3 UPDATED"), 4, 2.2)
 
 
-## No firing while overheated, venting, blacked out by an EMP, repairing,
-## emergency shutdown, or destroyed.
+## No firing while disabled, venting, repairing or destroyed.
 func weapons_locked() -> bool:
-	return heat.is_overheated() or venting or emp_left > 0.0 or integrity.repairing != &"" or emergency_power.is_shutdown() or destroyed
+	return disabled() or venting or integrity.repairing != &"" or destroyed
 
 
 func arm_usable(arm: StringName) -> bool:
@@ -838,8 +840,8 @@ func _update_grapple(delta: float) -> void:
 	input.clear_all()
 	var part: StringName = grapple.part
 	var thrust_due: bool = grapple.state == MechGrapple.State.FINISHER and grapple.time < grapple.thrust_time()
-	if destroyed or held_by or ((grapple.state == MechGrapple.State.GRAPPLE or thrust_due)
-			and (mon == null or mon.dead or not mon.model.alive(part))):
+	if destroyed or held_by or (grapple.state == MechGrapple.State.GRAPPLE and disabled()) \
+			or ((grapple.state == MechGrapple.State.GRAPPLE or thrust_due) and (mon == null or mon.dead or not mon.model.alive(part))):
 		grapple.cancel()
 		Events.grapple_finished.emit(part, false)
 		return
@@ -876,7 +878,7 @@ func _update_grapple(delta: float) -> void:
 ## The part on offer: &"core" for the finisher, the targeted grapple part,
 ## or &"".
 func _grapple_offer(mon: Monster) -> StringName:
-	if mon == null or mon.dead or destroyed or stunned() or emp_left > 0.0 or not GameState.in_fight() \
+	if mon == null or mon.dead or destroyed or disabled() or not GameState.in_fight() \
 			or integrity.repairing != &"" or integrity.menu_open:
 		return &""
 	if mon.model.finishable() and part_in_reach(&"core"):
@@ -1291,6 +1293,13 @@ func emp(duration: float, from: Vector3) -> void:
 
 func stunned() -> bool:
 	return stun_left > 0.0 or held_by != null
+
+
+## No control at all (user request): overheated, or put out of action by an
+## enemy (signal lost, stunned, held). The mech locks up as it stands: legs,
+## hull, arms, hand cursor and the pilot's head.
+func disabled() -> bool:
+	return stunned() or emp_left > 0.0 or heat.is_overheated()
 
 
 func grab(holder: Node3D) -> void:

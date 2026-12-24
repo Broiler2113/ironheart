@@ -61,11 +61,17 @@ func test_ground_floor_removal_drops_everything_above() -> void:
 
 func test_setback_floors_stand_on_grounded_columns() -> void:
 	var arch: BuildingArchetype = _arch(3, 3)
-	arch.setback_at = 0.5
+	arch.setbacks = [0.5, 0.8, 0.9]
 	var g := BuildingGrid.tower(arch, 5.0, 7, 10, 7, 1)
+	assert_eq(Array(BuildingGrid.steps(arch, 7, 10, 7)), [5, 8], "the third would leave no floor to stand on")
 	assert_eq(g.type_at(0, 4, 0), BuildingGrid.Cell.COLUMN)
 	assert_eq(g.type_at(0, 5, 0), BuildingGrid.Cell.EMPTY, "upper floors step in")
-	assert_eq(g.type_at(1, 2, 1), BuildingGrid.Cell.COLUMN, "the setback corner runs to the ground")
+	assert_eq(g.type_at(1, 7, 3), BuildingGrid.Cell.WALL, "a wall round the smaller floors")
+	assert_eq(g.type_at(1, 8, 3), BuildingGrid.Cell.EMPTY, "and in again")
+	for y: int in 5:
+		assert_eq(g.type_at(1, y, 1), BuildingGrid.Cell.COLUMN, "the first step's corner runs to the ground")
+	for y: int in 8:
+		assert_eq(g.type_at(2, y, 4), BuildingGrid.Cell.COLUMN, "the second's too")
 	assert_eq(g.unsupported().size(), 0)
 
 

@@ -13,6 +13,7 @@ extends Resource
 @export var accel_time: float
 @export var sprint_accel_time: float
 @export var decel_time: float
+@export var seize_time: float
 ## Share of the ground acceleration left in the air.
 @export var air_control: float
 @export var leg_turn_rate_deg: float

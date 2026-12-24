@@ -22,10 +22,12 @@ enum Roof { FLAT, WATER_TOWER, ANTENNA }
 @export var column_spacing: int
 ## Cells a floor reaches out from a grounded column before it falls.
 @export var max_span: int
-## Floor fraction where upper floors step in by one cell (0 = no setback).
-@export var setback_at: float
+## Floor shares above which the floors step in by one more cell on every side
+## (as often as the footprint allows: BuildingGrid.steps).
+@export var setbacks: PackedFloat32Array
 ## Facade kit (assets/models/city/kit_<kit>.glb, tools/derive_city_kit.py):
-## "apartments" (plaster) or "factory" (brick).
+## "apartments" (plaster) or "factory" (brick); for towers "glass", "stone" or
+## "fins" (marble piers).
 @export var kit: String
 ## Multiplies the kit's textures (above 1 lightens them).
 @export var facade_color: Color
@@ -65,4 +67,8 @@ enum Roof { FLAT, WATER_TOWER, ANTENNA }
 
 ## The kits (in hlod_facades.png's order) and their wall textures' mean
 ## albedo, for what breaks off them.
-const KIT_ALBEDO: Dictionary = {"apartments": Color(0.59, 0.42, 0.32), "factory": Color(0.54, 0.41, 0.32)}
+const KIT_ALBEDO: Dictionary = {"apartments": Color(0.59, 0.42, 0.32), "factory": Color(0.54, 0.41, 0.32),
+	"glass": Color(0.21, 0.21, 0.22), "stone": Color(0.26, 0.27, 0.27), "fins": Color(0.38, 0.36, 0.33)}
+## The kits that wear one sheet of window bays (`tower_facade.gdshader`): how
+## many cells it holds across and up.
+const SHEETS: Dictionary = {"glass": Vector2(8, 8), "stone": Vector2(12, 12), "fins": Vector2(8, 12)}

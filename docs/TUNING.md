@@ -42,6 +42,7 @@ losing.
 | texture_mipmap_bias | Runtime texture mipmap bias (positive downsizes texture mips on Low/Medium to save VRAM) |
 | mesh_lod_threshold | Viewport mesh LOD pixel threshold (higher switches to coarser LODs earlier) |
 | tree_detail | Trees nearer than this (m) are drawn whole, farther ones as their two far cards (`TreeKit`) |
+| lamp_reach | Street lamps nearer than this (m) really light what is round them; from there on each is a point of light and a painted pool on the ground (`StreetLamps`) |
 | render_scale | 3D render resolution share of the output; below 1.0 the image is upscaled with FSR2 (spec v2.3 2.1: 0.75 on Medium). The governor's ceiling |
 | ambient_life | Share of `AmbientConfig`'s traffic and crowds (0.3 / 0.6 / 1 / 1); the governor's AMBIENT knob scales it further at runtime |
 
@@ -85,6 +86,7 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 |---|---|---|
 | cruise_speed, sprint_speed | Top speed on the legs and holding sprint (forward only), m/s at balanced mobility power | 20 – 35, 35 – 55 |
 | accel_time, sprint_accel_time, decel_time | Seconds from standstill to cruise, from cruise to sprint (slower, spec), and from cruise to a stop: the mech's weight | 0.6 – 1.4, 1 – 2.5, 0.6 – 1.4 |
+| seize_time | Seconds from cruise to a stop once the mech is disabled (overheated, signal lost, stunned, held) and its legs lock | 0.1 – 0.6 |
 | air_control | Share of that acceleration left in the air | 0.15 – 0.6 |
 | leg_turn_rate_deg | Leg (heading) turn rate, degrees per second | 80 – 150 |
 | gravity | Fall acceleration (m/s²); above g so the mech lands heavily | 20 – 40 |
@@ -505,22 +507,27 @@ sweep, ring, projectile, charge, grab, beam.
 
 ## City — `data/city/city_layout.tres` (`CityLayout`)
 
-Blocks of `block_size` sit on a grid `block_size + street_width` apart.
-`clear_zones` (x/z rects) clip or drop blocks; the default keeps the
-boulevard (|x| < 40, |z| < 240) and the monster's plaza clear. The landmark takes the
-block nearest `landmark_pos`; the rest become parks or one or two lots, and a
-seeded pick of lots gets `buildings_min`–`buildings_max` buildings.
+No grid (user request): `StreetPlan` cuts the land in two with a street, then
+each piece again, a little off square every time, until a piece is a block, so
+every street ends on another one and no two blocks are alike. A building
+stands in a row along its block's sides, turned to its street
+(`CityGenerator.fill`); what stands there, how close and how high is the
+zone's (`ZoneDef`, below). `clear_zones` (x/z rects) are kept free of
+buildings: the default keeps the boulevard (|x| < 40, |z| < 240) and the
+monster's plaza clear. The landmark takes the block nearest `landmark_pos`.
 
 | Field | Purpose | Safe range |
 |---|---|---|
 | layout_seed, randomise | Fixed layout seed, or a new layout every fight | — |
-| archetypes | Weighted building archetypes for regular lots | — |
-| highway, highway_x, highway_z | The elevated highway's archetype; it runs along x = highway_x from z = highway_z.x to highway_z.y | inside the arena, on a street |
-| half_size | Playable arena half extent (m); the painted horizon stands past it | 640 |
+| highway, highway_x, highway_z | The elevated highway's archetype; it runs along x = highway_x from z = highway_z.x to highway_z.y, over a street cut there first | inside the arena |
+| half_size | Half extent (m) of the district round the middle, with its special sites, street props and fire grid | 640 |
 | cell_size | Width of one building cell (m) | 4 – 6 |
-| block_size, street_width | Block side and street width (m); streets narrower than ~25 m pinch the mech | 50 – 80, 25 – 40 |
-| buildings_min, buildings_max | Regular buildings (landmark and highway extra) across the 1.28 km downtown (spec v2.3: 120+ a km²) | 200 – 220 |
-| park_chance, two_lot_chance, four_lot_chance, lot_margin | Share of blocks left as parks, split in two, split in four (packed downtown), gap to the lot edge | 0 – 0.3, 0 – 0.6, 0 – 0.6, 1 – 8 |
+| block_size, block_vary | A piece of land longer than block_size to block_size × block_vary (m, rolled for each) is cut again | 70 – 160, 1.3 – 2 |
+| block_min | No side of a block comes out shorter (m) | 25 – 60 |
+| street_width | Streets' widths (m): between the smallest pieces of land, and between the biggest and on the avenues (x = 0 and z = 0) | 12 – 20, 22 – 34 |
+| street_tilt | How far off square a street runs (degrees, a standard deviation) | 0 – 12 |
+| lot_margin | The sidewalk: buildings start this far in from the kerb (m) | 1 – 3 |
+| lamp_spacing | Metres of paved street to a street lamp, on its two sides in turn (`WorldGen.lamps`; a lamp lights about 30 m round it) | 20 – 45 |
 | collision_interval | Frames between collision rebuilds of one building | 3 – 10 |
 | section_floors, section_stagger | Floors per falling section; seconds between sections starting | 2 – 4, 0.08 – 0.3 |
 | collapse_gravity | Fall acceleration of sections (slower than g reads bigger) | 8 – 20 |
@@ -547,8 +554,8 @@ highway and dam concrete throughout.
 | display_name | Name in debug output |
 | footprint_min, footprint_max, floors_min, floors_max, floor_height | Size in cells and floors; floor height (m) |
 | column_spacing, max_span | Columns every N cells; how many cells a floor reaches from a grounded column |
-| setback_at | Floor share above which the floors step in one cell (0 = none) |
-| kit | Facade kit: "apartments" (plaster) or "factory" (brick), `assets/models/city/kit_<kit>.glb` |
+| setbacks | Floor shares above which the floors step in by one more cell on every side, as often as the footprint allows |
+| kit | Facade kit, `assets/models/city/kit_<kit>.glb`: "apartments" (plaster), "factory" (brick), or a tower's sheet of window bays, "glass", "stone", "fins" (`BuildingArchetype.SHEETS`) |
 | facade_color, facade_paints, color_jitter, glass_color, windows_per_cell, lit_chance | Look: facade_color multiplies the kit's textures (above 1 lightens; far buildings show up to 4), or one of facade_paints per building does (alpha: how much of the texture's own colour stays under it); no windows (0) draws plain walls |
 | roof | FLAT, WATER_TOWER or ANTENNA |
 | weakness | Damage multiplier for its cells |
@@ -558,10 +565,13 @@ highway and dam concrete throughout.
 
 | Archetype | Footprint | Floors × height | Columns / span | Cell HP (column/wall/slab) | Weakness |
 |---|---|---|---|---|---|
-| office | 5–8 | 12–20 × 4 m | 3 / 3, setback 0.7 | 500 / 120 / 300 | 1.0 |
-| residential | 4–6 | 6–12 × 3.5 m | 2 / 2 | 380 / 100 / 240 | 1.2 |
+| tower_glass | 5–8 | 30–44 × 4 m | 3 / 3, setback 0.82 | 650 / 120 / 300 | 1.0 |
+| tower_stone | 5–9 | 26–38 × 4 m | 3 / 3, setbacks 0.45, 0.7, 0.88 | 650 / 120 / 300 | 1.0 |
+| tower_fins | 5–8 | 24–36 × 4 m | 3 / 3, setback 0.6 | 650 / 120 / 300 | 1.0 |
+| office | 5–10 | 12–20 × 4 m | 3 / 3, setback 0.7 | 500 / 120 / 300 | 1.0 |
+| residential | 4–10 | 6–12 × 3.5 m | 2 / 2 | 380 / 100 / 240 | 1.2 |
 | warehouse | 6–9 | 2–4 × 5 m | 3 / 3 | 300 / 80 / 200 | 1.3 |
-| landmark | 7 | 20–21 × 4.2 m (spec: buildings 20 – 90 m) | 3 / 3, setback 0.6 | 700 / 150 / 350 | 0.8 |
+| landmark | 8 | 55–57 × 4.2 m (user request: taller than the spec's 20 – 90 m) | 3 / 3, setbacks 0.5, 0.75 | 700 / 150 / 350 | 0.8 |
 | highway | 96 × 2 | 4 × 4 m | 5 / 3 | 900 / – / 500 | 1.0 |
 
 Buildings under `MechStats.low_building_height` are on the LOW_BUILDINGS
@@ -595,8 +605,7 @@ falloff `1 - 0.75 * d / radius` for area hits.
 
 ### Props and hazards — `CityLayout` "Props and hazards" group, `data/city/props/*.tres` (`PropStats`)
 
-The generator puts `cars` cars along random block sides, two lamp posts per
-block, `trees_min`–`trees_max` trees per park, the gas station on the block
+The generator puts `cars` cars along random block sides, `trees_min`–`trees_max` trees per park, the gas station on the block
 nearest `gas_station_pos` and the substation on the block nearest
 `substation_pos`. A prop at 0 HP flattens, topples or explodes; area hits of
 at least `throw_damage` throw it as a debris chunk. Blasts reach the mech,
@@ -604,7 +613,6 @@ the monster, buildings and other props, so fuel tanks and pumps chain.
 
 | Field | Purpose | Safe range |
 |---|---|---|
-| scatter | The district's dressing (`ScatterDef`s, below; a biome's `density` replaces it) | — |
 | ambient | Traffic and crowds on its streets (`AmbientConfig`, below) | — |
 | max_fires, fire_dps | Fires burning at once (the oldest goes out); damage per second to mech, monster and props in a fire | 6 – 16, 5 – 25 |
 | collapse_fire_chance, collapse_fire_time, collapse_fire_radius | Fire on a destroyed building's rubble | 0.3 – 1 |
@@ -645,7 +653,7 @@ off sets off its neighbours on the gas mains.
 | fire_burn_rate | Fuel burnt per second; a full cell burns 1 / this seconds | 0.02 – 0.1 |
 | fire_wind_factor | Spread multiplier per m/s of wind along the spread (against it: down to 0.05) | 0.05 – 0.3 |
 | fire_ember_chance, fire_ember_range | Ember chance per second per m/s of wind from each burning cell; cells they fly downwind | 0 – 0.01, 2 – 8 |
-| fuel_building, fuel_park, fuel_block, fuel_street | Fuel by ground (0 = firebreak) | 0 – 1 |
+| fuel_building, fuel_park, fuel_ground | Fuel by ground (0 = firebreak): under buildings, in parks, everywhere else | 0 – 1 |
 | smoke_cell, smoke_keep | Smoke grid cell (m) and the share left after a second; only cells touched by smoke are advected, so the 1.28 km grid costs the same as a small one | 8 – 20, 0.9 – 0.99 |
 | smoke_per_fire, smoke_per_collapse, smoke_per_blast | Smoke added per step by a burning cell, by a landing section, by a blast (a cell holds up to 1) | 0.01 – 0.1, 0.3 – 1, 0.2 – 0.8 |
 | smoke_lock_mult, smoke_lock_block | Lock time grows by this per density-metre of smoke between the mech and the monster; at smoke_lock_block no lock holds | 0.005 – 0.05, 40 – 150 |
@@ -665,16 +673,19 @@ round a city or the dam valley, a skyline of far buildings.
 
 ## Large city — `data/world/world_layout.tres` (`WorldLayout`, `ZoneDef`)
 
-The streamed 5 x 5 km city (free roam). Block and street sizes, cell size
-and building archetypes come from `CityLayout`.
+The streamed city: the 5 x 5 km one of free roam, and what a mission's map
+holds round the fight. Block and street sizes and the cell size come from
+`CityLayout`.
 
 | Field | Meaning | Safe range |
 |---|---|---|
 | map_half | The map is 2 x map_half metres square; walls stand at the edge | 1500 – 3000 |
 | chunk_size | Side of one streamed chunk (m) | 192 – 384 |
 | edge_margin | No block this close to the map edge (m) | 40 – 100 |
-| downtown_radius, industrial_from | Blocks within this distance of the centre are downtown; blocks east of this x industrial; the rest suburbs | 600 – 1200, 900 – 1500 |
-| downtown, suburbs, industrial | The three zones (`ZoneDef`, below) | — |
+| centre_radius | Blocks within this distance of the middle are the centre, with its towers | 300 – 600 |
+| downtown_radius, industrial_from | Blocks within this distance of the middle are downtown; blocks east of this x industrial; the rest suburbs | 600 – 1200, 900 – 1500 |
+| centre, downtown, suburbs, industrial | The city's zones (`ZoneDef`, below) | — |
+| wild | A biome's blocks; `BiomeDef` sets their buildings, parks and dressing | — |
 | near_radius | Chunks this close (or this close to where the mech will be in prefetch_time) get real buildings, physics and destruction | 250 – 400 |
 | far_radius | Chunks this close show their paving and one merged box mesh (HLOD); beyond, nothing | 1200 – 2500 |
 | prefetch_time | Seconds of travel ahead that also count as near | 2 – 4 |
@@ -687,40 +698,61 @@ and building archetypes come from `CityLayout`.
 | Field | Meaning | Safe range |
 |---|---|---|
 | id | Zone name | — |
-| archetypes | Building archetypes its lots pick from (evenly) | — |
-| park_chance, two_lot_chance, four_lot_chance | A block is a park; splits in two; in four | 0 – 0.3, 0 – 0.6, 0 – 1 |
-| fill_chance | A lot gets a building | 0.4 – 0.9 |
+| archetypes | Building archetypes its blocks pick from, by their `weight` as often as they are listed | — |
+| park_chance, park_under | A block is a park; and always when it is smaller than this (m²) | 0 – 0.3, 400 – 2000 |
+| fill_chance | A building stands in its place in the row | 0.4 – 1 |
+| gap, setback | Least and most metres between neighbours, and from the sidewalk to the front | 0.4 – 14, 0 – 14 |
+| turn | How far a building may stand off its street's line (degrees) | 0 – 10 |
 | pad | What fills its blocks' slabs inside the kerb and sidewalk (`Ground.Layer`; -1: no slabs) | -1 – 11 |
 | scatter | Its dressing (`ScatterDef`s): kerbs, yards, parks, roofs | — |
 
 ### Ambient life — `data/city/ambient.tres` (`AmbientConfig`)
 
-Spec v2.3 4.4: `AmbientSim` runs cars and people on the fight core's street
-lines (no physics, no nodes); `AmbientLife` draws them as two MultiMeshes,
-the people through `crowd.gdshader` from poses baked off the civilian model
-(`tools/derive_civilian.py`). The counts are at full density: times
-`QualityPreset.ambient_life` and the governor's AMBIENT knob. Wrecks and
-the fallen always stay drawn.
+Spec v2.3 4.4 and user requests: `AmbientSim` runs cars and people on the
+streets round the player (plain data, stepped on a worker thread; everybody
+moves in short straight legs the GPU follows), `AmbientLife` draws them, near
+ones with a finer model, and `StreetRemains` keeps the wrecks, the dead and
+the blood, which nothing ever takes away. The counts are at full density:
+times `QualityPreset.ambient_life`, `BiomeDef.traffic` and the governor's
+AMBIENT knob. All of it is within `reach` of the player and comes and goes out
+of sight.
 
 | Field | Purpose | Safe range |
 |---|---|---|
-| cars, people | Driving cars and people on the streets at full density (spec: 25+ vehicles a km of road; the core has about 42 km) | 1100 – 2000, 0 – 2000 |
+| cars, people | Driving cars and walking people round the player at full density (spec: 25+ vehicles a km of road; these make about 65) | 400 – 1500, 1000 – 5000 |
+| drivers | More people, kept back to step out of cars and run out of houses | 200 – 600 |
 | crowd | People walk in groups of 1 to this many, who take the same turns | 1 – 8 |
-| car_speed, walk_speed, run_speed | m/s | 6 – 20, 1 – 2, 3 – 6 |
-| car_lane | A car's offset right of the street's centre line (m) | 2 – 5 |
-| sidewalk | How far in from the kerb people walk (m; the sidewalk is the block's edge, lots start `lot_margin` in) | 0.4 – 1.2 |
-| turn_chance | Chance of turning at a crossing when not fleeing | 0 – 0.6 |
+| reach, unseen, behind | All of it is this near the player (m), and appears no nearer than `unseen` in front and `behind` at the back | 300 – 600, 250 – 450, 60 – 150 |
+| car_speed, car_accel, turn_speed | A calm driver's speed (m/s), its change (m/s²), and the speed round a corner | 8 – 16, 2 – 4, 4 – 8 |
+| headway | Seconds a calm driver stays behind the car in front | 1 – 2.5 |
+| car_lanes | The middles of the inner and the outer lane, as shares of the street's width off its own middle | 0.08 – 0.15, 0.25 – 0.33 |
+| walk_speed, run_speed | m/s | 1 – 2, 3 – 7 |
+| sidewalk | How far in from the kerb people walk (m; lots start `lot_margin` in) | 0.4 – 1.2 |
+| turn_chance | Chance of turning at a crossing when all is well | 0 – 0.6 |
+| light_green, light_clear | Traffic lights: seconds of green for the street that goes on and for the one that ends on it, and of red for both between | 8 – 30, 2 – 5 |
+| flee_radius, mech_radius, blast_radius | How far off the monster frightens (m), a mech (m), and a blast (in times its own radius) | 200 – 600, 30 – 100, 4 – 12 |
+| flee_speed, flee_accel | A fleeing driver's (m/s, m/s²): any lane, any side, the sidewalk, no lights | 14 – 25, 4 – 9 |
+| nerve | How much faster or slower than that somebody may be (share) | 0 – 0.5 |
+| crash_chance | Two racing cars that cross each other's way crash; else they brake | 0.02 – 0.2 |
+| ruthless | Share of the fleeing drivers who stop for nobody | 0 – 0.2 |
+| dodge | Share of the people in such a car's way who leap aside in time (from the other drivers all do) | 0.3 – 0.9 |
+| patience | Seconds a driver sits in a jam before trying another way, and then before leaving the car | 4 – 20 |
+| abandon_radius, abandon_chance | Drivers this close to the danger (m) may leave the car at once | 60 – 150, 0 – 0.6 |
+| hide_chance, hide_reach | Chance to run into the nearest house, and how far off it may be (m) | 0 – 0.6, 4 – 15 |
+| stragglers | How many still come to where there is something to run from, of those who would when all is well | 0 – 0.5 |
+| evacuees | People a second who run out of the houses round the monster | 0 – 15 |
+| calm_time | Seconds without a danger in reach until they mind the rules again | 6 – 30 |
 | walk_rate, run_rate | Animation cycles a second | 0.8 – 1.2, 1.2 – 2 |
-| abandon_radius | Cars this close to the monster stop for good (inside `flee_radius`) | 60 – 200 |
-| flee_radius | Cars and people this close flee it along the streets (evacuating cars form convoys) and leave the map at its edge | 200 – 600 |
-| car_colors | Paints picked per car | — |
+| car_models | Which of `prop_car.glb`'s nine cars drive about, each as often as it is listed | — |
+| car_colors | Paints for the models that take one (at most 8) | — |
+| skin_tones, hair_colors, tops, trousers | People's colours, each as often as it is listed | — |
 
 ### Dressing — `data/world/scatter/*.tres` (`ScatterDef`)
 
-Spec v2.3 4.1 / 4.2: listed per `ZoneDef.scatter`, `CityLayout.scatter` (the
-fight core) or `BiomeDef.density`. `ScatterGen` makes a Poisson-disc point
-set at `spacing` for each kind by its rule, thins it to `density` through a
-low-frequency density map (`clump`), keeps it clear of the kinds before it,
+Spec v2.3 4.1 / 4.2: listed per `ZoneDef.scatter` or `BiomeDef.density`.
+`ScatterGen` throws points at a block for each kind by its rule, as many as
+`density` asks and a low-frequency density map (`clump`) wants there, and
+drops those within `spacing` of one before or in a building,
 and `ScatterField` draws one MultiMesh per kind and 256 m group. Downtown
 targets 40 street pieces per 100 m of street (both kerbs), suburbs 3 trees a
 lot, forest parks 8,000 trees a km² (8 per 1,000 m²).
@@ -793,6 +825,7 @@ stream (same seed, same plan); the weather may change part-way through.
 | sun_pitch, sun_color, sun_energy | Sun angle (degrees, negative above the horizon), colour and energy | -70 – -5, —, 0.1 – 2 |
 | ambient_energy | Ambient light | 0.1 – 1 |
 | window_glow | Lit window brightness (2.2 reads as dusk) | 0 – 4 |
+| street_light | How bright the street lamps burn (0: off, and no lamp costs a light) | 0 – 1.5 |
 
 ## Biomes — `data/world/biomes/*.tres` (`BiomeDef`)
 
@@ -808,7 +841,9 @@ numbers below are the shipped biomes'.
 | id, display_name, description | File name, and the briefing's name and text | — |
 | regions, weight | Run map regions (0-based) that can roll it, and its weight there | city 3, others 1 – 2 |
 | layout | `CityLayout` fields set over the district's (null drops the landmark or highway) | — |
-| archetypes | Building archetypes instead of the district's (empty keeps them) | — |
+| archetypes | Building archetypes instead of the city's zones (empty keeps the zones) | — |
+| park_chance, fill_chance | With archetypes: chance a block is left to nature, and that a building stands in its place in the row | 0.6 – 0.95, 0.2 – 0.6 |
+| traffic | Share of the city's cars and people on its roads | 0.02 – 0.2 |
 | density | Its dressing (`ScatterDef`s) instead of the district's (empty keeps it) | — |
 | fog_add | Fog density added to the weather's | 0 – 0.004 |
 | seasons | Season weights instead of the table's (empty keeps them) | — |
@@ -1248,8 +1283,7 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 |---|---|---|
 | id | Condition cue key (`ARMOR_BREACH`, `PLATE_LOST`, `PART_SEVERED`, `WEAPON_DISABLED`, `LEG_DISABLED`, `CORE_EXPOSED`, `STAGGERED`, `COLLAPSED`, `REGENERATING`, `ENRAGED`, `PHASE_SHIFT`) | — |
 | banner_text | Primary non-numeric banner headline | — |
-| secondary_label | Optional secondary technical subtitle | — |
-| color | Banner highlight color | — |
+| secondary_label | Optional secondary technical subtitle, small under the headline | — |
 | audio_cue | SoundEvent id played when the banner triggers | — |
 | priority | Higher priority sorts ahead in the 2-banner visible queue | 1 – 10 |
 | cooldown | Anti-spam cooldown before the same event may re-trigger (s) | 0.5 – 10.0 |
@@ -1274,7 +1308,7 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 | price | Base credit cost before depth inflation and relic discounts | 300 – 1200 |
 | scene_path | Optional exterior/interior mesh scene path (empty uses procedural placeholder interior) | — |
 | eye_position | Default pilot eye offset inside cockpit local space (m) | `Vector3(0, 0.35..0.55, -0.4..-0.2)` |
-| glass_panes | Array of pane dictionaries (`id`, `center`, `size`, `rot_deg`, `opening`, `hp`, `seed`); `opening` is the clear glass the eye sees in the pane, in tangents of the view (x right, y up), where the glass HUD puts its widgets: `test_cockpit_variants` casts rays through it | 1 – 4 panes |
+| glass_panes | Array of pane dictionaries (`id`, `center`, `size`, `rot_deg`, `opening`, `more_glass`, `hp`, `seed`); `opening` is the clear glass the eye sees in the pane, in tangents of the view (x right, y up), where the glass HUD puts its widgets and marks; `more_glass` (optional) is a second box of clear glass that only its lines on the world reach: `test_cockpit_variants` casts rays through both | 1 – 4 panes |
 | hud_rect | The glass HUD's canvas: the whole window from the eye, pillars included, in tangents of the view; must hold every `opening` | within ±1.75 × -0.7..1.0 |
 | struts | Array of physical strut bounding boxes (`center`, `size`, `rot_deg`) creating genuine blind spots | 1 – 6 struts |
 | screen_layout | Mapping of all 7 required screens (`S1`..`S7`) to `{pos, size, rot_deg, look_at_eye}` | S1 – S7 |
@@ -1307,7 +1341,7 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 | part_frames | Enables individual monster part tracking frames | `false` / `true` |
 | predicted_path | Enables predicted target movement path overlay | `false` / `true` |
 | projectile_arcs | Enables incoming hostile projectile arc trajectories | `false` / `true` |
-| danger_zones | Enables hex-patterned ground danger zones matched to attack hit shapes | `false` / `true` |
+| danger_zones | Enables ground danger zones matched to attack hit shapes | `false` / `true` |
 | lock_warnings | Enables directional incoming lock-on vector indicators | `false` / `true` |
 | pattern_readout | Enables attack pattern display near target frames during telegraphs | `false` / `true` |
 | structural_analysis | Enables Elite building integrity overlay and collapse warnings | `false` / `true` |
@@ -1315,7 +1349,7 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 | multi_priority | Enables Elite multi-target priority (`P1`..`P3`) tagging | `false` / `true` |
 | ecm_resistance | Fractional reduction applied to incoming ECM jamming strength | 0.0 – 0.75 |
 
-## Gameplay Hooks (`data/mech/sync_config.tres`, `data/mech/emergency_power_config.tres`)
+## Gameplay Hooks (`data/mech/sync_config.tres`)
 
 ### `AttackStats` addition (`scripts/monster/attack_stats.gd`)
 
@@ -1340,16 +1374,6 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 | high_threshold, peak_threshold | Sync thresholds for +5% and +10% combat bonuses & HUD glow | 95 – 105, 115 – 130 |
 | high_damage_bonus, high_cooldown_bonus | Damage and cooldown recovery bonus at `high_threshold` | 0.03 – 0.10 |
 | peak_damage_bonus, peak_boost_bonus | Damage and boost recharge bonus above `peak_threshold` | 0.08 – 0.15 |
-
-### `EmergencyPowerConfig` (`scripts/mech/emergency_power_config.gd`)
-
-| Field | Purpose | Safe range |
-|---|---|---|
-| reactor_threshold | Reactor HP fraction below which emergency battery reserve activates | 0.2 – 0.4 |
-| reactor_reserve_sec | Battery countdown on reactor damage (s; default 300 s = 5:00) | 120 – 600 |
-| overdrive_reserve_sec | Overdrive reserve countdown (s; default 8 s) | 5 – 12 |
-| reduced_output_mult | Power output multiplier while running on reactor emergency reserve | 0.5 – 0.85 |
-| shutdown_duration | Full shutdown duration (s) when emergency reserve hits 0 | 3 – 8 |
 
 ## Enemy Mechs (`data/enemy_mech/enemy_mech_bank.tres`)
 

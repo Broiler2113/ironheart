@@ -102,6 +102,9 @@ SFX = {
             (("bomb", "grenade", "bomb"), 0.0, 0.8, 0.8), ("glass_shatter", 0.0, 0.9, 0.3, 0.12)]),
         "glass_burst": (3, 1.1, [("glass_shatter", 0.0, 1.0, 1.0), ("glass_break", 0.31, 1.0, 0.8), ("glass_jar", 0.0, 0.8, 0.5, 0.1)]),
         "power_down": (1, 2.6, [("power_down", 0.08, 0.8, 1.0), ("zap", 1.38, 0.8, 0.4)]),
+        "car_crash": (3, 2.4, [(("car_crash_glass", "car_crash", "car_crash_debris"), (0.0, 0.3, 0.85), 1.0, 1.0)]),
+        "car_horn": (3, 1.6, [(("car_horns", "horn_nissan", "horn_volvo"), (2.6, 10.9, 0.0), 1.0, 1.0)]),
+        "body_hit": (3, 0.9, [(("limp_fall", "body_fall", "limp_fall"), (0.05, 1.05, 0.05), 1.0, 1.0), ("gore_splat", 0.78, 1.0, 0.35, 0.02)]),
     },
     "monsters": {
         "monster_roar": (1, 3.2, [("lion", 0.58, 0.5, 1.0), ("elephant", 0.05, 0.45, 0.8), ("monster", 0.62, 0.7, 0.7)]),
@@ -177,6 +180,7 @@ OGG = {
         "rain_hull": (1, 24.0, True, [("rain_car", 3.0, 1.0, 1.0, 0.0, "highpass=f=150")]),
         "siren": (1, 13.0, False, [("air_raid", 13.7, 1.0, 1.0)]),
         "distant_boom": (3, 3.8, False, [(("boom_far", "boom_far2", "boom_muffled"), (0.17, 0.72, 0.0), 0.85, 1.0)]),
+        "crowd_panic": (1, 8.0, True, [("crowd_screams", 0.4, 1.0, 1.0), ("crowd_panic", 20.0, 1.0, 0.8)]),
         "thunder": (3, 7.0, False, [(("thunder1", "thunder2", "thunder3"), (1.05, 2.3, 1.15), 1.0, 1.0)]),
     },
     "music": {

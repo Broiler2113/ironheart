@@ -7,7 +7,6 @@ extends Resource
 @export var id: StringName = &""
 @export var banner_text: String = ""
 @export var secondary_label: String = ""
-@export var color: Color = Color.WHITE
 @export var audio_cue: StringName = &""
 @export var priority: int = 0
 @export var cooldown: float = 0.0

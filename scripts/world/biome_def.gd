@@ -21,10 +21,16 @@ const DIR: String = "res://data/world/biomes/"
 ## CityLayout fields set over the district's (numbers, colours, null to drop
 ## the landmark or the highway).
 @export var layout: Dictionary[StringName, Variant]
-## Building archetypes instead of the district's (empty: keep them).
+## What its blocks hold, over WorldLayout.wild (no archetypes: the city's
+## zones): its buildings, the chance a block is left to nature and the
+## chance a building stands in its place in the row, its dressing (spec
+## v2.3 4.1).
 @export var archetypes: Array[BuildingArchetype]
-## Its dressing instead of the district's (spec v2.3 4.1; empty: keep it).
+@export var park_chance: float
+@export var fill_chance: float
 @export var density: Array[ScatterDef]
+## Share of the city's cars and people (AmbientConfig) on its roads.
+@export var traffic: float
 ## Extra fog density (dense forest, swamp haze).
 @export var fog_add: float
 

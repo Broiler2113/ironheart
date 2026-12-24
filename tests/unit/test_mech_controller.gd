@@ -387,23 +387,60 @@ func test_cockpit_damage_opens_the_low_pass() -> void:
 	AudioManager.set_glass_damage(0.0)
 
 
-func test_signal_loss_takes_all_control() -> void:
-	mech.emp(1.0, mech.global_position + Vector3(0.0, 0.0, -50.0))
-	var yaw: float = mech.torso.yaw
-	for i: int in 30:
+func test_a_disabled_mech_answers_nothing() -> void:
+	# User request: overheated or disabled by the kaiju, it cannot move at
+	# all, and the pilot cannot even look around.
+	var causes: Dictionary[String, Callable] = {
+		"overheated": func() -> void: mech.heat.add(mech.heat.max_heat),
+		"signal lost": func() -> void: mech.emp(2.0, mech.global_position + Vector3(0.0, 0.0, -50.0)),
+		"stunned": func() -> void: mech.knockback(Vector3.ZERO, 2.0),
+	}
+	mech.input.strafe_mode = true
+	for why: String in causes:
 		mech.input.move = 1.0
-		mech.input.strafe = 1.0
-		mech.input.jets = true
-		mech.input.fire_left = true
+		mech.input.aim_delta = Vector2(0.4, 0.1)  # the hull still swings, the legs follow
+		_run(0.8)
+		mech.input.free_look = true
+		mech.input.look_delta = Vector2(0.3, 0.0)
+		mech._physics_process(DT)
+		causes[why].call()
+		mech._physics_process(DT)
+		var hull := Vector3(mech.legs_heading, mech.torso.yaw, mech.torso.pitch)
+		var head: Vector2 = mech.rig.look
+		var dashes: int = mech.boost.charges
+		_run(mech.stats.seize_time * mech.stats.sprint_speed / mech.stats.cruise_speed)
+		var at: Vector3 = mech.global_position
+		for i: int in 30:
+			mech.input.move = 1.0
+			mech.input.strafe = 1.0
+			mech.input.turn = 1.0
+			mech.input.sprint = true
+			mech.input.jets = true
+			mech.input.boost_pressed = true
+			mech.input.fire_left = true
+			mech.input.fire_right = true
+			mech.input.melee_pressed = true
+			mech.input.shield = true
+			mech.input.aim_delta = Vector2(0.2, 0.1)
+			mech.input.free_look = i % 2 == 0
+			mech.input.look_delta = Vector2(-0.1, 0.1)
+			mech.input.panel = true
+			mech._physics_process(DT)
+		assert_true(mech.disabled(), "still %s" % why)
+		assert_almost_eq(mech.global_position, at, Vector3.ONE * 0.01, "%s: it stands where it is" % why)
+		assert_almost_eq(Vector3(mech.legs_heading, mech.torso.yaw, mech.torso.pitch), hull, Vector3.ONE * 0.001, "%s: nor turns" % why)
+		assert_almost_eq(mech.rig.look, head, Vector2.ONE * 0.001, "%s: nor does the pilot's head" % why)
+		assert_eq(mech.rig.panel, 0.0, "%s: nor bows to the console" % why)
+		assert_false(mech.cockpit.panel_active, "%s: no hand on it" % why)
+		assert_eq(mech.boost.charges, dashes, "%s: no dash" % why)
+		assert_true(mech.weapons_locked() and not mech.shield.raised and mech.weapons.arms.move == MechMelee.Move.NONE, "%s: no weapon, shield or punch" % why)
+		mech.input.clear_all()
+		_run(4.0)
+		assert_false(mech.disabled())
+		mech.input.move = 1.0
 		mech.input.aim_delta = Vector2(0.2, 0.0)
-		mech._physics_process(DT)
-	assert_almost_eq(mech.ground_speed(), 0.0, 0.01, "the mech does not move while the signal is lost")
-	assert_almost_eq(mech.torso.yaw, yaw, 0.001, "nor turn its torso")
-	assert_true(mech.is_on_floor(), "nor fire its jets")
-	for i: int in 60:
-		mech.input.move = 1.0
-		mech._physics_process(DT)
-	assert_gt(mech.ground_speed(), 1.0, "control comes back when the signal does")
+		_run(0.5)
+		assert_gt(mech.ground_speed(), 1.0, "control comes back after being %s" % why)
 
 
 func test_weather_reaches_the_mech() -> void:

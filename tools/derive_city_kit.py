@@ -2,7 +2,7 @@
 modular building pieces on the cell grid) from the Poly Haven glTFs
 tools/fetch_city.py fetched.
 
-    blender -b --factory-startup --python tools/derive_city_kit.py
+    blender -b --factory-startup --python tools/derive_city_kit.py [-- towers]
 
 Each facade kit (apartments: plaster, factory: brick) becomes
 assets/models/city/kit_<style>.glb with one object per Building part, cut
@@ -35,15 +35,21 @@ Each kit's opaque texture sets are slices of three texture arrays
 (kit_<kit>_albedo / _normal / _orm.jpg, UV2.x the slice): one opaque
 material per piece.
 
+The towers' kits (TOWERS: glass, stone, fins; all that `-- towers` makes
+anew) wear a sheet of window bays (kit_<style>_albedo / _normal / _orm / _glow.jpg,
+tools/fetch_city.py): `panel`, `door` and `block` are cut in relief after its
+depth map, UV one cell of it (tower_facade.gdshader picks which); the rest
+comes from the apartments kit.
+
 HLOD (far buildings, WorldGen): hlod_facades.png, the panel piece of each
-kit rendered head-on side by side, a 5 x 3 m cell per kit; alpha is 0 on the
-glass, where the far windows light up.
+kit rendered head-on side by side, a 5 x 3 m cell per kit, then the towers'
+sheets' mean cell; alpha is 0 on the glass, where the far windows light up.
 
 Rubble (DebrisPool): rubble.glb, `chunk` (Poly Haven rock 07, decimated)
 and `rebar` (a threaded bolt of the utility pole set), each fitted to the
 unit cube about the origin (the pool scales them to a piece's box).
 """
-import bpy, bmesh, math, os
+import bpy, bmesh, math, os, sys
 import numpy as np
 from mathutils import Matrix, Vector
 
@@ -63,6 +69,16 @@ KITS = {
         window=("wall_window_tall_large_01", "window_tall_large_01"),
         door=("wall_door_recessed_large_01", "door_recessed_large_01"),
         wall="wall_standard_standard_01", cornice="cornice02_standard_standard_01"),
+}
+
+
+# A tower's facade: the sheet's window bays (across, floors), how many a cell
+# shows, and its relief: the piers' half width in bays, `bands` of (from, to
+# as shares of a floor, m behind the piers' face) and how far back the glass is.
+TOWERS = {
+    "glass": dict(sheet=(16, 8), bays=2, pier=0.04, bands=((0.0, 0.047, 0.0), (0.95, 1.0, 0.1)), glass=0.18),
+    "stone": dict(sheet=(12, 12), bays=1, pier=0.11, bands=((0.0, 0.125, 0.4), (0.125, 0.17, 0.2), (0.828, 1.0, 0.4)), glass=0.6),
+    "fins": dict(sheet=(16, 12), bays=2, pier=0.195, bands=((0.0, 0.015, 0.5), (0.015, 0.07, 0.35), (0.93, 1.0, 0.5)), glass=0.65),
 }
 
 
@@ -443,6 +459,108 @@ def hlod_atlas():
     atlas.save()
 
 
+def tower(style, t):
+    """A tower's kit: see the top. A face is laid out as seen from outside:
+    s m from its left edge, h m up, d m in from the cell's skin."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(OUT, "kit_apartments.glb"))
+    keep = {n: bpy.data.objects[n] for n in ("wall", "pillar", "pillar_floor", "plate")}
+    for o in list(bpy.context.scene.objects):
+        if o not in keep.values():
+            bpy.data.objects.remove(o, do_unlink=True)
+    plate = keep["plate"]
+    skin = bpy.data.materials.new("kit_" + style)
+    slice_uv = plate.data.uv_layers[1].data[0].uv.copy()  # the slab's slice of the apartments' arrays
+    across, floors = t["bays"] / W / t["sheet"][0], 1.0 / H / t["sheet"][1]
+    pitch = W / t["bays"]
+
+    def face(name, kind):
+        quads = []  # four corners (s, h, d), their (s, h) on the sheet, material
+
+        def quad(points, uvs=None, mat=0):
+            quads.append((points, uvs or [(s, h) for s, h, _d in points], mat))
+
+        def bar(s0, s1, h0, h1, d, back, mat=0):
+            """A box standing out from `back` to `d`; its sides show more of its own face."""
+            k = min(back - d, (s1 - s0) / 2, 1.0)
+            quad([(s0, h0, d), (s1, h0, d), (s1, h1, d), (s0, h1, d)], None, mat)
+            quad([(s0, h0, back), (s0, h0, d), (s0, h1, d), (s0, h1, back)], [(s0 + k, h0), (s0, h0), (s0, h1), (s0 + k, h1)], mat)
+            quad([(s1, h0, d), (s1, h0, back), (s1, h1, back), (s1, h1, d)], [(s1, h0), (s1 - k, h0), (s1 - k, h1), (s1, h1)], mat)
+            k = min(back - d, h1 - h0)
+            quad([(s0, h1, d), (s1, h1, d), (s1, h1, back), (s0, h1, back)], [(s0, h1), (s1, h1), (s1, h1 - k), (s0, h1 - k)], mat)
+            if h0 > 0.0:
+                quad([(s0, h0, back), (s1, h0, back), (s1, h0, d), (s0, h0, d)], [(s0, h0 + k), (s1, h0 + k), (s1, h0), (s0, h0)], mat)
+
+        glass = t["glass"]
+        lap = 0.012  # over the next cells' edges, or light shows through between them
+        quad([(-lap, -lap, glass), (W + lap, -lap, glass), (W + lap, H + lap, glass), (-lap, H + lap, glass)])
+        for k in range(t["bays"] + 1):
+            bar(max((k - t["pier"]) * pitch, -lap), min((k + t["pier"]) * pitch, W + lap), -lap, H + lap, 0.0, glass)
+        for lo, hi, d in t["bands"]:
+            bar(-lap, W + lap, lo * H - lap * (lo == 0.0), hi * H + lap * (hi == 1.0), d, glass)
+        if kind != "block":
+            quad([(W, 0, glass + 0.1), (0, 0, glass + 0.1), (0, H, glass + 0.1), (W, H, glass + 0.1)])  # its inside
+        if kind == "door":  # a porch of concrete round the lobby
+            for s0, s1, h0 in ((0.0, 0.45, 0.0), (W - 0.45, W, 0.0), (0.45, W - 0.45, H - 0.5)):
+                bar(s0, s1, h0, H, -0.35, 0.1, 1)
+        me = bpy.data.meshes.new(name)
+        me.from_pydata([(W / 2 - s, W / 2 - d, h - H / 2) for q in quads for s, h, d in q[0]], [],
+            [tuple(range(i * 4, i * 4 + 4)) for i in range(len(quads))])
+        uv = [me.uv_layers.new(name=layer.name) for layer in plate.data.uv_layers]
+        for i, (_p, uvs, mat) in enumerate(quads):
+            me.polygons[i].material_index = mat
+            for li, (s, h) in zip(me.polygons[i].loop_indices, uvs):
+                uv[0].data[li].uv = (s * across, h * floors) if mat == 0 else (s / 3.0, h / 3.0)
+                uv[1].data[li].uv = slice_uv
+        me.materials.append(skin)
+        me.materials.append(plate.data.materials[0])
+        o = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(o)
+        return o
+
+    out = list(keep.values())
+    for part in ("panel", "door", "block"):
+        sides = [face("%s_%d" % (part, k), part) for k in range(4 if part == "block" else 1)]
+        for k, f in enumerate(sides):
+            f.data.transform(Matrix.Rotation(k * math.pi / 2, 4, "Z"))
+        floor = copy(plate, part + "_slab")  # its edge behind the glass
+        half = bounds(plate)[1][0]
+        edge = W / 2 - t["glass"] - 0.12
+        for v in floor.data.vertices:
+            if part == "block":
+                v.co.x *= edge / half
+            if part == "block" or v.co.y > 0.0:
+                v.co.y *= edge / half
+        out.append(join(sides + [floor], part))
+    for o in out:
+        print("%-12s %-13s %6d tris" % (style, o.name, tris(o)))
+    export(out, os.path.join(OUT, "kit_%s.glb" % style))
+
+
+def tower_cells():
+    """Adds the towers' mean cells to hlod_facades.png, after the KITS'."""
+    path = os.path.join(OUT, "hlod_facades.png")
+    old = bpy.data.images.load(path)
+    old.alpha_mode = "CHANNEL_PACKED"
+    cells = [np.array(old.pixels, np.float32).reshape(HLOD_H, -1, 4)[:, :HLOD_W * len(KITS)]]
+    for style, t in TOWERS.items():
+        mean = {}
+        for k in ("albedo", "glow"):
+            img = bpy.data.images.load(os.path.join(OUT, "kit_%s_%s.jpg" % (style, k)))
+            across, floors = t["sheet"][0] // t["bays"], t["sheet"][1]
+            img.scale(HLOD_W * across, HLOD_H * floors)
+            mean[k] = np.array(img.pixels, np.float32).reshape(floors, HLOD_H, across, HLOD_W, 4).mean((0, 2))
+        cell = mean["albedo"]
+        cell[..., 3] = mean["glow"][..., :3].mean(2) < 0.08
+        cells.append(cell)
+    atlas = bpy.data.images.new("hlod_all", HLOD_W * (len(KITS) + len(TOWERS)), HLOD_H, alpha=True)
+    atlas.alpha_mode = "CHANNEL_PACKED"
+    atlas.pixels = np.concatenate(cells, 1).ravel()
+    atlas.filepath_raw = path
+    atlas.file_format = "PNG"
+    atlas.save()
+
+
 def base_origin(o):
     lo, hi = bounds(o)
     o.data.transform(Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])))
@@ -695,12 +813,17 @@ def rubble():
 
 
 os.makedirs(OUT, exist_ok=True)
-for style, k in KITS.items():
-    kit(style, k)
-hlod_atlas()
-cars()
-street_props()
-rubble()
-roof("roof_ac", "exterior_aircon_unit", ["exterior_aircon_unit_rusted"], 600)
-roof("roof_mast", "modular_electricity_poles", ["preset_02_"], 900)
-tank()
+if "towers" not in sys.argv:
+    for style, k in KITS.items():
+        kit(style, k)
+    hlod_atlas()
+    cars()
+    street_props()
+    rubble()
+    roof("roof_ac", "exterior_aircon_unit", ["exterior_aircon_unit_rusted"], 600)
+    roof("roof_mast", "modular_electricity_poles", ["preset_02_"], 900)
+    tank()
+for style, t in TOWERS.items():
+    tower(style, t)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+tower_cells()

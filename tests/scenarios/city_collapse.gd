@@ -73,7 +73,7 @@ func _plow(city: City) -> void:
 	var low: Building = null
 	var tall: Building = null
 	for b: Building in city.buildings:
-		if b.destroyed or b.is_busy() or b.intact_fraction() < 0.99:
+		if b.destroyed or b.is_busy() or b.intact_fraction() < 0.99 or _open_side(city, b) == Vector3.ZERO:
 			continue
 		if low == null and b.height() > city.low_height + 2.0 and b.height() < top - 4.0:
 			low = b
@@ -84,18 +84,33 @@ func _plow(city: City) -> void:
 	var pilot := ScriptedPilot.new()
 	mech.set_controller(pilot)
 	var before: int = low.grid.alive_count
-	await _charge(mech, pilot, low)
+	await _charge(mech, pilot, low, _open_side(city, low))
 	check(plowed.has(low) and low.grid.alive_count < before,
 		"boosting into a %.0f m building plows through it (%d cells)" % [low.height(), before - low.grid.alive_count])
 	plowed.clear()
 	check(tall.height() > PlowRule.max_height(mech.stats, mech.stats.boost_speed),
 		"the tallest standing building (%.0f m) is over the boost threshold (%.0f m)" % [tall.height(), PlowRule.max_height(mech.stats, mech.stats.boost_speed)])
-	await _charge(mech, pilot, tall)
+	await _charge(mech, pilot, tall, _open_side(city, tall))
 	check(not plowed.has(tall), "a %.0f m tower blocks the charge" % tall.height())
 
 
-func _charge(mech: Mech, pilot: ScriptedPilot, b: Building) -> void:
-	var start: Vector3 = b.to_global(Vector3(0.0, 0.0, b.footprint_size().y * 0.5 + 24.0))
+## The side (its own axes) the mech can charge `b` from, with nothing else
+## standing on the way; none: zero.
+func _open_side(city: City, b: Building) -> Vector3:
+	var half := Vector3(b.footprint_size().x * 0.5, 0.0, b.footprint_size().y * 0.5)
+	for side: Vector3 in [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3.LEFT]:
+		var way := PackedVector2Array()
+		for c: Vector2 in [Vector2(1.0, -8.0), Vector2(32.0, -8.0), Vector2(32.0, 8.0), Vector2(1.0, 8.0)]:
+			var p: Vector3 = b.to_global(side * (absf(half.dot(side)) + c.x) + side.cross(Vector3.UP) * c.y)
+			way.append(Vector2(p.x, p.z))
+		if not city.buildings.any(func(o: Building) -> bool:
+				return o != b and not o.destroyed and not Geometry2D.intersect_polygons(way, o.outline()).is_empty()):
+			return side
+	return Vector3.ZERO
+
+
+func _charge(mech: Mech, pilot: ScriptedPilot, b: Building, side: Vector3) -> void:
+	var start: Vector3 = b.to_global(side * (absf(side.x) * b.footprint_size().x * 0.5 + absf(side.z) * b.footprint_size().y * 0.5 + 24.0))
 	var dir: Vector3 = (b.global_position - start) * Vector3(1.0, 0.0, 1.0)
 	mech.global_position = Vector3(start.x, 0.5, start.z)
 	mech.velocity = Vector3.ZERO

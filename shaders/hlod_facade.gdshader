@@ -15,9 +15,14 @@ float hash(vec2 p) {
 }
 
 void fragment() {
-	vec4 c = texture(facades, vec2((UV2.x + fract(UV.x)) / kits, fract(UV.y)));
-	ALBEDO = mix(vec3(dot(c.rgb, vec3(0.2126, 0.7152, 0.0722))), c.rgb, COLOR.a * 4.0) * COLOR.rgb * 4.0;
+	vec2 one = vec2(1.0 / kits, 1.0);  // gradients given: fract() jumps between cells
+	vec4 c = textureGrad(facades, vec2(UV2.x + fract(UV.x), fract(UV.y)) * one, dFdx(UV) * one, dFdy(UV) * one);
+	float own = hash(floor(UV) + 0.5);  // no two windows the same
+	ALBEDO = mix(vec3(dot(c.rgb, vec3(0.2126, 0.7152, 0.0722))), c.rgb, COLOR.a * 4.0) * COLOR.rgb * (4.0 + (own - 0.5) * (1.0 - c.a));
 	float lit = step(1.0 - 0.3 * window_light.y, hash(floor(UV)));
-	EMISSION = vec3(1.0, 0.57, 0.17) * window_light.x * lit * (1.0 - c.a);
-	ROUGHNESS = 0.9;
+	// A tower's rooms: dimmer than a drawn curtain, and in colder light too.
+	vec3 room = UV2.x < 1.5 ? vec3(1.0, 0.57, 0.17) : mix(vec3(0.3, 0.2, 0.09), vec3(0.2, 0.22, 0.24), own);
+	EMISSION = room * window_light.x * lit * (1.0 - c.a);
+	ROUGHNESS = mix(0.15, 0.9, c.a);
+	SPECULAR = mix(1.0, 0.5, c.a);
 }

@@ -65,7 +65,8 @@ top of the v1 code one v2 milestone at a time (progress below);
   `playthrough_idle` loses; `soak` runs 15 minutes of fight.
 - User fixes after M11: the monster handles a mech above `reach_height`
   (ranged only, or topples the building it stands on: `MonsterBrain.reaches`,
-  `monster_perch`); an EMP (signal lost) takes all control like a stun;
+  `monster_perch`); a mech that is `Mech.disabled()` (overheated, signal
+  lost, stunned, held) locks up whole, the pilot's head too;
   debris chunks and decals never disappear: settled chunks bake into
   `DebrisPool` MultiMesh blocks, decals leaving the pool into quads
   (`VfxManager._bake`) (DEVIATIONS v2.29 to v2.31).
@@ -339,10 +340,11 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `set_pieces` scenario, `test_set_pieces`; capture token "shatter".
 - P6d S6a mission maps: `RunMapConfig.map_half_for(node)` (Small, Medium,
   Large: 1.5, 2.5, 4 km half), `Arena.map_half` (capture token "map:<m>"),
-  `GameState.map_half`; the arena's `streamer` (`Arena._build_outskirts`:
-  `WorldGen` `core_half` / `offset` / `zone_override`) fills the map around
-  the fight core; `ChunkStreamer.set_focus(..., extra)` keeps real buildings
-  around the monster, `near_ready()` holds the loading screen;
+  `GameState.map_half`; the arena's `streamer` (`Arena._build_streamer`)
+  fills the whole map from the plan the fight core stands on;
+  `ChunkStreamer.set_focus(..., extra)` keeps real buildings
+  around the monster, `near_ready()` holds the loading screen, `load_now(s)`
+  then spends up to `s` seconds behind it on the far rings;
   `MissionDef.start_distance` puts a Hunt's monster 1 to 3 km off
   (`Arena.monster_start`); `mission_map` scenario.
 - P6d S6b dense dressing: `ScatterDef` kinds (`data/world/scatter/`; models
@@ -357,20 +359,19 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   make a chunk's dressing; `ScatterField.request` loads the models on the
   loader's threads (a load from a pool worker leaks its token at exit).
   `test_scatter` counts the density targets.
-- P6d S6c ambient life and impostors: `AmbientSim` (RefCounted: cars and
-  people on the core's street lines, in straight legs from `t` at `since`;
-  flee, evacuate, abandon, `crush`) and `AmbientLife` (the city's
-  `ambient`: two MultiMeshes whose shaders move each agent from its anchor
-  on the `ambient_now` global, `ambient_motion.gdshaderinc`; the crowd's
-  poses baked from `civilian.glb`, `tools/derive_civilian.py`), tuned in
-  `data/city/ambient.tres` (`AmbientConfig`), shown at
-  `QualityPreset.ambient_life` times the governor's AMBIENT knob; people
-  walk in crowds (`AmbientSim.group` takes the turns). Capture token
-  "street" looks down an edge street. Tree kinds draw their `LOD_`
-  billboards past `ScatterDef.impostor`. `perf_streaming_sprint` is the
-  100 m/s hitch test; `perf_dense_*` gate main-view draw calls and
-  triangles only under a display (`xvfb-run godot --path . <scene>`).
-  Captures turn the governor off (software rendering would degrade it all).
+- P6d S6c ambient life: `AmbientSim` (RefCounted, stepped on a worker: cars
+  and people in straight legs from `t` at `since` along the `StreetPlan`'s
+  streets; `row(i)` is what the GPU gets) and `AmbientLife` (the city's
+  `ambient`: four MultiMeshes, near and far cars and people, whose shaders
+  move each agent on the `ambient_now` global, `ambient_motion.gdshaderinc`;
+  the crowd's poses baked from `civilian.glb`, `tools/derive_civilian.py`),
+  tuned in `data/city/ambient.tres` (`AmbientConfig`), shown at
+  `QualityPreset.ambient_life` times the governor's AMBIENT knob. See "the
+  city and its streets" below. Capture tokens "street" (calm) and "panic".
+  `perf_streaming_sprint` is the 100 m/s hitch test; `perf_dense_*` gate
+  main-view draw calls and triangles only under a display (`xvfb-run godot
+  --path . <scene>`). Captures turn the governor off (software rendering
+  would degrade it all).
 - P6e S7 effects core: `EffectBudget` (`VfxManager.budget`: live particles
   by category against per-category shares of the sustained and peak caps,
   priority (behind the camera is LOW, scale 2+ HIGH), distance LOD, a peak
@@ -468,14 +469,20 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `test_assets` checks). `tests/capture/cockpit_capture.tscn` shoots the
   cockpits and all seven screens (`-- --state=battle --cockpits=<id>
   --capture-out=<dir>`, ~75 s).
-- User request: split windows never cut the glass HUD. `HudCanvas` is one
-  canvas over the whole window (`CockpitDef.hud_rect`), laid over the
+- User requests on the glass HUD (whole in split windows, nothing on metal,
+  Evangelion's screen grammar without its names or marks, one amber hue,
+  triangles, English only, set in B612): `HudCanvas` is
+  one canvas over the whole window (`CockpitDef.hud_rect`), laid over the
   finished picture by `PostFx` through `Cockpit.hud_projection`; each fixed
   widget draws inside a zone on one pane (`HudCanvas.lay_out`: `nav`,
-  `alerts`, `foot`, `side`), warnings through `_alert_slot`, and marks on the
-  world cross the pillars. A new widget goes in a zone, never at a fixed
-  spot. A pane's `opening` in the bank is what the eye sees of it:
-  `test_cockpit_variants` checks it against the built cockpit.
+  `alerts`, `foot`, `side`), warnings through `_alert_slot`. What is not
+  wholly on one intact pane is not drawn (`_put`, `_shown`; the shader masks
+  lines on the world with `panes`); where a pillar hides the reticle, wedges
+  beside it point at the aim. A new widget goes in a zone, never at a fixed
+  spot, and draws through `_slab`, `_titled`, `_block`, `_tag`. A pane's
+  `opening` (and `more_glass`) in the bank is what the eye sees of it:
+  `test_cockpit_variants` checks it against the built cockpit. Danger is
+  told by solid, blinking and striped blocks, never by a second colour.
 - User request: the cockpits are dark and grimy inside. The kit's textures
   are repainted by `tools/derive_cockpit_kit.py` (`PAINT`, `PROP_PAINT`:
   how bright each paint's middle tone may be). The cabin is on
@@ -483,6 +490,24 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   light; `Cockpit._update_light` lights it: a dim lamp in the alert's
   colour, the screens' glow, and daylight through the window that follows
   the sky (`daylight` also dims what sticks to the glass).
+- User requests, the city and its streets (DEVIATIONS has the why):
+  `StreetPlan` (RefCounted, thread safe: `streets`, `blocks`, `within(area)`)
+  cuts the land into uneven blocks at odd angles; `WorldGen` (one for the
+  core and the chunks: `generate(c)`, `within`, `lamps`, `scatter`) fills
+  them with lots turned to their street, `CityGenerator.plan` adds the
+  core's landmark, highway and hazards. Nothing may assume a grid or an
+  upright box: use `Building.outline()` and a street's `point(t, across)`.
+  Towers are archetypes `tower_glass / _stone / _fins` and `landmark` in
+  `WorldLayout.centre`, on kits made by `fetch_city.py` and
+  `derive_city_kit.py`. Street life: traffic keeps lanes, lights and
+  headways until a danger alarms it (`AmbientSim._alarmed`), then drivers
+  race and crash (`_race`, `_crash`, `_bail`) and people run, hide or
+  freeze; `StreetRemains` keeps every wreck, body and blood mark for good (only
+  added to: never pool or remove them). `StreetLamps` (the city's `lamps`):
+  a real shadowless light per lamp post near the player, by
+  `TimeOfDayDef.street_light` and `QualityPreset.lamp_reach`, dark once its
+  post falls or its district loses power; cars get lights at night
+  (`AmbientLife._with_lights`).
 - P7e R2 audio: every sound is a recording. `tools/fetch_audio.py` lists the
   sources (Freesound CC0 / CC-BY, Kevin MacLeod's music; `assets/_source/`),
   `tools/derive_audio.py` holds a recipe per sound (cuts, speeds, layers),
@@ -681,7 +706,7 @@ script, scene and resource so they all get parsed.
 - **X2 Diegetic HUD:** Flat overlay HUD removed (`Hud` is a `Node`, F3 `DebugOverlay` gated to debug builds only); glass projection (`Cockpit.project_world_to_glass`), `HudCanvas` over the whole window, 7 screens S1..S7 (`CockpitScreen`), `ConditionEventBank` (12 events), strict zero-enemy-health audit (`HudWidgetRegistry`).
 - **X3 Cockpit variants:** `CockpitDef` / `CockpitBank` (`data/mech/cockpit_bank.tres`) with 6 layouts, `GlassRegion` hit exposure multiplier, Hangar/Shop slot integration, save v9.
 - **X4 Vision assist:** `SensorTierDef` / `SensorTierBank` (`data/mech/sensor_tiers.tres`), tiered target/part frames, exact attack-shape `DangerZone` overlays, structural analysis, smoke/fog wireframe vision, ECM/weather/sensor degradation, pooling & frame cap.
-- **X5 Alert language & gameplay hooks:** Priority banners with anti-spam cooldowns, phase title cards, sound-only comms (`Comms`), `SyncSystem` (0–100% sync ratio), `EmergencyPower` (5-min reactor-loss countdown), `AnalysisScan` (tiered weak-point/structural reveal), `PatternReadout`, deterministic `BriefingConsensus` (3-node vote), live S7 pilot vitals.
+- **X5 Alert language & gameplay hooks:** Priority banners with anti-spam cooldowns, phase title cards, sound-only comms (`Comms`), `SyncSystem` (0–100% sync ratio), `AnalysisScan` (tiered weak-point/structural reveal), `PatternReadout`, deterministic `BriefingConsensus` (3-node vote), live S7 pilot vitals.
 - **X6 Enemy mech core:** `EnemyMechDef`, `PilotProfile` (5 tiers, >=0.25 s reaction floor, accuracy caps, mandatory telegraphs), 7 archetypes, 9 chassis silhouettes, 12-state `EnemyMechAI`, `Mech.spawn_enemy` reusing player damage/heat/power/ammo rules on `ENEMY_MECH_HITBOX`, qualitative visual damage flags, zero enemy health display.
 - **X7 Mech missions, Rival, drops:** `MissionDef` Duel / Skirmish / Raid Defence + deterministic mid-mission Ambush, `SquadBuilder` (2–4 mech lances), persistent `RivalState` (2–3 nodes, bounded adaptation & escape escalation, save v10), `DropResolver` & `DropConfig` (tier rates, <=1.5x clean-disarm guarantee, Legendary Ace/Rival only, unlocked pool, zero monster drops), keep-one `SalvageOffer` + `FightMenu` UI, `BotPilot._poll_enemy_mechs`.
 - **X8 Impact expansion:** `BuildingArchetype` collapse timeline stages (`crack -> groan -> shed -> fall -> dust_pulse -> settle`), weighted Voronoi `FracturePatterns` (>=50% large-chunk mass + small shards), `ShockwaveManager` (cars hop, windows burst cascade, lamp/tree sway, birds scatter, ground tremor, debris displacement, 1–3 aftershocks, kilometre-scale dust columns), audio distance delay (`d/(343*4)` cap 1.5 s), LF `impact_rumble`, music ducking, `concussion_ring` honoring `Settings.concussion_audio`, heavy-telegraph contrast beats.
@@ -700,7 +725,7 @@ for any bound slot, `is_real` only for real ones. Attributions are generated
 into `CREDITS.md` and `data/art/credits.json` (`CreditsMenu`). What each A
 milestone added:
 
-- **A0–A1 Infrastructure & Art Lock:** `ContentRegistry` autoload, `tools/check_assets.sh`, `tools/gen_credits.py`, `tools/prune_unused.py`, `tools/asset_coverage.gd`, `ArtPalette` (`data/art/palette.tres`), `GradingPreset` (`data/art/grading/{dawn,day,dusk,night,overcast,storm}.tres`), `ui_theme.tres` with OFL-1.1 fonts (`BarlowCondensed`, `ChakraPetch`, `ShareTechMono`), `scenes/lookdev/style_test.tscn`.
+- **A0–A1 Infrastructure & Art Lock:** `ContentRegistry` autoload, `tools/check_assets.sh`, `tools/gen_credits.py`, `tools/prune_unused.py`, `tools/asset_coverage.gd`, `ArtPalette` (`data/art/palette.tres`), `GradingPreset` (`data/art/grading/{dawn,day,dusk,night,overcast,storm}.tres`), `ui_theme.tres` with OFL-1.1 fonts (B612 and B612 Mono, the one typeface of the game), `scenes/lookdev/style_test.tscn`.
 - **A2 Materials, Skies & Decals:** 8 Poly Haven CC0 PBR surface sets (`worn_asphalt`, `hangar_concrete_floor`, `rock_face_03`, `metal_plate_02`, `sparse_grass`, `sand_01`, `snow_02`, `volcanic_rock_tiles`, `brown_mud_02`, `brown_leather`), 6 Poly Haven CC0 1K HDRIs, detail normal maps, trim sheets, impact decals, and windshield crack/splatter/grime maps.
 - **A3 Audio Core:** 106 combat/mech/monster/cockpit/UI SFX events (172 44.1 kHz 16-bit PCM WAV files, -3 dBFS peak, 33 frequent events with 3-variant `AudioStreamRandomizer` pools, 48-voice cap; the files are recordings since P7e).
 - **A4 Cockpit & HUD:** 6 Blender-authored cockpit interior GLBs (`assets/models/cockpit/`) with required mounts/hotspots + 26 CC-BY-3.0 Game-Icons SVG/PNG HUD glyphs.
