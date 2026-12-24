@@ -4328,6 +4328,3266 @@
         "ph_modular_electric_cables",
         "ph_power_box_01"
       ]
+    },
+    {
+      "id": "fs_165394",
+      "name": "Heavy Machine Gun",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/ShawnyBoy/sounds/165394/",
+      "author": "ShawnyBoy",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_165394.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "b453b770b3d04c26ca3df9d4995138cf227221556f3ce9e76aae2e93f17ecdb3"
+    },
+    {
+      "id": "fs_39071",
+      "name": "heavy.burst.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/alienbomb/sounds/39071/",
+      "author": "alienbomb",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_39071.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "74b7e108e9d6b8d90145eb14e2d491aa17018f41e03f2353c72fb141a9888f05"
+    },
+    {
+      "id": "fs_415912",
+      "name": "Heathers Gunshot Effect2.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/okieactor/sounds/415912/",
+      "author": "okieactor",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_415912.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "59e3fa06a9931120f1ce6ed552bf19e6f5fa010b86f953adaa1ec941d4f5a1aa"
+    },
+    {
+      "id": "fs_423114",
+      "name": "Guns & Explosions Album - Hand Gun 6.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/OGsoundFX/sounds/423114/",
+      "author": "OGsoundFX",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_423114.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "0778e0239efe9f50bf26c11efae9c6619d8fd7467b794b81ae02ec7d6f9cd3e4"
+    },
+    {
+      "id": "fs_187767",
+      "name": "Cannon Shot",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/qubodup/sounds/187767/",
+      "author": "qubodup",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_187767.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "4710f7fe566f3367f5630544daceb18a1216dd9c359ccb87fe940bd0c97ee858"
+    },
+    {
+      "id": "fs_239135",
+      "name": "Tank Shots",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/qubodup/sounds/239135/",
+      "author": "qubodup",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_239135.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "1f1a4224804266e92425239491ee56984ecf38edfa7a9f290cc458671204e9e5"
+    },
+    {
+      "id": "fs_448002",
+      "name": "cannon.mp3",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Kneeling/sounds/448002/",
+      "author": "Kneeling",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_448002.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "d9222f86af659457d9594eca45b586c0e3abbcfc79d43c87bb178dab48562a56"
+    },
+    {
+      "id": "fs_773873",
+      "name": "shotgun shoot",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/MrGungus/sounds/773873/",
+      "author": "MrGungus",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_773873.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "937c6bcf1adb224340c7f3a40e4a584756f1572b5cf32d191348a297254df1e1"
+    },
+    {
+      "id": "fs_418435",
+      "name": "shotgun with clink.mp3",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/CraftyIndividual/sounds/418435/",
+      "author": "CraftyIndividual",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_418435.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "ed6b2a76db97938030405c3d2c157f795feb7a2d81c552b57ab19b176678d752"
+    },
+    {
+      "id": "fs_609587",
+      "name": "Grenade Explosion SFX (medium-sized, meaty, realistic)",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/unfa/sounds/609587/",
+      "author": "unfa",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_609587.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "e2968702f0d97e09f0725a5fe418bccec2525b7f71da7e0384a3dfffba5bb9c2"
+    },
+    {
+      "id": "fs_153492",
+      "name": "MiniGun Shooting (Awesome Sound)",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Steelskull/sounds/153492/",
+      "author": "Steelskull",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_153492.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "8c97863fcba1970b9e30b7410aab392fcd68b0d070e23e8686ff54501723383c"
+    },
+    {
+      "id": "fs_98331",
+      "name": "minigun.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/pgi/sounds/98331/",
+      "author": "pgi",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_98331.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "d55e99bf1c9f7663063e5a8a3eb60699c6a10a2da8a9ef7b97f4fac6e805857c"
+    },
+    {
+      "id": "fs_214990",
+      "name": "Laser blast x3",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/peridactyloptrix/sounds/214990/",
+      "author": "peridactyloptrix",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_214990.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "076763cfd1a6a9dcde32bdd0946f80f6b62bff8442031ac4205e179f3dfc6344"
+    },
+    {
+      "id": "fs_330293",
+      "name": "Sci-fi gun shot x6",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/humanoide9000/sounds/330293/",
+      "author": "humanoide9000",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_330293.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "a5bb4ef458a632ba663d0c8e5934c89d7a62ebd4641ac3d906e8f47e76193849"
+    },
+    {
+      "id": "fs_427396",
+      "name": "Plasma - Lazer Pistol Gun Shot 1",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Erokia/sounds/427396/",
+      "author": "Erokia",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_427396.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "7b2cc21e9cfabe6960b99c7474f4d4b24bf69972e5251a733f53ca812036608e"
+    },
+    {
+      "id": "fs_15350",
+      "name": "PLASMA RIFLE ROUND.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Ch0cchi/sounds/15350/",
+      "author": "Ch0cchi",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_15350.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "f8d29516a58cad5a05d2ea089ee43e690d8952d0ab9a79698a16385446474508"
+    },
+    {
+      "id": "fs_440147",
+      "name": "SciFi Gun - Mega Charge Cannon",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/dpren/sounds/440147/",
+      "author": "dpren",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_440147.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "8d199d29acc9d3a7ec606563e079ad0b0f7c52de88b017b14040e5ad8fbd3ff3"
+    },
+    {
+      "id": "fs_162260",
+      "name": "Railgun - Extremely LOUD Cannon",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/qubodup/sounds/162260/",
+      "author": "qubodup",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_162260.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "b486a463154ac4dd68045e3843735c85ab46b708ae4866f1ad214555375b09f1"
+    },
+    {
+      "id": "fs_423118",
+      "name": "Guns & Explosions Album - Railgun - Shot 6.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/OGsoundFX/sounds/423118/",
+      "author": "OGsoundFX",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_423118.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "24c3ef67fbcbbaa45d93393715b11879e46fda8a4617303dabd639fd1839c6a0"
+    },
+    {
+      "id": "fs_100772",
+      "name": "Huge rocket launcher.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/CGEffex/sounds/100772/",
+      "author": "CGEffex",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_100772.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "2c278c3b1f11eb2eeb6644a20f908cf42e12ef6abeaa05dee91f6fda810887a2"
+    },
+    {
+      "id": "fs_146770",
+      "name": "Rocket Boost Engine Loop.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/qubodup/sounds/146770/",
+      "author": "qubodup",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_146770.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "23989578e6bc77b24c8f238fbc482a623188277812ddc54d5907e5eae4bad749"
+    },
+    {
+      "id": "fs_199929",
+      "name": "Drill",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/thedapperdan/sounds/199929/",
+      "author": "thedapperdan",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_199929.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "e5c6ecfd080e8d3c50c2d43a91fc377996a710ef03abc3e4d452e7e3f0b37573"
+    },
+    {
+      "id": "fs_452768",
+      "name": "Scifi_Generator_Lp",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Euphrosyyn/sounds/452768/",
+      "author": "Euphrosyyn",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_452768.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "3ac985b99ba4612a68647813b2a445339ef833783d663d703d6cfe21d73ed86b"
+    },
+    {
+      "id": "fs_475135",
+      "name": "FX - Swoosh - Low Pitch",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/bolkmar/sounds/475135/",
+      "author": "bolkmar",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_475135.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "f618f47f61005225e6442e2b0e385fd0b3950b307fd932fee4497bb663885278"
+    },
+    {
+      "id": "fs_175677",
+      "name": "Raging Semi-Whoosh",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Tomlija/sounds/175677/",
+      "author": "Tomlija",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_175677.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "c9d590e639f447489d49fce80cb32886b7d391f56184ed8086a55d327ad199eb"
+    },
+    {
+      "id": "fs_697432",
+      "name": "Heavy Whoosh, Swoosh, Low, sfx, effect",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/FALL-E/sounds/697432/",
+      "author": "FALL-E",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_697432.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "06530205f291d44761434164b9879d7580694356c7c4d5b51fb3894839a8ee87"
+    },
+    {
+      "id": "fs_730959",
+      "name": "Heavy Whoosh",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/SoundBiterSFX/sounds/730959/",
+      "author": "SoundBiterSFX",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_730959.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "4fcd399e968a623ad49ca0e0ad4a09401aef3363c71e97e76f3281effe41ca33"
+    },
+    {
+      "id": "fs_794818",
+      "name": "SWSH_Swish Of Heavy Stick.Artificial 1_EM",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/newlocknew/sounds/794818/",
+      "author": "newlocknew",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_794818.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "67f9e0e6befd14216fb7c1fdd1b13c2cddc4a47384ef98e3275dfb8589b95189"
+    },
+    {
+      "id": "fs_338969",
+      "name": "massive metal hit.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/tim.kahn/sounds/338969/",
+      "author": "tim.kahn",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_338969.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "d1b1aeb0e3a4a5b68157775f46effb0201580b4f6d2a1a5e286994e5f8e23e33"
+    },
+    {
+      "id": "fs_244983",
+      "name": "ANI Big Pipe Hit",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/ani_music/sounds/244983/",
+      "author": "ani_music",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_244983.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "ff93844c194107290b677462bcda2c0c7fc972975a3e747a3d6fae75b181e740"
+    },
+    {
+      "id": "fs_430977",
+      "name": "Big impact.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/AudioPapkin/sounds/430977/",
+      "author": "AudioPapkin",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_430977.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "76b8435cf9f536ed689c774e111341b3e89ed0bcf8f75394757055844642aa42"
+    },
+    {
+      "id": "fs_493916",
+      "name": "Intense Punch",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/damnsatinist/sounds/493916/",
+      "author": "damnsatinist",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_493916.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "aef474e7f13fefc9f43f70caac5eabe302c7112f8bf5e77309ef37f08404fda9"
+    },
+    {
+      "id": "fs_536104",
+      "name": "Sword Hit Heavy",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/EminYILDIRIM/sounds/536104/",
+      "author": "EminYILDIRIM",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_536104.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "40337498f8ceda78d7b4a52559cfacc53a57d77a299e5bd7b9a8d9b891cca490"
+    },
+    {
+      "id": "fs_530486",
+      "name": "Metal Impact",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Rickplayer/sounds/530486/",
+      "author": "Rickplayer",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_530486.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "5df63116a0f874c6858f5bdf13a3456dd71e4a11703f0eb35d28ad7a30d9617f"
+    },
+    {
+      "id": "fs_103632",
+      "name": "Large Anvil & Steel Hammer 4.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Benboncan/sounds/103632/",
+      "author": "Benboncan",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_103632.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "e3a359040c04b7d203d8a56e3874e4704fb212840ce4ce522bb0e8138dcd2460"
+    },
+    {
+      "id": "fs_206078",
+      "name": "heavy steel noise 02 130903_00.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/klankbeeld/sounds/206078/",
+      "author": "klankbeeld",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_206078.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "26f76459ecdc9363a427d3b2598f7f6cd3e7cb7403b86653e2b91f20ab96cb69"
+    },
+    {
+      "id": "fs_872962",
+      "name": "Small Metal Drop on Portable Grill Surface",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/loganzsound/sounds/872962/",
+      "author": "loganzsound",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_872962.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "d9aef10245a211f336d2b4aebc9d9f14b0177d8060c52c5a96fcde945fb09ada"
+    },
+    {
+      "id": "fs_675486",
+      "name": "S35-22 Steel girders wrench and tear; creaking metal.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/675486/",
+      "author": "craigsmith",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_675486.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "03f938e7b51e4b1c0de402bba7e55db0cb6701536bd54c6c8bfebb8082af2d62"
+    },
+    {
+      "id": "fs_481787",
+      "name": "Metallic groan long.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Crinkem/sounds/481787/",
+      "author": "Crinkem",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_481787.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "b78206f33f2781bc7bfa7c94c8812f5775834cb52ca740da2ac6166260daead9"
+    },
+    {
+      "id": "fs_123253",
+      "name": "MechanicalClamp.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Skullsmasha/sounds/123253/",
+      "author": "Skullsmasha",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_123253.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "2bfeb21558e83dade90a12769b2723c3fe8bf548ecce6f583d5c95b145c6deef"
+    },
+    {
+      "id": "fs_180480",
+      "name": "chair hydraulic.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/tim.kahn/sounds/180480/",
+      "author": "tim.kahn",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_180480.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "465095a69f53de2e27b1d492a69eaedd2b7d484cd9ceabd23f0b4328f661faf2"
+    },
+    {
+      "id": "fs_739197",
+      "name": "Sci-Fi Mechanical Door",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/CheatinSloth/sounds/739197/",
+      "author": "CheatinSloth",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_739197.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "9f7991310460dd0b270597df6a7d790a7443c4da9c1ea02be6ed4b9374da3d2d"
+    },
+    {
+      "id": "fs_177153",
+      "name": "Various Servo Sounds",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/ABStudios/sounds/177153/",
+      "author": "ABStudios",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_177153.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "b45d9144dad36a88164f1226049132c8ae48dc3d68148cabff42211a5d65a6e2"
+    },
+    {
+      "id": "fs_591529",
+      "name": "Ratchet Wrench Fast Multiple",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Rudmer_Rotteveel/sounds/591529/",
+      "author": "Rudmer_Rotteveel",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_591529.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "f48e30564911c14252dd112e2f73924317af1b769b6a79100b566c8a528610f0"
+    },
+    {
+      "id": "fs_813056",
+      "name": "Big robot footstep",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/AudioPapkin/sounds/813056/",
+      "author": "AudioPapkin",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_813056.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "ec26ca783f6133d9e6e1408387884f862ac9ff7c9dfb94c2bbfe1fc5cc4a1aff"
+    },
+    {
+      "id": "fs_813053",
+      "name": "Big robot footstep 002",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/AudioPapkin/sounds/813053/",
+      "author": "AudioPapkin",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_813053.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "ccf9d7ccfd48d08b8903cd8548b320eabcac754fd56dafe667ca733ec94ddffa"
+    },
+    {
+      "id": "fs_813055",
+      "name": "Big robot footstep 004",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/AudioPapkin/sounds/813055/",
+      "author": "AudioPapkin",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_813055.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "f4fdf7a324d4aba1082abc3390e109372ee8c6a344b1725ea54ec7caaac47e92"
+    },
+    {
+      "id": "fs_815039",
+      "name": "Big robot footstep 005",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/AudioPapkin/sounds/815039/",
+      "author": "AudioPapkin",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_815039.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "0571c1c12a281de1147f241f403db628792fde212fb7577ffff9354c0c6f368c"
+    },
+    {
+      "id": "fs_733736",
+      "name": "50Hz  electrical mains hum",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/chungus43A/sounds/733736/",
+      "author": "chungus43A",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_733736.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "88d1dafb20a7252c6d7cfb562267c8eeceafa79c8db1692d939416e0d0d3e2f6"
+    },
+    {
+      "id": "fs_541812",
+      "name": "60Hz_Tube_Radio_Hum.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/hetanoyokozuki/sounds/541812/",
+      "author": "hetanoyokozuki",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_541812.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "c18ec97bd69e905dbb09601fb527e9528b63f6d81cbb055103b7851c5c9671c8"
+    },
+    {
+      "id": "fs_205966",
+      "name": "Medium Wind",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/kangaroovindaloo/sounds/205966/",
+      "author": "kangaroovindaloo",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_205966.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "9fbb1efa258d3a6d45a26f4bee3bad0223f943b1b22932ec6b398dcceebc1e76"
+    },
+    {
+      "id": "fs_119741",
+      "name": "Steam Hiss.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/jesabat/sounds/119741/",
+      "author": "jesabat",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_119741.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "7fa04b1acf6152c97bf1657cd1e05e866c4d9babb1ac295cc138f5aa4fbba581"
+    },
+    {
+      "id": "fs_457294",
+      "name": "Air (or steam) pressure release",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/brunoboselli/sounds/457294/",
+      "author": "brunoboselli",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_457294.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "c515dc4a80d13b85576862a3af25e8dcb98209998f80a19fb5575a43de2d39e9"
+    },
+    {
+      "id": "fs_257229",
+      "name": "charging power",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/JavierZumer/sounds/257229/",
+      "author": "JavierZumer",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_257229.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "29db12f35eb923d40007cc8798ea8a1cac6bae347a8adab130b58e30255f23da"
+    },
+    {
+      "id": "fs_172631",
+      "name": "Power Up Charge [Remix of LegoLunatic's Charged laser 151243]",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/qubodup/sounds/172631/",
+      "author": "qubodup",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_172631.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "47b6837829136fd385eaa2f72c0dcaae62cd2e268486613ba5d633d5f1578d4a"
+    },
+    {
+      "id": "fs_610361",
+      "name": "Charge up",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/BrickDeveloper171/sounds/610361/",
+      "author": "BrickDeveloper171",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_610361.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "48f14a084653e7ca6e95bd89fedd0d9d0047e81046b8c002d704c63be7b688e5"
+    },
+    {
+      "id": "fs_844244",
+      "name": "Electric Failure \u2013 High Voltage Power Down #2 ATP2 (CC0)",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/ATP2-kh/sounds/844244/",
+      "author": "ATP2-kh",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_844244.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "fs_169994",
+      "name": "Power Down",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/peepholecircus/sounds/169994/",
+      "author": "peepholecircus",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_169994.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "0ade6ca24cc9fbc37904f45dff5fc67b182e7249c145f5a9b077c7c274270d8a"
+    },
+    {
+      "id": "fs_207321",
+      "name": "Machine Shutdown",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/PatrickLieberkind/sounds/207321/",
+      "author": "PatrickLieberkind",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_207321.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "b2c9918059898fc44eda12f8a4591a844d01b4037c3e2a802db8fd8a978bf85d"
+    },
+    {
+      "id": "fs_248150",
+      "name": "Deepest Boom Yet",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/hykenfreak/sounds/248150/",
+      "author": "hykenfreak",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_248150.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "939d99bc0d83d065318474b7a483653729bfb88c0ad39e0336b7e4fedbcc56d5"
+    },
+    {
+      "id": "fs_222517",
+      "name": "Dramatic Hit",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/qubodup/sounds/222517/",
+      "author": "qubodup",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_222517.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "ea287ed10de1c97e913c134e4ffaa2bf3ae3f8822ae673b46d35ed77dde0d699"
+    },
+    {
+      "id": "fs_832414",
+      "name": "Factory Warning Buzzer",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/qubodup/sounds/832414/",
+      "author": "qubodup",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_832414.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "36b798f34ec06999ff8de1377055516f1ad4b7423733fdc1db2474f0ad7e69aa"
+    },
+    {
+      "id": "fs_420661",
+      "name": "Alarm Siren, Fast Oscillations",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Kinoton/sounds/420661/",
+      "author": "Kinoton",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_420661.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "c3706e2906da2d5004efe95c776cf82b3114513501aa37dc001b6028108acbf9"
+    },
+    {
+      "id": "fs_216090",
+      "name": "Bad Beep (Incorrect)",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/RICHERlandTV/sounds/216090/",
+      "author": "RICHERlandTV",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_216090.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "ff3c21fd9b91d48ca0330967bbbc0d7b4f0542d791f4a5177bb1f54cec52b394"
+    },
+    {
+      "id": "fs_429677",
+      "name": "Bleep",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Posontic/sounds/429677/",
+      "author": "Posontic",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_429677.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "dd9cc21b360cad88e2d05adb5701e0061c1e631f38cbde1afae95f66e4ea7839"
+    },
+    {
+      "id": "fs_189327",
+      "name": "missile lock on sound",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Alxy/sounds/189327/",
+      "author": "Alxy",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_189327.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "e699db38a0cb7229e577f101d3d16d51af1a7bab10f680a7caa6b5bad65b5fe6"
+    },
+    {
+      "id": "fs_132560",
+      "name": "Electronic_Powerup.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/StephenSaldanha/sounds/132560/",
+      "author": "StephenSaldanha",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_132560.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "9fe3fc6bbf1cab59b476a62341194177579440ff5380037ceabfcb167cc5d9f5"
+    },
+    {
+      "id": "fs_277031",
+      "name": "UI Completed Status Alert Notification SFX003.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Headphaze/sounds/277031/",
+      "author": "Headphaze",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_277031.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "eb10444cc1c81edf46a8331d1315647734d6c0b2643f662ce1a906f8e40f4c39"
+    },
+    {
+      "id": "fs_134964",
+      "name": "wipers.WAV",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/jjastr1/sounds/134964/",
+      "author": "jjastr1",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_134964.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "8b0613167742384fed63e60a372aa8f4cd4b25e0be769879b5cb92aa1fdab146"
+    },
+    {
+      "id": "fs_422623",
+      "name": "Crack and Crunch",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Aurelon/sounds/422623/",
+      "author": "Aurelon",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_422623.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "aa723140714a54fcf923450a057dd5c4e89460897694a717e52fca9a25c8fa2a"
+    },
+    {
+      "id": "fs_329744",
+      "name": "Ice break",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/humanoide9000/sounds/329744/",
+      "author": "humanoide9000",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_329744.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "9f574e4202828a33862f5df24a37cfaaddc985c78253365e2e6291a79ae1fb5b"
+    },
+    {
+      "id": "fs_446115",
+      "name": "Wet Splat",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/JustInvoke/sounds/446115/",
+      "author": "JustInvoke",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_446115.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "0c84caf7d5cfe095fea89e41bf142b66c14fa365822d7bff10c30d3a884e0d74"
+    },
+    {
+      "id": "fs_213148",
+      "name": "Click",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/complex_waveform/sounds/213148/",
+      "author": "complex_waveform",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_213148.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "5f2597452168f05f80093a950a070add3e99bb73038907ddcf6bdb70efc82089"
+    },
+    {
+      "id": "fs_536108",
+      "name": "UI Click",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/EminYILDIRIM/sounds/536108/",
+      "author": "EminYILDIRIM",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_536108.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "54bbcd13004dbfe1c0857a392e8cddf9d3b2e820851eaa33c1cbd0e3152eeecf"
+    },
+    {
+      "id": "fs_445109",
+      "name": "Mud Splat",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Breviceps/sounds/445109/",
+      "author": "Breviceps",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_445109.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "6bd5816d9b15497cdc6179f8a95c342d874ea292b9bb2e4cfed31ac78bf1a994"
+    },
+    {
+      "id": "fs_167073",
+      "name": "Squelchy squirt",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/DrMinky/sounds/167073/",
+      "author": "DrMinky",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_167073.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "92a83724e35a8631c4d20b407e5c6ce0bede046a9af2ca95d80651789fdc6d30"
+    },
+    {
+      "id": "fs_414296",
+      "name": "goreSplat.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/ThefitzyG/sounds/414296/",
+      "author": "ThefitzyG",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_414296.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "2c934ef0194de334b653e95a9fabc670ba67db8c5490080c78fae5a653f093e3"
+    },
+    {
+      "id": "fs_333910",
+      "name": "Breaking bones.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/ScouseMouseJB/sounds/333910/",
+      "author": "ScouseMouseJB",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_333910.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "7c874df6604249caa62e0e46bb087a722caa066147841272346347e4d53424cd"
+    },
+    {
+      "id": "fs_202094",
+      "name": "Acid Bubbling.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/spookymodem/sounds/202094/",
+      "author": "spookymodem",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_202094.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "22cabc5eeb129a5bdf04d20518fdfa5665d1ac77291ae976eb315f0820ae1f78"
+    },
+    {
+      "id": "fs_315918",
+      "name": "electric zap.aiff",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/bevibeldesign/sounds/315918/",
+      "author": "bevibeldesign",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_315918.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "9e86aa120d43236f767d790718b3419ea8790b40c607ba11f3cb279e5abe6ce8"
+    },
+    {
+      "id": "fs_398274",
+      "name": "Electricity",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/FlashTrauma/sounds/398274/",
+      "author": "FlashTrauma",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_398274.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "6c0f9b942dbaeb0089994de8edce91a264e2f20ee7881441dbfacf3219b64bd8"
+    },
+    {
+      "id": "fs_32682",
+      "name": "lowvolt sparks.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/FreqMan/sounds/32682/",
+      "author": "FreqMan",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_32682.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "0e91b592bbab6ca6ecf84fae47d6fb52119224a87ee502cab1dd4df76131f820"
+    },
+    {
+      "id": "fs_702771",
+      "name": "Force Field 01.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/LilMati/sounds/702771/",
+      "author": "LilMati",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_702771.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "cccf7f35af9479a0485aa2b80a62478e49476af0fc01ceb9a5b661b60d7cf177"
+    },
+    {
+      "id": "fs_702772",
+      "name": "Force Field 02.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/LilMati/sounds/702772/",
+      "author": "LilMati",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_702772.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "1a8926f7bec3e2d28c7531220e6d34ae2dca3cdf0e7dccb48e3258b70c109a32"
+    },
+    {
+      "id": "fs_411749",
+      "name": "Bell Ding",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Natty23/sounds/411749/",
+      "author": "Natty23",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_411749.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "dd48873857093eb7a01f70cee23bc5584db9e35a542ad3de3194be5e5a25b7e4"
+    },
+    {
+      "id": "fs_110564",
+      "name": "EMP Blast.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/2887679652/sounds/110564/",
+      "author": "2887679652",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_110564.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "e9082b4246101882afb0b4bf58114f24e8cec993410353c981824460d3d58f2d"
+    },
+    {
+      "id": "fs_455304",
+      "name": "Tinnitus",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Klangkobold/sounds/455304/",
+      "author": "Klangkobold",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_455304.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "f22d5f88468a1971264401c51338c2a7f7649562e972d03f766e3ed5e4ec5f43"
+    },
+    {
+      "id": "fs_718259",
+      "name": "Sword Stab  Body Hit",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/-GeorgeDiamond-/sounds/718259/",
+      "author": "-GeorgeDiamond-",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_718259.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "5d8de7eb2526ea0fb1c50b83c3b5add2a413874658e687fc4f6171bd7dd8941b"
+    },
+    {
+      "id": "fs_234236",
+      "name": "Ripping Apart Carcass.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/ProductionNow/sounds/234236/",
+      "author": "ProductionNow",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_234236.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "42800a21a160b66be0f829d73918532df6d34a572d3766b36c162b93297c106e"
+    },
+    {
+      "id": "fs_234237",
+      "name": "Eating Juicy Meat.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/ProductionNow/sounds/234237/",
+      "author": "ProductionNow",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_234237.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "336264bf1989fe35dd54d264d67ca8b12d4cadd97c41078e3aeae2cf84212773"
+    },
+    {
+      "id": "fs_620354",
+      "name": "Whoosh+Sword_Hit Flesh.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/marb7e/sounds/620354/",
+      "author": "marb7e",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_620354.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "059681e11d09916812ef95930d2afa1ed364f26bf03f2dee2319afa1b790797f"
+    },
+    {
+      "id": "fs_216882",
+      "name": "squishes.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Eneasz/sounds/216882/",
+      "author": "Eneasz",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_216882.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "d09b18bde484ee9d52e969096b5d54c5f7ee116c2ec667c8d345aa49a4bd96f4"
+    },
+    {
+      "id": "fs_197772",
+      "name": "building_collapse02_close.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/onteca/sounds/197772/",
+      "author": "onteca",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_197772.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "f216e90894296ce608d0aa10baabd3d592bf406b8e8a3125b60b38bb2dc4bf63"
+    },
+    {
+      "id": "fs_197775",
+      "name": "building_collapse05_loud.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/onteca/sounds/197775/",
+      "author": "onteca",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_197775.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "5c7ff20ea1c1466eb844bb2f8812a80b699352d38813ca1ea7de8931cc1feee9"
+    },
+    {
+      "id": "fs_197773",
+      "name": "building_collapse01_distant_ceramic.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/onteca/sounds/197773/",
+      "author": "onteca",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_197773.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "93f8006af78cf622203358cd922713af4be7df6e4ee97feec702ba1d647c1221"
+    },
+    {
+      "id": "fs_222521",
+      "name": "Cracking Earthquake (cracking soil, cracking stone)",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/uagadugu/sounds/222521/",
+      "author": "uagadugu",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_222521.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "c0711d04a2c000e0dfbbd9284210056051920b1768b26403182f22d12703a0b8"
+    },
+    {
+      "id": "fs_506313",
+      "name": "Falling Bomb.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Daleonfire/sounds/506313/",
+      "author": "Daleonfire",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_506313.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "f78b6f58d79a87392e713a82c1f77442dcbd13c55e179fc8b766c8429a7fbbfb"
+    },
+    {
+      "id": "fs_703247",
+      "name": "Big falling debris (crash)",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/xkeril/sounds/703247/",
+      "author": "xkeril",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_703247.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "6d812be91eec9ceea5d4ad50ab8d0c290977be7f1a24f5ae25327dec0a94b944"
+    },
+    {
+      "id": "fs_703248",
+      "name": "Fall debris (crash)",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/xkeril/sounds/703248/",
+      "author": "xkeril",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_703248.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "8988e1ec331888665f59ad8fa08502da1dd36698edd057fc92cd9bfc46c1a49c"
+    },
+    {
+      "id": "fs_202098",
+      "name": "Falling Rock.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/spookymodem/sounds/202098/",
+      "author": "spookymodem",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_202098.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "19ed329f3a7ac18a107938b1e61e4e864e19fb8c858c972d57e7e16d1fb6241a"
+    },
+    {
+      "id": "fs_567249",
+      "name": "Bricks/Stones/Rocks/Gravel Falling",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/iwanPlays/sounds/567249/",
+      "author": "iwanPlays",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_567249.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "6fdc4ecbc4c1140d9354a64575892f57a5d476cf8b8421fdd2daa90a401342e4"
+    },
+    {
+      "id": "fs_336023",
+      "name": "Rocks.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/adamgryu/sounds/336023/",
+      "author": "adamgryu",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_336023.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "55857f7eca1d95fd4826e643c7ed9d95944145d945398b652e25f0d9d8c9e358"
+    },
+    {
+      "id": "fs_235968",
+      "name": "Explosion_01.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/tommccann/sounds/235968/",
+      "author": "tommccann",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_235968.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "363b19fb2898e10ea865d61e7a00e7444e77261e547cc6f1b961c031fd7f1c05"
+    },
+    {
+      "id": "fs_156031",
+      "name": "Explosion",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Iwiploppenisse/sounds/156031/",
+      "author": "Iwiploppenisse",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_156031.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "a0ae839f71605caad04595e3e4adb6c7901359bbe87807814e9f82d1eefc20bf"
+    },
+    {
+      "id": "fs_93741",
+      "name": "Explosion.mp3",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/WaveAdventurer/sounds/93741/",
+      "author": "WaveAdventurer",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_93741.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "9766252d2fdc27b7ae288a847de55b7b6705a81f4265fea778a11f94bc0e3965"
+    },
+    {
+      "id": "fs_80401",
+      "name": "Explosion2.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/steveygos93/sounds/80401/",
+      "author": "steveygos93",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_80401.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "39f8b0a3d9f8bcbcd2291917d11da81965e39e7141916f04fe768cae3506bb57"
+    },
+    {
+      "id": "fs_35643",
+      "name": "USAT BOMB.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/sandyrb/sounds/35643/",
+      "author": "sandyrb",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_35643.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "94b4313a7b8ca1a5b626375bc9e853bf809f12bdad7a53258243cfa503bed7c6"
+    },
+    {
+      "id": "fs_221528",
+      "name": "Glass Break",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/unfa/sounds/221528/",
+      "author": "unfa",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_221528.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "09feba0b93b4be57e9601fc55f72a77ac69735dbd480af941cdc49868bb76e97"
+    },
+    {
+      "id": "fs_41348",
+      "name": "glass shatter.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/datasoundsample/sounds/41348/",
+      "author": "datasoundsample",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_41348.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "2f9098216aea686b716c90b0de7ed4f88ca682eec59ae91bee1c3ea1f41155ba"
+    },
+    {
+      "id": "fs_260434",
+      "name": "Glass Break - Medium Jar",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/RoganMcDougald/sounds/260434/",
+      "author": "RoganMcDougald",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_260434.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "4bef2b46063fdcc63dcb1ff06abcdaaff244476a064d7e7f4ca9dab875ff589f"
+    },
+    {
+      "id": "fs_212764",
+      "name": "Lion Roar",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/qubodup/sounds/212764/",
+      "author": "qubodup",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_212764.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "9167ba4ca4868630a473ad41b9da63a907c5afcef9aad23b56c3cf8dda8f212d"
+    },
+    {
+      "id": "fs_559600",
+      "name": "LION ROAR",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Podcapocalipsis/sounds/559600/",
+      "author": "Podcapocalipsis",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_559600.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "fad87881bf36fa3efdfa10d24a7ecd617263e2e9fa59d77df01b0a50199c623c"
+    },
+    {
+      "id": "fs_149190",
+      "name": "tiger roar",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/videog/sounds/149190/",
+      "author": "videog",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_149190.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "71834940894b7bd2df2568fa5fc4ad8d6f452ba1af0e8122f7e13911ce5058b6"
+    },
+    {
+      "id": "fs_527845",
+      "name": "Elephant Trumpets Growls.flac",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/D.jones/sounds/527845/",
+      "author": "D.jones",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_527845.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "c785714009850d14d953eeea12136bceb33577938e3430b4c8848544c02239ae"
+    },
+    {
+      "id": "fs_48662",
+      "name": "Monster.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Sea%20Fury/sounds/48662/",
+      "author": "Sea Fury",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_48662.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "85a4fa149ca08da2133fceee05b1e9aeffc0dc98613111b234e3f0c9f33b1c7f"
+    },
+    {
+      "id": "fs_48688",
+      "name": "Monster 4.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Sea%20Fury/sounds/48688/",
+      "author": "Sea Fury",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_48688.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "89605a0862f28038b0f8315abca81ae9b446b2fb0e13b6f7e1f7b06961571b9f"
+    },
+    {
+      "id": "fs_49127",
+      "name": "monster_growl_01.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/aesqe/sounds/49127/",
+      "author": "aesqe",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_49127.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "7043d3211df9524d5987d05c77f9443ad229fbe84183d37338a6849950b9a1b3"
+    },
+    {
+      "id": "fs_342204",
+      "name": "Beast Snarling",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Christopherderp/sounds/342204/",
+      "author": "Christopherderp",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_342204.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "d106dca6322f934d4f59bd9b097df5bf1cee065a151fad41b48f9e94a72b4805"
+    },
+    {
+      "id": "fs_435150",
+      "name": "Creature deep growl",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/vykroft/sounds/435150/",
+      "author": "vykroft",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_435150.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "efbb6600d2d59a2f43a3c66c762d7d069c7df0717ef9d8cae08e2d349c37761d"
+    },
+    {
+      "id": "fs_435151",
+      "name": "Creature deep growl 2",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/vykroft/sounds/435151/",
+      "author": "vykroft",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_435151.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "6834bb461cb51c420169a6c0a63ea7e9db3bb95e82e389441d6f29b59f07adb6"
+    },
+    {
+      "id": "fs_170454",
+      "name": "Angry Beast.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/husky70/sounds/170454/",
+      "author": "husky70",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_170454.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "0d09055c936ffa5a7440e81d06c7f2ebfc0732e13070bb0d57aa6071e5649c75"
+    },
+    {
+      "id": "fs_320345",
+      "name": "Dino Hiss Dragon Roar",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/999999990/sounds/320345/",
+      "author": "999999990",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_320345.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "a064c92bd5cca56b6eaa9f10e07bf309bc234b7801873005ee45d36c206efea0"
+    },
+    {
+      "id": "fs_219945",
+      "name": "Dinosaur Scream.flac",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/qubodup/sounds/219945/",
+      "author": "qubodup",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_219945.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "40630caef437d33a19698686126ac2babcc76de5357b7dd4cd5d958cc2ad0fa8"
+    },
+    {
+      "id": "fs_219943",
+      "name": "Dragon Scream",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/qubodup/sounds/219943/",
+      "author": "qubodup",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_219943.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "b7a3554a4c7c5859201713bf64585546f7f25412ee5fda1c8783deedc306cc2c"
+    },
+    {
+      "id": "fs_188827",
+      "name": "Monster Screaming in a Cave",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/qubodup/sounds/188827/",
+      "author": "qubodup",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_188827.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "9b75ee067a1581b80e1a00de776fcc245fbe1fd1e217ce01de1b272a84511bef"
+    },
+    {
+      "id": "fs_49469",
+      "name": "Toni-PigSqueal.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/enochrooted/sounds/49469/",
+      "author": "enochrooted",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_49469.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "206db3a2d47d82b84fed9893c9f049835286e50bad93968f0e5d727d02c429f7"
+    },
+    {
+      "id": "fs_352698",
+      "name": "Angry Pig Oinking",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Jofae/sounds/352698/",
+      "author": "Jofae",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_352698.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "f212c4b3f7604ca2c522262535b16070ef51a22615809c267a1144b9ef476ef2"
+    },
+    {
+      "id": "fs_233183",
+      "name": "Pig - Multiple Snorts 2 (2 pigs) - 96kHz.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/JarredGibb/sounds/233183/",
+      "author": "JarredGibb",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_233183.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "80e56944d08c894d3255c58e09fbc1f17f2133241a9e5c8745321f3da4e7eb83"
+    },
+    {
+      "id": "fs_867549",
+      "name": "Bovines - American Bison; Nasal Huffs, Close Perspective",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/TheKingOfGeeks360/sounds/867549/",
+      "author": "TheKingOfGeeks360",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_867549.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "81a98f3d7a98618a8101382b733be4491b706fecb64a9f32991785ba4f7a15df"
+    },
+    {
+      "id": "fs_276577",
+      "name": "Dragons Dying Breath",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/MickBoere/sounds/276577/",
+      "author": "MickBoere",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_276577.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "64eb01dc6256ede96841e71716d15aa974baca16243ce30281ac288626295da4"
+    },
+    {
+      "id": "fs_186673",
+      "name": "SRSFX_LargeBeast_LongGrunts.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/StephenSaldanha/sounds/186673/",
+      "author": "StephenSaldanha",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_186673.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "96d8cf3ad4cef70168a85f612c1df6feb97111e66b8ebae3c6c7de76858af9cd"
+    },
+    {
+      "id": "fs_554907",
+      "name": "Male_Breath_Fast_Loop_Stereo.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Nox_Sound/sounds/554907/",
+      "author": "Nox_Sound",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_554907.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "5098d4674a7be61d24165c94151579312206845ddad55fa938c0c43d49c16225"
+    },
+    {
+      "id": "fs_427414",
+      "name": "Dinosaur Dragon Growls",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Mega-X-stream/sounds/427414/",
+      "author": "Mega-X-stream",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_427414.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "9bf9b488606412fa93f27e5139aaddc5e1957f61012cffd5a973f6c3a7138ecc"
+    },
+    {
+      "id": "fs_423009",
+      "name": "Dragon Spit Fire 1 WAV",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/OGsoundFX/sounds/423009/",
+      "author": "OGsoundFX",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_423009.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "56ddaf9bbf414cc7b26fc33a66dfe34e77b369e9870e7f4f278bc75c3d283e5d"
+    },
+    {
+      "id": "fs_512951",
+      "name": "Alien is crawling-003.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/tosha73/sounds/512951/",
+      "author": "tosha73",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_512951.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "7abd01794cb72d1c486e4ad46a7e973a9b7b020b5b45a1be2c86dd79c048f013"
+    },
+    {
+      "id": "fs_512952",
+      "name": "Alien is crawling-002.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/tosha73/sounds/512952/",
+      "author": "tosha73",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_512952.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "a9dce8a38c2c4773dbd89a4153ed860f8a6f3a5798aa10f8fd3d17c9069059f8"
+    },
+    {
+      "id": "fs_435896",
+      "name": "squishy_flesh_thingy_seamless.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/1urker/sounds/435896/",
+      "author": "1urker",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_435896.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "e70603d6b5eb63fa24bfb329d0057a4c180c0c0bf60e2bd98938cec7495f97a4"
+    },
+    {
+      "id": "fs_192365",
+      "name": "Dinosaur Footsteps-01.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/jamesrodavidson/sounds/192365/",
+      "author": "jamesrodavidson",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_192365.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "ac3251afb52ff79fa1966369bf7773637d8760ecd5f07382e4f3a9458fbc75fb"
+    },
+    {
+      "id": "fs_753178",
+      "name": "Monster Stomp Footsteps Sequence",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Vilkas_Sound/sounds/753178/",
+      "author": "Vilkas_Sound",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_753178.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "854b6c38de69ac20b57c29c0faf5dad711844efee12d317c98ccae8a0a415e26"
+    },
+    {
+      "id": "fs_268829",
+      "name": "Huge Footsteps.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/kwahmah_02/sounds/268829/",
+      "author": "kwahmah_02",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_268829.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "471900e0d7600376e959428f49d0fb09b1bb6e0cbbe275058c23e2ddbd04ccf3"
+    },
+    {
+      "id": "fs_33943",
+      "name": "flamewind.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/scarbelly25/sounds/33943/",
+      "author": "scarbelly25",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_33943.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "f6590850cc303938161ecdf9566dc4611e42a6beabd1c8ffcd1024d113b0127b"
+    },
+    {
+      "id": "fs_387924",
+      "name": "Fire -massive no cracking.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Aegersum/sounds/387924/",
+      "author": "Aegersum",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_387924.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "4bc6c9da0d5b7ff45829b04a1a9056c5e3d9286d0d837e20e5bd95b7a4b854e1"
+    },
+    {
+      "id": "fs_260555",
+      "name": "Basic Fire Whoosh 2",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/LookIMadeAThing/sounds/260555/",
+      "author": "LookIMadeAThing",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_260555.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "1e5d6abef9718b55d1015d590d25d18d552dd74e4077b6228a72667964ad427d"
+    },
+    {
+      "id": "fs_585916",
+      "name": "Large Energy Beam",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/LPHypeR/sounds/585916/",
+      "author": "LPHypeR",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_585916.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "40ef8e280571572c626ac1617a774f92651db646c1fe957c30232aa9f39cb532"
+    },
+    {
+      "id": "fs_412171",
+      "name": "Air Raid Siren Alarm",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Poligonstudio/sounds/412171/",
+      "author": "Poligonstudio",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_412171.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "dd0f3dfad6adf0b68163630a239f3fbb6df4964c309ff6114dc5c2b460fd0fd8"
+    },
+    {
+      "id": "fs_108640",
+      "name": "Distant explosion.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/juskiddink/sounds/108640/",
+      "author": "juskiddink",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_108640.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "94c7a6900858836f40a2907caa2ea6cc4c259834ade887ed4c2e86f76d3adbf3"
+    },
+    {
+      "id": "fs_142598",
+      "name": "Distant Boom.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Henrythetrain/sounds/142598/",
+      "author": "Henrythetrain",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_142598.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "7c0f5e6933f905daede5fc03368e92767a97a582bc470c884489a031a177d5be"
+    },
+    {
+      "id": "fs_149966",
+      "name": "Muffled Distant Explosion",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/NenadSimic/sounds/149966/",
+      "author": "NenadSimic",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_149966.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "87335b551c1cc882c40830297bacb43e08585b353f0bd21771a80835a84b563d"
+    },
+    {
+      "id": "fs_400402",
+      "name": "Rain, Car Interior, A.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/InspectorJ/sounds/400402/",
+      "author": "InspectorJ",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_400402.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "b9d9c9fb8485e6f248ee5ea005258578e1e76152cd3c9e7163e787b3a4d527c3"
+    },
+    {
+      "id": "fs_360328",
+      "name": "Thunder, Very Close, Rain, A.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/InspectorJ/sounds/360328/",
+      "author": "InspectorJ",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_360328.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "889e4717ce5a4c2073ccf17b8e084490a600222b4c9252021148cae78ed77d01"
+    },
+    {
+      "id": "fs_527664",
+      "name": "Thunder",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/straget/sounds/527664/",
+      "author": "straget",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_527664.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "d181c5509eb7ddf74ded0afd19a840ffbf7bc40c9dde85eaf852b6af310c6d04"
+    },
+    {
+      "id": "fs_121946",
+      "name": "Thunder_close_Boem.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/hantorio/sounds/121946/",
+      "author": "hantorio",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_121946.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "3485cf67e842707aeea7e2ca48554dc0aa931fe2b4baf1ca196bc3519f8d64c6"
+    },
+    {
+      "id": "fs_524205",
+      "name": "Radio Sign Off / Squelch",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/JovianSounds/sounds/524205/",
+      "author": "JovianSounds",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_524205.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "53fef556970fe7e81d1e1426d44e8a510ebf62ba2de15ddd4ce8c0c14f987138"
+    },
+    {
+      "id": "fs_47646",
+      "name": "End radio transmission",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/ReadeOnly/sounds/47646/",
+      "author": "ReadeOnly",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_47646.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "ff2b82f85ff80133fcb49f2520b4340f14efe4099ffa48451fa8d46cd87a4757"
+    },
+    {
+      "id": "fs_760245",
+      "name": "Walkie-talkie end of transmission",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/LukaCafuka/sounds/760245/",
+      "author": "LukaCafuka",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_760245.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "2f37915c742191262eda5ff7f33f144abead00e0898653eb376836b6ee1cb96b"
+    },
+    {
+      "id": "fs_17804",
+      "name": "Static.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Jace/sounds/17804/",
+      "author": "Jace",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/freesound/fs_17804.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "45c76d1cbc73562e30635610e5aef58dce858896d82a2316c71764455a654592"
+    },
+    {
+      "id": "incompetech_lightless_dawn",
+      "name": "\"Lightless Dawn\" Kevin MacLeod (incompetech.com)",
+      "type": "music",
+      "source_name": "incompetech.com",
+      "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lightless%20Dawn.mp3",
+      "author": "Kevin MacLeod",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/incompetech/lightless_dawn.mp3"
+      ],
+      "modifications": "Cut into loops and stingers and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "59fd69e4432c95887d626e8055113da8fb0da9a8ccac85c6b7da6a6031c4f325"
+    },
+    {
+      "id": "incompetech_ritual",
+      "name": "\"Ritual\" Kevin MacLeod (incompetech.com)",
+      "type": "music",
+      "source_name": "incompetech.com",
+      "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ritual.mp3",
+      "author": "Kevin MacLeod",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/incompetech/ritual.mp3"
+      ],
+      "modifications": "Cut into loops and stingers and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "2dfdfede2f491f3991f8264577f250dc6abf63dd7c7dd3cd751d41b57b995283"
+    },
+    {
+      "id": "incompetech_volatile_reaction",
+      "name": "\"Volatile Reaction\" Kevin MacLeod (incompetech.com)",
+      "type": "music",
+      "source_name": "incompetech.com",
+      "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Volatile%20Reaction.mp3",
+      "author": "Kevin MacLeod",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/incompetech/volatile_reaction.mp3"
+      ],
+      "modifications": "Cut into loops and stingers and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "ced1148df201a6c69062a96b7ef49c49924572ca5023c2ac5a2d6c5828ecb218"
+    },
+    {
+      "id": "incompetech_clash_defiant",
+      "name": "\"Clash Defiant\" Kevin MacLeod (incompetech.com)",
+      "type": "music",
+      "source_name": "incompetech.com",
+      "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Clash%20Defiant.mp3",
+      "author": "Kevin MacLeod",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/incompetech/clash_defiant.mp3"
+      ],
+      "modifications": "Cut into loops and stingers and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "e2c0dfd33481c032fc8626c86f279b41a542d9b359f72c8b90833c28a1211f76"
+    },
+    {
+      "id": "incompetech_five_armies",
+      "name": "\"Five Armies\" Kevin MacLeod (incompetech.com)",
+      "type": "music",
+      "source_name": "incompetech.com",
+      "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Five%20Armies.mp3",
+      "author": "Kevin MacLeod",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/incompetech/five_armies.mp3"
+      ],
+      "modifications": "Cut into loops and stingers and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "f56746c90756db04675a80ebd29e22253177a6fcc16f56602da62af9eae8d733"
+    },
+    {
+      "id": "incompetech_heroic_age",
+      "name": "\"Heroic Age\" Kevin MacLeod (incompetech.com)",
+      "type": "music",
+      "source_name": "incompetech.com",
+      "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Heroic%20Age.mp3",
+      "author": "Kevin MacLeod",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/incompetech/heroic_age.mp3"
+      ],
+      "modifications": "Cut into loops and stingers and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "d0bbd367ab8c6d744e18f317df12de67e1b40f8b5d1c3812d7025eec9e9a0e7b"
+    },
+    {
+      "id": "incompetech_unseen_horrors",
+      "name": "\"Unseen Horrors\" Kevin MacLeod (incompetech.com)",
+      "type": "music",
+      "source_name": "incompetech.com",
+      "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Unseen%20Horrors.mp3",
+      "author": "Kevin MacLeod",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-24",
+      "local_paths": [
+        "assets/_source/incompetech/unseen_horrors.mp3"
+      ],
+      "modifications": "Cut into loops and stingers and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "c80c5136705b17b557e55bbb8f2fcdc49c4107bda419e5bbb1742ef313e6efb2"
     }
   ]
 }
