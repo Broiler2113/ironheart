@@ -12,6 +12,7 @@ const MANIFEST_PATH: String = "res://assets/ASSET_MANIFEST.json"
 var strict: bool = not OS.is_debug_build()
 var _slots: Dictionary = {}  ## slot_id (String) -> Dictionary
 var _cache: Dictionary = {}  ## slot_id -> Resource
+var _pieces: Dictionary = {}  ## slot_id -> Node3D template (outside the tree; freed on exit)
 var _missing_warnings: PackedStringArray = PackedStringArray()
 
 
@@ -104,8 +105,17 @@ func slot_node(slot_id: String) -> String:
 
 ## An instance of the slot's piece: its kit scene's `slot_node` (freed of
 ## the rest, its children's "<node>__" name prefix dropped) or the whole
-## scene; null if the slot is unknown or has no asset.
+## scene; null if the slot is unknown or has no asset. The first call per
+## slot keeps the piece as a template; every call returns a duplicate (its
+## meshes and materials shared).
 func instantiate_piece(slot_id: String) -> Node3D:
+	if not _pieces.has(slot_id):
+		_pieces[slot_id] = _extract_piece(slot_id)
+	var t: Node3D = _pieces[slot_id] as Node3D
+	return t.duplicate() as Node3D if t != null else null
+
+
+func _extract_piece(slot_id: String) -> Node3D:
 	var path: String = resolve_path(slot_id) if has_slot(slot_id) else ""
 	if path == "":
 		return null
@@ -119,6 +129,13 @@ func instantiate_piece(slot_id: String) -> Node3D:
 	for c: Node in piece.find_children("*__*", "", true, false):
 		c.name = c.name.get_slice("__", 1)
 	return piece
+
+
+func _exit_tree() -> void:
+	for t: Variant in _pieces.values():
+		if t != null:
+			(t as Node).free()
+	_pieces.clear()
 
 
 ## Loads and caches the Resource bound to `slot_id` (real or placeholder fallback).

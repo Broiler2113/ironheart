@@ -71,6 +71,27 @@ static func unshaded(color: Color, transparent: bool = false) -> StandardMateria
 	return m
 
 
+## Gives the surfaces under `root` wearing the material named `mat_name` one
+## copy of it, coloured and glowing (a kit lamp's lens, a control's
+## indicator); null if none wears it.
+static func retint(root: Node, mat_name: String, albedo: Color, emission: Color, energy: float) -> BaseMaterial3D:
+	var copy: BaseMaterial3D = null
+	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		for i: int in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(i) as BaseMaterial3D
+			if src == null or src.resource_name != mat_name:
+				continue
+			if copy == null:
+				copy = src.duplicate() as BaseMaterial3D
+				copy.albedo_color = albedo
+				copy.emission_enabled = true
+				copy.emission = emission
+				copy.emission_energy_multiplier = energy
+			mi.set_surface_override_material(i, copy)
+	return copy
+
+
 static func pivot(node_name: String, parent: Node3D, pos: Vector3 = Vector3.ZERO) -> Node3D:
 	var n := Node3D.new()
 	n.name = node_name

@@ -194,69 +194,75 @@
     },
     {
       "category": "cockpits",
-      "fallback_path": "res://data/mech/cockpit_bank.tres",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
       "manifest_ids": [
-        "authored_cockpit_kits"
+        "cockpit_kit"
       ],
-      "path": "res://assets/models/cockpit/cockpit_split_dual_pane.glb",
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
       "priority": 2,
       "slot_id": "cockpit.split_dual_pane.interior",
-      "status": "generated"
+      "status": "real",
+      "node": "cockpit_split_dual_pane"
     },
     {
       "category": "cockpits",
-      "fallback_path": "res://data/mech/cockpit_bank.tres",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
       "manifest_ids": [
-        "authored_cockpit_kits"
+        "cockpit_kit"
       ],
-      "path": "res://assets/models/cockpit/cockpit_panoramic_canopy.glb",
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
       "priority": 2,
       "slot_id": "cockpit.panoramic_canopy.interior",
-      "status": "generated"
+      "status": "real",
+      "node": "cockpit_panoramic_canopy"
     },
     {
       "category": "cockpits",
-      "fallback_path": "res://data/mech/cockpit_bank.tres",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
       "manifest_ids": [
-        "authored_cockpit_kits"
+        "cockpit_kit"
       ],
-      "path": "res://assets/models/cockpit/cockpit_wide_visor.glb",
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
       "priority": 2,
       "slot_id": "cockpit.wide_visor.interior",
-      "status": "generated"
+      "status": "real",
+      "node": "cockpit_wide_visor"
     },
     {
       "category": "cockpits",
-      "fallback_path": "res://data/mech/cockpit_bank.tres",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
       "manifest_ids": [
-        "authored_cockpit_kits"
+        "cockpit_kit"
       ],
-      "path": "res://assets/models/cockpit/cockpit_quad_pane.glb",
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
       "priority": 2,
       "slot_id": "cockpit.quad_pane.interior",
-      "status": "generated"
+      "status": "real",
+      "node": "cockpit_quad_pane"
     },
     {
       "category": "cockpits",
-      "fallback_path": "res://data/mech/cockpit_bank.tres",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
       "manifest_ids": [
-        "authored_cockpit_kits"
+        "cockpit_kit"
       ],
-      "path": "res://assets/models/cockpit/cockpit_dome.glb",
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
       "priority": 2,
       "slot_id": "cockpit.dome.interior",
-      "status": "generated"
+      "status": "real",
+      "node": "cockpit_dome"
     },
     {
       "category": "cockpits",
-      "fallback_path": "res://data/mech/cockpit_bank.tres",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
       "manifest_ids": [
-        "authored_cockpit_kits"
+        "cockpit_kit"
       ],
-      "path": "res://assets/models/cockpit/cockpit_narrow_slit.glb",
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
       "priority": 2,
       "slot_id": "cockpit.narrow_slit.interior",
-      "status": "generated"
+      "status": "real",
+      "node": "cockpit_narrow_slit"
     },
     {
       "category": "enemy_mechs",
@@ -6020,7 +6026,7 @@
       "priority": 2,
       "path": "res://assets/models/support/support_kit.glb",
       "node": "aircraft",
-      "fallback_path": "",
+      "fallback_path": "res://assets/models/support/support_kit.glb",
       "manifest_ids": [
         "support_kit"
       ],
@@ -6032,7 +6038,7 @@
       "priority": 2,
       "path": "res://assets/models/support/support_kit.glb",
       "node": "drone",
-      "fallback_path": "",
+      "fallback_path": "res://assets/models/support/support_kit.glb",
       "manifest_ids": [
         "support_kit"
       ],
@@ -6044,9 +6050,129 @@
       "priority": 2,
       "path": "res://assets/models/support/support_kit.glb",
       "node": "shell",
-      "fallback_path": "",
+      "fallback_path": "res://assets/models/support/support_kit.glb",
       "manifest_ids": [
         "support_kit"
+      ],
+      "status": "real"
+    },
+    {
+      "slot_id": "cockpit.part.dressing",
+      "category": "cockpits",
+      "priority": 1,
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "node": "cockpit_dressing",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "manifest_ids": [
+        "cockpit_kit"
+      ],
+      "status": "real"
+    },
+    {
+      "slot_id": "cockpit.part.bezel",
+      "category": "cockpits",
+      "priority": 1,
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "node": "bezel",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "manifest_ids": [
+        "cockpit_kit"
+      ],
+      "status": "real"
+    },
+    {
+      "slot_id": "cockpit.part.lamp",
+      "category": "cockpits",
+      "priority": 1,
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "node": "lamp",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "manifest_ids": [
+        "cockpit_kit"
+      ],
+      "status": "real"
+    },
+    {
+      "slot_id": "cockpit.part.hanger_mask",
+      "category": "cockpits",
+      "priority": 1,
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "node": "hanger_mask",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "manifest_ids": [
+        "cockpit_kit"
+      ],
+      "status": "real"
+    },
+    {
+      "slot_id": "cockpit.part.hanger_cable",
+      "category": "cockpits",
+      "priority": 1,
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "node": "hanger_cable",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "manifest_ids": [
+        "cockpit_kit"
+      ],
+      "status": "real"
+    },
+    {
+      "slot_id": "cockpit.part.control_base",
+      "category": "cockpits",
+      "priority": 1,
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "node": "control_base",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "manifest_ids": [
+        "cockpit_kit"
+      ],
+      "status": "real"
+    },
+    {
+      "slot_id": "cockpit.part.button",
+      "category": "cockpits",
+      "priority": 1,
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "node": "button",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "manifest_ids": [
+        "cockpit_kit"
+      ],
+      "status": "real"
+    },
+    {
+      "slot_id": "cockpit.part.switch",
+      "category": "cockpits",
+      "priority": 1,
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "node": "switch",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "manifest_ids": [
+        "cockpit_kit"
+      ],
+      "status": "real"
+    },
+    {
+      "slot_id": "cockpit.part.guard",
+      "category": "cockpits",
+      "priority": 1,
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "node": "guard",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "manifest_ids": [
+        "cockpit_kit"
+      ],
+      "status": "real"
+    },
+    {
+      "slot_id": "cockpit.part.lever",
+      "category": "cockpits",
+      "priority": 1,
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "node": "lever",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "manifest_ids": [
+        "cockpit_kit"
       ],
       "status": "real"
     }

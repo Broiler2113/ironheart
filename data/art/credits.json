@@ -367,17 +367,6 @@
       "approval": "approved"
     },
     {
-      "id": "authored_cockpit_kits",
-      "name": "IRONHEART Retro-Industrial Cockpit Interiors (6 variants)",
-      "type": "model",
-      "author": "IRONHEART Project",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)",
-      "source_url": "https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_cockpits.py",
-      "approval": "approved"
-    },
-    {
       "id": "authored_vehicles_props",
       "name": "Generated tree prop (replaced in R8)",
       "type": "model",
@@ -397,6 +386,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/modular_urban_apartments_facade",
+      "approval": "approved"
+    },
+    {
+      "id": "cockpit_kit",
+      "name": "Cockpit interiors and controls",
+      "type": "model",
+      "author": "Quaternius (Modular SciFi MegaKit); Poly Haven artists (see the sources)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/modular-sci-fi-megakit",
       "approval": "approved"
     },
     {
@@ -433,6 +433,17 @@
       "approval": "approved"
     },
     {
+      "id": "oga_scifi_megakit",
+      "name": "Modular SciFi MegaKit [Standard]",
+      "type": "model",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/modular-sci-fi-megakit",
+      "approval": "approved"
+    },
+    {
       "id": "oga_uaz_452",
       "name": "UAZ-452 utility van (lowpoly)",
       "type": "model",
@@ -441,6 +452,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "OpenGameArt.org",
       "source_url": "https://opengameart.org/content/uaz-452-utility-van-lowpoly",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_BarberShopChair_01",
+      "name": "Barber Shop Chair 01",
+      "type": "model",
+      "author": "Fernando Quinn",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/BarberShopChair_01",
       "approval": "approved"
     },
     {
@@ -488,6 +510,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_circuit_board",
+      "name": "Circuit Board",
+      "type": "model",
+      "author": "Benny Weimer",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/circuit_board",
+      "approval": "approved"
+    },
+    {
       "id": "ph_concrete_road_barrier_02",
       "name": "Concrete Road Barrier 02",
       "type": "model",
@@ -507,6 +540,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/dead_tree_trunk",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_drill_press_01",
+      "name": "Drill Press 01",
+      "type": "model",
+      "author": "Viktor",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/drill_press_01",
       "approval": "approved"
     },
     {
@@ -576,6 +620,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_modular_electric_cables",
+      "name": "Modular Electric Cables",
+      "type": "model",
+      "author": "Kuutti Siitonen",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/modular_electric_cables",
+      "approval": "approved"
+    },
+    {
       "id": "ph_modular_electricity_poles",
       "name": "Modular Electricity Poles",
       "type": "model",
@@ -617,6 +672,28 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/modular_urban_apartments_facade",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_mounted_fluorescent_lights",
+      "name": "Mounted Fluorescent Lights",
+      "type": "model",
+      "author": "Ulan Cabanilla",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/mounted_fluorescent_lights",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_old_gas_mask",
+      "name": "Old Gas Mask",
+      "type": "model",
+      "author": "Micha\u0142 Wi\u015bniewski",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/old_gas_mask",
       "approval": "approved"
     },
     {
@@ -727,6 +804,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/propane_torch_02",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_retro_multimeter",
+      "name": "Retro Multimeter",
+      "type": "model",
+      "author": "elli moeller",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/retro_multimeter",
       "approval": "approved"
     },
     {
@@ -870,6 +958,28 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/utility_box_02",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_vintage_radio_transceiver",
+      "name": "Vintage Radio Transceiver",
+      "type": "model",
+      "author": "Mateusz Sadek",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/vintage_radio_transceiver",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_vintage_spacecraft_instrument",
+      "name": "Vintage Spacecraft Instrument",
+      "type": "model",
+      "author": "Micha\u0142 Wi\u015bniewski",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/vintage_spacecraft_instrument",
       "approval": "approved"
     },
     {

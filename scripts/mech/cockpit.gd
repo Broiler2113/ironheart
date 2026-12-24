@@ -15,6 +15,8 @@ const WINDOW_SIZE := Vector2(4.8, 1.9)
 const WINDOW_CENTER_Y: float = 0.45
 const SCREEN_SIZE := Vector2(0.56, 0.35)
 const SIDE_SCREEN_SIZE := Vector2(0.58, 0.36)
+## The opening of the kit's screen bezel.
+const BEZEL := Vector2(0.54, 0.34)
 const GLASS_HUD_SHADER: Shader = preload("res://shaders/glass_hud.gdshader")
 ## Lamps above the window: caution, alarm, reactor, heat.
 const LAMP_COLORS: Array[Color] = [Color(1.0, 0.65, 0.15), Color(1.0, 0.15, 0.1), Color(0.6, 1.0, 0.7), Color(1.0, 0.4, 0.1)]
@@ -74,7 +76,7 @@ var hover: PanelControl = null
 var _glass_mat: ShaderMaterial = null
 var _splat_count: int = 0
 var _cracks_hash: int = 0
-var _lamps: Array[StandardMaterial3D] = []
+var _lamps: Array[BaseMaterial3D] = []
 var _hangers: Array[Node3D] = []
 var _swing: Array[Vector2] = []
 var _swing_vel: Array[Vector2] = []
@@ -110,67 +112,40 @@ func build(p_def: CockpitDef = null) -> void:
 		exposure_multiplier = 1.0
 		view_coverage = Vector2(95.0, 50.0)
 
-	var shell := MeshUtil.pbr_mat("green_metal_rust", Color(0.28, 0.30, 0.28), 0.75, 0.35, 0.55)
-	var frame := MeshUtil.pbr_mat("metal_plate_02", Color(0.42, 0.44, 0.46), 0.50, 0.72, 0.65)
-	var trim := MeshUtil.pbr_mat("metal_plate_02", Color(0.95, 0.92, 0.85), 0.52, 0.40, 1.0, false, false)
-	var seat_mat := MeshUtil.pbr_mat("rubber_tiles", Color(0.24, 0.25, 0.26), 0.90, 0.05, 0.8)
-
 	camera_eye = Marker3D.new()
 	camera_eye.name = "Camera_Eye"
 	camera_eye.position = eye_position
 	add_child(camera_eye)
 
-	var kept_nodes: Array[Node] = []
-	var has_real_kit: bool = _mount_real_cockpit_kit(kept_nodes, shell, frame, trim, seat_mat)
+	# The real interior (walls cut to its panes, struts, console) and the
+	# dressing every cockpit shares (tools/derive_cockpit_kit.py).
+	var kit: Node3D = ContentRegistry.instantiate_piece("cockpit.%s.interior" % String(def.id)) if def else null
+	if kit != null:
+		kit.name = "CockpitKitMesh"
+		add_child(kit)
+		var dressing: Node3D = ContentRegistry.instantiate_piece("cockpit.part.dressing")
+		if dressing != null:
+			kit.add_child(dressing)
+		for mi: Node in kit.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-	var half_w: float = 2.7
-	var wy0: float = WINDOW_CENTER_Y - WINDOW_SIZE.y * 0.5
-	var wy1: float = WINDOW_CENTER_Y + WINDOW_SIZE.y * 0.5
-	if not has_real_kit:
-		# Fallback procedural shell when GLB kit is unavailable.
-		MeshUtil.box(Vector3(half_w * 2.0, 0.15, 4.6), shell, self, Vector3(0.0, -1.55, -0.1))
-		MeshUtil.box(Vector3(half_w * 2.0, 0.15, 4.6), shell, self, Vector3(0.0, 1.85, -0.1))
-		MeshUtil.box(Vector3(half_w * 2.0, 3.4, 0.15), shell, self, Vector3(0.0, 0.1, 2.2))
-		for side: int in [-1, 1]:
-			MeshUtil.box(Vector3(0.15, 3.4, 4.6), shell, self, Vector3(half_w * side, 0.1, -0.1))
-		MeshUtil.box(Vector3(half_w * 2.0, wy0 + 1.55, 0.15), shell, self, Vector3(0.0, (wy0 - 1.55) * 0.5, WINDOW_Z - 0.04))
-
-	# Window struts from CockpitDef (recorded in strut_boxes for ray occlusion).
-	if def and not def.struts.is_empty():
+	# The struts' boxes occlude the glass HUD (the kit draws them).
+	if def:
 		for idx: int in def.struts.size():
 			var st: Dictionary = def.struts[idx]
 			var s_pos: Vector3 = st.get("center", Vector3.ZERO) as Vector3
 			var s_sz: Vector3 = st.get("size", Vector3(0.12, 1.5, 0.2)) as Vector3
-			var s_rot: Vector3 = st.get("rot_deg", Vector3.ZERO) as Vector3
-			var sb: MeshInstance3D = MeshUtil.box(s_sz, frame, self, s_pos, s_rot)
-			sb.name = "Strut_%d" % idx
-			if has_real_kit:
-				sb.visible = false  # Visual strut provided by real beveled GLB kit; keep AABB + node.
-			kept_nodes.append(sb)
+			var marker := Marker3D.new()
+			marker.name = "Strut_%d" % idx
+			marker.position = s_pos
+			add_child(marker)
 			strut_boxes.append(AABB(s_pos - s_sz * 0.5, s_sz))
-	else:
-		MeshUtil.box(Vector3(WINDOW_SIZE.x + 0.3, 0.14, 0.25), frame, self, Vector3(0.0, wy0, WINDOW_Z + 0.05))
-		MeshUtil.box(Vector3(WINDOW_SIZE.x + 0.3, 0.14, 0.25), frame, self, Vector3(0.0, wy1, WINDOW_Z + 0.05))
-		var strut_xs: Array[float] = [-WINDOW_SIZE.x * 0.5, -0.85, 0.85, WINDOW_SIZE.x * 0.5]
-		for idx: int in strut_xs.size():
-			var sx: float = strut_xs[idx]
-			var strut_pos := Vector3(sx, WINDOW_CENTER_Y, WINDOW_Z + 0.06)
-			var strut_sz := Vector3(0.12, WINDOW_SIZE.y, 0.22)
-			var sb: MeshInstance3D = MeshUtil.box(strut_sz, frame, self, strut_pos)
-			sb.name = "Strut_%d" % idx
-			kept_nodes.append(sb)
-			strut_boxes.append(AABB(strut_pos - strut_sz * 0.5, strut_sz))
 
-	# Shared modular console & panel deck below the window.
 	var p_origin: Vector3 = def.panel_origin if def and def.panel_origin != Vector3.ZERO else Vector3(0.0, -0.55, -1.6)
 	var p_rot: Vector3 = def.panel_rot_deg if def else Vector3(28.0, 0.0, 0.0)
 	var p_space: float = def.panel_spacing if def and def.panel_spacing > 0.05 else 0.20
 	console_top = MeshUtil.pivot("ConsoleTop", self, p_origin)
 	console_top.rotation_degrees = p_rot
-	if not has_real_kit:
-		MeshUtil.box(Vector3(4.6, 0.12, 1.0), shell, console_top)
-		MeshUtil.box(Vector3(4.6, 1.0, 0.9), shell, self, Vector3(0.0, -1.05, -1.65))
-		MeshUtil.box(Vector3(4.7, 0.06, 0.06), trim, console_top, Vector3(0.0, 0.07, 0.48))
 
 	# Build all 7 required screens S1..S7 from CockpitDef.screen_layout (or default).
 	if def and not def.screen_layout.is_empty():
@@ -180,55 +155,33 @@ func build(p_def: CockpitDef = null) -> void:
 			var sp: Vector3 = entry.get("pos", Vector3((float(kind) - 3.0) * 0.55, -0.32, -1.7)) as Vector3
 			var ssz: Vector2 = entry.get("size", SCREEN_SIZE) as Vector2
 			if bool(entry.get("look_at_eye", true)):
-				_add_angled_screen(kind, sp, ssz, frame)
+				_add_angled_screen(kind, sp, ssz)
 			else:
-				_add_screen(kind, self, sp, entry.get("rot_deg", Vector3.ZERO) as Vector3, ssz, frame)
+				_add_screen(kind, self, sp, entry.get("rot_deg", Vector3.ZERO) as Vector3, ssz)
 	else:
 		for i: int in 4:
 			var pos := Vector3((float(i) - 1.5) * (SCREEN_SIZE.x + 0.08), 0.08, -0.24)
-			_add_screen(i, console_top, pos, Vector3(-90.0, 0.0, 0.0), SCREEN_SIZE, frame)
-		_add_angled_screen(CockpitScreen.Kind.COMMS, Vector3(-1.45, -0.18, -1.35), SIDE_SCREEN_SIZE, frame)
-		_add_angled_screen(CockpitScreen.Kind.SUPPORT, Vector3(1.45, -0.18, -1.35), SIDE_SCREEN_SIZE, frame)
-		_add_angled_screen(CockpitScreen.Kind.FEED, Vector3(1.55, 0.42, -1.25), SIDE_SCREEN_SIZE, frame)
+			_add_screen(i, console_top, pos, Vector3(-90.0, 0.0, 0.0), SCREEN_SIZE)
+		_add_angled_screen(CockpitScreen.Kind.COMMS, Vector3(-1.45, -0.18, -1.35), SIDE_SCREEN_SIZE)
+		_add_angled_screen(CockpitScreen.Kind.SUPPORT, Vector3(1.45, -0.18, -1.35), SIDE_SCREEN_SIZE)
+		_add_angled_screen(CockpitScreen.Kind.FEED, Vector3(1.55, 0.42, -1.25), SIDE_SCREEN_SIZE)
 
-	# Side switch banks (decorative switches).
-	var switch_on := MeshUtil.mat(Color(0.2, 1.0, 0.4), 0.5, 0.0, Color(0.2, 1.0, 0.4), 2.0)
-	var switch_warn := MeshUtil.mat(Color(1.0, 0.6, 0.1), 0.5, 0.0, Color(1.0, 0.6, 0.1), 2.0)
-	for side: int in [-1, 1]:
-		var panel := MeshUtil.pivot("SidePanel_%d" % side, self, Vector3(2.25 * side, -0.35, -0.5))
-		panel.rotation_degrees = Vector3(0.0, -35.0 * side, 0.0)
-		MeshUtil.box(Vector3(0.1, 1.1, 1.3), shell, panel)
-		for i: int in 8:
-			MeshUtil.box(Vector3(0.05, 0.07, 0.1), switch_on if i % 3 != 0 else switch_warn, panel,
-				Vector3(-0.07 * side, -0.35 + float(i % 4) * 0.22, -0.35 + float(i % 2) * 0.5))
-		MeshUtil.batch(panel)
-
-	# Warning lamps above the window (Light_*).
+	# Warning lamps above the window (Light_*): the kit lamp, its lens lit per alert.
+	var wy1: float = WINDOW_CENTER_Y + WINDOW_SIZE.y * 0.5
 	for i: int in LAMP_COLORS.size():
-		var m := MeshUtil.mat(LAMP_COLORS[i] * 0.25, 0.4, 0.0, LAMP_COLORS[i], 0.0)
-		_lamps.append(m)
-		var lamp: MeshInstance3D = MeshUtil.box(Vector3(0.2, 0.07, 0.04), m, self, Vector3((float(i) - 1.5) * 0.28, wy1 + 0.13, WINDOW_Z + 0.12))
+		var lamp: Node3D = ContentRegistry.instantiate_piece("cockpit.part.lamp")
 		lamp.name = "Light_Lamp_%d" % i
-		kept_nodes.append(lamp)
+		lamp.position = Vector3((float(i) - 1.5) * 0.28, wy1 + 0.13, WINDOW_Z + 0.12)
+		add_child(lamp)
+		var m := MeshUtil.retint(lamp, "M_Light", LAMP_COLORS[i] * 0.25, LAMP_COLORS[i], 0.0)
+		if m != null:
+			_lamps.append(m)
 
-	if not has_real_kit:
-		# Seat and harness behind the pilot (fallback).
-		MeshUtil.box(Vector3(1.0, 0.25, 1.0), seat_mat, self, Vector3(0.0, -0.75, 0.35))
-		MeshUtil.box(Vector3(1.0, 1.6, 0.25), seat_mat, self, Vector3(0.0, 0.15, 0.95))
-		for side: int in [-1, 1]:
-			MeshUtil.box(Vector3(0.08, 1.2, 0.05), trim, self, Vector3(0.28 * side, 0.2, 0.8))
-
-	# Hanging items.
-	var tag := MeshUtil.mat(Color(0.7, 0.7, 0.66), 0.3, 0.9)
-	var cable := MeshUtil.mat(Color(0.05, 0.05, 0.05), 0.8, 0.0)
+	# Hanging items: the gas mask and a loose cable, swinging on their hooks.
 	for i: int in HANGERS.size():
 		var h: Vector4 = HANGERS[i]
 		var pivot := MeshUtil.pivot("Hanger%d" % i, self, Vector3(h.x, h.y, h.z))
-		MeshUtil.box(Vector3(0.008, h.w, 0.008) if i == 0 else Vector3(0.016, h.w, 0.016), tag if i == 0 else cable, pivot, Vector3(0.0, -h.w * 0.5, 0.0))
-		if i == 0:
-			MeshUtil.box(Vector3(0.05, 0.08, 0.006), tag, pivot, Vector3(0.0, -h.w - 0.04, 0.0))
-		else:
-			MeshUtil.box(Vector3(0.04, 0.07, 0.03), MeshUtil.mat(Color(0.6, 0.5, 0.1), 0.5, 0.6), pivot, Vector3(0.0, -h.w - 0.035, 0.0))
+		pivot.add_child(ContentRegistry.instantiate_piece("cockpit.part.hanger_mask" if i == 0 else "cockpit.part.hanger_cable"))
 		_hangers.append(pivot)
 		_swing.append(Vector2.ZERO)
 		_swing_vel.append(Vector2.ZERO)
@@ -254,17 +207,6 @@ func build(p_def: CockpitDef = null) -> void:
 	flash_light.shadow_enabled = false
 	add_child(flash_light)
 
-	var keep: Array[Node] = kept_nodes.duplicate()
-	for gr: GlassRegion in glass_regions:
-		if gr.glass_mesh:
-			keep.append(gr.glass_mesh)
-		if gr.hud_mesh:
-			keep.append(gr.hud_mesh)
-	for q: MeshInstance3D in screen_quads:
-		keep.append(q)
-	MeshUtil.batch(self, keep)
-	MeshUtil.batch(console_top, keep)
-
 	for i: int in PANEL.size():
 		var c := PanelControl.new()
 		c.name = "Panel_%s" % String(PANEL[i][0])
@@ -284,47 +226,6 @@ func build(p_def: CockpitDef = null) -> void:
 		Events.monster_part_severed.connect(_on_severed)
 		Events.mech_damaged.connect(_on_mech_damaged)
 		Events.mech_footstep.connect(func(_p: Vector3, side: int) -> void: _kick(Vector2(0.0, 0.6 * float(side))))
-
-
-func _mount_real_cockpit_kit(kept_nodes: Array[Node], shell: Material, frame: Material, trim: Material, seat_mat: Material) -> bool:
-	if def == null:
-		return false
-	var slot_id: String = "cockpit.%s.interior" % String(def.id)
-	if not ContentRegistry.has_asset(slot_id):
-		return false
-	var path: String = ContentRegistry.resolve_path(slot_id)
-	if path == "" or not path.ends_with(".glb") or not ResourceLoader.exists(path):
-		return false
-	var ps: PackedScene = load(path) as PackedScene
-	if ps == null:
-		return false
-	var kit: Node3D = ps.instantiate() as Node3D
-	if kit == null:
-		return false
-	kit.name = "CockpitKitMesh"
-	add_child(kit)
-	_apply_kit_materials(kit, shell, frame, trim, seat_mat)
-	kept_nodes.append(kit)
-	return true
-
-
-func _apply_kit_materials(node: Node, shell: Material, frame: Material, trim: Material, seat_mat: Material) -> void:
-	if node is MeshInstance3D:
-		var mi: MeshInstance3D = node as MeshInstance3D
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
-			var sm: Material = mi.mesh.surface_get_material(0)
-			var mname: String = sm.resource_name if sm != null else ""
-			if mname.contains("hull"):
-				mi.material_override = shell
-			elif mname.contains("frame"):
-				mi.material_override = frame
-			elif mname.contains("trim"):
-				mi.material_override = trim
-			elif mname.contains("rubber"):
-				mi.material_override = seat_mat
-	for c: Node in node.get_children():
-		_apply_kit_materials(c, shell, frame, trim, seat_mat)
 
 
 func _clear_interior() -> void:
@@ -470,18 +371,18 @@ func _attach_glass_region(region: GlassRegion) -> void:
 	glass_regions.append(region)
 
 
-func _add_angled_screen(kind: int, pos: Vector3, sz: Vector2, bezel: Material) -> void:
+func _add_angled_screen(kind: int, pos: Vector3, sz: Vector2) -> void:
 	var to_eye: Vector3 = (eye_position - pos).normalized()
 	var scr_basis := Basis.looking_at(-to_eye, Vector3.UP)
-	_add_screen_basis(kind, self, pos, scr_basis, sz, bezel)
+	_add_screen_basis(kind, self, pos, scr_basis, sz)
 
 
-func _add_screen(kind: int, parent: Node3D, at: Vector3, rot_deg: Vector3, sz: Vector2, bezel: Material) -> void:
+func _add_screen(kind: int, parent: Node3D, at: Vector3, rot_deg: Vector3, sz: Vector2) -> void:
 	var b := Basis.from_euler(Vector3(deg_to_rad(rot_deg.x), deg_to_rad(rot_deg.y), deg_to_rad(rot_deg.z)))
-	_add_screen_basis(kind, parent, at, b, sz, bezel)
+	_add_screen_basis(kind, parent, at, b, sz)
 
 
-func _add_screen_basis(kind: int, parent: Node3D, at: Vector3, scr_basis: Basis, sz: Vector2, bezel: Material) -> void:
+func _add_screen_basis(kind: int, parent: Node3D, at: Vector3, scr_basis: Basis, sz: Vector2) -> void:
 	var sid: StringName = CockpitScreen.SCREEN_IDS[clampi(kind, 0, CockpitScreen.SCREEN_IDS.size() - 1)]
 	var sub := SubViewport.new()
 	sub.name = "Viewport_%s" % String(sid)
@@ -513,13 +414,9 @@ func _add_screen_basis(kind: int, parent: Node3D, at: Vector3, scr_basis: Basis,
 	screen_quads.append(quad)
 	screen_quad_map[sid] = quad
 	screen_sizes[sid] = sz
-	var bz := MeshInstance3D.new()
-	var bmesh := BoxMesh.new()
-	bmesh.size = Vector3(sz.x + 0.04, sz.y + 0.04, 0.024)
-	bz.mesh = bmesh
-	bz.material_override = bezel
-	bz.position = at - scr_basis.z * 0.015
-	bz.basis = scr_basis
+	var bz: Node3D = ContentRegistry.instantiate_piece("cockpit.part.bezel")  # framed for 0.54 x 0.34 m
+	bz.position = at
+	bz.basis = scr_basis * Basis.from_scale(Vector3(sz.x / BEZEL.x, sz.y / BEZEL.y, 1.0))
 	parent.add_child(bz)
 
 

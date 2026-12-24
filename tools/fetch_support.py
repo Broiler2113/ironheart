@@ -42,7 +42,7 @@ def derived() -> None:
             s = {"slot_id": sid}
             slots["slots"].append(s)
         s.update({"category": "supports", "priority": 2, "path": "res://" + KIT, "node": node,
-            "fallback_path": "", "manifest_ids": ["support_kit"], "status": "real"})
+            "fallback_path": "res://" + KIT, "manifest_ids": ["support_kit"], "status": "real"})
     for mid, *_ in PACKS:
         entries[mid]["used_in_slots"] = []
     folder = os.path.dirname(KIT)

@@ -1565,3 +1565,27 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   air strike is a gunship run.
 - `tools/gen_mech_assets.py`, `tools/gen_modules.py` and the generated
   support heli, jet and tank, truck, car wreck and barrier are deleted.
+- The six cockpits are one kit, `assets/models/cockpit/cockpit_kit.glb`
+  (`tools/fetch_cockpit.py`, then `tools/derive_cockpit_kit.py`), from
+  Quaternius' Modular Sci-Fi MegaKit (CC0, OpenGameArt) and Poly Haven
+  props. Each `cockpit_<id>` is a closed room (megakit floor, ceiling and
+  walls by `cosmetic_style`) with its panes framed by the megakit's floor
+  window; the walls are cut away wherever the eye looks through a pane
+  (bisected by each pane's view frustum), so nothing blocks the glass and
+  nothing opens elsewhere. Its struts are megakit columns at the bank's
+  boxes (which still occlude the glass HUD), the console a centre plate,
+  apron and dash; S5 and S6 stand on computer pedestals, S7 hangs from a
+  post. What every cockpit shares (pipe racks with the spacecraft
+  instrument, multimeter and radio, the power box, a circuit board,
+  fluorescent tubes, the barber chair on a hollow column as the seat) is one
+  `cockpit_dressing` piece mounted with it. The runtime parts are kit pieces
+  too: screen bezels (the window frame at screen size), warning lamps (the
+  megakit light, its lens retinted per alert by `MeshUtil.retint`), the
+  hanging gas mask and cable, and the panel controls (an item holder base
+  whose red inset lights in the control's colour; a multimeter dial as the
+  button, a morse key under the multimeter's handle as the guarded switch,
+  the drill press feed handle as the lever), all moved by the same tweens.
+  `ContentRegistry.instantiate_piece` keeps a template per slot and returns
+  duplicates. `tools/gen_cockpits.py`, the six generated GLBs and the
+  cockpit's and controls' primitive boxes are deleted. The seat cannot be
+  seen from the eye; it is there for the hull-less exterior shots.

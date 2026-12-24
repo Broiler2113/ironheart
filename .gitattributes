@@ -16,3 +16,5 @@ assets/models/scatter/*.png filter=lfs diff=lfs merge=lfs -text
 assets/models/ambient/*.png filter=lfs diff=lfs merge=lfs -text
 assets/models/city/*.jpg filter=lfs diff=lfs merge=lfs -text
 assets/models/city/*.png filter=lfs diff=lfs merge=lfs -text
+assets/models/cockpit/*.jpg filter=lfs diff=lfs merge=lfs -text
+assets/models/support/*.jpg filter=lfs diff=lfs merge=lfs -text

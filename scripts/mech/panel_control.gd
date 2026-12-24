@@ -9,7 +9,9 @@ extends Node3D
 enum Kind { BUTTON, SWITCH, LEVER }
 
 const MOVE_TIME: float = 0.12
-const BASE := Color(0.1, 0.1, 0.11)
+## Where the moving part sits on the base, and the lever's axle.
+const PART_Y: float = 0.03
+const LEVER_Y: float = 0.16
 
 var action: StringName = &""
 var title: String = ""
@@ -19,31 +21,34 @@ var on: bool = false
 var broken: bool = false
 
 var _part: Node3D = null
-var _mat: StandardMaterial3D = null
+var _mat: BaseMaterial3D = null
 var _label: Label3D = null
 
 
+## Built from the cockpit kit's parts: a base whose inset lights in `color`,
+## a dial for a button, a morse key under a guard bail for a switch, a feed
+## handle for a lever.
 func build(p_action: StringName, p_title: String, p_kind: int, color: Color) -> void:
 	action = p_action
 	title = p_title
 	kind = p_kind
 	name = String(p_action).to_pascal_case()
-	MeshUtil.box(Vector3(0.18, 0.03, 0.18), MeshUtil.mat(BASE, 0.7, 0.5), self)
-	_mat = MeshUtil.mat(color, 0.4, 0.0, color, 1.5)
-	_part = MeshUtil.pivot("Part", self, Vector3(0.0, 0.015, 0.0))
+	var base: Node3D = ContentRegistry.instantiate_piece("cockpit.part.control_base")
+	add_child(base)
+	_mat = MeshUtil.retint(base, "MI_Decal_Red", color, color, 1.5)
+	_part = MeshUtil.pivot("Part", self, Vector3(0.0, PART_Y, 0.0))
 	match kind:
 		Kind.BUTTON:
-			MeshUtil.box(Vector3(0.11, 0.05, 0.11), _mat, _part, Vector3(0.0, 0.025, 0.0))
+			_part.add_child(ContentRegistry.instantiate_piece("cockpit.part.button"))
 		Kind.SWITCH:
-			# Guard frame around a toggle.
-			var guard := MeshUtil.mat(Color(0.75, 0.6, 0.1), 0.5, 0.3)
-			for side: float in [-0.07, 0.07]:
-				MeshUtil.box(Vector3(0.015, 0.09, 0.14), guard, self, Vector3(side, 0.06, 0.0))
-			MeshUtil.box(Vector3(0.03, 0.1, 0.03), _mat, _part, Vector3(0.0, 0.05, 0.0))
+			var guard: Node3D = ContentRegistry.instantiate_piece("cockpit.part.guard")
+			guard.position.y = PART_Y
+			add_child(guard)
+			_part.add_child(ContentRegistry.instantiate_piece("cockpit.part.switch"))
 			_part.rotation.x = 0.5
 		Kind.LEVER:
-			MeshUtil.box(Vector3(0.035, 0.24, 0.035), MeshUtil.mat(Color(0.5, 0.5, 0.52), 0.4, 0.8), _part, Vector3(0.0, 0.12, 0.0))
-			MeshUtil.box(Vector3(0.08, 0.05, 0.05), _mat, _part, Vector3(0.0, 0.25, 0.0))
+			_part.position.y = LEVER_Y
+			_part.add_child(ContentRegistry.instantiate_piece("cockpit.part.lever"))
 			_part.rotation.x = 0.6
 	_label = Label3D.new()
 	_label.text = "%s\n%s" % [title, Bindings.key(action)]
@@ -51,7 +56,7 @@ func build(p_action: StringName, p_title: String, p_kind: int, color: Color) -> 
 	_label.pixel_size = 0.0012
 	_label.modulate = Color(0.85, 0.9, 0.85)
 	_label.rotation.x = -PI * 0.5
-	_label.position = Vector3(0.0, 0.02, 0.15)
+	_label.position = Vector3(0.0, 0.035, 0.15)
 	add_child(_label)
 
 
@@ -64,8 +69,8 @@ func activate() -> bool:
 	var tw: Tween = create_tween()
 	match kind:
 		Kind.BUTTON:
-			tw.tween_property(_part, ^"position:y", -0.02, MOVE_TIME * 0.5)
-			tw.tween_property(_part, ^"position:y", 0.015, MOVE_TIME * 0.5)
+			tw.tween_property(_part, ^"position:y", PART_Y - 0.03, MOVE_TIME * 0.5)
+			tw.tween_property(_part, ^"position:y", PART_Y, MOVE_TIME * 0.5)
 		Kind.SWITCH:
 			tw.tween_property(_part, ^"rotation:x", -0.5, MOVE_TIME)
 			tw.tween_property(_part, ^"rotation:x", 0.5, MOVE_TIME)
@@ -80,6 +85,7 @@ func break_off() -> void:
 	broken = true
 	on = false
 	_part.rotation = Vector3(0.4, 0.0, 0.7)
-	_mat.emission_energy_multiplier = 0.0
-	_mat.albedo_color = _mat.albedo_color.darkened(0.6)
+	if _mat != null:
+		_mat.emission_energy_multiplier = 0.0
+		_mat.albedo_color = _mat.albedo_color.darkened(0.6)
 	_label.modulate = Color(1.0, 0.3, 0.2)

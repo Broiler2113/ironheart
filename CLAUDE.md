@@ -448,6 +448,15 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   (`tools/fetch_support.py`, `tools/derive_support.py`: `aircraft`, `drone`,
   `shell`, spinning `Rotor` / `TailRotor`); a downed one falls as its charred
   model. Look-dev tokens `arms:gauss+plasma`, `mods:<id>+<id>`, `wreck:1`.
+- P7d R5 cockpits: `tools/fetch_cockpit.py` then `tools/derive_cockpit_kit.py`
+  (Blender) make `assets/models/cockpit/cockpit_kit.glb` from the CC0
+  megakit and Poly Haven props: `cockpit_<id>` (its `__Shell` cut open
+  along each pane's view, `__Dressing`, the required empties), the shared
+  `cockpit_dressing` and the runtime parts (`cockpit.part.*` slots: bezel,
+  lamp, hangers, control base, button, switch, guard, lever).
+  `Cockpit.build` mounts them as `CockpitKitMesh`; `PanelControl` builds
+  from the parts; `MeshUtil.retint` lights a kit material. Capture token
+  `cockpit:<id>`.
 
 ## Run / test
 

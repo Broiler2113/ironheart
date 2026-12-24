@@ -289,12 +289,12 @@ func test_a4_cockpit_glbs_required_nodes_icons_and_hud() -> void:
 
 	for cdef: CockpitDef in bank.cockpits:
 		var slot_id: String = "cockpit.%s.interior" % String(cdef.id)
-		assert_true(ContentRegistry.has_asset(slot_id), "%s marked real" % slot_id)
-		var path: String = ContentRegistry.resolve_path(slot_id)
-		assert_true(path.ends_with(".glb"), "%s points to GLB" % slot_id)
-		var ps: PackedScene = load(path) as PackedScene
-		assert_not_null(ps, "cockpit GLB loads: %s" % path)
-		var inst: Node = ps.instantiate()
+		assert_true(ContentRegistry.is_real(slot_id), "%s is real" % slot_id)
+		assert_true(ContentRegistry.resolve_path(slot_id).ends_with("cockpit_kit.glb"), "%s is a kit piece" % slot_id)
+		var inst: Node3D = ContentRegistry.instantiate_piece(slot_id)
+		assert_not_null(inst, "cockpit piece instantiates: %s" % slot_id)
+		if inst == null:
+			continue
 		add_child_autofree(inst)
 
 		# Required Asset Spec 7.3 + v2.1 Section 6 nodes
@@ -304,28 +304,39 @@ func test_a4_cockpit_glbs_required_nodes_icons_and_hud() -> void:
 		assert_true(names.has("Light_Interior"), "%s has Light_Interior" % cdef.id)
 		for s_id: String in ["Screen_S1", "Screen_S2", "Screen_S3", "Screen_S4", "Screen_S5", "Screen_S6", "Screen_S7"]:
 			assert_true(names.has(s_id), "%s has %s" % [cdef.id, s_id])
-		var has_glass: bool = false
-		var has_strut: bool = false
-		var has_panel: bool = false
-		for n_k: Variant in names.keys():
-			var nk: String = str(n_k)
-			if nk.begins_with("GlassRegion_"):
-				has_glass = true
-			elif nk.begins_with("Strut_"):
-				has_strut = true
-			elif nk.begins_with("Panel_"):
-				has_panel = true
-		assert_true(has_glass, "%s has GlassRegion_*" % cdef.id)
-		assert_true(has_strut, "%s has Strut_*" % cdef.id)
-		assert_true(has_panel, "%s has Panel_*" % cdef.id)
+		for pane: Dictionary in cdef.glass_panes:
+			assert_true(names.has("GlassRegion_%s" % String(pane["id"])), "%s has its pane %s" % [cdef.id, pane["id"]])
+		for i: int in cdef.struts.size():
+			assert_true(names.has("Strut_%d" % i), "%s has Strut_%d" % [cdef.id, i])
+		assert_true(names.has("Panel_0") and names.has("Panel_11"), "%s has Panel_*" % cdef.id)
+		assert_true(names.has("Shell") and names.has("Dressing"), "%s has its shell and dressing" % cdef.id)
 		assert_gt(tris, 500, "%s has real 3D geometry (%d tris)" % [cdef.id, tris])
 		assert_lte(tris, 300000, "%s within 300k tri budget (%d tris)" % [cdef.id, tris])
 
-		# Runtime Cockpit.build() mounts CockpitKitMesh cleanly
+		# Runtime Cockpit.build() mounts the kit, the shared dressing and real parts, no primitives
 		var cp := Cockpit.new()
 		add_child_autofree(cp)
 		cp.build(cdef)
-		assert_not_null(cp.get_node_or_null("CockpitKitMesh"), "%s mounts real GLB in Cockpit.build()" % cdef.id)
+		var mount: Node = cp.get_node_or_null("CockpitKitMesh")
+		assert_not_null(mount, "%s mounts the real kit in Cockpit.build()" % cdef.id)
+		if mount:
+			assert_not_null(mount.get_node_or_null("cockpit_dressing"), "%s mounts the shared dressing" % cdef.id)
+		for mi: Node in cp.find_children("*", "MeshInstance3D", true, false):
+			var mesh: Mesh = (mi as MeshInstance3D).mesh
+			if mesh is PrimitiveMesh:
+				assert_true(mesh is QuadMesh and (String(mi.name).begins_with("Screen_") or String(mi.get_parent().name).begins_with("GlassRegion")
+					or String(mi.name).contains("Glass") or String(mi.name).contains("Hud")),
+					"%s: only screen and glass quads are primitives (%s)" % [cdef.id, mi.get_path()])
+		assert_eq(cp.controls.size(), Cockpit.PANEL.size(), "%s has every panel control" % cdef.id)
+	for part: String in ["dressing", "bezel", "lamp", "hanger_mask", "hanger_cable", "control_base", "button", "switch",
+			"guard", "lever"]:
+		var slot: String = "cockpit.part." + part
+		assert_true(ContentRegistry.is_real(slot), "%s is real" % slot)
+		var pc: Node3D = ContentRegistry.instantiate_piece(slot)
+		assert_not_null(pc, "%s instantiates" % slot)
+		if pc:
+			add_child_autofree(pc)
+			assert_gt(_collect_nodes_and_tris(pc, {}), 100, "%s has real geometry" % slot)
 
 	# Icons & HUD art load cleanly and Credits lists CC-BY 3.0 Game-Icons
 	for k: StringName in [&"cannon", &"missile", &"laser", &"warning", &"radar", &"city", &"volcanic"]:

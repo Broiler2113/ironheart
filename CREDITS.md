@@ -64,29 +64,36 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Kenney Pattern Pack (used files)** (`icon`) — by Kenney (www.kenney.nl). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [kenney.nl](https://kenney.nl/assets/pattern-pack).
 - **Kenney UI Pack: Sci-fi (used files)** (`icon`) — by Kenney (www.kenney.nl). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [kenney.nl](https://kenney.nl/assets/ui-pack-sci-fi).
 - **IRONHEART Inland Biome Nature & Landmark Kit (12 GLBs)** (`model`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Blender 4.0.2 bpy Authoring)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_biome_kits.py).
-- **IRONHEART Retro-Industrial Cockpit Interiors (6 variants)** (`model`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_cockpits.py).
 - **Generated tree prop (replaced in R8)** (`model`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Blender 4.0.2 Hard-Surface Kit)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_city_kit.py).
 - **City kit: building cells, roof dressing, street props, cars, rubble** (`model`) — by Poly Haven artists (see the sources); GGBotNet, Mehozavr (OpenGameArt.org). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Poly Haven](https://polyhaven.com/a/modular_urban_apartments_facade).
+- **Cockpit interiors and controls** (`model`) — by Quaternius (Modular SciFi MegaKit); Poly Haven artists (see the sources). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/modular-sci-fi-megakit).
 - **Animated Human** (`model`) — by Quaternius. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/animated-human-low-poly).
 - **Mech Character Model** (`model`) — by Colorado Stark. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/mech-character-model).
 - **PSX Style Cars** (`model`) — by GGBotNet. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/psx-style-cars).
+- **Modular SciFi MegaKit [Standard]** (`model`) — by Quaternius. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/modular-sci-fi-megakit).
 - **UAZ-452 utility van (lowpoly)** (`model`) — by Mehozavr. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [OpenGameArt.org](https://opengameart.org/content/uaz-452-utility-van-lowpoly).
+- **Barber Shop Chair 01** (`model`) — by Fernando Quinn. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/BarberShopChair_01).
 - **Barrel_01** (`model`) — by Jorge Camacho. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/Barrel_01).
 - **Ammo Box** (`model`) — by DanKit. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/ammo_box).
 - **Boulder 01** (`model`) — by Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/boulder_01).
 - **Cardboard Box 01** (`model`) — by Rahul Chaudhary. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/cardboard_box_01).
+- **Circuit Board** (`model`) — by Benny Weimer. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/circuit_board).
 - **Concrete Road Barrier 02** (`model`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/concrete_road_barrier_02).
 - **Dead Tree Trunk** (`model`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/dead_tree_trunk).
+- **Drill Press 01** (`model`) — by Viktor. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/drill_press_01).
 - **Exterior Aircon Unit** (`model`) — by Monsta3D. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/exterior_aircon_unit).
 - **Fern 02** (`model`) — by Rob Tuytel, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/fern_02).
 - **Fire Hydrant** (`model`) — by Gonçalo Felício. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/fire_hydrant).
 - **Metal Trash Can** (`model`) — by GurJas Studios. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/metal_trash_can).
 - **Modular Airduct Circular 01** (`model`) — by Riley Queen. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modular_airduct_circular_01).
 - **Modular Chainlink Fence** (`model`) — by James Ray Cock, Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modular_chainlink_fence).
+- **Modular Electric Cables** (`model`) — by Kuutti Siitonen. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modular_electric_cables).
 - **Modular Electricity Poles** (`model`) — by James Ray Cock. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modular_electricity_poles).
 - **Modular Factory Facade** (`model`) — by James Ray Cock. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modular_factory_facade).
 - **Modular Industrial Pipes 01** (`model`) — by Jorge Camacho. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modular_industrial_pipes_01).
 - **Modular Urban Apartments Facade** (`model`) — by James Ray Cock. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/modular_urban_apartments_facade).
+- **Mounted Fluorescent Lights** (`model`) — by Ulan Cabanilla. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/mounted_fluorescent_lights).
+- **Old Gas Mask** (`model`) — by Michał Wiśniewski. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/old_gas_mask).
 - **Old Military Compressor** (`model`) — by Brian Speight. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/old_military_compressor).
 - **Overhead Crane** (`model`) — by Timothy3D. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/overhead_crane).
 - **Painted Wooden Bench** (`model`) — by Kirill Sannikov. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/painted_wooden_bench).
@@ -97,6 +104,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Power Box 01** (`model`) — by Rico Cilliers, Yann Kervran. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/power_box_01).
 - **Propane Tank** (`model`) — by Slinc. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/propane_tank).
 - **Propane Torch 02** (`model`) — by Divine. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/propane_torch_02).
+- **Retro Multimeter** (`model`) — by elli moeller. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/retro_multimeter).
 - **Rock 07** (`model`) — by Jenelle van Heerden. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rock_07).
 - **Rock 09** (`model`) — by Jenelle van Heerden. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rock_09).
 - **Rock Moss Set 01** (`model`) — by Kless Gyzen. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rock_moss_set_01).
@@ -110,6 +118,8 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Tree Stump 01** (`model`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/tree_stump_01).
 - **Utility Box 01** (`model`) — by James Ray Cock. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/utility_box_01).
 - **Utility Box 02** (`model`) — by James Ray Cock. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/utility_box_02).
+- **Vintage Radio Transceiver** (`model`) — by Mateusz Sadek. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/vintage_radio_transceiver).
+- **Vintage Spacecraft Instrument** (`model`) — by Michał Wiśniewski. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/vintage_spacecraft_instrument).
 - **Wooden Bucket 02** (`model`) — by James Ray Cock. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/wooden_bucket_02).
 - **Wooden Crate 02** (`model`) — by James Ray Cock, Jurita Burger. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/wooden_crate_02).
 - **IRONHEART Adaptive Combat Music & Stingers (7 OGG tracks)** (`music`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (Deterministic Analogue-Synth DSP & FFmpeg LUFS Mastered)](https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py).

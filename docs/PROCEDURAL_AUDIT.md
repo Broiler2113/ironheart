@@ -78,7 +78,7 @@ HUD are the bulk; dev and look-dev scenes (`scripts/dev`, `scripts/lookdev`,
 | authored_trim_industrial | 3 | gen_a2_textures.py | ambientCG trim sheets | R3: done (P7b, `vfx_texture_set`) |
 | authored_vfx_flipbooks | 13 | gen_a8_vfx.py | OpenGameArt / Kenney CC0 particle and smoke sheets; the blood mist replaced in P5d by OpenGameArt blood sprites (`blood_set`) | R3: done (P7b, `vfx_texture_set`) |
 | authored_hud_overlays | 6 | fetch_a4_icons_and_hud.py | Kenney UI pack, game-icons (CC-BY) frames | R4 |
-| authored_cockpit_kits | 6 | gen_cockpits.py (bpy) | kitbashed real sci-fi interior pieces | R5 |
+| authored_cockpit_kits | 6 | gen_cockpits.py (bpy) | kitbashed real sci-fi interior pieces | R5: done (P7d, `cockpit_kit`) |
 | authored_mech_modules | 12 | gen_mech_assets.py (bpy) | Quaternius / Kenney mech and robot parts, kitbashed | R5: done (P7d, `mech_kit`: UNIT 666 and Poly Haven machinery) |
 | authored_weapon_kit | 14 | gen_mech_assets.py | Quaternius sci-fi weapons, scaled | R5: done (P7d, `mech_kit`) |
 | authored_enemy_chassis | 11 | gen_mech_assets.py | kitbashed real mech parts | R6: done (P7d: enemies are the real chassis, `mech_chassis`) |

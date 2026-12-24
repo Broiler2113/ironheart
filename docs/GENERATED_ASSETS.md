@@ -9,7 +9,6 @@ approval, within 5% of its category; R2 to R9 replace them.
 |---|---|---|---|---|
 | authored_ambience_beds | sfx | 9 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py | missing justification, search_log, closest_real, seed, gen_approval |
 | authored_biome_kits | model | 12 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_biome_kits.py | missing justification, search_log, closest_real, seed, gen_approval |
-| authored_cockpit_kits | model | 6 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_cockpits.py | missing justification, search_log, closest_real, seed, gen_approval |
 | authored_music_stems | music | 7 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py | missing justification, search_log, closest_real, seed, gen_approval |
 | authored_radio_comms | sfx | 3 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a10_audio.py | missing justification, search_log, closest_real, seed, gen_approval |
 | authored_sfx_cockpit | sfx | 15 | https://github.com/Broiler2113/ironheart/blob/v2.1-and-assets/tools/gen_a3_audio.py | missing justification, search_log, closest_real, seed, gen_approval |
