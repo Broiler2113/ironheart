@@ -342,7 +342,14 @@ func boxes() -> Array[AABB]:
 	var keys: Array[Vector4i] = []
 	var used := PackedByteArray()
 	used.resize(nx * nz)
+	var below := PackedByteArray()
 	for y: int in ny:
+		var cells: PackedByteArray = alive.slice(nx * nz * y, nx * nz * (y + 1))
+		if cells == below:  # the same floor again, as most are: every box grows by one
+			for b: int in open.values():
+				rects[b] = Vector2i(rects[b].x, y)
+			continue
+		below = cells
 		used.fill(0)
 		var now: Dictionary = {}
 		for z: int in nz:
