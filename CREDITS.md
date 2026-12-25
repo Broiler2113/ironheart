@@ -77,7 +77,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
 - **IRONHEART sfx mech (21 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
-- **IRONHEART sfx monsters (47 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
+- **IRONHEART sfx monsters (53 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
 - **IRONHEART sfx ui (3 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.

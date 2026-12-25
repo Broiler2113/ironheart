@@ -186,6 +186,7 @@ func _hit_gore(id: StringName, kind: int, info: DamageInfo, dmg: float) -> void:
 
 ## A wound gives way: flesh and blood burst out of it, and for a moment it pumps.
 func _erupt(id: StringName, at: Vector3, out: Vector3) -> void:
+	AudioManager.play_3d(&"wound_burst", at, spray_scale())
 	VfxManager.spray(&"fan", at, out, 1.5 * spray_scale())
 	VfxManager.spray(&"chunk_shower", at, out, spray_scale())
 	VfxManager.spray(&"arterial", at, (out + Vector3.UP * 0.5).normalized(), 0.7 * spray_scale(), body.aim_nodes[id] as Node3D, Vector3.INF, 2.5)
@@ -354,6 +355,7 @@ func _burst_wound(step: int) -> void:
 	var id: StringName = ids[(step * 5) % ids.size()]
 	var at: Vector3 = (body.aim_nodes[id] as Node3D).global_position
 	body.set_wound(id, 1.0)
+	AudioManager.play_3d(&"wound_burst", at, spray_scale())
 	VfxManager.spray(&"curtain", at, Vector3.UP, spray_scale())
 	VfxManager.spray(&"chunk_shower", at, Vector3.UP, 1.25 * spray_scale())
 	Events.camera_trauma.emit(0.35, at)

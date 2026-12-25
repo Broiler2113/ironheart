@@ -4538,6 +4538,17 @@
       "manifest_ids": [
         "authored_sfx_monsters"
       ],
+      "path": "res://assets/audio/sfx/monsters/wound_burst_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.wound_burst",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_monsters"
+      ],
       "path": "res://assets/audio/sfx/monsters/monster_death.wav",
       "priority": 2,
       "slot_id": "sfx.monster_death",

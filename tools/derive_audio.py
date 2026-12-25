@@ -116,6 +116,7 @@ SFX = {
         "monster_growl": (3, 1.9, [(("growl", "beast_grunts", "monster4"), (0.08, 0.0, 0.36), 0.55, 1.0), ("deep_growl", 0.35, 0.65, 0.8), ("snarl", 0.0, 0.55, 0.5)]),
         "monster_pain": (3, 1.7, [("dino_scream", 0.08, 0.6, 1.0), ("dragon_scream", 0.0, 0.6, 0.7), ("angry_pig", (2.28, 0.0, 4.8), 0.45, 0.5)]),
         "monster_sever": (1, 1.8, [("carcass", 6.9, 0.7, 1.0), ("gore_splat", 0.78, 0.7, 0.9), ("bones", 2.76, 0.6, 0.8, 0.05), ("dragon_scream", 0.0, 0.6, 0.5, 0.1)]),
+        "wound_burst": (6, 1.6, [("gore_splat", (0.0, 0.78, 0.93), 0.55, 1.0), (("carcass", "squish_stabs", "juicy_meat"), (6.9, 10.56, 1.74), 0.6, 0.7), (("splatter", "wet_splat", "splatter"), (2.6, 0.0, 13.77), 0.6, 0.8, 0.12), ("squirt", 0.0, 0.6, 0.5, 0.08)]),
         "monster_death": (1, 5.0, [("dying_breath", 1.45, 0.65, 1.0), ("cave_scream", 0.55, 0.55, 0.8), ("huge_steps", 2.55, 0.8, 0.8, 3.0)]),
         "monster_landed": (1, 2.4, [("huge_steps", 2.55, 0.8, 1.0), ("dramatic_hit", 0.0, 0.8, 0.8), ("debris_fall", 0.0, 0.8, 0.4, 0.2)]),
         "monster_footstep": (6, 1.3, [("huge_steps", (0.0, 2.55, 5.14, 7.72), 0.85, 1.0), ("monster_stomp", (2.07, 4.17, 0.0, 6.22), 0.8, 0.8), ("dino_steps", (0.8, 3.1, 4.91, 8.81, 11.83), 0.8, 0.5)]),

@@ -537,7 +537,7 @@
     },
     {
       "id": "authored_sfx_monsters",
-      "name": "IRONHEART sfx monsters (47 files)",
+      "name": "IRONHEART sfx monsters (53 files)",
       "type": "sfx",
       "source_name": "IRONHEART Project (edit of real recordings)",
       "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
@@ -545,7 +545,7 @@
       "license": "CC-BY-4.0",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "ef5f33d227b3019c80fbd2ad3d09d29271d21adc14113b2af4c3e340167038fc",
+      "sha256": "7f2f5e035304453f9df06a8891c599a41cf5f1fe4692ee91074a2c0444f982ba",
       "local_paths": [
         "assets/audio/sfx/monsters/acid_gurgle.wav",
         "assets/audio/sfx/monsters/acid_spit_01.wav",
@@ -593,6 +593,12 @@
         "assets/audio/sfx/monsters/tail_windup.wav",
         "assets/audio/sfx/monsters/thrash.wav",
         "assets/audio/sfx/monsters/thrash_snarl.wav",
+        "assets/audio/sfx/monsters/wound_burst_01.wav",
+        "assets/audio/sfx/monsters/wound_burst_02.wav",
+        "assets/audio/sfx/monsters/wound_burst_03.wav",
+        "assets/audio/sfx/monsters/wound_burst_04.wav",
+        "assets/audio/sfx/monsters/wound_burst_05.wav",
+        "assets/audio/sfx/monsters/wound_burst_06.wav",
         "assets/audio/sfx/monsters/wounded_rage.wav"
       ],
       "modifications": "Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.",
@@ -693,6 +699,7 @@
         "fs_620354",
         "fs_149190",
         "fs_541812",
+        "fs_446115",
         "fs_315918"
       ]
     },
