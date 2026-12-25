@@ -181,6 +181,12 @@ func prepare(spec: Dictionary, width: float) -> void:
 				_hurt.append(i)
 		for i: int in spec["record"].get("windows", []) as Array:
 			_burst_windows[i] = true
+	for k: int in grid.size() if archetype.windows_per_cell > 0 else 0:
+		var i: int = k * 7919 % grid.size()  # a prime's stride: panes burst all over a facade, not floor by floor
+		if grid.type[i] == BuildingGrid.Cell.WALL:
+			var c: Vector3 = grid.center(i)
+			_walls.append(i)
+			_wall_xz.append(Vector2(c.x, c.z))
 	_visual_data()
 	_boxes = grid.boxes()
 
@@ -550,13 +556,6 @@ func burn_from(fire: FireGrid, dt: float) -> void:
 func burst_windows_in_band(origin: Vector3, r_inner: float, r_outer: float, max_bursts: int = 6) -> int:
 	if destroyed or grid == null or archetype == null or archetype.windows_per_cell <= 0:
 		return 0
-	if _wall_xz.is_empty():
-		for k: int in grid.size():
-			var i: int = k * 7919 % grid.size()  # a prime's stride: panes burst all over a facade, not floor by floor
-			if grid.type[i] == BuildingGrid.Cell.WALL:
-				var c: Vector3 = grid.center(i)
-				_walls.append(i)
-				_wall_xz.append(Vector2(c.x, c.z))
 	var count: int = 0
 	var r0_sq: float = r_inner * r_inner
 	var r1_sq: float = r_outer * r_outer
