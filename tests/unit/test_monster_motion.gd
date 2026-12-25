@@ -79,6 +79,21 @@ func test_standing_feet_do_not_slide() -> void:
 		assert_true(bool(r["still"]), "%s: stopped, it settles on its feet" % plan_name)
 
 
+func test_feet_come_along_when_the_body_is_placed_elsewhere() -> void:
+	var stats: MonsterStats = (load("res://data/monster/monster_stats.tres") as MonsterStats).duplicate() as MonsterStats
+	var body := MonsterBody.new()
+	add_child_autofree(body)
+	body.build(null, stats)
+	await wait_physics_frames(1)
+	body.walk(1.0 / 60.0, Vector3.ZERO)
+	body.global_position = Vector3(300.0, 0.0, -200.0)
+	await wait_physics_frames(1)
+	body.walk(1.0 / 60.0, Vector3.ZERO)
+	for i: int in body.leg_count():
+		assert_true(body.standing(i), "foot %d stands" % i)
+		assert_lt(Vector2(body._plant[i].x - 300.0, body._plant[i].z + 200.0).length(), 40.0, "under the body")
+
+
 func test_strike_lands_on_the_hit_frame() -> void:
 	var dir: String = "res://data/monster/attacks/"
 	var n: int = 0

@@ -740,6 +740,10 @@ func walk(delta: float, velocity: Vector3) -> int:
 	var out := PackedFloat32Array()  # how far each foot stands from its spot
 	for i: int in _legs.size():
 		out.append(_plant[i].distance_to(_landing(i, 0.0)))
+		if out[i] > _step_len * 3.0:  # carried here (the intro places it): the foot is under it, not on its way
+			_plant[i] = _landing(i, 0.0)
+			_in_air[i] = false
+			out[i] = 0.0
 	if settling:
 		speed = 0.0
 		for i: int in _legs.size():
