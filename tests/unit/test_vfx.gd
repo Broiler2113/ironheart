@@ -9,7 +9,7 @@ extends GutTest
 
 const TIER_FIELDS: Array[String] = ["sdfgi", "ssao", "ssr", "volumetric_fog", "glow", "fog", "shadow_distance",
 	"shadow_atlas_size", "shadow_splits", "dof", "msaa", "particle_mult", "debris_cap", "decal_cap",
-	"texture_mipmap_bias", "mesh_lod_threshold", "render_scale", "tree_detail"]
+	"texture_mipmap_bias", "mesh_lod_threshold", "render_scale", "tree_detail", "mirror", "fineness"]
 
 var _gore: int
 var _quality: int
@@ -129,7 +129,7 @@ func test_pools_and_budgets_respect_caps() -> void:
 	for i: int in size * 3:
 		VfxManager.spawn(&"sparks", Vector3.ZERO)
 	assert_eq((VfxManager._pools[&"sparks"]["nodes"] as Array).size(), size, "a pool never grows past its size")
-	for i: int in 400:
+	for i: int in 1200:
 		VfxManager.spawn(&"explosion", Vector3.ZERO)
 	assert_lte(VfxManager.active_particles(), int(VfxManager.budget.peak), "particle budget holds")
 	assert_gt(VfxManager.budget.refused, 0, "past it new effects are refused")
@@ -188,7 +188,7 @@ func test_quality_tiers_change_the_documented_parameters() -> void:
 	assert_eq(low.particle_mult, 0.35, "spec v2.3 7.6: Low x0.35")
 	assert_eq(low.debris_cap, 60)
 	assert_eq(Settings.Quality.MEDIUM, 1)
-	assert_true(presets[1].ssao and presets[1].fog and not presets[1].volumetric_fog)
+	assert_true(presets[1].ssao and presets[1].fog and presets[1].volumetric_fog and presets[1].mirror > 0.0)
 	assert_eq(presets[1].render_scale, 0.75, "spec v2.3 2.1: Medium renders at 0.75 and upscales")
 	assert_eq(presets[1].particle_mult, 1.0, "Medium is the reference")
 	var high: QualityPreset = presets[2]
@@ -230,6 +230,34 @@ func test_fountain_pressure_pulses_and_dies_away() -> void:
 	assert_gt(EffectLibrary.pulse_pressure(30.25, 0.0), 0.0, "no duration: keeps pumping")
 
 
+func test_what_burns_lights_the_world_but_not_the_cabin() -> void:
+	var flash: float = Settings.flash_intensity
+	Settings.flash_intensity = 1.0
+	for jet: StringName in [&"flame_jet", &"fire_breath"]:
+		var p: GPUParticles3D = VfxManager.attach(jet, _holder)
+		var light := p.get_node(^"Light") as OmniLight3D
+		assert_eq(light.light_cull_mask & Layers.RENDER_CABIN, 0, "%s: its light stops at the cockpit's walls" % jet)
+		var low: float = INF
+		for i: int in 60:
+			VfxManager._probed_process(1.0 / 60.0)
+			if i > 20:
+				low = minf(low, light.light_energy)
+		assert_true(light.visible, "%s burns" % jet)
+		assert_gt(low, float(light.get_meta(&"energy")) * VfxManager.fire_light() * 0.7, "%s trembles, it does not flicker" % jet)
+		p.emitting = false
+		for i: int in 30:
+			VfxManager._probed_process(1.0 / 60.0)
+		assert_false(light.visible, "%s is out with its flame" % jet)
+	VfxManager.spawn(&"muzzle_blast", Vector3.ZERO)
+	VfxManager._probed_process(0.01)
+	var full: float = ((VfxManager._flashes[-1] as Dictionary)["light"] as OmniLight3D).light_energy
+	Settings.flash_intensity = 0.25
+	VfxManager.spawn(&"muzzle_blast", Vector3.ZERO)
+	VfxManager._probed_process(0.01)
+	assert_lt(((VfxManager._flashes[-1] as Dictionary)["light"] as OmniLight3D).light_energy, full * 0.3, "the flash setting dims it")
+	Settings.flash_intensity = flash
+
+
 func test_particles_draw_at_their_scale() -> void:
 	for e: StringName in [&"explosion", &"blood_mist", &"blood_spray"]:
 		var fx: Node3D = EffectLibrary.build(e, 1.0)
@@ -239,6 +267,8 @@ func test_particles_draw_at_their_scale() -> void:
 			if p == null:
 				continue
 			var mat: Material = (p.draw_pass_1 as QuadMesh).material
+			if mat is ShaderMaterial and (mat as ShaderMaterial).shader == EffectLibrary.PUFF_SHADER:
+				continue  # reads the particle's own matrix
 			if p.transform_align == GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY:
 				assert_true(mat is ShaderMaterial, "%s: stretched drops pick their atlas frame in the streak shader" % e)
 			else:

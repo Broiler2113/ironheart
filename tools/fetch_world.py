@@ -5,8 +5,9 @@
   assets/textures/skies/, one per GradingPreset key (slots sky.hdri.<key>).
 - SETS: PBR sets (Poly Haven, ambientCG; 1K) into
   assets/textures/materials/<slug>_{albedo,normal,orm[,emission]}.jpg.
-- GROUND: what the maps stand on, a slice each of ground_albedo.jpg and
-  ground_normal.jpg (`Ground.Layer` in the same order); MARKS: worn road paint
+- GROUND: what the maps stand on, a slice each of ground_albedo.jpg (with
+  its occlusion in it) and ground_normal.jpg (its roughness in the blue one;
+  `Ground.Layer` in the same order); MARKS: worn road paint
   (ambientCG) laid out as the lanes and crossings of street_marks.jpg.
 - WATER, LIGHTNING: water, foam and slime pictures and lightning strikes from
   OpenGameArt.org.
@@ -68,6 +69,7 @@ GROUND = [
     ("dirt_aerial_03", 0.12, 0.42), ("=snow_02", 1.0, 0.98), ("snow_field_aerial", 0.7, 1.0), ("=basalt", 0.15, 1.6),
     ("aerial_ground_rock", 0.0, 1.0),  # its patches make the slow light and dark of all of them (ground.gdshaderinc `slow`)
 ]
+OCCLUDED = 0.7  # how much of a set's occlusion its colours take
 UNEVEN = (1, 13)  # slices that keep their own large light and dark: the paving's stones, the patches
 MARKS = {"RoadLines010": "four lanes", "RoadLines004": "a worn bar"}
 OGA = "https://opengameart.org/sites/default/files/"
@@ -142,7 +144,7 @@ def pbr(asset: str, wanted: tuple = ("albedo", "normal", "rough", "ao", "emissio
             "opacity": "Opacity"}
         names = {k: names[k] for k in wanted}
         have = lambda m: os.path.join(folder, "%s_1K-JPG_%s.jpg" % (asset, m))
-        if not os.path.exists(os.path.join(ROOT, have(names[wanted[0]]))):
+        if any(not os.path.exists(os.path.join(ROOT, have(names[k]))) for k in wanted if k not in ("ao", "emission")):  # not every set has those
             os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
             z = zipfile.ZipFile(io.BytesIO(get("https://ambientcg.com/get?file=%s_1K-JPG.zip" % asset)))
             for n in z.namelist():  # keep only the maps, not the .blend/.usdc copies
@@ -179,18 +181,19 @@ def sets() -> list:
     return made
 
 
-def strip(name: str, slices: list) -> str:
+def strip(name: str, slices: list, exact: bool = False) -> str:
     """Square pictures one under the other: a Texture2DArray to Godot."""
     n = slices[0].size[0]
     sheet = Image.new(slices[0].mode, (n, n * len(slices)))
     for i, im in enumerate(slices):
         sheet.paste(im, (0, n * i))
     path = os.path.join(OUT, name)
-    sheet.save(os.path.join(ROOT, path), quality=93)
+    sheet.save(os.path.join(ROOT, path), quality=93, **({"subsampling": 0} if exact else {}))
     options = os.path.join(ROOT, path + ".import")
     text = open(options).read() if os.path.exists(options) else (
         '[remap]\n\nimporter="2d_array_texture"\ntype="CompressedTexture2DArray"\n\n[params]\n\ncompress/mode=2\n'
         "compress/high_quality=false\nmipmaps/generate=true\nslices/horizontal=1\nslices/vertical=0\n")
+    text = re.sub(r"compress/high_quality=\w+", "compress/high_quality=%s" % str(exact).lower(), text)
     open(options, "w").write(re.sub(r"slices/vertical=\d+", "slices/vertical=%d" % len(slices), text))
     return path
 
@@ -236,11 +239,11 @@ def ground(entries: dict) -> list:
     for asset, colour, light in GROUND:
         if asset.startswith("="):
             path = os.path.join(OUT, asset[1:] + "_%s.jpg")
-            maps = {k: path % k for k in ("albedo", "normal")}
+            maps = {k: path % k for k in ("albedo", "normal", "orm")}
             ids.append(next(e["id"] for e in entries.values() if maps["albedo"] in e["local_paths"]))
         else:
-            eid, name, maps, _note = pbr(asset, ("albedo", "normal"))
-            made.append(entry(eid, name, "texture", list(maps.values()), list(maps.values()), "1K diffuse and normal maps, unmodified.", ["world.ground"]))
+            eid, name, maps, _note = pbr(asset, ("albedo", "normal", "rough", "ao"))
+            made.append(entry(eid, name, "texture", list(maps.values()), list(maps.values()), "1K diffuse, normal, roughness and AO maps, unmodified.", ["world.ground"]))
             ids.append(eid)
         im = Image.open(os.path.join(ROOT, maps["albedo"])).convert("RGB")
         if im.size[0] != im.size[1]:
@@ -248,8 +251,17 @@ def ground(entries: dict) -> list:
         gain = light if isinstance(light, tuple) else (light, light, light)
         im = Image.merge("RGB", [b.point(lambda v, g=g: min(int(v * g), 255)) for b, g in zip(ImageEnhance.Color(im).enhance(colour).split(), gain)])
         im = im.resize((1024, 1024), Image.LANCZOS)
-        albedo.append(im if len(albedo) in UNEVEN else even(im))
-        normal.append(Image.open(os.path.join(ROOT, maps["normal"])).convert("RGB").resize((1024, 1024), Image.LANCZOS))
+        grey = lambda k: Image.open(os.path.join(ROOT, maps[k])).convert("L").resize((1024, 1024), Image.LANCZOS)
+        if "orm" in maps:
+            ao, rough, _none = Image.open(os.path.join(ROOT, maps["orm"])).convert("RGB").resize((1024, 1024), Image.LANCZOS).split()
+        else:
+            ao, rough = grey("ao") if "ao" in maps else Image.new("L", (1024, 1024), 255), grey("rough")
+        im = im if len(albedo) in UNEVEN else even(im)
+        shade = np.asarray(ao, float)[..., None]
+        albedo.append(Image.fromarray(np.clip(np.asarray(im, float) * (1.0 - OCCLUDED + OCCLUDED * shade / shade.mean()), 0, 255).astype(np.uint8)))
+        nx, ny, _z = Image.open(os.path.join(ROOT, maps["normal"])).convert("RGB").resize((1024, 1024), Image.LANCZOS).split()
+        normal.append(Image.merge("RGB", (nx, ny, rough)))
+        print("rough %.2f" % (np.asarray(rough, float).mean() / 255), "ao %.2f" % (shade.mean() / 255), end=" ")
         print("ground", len(ids) - 1, asset)
     paint = {}
     for asset in MARKS:
@@ -257,12 +269,13 @@ def ground(entries: dict) -> list:
         made.append(entry(eid, name, "texture", list(maps.values()), list(maps.values()), "1K opacity map, unmodified.", ["world.ground"]))
         ids.append(eid)
         paint[asset] = Image.open(os.path.join(ROOT, maps["opacity"])).convert("L")
-    files = [strip("ground_albedo.jpg", albedo), strip("ground_normal.jpg", normal), strip("street_marks.jpg", marks(*paint.values()))]
+    files = [strip("ground_albedo.jpg", albedo), strip("ground_normal.jpg", normal, True), strip("street_marks.jpg", marks(*paint.values()))]
     made.append({
         "id": "ground_layers", "name": "Ground layers and street paint", "type": "texture", "source_name": "Poly Haven, ambientCG",
         "source_url": "https://polyhaven.com/a/aerial_asphalt_01", "author": "Poly Haven artists, Lennart Demes (see the sources)",
         "license": "CC0-1.0", "license_url": "https://creativecommons.org/publicdomain/zero/1.0/", "date_downloaded": TODAY, "sha256": sha(files),
-        "local_paths": files, "modifications": "tools/fetch_world.py: the sets toned to one another and stacked as the slices of texture arrays; "
+        "local_paths": files, "modifications": "tools/fetch_world.py: the sets toned to one another and stacked as the slices of texture arrays, "
+            "the occlusion multiplied into the colours, the roughness in the normal maps' blue channel; "
             "the road decals laid out as four lanes, zebra crossings and stop lines.",
         "used_in_slots": ["world.ground"], "approval": "approved", "provenance": "derived", "derived_from": ids,
     })
@@ -285,10 +298,39 @@ def water() -> list:
         files.append(os.path.join(OUT, slug + ".jpg"))
         im.save(os.path.join(ROOT, files[-1]), quality=93)
         import_as(files[-1], mipmaps__generate=True, compress__normal_map=int(slug.endswith("normal")))
+    caustics()
+    files.append(os.path.join(OUT, "water_caustics.jpg"))
     print("water", list(WATER.values()))
     return [oga("oga_water_batch", "Water - Batch of 15 Seamless Textures with normalmaps", "water-batch-of-15-seamless-textures-with-normalmaps",
         "Keith333", ("CC-BY-3.0", "https://creativecommons.org/licenses/by/3.0/"), raw, files,
-        "Four of the pictures scaled to 1024 px squares and renamed; the foam in grey.", ["biome.dam.kit", "biome.tundra.kit", "biome.swamp.kit"])]
+        "Four of the pictures scaled to 1024 px squares and renamed; the foam in grey; the light nets (water_caustics.jpg) computed from the lake's normal map.", ["biome.dam.kit", "biome.tundra.kit", "biome.swamp.kit"])]
+
+
+def caustics() -> None:
+    """The nets of light the sun makes under water_normal.jpg: rays through
+    its slopes land on the bed and are counted (water_caustics.jpg, square
+    root, 1.0 is nine times the even light)."""
+    n = 1024
+    slope = np.asarray(Image.open(os.path.join(ROOT, OUT, "water_normal.jpg")).convert("RGB").resize((n, n), Image.LANCZOS), float)[..., :2] / 127.5 - 1.0
+    slope -= slope.mean((0, 1))
+    low = np.fft.fft2(slope, axes=(0, 1))  # the long ripples focus; the finest only blur it
+    f = np.hypot(np.fft.fftfreq(n)[:, None], np.fft.fftfreq(n)[None]) * n
+    slope = np.fft.ifft2(low * np.exp(-(f / 22.0) ** 2)[..., None], axes=(0, 1)).real
+    slope /= np.sqrt((slope ** 2).sum(-1).mean())
+    y, x = np.mgrid[0:n, 0:n].astype(float)
+    light = np.zeros(n * n)
+    for depth in (10.0, 13.0):  # texels a mean slope throws a ray
+        for sub in range(16):
+            dx, dy = (sub % 4) / 4.0, (sub // 4) / 4.0
+            to = lambda a, d: np.floor(a + d).astype(int) % n
+            light += np.bincount((to(y, dy - depth * slope[..., 1]) * n + to(x, dx + depth * slope[..., 0])).ravel(), minlength=n * n)
+    light = light.reshape(n, n) / light.mean()
+    light = np.fft.ifft2(np.fft.fft2(light) * np.exp(-(f / 260.0) ** 2)).real  # the sun is no point
+    net = Image.fromarray((np.sqrt(np.clip(light / 9.0, 0.0, 1.0)) * 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS)
+    path = os.path.join(OUT, "water_caustics.jpg")
+    net.save(os.path.join(ROOT, path), quality=93)
+    import_as(path, mipmaps__generate=True)
+    print("caustics: mean %.2f, brightest %.1f" % (light.mean(), light.max()))
 
 
 def lightning() -> list:

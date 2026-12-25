@@ -85,6 +85,8 @@ func setup(plan: StreetPlan, cfg: AmbientConfig, p_seed: int, traffic: float = 1
 		h.mm = h.node.multimesh
 		if k % 2 == 1:
 			h.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if k < 2:
+			h.node.layers |= Layers.RENDER_MIRROR
 		add_child(h.node)
 		herds.append(h)
 	for kind: int in 2:  # StreetRemains.Kind.WRECK and BODY

@@ -2823,21 +2823,10 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "52edf3c91bb4e8761639df172de0e3f93500fb60c4f019ab229b775e0893bf7d",
+      "sha256": "0a4a97421ac1337a670751927f4b09ec42fd0f45edf6071e3d831a423b31c8e6",
       "local_paths": [
         "assets/_source/oga_kenney_particle_pack/License.txt",
-        "assets/_source/oga_kenney_particle_pack/circle_03.png",
         "assets/_source/oga_kenney_particle_pack/circle_05.png",
-        "assets/_source/oga_kenney_particle_pack/smoke_01.png",
-        "assets/_source/oga_kenney_particle_pack/smoke_02.png",
-        "assets/_source/oga_kenney_particle_pack/smoke_03.png",
-        "assets/_source/oga_kenney_particle_pack/smoke_04.png",
-        "assets/_source/oga_kenney_particle_pack/smoke_05.png",
-        "assets/_source/oga_kenney_particle_pack/smoke_06.png",
-        "assets/_source/oga_kenney_particle_pack/smoke_07.png",
-        "assets/_source/oga_kenney_particle_pack/smoke_08.png",
-        "assets/_source/oga_kenney_particle_pack/smoke_09.png",
-        "assets/_source/oga_kenney_particle_pack/smoke_10.png",
         "assets/_source/oga_kenney_particle_pack/trace_01.png",
         "assets/_source/oga_kenney_particle_pack/trace_02.png",
         "assets/_source/oga_kenney_particle_pack/trace_03.png",
@@ -2861,72 +2850,7 @@
         "assets/_source/oga_kenney_particle_pack/dirt_03.png",
         "assets/_source/oga_kenney_particle_pack/scorch_01.png",
         "assets/_source/oga_kenney_particle_pack/scorch_02.png",
-        "assets/_source/oga_kenney_particle_pack/scorch_03.png",
-        "assets/_source/oga_kenney_particle_pack/muzzle_01.png",
-        "assets/_source/oga_kenney_particle_pack/muzzle_02.png",
-        "assets/_source/oga_kenney_particle_pack/muzzle_03.png",
-        "assets/_source/oga_kenney_particle_pack/muzzle_04.png",
-        "assets/_source/oga_kenney_particle_pack/muzzle_05.png"
-      ],
-      "modifications": "None (raw source files).",
-      "used_in_slots": [],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": []
-    },
-    {
-      "id": "oga_more_explosions",
-      "name": "More explosions",
-      "type": "texture",
-      "source_name": "OpenGameArt.org",
-      "source_url": "https://opengameart.org/content/more-explosions",
-      "author": "StumpyStrust",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-22",
-      "sha256": "b240548592eb87ae4a3d37eadaa430438a8a449f45f1ae8867205e9475af879b",
-      "local_paths": [
-        "assets/_source/oga_more_explosions/test4.png"
-      ],
-      "modifications": "None (raw source files).",
-      "used_in_slots": [],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": []
-    },
-    {
-      "id": "oga_smoke_sheet",
-      "name": "Smoke sprite sheet",
-      "type": "texture",
-      "source_name": "OpenGameArt.org",
-      "source_url": "https://opengameart.org/content/smoke-sprite-sheet",
-      "author": "ohyhei",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-22",
-      "sha256": "a66676a3ff943576979e0578a897231876958eaacc337c4584c58f35d0833636",
-      "local_paths": [
-        "assets/_source/oga_smoke_sheet/smoke_sheet.png"
-      ],
-      "modifications": "None (raw source files).",
-      "used_in_slots": [],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": []
-    },
-    {
-      "id": "oga_fire_sheet",
-      "name": "Animated flame fire sprite sheet",
-      "type": "texture",
-      "source_name": "OpenGameArt.org",
-      "source_url": "https://opengameart.org/content/animated-flame-fire-sprite-sheet",
-      "author": "highwizard",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-22",
-      "sha256": "4205af4b9b312b394704b200df687712d3e1322a74be30bb50803f2c55dff2dd",
-      "local_paths": [
-        "assets/_source/oga_fire_sheet/firesheet5x5.png"
+        "assets/_source/oga_kenney_particle_pack/scorch_03.png"
       ],
       "modifications": "None (raw source files).",
       "used_in_slots": [],
@@ -3069,11 +2993,11 @@
       "type": "vfx",
       "source_name": "OpenGameArt.org",
       "source_url": "https://opengameart.org/content/particle-pack-80-sprites",
-      "author": "Kenney, StumpyStrust, ohyhei, highwizard, Keith333, PWL, ExileGL (OpenGameArt.org); Lennart Demes (ambientCG); Rob Tuytel (Poly Haven)",
+      "author": "Unity Labs Paris; Kenney, Keith333, PWL, ExileGL (OpenGameArt.org); Lennart Demes (ambientCG); Rob Tuytel (Poly Haven)",
       "license": "CC-BY-3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "8330b56d5cd628c58bdbc683155d01fe2e2d95ca06eafb0f522ff7e86722dcce",
+      "sha256": "8892e107414c438922d9ac7e291db435ce568a2dd186764be24f905bb1195df8",
       "local_paths": [
         "assets/textures/decals/decal_acid_burn.png",
         "assets/textures/decals/decal_bullet_hole.png",
@@ -3085,31 +3009,31 @@
         "assets/textures/materials/glass_grime_normal.png",
         "assets/textures/materials/glass_grime_orm.png",
         "assets/textures/vfx/fb_chips.png",
-        "assets/textures/vfx/fb_dust_column.png",
         "assets/textures/vfx/fb_electric_arc.png",
-        "assets/textures/vfx/fb_explosion.png",
-        "assets/textures/vfx/fb_fire.png",
         "assets/textures/vfx/fb_glass_shards.png",
-        "assets/textures/vfx/fb_muzzle_flash.png",
-        "assets/textures/vfx/fb_smoke.png",
         "assets/textures/vfx/fb_soft.png",
         "assets/textures/vfx/fb_sparks.png",
+        "assets/textures/vfx/fx_ball.png",
+        "assets/textures/vfx/fx_billow.png",
+        "assets/textures/vfx/fx_blast.png",
+        "assets/textures/vfx/fx_flame.png",
+        "assets/textures/vfx/fx_gas.png",
+        "assets/textures/vfx/fx_tongue.png",
+        "assets/textures/vfx/fx_wisp.png",
         "assets/textures/vfx/glass_cracks.png",
         "assets/textures/vfx/glass_frost_mask.png",
         "assets/textures/vfx/glass_rain_normal.png",
         "assets/textures/vfx/glass_scratches.png",
-        "assets/textures/vfx/shockwave_distort_normal.png",
-        "assets/textures/vfx/shockwave_ring.png"
+        "assets/textures/vfx/shockwave_distort_normal.png"
       ],
-      "modifications": "tools/fetch_vfx.py: flipbooks re-packed from StumpyStrust's explosion (8x8), highwizard's fire (coverage from brightness), ohyhei's smoke puff (column), Kenney particle pack smoke 01-08 (smoke and dust), muzzle, trace (sparks), spark (arcs), star (glass glints) and dirt (chips) sprites one per particle, its circle 05 the soft dot; shockwave ring from Kenney circle 03, its distortion from ambientCG Ice 002's normal; glass cracks as the high-passed crack lines of Keith333's photos, scratches and smudges from ambientCG Surface Imperfections 013 / 003, frost from Ice 002's crystal edges, rain from the blood sheet's drops laid on a wrapping tile; decals from Kenney's scorches over Poly Haven Burned Ground 01, a PWL splat over Green Metal Rust recoloured (acid), an ambientCG Asphalt Damage Set 002 pothole (crater) and Keith333's radial cracks (ground crack); detail normals from Poly Haven Hangar Concrete Floor and Green Metal Rust.",
+      "modifications": "tools/fetch_vfx.py: Unity Labs' simulated explosions, fire balls, flame and smoke and Keith333's flame photographs turned into data (the smoke's shade, the heat from the fire's colour, coverage), their empty margins cut; Kenney particle pack trace (sparks), spark (arcs), star (glass glints) and dirt (chips) sprites one per particle, its circle 05 the soft dot; the shockwave's distortion from ambientCG Ice 002's normal; glass cracks as the high-passed crack lines of Keith333's photos, scratches and smudges from ambientCG Surface Imperfections 013 / 003, frost from Ice 002's crystal edges, rain from the blood sheet's drops laid on a wrapping tile; decals from Kenney's scorches over Poly Haven Burned Ground 01, a PWL splat over Green Metal Rust recoloured (acid), an ambientCG Asphalt Damage Set 002 pothole (crater) and Keith333's radial cracks (ground crack); detail normals from Poly Haven Hangar Concrete Floor and Green Metal Rust.",
       "used_in_slots": [],
       "approval": "approved",
       "provenance": "derived",
       "derived_from": [
         "oga_kenney_particle_pack",
-        "oga_more_explosions",
-        "oga_smoke_sheet",
-        "oga_fire_sheet",
+        "unity_vfx_flipbooks",
+        "oga_flame_photos",
         "oga_broken_glass",
         "ac_surfaceimperfections013",
         "ac_surfaceimperfections003",
@@ -8060,9 +7984,10 @@
         "assets/textures/materials/water_normal.jpg",
         "assets/textures/materials/water_foam.jpg",
         "assets/textures/materials/slime_albedo.jpg",
-        "assets/textures/materials/slime_normal.jpg"
+        "assets/textures/materials/slime_normal.jpg",
+        "assets/textures/materials/water_caustics.jpg"
       ],
-      "modifications": "Four of the pictures scaled to 1024 px squares and renamed; the foam in grey.",
+      "modifications": "Four of the pictures scaled to 1024 px squares and renamed; the foam in grey; the light nets (water_caustics.jpg) computed from the lake's normal map.",
       "used_in_slots": [
         "biome.dam.kit",
         "biome.tundra.kit",
@@ -8105,12 +8030,14 @@
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
       "date_downloaded": "2026-12-24",
-      "sha256": "75b52e3c818bd1b99d0cc777d507b8c39377308f5f4d1cb0ba93c51a7f74784c",
+      "sha256": "0ecb6951f55902b479359ed3f485011912214ca347baa039b96bc91edfaeecdd",
       "local_paths": [
         "assets/_source/ph_aerial_asphalt_01/aerial_asphalt_01_diff_1k.jpg",
-        "assets/_source/ph_aerial_asphalt_01/aerial_asphalt_01_nor_gl_1k.jpg"
+        "assets/_source/ph_aerial_asphalt_01/aerial_asphalt_01_nor_gl_1k.jpg",
+        "assets/_source/ph_aerial_asphalt_01/aerial_asphalt_01_rough_1k.jpg",
+        "assets/_source/ph_aerial_asphalt_01/aerial_asphalt_01_ao_1k.jpg"
       ],
-      "modifications": "1K diffuse and normal maps, unmodified.",
+      "modifications": "1K diffuse, normal, roughness and AO maps, unmodified.",
       "used_in_slots": [
         "world.ground"
       ],
@@ -8128,12 +8055,14 @@
       "license": "CC0-1.0",
       "license_url": "https://docs.ambientcg.com/license/",
       "date_downloaded": "2026-12-24",
-      "sha256": "d2ff6c9f363ab0bf9489b92cd19d2edeecdcf03b715d526abdf5ad38e2d817cd",
+      "sha256": "28f167e6ad9cedc59b6759c553dbef79dad61bd90961f8597f62a15bb0d9e5e8",
       "local_paths": [
         "assets/_source/ac_pavingstones128/PavingStones128_1K-JPG_Color.jpg",
-        "assets/_source/ac_pavingstones128/PavingStones128_1K-JPG_NormalGL.jpg"
+        "assets/_source/ac_pavingstones128/PavingStones128_1K-JPG_NormalGL.jpg",
+        "assets/_source/ac_pavingstones128/PavingStones128_1K-JPG_Roughness.jpg",
+        "assets/_source/ac_pavingstones128/PavingStones128_1K-JPG_AmbientOcclusion.jpg"
       ],
-      "modifications": "1K diffuse and normal maps, unmodified.",
+      "modifications": "1K diffuse, normal, roughness and AO maps, unmodified.",
       "used_in_slots": [
         "world.ground"
       ],
@@ -8151,12 +8080,14 @@
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
       "date_downloaded": "2026-12-24",
-      "sha256": "77e8aeaba53d429d386e486d6f7a36d409c9e87e7471bd1a9435875eba9fd04a",
+      "sha256": "aa02eb209ce2748dc42b5d4a378324aad72b4e85aae46597371be3344fe040b8",
       "local_paths": [
         "assets/_source/ph_aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
-        "assets/_source/ph_aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg"
+        "assets/_source/ph_aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+        "assets/_source/ph_aerial_grass_rock/aerial_grass_rock_rough_1k.jpg",
+        "assets/_source/ph_aerial_grass_rock/aerial_grass_rock_ao_1k.jpg"
       ],
-      "modifications": "1K diffuse and normal maps, unmodified.",
+      "modifications": "1K diffuse, normal, roughness and AO maps, unmodified.",
       "used_in_slots": [
         "world.ground"
       ],
@@ -8174,12 +8105,14 @@
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
       "date_downloaded": "2026-12-24",
-      "sha256": "6887bfc084a57f5091239d943470dcd0d764242e0dfa42113a10d632c214b5e8",
+      "sha256": "b8d2ee7ac0edc9b8374e5aa3b2a8a7f50d52c4232e844f6e95c508928202e360",
       "local_paths": [
         "assets/_source/ph_aerial_wood_snips/aerial_wood_snips_diff_1k.jpg",
-        "assets/_source/ph_aerial_wood_snips/aerial_wood_snips_nor_gl_1k.jpg"
+        "assets/_source/ph_aerial_wood_snips/aerial_wood_snips_nor_gl_1k.jpg",
+        "assets/_source/ph_aerial_wood_snips/aerial_wood_snips_rough_1k.jpg",
+        "assets/_source/ph_aerial_wood_snips/aerial_wood_snips_ao_1k.jpg"
       ],
-      "modifications": "1K diffuse and normal maps, unmodified.",
+      "modifications": "1K diffuse, normal, roughness and AO maps, unmodified.",
       "used_in_slots": [
         "world.ground"
       ],
@@ -8197,12 +8130,14 @@
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
       "date_downloaded": "2026-12-24",
-      "sha256": "be682f9025d325817bb357e8cd35fcd0cd2ebd8effae1ddf7e5558455919ff90",
+      "sha256": "878365f7d45fdad8f96c0aa7334fddddfcc6f1b9778d4325cd55ca226b1c7727",
       "local_paths": [
         "assets/_source/ph_dirt_aerial_02/dirt_aerial_02_diff_1k.jpg",
-        "assets/_source/ph_dirt_aerial_02/dirt_aerial_02_nor_gl_1k.jpg"
+        "assets/_source/ph_dirt_aerial_02/dirt_aerial_02_nor_gl_1k.jpg",
+        "assets/_source/ph_dirt_aerial_02/dirt_aerial_02_rough_1k.jpg",
+        "assets/_source/ph_dirt_aerial_02/dirt_aerial_02_ao_1k.jpg"
       ],
-      "modifications": "1K diffuse and normal maps, unmodified.",
+      "modifications": "1K diffuse, normal, roughness and AO maps, unmodified.",
       "used_in_slots": [
         "world.ground"
       ],
@@ -8220,12 +8155,14 @@
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
       "date_downloaded": "2026-12-24",
-      "sha256": "869549f60402cdbea549f4526cae478e183294b87ce31c38b8dc2a91d7bd6944",
+      "sha256": "324102524ca6ec8e40346d8a5bfd2fdb10858dd734b216a89f6782c8a92f47c4",
       "local_paths": [
         "assets/_source/ph_aerial_ground_rock/aerial_ground_rock_diff_1k.jpg",
-        "assets/_source/ph_aerial_ground_rock/aerial_ground_rock_nor_gl_1k.jpg"
+        "assets/_source/ph_aerial_ground_rock/aerial_ground_rock_nor_gl_1k.jpg",
+        "assets/_source/ph_aerial_ground_rock/aerial_ground_rock_rough_1k.jpg",
+        "assets/_source/ph_aerial_ground_rock/aerial_ground_rock_ao_1k.jpg"
       ],
-      "modifications": "1K diffuse and normal maps, unmodified.",
+      "modifications": "1K diffuse, normal, roughness and AO maps, unmodified.",
       "used_in_slots": [
         "world.ground"
       ],
@@ -8243,12 +8180,14 @@
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
       "date_downloaded": "2026-12-24",
-      "sha256": "74f83ec3fad87055deaf11c9161e6439cf9867b8bbfb1e6cb0563149dcbc21a3",
+      "sha256": "15e6c13a2b09fb14a612fc302794acfba39f0332d02d5cd415cea597812fcaff",
       "local_paths": [
         "assets/_source/ph_aerial_mud_1/aerial_mud_1_diff_1k.jpg",
-        "assets/_source/ph_aerial_mud_1/aerial_mud_1_nor_gl_1k.jpg"
+        "assets/_source/ph_aerial_mud_1/aerial_mud_1_nor_gl_1k.jpg",
+        "assets/_source/ph_aerial_mud_1/aerial_mud_1_rough_1k.jpg",
+        "assets/_source/ph_aerial_mud_1/aerial_mud_1_ao_1k.jpg"
       ],
-      "modifications": "1K diffuse and normal maps, unmodified.",
+      "modifications": "1K diffuse, normal, roughness and AO maps, unmodified.",
       "used_in_slots": [
         "world.ground"
       ],
@@ -8266,12 +8205,14 @@
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
       "date_downloaded": "2026-12-24",
-      "sha256": "ac0d35450e6ff6b0781354db15fb188d2d26e159f05ef5bbaf8e204a16a187fb",
+      "sha256": "76bb188c666f54e547173cc333374051f1c393f484403951dbe3a5f66ed3c9e8",
       "local_paths": [
         "assets/_source/ph_dirt_aerial_03/dirt_aerial_03_diff_1k.jpg",
-        "assets/_source/ph_dirt_aerial_03/dirt_aerial_03_nor_gl_1k.jpg"
+        "assets/_source/ph_dirt_aerial_03/dirt_aerial_03_nor_gl_1k.jpg",
+        "assets/_source/ph_dirt_aerial_03/dirt_aerial_03_rough_1k.jpg",
+        "assets/_source/ph_dirt_aerial_03/dirt_aerial_03_ao_1k.jpg"
       ],
-      "modifications": "1K diffuse and normal maps, unmodified.",
+      "modifications": "1K diffuse, normal, roughness and AO maps, unmodified.",
       "used_in_slots": [
         "world.ground"
       ],
@@ -8289,12 +8230,14 @@
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
       "date_downloaded": "2026-12-24",
-      "sha256": "8b96bd297c568973d2d2b25341e351611e84fa352771865099fcd469ff60cf40",
+      "sha256": "895b8be62775ec93c8bcb0be3062967e32095f8b42aa78a263727be2c2f07311",
       "local_paths": [
         "assets/_source/ph_snow_field_aerial/snow_field_aerial_col_1k.jpg",
-        "assets/_source/ph_snow_field_aerial/snow_field_aerial_nor_gl_1k.jpg"
+        "assets/_source/ph_snow_field_aerial/snow_field_aerial_nor_gl_1k.jpg",
+        "assets/_source/ph_snow_field_aerial/snow_field_aerial_rough_1k.jpg",
+        "assets/_source/ph_snow_field_aerial/snow_field_aerial_ao_1k.jpg"
       ],
-      "modifications": "1K diffuse and normal maps, unmodified.",
+      "modifications": "1K diffuse, normal, roughness and AO maps, unmodified.",
       "used_in_slots": [
         "world.ground"
       ],
@@ -8356,13 +8299,13 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-24",
-      "sha256": "31abc96c9405c2697877a238ee79c5d884c6e2b48e6a92aec6cb7a6494abf210",
+      "sha256": "5dffa6901d56fec27409c4e28fd9ddd6af5138446fc18e2ebfefc10c902a8dcf",
       "local_paths": [
         "assets/textures/materials/ground_albedo.jpg",
         "assets/textures/materials/ground_normal.jpg",
         "assets/textures/materials/street_marks.jpg"
       ],
-      "modifications": "tools/fetch_world.py: the sets toned to one another and stacked as the slices of texture arrays; the road decals laid out as four lanes, zebra crossings and stop lines.",
+      "modifications": "tools/fetch_world.py: the sets toned to one another and stacked as the slices of texture arrays, the occlusion multiplied into the colours, the roughness in the normal maps' blue channel; the road decals laid out as four lanes, zebra crossings and stop lines.",
       "used_in_slots": [
         "world.ground"
       ],
@@ -8907,6 +8850,55 @@
       "used_in_slots": [
         "city.building.dam"
       ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "unity_vfx_flipbooks",
+      "name": "Free VFX image sequences & flipbooks",
+      "type": "texture",
+      "source_name": "Unity",
+      "source_url": "https://unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks",
+      "author": "Unity Labs Paris (Thomas Iche)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-25",
+      "sha256": "2f011c144e4e3d865fcdf2318fe660812a7e37c1c0e66f5d5d9a6b283427c7c4",
+      "local_paths": [
+        "assets/_source/unity_vfx_flipbooks/Explosion02HD_5x5.png",
+        "assets/_source/unity_vfx_flipbooks/Explosion01-light_5x5.png",
+        "assets/_source/unity_vfx_flipbooks/Explosion01-light-nofire_5x5.png",
+        "assets/_source/unity_vfx_flipbooks/FireBall01_8x8.jpg",
+        "assets/_source/unity_vfx_flipbooks/FireBall02_8x8.jpg",
+        "assets/_source/unity_vfx_flipbooks/SmallFlame01_16x4.png",
+        "assets/_source/unity_vfx_flipbooks/WispySmoke03_8x8.png"
+      ],
+      "modifications": "None (raw source files).",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "oga_flame_photos",
+      "name": "Flame Particle set - 4 in total",
+      "type": "texture",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/flame-particle-set-4-in-total",
+      "author": "Keith333",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "date_downloaded": "2026-12-25",
+      "sha256": "2bb31742dc475b864fd1efea67cfa1d25c839f239c11ff5a6950851c9ecbe96e",
+      "local_paths": [
+        "assets/_source/oga_flame_photos/FlameParticle1_I.jpg",
+        "assets/_source/oga_flame_photos/FlameParticle2_I.jpg",
+        "assets/_source/oga_flame_photos/FlameParticle3_I.jpg",
+        "assets/_source/oga_flame_photos/FlameParticle4_I.jpg"
+      ],
+      "modifications": "None (raw source files).",
+      "used_in_slots": [],
       "approval": "approved",
       "provenance": "sourced",
       "derived_from": []

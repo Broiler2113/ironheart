@@ -50,6 +50,7 @@ var layout: CityLayout = null
 var city: City = null
 var destroyed: bool = false
 var lights: bool = true
+var mirrored: bool = false  ## shown in water and wet streets as it is: no chunk's boxes stand in for it
 var rubble_height: float = 0.0
 var base_color: Color = Color.WHITE
 var worn := Vector2.ZERO  ## its look()
@@ -1049,6 +1050,8 @@ func _new_multimesh(mesh: Mesh, count: int) -> MultiMesh:
 
 
 func _style(mmi: MultiMeshInstance3D, p: int) -> void:
+	if mirrored:
+		mmi.layers |= Layers.RENDER_MIRROR
 	if p not in LIT:
 		return
 	mmi.set_instance_shader_parameter(&"glass_color", archetype.glass_color)

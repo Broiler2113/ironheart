@@ -24,6 +24,9 @@ shader_type spatial;
 // in `vein_color` with the beat, flayed patches of fibrous muscle, and
 // clusters of pustules.
 
+#include "res://shaders/rim_light.gdshaderinc"
+#include "res://shaders/caustics.gdshaderinc"
+
 global uniform float weather_wetness;
 global uniform vec4 monster_under_glow;
 
@@ -489,6 +492,7 @@ void fragment() {
 	float under = max(-world_n.y, 0.0) * 0.8 + 0.2;
 	emit += col * monster_under_glow.rgb * monster_under_glow.a * under * mix(1.0, 0.35, smoothstep(10.0, 50.0, world_y));
 
+	vec3 shape = NORMAL;
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_n, 0.0)).xyz);
 	ALBEDO = col;
 	ROUGHNESS = rough;
@@ -501,5 +505,7 @@ void fragment() {
 	SSS_TRANSMITTANCE_BOOST = 0.15;
 	RIM = rim_amount;
 	RIM_TINT = rim_tint;
-	EMISSION = emit + vec3(0.9, 0.38, 0.1) * thermal * (0.18 + 0.22 * detail);
+	EMISSION = emit + vec3(0.9, 0.38, 0.1) * thermal * (0.18 + 0.22 * detail)
+		+ rim_glow(normalize(shape * 1.5 + NORMAL), VIEW, INV_VIEW_MATRIX) * (0.6 + 0.8 * wet)
+		+ col * caustic_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, world_n, TIME);
 }

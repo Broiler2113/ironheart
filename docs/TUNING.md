@@ -34,6 +34,8 @@ losing.
 | sdfgi, ssao, ssr, volumetric_fog, glow, fog | Environment toggles |
 | shadow_distance, shadow_atlas_size | Directional shadow reach and resolution |
 | shadow_splits | Sun shadow cascades (2 or 4): each cascade draws every caster in it again |
+| fineness | 0 to 3: how finely shadow edges, ambient occlusion and the light under a kaiju's skin are sampled (`EnvironmentBuilder.apply_quality`); from 2 a shadow's edge softens the farther it falls |
+| mirror | Size of the mirrored picture (`MirrorView`: water, ice, wet streets) as a share of the 3D render resolution; 0: they mirror the sky alone |
 | dof | Far depth-of-field blur |
 | msaa | 0 = off, 1 = 2x, 2 = 4x |
 | particle_mult | Scales particle amounts of every effect and the EffectBudget (spec v2.3 7.6: Low 0.35, Medium 1, High 1.5, Ultra 2.5) |
@@ -50,17 +52,17 @@ Shipped values (checked against the `.tres` files by `tests/unit/test_vfx.gd`,
 which also checks that applying a tier sets them on the renderer and the VFX
 manager):
 
-| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | DOF | MSAA | Particles | Debris cap | Decal cap | Mip bias | Mesh LOD | Render scale | Trees |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.35 | 60 | 80 | 1.0 | 3.5 | 0.6 | 60 |
-| Medium | off | on | off | off | on | on | 250 | 2048 | 2 | off | 0 | 1.0 | 100 | 200 | 0.5 | 2.0 | 0.75 | 110 |
-| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.5 | 150 | 400 | 0.0 | 1.0 | 1.0 | 160 |
-| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 2.5 | 220 | 600 | -0.25 | 0.75 | 1.0 | 220 |
+| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | DOF | MSAA | Particles | Debris cap | Decal cap | Mip bias | Mesh LOD | Render scale | Trees | Mirror | Fineness |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.35 | 60 | 80 | 1.0 | 3.5 | 0.6 | 60 | 0 | 0 |
+| Medium | off | on | off | on | on | on | 300 | 4096 | 2 | off | 0 | 1.0 | 100 | 200 | 0.5 | 2.0 | 0.75 | 110 | 0.5 | 1 |
+| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.5 | 150 | 400 | 0.0 | 1.0 | 1.0 | 160 | 0.75 | 2 |
+| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 2.5 | 220 | 600 | -0.25 | 0.75 | 1.0 | 220 | 1.0 | 3 |
 
 Medium is the default tier (the spec's 60 FPS target on a mid-range GPU).
 Every tier also uses the cheaper renderer settings in `project.godot`
-(half-resolution GI, 8 SDFGI probe rays, low SSAO, no SSR roughness blur,
-48^3 volumetric fog) and `EnvironmentBuilder`'s coarse SDFGI cells
+(half-resolution GI, 8 SDFGI probe rays, no SSR roughness blur, 48^3
+volumetric fog) and `EnvironmentBuilder`'s coarse SDFGI cells
 (0.8 m, no occlusion) and 32 SSR steps.
 
 `debris_cap` is a performance budget (at most 150 awake rigid bodies on High,
@@ -826,8 +828,11 @@ stream (same seed, same plan); the weather may change part-way through.
 | id, weight | Name and roll weight | 0 – 3 |
 | sun_pitch, sun_color, sun_energy | Sun angle (degrees, negative above the horizon), colour and energy | -70 – -5, —, 0.1 – 2 |
 | ambient_energy | Ambient light | 0.1 – 1 |
+| air | How thick the air is that beams of light show in (volumetric fog density, a metre); the weather's own fog adds a tenth of itself (`WeatherView.AIR_FOG`) | 0 – 0.002 |
 | window_glow | Lit window brightness (2.2 reads as dusk) | 0 – 4 |
 | street_light | How bright the street lamps burn (0: off, and no lamp costs a light) | 0 – 1.5 |
+| rim_color, rim_energy | The light the outlines of mechs and kaiju catch, strongest on the sun's side (rim_light.gdshaderinc); past about 1.6 it blooms | any, 0 – 4 |
+| glow_from | What is brighter than this blooms, fully from 1 above it (`EnvironmentBuilder.set_glow`); a day needs it above its sky | 0.5 – 4 |
 
 ## Biomes — `data/world/biomes/*.tres` (`BiomeDef`)
 
@@ -1527,6 +1532,7 @@ hysteresis.
 | effect_lod_min | Lowest effect LOD: the effect budget's distances (`lod_near`, `lod_far`, `flames_far`) are divided by it, so effects thin and drop out sooner | 0.3 – 0.7 |
 | shadow_min | Share of the tier's shadow distance | 0.4 – 0.8 |
 | volumetric_min | Share of the volumetric fog froxel grid (`project.godot` volume size) | 0.25 – 0.5 |
+| mirror_min | Share of the tier's mirror size (`QualityPreset.mirror`) | 0.3 – 0.7 |
 | ambient_min | Ambient life density (birds, traffic; read once S6 adds them) | 0.2 – 0.5 |
 
 ## Effect budget — `data/vfx/effect_budget.tres` (`EffectBudgetConfig`)

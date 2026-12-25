@@ -17,6 +17,7 @@ const ENERGY: float = 48.0
 const RANGE: float = 32.0
 const CONE: float = 80.0  ## degrees from its axis to its edge
 const FALLOFF: float = 1.0
+const IN_AIR: float = 3.0  ## how much of that shows in the air (volumetric fog)
 const SOFT: float = 0.9
 const BATCH: int = 8  ## posts put up in a step
 
@@ -42,6 +43,7 @@ func setup(city: City) -> void:
 	_light = RenderingServer.spot_light_create()
 	RenderingServer.light_set_color(_light, COLOR)
 	RenderingServer.light_set_param(_light, RenderingServer.LIGHT_PARAM_ENERGY, ENERGY * power)
+	RenderingServer.light_set_param(_light, RenderingServer.LIGHT_PARAM_VOLUMETRIC_FOG_ENERGY, IN_AIR)
 	RenderingServer.light_set_param(_light, RenderingServer.LIGHT_PARAM_RANGE, RANGE)
 	RenderingServer.light_set_param(_light, RenderingServer.LIGHT_PARAM_ATTENUATION, FALLOFF)
 	RenderingServer.light_set_param(_light, RenderingServer.LIGHT_PARAM_SPOT_ANGLE, CONE)
@@ -136,6 +138,7 @@ func _glow(key: Vector2i, spots: PackedVector3Array) -> void:
 	mi.name = "Glow%d_%d" % [key.x, key.y]
 	mi.multimesh = mm
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.layers |= Layers.RENDER_MIRROR
 	add_child(mi)
 	_glows[key] = mi
 

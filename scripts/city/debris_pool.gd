@@ -24,6 +24,8 @@ const PART_RESERVE: int = 8
 ## Cells per side of a big-piece render block.
 const BLOCK: int = 4
 const BODY_WAIT: int = 20  ## physics frames a cell's collider waits for more pieces to settle
+const LOOKS: int = 60  ## pieces a job looks at when a floor has gone
+const ALL: int = 1 << 30
 
 var cap: int = 0
 var layout: CityLayout = null
@@ -82,7 +84,7 @@ var _gen := PackedInt32Array()  ## per body: bumped on every start (stale entrie
 var _breaks: Array[Vector2i] = []  ## (body, gen) waiting to fracture
 var _hangs: Array[Dictionary] = []  ## {"i", "gen", "joint", "at" (body local), "t"}
 var _hanging := PackedByteArray()  ## per body: 1 while it hangs
-var _undermined: Dictionary = {}  ## where floors were lost (pool space) -> (radius, physics frame)
+var _undermined: Dictionary = {}  ## cells where floors were lost -> (physics frame from which to look, records left to look at, did any fall)
 var _rebar: MultiMeshInstance3D = null
 
 
@@ -392,7 +394,8 @@ func _probed_physics_process(delta: float) -> void:
 
 
 ## Holds up to `n` body slots for hero shards (spec 6.3), freezing the
-## pieces that have rested longest to make room; returns how many it holds
+## pieces that have rested longest to make room, then laying down the oldest
+## in the air (a landmark's own dust hides that); returns how many it holds
 ## (HeroShatter hands each back as its shard freezes).
 func reserve(n: int) -> int:
 	var got: int = 0
@@ -400,7 +403,7 @@ func reserve(n: int) -> int:
 		if _order.size() + reserved >= cap:
 			var best: int = -1
 			for j: int in _order:
-				if _slow[j] > 0.0 and (best < 0 or _slow[j] > _slow[best]):
+				if _hanging[j] == 0 and (best < 0 or _slow[j] > _slow[best]):
 					best = j
 			if best < 0:
 				break
@@ -499,26 +502,39 @@ func lies(at: Vector3, high: float, but: Array[RID] = []) -> bool:
 ## Floors within `r` of `at` (global) are gone: what lay on them falls once
 ## their colliders have gone too.
 func undermine(at: Vector3, r: float) -> void:
-	_undermined[to_local(at)] = Vector2(r, Engine.get_physics_frames())
+	var p: Vector3 = to_local(at)
+	var lo: Vector2i = DebrisRegistry.key_of(p - Vector3(r, 0.0, r))
+	var hi: Vector2i = DebrisRegistry.key_of(p + Vector3(r, 0.0, r))
+	for x: int in range(lo.x, hi.x + 1):
+		for z: int in range(lo.y, hi.y + 1):
+			_undermined[Vector2i(x, z)] = Vector3i(Engine.get_physics_frames() + 1, ALL, 0)
 	set_physics_process(true)
 
 
-## The pieces within `r` of `at` (pool space) that lie on nothing any more
-## fall: as bodies while there are free ones, the rest through the queue.
-## Did any?
-func _drop_from(at: Vector3, r: float) -> bool:
-	var recs: Array[Dictionary] = registry.take_held(DebrisRegistry.key_of(at - Vector3(r, 0.0, r)), DebrisRegistry.key_of(at + Vector3(r, 0.0, r)),
-		func(p: Vector3, high: float) -> bool: return not lies(to_global(p), high))
+## Of the next LOOKS pieces of undermined cell k, those that lie on nothing
+## any more fall: as bodies while there are free ones, the rest through the
+## queue. When all are seen and some fell, what lay on those has its turn.
+func _drop_from(k: Vector2i) -> void:
+	var u: Vector3i = _undermined[k]
+	var recs: Array[Dictionary] = []
+	u.y = registry.take_held(k, u.y, LOOKS, func(p: Vector3, high: float) -> bool: return not lies(to_global(p), high), recs)
 	for rec: Dictionary in recs:
 		var xf: Transform3D = rec["xf"]
 		_mark(DebrisRegistry.key_of(xf.origin))
 		registry.replaced()  # _spawn_xf counts it again
 		_spawn_xf(Transform3D(global_basis * xf.basis.orthonormalized(), to_global(xf.origin)),
 			Vector3(xf.basis.x.length(), xf.basis.y.length(), xf.basis.z.length()), Vector3.DOWN, rec["color"] as Color, null)
-	var fell: bool = not recs.is_empty()
+	var fell: bool = u.z > 0 or not recs.is_empty()
+	if u.y > 0:
+		_undermined[k] = Vector3i(u.x, u.y, int(fell))
+		return
+	var mid := Vector3(float(k.x) + 0.5, 0.0, float(k.y) + 0.5) * DebrisRegistry.CELL
 	for hs: Node in get_tree().get_nodes_in_group(&"hero_shatter"):
-		fell = (hs as HeroShatter).undermine(to_global(at), r) or fell
-	return fell
+		fell = (hs as HeroShatter).undermine(to_global(mid), DebrisRegistry.CELL * 0.75) or fell
+	if fell:
+		_undermined[k] = Vector3i(Engine.get_physics_frames() + BODY_WAIT * 2, ALL, 0)
+	else:
+		_undermined.erase(k)
 
 
 ## A pool-space box transform laid onto the surface below it.
@@ -657,16 +673,13 @@ func _rebuild() -> void:
 		_build_block(bk)
 		WorkScheduler.charge(&"rubble", Time.get_ticks_usec() - t0)
 	var now: int = Engine.get_physics_frames()
-	for at: Vector3 in _undermined.keys():
-		var u: Vector2 = _undermined[at]
-		if u.y >= float(now):
+	for k: Vector2i in _undermined.keys():
+		if (_undermined[k] as Vector3i).x > now:
 			continue
 		if not WorkScheduler.allow(&"rubble"):
 			break
 		var t0: int = Time.get_ticks_usec()
-		_undermined.erase(at)
-		if _drop_from(at, u.x):
-			_undermined[at] = Vector2(u.x, now + BODY_WAIT * 2)  # then what lay on those
+		_drop_from(k)
 		WorkScheduler.charge(&"rubble", Time.get_ticks_usec() - t0)
 	for k: Vector2i in _body_due.keys():
 		if int(_body_due[k]) > now:

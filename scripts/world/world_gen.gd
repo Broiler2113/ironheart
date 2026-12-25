@@ -169,12 +169,8 @@ static func chunk_hash(d: Dictionary) -> int:
 
 ## Mesh arrays for a chunk, made on the worker: "pads" (the blocks' slabs)
 ## and "streets" (what of them lies in the chunk), both shown at any
-## distance, and "hlod" (a box per building and one more per step of a tower,
-## shown while the chunk is too far for real buildings: the sides wear the
-## kit's rendered facade a cell and a floor per tile, UV2.x the kit,
-## `hlod_facade.gdshader`).
-## `tops` (building index -> height) shortens damaged buildings.
-func arrays(d: Dictionary, tops: Dictionary = {}) -> Dictionary:
+## distance, and `hlod`.
+func arrays(d: Dictionary) -> Dictionary:
 	var pads := Pieces.new()
 	for b: StreetPlan.Block in d["blocks"]:
 		if b.zone.pad >= 0:
@@ -182,7 +178,16 @@ func arrays(d: Dictionary, tops: Dictionary = {}) -> Dictionary:
 	var roads := Pieces.new()
 	for s: StreetPlan.Street in d["streets"]:
 		roads.street(s, chunk_rect(d["key"]))
-	var hlod := Pieces.new()
+	return {"pads": pads.arrays(), "streets": roads.arrays(), "hlod": hlod(d)}
+
+
+## A box per building and one more per step of a tower, shown while the chunk
+## is too far for real buildings, and in the mirror: the sides wear the kit's
+## rendered facade a cell and a floor per tile, UV2.x the kit
+## (`hlod_facade.gdshader`). `tops` (building index -> height) shortens
+## damaged ones.
+func hlod(d: Dictionary, tops: Dictionary = {}) -> Array:
+	var out := Pieces.new()
 	var list: Array = d["buildings"]
 	var paint := RandomNumberGenerator.new()
 	for i: int in list.size():
@@ -197,13 +202,13 @@ func arrays(d: Dictionary, tops: Dictionary = {}) -> Dictionary:
 		floors.append(s["ny"])
 		for k: int in floors.size():
 			var size := Vector3(float(int(s["nx"]) - 2 * k) * city.cell_size, minf(h, float(floors[k]) * arch.floor_height), float(int(s["nz"]) - 2 * k) * city.cell_size)
-			hlod.box(s["pos"], float(s["rot"]), size, col, Vector2(city.cell_size, arch.floor_height), BuildingArchetype.KIT_ALBEDO.keys().find(arch.kit))
+			out.box(s["pos"], float(s["rot"]), size, col, Vector2(city.cell_size, arch.floor_height), BuildingArchetype.KIT_ALBEDO.keys().find(arch.kit))
 			if size.y >= h:
 				break
 		if arch.roof == BuildingArchetype.Roof.PITCHED and h >= float(s["ny"]) * arch.floor_height:
-			hlod.gable(s["pos"], float(s["rot"]), Vector3(float(s["nx"]) * city.cell_size, h, float(s["nz"]) * city.cell_size), col,
+			out.gable(s["pos"], float(s["rot"]), Vector3(float(s["nx"]) * city.cell_size, h, float(s["nz"]) * city.cell_size), col,
 				Vector2(city.cell_size, arch.floor_height), Building.look(s["seed"]))
-	return {"pads": pads.arrays(), "streets": roads.arrays(), "hlod": hlod.arrays()}
+	return out.arrays()
 
 
 ## The chunk's dressing, made on the worker: def -> ScatterField.prepare()

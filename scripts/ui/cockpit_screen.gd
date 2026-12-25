@@ -30,9 +30,6 @@ const TITLES: Array[String] = ["S1 SCHEMATIC", "S2 TACTICAL", "S3 ANALYSIS", "S4
 const SIZE := Vector2i(320, 200)
 const REFRESH_HZ: float = 15.0
 const RADAR_RANGE: float = 320.0
-## Buildings farther than this (centre to the mech) are off the tactical
-## screen: its corners are under two radar ranges out, plus a block.
-const TACTICAL_REACH: float = RADAR_RANGE * 2.0 + 60.0
 ## S1: where the mech stands (its drawing at one atlas pixel per screen pixel),
 ## the components on it, their gauges beside it, and where a gauge's leader
 ## line ends. The reactor's gauge is the ring around its own icon.
@@ -243,14 +240,14 @@ func _tactical() -> Dictionary:
 		"friendlies": [],  # [position, icon]
 		"objectives": [],
 		"danger_zones": [],
-		"buildings": [],
+		"map": null,  # CityMap
 		"hazards": [],
 		"fires": [],
 		"mark": null,
 		"weather": _weather_icon(WeatherManager.weather),
 		"next_weather": _weather_icon(WeatherManager.next_weather),
 		"wind": Vector2(_local(origin + Vector3(WeatherManager.wind.x, 0.0, WeatherManager.wind.y), origin, yaw)),
-		# World x, z to the radar frame _local() gives (building outlines stay in world space).
+		# World x, z to the radar frame _local() gives (the map stays in world space).
 		"view": Transform2D(yaw, Vector2.ONE, 0.0, Vector2.ZERO) * Transform2D(0.0, -Vector2(origin.x, origin.z)),
 	}
 	if mech.support and mech.support.mark.is_finite():
@@ -284,10 +281,7 @@ func _tactical() -> Dictionary:
 		(d["objectives"] as Array).append(_local(GameState.mission.beacon.global_position, origin, yaw))
 	var city := GameState.city as City
 	if city:
-		for b: Building in city.buildings:
-			if b.grid.alive_count == 0 or _xz_dist(b.global_position, origin) > TACTICAL_REACH:
-				continue
-			(d["buildings"] as Array).append([b.outline(), b.destroyed])
+		d["map"] = city.map
 		if city.prop_field != null:
 			for p: Prop in city.prop_field.hazards:
 				if not p.broken:
@@ -759,14 +753,15 @@ func _draw_tactical() -> void:
 		HudDraw.poly(self, PackedVector2Array([c, c + Vector2.from_angle(sweep - float(i) * 0.07) * 300.0 * k, c + Vector2.from_angle(sweep - float(i + 1) * 0.07) * 300.0 * k]), Color(sec, 0.16 * (1.0 - float(i) / 10.0)))
 	for side: float in [-1.0, 1.0]:
 		HudDraw.seg(self, c, c + Vector2.from_angle(-PI * 0.5 + side * deg_to_rad(50.0)) * 300.0 * k, 1.0, Color(fg, 0.3))
-	draw_set_transform_matrix(Transform2D(0.0, Vector2(k, k), 0.0, c) * view)
-	for b: Array in data["buildings"]:
-		var foot: PackedVector2Array = (b[0] as PackedVector2Array).slice(0, 4)
-		if bool(b[1]):
+	var to_px: Transform2D = Transform2D(0.0, Vector2(k, k), 0.0, c) * view
+	var map: CityMap = data["map"]
+	if map != null:
+		draw_set_transform_matrix(to_px * Transform2D(0.0, map.origin))
+		map.tint(fg)
+		draw_multimesh(map.mesh, HudDraw.tex(&"line"))
+		for foot: PackedVector2Array in map.fallen.values():
 			HudDraw.fill(self, &"hatch", foot, Color(fg, 0.3), 26.0)
-		else:
-			HudDraw.poly(self, foot, Color(fg, 0.22))
-			HudDraw.path(self, foot, 1.0 / k, Color(fg, 0.6), true)
+	draw_set_transform_matrix(to_px)
 	for z: Array in data["danger_zones"]:
 		HudDraw.poly(self, z[0] as PackedVector2Array, Color(crit, 0.2))
 		if (z[1] as PackedVector2Array).size() > 2:

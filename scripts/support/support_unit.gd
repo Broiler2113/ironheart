@@ -193,6 +193,9 @@ func _dress(n: Node, soot: float) -> void:
 			else:
 				m = m.duplicate() as StandardMaterial3D
 			m.albedo_color *= Color.WHITE.lerp(CHAR, 1.0 - soot)
+			m.rim_enabled = true  # its outline catches the light, as the mechs' and the kaiju's do
+			m.rim = soot
+			m.rim_tint = 0.2
 			mi.set_surface_override_material(i, m)
 
 
@@ -238,7 +241,7 @@ func _pulse(k: int) -> void:
 		SupportDef.Effect.SMOKE:
 			if city:
 				city.add_smoke(target, def.amount)
-			VfxManager.spawn(&"smoke_column", target, Vector3.UP, def.spread / 20.0)
+			VfxManager.spawn(&"smoke_screen", target, Vector3.UP, def.spread / 20.0)
 		SupportDef.Effect.EMP:
 			VfxManager.spawn(&"electric_arcs", target + Vector3.UP * 5.0, Vector3.UP, 4.0)
 			var mon := GameState.monster as Monster

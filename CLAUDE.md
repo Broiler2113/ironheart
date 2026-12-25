@@ -203,7 +203,7 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `charge(queue, usec)` after; queues integrity, colliders, detach;
   `data/perf/work_scheduler.tres`); `PerfGovernor` (the arena's and the
   streamed world's: render scale, particles, effect LOD, shadows, volumetric
-  fog, ambient life, with hysteresis; `data/perf/governor.tres`;
+  fog, mirror, ambient life, with hysteresis; `data/perf/governor.tres`;
   `Settings.governor` / `target_fps`; off headless);
   `QualityPreset.render_scale` (Medium 0.75 with FSR2); F3 shows measured
   vs `budgets.tres` and the governor. Cockpit screens refresh at 15 Hz and
@@ -265,7 +265,7 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   the CPU (`_posed`). A top-attack missile passes the other plates' boxes.
   MasterOrganic's horror layers (tumours, pulse, fissures, flaying,
   vessels, bruises, pustules) are `OrganicMaterialDef` fields. `PostFx`
-  adds a pixel filter (`Settings.pixelate`). Look-dev tokens:
+  has a pixel filter (`Settings.pixelate`, off by default). Look-dev tokens:
   `focus:head`, `hue:0.3`, `fly:1`.
 - P5d Q3 gore v2: blood comes from the sourced `blood_set`
   (`tools/fetch_blood.py`, `assets/textures/blood/`) tinted by `FluidProfile`
@@ -382,9 +382,9 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   within the 24 + 2 budget, `VfxManager.hazes` the heat haze cards.
   Quality tiers' `particle_mult` 0.35 / 1 / 1.5 / 2.5. Effect layers take
   `streak` (glowing velocity-aligned quads, `particle_streak_glow`), `flat`
-  (ground rings), `bounce`, `fb` (flipbook override). Explosions are
-  fireball, smoke, streak sparks, bouncing debris, embers, a column and a
-  dust skirt; a fire is core, tongues, embers, a smoke column (one per
+  (ground rings), `bounce`, `fb` (flipbook override), `puff` (filmed fire and
+  smoke, see "the shooting" below). Explosions are fireball, smoke, streak
+  sparks, bouncing debris, embers, a column and a dust skirt; a fire is core, tongues, embers, a smoke column (one per
   `smoke_merge` cluster), heat haze and a light, only smoke and light past
   `flames_far`; a collapse rolls a `dust_wave` and four `dust_surge`s down
   the streets. `EffectMetrics` estimates coverage and overdraw from the live
@@ -418,8 +418,8 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   a placeholder (`ContentRegistry.strict`).
 - P7b R3 VFX and textures: `tools/fetch_vfx.py` (sourced particle sprites,
   windshield maps, decals, detail normals; manifest `vfx_texture_set`);
-  `EffectLibrary.FLIPBOOKS` (kind -> texture, grid, plays over life or one
-  random frame per particle); the glass shader stamps `glass_cracks.png`;
+  `EffectLibrary.FLIPBOOKS` (sparks, arcs, shards, chips: kind -> texture,
+  grid, plays over life or one random frame per particle); the glass shader stamps `glass_cracks.png`;
   capture token "cracks" (arena).
 - P7c R7 city kit: `tools/fetch_city.py` then `tools/derive_city_kit.py`
   (Blender) make `assets/models/city/`: `kit_<kit>.glb` (Building parts cut
@@ -523,6 +523,25 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   3 its roof, 4 cast concrete; glTF turns it over, hence `1.0 - UV2.y`).
   `BiomeWorld` keeps the dam's reservoir (`BiomeGen.RESERVOIR`, `RIM`;
   `BiomeSim.reservoir_level`). Globals `snow_cover`, `tree_detail`.
+- User request, the graphics update (DEVIATIONS has the why): all of it on
+  Medium. `MirrorView` (built by `EnvironmentBuilder.build`) draws the world
+  upside down for the nearest water or ice, or wet streets
+  (`in_mirror` / `ground_mirror` in `mirror.gdshaderinc`); what should be
+  mirrored wears `Layers.RENDER_MIRROR`. `noise`, `caustics` and `rim_light`
+  `.gdshaderinc` hold the wear, the ponds' caustics and the rim light.
+  `WeatherView` sets air, rim, grading and bloom from `TimeOfDayDef` and
+  `GradingPreset`; `QualityPreset.fineness` / `mirror` are the tiers' knobs.
+- User requests, the shooting: judge it from the cockpit. A layer with `puff`
+  wears filmed footage (`EffectLibrary.PUFFS`, `fx_*.png` by
+  `tools/fetch_vfx.py`: red smoke's light and dark, green heat, alpha cover;
+  `fx_puff.gdshader`); `heat` makes it burn in the colours of its gas
+  (`GASES`: white-hot heart, coloured ends), `cool` when that fire goes out.
+  Shots in flight are `SHOTS` with trails (`ProjectileManager.TRAILS`).
+  Whatever burns carries a light (`EffectLibrary.lamp`: a spec's `light`, a
+  jet's `light` with `at`, `ProjectileManager.LIT`), never on the cabin,
+  which has `Cockpit.fire_outside`. The bloom is
+  `EnvironmentBuilder.set_glow`: what is brighter than
+  `TimeOfDayDef.glow_from`.
 - P7e R2 audio: every sound is a recording. `tools/fetch_audio.py` lists the
   sources (Freesound CC0 / CC-BY, Kevin MacLeod's music; `assets/_source/`),
   `tools/derive_audio.py` holds a recipe per sound (cuts, speeds, layers),
@@ -747,7 +766,7 @@ milestone added:
 - **A5 Mech Modules:** 37 hard-surface GLBs (arm weapons, shoulder/back/torso/head/leg modules, 9 enemy chassis silhouettes) with muzzle/socket nodes and tessellated damage-mark armor plates.
 - **A6 City & Industrial Kit:** 27 modular grid-compliant (4 × 3.5 × 4 m) city/roof/industrial/vehicle/prop GLBs + PBR concrete/facade/rubble materials.
 - **A7 Monsters:** generated kaiju skin sets (`scaled`, `chitin`, `bone`; replaced by real CC0 sets in P5 Q2), 10 sculpted part GLBs + 5 body-plan showcase GLBs (`assets/models/monsters/`; all deleted in P5c, replaced by the kaiju models), `monster_skin.gdshader` (now `master_organic.gdshader`, P5 Q2), Gore-Off safe caps, and 3-size-class lineup (`scenes/lookdev/monster_lineup.tscn`).
-- **A8 VFX Assets:** 11 animated 8×8 flipbook sprite sheets (`assets/textures/vfx/fb_*.png`), `shockwave_ring.png`, `shockwave_distort_normal.png`, `shockwave.gdshader` distortion, `EffectLibrary` integration.
+- **A8 VFX Assets:** 11 animated 8×8 flipbook sprite sheets (`assets/textures/vfx/fb_*.png`; the fire, smoke and dust ones are filmed `fx_*` sheets now), `shockwave_distort_normal.png`, `shockwave.gdshader` distortion, `EffectLibrary` integration.
 - **A9 Biome Kits & Weather:** 12 low-poly inland tree (with `LOD_Billboard`) and biome landmark GLBs (`assets/models/nature/`), `shaders/river_water.gdshader`, biome-keyed ground/edge/peak/vent PBR materials.
 - **A10 Music, Ambience & Comms:** 3 looping stereo OGG music pieces + 4 stingers (-18 LUFS), 5 weather/world ambience events (-24 LUFS, multi-variant `thunder`/`distant_boom`), 3 radio-squelch WAV variants (-3 dBFS, zero TTS); recordings since P7e.
 - **A11 Lighting, LOD & Budgets:** `GradingPreset` LUTs wired into `WeatherView`, `QualityPreset.texture_mipmap_bias` & `mesh_lod_threshold` applied per tier in `EnvironmentBuilder`, `Building.prewarm()` eliminating chunk-streaming PBR load hitches (`stream_traverse` 2.65 ms), VRAM 349.4 MB (Medium) / 732.7 MB (High), 4.36 s cold arena load, 30-min soak 0 warnings, 0 unreferenced assets.

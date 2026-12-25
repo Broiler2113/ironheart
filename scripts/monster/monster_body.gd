@@ -228,6 +228,7 @@ func _build_model(stats: MonsterStats) -> void:
 	light.light_color = Color(1.0, 0.45, 0.15)
 	light.omni_range = 26.0
 	light.light_energy = 1.0
+	light.light_volumetric_fog_energy = EnvironmentBuilder.LAMP_IN_AIR
 	light.position = core_at + Vector3(0.0, 0.0, -2.0)
 	torso.add_child(light)
 	VfxManager.lights.add(light, 8.0)

@@ -9,11 +9,15 @@ shader_type spatial;
 // ran down its whole face (the last of them again, large; the cell's place in
 // INSTANCE_CUSTOM.gb). Snow lies on what is under the sky (INSTANCE_CUSTOM.a).
 
+#include "res://shaders/noise.gdshaderinc"
+#include "res://shaders/caustics.gdshaderinc"
+
 uniform sampler2DArray albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray orm_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D snow_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 global uniform float snow_cover;
+global uniform float weather_wetness;
 const float RAN = 17.0;  // brings the streaked concrete's own brightness (its clean parts are 0.24) squared to one
 
 varying flat float slice;
@@ -21,26 +25,34 @@ varying flat float painted;
 varying flat float cast;
 varying vec2 on_face;  // m along and up a dam
 varying float sky;
+varying vec3 at;
+varying vec3 facing;
 
 void vertex() {
+	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	facing = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	float kind = floor(1.0 - UV2.y);  // glTF turned it over
 	float pick = kind == 2.0 ? INSTANCE_CUSTOM.g : (kind == 3.0 ? INSTANCE_CUSTOM.b : (kind == 4.0 ? INSTANCE_CUSTOM.r : 0.0));
 	slice = floor(UV2.x) + floor(pick * 2.999);
 	painted = kind == 1.0 || kind == 3.0 ? 0.0 : 1.0;
 	cast = kind == 4.0 ? floor(UV2.x) + 2.0 : -1.0;
 	on_face = INSTANCE_CUSTOM.gb + (mat3(MODEL_MATRIX) * VERTEX).xy;
-	sky = INSTANCE_CUSTOM.a * normalize(mat3(MODEL_MATRIX) * NORMAL).y;
+	sky = INSTANCE_CUSTOM.a * facing.y;
 }
 
 void fragment() {
-	vec3 at = vec3(UV, slice);
-	vec3 c = texture(albedo_tex, at).rgb;
+	vec3 on = vec3(UV, slice);
+	vec3 c = texture(albedo_tex, on).rgb;
 	ALBEDO = mix(c, mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, COLOR.a) * COLOR.rgb, painted);
 	if (cast >= 0.0) {
 		float ran = texture(albedo_tex, vec3(on_face.x / 47.0, 1.0 - on_face.y / 50.0, cast)).g * texture(albedo_tex, vec3(on_face.x / 19.0 + 0.4, 0.9 - on_face.y / 60.0, cast)).g;
 		ALBEDO *= clamp(ran * RAN, 0.35, 1.15);
 	}
-	vec3 orm = texture(orm_tex, at).rgb;
+	// Soot and what the rain washed down, in runs on the walls, in blotches on what lies flat.
+	float grime = mottle(abs(facing.y) > 0.5 ? at.xz * 0.35 : vec2(dot(at.xz, vec2(-facing.z, facing.x)) * 0.8, at.y * 0.07));
+	ALBEDO *= (0.68 + 0.56 * grime) * (1.0 - 0.3 * weather_wetness);
+	vec3 orm = texture(orm_tex, on).rgb;
+	orm.g = clamp(orm.g + (0.5 - grime) * 0.3, 0.05, 1.0) * (1.0 - 0.45 * weather_wetness);
 	vec3 snow = texture(snow_albedo, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz / 11.0).rgb;
 	float lies = smoothstep(0.95 - snow_cover * 0.75, 1.1 - snow_cover * 0.75, sky + (snow.g - 0.38) * 0.3) * step(0.01, snow_cover);
 	ALBEDO = mix(ALBEDO, snow * 1.6, lies);
@@ -48,6 +60,7 @@ void fragment() {
 	AO_LIGHT_AFFECT = 0.65;
 	ROUGHNESS = mix(orm.g, 0.9, lies);
 	METALLIC = orm.b * (1.0 - lies);
-	NORMAL_MAP = texture(normal_tex, at).rgb;
+	NORMAL_MAP = texture(normal_tex, on).rgb;
 	NORMAL_MAP_DEPTH = 1.0 - 0.7 * lies;
+	EMISSION = ALBEDO * caustic_light(at, facing, TIME);
 }

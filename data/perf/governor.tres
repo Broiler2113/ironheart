@@ -16,4 +16,5 @@ particles_min = 0.4
 effect_lod_min = 0.4
 shadow_min = 0.5
 volumetric_min = 0.34
+mirror_min = 0.5
 ambient_min = 0.25

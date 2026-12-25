@@ -22,6 +22,7 @@ var features: Dictionary = {}
 var gen: WorldGen = null
 var debris: DebrisPool = null
 var buildings: Array[Building] = []  ## the special ones and those streamed in
+var map := CityMap.new()  ## their footprints, for the TACTICAL screen
 var props: Array[Prop] = []  ## prop_field.props
 var prop_field: PropField = null
 ## The dressing (spec v2.3 4.2) of the streamed chunks.
@@ -69,6 +70,7 @@ func build(p_layout: CityLayout = null, p_biome: BiomeDef = null, half: float = 
 	for spec: Dictionary in plan["buildings"]:
 		var b := Building.new()
 		b.name = "Building%d" % buildings.size()
+		b.mirrored = (spec["archetype"] as BuildingArchetype).kit != &"dam"  # its foot stands under the water: it would hide what that mirrors
 		add_child(b)
 		b.setup(spec, layout, self)
 		join(b)
@@ -82,10 +84,17 @@ func build(p_layout: CityLayout = null, p_biome: BiomeDef = null, half: float = 
 ## Takes a building in: one of its own, or one a ChunkStreamer brings.
 func join(b: Building) -> void:
 	buildings.append(b)
+	map.add(b)
 	if fire:
 		fire.set_fuel(b.outline(), layout.fuel_building)
 	if _dark.has(b.block):
 		b.set_lights(false)
+
+
+## Lets go of a building a ChunkStreamer takes away.
+func leave(b: Building) -> void:
+	buildings.erase(b)
+	map.remove(b)
 
 
 ## A city whose buildings a ChunkStreamer brings and takes away: the debris

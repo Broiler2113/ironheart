@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scripts/art/grading_preset.gd" id="1_u0wof"]
 
 [sub_resource type="Gradient" id="Gradient_l0c37"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.04, 0.045, 0.055, 1, 0.48, 0.5, 0.5, 1, 0.95, 0.96, 0.95, 1)
+offsets = PackedFloat32Array(0, 0.5, 0.8, 1)
+colors = PackedColorArray(0.04, 0.045, 0.055, 1, 0.48, 0.5, 0.5, 1, 0.762, 0.776, 0.77, 1, 1, 1, 0.98, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_8blji"]
 gradient = SubResource("Gradient_l0c37")
@@ -13,8 +13,8 @@ width = 64
 [resource]
 script = ExtResource("1_u0wof")
 display_name = "Overcast Industrial (Default)"
-tonemap_exposure = 1.02
-saturation = 0.82
+tonemap_exposure = 1.0
+saturation = 0.92
 color_correction = SubResource("GradientTexture1D_8blji")
 fog_color = Color(0.46, 0.49, 0.51, 1)
 fog_density = 0.0015

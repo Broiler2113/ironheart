@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scripts/art/grading_preset.gd" id="1_gpd6g"]
 
 [sub_resource type="Gradient" id="Gradient_ghpk6"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.03, 0.04, 0.055, 1, 0.44, 0.47, 0.5, 1, 0.88, 0.92, 0.95, 1)
+offsets = PackedFloat32Array(0, 0.5, 0.8, 1)
+colors = PackedColorArray(0.03, 0.04, 0.055, 1, 0.44, 0.47, 0.5, 1, 0.704, 0.74, 0.77, 1, 1, 0.99, 0.97, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_hu8sg"]
 gradient = SubResource("Gradient_ghpk6")
@@ -14,10 +14,8 @@ width = 64
 script = ExtResource("1_gpd6g")
 id = &"storm"
 display_name = "Heavy Storm & Ash"
-tonemap_exposure = 0.96
-brightness = 0.98
-contrast = 1.14
-saturation = 0.72
+tonemap_exposure = 0.92
+saturation = 0.86
 color_correction = SubResource("GradientTexture1D_hu8sg")
 fog_color = Color(0.24, 0.27, 0.3, 1)
 fog_density = 0.0026

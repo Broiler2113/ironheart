@@ -37,3 +37,6 @@ const RENDER_OWN_HULL: int = 1 << 2
 ## The cockpit's inside: the sun leaves it out, or it would shine through the
 ## walls (they cast no shadows).
 const RENDER_CABIN: int = 1 << 3
+## What still water, ice and wet streets mirror (MirrorView): the big and the
+## glowing things. A thing on this one alone shows in the mirror only.
+const RENDER_MIRROR: int = 1 << 4

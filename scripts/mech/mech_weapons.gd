@@ -18,6 +18,11 @@ const ARM_WEAPONS: Array[String] = [
 	"res://data/mech/weapon_stats_autocannon.tres",
 	"res://data/mech/weapon_stats_shotgun.tres",
 ]
+## From this much recoil (deg) on a shot is a blast of flame and smoke; below
+## it a flash, and the barrels smoke for SMOULDER seconds after the last one.
+const BIG_GUN: float = 1.0
+const COOLING: float = 0.12  ## how fast a hot muzzle cools (a share a second)
+const SMOULDER: float = 0.35
 const LEFT: int = MechMelee.LEFT
 const RIGHT: int = MechMelee.RIGHT
 
@@ -38,6 +43,11 @@ var ammo: float = 0.0
 var salvo: int = 0
 
 var _barrels := PackedFloat32Array([0.0, 0.0])
+var _hot := PackedFloat32Array([0.0, 0.0])  ## how hot each arm's muzzle is from firing (0..1)
+## What pours from each arm's muzzle while it fires (a small gun's smoke, a
+## flamethrower's jet; null for the others) and for how much longer (s).
+var _pours: Array[GPUParticles3D] = [null, null]
+var _pour_left := PackedFloat32Array([0.0, 0.0])
 var _salvo_hold: float = 0.0
 var _launch_queue: int = 0
 var _launch_timer: float = 0.0
@@ -78,7 +88,15 @@ func equip(side: int, stats: WeaponStats) -> void:
 		left = w
 	else:
 		right = w
-	mech.body.mount_weapon(side, stats)
+	var mount: MechBody.Mount = mech.body.mount_weapon(side, stats)
+	var fuel: bool = stats.projectile_kind == ProjectileManager.Kind.PLASMA and stats.damage_type == DamageInfo.Type.FIRE
+	var pour: GPUParticles3D = null
+	if fuel or (stats.projectile_kind == ProjectileManager.Kind.BULLET and stats.projectile_speed > 0.0 and stats.recoil_deg < BIG_GUN):
+		pour = VfxManager.attach(&"flame_jet" if fuel else &"gun_smoke", mount.muzzle, Vector3.ZERO, Vector3.FORWARD)
+		pour.emitting = false
+		if fuel:
+			VfxManager.attach(&"flame_roll", pour).emitting = false
+	_pours[0 if side < 0 else 1] = pour
 	if arms.move != MechMelee.Move.BUNKER:
 		arms.bunker = null
 	for s: int in [LEFT, RIGHT]:
@@ -126,6 +144,7 @@ func update(delta: float, can_fire: bool) -> void:
 ## alt-fire asks for the pile bunker.
 func _update_arm(side: int, delta: float, fire: bool, alt_held: bool, alt_pressed: bool, ok: bool, rate: float, wmult: float) -> bool:
 	var w: ArmWeapon = arm(side)
+	_pour(0 if side < 0 else 1, delta)
 	if arms.busy(side):
 		return ok and alt_pressed and w.stats.alt == WeaponStats.Alt.BUNKER
 	var n: int = w.update(delta, fire, alt_held, alt_pressed, ok, rate)
@@ -135,8 +154,29 @@ func _update_arm(side: int, delta: float, fire: bool, alt_held: bool, alt_presse
 		mech.heat.add(w.heat_out * sqrt(wmult))
 	var i: int = 0 if side < 0 else 1
 	_barrels[i] = fmod(_barrels[i] + w.spin * 45.0 * delta, TAU)
-	mech.body.set_weapon_state(side, _barrels[i], w.charge)
+	_hot[i] = maxf(_hot[i] - delta * COOLING, 0.0)
+	mech.body.set_weapon_state(side, _barrels[i], maxf(w.charge, _hot[i]))
 	return w.bunker
+
+
+## Keeps an arm's muzzle pouring, at the aim, until its time is up.
+func _pour(i: int, delta: float) -> void:
+	_pour_left[i] -= delta
+	var p: GPUParticles3D = _pours[i]
+	if p == null:
+		return
+	var on: bool = _pour_left[i] > 0.0
+	if on:
+		var muzzle: Node3D = mech.body.mounts[i].muzzle
+		var way: Vector3 = aim_point - muzzle.global_position
+		if way.length_squared() > 1.0:
+			muzzle.global_basis = ProjectileManager.facing(way.normalized())
+		if mech.cockpit and p.get_child_count() > 0:  # burning fuel
+			mech.cockpit.fire_outside(-1.0 if i == 0 else 1.0)
+	if p.emitting != on:
+		for e: GPUParticles3D in [p] + p.get_children():
+			EffectLibrary.blow(e, WeatherManager.wind)
+			e.emitting = on
 
 
 func _update_aim_point() -> void:
@@ -203,14 +243,24 @@ func _fire(side: int, w: ArmWeapon, n: int) -> void:
 			Events.weapon_fired.emit(s.id)
 	var recoil: float = s.recoil_deg * float(n) * (w.shot_damage_mult if s.behavior == WeaponStats.Behavior.CHARGE else 1.0)
 	mech.body.kick_arm_recoil(side, clampf(recoil * 0.35, 0.15, 2.0))
+	_hot[0 if side < 0 else 1] = minf(_hot[0 if side < 0 else 1] + 0.025 + recoil * 0.06, 1.0)
 	ImpactDirector.trigger(&"shot", s.id, muzzle, aim, dmg * float(n), &"", mech, {"side": side})
-	if s.projectile_kind == ProjectileManager.Kind.PLASMA:
-		VfxManager.spawn(&"plasma_burst", muzzle, aim, 0.5)
-	elif s.behavior != WeaponStats.Behavior.AUTO or RunRng.stream(&"fx").randf() < 0.6:
-		VfxManager.spawn(&"muzzle_flash", muzzle, aim, clampf(0.6 + s.recoil_deg * 0.2, 0.6, 1.4))
+	_pour_left[0 if side < 0 else 1] = SMOULDER
+	match s.projectile_kind:
+		ProjectileManager.Kind.PLASMA:
+			if s.damage_type == DamageInfo.Type.FIRE:
+				_pour_left[0 if side < 0 else 1] = 1.5 / s.fire_rate  # the jet stops with the trigger
+				VfxManager.spawn(&"flame_spit", muzzle, aim)
+			else:
+				VfxManager.spawn(&"plasma_flash", muzzle, aim, 0.6 + 0.5 * minf(w.shot_damage_mult, 1.0))
+		ProjectileManager.Kind.BULLET, ProjectileManager.Kind.SHELL:
+			if s.recoil_deg >= BIG_GUN:
+				VfxManager.spawn(&"muzzle_blast", muzzle, aim, clampf(0.35 + s.recoil_deg * 0.21, 0.6, 1.4))
+			else:
+				VfxManager.spawn(&"muzzle_flash", muzzle, aim, RunRng.stream(&"fx").randf_range(0.8, 1.2))
 	if s.projectile_kind == ProjectileManager.Kind.BULLET and _casing_timer <= 0.0:
-		_casing_timer = 0.5
-		VfxManager.spawn(&"shell_casings", muzzle + mech.aim_direction() * 6.0, mech.body.torso_pivot.global_basis.x * float(side))
+		_casing_timer = 0.5  # out of the breech
+		VfxManager.spawn(&"shell_casings", muzzle - aim * 5.0, mech.body.torso_pivot.global_basis.x * float(side))
 
 
 static func spread_dir(dir: Vector3, cone: float) -> Vector3:
@@ -342,7 +392,7 @@ func _launch_one(wmult: float) -> void:
 	pm.fire(ProjectileManager.Kind.MISSILE, from, vel + mech.velocity, info, shot_mask(),
 		missiles.max_range / missiles.projectile_speed + 1.5, 0.0, tgt, missiles.homing_turn_rate, missiles.projectile_speed)
 	mech.heat.add(missiles.heat_per_shot * sqrt(wmult))
-	VfxManager.spawn(&"muzzle_flash", from, up, 0.6)
+	VfxManager.spawn(&"launch_blast", from, -vel.normalized(), clampf(missiles.blast_radius / 8.0, 0.7, 1.2))
 	ImpactDirector.trigger(&"shot", missiles.id, from, aim, missiles.damage, &"", mech)
 	if not mech.is_enemy:
 		GameState.stats["shots_fired"] = int(GameState.stats["shots_fired"]) + 1

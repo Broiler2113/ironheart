@@ -33,9 +33,7 @@ func _ready() -> void:
 	if smoke:
 		VfxManager.attach(&"smoke_column", self, Vector3(0.0, 3.0, 0.0), Vector3.UP, life)
 	VfxManager.heat_haze(self, radius)
-	_light = OmniLight3D.new()
-	_light.light_color = Color(1.0, 0.55, 0.2)
-	_light.omni_range = radius * 3.0 + 8.0
+	_light = EffectLibrary.lamp(Color(1.0, 0.55, 0.2), radius * 4.0 + 12.0)
 	_light.position = Vector3(0.0, 3.0, 0.0)
 	add_child(_light)
 	VfxManager.lights.add(_light, 1.0, true)  # the nearest fires cast shadows, within the budget
@@ -53,7 +51,7 @@ func _probed_physics_process(delta: float) -> void:
 		queue_free()
 		return
 	var fade: float = clampf((life - _age) / FADE, 0.0, 1.0)
-	_light.light_energy = 3.0 * fade * (0.75 + 0.25 * sin(_age * 23.0) * sin(_age * 7.3 + 1.0))
+	_light.light_energy = 3.5 * fade * (0.75 + 0.25 * sin(_age * 23.0) * sin(_age * 7.3 + 1.0))
 	_tick -= delta
 	if _tick > 0.0:
 		return

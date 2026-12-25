@@ -214,6 +214,7 @@ func _add_slot(d: ScatterDef, key: Vector2i, prepared: Array) -> int:
 	slot.mmi.visible = false
 	add_child(slot.mmi)
 	if d.tree:  # the same trees whole, by grove; `foliage` shows each as one or the other
+		slot.mmi.layers |= Layers.RENDER_MIRROR
 		slot.starts = prepared[3]
 		for g: int in slot.starts.size():
 			var to: int = slot.starts[g + 1] if g + 1 < slot.starts.size() else slot.crushed.size()

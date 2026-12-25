@@ -6,7 +6,8 @@ extends Node3D
 ## BuildingGrid record that is put back when it loads again. Rings by
 ## distance: NEAR chunks get real Building nodes (physics, destruction) in
 ## `city`; FAR chunks their blocks and streets and one merged box mesh
-## (HLOD); beyond far_radius nothing. Scene work goes in small steps, at most
+## (HLOD), which stays on for the near ones in the mirror alone (MirrorView);
+## beyond far_radius nothing. Scene work goes in small steps, at most
 ## commit_budget_ms of them a frame (`load_now`: all at once). Sits, like `city`, under a node at
 ## -WorldOrigin.offset, so both use map coordinates.
 
@@ -57,6 +58,7 @@ func setup(p_gen: WorldGen, p_city: City) -> void:
 	_hlod_material = hlod_material()
 	city.debris.chunk_size = world.chunk_size
 	city.debris.bounds_half = gen.map_half
+	Events.building_destroyed.connect(_on_building_destroyed)
 	Building.prewarm()
 	Ground.pads()
 	Ground.streets(city.biome.id if city.biome else &"city")
@@ -188,8 +190,11 @@ func _work(budget: int) -> int:
 	while steps == 0 or Time.get_ticks_usec() - start < budget:
 		var best_c: Chunk = null
 		var best_d: float = INF
+		var fallen: Chunk = null
 		for c: Chunk in chunks.values():
 			if not c.dirty or c.task >= 0 or c.data.is_empty():
+				if c.hlod_stale and not c.dirty and c.ring == Ring.NEAR:
+					fallen = c
 				continue
 			var dx: float = float(c.key.x) * cs + half_cs - fx
 			var dz: float = float(c.key.y) * cs + half_cs - fz
@@ -198,6 +203,8 @@ func _work(budget: int) -> int:
 				best_d = d
 				best_c = c
 		if best_c == null:
+			if fallen:
+				_make_hlod(fallen)
 			break
 		while steps == 0 or Time.get_ticks_usec() - start < budget:
 			var t: int = Time.get_ticks_usec()
@@ -320,12 +327,12 @@ func _step(c: Chunk) -> bool:
 		if c.hlod == null or c.hlod_stale:
 			_make_hlod(c)
 			return true
-		if not c.hlod.visible:
-			c.hlod.visible = true
+		if c.hlod.layers & Layers.RENDER_WORLD == 0:
+			c.hlod.layers |= Layers.RENDER_WORLD
 			return true
 		_did = "drop"
 		return _drop_building(c)
-	# NEAR: buildings in, then the HLOD goes.
+	# NEAR: buildings in, then the HLOD goes, but for the mirror's.
 	if c.built < c.buildings.size():
 		_did = "build"
 		if c.prepared.is_empty():
@@ -333,8 +340,12 @@ func _step(c: Chunk) -> bool:
 		else:
 			_build_next(c)
 		return true
-	if c.hlod and c.hlod.visible:
-		c.hlod.visible = false
+	_did = "mirror"
+	if c.hlod == null or c.hlod_stale:
+		_make_hlod(c)
+		return true
+	if c.hlod.layers != Layers.RENDER_MIRROR:
+		c.hlod.layers = Layers.RENDER_MIRROR
 		return true
 	return false
 
@@ -363,9 +374,10 @@ func _make_hlod(c: Chunk) -> void:
 	if c.hlod:
 		c.hlod.queue_free()
 		c.hlod = null
-	var a: Array = (gen.arrays(c.data, c.tops)["hlod"] if c.hlod_stale else c.arrays["hlod"]) as Array
+	var a: Array = gen.hlod(c.data, c.tops) if c.hlod_stale else c.arrays["hlod"] as Array
 	c.hlod_stale = false
 	c.hlod = _mesh([[a, _hlod_material]], "Hlod%d_%d" % [c.key.x, c.key.y])
+	c.hlod.layers = Layers.RENDER_MIRROR if c.want == Ring.NEAR else Layers.RENDER_WORLD | Layers.RENDER_MIRROR
 
 
 ## Starts a worker task preparing the chunk's buildings still to make
@@ -413,6 +425,25 @@ func _discard_prepared(c: Chunk) -> void:
 	c.prepared = []
 
 
+## A near building fell: the mirror's boxes show it (`_work`).
+func _on_building_destroyed(b: Node) -> void:
+	for c: Chunk in chunks.values():
+		var i: int = c.buildings.find(b)
+		if i >= 0:
+			c.tops[i] = _standing((b as Building).grid)
+			c.hlod_stale = true
+			return
+
+
+## How high (m) what is left of a building reaches.
+static func _standing(g: BuildingGrid) -> float:
+	var top: int = -1
+	for k: int in g.size():
+		if g.is_alive(k):
+			top = maxi(top, g.coords(k).y)
+	return float(top + 1) * g.cell.y
+
+
 ## Takes the last made building away, keeping its damage. False when none.
 func _drop_building(c: Chunk) -> bool:
 	while c.built > 0:
@@ -423,18 +454,16 @@ func _drop_building(c: Chunk) -> bool:
 		if b == null:
 			continue
 		var g: BuildingGrid = b.grid
-		var top: int = -1
 		var hurt: bool = false
 		for k: int in g.size():
 			if g.hp[k] < g.max_hp[k] or (g.max_hp[k] > 0.0 and not g.is_alive(k)):
 				hurt = true
-			if g.is_alive(k):
-				top = maxi(top, g.coords(k).y)
+				break
 		if hurt:
 			c.records[i] = g.record()
-			c.tops[i] = float(top + 1) * g.cell.y
+			c.tops[i] = _standing(g)
 			c.hlod_stale = true
-		city.buildings.erase(b)
+		city.leave(b)
 		b.queue_free()
 		return true
 	return false

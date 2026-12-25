@@ -27,6 +27,9 @@ const SHORE: float = 1.1
 const DOUSE_DEPTH: float = 0.5
 ## Units wade this deep (m) in the reservoir.
 const WADING: float = 4.0
+## How high (m) lakes and ponds, and mud pools, lie over the flat ground.
+const LAKE_UP: float = 0.08
+const MUD_UP: float = 0.1
 
 var def: BiomeDef = null
 var sim: BiomeSim = null
@@ -77,6 +80,21 @@ func _exit_tree() -> void:
 
 func move_mult(pos: Vector3) -> float:
 	return sim.move_mult(pos)
+
+
+## What here mirrors the world (MirrorView): [how high it stands (m), where it
+## is, whether the sun plays on what is in it].
+func waters() -> Array[Array]:
+	var out: Array[Array] = []
+	if _water and _water.visible:
+		out.append([_water.position.y, Rect2(-_water.scale.x, BiomeGen.RESERVOIR.end.y, _water.scale.x * 2.0, _water.scale.z), true])
+	if _basin:
+		out.append([_basin.position.y, BiomeGen.RESERVOIR, true])
+	for rc: Rect2 in sim.features["lakes"] as Array[Rect2]:
+		out.append([LAKE_UP, rc, false])
+	for m: Dictionary in sim.features["mud"] as Array[Dictionary]:
+		out.append([MUD_UP, Rect2(m["pos"] as Vector2, Vector2.ZERO).grow(float(m["radius"])), false])
+	return out
 
 
 func _physics_process(delta: float) -> void:
@@ -228,7 +246,7 @@ static func _worn(shader: String, maps: Dictionary, values: Dictionary = {}) -> 
 ## The rock set `slug` with the relief and shades of the cliff scan, standing
 ## on the ground's `foot`.
 static func _rock(slug: String, foot: Ground.Layer, snow: float, tint: Color = Color.WHITE) -> ShaderMaterial:
-	return _worn("crag", {&"rock_albedo": slug + "_albedo", &"rock_normal": slug + "_normal", &"snow_albedo": "snow_02_albedo"},
+	return _worn("crag", {&"rock_albedo": slug + "_albedo", &"rock_normal": slug + "_normal", &"rock_orm": slug + "_orm", &"snow_albedo": "snow_02_albedo"},
 		{&"scan_albedo": load(TreeKit.DIR + "crag_albedo.jpg"), &"scan_normal": load(TreeKit.DIR + "crag_normal.jpg"),
 		&"layers": load(SETS + "ground_albedo.jpg"), &"foot": foot, &"tint": tint, &"own_rock": 1.0,
 		&"snow": maxf(snow, WeatherManager.season_def().snow_cover)})
@@ -287,18 +305,31 @@ func _build_peaks(peaks: Array[Dictionary]) -> void:
 		_solid(_v3(rc.get_center()), rc.size * 0.5, rc.size * 0.5 * def.peak_top, h)
 		var m := MeshUtil.add(piece("crag"), _peak_rock, self, _v3(rc.get_center()))
 		m.basis = Basis.from_scale(Vector3(rc.size.x, h, rc.size.y)) * Basis(Vector3.UP, float(_rng.randi() % 4) * PI * 0.5)
+		m.layers |= Layers.RENDER_MIRROR
 
 
+## Lakes under ice, or, where the biome has none (`ice_hp`), open ponds.
 func _build_lakes() -> void:
 	var lakes: Array[Rect2] = sim.features["lakes"]
+	var pond: ShaderMaterial = null
+	if not lakes.is_empty() and def.ice_hp <= 0.0:
+		pond = Ground.worn("pond")
+		pond.set_shader_parameter(&"water_normal", load(SETS + "water_normal.jpg"))
+		pond.set_shader_parameter(&"bed", Ground.BIOMES[def.id][0])
 	for l: int in lakes.size():
+		if pond:
+			_lake(lakes[l], pond)
+			continue
 		_ice.append(Image.create(sim.ice_dims[l].x, sim.ice_dims[l].y, false, Image.FORMAT_L8))
 		_ice_maps.append(ImageTexture.create_from_image(_ice[l]))
-		var sheet := MeshUtil.add(piece("lake"), _worn("ice_lake", {&"ice_albedo": "lake_ice_albedo", &"ice_normal": "lake_ice_normal",
+		_lake(lakes[l], _worn("ice_lake", {&"ice_albedo": "lake_ice_albedo", &"ice_normal": "lake_ice_normal",
 			&"snow_albedo": "snow_02_albedo", &"water_normal": "water_normal"},
-			{&"cells": _ice_maps[l], &"corner": lakes[l].position, &"span": Vector2(sim.ice_dims[l]) * def.ice_cell}),
-			self, _v3(lakes[l].get_center()) + Vector3.UP * 0.08)
-		sheet.scale = Vector3(lakes[l].size.x * 0.5, 1.0, lakes[l].size.y * 0.5)
+			{&"cells": _ice_maps[l], &"corner": lakes[l].position, &"span": Vector2(sim.ice_dims[l]) * def.ice_cell}))
+
+
+func _lake(rc: Rect2, wears: ShaderMaterial) -> void:
+	var sheet := MeshUtil.add(piece("lake"), wears, self, _v3(rc.get_center()) + Vector3.UP * LAKE_UP)
+	sheet.scale = Vector3(rc.size.x * 0.5, 1.0, rc.size.y * 0.5)
 
 
 ## Shows one ice cell's state: whole, cracked, broken (open water).
@@ -341,7 +372,7 @@ func _build_mud(mud: Array[Dictionary]) -> void:
 	mm.instance_count = mud.size()
 	for i: int in mud.size():
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(_spread(float(mud[i]["radius"]))),
-			_v3(mud[i]["pos"] as Vector2) + Vector3.UP * 0.1))
+			_v3(mud[i]["pos"] as Vector2) + Vector3.UP * MUD_UP))
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "Mud"
 	mmi.multimesh = mm

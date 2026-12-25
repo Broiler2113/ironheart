@@ -4,6 +4,8 @@ shader_type spatial;
 // instance shows another one, by its seed. COLOR as in kit_facade.gdshader,
 // the lights as in building_facade.gdshader.
 
+#include "res://shaders/noise.gdshaderinc"
+
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D orm_tex : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -11,9 +13,11 @@ uniform sampler2D glow_tex : source_color, filter_linear_mipmap_anisotropic, rep
 uniform vec2 cells;  // the sheet's, across and up
 instance uniform float lit_chance = 0.3;
 global uniform vec2 window_light;
+global uniform float weather_wetness;
 
 varying flat vec2 cell;
 varying flat float lit;
+varying vec2 wall;  // m along it and up
 
 float hash(float p) {
 	return fract(sin(p * 127.1) * 43758.5453);
@@ -21,6 +25,11 @@ float hash(float p) {
 
 void vertex() {
 	float seed = INSTANCE_CUSTOM.r;
+	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 out_of = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	wall = vec2(dot(at.xz, vec2(-out_of.z, out_of.x)), at.y);
+	// No two bays hang quite true: each mirrors its own piece of the sky.
+	NORMAL = normalize(NORMAL + (vec3(hash(seed + 0.17), hash(seed + 0.57), hash(seed + 0.91)) - 0.5) * 0.05);
 	cell = floor(vec2(hash(seed + 0.31), hash(seed + 0.73)) * cells) / cells;
 	lit = step(1.0 - lit_chance * window_light.y, hash(seed)) * window_light.x;
 }
@@ -30,6 +39,9 @@ void fragment() {
 	vec3 c = texture(albedo_tex, at).rgb;
 	ALBEDO = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, COLOR.a) * COLOR.rgb;
 	vec3 orm = texture(orm_tex, at).rgb;
+	float grime = mottle(wall * vec2(0.7, 0.06));
+	ALBEDO *= (0.76 + 0.44 * grime) * (1.0 - 0.2 * weather_wetness);
+	orm.g = clamp(orm.g + smoothstep(0.55, 0.85, grime) * 0.12, 0.03, 1.0) * (1.0 - 0.3 * weather_wetness);
 	AO = orm.r;
 	AO_LIGHT_AFFECT = 0.65;
 	ROUGHNESS = orm.g;

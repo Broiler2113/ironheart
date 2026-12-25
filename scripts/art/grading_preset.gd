@@ -2,7 +2,8 @@ class_name GradingPreset
 extends Resource
 ## Global colour-grading, tonemap, fog, and sun lighting preset per time-of-day
 ## and weather state (Asset Spec Sections 3, 6, 13 A1: data/art/grading/*.tres).
-## See docs/TUNING.md.
+## See docs/TUNING.md. The tone mapper is ACES, whose curve brings its own
+## contrast: `contrast` stays near 1.
 
 @export var id: StringName = &"overcast"
 @export var display_name: String = "Overcast Industrial"
@@ -11,7 +12,7 @@ extends Resource
 @export var tonemap_exposure: float = 1.0
 @export var tonemap_white: float = 6.0
 @export var brightness: float = 1.0
-@export var contrast: float = 1.08
+@export var contrast: float = 1.0
 @export var saturation: float = 0.88
 @export var color_correction: Texture2D = null
 
@@ -32,14 +33,7 @@ extends Resource
 
 func apply_to(env: Environment, sun: DirectionalLight3D = null) -> void:
 	if env != null:
-		env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-		env.tonemap_exposure = tonemap_exposure
-		env.tonemap_white = tonemap_white
-		env.adjustment_enabled = true
-		env.adjustment_brightness = brightness
-		env.adjustment_contrast = contrast
-		env.adjustment_saturation = saturation
-		env.adjustment_color_correction = color_correction
+		apply_grading_only(env)
 		env.fog_enabled = fog_enabled
 		env.fog_light_color = fog_color
 		env.fog_density = fog_density
@@ -56,7 +50,7 @@ func apply_to(env: Environment, sun: DirectionalLight3D = null) -> void:
 func apply_grading_only(env: Environment) -> void:
 	if env == null:
 		return
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = tonemap_exposure
 	env.tonemap_white = tonemap_white
 	env.adjustment_enabled = true

@@ -6,6 +6,8 @@ render_mode depth_draw_always;
 // falls.
 
 #include "res://shaders/terrain.gdshaderinc"
+#include "res://shaders/mirror.gdshaderinc"
+#include "res://shaders/caustics.gdshaderinc"
 
 uniform sampler2D water_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D water_foam : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -46,8 +48,18 @@ void fragment() {
 		* smoothstep(0.25, 0.75, texture(water_foam, (p.yx * 0.94 + p * 0.34 - run.yx * 0.7) / vec2(270.0, 190.0)).r);
 	float streaks = smoothstep(0.62 - churn, 0.95 - churn, foam) * (0.55 + churn) + smoothstep(2.2, 0.0, under) * smoothstep(0.1, 0.6, foam);
 	float froth = 0.3 + 0.7 * texture(water_foam, (p - run * 1.1) / vec2(13.0, 10.0)).r;
-	ALBEDO = mix(mix(shallow, deep, 1.0 - exp(-under * 0.25)), vec3(0.62, 0.60, 0.55) * froth, clamp(streaks, 0.0, 1.0));
+	float white = clamp(streaks, 0.0, 1.0);
+	ALBEDO = mix(mix(shallow, deep, 1.0 - exp(-under * 0.25)), vec3(0.62, 0.60, 0.55) * froth, white);
 	ALPHA = clamp(0.35 + under * 0.4 + streaks, 0.0, 0.97) * shown;
-	ROUGHNESS = mix(0.08, 0.6, clamp(streaks, 0.0, 1.0));
+	ROUGHNESS = mix(0.08, 0.6, white);
 	SPECULAR = 0.6;
+	if (falls < 0.5) {
+		RADIANCE = in_mirror(SCREEN_UV, at.y, n.xz * 0.07, 0.0, FRAGCOORD.xy, dot(VIEW, VIEW_MATRIX[1].xyz)) * vec4(vec3(1.0), 1.0 - white);
+		// The sun's nets on the bed, thinner the more water lies over it.
+		vec3 bed = (INV_VIEW_MATRIX * vec4(behind.xyz / behind.w, 1.0)).xyz;
+		float down = max(at.y - bed.y, 0.0);
+		if (down < 14.0) {
+			EMISSION = water_glint.rgb * shallow * caustic(bed.xz + n.xz * 0.6, TIME) * exp(-down * 0.28) * smoothstep(0.0, 0.8, down) * (1.0 - white) * shown;
+		}
+	}
 }

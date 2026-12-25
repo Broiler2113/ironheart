@@ -1173,7 +1173,7 @@ func eject() -> void:
 	controls_enabled = false
 	input.clear_all()
 	var at: Vector3 = aim_origin() + Vector3.UP * 4.0
-	VfxManager.spawn(&"thruster", at, Vector3.UP, 2.2)
+	VfxManager.spawn(&"launch_blast", at, Vector3.UP, 2.2)
 	VfxManager.attach(&"smoke_column", body.upper_pivot, Vector3.ZERO, Vector3.UP, 30.0)
 	Events.comms.emit("CONTROL: Hostile pilot %s ejected! Mech neutralized." % (callsign if callsign != "" else "UNIT"), 2.5)
 	Events.enemy_mech_defeated.emit(self, true)

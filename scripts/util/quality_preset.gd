@@ -6,12 +6,14 @@ extends Resource
 @export var sdfgi: bool
 @export var ssao: bool
 @export var ssr: bool
+@export var mirror: float  ## what water, ice and wet streets mirror: its resolution as a share of the 3D view's (0: the sky alone; MirrorView)
 @export var volumetric_fog: bool
 @export var glow: bool
 @export var fog: bool
 @export var shadow_distance: float
 @export var shadow_atlas_size: int
 @export var shadow_splits: int  ## sun shadow cascades: 2 or 4
+@export var fineness: int  ## 0 to 3: how finely shadow edges, ambient occlusion and light in skin are sampled
 @export var dof: bool  ## far depth-of-field blur
 @export var msaa: int
 @export var particle_mult: float

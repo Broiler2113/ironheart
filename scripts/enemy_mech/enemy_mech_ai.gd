@@ -89,21 +89,8 @@ func setup(p_mech: Mech, p_def: EnemyMechDef, p_profile: PilotProfile, p_seed: i
 func _build_sniper_laser() -> void:
 	if _laser_mesh != null:
 		return
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.14
-	cyl.bottom_radius = 0.14
-	cyl.height = 1.0
-	var mat := MeshUtil.mat(Color(1.0, 0.15, 0.1, 0.8), 0.3, 0.0, Color(1.0, 0.15, 0.1), 5.0)
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_laser_mesh = MeshInstance3D.new()
+	_laser_mesh = EffectLibrary.beam(&"laser", self)
 	_laser_mesh.name = "SniperLaser"
-	_laser_mesh.mesh = cyl
-	_laser_mesh.material_override = mat
-	_laser_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_laser_mesh.top_level = true
-	_laser_mesh.visible = false
-	add_child(_laser_mesh)
 
 
 func poll(delta: float) -> void:
@@ -396,15 +383,7 @@ func _update_firing(delta: float, opp: Node3D, flat_dist: float) -> void:
 func _update_sniper_laser(opp: Node3D) -> void:
 	if _laser_mesh == null or not is_instance_valid(_laser_mesh):
 		return
-	var from: Vector3 = mech.aim_origin()
-	var to: Vector3 = opp.global_position + Vector3(0.0, 14.0, 0.0)
-	var mid: Vector3 = (from + to) * 0.5
-	var span: float = maxf(from.distance_to(to), 1.0)
-	_laser_mesh.visible = true
-	_laser_mesh.global_position = mid
-	_laser_mesh.look_at(to, Vector3.UP)
-	_laser_mesh.rotate_object_local(Vector3.RIGHT, PI * 0.5)
-	_laser_mesh.scale = Vector3(1.0, span, 1.0)
+	EffectLibrary.lay_beam(_laser_mesh, mech.aim_origin(), opp.global_position + Vector3(0.0, 14.0, 0.0))
 
 
 func _stop_telegraph() -> void:

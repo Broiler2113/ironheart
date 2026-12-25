@@ -40,7 +40,7 @@ func _build_environment() -> void:
 	EnvironmentBuilder.set_sky(env, &"overcast")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.75
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.0
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"

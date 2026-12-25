@@ -28,10 +28,14 @@ static func sample(cam: Camera3D, view: Vector2, emitters: Array) -> Dictionary:
 		var dist: float = maxf(cam.global_position.distance_to(at), 1.0)
 		var size: float = (m.scale_min + m.scale_max) * 0.5
 		var box: Vector3 = m.emission_box_extents if m.emission_shape == ParticleProcessMaterial.EMISSION_SHAPE_BOX else Vector3.ZERO
-		var spread: float = m.emission_sphere_radius + maxf(box.x, maxf(box.y, box.z)) + (m.initial_velocity_min + m.initial_velocity_max) * 0.25 * e.lifetime / (1.0 + m.damping_max * e.lifetime * 0.5)
+		var speed: float = (m.initial_velocity_min + m.initial_velocity_max) * 0.5
+		var flown: float = EffectLibrary.travel(speed, m.damping_max * 0.05, e.lifetime * 0.5) if m.particle_flag_damping_as_friction \
+			else speed * 0.5 * e.lifetime / (1.0 + m.damping_max * e.lifetime * 0.5)
+		var spread: float = m.emission_sphere_radius + maxf(box.x, maxf(box.y, box.z)) + flown
 		var r: float = maxf((spread + size) / dist * focal, 1.0)
 		var quad: float = minf(size / dist * focal, r * 2.0)
-		var density: float = n * quad * quad / (PI * r * r)  # quads over a pixel of the disc
+		var card: Vector2 = (e.draw_pass_1 as QuadMesh).size if e.draw_pass_1 is QuadMesh else Vector2.ONE
+		var density: float = n * quad * quad * card.x * card.y / (PI * r * r)  # quads over a pixel of the disc
 		density *= minf(PI * r * r / (cell.x * cell.y), 1.0)  # a disc smaller than a cell: averaged over it
 		var c: Vector2 = cam.unproject_position(at)
 		var lo := Vector2i(floori((c.x - r) / cell.x), floori((c.y - r) / cell.y)).clamp(Vector2i.ZERO, GRID - Vector2i.ONE)

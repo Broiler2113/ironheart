@@ -15,8 +15,8 @@ const COMPONENT_HITBOXES: Dictionary = {
 	&"sensors": ["torso", Vector3(-4.0, 9.1, 0.5), Vector3(3.0, 2.4, 3.0)],
 	&"torso": ["torso", Vector3(0.0, 4.0, 0.0), Vector3(12.0, 7.0, 10.0)],
 	&"reactor": ["torso", Vector3(0.0, 4.5, 7.0), Vector3(6.0, 5.0, 3.0)],
-	&"right_arm": ["arm", Vector3(0.0, -1.5, -3.5), Vector3(5.0, 8.0, 13.0)],
-	&"left_arm": ["arm", Vector3(0.0, -1.5, -3.5), Vector3(5.0, 8.0, 13.0)],
+	&"right_arm": ["arm", Vector3(0.0, 1.0, -4.5), Vector3(5.0, 8.0, 15.0)],
+	&"left_arm": ["arm", Vector3(0.0, 1.0, -4.5), Vector3(5.0, 8.0, 15.0)],
 	&"legs": ["legs", Vector3(0.0, 7.2, 0.0), Vector3(18.0, 14.0, 7.0)],
 }
 const CHASSIS: PackedScene = preload("res://assets/models/mech/chassis.glb")
@@ -27,17 +27,20 @@ const MARKS_ON: Dictionary[StringName, String] = {&"cockpit": "Hull", &"torso": 
 	&"sensors": "Sensors", &"legs": "Pelvis", &"left_arm": "Forearm_L", &"right_arm": "Forearm_R"}
 const ARMOR: Dictionary = {&"torso": ["TorsoArmor"], &"sensors": ["Sensors"],
 	&"legs": ["Shell_L", "Shell_R"], &"left_arm": ["Pad_L"], &"right_arm": ["Pad_R"]}
-## Elbow position under the shoulder in the guard pose, the forearm's length,
-## and how far the forearm pistons forward on a punch.
-const ELBOW: Vector3 = Vector3(0.0, -2.6, -1.8)
+## Elbow position at the shoulder in the guard pose, the forearm's length, and
+## how far the forearm pistons forward on a punch. The forearms are up, the
+## guns on top of them and turned in a little: so the barrels, their fire and
+## their smoke stand in the lower corners of the windshield.
+const ELBOW: Vector3 = Vector3(0.0, 0.6, -3.0)
+const GUN: Vector3 = Vector3(-2.4, 3.6, -2.0)  ## on the forearm; x is outboard
+const TOE_IN: float = 0.06
 const FOREARM: float = 9.2
-const PUNCH_REACH: float = 5.5
-## Forearms tilt up a little at guard so the fists show in the side windows.
-const GUARD_TILT: float = 0.08
+const PUNCH_REACH: float = 6.2
+const GUARD_TILT: float = 0.05
 ## How far a punch swings the arm inward and up (rad) to meet the aim line
 ## (and cross the windshield).
-const PUNCH_INWARD: float = 0.5
-const PUNCH_RISE: float = 0.5
+const PUNCH_INWARD: float = 0.44
+const PUNCH_RISE: float = 0.3
 const SPIKE_REST_Z: float = -6.0
 const KIT_HULL := Color(0.52, 0.57, 0.63)
 const CHAR_TINT := Color(0.2, 0.18, 0.17)  ## the wreck's soot over every texture set
@@ -94,7 +97,8 @@ class Mount:
 	var root: Node3D
 	var muzzle: Marker3D
 	var spinner: Node3D = null  ## barrels that spin up
-	var glow: StandardMaterial3D = null  ## charge glow
+	var glow: StandardMaterial3D = null  ## the muzzle's metal: glows with the charge or the heat of firing
+	var idle: float = 0.0  ## how much it always glows
 	var spike: Node3D = null  ## pile bunker stake
 
 
@@ -328,7 +332,7 @@ func pose_arms(ext_left: float, ext_right: float, spike: float, spike_side: int 
 		var out: float = maxf(e, 0.0)
 		var back: float = maxf(-e, 0.0)
 		var rec: float = _arm_recoil[i]
-		_shoulders[i].rotation = Vector3(_pitch + out * PUNCH_RISE - back * 0.3 + rec * 0.08, side * (out * PUNCH_INWARD - back * 0.12), 0.0)
+		_shoulders[i].rotation = Vector3(_pitch + out * PUNCH_RISE - back * 0.3 + rec * 0.08, side * (TOE_IN + out * PUNCH_INWARD - back * 0.12), 0.0)
 		_elbows[i].rotation.x = lerpf(GUARD_TILT, -0.12, out) + back * 0.6 + rec * 0.12
 		_elbows[i].position = ELBOW + Vector3(0.0, 0.0, back * 1.4 + rec * 0.7 - out * PUNCH_REACH)
 		_rods[i].visible = out > 0.0
@@ -339,28 +343,34 @@ func pose_arms(ext_left: float, ext_right: float, spike: float, spike_side: int 
 
 
 ## Builds the forearm weapon for `stats` on one arm (-1 left, 1 right),
-## replacing the one there. The weapon sits on the outboard side.
+## replacing the one there.
 func mount_weapon(side: int, stats: WeaponStats) -> Mount:
 	var i: int = 0 if side < 0 else 1
 	if mounts[i]:
 		mounts[i].root.queue_free()
 	var m := Mount.new()
 	m.root = MeshUtil.pivot("Weapon_" + String(stats.id), _elbows[i])
-	var x: float = 2.2 * float(signi(side))
-	var muzzle_z: float = -2.0
+	m.root.position = Vector3(GUN.x * float(signi(side)), GUN.y, GUN.z)
+	var tip := Vector3(0.0, 0.0, -2.0)
 	var wkit: Node3D = ContentRegistry.instantiate_piece("module.%s.mesh" % String(stats.id)) if stats.id != &"none" else null
 	if wkit != null:
-		wkit.position = Vector3(x, 0.6, 0.0)
 		m.root.add_child(wkit)
 		var blue: bool = stats.id == &"plasma" or stats.id == &"ion_lance"
-		var hot := Color(0.3, 0.7, 1.0) if blue else Color(1.0, 0.5, 0.12)
-		m.glow = MeshUtil.mat(hot, 0.3, 0.0, hot, 0.2)
+		var hot := Color(0.3, 0.7, 1.0) if blue else Color(1.0, 0.27, 0.06)
+		m.glow = MeshUtil.pbr_mat("metal_plate_02", Color(0.2, 0.19, 0.18), 0.5, 0.8, 0.28)  # burnt metal: its heat alone shines
+		m.glow.uv1_world_triplanar = false
+		m.glow.emission_enabled = true
+		m.glow.emission = hot
+		m.glow.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		m.glow.emission_texture = m.glow.albedo_texture
+		m.idle = 2.5 if blue else 0.0
+		m.glow.emission_energy_multiplier = m.idle
 		_dress(wkit, m.glow)
 		m.spinner = wkit.find_child("Barrels", true, false) as Node3D
 		m.spike = wkit.find_child("Spike", true, false) as Node3D
-		muzzle_z = (wkit.find_child("MuzzlePoint", true, false) as Node3D).position.z
+		tip = (wkit.find_child("MuzzlePoint", true, false) as Node3D).position
 	m.muzzle = Marker3D.new()
-	m.muzzle.position = Vector3(x, 0.6, muzzle_z)
+	m.muzzle.position = tip
 	m.root.add_child(m.muzzle)
 	mounts[i] = m
 	return m
@@ -375,15 +385,15 @@ func fist(side: int) -> Node3D:
 	return _fists[0 if side < 0 else 1]
 
 
-## Barrel spin (radians) and charge glow (0..1) of one arm's weapon.
-func set_weapon_state(side: int, barrel_angle: float, charge: float) -> void:
+## Barrel spin (radians) and how charged or hot (0..1) one arm's weapon is.
+func set_weapon_state(side: int, barrel_angle: float, heat: float) -> void:
 	var m: Mount = mount(side)
 	if m == null:
 		return
 	if m.spinner:
 		m.spinner.rotation.z = barrel_angle
 	if m.glow:
-		m.glow.emission_energy_multiplier = 0.2 + charge * 6.0
+		m.glow.emission_energy_multiplier = m.idle + heat * heat * 7.0
 
 
 ## Component hitbox nearest to a world point.

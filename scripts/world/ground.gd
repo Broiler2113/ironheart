@@ -49,7 +49,7 @@ static func streets(biome: StringName) -> ShaderMaterial:
 
 
 static func _surface(biome: StringName) -> ShaderMaterial:
-	var m := _worn("ground")
+	var m := worn("ground")
 	var how: Array = BIOMES.get(biome, BIOMES[&"city"])
 	m.set_shader_parameter(&"marks", load(DIR + "street_marks.jpg"))
 	m.set_shader_parameter(&"base", how[0])
@@ -62,12 +62,13 @@ static func _surface(biome: StringName) -> ShaderMaterial:
 ## What the block slabs wear, for the season.
 static func pads() -> ShaderMaterial:
 	if _pads == null:
-		_pads = _worn("pad")
+		_pads = worn("pad")
 	_dress(_pads)
 	return _pads
 
 
-static func _worn(shader: String) -> ShaderMaterial:
+## A shader (its name) on the ground's sets, for the season.
+static func worn(shader: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/%s.gdshader" % shader)
 	m.set_shader_parameter(&"layers", load(DIR + "ground_albedo.jpg"))

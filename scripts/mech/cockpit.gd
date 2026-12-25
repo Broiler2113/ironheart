@@ -34,11 +34,14 @@ const LAMP_COLORS: Array[Color] = [Color(1.0, 0.65, 0.15), Color(1.0, 0.15, 0.1)
 const LIGHT_NORMAL := Color(0.6, 0.74, 0.8)
 const LAMP_ENERGY: float = 2.0
 const GLOW_ENERGY: float = 0.8
-const DAY_ENERGY: float = 1.5
-const CLEAR_DAY: float = 0.8  ## the sky's ambient light on a clear day
+const DAY_ENERGY: float = 1.9
+const CLEAR_DAY: float = 0.62  ## the sky's ambient light on a clear day
+const FLASH_SIDE: float = 1.5  ## a gun's fire lights the cabin from its own end of the window
+const FIRE_LIGHT: float = 2.4  ## what burning fuel outside the window adds
 const LIGHT_WARN := Color(1.0, 0.6, 0.2)
 const LIGHT_CRIT := Color(1.0, 0.12, 0.08)
 const LIGHT_LEAK := Color(0.7, 1.0, 0.75)
+const LIGHT_FIRE := Color(1.0, 0.52, 0.2)
 ## Panel controls along the near edge of the console (spec v2 7.3): action,
 ## title, kind, colour. Every one mirrors a hotkey.
 const PANEL: Array = [
@@ -108,6 +111,7 @@ var _flicker_wait: float = 0.0
 var _flash_left: float = 0.0
 var _flash_dur: float = 0.1
 var _flash_peak: float = 0.0
+var _burning: float = 0.0
 var _hud_degradation: float = 0.0
 var _hud_emp: float = 0.0
 var _hud_power_dim: float = 1.0
@@ -688,6 +692,10 @@ func _probed_process(delta: float) -> void:
 			flash_light.light_energy = _flash_peak * k * k
 		else:
 			flash_light.light_energy = 0.0
+		if _burning > 0.0:  # a steady light that only trembles: no flash
+			_burning = maxf(_burning - delta * 5.0, 0.0)
+			flash_light.light_energy = maxf(flash_light.light_energy,
+				FIRE_LIGHT * _burning * Settings.flash_intensity * (0.88 + 0.08 * sin(_clock * 23.0) + 0.04 * sin(_clock * 61.0)))
 	var g_dmg: float = maxf(maxf(glass_state.damage(), shattered_fraction()), 1.0 - mech.integrity.fraction(&"cockpit"))
 	AudioManager.set_glass_damage(g_dmg)
 	alert = mech.integrity.alert(mech.heat.is_warning(), mech.heat.is_overheated())
@@ -793,11 +801,21 @@ func _kick(v: Vector2) -> void:
 		_swing_vel[i] += v * (0.6 + 0.4 * float(i))
 
 
+## Burning fuel at one end of the window (-1 left, 1 right) lights the cabin;
+## called every frame it burns.
+func fire_outside(side: float) -> void:
+	_burning = minf(_burning + 0.12, 1.0)
+	if _flash_left <= 0.0:
+		flash_light.light_color = LIGHT_FIRE
+		flash_light.position.x = FLASH_SIDE * side
+
+
 ## Called by ImpactDirector's CockpitImpact subscriber (spec v2.1 4.1, 4.2, 4.4).
 func apply_cockpit_impact(flash_color: Color, flash_energy: float, flash_duration: float,
 		rattle: float, sparks: int, hud_glitch: float, dir_local: Vector3) -> void:
 	if flash_light and flash_energy > 0.01 and flash_duration > 0.0:
 		flash_light.light_color = flash_color
+		flash_light.position.x = FLASH_SIDE * clampf(1.5 * dir_local.x / maxf(dir_local.length(), 1.0), -1.0, 1.0)
 		_flash_peak = maxf(_flash_peak * (_flash_left / maxf(_flash_dur, 0.01)), flash_energy)
 		_flash_dur = maxf(flash_duration, 0.04)
 		_flash_left = _flash_dur

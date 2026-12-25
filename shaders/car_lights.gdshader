@@ -43,7 +43,8 @@ void vertex() {
 		p += (INV_VIEW_MATRIX[0].xyz * at.x + INV_VIEW_MATRIX[1].xyz * at.y) * size;
 		p += to_eye / far * min(0.5, far * 0.5);  // before its own lamp
 	}
-	if (glow.r <= 0.002) {
+	bool mirrored = (CAMERA_VISIBLE_LAYERS & 16u) != 0u;  // Layers.RENDER_MIRROR: seen from under the road
+	if (glow.r <= 0.002 || (mirrored && which == 4)) {
 		p = CAMERA_POSITION_WORLD;  // it is off or turned away
 	}
 	VERTEX = (VIEW_MATRIX * vec4(p, 1.0)).xyz;

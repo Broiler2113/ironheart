@@ -1124,6 +1124,17 @@
       "approval": "approved"
     },
     {
+      "id": "oga_flame_photos",
+      "name": "Flame Particle set - 4 in total",
+      "type": "texture",
+      "author": "Keith333",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/flame-particle-set-4-in-total",
+      "approval": "approved"
+    },
+    {
       "id": "oga_water_batch",
       "name": "Water - Batch of 15 Seamless Textures with normalmaps",
       "type": "texture",
@@ -1160,7 +1171,7 @@
       "id": "vfx_texture_set",
       "name": "Particle flipbooks, windshield maps, decals and detail maps",
       "type": "vfx",
-      "author": "Kenney, StumpyStrust, ohyhei, highwizard, Keith333, PWL, ExileGL (OpenGameArt.org); Lennart Demes (ambientCG); Rob Tuytel (Poly Haven)",
+      "author": "Unity Labs Paris; Kenney, Keith333, PWL, ExileGL (OpenGameArt.org); Lennart Demes (ambientCG); Rob Tuytel (Poly Haven)",
       "license": "CC-BY-3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "source_name": "OpenGameArt.org",
@@ -3249,17 +3260,6 @@
       "approval": "approved"
     },
     {
-      "id": "oga_fire_sheet",
-      "name": "Animated flame fire sprite sheet",
-      "type": "texture",
-      "author": "highwizard",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "OpenGameArt.org",
-      "source_url": "https://opengameart.org/content/animated-flame-fire-sprite-sheet",
-      "approval": "approved"
-    },
-    {
       "id": "oga_kenney_particle_pack",
       "name": "Particle Pack",
       "type": "texture",
@@ -3282,17 +3282,6 @@
       "approval": "approved"
     },
     {
-      "id": "oga_more_explosions",
-      "name": "More explosions",
-      "type": "texture",
-      "author": "StumpyStrust",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "OpenGameArt.org",
-      "source_url": "https://opengameart.org/content/more-explosions",
-      "approval": "approved"
-    },
-    {
       "id": "oga_smoke_kenney",
       "name": "Smoke particle assets",
       "type": "texture",
@@ -3301,17 +3290,6 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "OpenGameArt.org",
       "source_url": "https://opengameart.org/content/smoke-particle-assets",
-      "approval": "approved"
-    },
-    {
-      "id": "oga_smoke_sheet",
-      "name": "Smoke sprite sheet",
-      "type": "texture",
-      "author": "ohyhei",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "OpenGameArt.org",
-      "source_url": "https://opengameart.org/content/smoke-sprite-sheet",
       "approval": "approved"
     },
     {
@@ -3708,6 +3686,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/worn_asphalt",
+      "approval": "approved"
+    },
+    {
+      "id": "unity_vfx_flipbooks",
+      "name": "Free VFX image sequences & flipbooks",
+      "type": "texture",
+      "author": "Unity Labs Paris (Thomas Iche)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Unity",
+      "source_url": "https://unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks",
       "approval": "approved"
     },
     {

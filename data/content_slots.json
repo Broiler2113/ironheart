@@ -5561,7 +5561,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_muzzle_flash.png",
+      "path": "res://assets/textures/vfx/fx_flame.png",
       "priority": 4,
       "slot_id": "vfx.muzzle_flash",
       "status": "real"
@@ -5660,7 +5660,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_smoke.png",
+      "path": "res://assets/textures/vfx/fx_billow.png",
       "priority": 4,
       "slot_id": "vfx.rubble_puff",
       "status": "real"
@@ -5671,7 +5671,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_explosion.png",
+      "path": "res://assets/textures/vfx/fx_blast.png",
       "priority": 4,
       "slot_id": "vfx.explosion",
       "status": "real"
@@ -5682,7 +5682,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_explosion.png",
+      "path": "res://assets/textures/vfx/fx_blast.png",
       "priority": 4,
       "slot_id": "vfx.explosion_large",
       "status": "real"
@@ -5693,7 +5693,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_electric_arc.png",
+      "path": "res://assets/textures/vfx/fx_gas.png",
       "priority": 4,
       "slot_id": "vfx.plasma_burst",
       "status": "real"
@@ -5715,7 +5715,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_smoke.png",
+      "path": "res://assets/textures/vfx/fx_billow.png",
       "priority": 4,
       "slot_id": "vfx.dust_cloud",
       "status": "real"
@@ -5726,7 +5726,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_smoke.png",
+      "path": "res://assets/textures/vfx/fx_billow.png",
       "priority": 4,
       "slot_id": "vfx.footstep_dust",
       "status": "real"
@@ -5737,7 +5737,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_electric_arc.png",
+      "path": "res://assets/textures/vfx/fx_gas.png",
       "priority": 4,
       "slot_id": "vfx.shield_hit",
       "status": "real"
@@ -5770,7 +5770,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_sparks.png",
+      "path": "res://assets/textures/vfx/fb_chips.png",
       "priority": 4,
       "slot_id": "vfx.shell_casings",
       "status": "real"
@@ -5792,7 +5792,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_smoke.png",
+      "path": "res://assets/textures/vfx/fx_billow.png",
       "priority": 4,
       "slot_id": "vfx.debris_dust",
       "status": "real"
@@ -5814,7 +5814,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_dust_column.png",
+      "path": "res://assets/textures/vfx/fx_billow.png",
       "priority": 4,
       "slot_id": "vfx.dust_column",
       "status": "real"
@@ -5825,7 +5825,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_smoke.png",
+      "path": "res://assets/textures/vfx/fb_chips.png",
       "priority": 4,
       "slot_id": "vfx.bird_scatter",
       "status": "real"
@@ -5836,7 +5836,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_smoke.png",
+      "path": "res://assets/textures/vfx/fx_billow.png",
       "priority": 4,
       "slot_id": "vfx.missile_trail",
       "status": "real"
@@ -5847,7 +5847,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_smoke.png",
+      "path": "res://assets/textures/vfx/fx_wisp.png",
       "priority": 4,
       "slot_id": "vfx.steam",
       "status": "real"
@@ -5858,7 +5858,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_fire.png",
+      "path": "res://assets/textures/vfx/fx_flame.png",
       "priority": 4,
       "slot_id": "vfx.thruster",
       "status": "real"
@@ -5869,7 +5869,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_fire.png",
+      "path": "res://assets/textures/vfx/fx_flame.png",
       "priority": 4,
       "slot_id": "vfx.fire",
       "status": "real"
@@ -5880,7 +5880,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_dust_column.png",
+      "path": "res://assets/textures/vfx/fx_billow.png",
       "priority": 4,
       "slot_id": "vfx.smoke_column",
       "status": "real"
@@ -5913,7 +5913,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_smoke.png",
+      "path": "res://assets/textures/vfx/fx_wisp.png",
       "priority": 4,
       "slot_id": "vfx.coolant_spray",
       "status": "real"
@@ -5924,7 +5924,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_sparks.png",
+      "path": "res://assets/textures/vfx/fb_soft.png",
       "priority": 4,
       "slot_id": "vfx.rain",
       "status": "real"
@@ -5935,7 +5935,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_smoke.png",
+      "path": "res://assets/textures/vfx/fb_soft.png",
       "priority": 4,
       "slot_id": "vfx.snow",
       "status": "real"
@@ -5946,7 +5946,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_smoke.png",
+      "path": "res://assets/textures/vfx/fb_soft.png",
       "priority": 4,
       "slot_id": "vfx.sand",
       "status": "real"
@@ -5957,7 +5957,7 @@
       "manifest_ids": [
         "vfx_texture_set"
       ],
-      "path": "res://assets/textures/vfx/fb_smoke.png",
+      "path": "res://assets/textures/vfx/fb_soft.png",
       "priority": 4,
       "slot_id": "vfx.ash",
       "status": "real"

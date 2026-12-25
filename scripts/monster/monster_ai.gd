@@ -48,6 +48,7 @@ var _pools: Array = []  # AcidPools; untyped because a pool frees itself when it
 var _acid: AttackStats = null
 var _roar: AttackStats = null
 var _beam: MeshInstance3D = null
+var _flames: GPUParticles3D = null  ## a fire breath's jet
 var _spark_cd: float = 0.0
 var _crush_wait: float = 0.0
 var _last_move: Vector3 = Vector3.ZERO  ## horizontal velocity asked for last frame
@@ -65,19 +66,8 @@ func setup(m: Monster) -> void:
 			_roar = a
 	if GameState.projectiles:
 		GameState.projectiles.impacted.connect(_on_projectile_impact)
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 1.6
-	cyl.bottom_radius = 1.6
-	cyl.height = 1.0
-	cyl.radial_segments = 12
-	cyl.rings = 1
-	var mat := MeshUtil.mat(Color(1.0, 0.6, 0.3), 0.5, 0.0, Color(1.0, 0.5, 0.15), 8.0)
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_beam = MeshUtil.add(cyl, mat, self)
+	_beam = EffectLibrary.beam(&"beam", self)
 	_beam.name = "CoreBeam"
-	_beam.top_level = true
-	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_beam.visible = false
 
 
 func tick(delta: float) -> void:
@@ -195,6 +185,8 @@ func _enter_state(s: int) -> void:
 func _exit_state(s: int) -> void:
 	if s == MonsterBrain.State.ATTACK:
 		_beam.visible = false
+		if _flames:
+			_flames.emitting = false
 	elif s == MonsterBrain.State.GRABBING and _mech and _mech.held_by:
 		var p: Vector3 = _drop_point()
 		_mech.release(Vector3(p.x, _mech.global_position.y, p.z), Vector3.ZERO, 0.5)
@@ -413,7 +405,12 @@ func _on_attack(a: AttackStats) -> void:
 			_charge_dir = _to_mech()
 			_charged = 0.0
 		AttackStats.Shape.BEAM:
-			_beam.visible = true
+			if a.pose == &"breath":
+				if _flames == null:
+					_flames = VfxManager.attach(&"fire_breath", monster.body.aim_nodes[&"jaw"] as Node3D)
+				_flames.emitting = true
+			else:
+				_beam.visible = true
 		AttackStats.Shape.ARC, AttackStats.Shape.SWEEP:
 			var rear: bool = a.shape == AttackStats.Shape.SWEEP
 			var mid: Vector3 = monster.global_position + (-_ref_fwd if rear else _ref_fwd) * a.reach * 0.6
@@ -601,15 +598,21 @@ func _update_beam(a: AttackStats, ang: float, delta: float) -> void:
 	var hit: Dictionary = _cast(from + dir * 6.0, from + dir * a.reach,
 		Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.MECH_HITBOX, true)
 	var end: Vector3 = from + dir * a.reach if hit.is_empty() else hit["position"] as Vector3
-	var length: float = from.distance_to(end)
-	var side: Vector3 = dir.cross(Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT).normalized()
-	_beam.global_transform = Transform3D(Basis(side, dir * length, side.cross(dir).normalized()), from + dir * length * 0.5)
+	var breath: bool = a.pose == &"breath"
+	if breath:
+		_flames.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, dir)), from)
+	else:
+		EffectLibrary.lay_beam(_beam, from, end)
+	_spark_cd -= delta
+	var spit: bool = _spark_cd <= 0.0
+	if spit:
+		_spark_cd = 0.08
+		if breath:
+			VfxManager.spawn(&"flame_spit", from + dir * 10.0, dir, 3.0)
 	if hit.is_empty():
 		return
-	_spark_cd -= delta
-	if _spark_cd <= 0.0:
-		_spark_cd = 0.08
-		VfxManager.spawn(&"sparks", end, hit["normal"] as Vector3, 1.5)
+	if spit:
+		VfxManager.spawn(&"flame_burst" if breath else &"sparks", end, hit["normal"] as Vector3, 2.5 if breath else 1.5)
 	var col: Object = hit["collider"] as Object
 	if col and not col.has_meta(&"component"):
 		_smash(end, 8.0, a.damage_type, a.building_damage * delta)

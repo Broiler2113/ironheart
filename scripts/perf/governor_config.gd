@@ -17,4 +17,5 @@ extends Resource
 @export var effect_lod_min: float = 0.0  ## share of the EffectBudget's LOD distances effects keep
 @export var shadow_min: float = 0.0  ## share of the tier's shadow distance
 @export var volumetric_min: float = 0.0  ## share of the volumetric fog froxel grid
+@export var mirror_min: float = 0.0  ## share of the tier's mirror resolution (MirrorView)
 @export var ambient_min: float = 0.0  ## ambient life density (birds, traffic; S6)

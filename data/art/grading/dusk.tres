@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scripts/art/grading_preset.gd" id="1_lyan0"]
 
 [sub_resource type="Gradient" id="Gradient_sxttb"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.05, 0.06, 0.11, 1, 0.54, 0.47, 0.44, 1, 1, 0.88, 0.76, 1)
+offsets = PackedFloat32Array(0, 0.5, 0.8, 1)
+colors = PackedColorArray(0.05, 0.06, 0.11, 1, 0.54, 0.47, 0.44, 1, 0.816, 0.716, 0.632, 1, 1, 0.97, 0.91, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_auitc"]
 gradient = SubResource("Gradient_sxttb")
@@ -14,9 +14,8 @@ width = 64
 script = ExtResource("1_lyan0")
 id = &"dusk"
 display_name = "Amber / Slate Dusk"
-tonemap_exposure = 1.04
-contrast = 1.12
-saturation = 0.9
+tonemap_exposure = 0.9
+saturation = 1.06
 color_correction = SubResource("GradientTexture1D_auitc")
 fog_color = Color(0.58, 0.38, 0.28, 1)
 fog_density = 0.0012

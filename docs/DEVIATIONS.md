@@ -1052,8 +1052,8 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   wounds (model only; hitboxes stay on the pivots).
 - **P5.17 A slight pixel filter over the 3D view.** At the user's request
   `PostFx` snaps the view to 2-pixel blocks (3 above 1080p), with a
-  "Pixel filter" switch in the video settings (on by default). Menus stay
-  sharp.
+  "Pixel filter" switch in the video settings (off by default since the
+  graphics update below). Menus stay sharp.
 - **P5.18 Missiles and the spiked back.** The biped's plates stack up an
   upright back with spikes several metres long, so a diving salvo would
   meet the plates above its target: a top-attack missile passes the other
@@ -1443,10 +1443,9 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   imperfections, ice and asphalt damage, Poly Haven burned ground) and
   the `vfx_texture_set` derived from them. Most of Kenney's sprites are
   single frames, so `EffectLibrary.FLIPBOOKS` gives each kind its own grid
-  and whether it plays over the particle's life (explosion, fire, column,
-  acid) or keeps one random frame per particle (smoke, dust, muzzle, sparks,
-  arcs, glints, chips); smoke and dust share the pack's eight smoke puffs
-  (its two ring-shaped ones left out). Closest-asset choices: sparks are Kenney's traces,
+  and whether it plays over the particle's life or keeps one random frame
+  per particle. Fire, smoke, dust and explosions are filmed footage now ("the
+  shooting" below). Closest-asset choices: sparks are Kenney's traces,
   glass shards its star glints, rubble chips its dirt; acid splashes use the
   blood set's splash frames; the windshield frost is the crystal edges of
   ambientCG's ice; rain drops on the glass are the blood sheet's drop shapes
@@ -1834,3 +1833,70 @@ into crowds, street lamps that light the streets.
 - Quitting while several chunks were queued hung the game (Godot's worker
   pool waits for low-priority jobs that no thread takes):
   `GameState._exit_tree` finishes them first.
+
+### User request: the graphics update
+
+Asked for: procedural noise, normal and roughness maps, ambient occlusion,
+sun shadows, subsurface scattering, planar reflections, volumetric fog, rim
+light, bloom on all shooting, ACES tone mapping and water caustics, cheap
+enough for 60 FPS on an RTX 2070 at the default tier.
+
+- Everything runs on Medium, the default; Low leaves out the mirror, the
+  occlusion and the volumetric fog. `QualityPreset.fineness` sets how finely
+  shadows, occlusion and scattering are sampled, `mirror` how large the
+  mirrored picture is; `PerfGovernor` can shrink the mirror under load.
+- Noise (`noise.gdshaderinc`) lays damp, dirt and wear over the sourced
+  texture sets in the shaders; it makes no picture of its own. Far buildings
+  get no normal map: it could not be seen.
+- Planar reflections (`MirrorView`, `mirror.gdshaderinc`) are one half-size
+  picture of the world upside down, taken for the nearest water or ice, or
+  for the streets when it rains, and only while such a surface is in sight.
+  Near buildings stand in it as their simple far shapes. The dam is left out
+  of its own reservoir's picture (it hides what stands behind it).
+- Forest and mountain maps have ponds (`BiomeGen`, `pond.gdshader`), so that
+  reflections and caustics are seen in play; wading slows the mech a little.
+  Caustics are thrown on what stands at the water's edge too.
+- The sun's shadows reach 300 m on Medium in two cascades. The cabin takes
+  no sun, no ambient light and none of the effects' lights: its own lamps
+  light it.
+- Tone mapping is ACES with a grading ramp per hour and weather
+  (`data/art/grading/`). The ramps tint the bright tones but let the very
+  brightest go to white, or fire could never look hot at dusk or at night.
+- Godot's specular occlusion is off: it took the reflections of lit windows
+  from wet streets at night.
+- The pixel filter is off by default, but still in the video settings.
+
+### User requests: the shooting
+
+Asked for: fire and smoke on every shot that look real ("this genuinely looks
+AI" of glowing tracers), epic and cool from the cockpit, with the emissive
+bloom of an Instagram reel (a flame white in its heart, its colour in the
+ragged ends, a tight halo, and light on everything around it).
+
+- Fire, smoke, dust and explosions are filmed footage: Unity Labs' free VFX
+  flipbooks (Thomas Iche, CC0) and Keith333's flame photographs (CC-BY),
+  packed by `tools/fetch_vfx.py` into sheets that hold how light the smoke
+  is, how hot it is and how much it covers. `fx_puff.gdshader` turns the heat
+  into light (`EffectLibrary.GASES`: white, yellow, orange, red as it cools)
+  and lights the smoke by the sun, the lamps and the city. A gun spits a
+  flame, rolls it into smoke and leaves the smoke hanging; rockets burn and
+  trail; the flamethrower and a kaiju's fire breath are jets of burning fuel
+  (the breath used to be drawn as a laser).
+- The mech holds its arms up, guns on top (`MechBody.ELBOW`, `GUN`): from the
+  pilot's seat the old pose hid every muzzle behind the console. It does so
+  outside and in enemy mechs too; the arms' hitboxes follow.
+- Bloom (`EnvironmentBuilder.set_glow`) adds the fire's own light back to it
+  through blurs of rising width. Only what is brighter than
+  `TimeOfDayDef.glow_from` takes part, a higher bar by day than at night, so
+  that a bright sky does not swim and the console screens stay sharp.
+- What burns lights the world (`EffectLibrary.lamp`): flashes, explosions,
+  jets while they pour, rockets and plasma bolts in flight
+  (`ProjectileManager.LIT`), within the light budget. The falloff is gentler
+  than nature's, so that a shot lights the street without bleaching the smoke
+  at the muzzle. The flash setting scales all of it. Fast guns' lights
+  overlap into a steady one: no flicker.
+- Muzzles are burnt metal that glows red when the gun is held long; plasma
+  guns glow as they charge.
+- The smoke of the Smoke Shells support and the flame of the ejecting capsule
+  were spawned as continuous effects, which `VfxManager.spawn` cannot do, so
+  they were never seen. Both show now, and such a call warns.

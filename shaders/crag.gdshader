@@ -7,11 +7,13 @@ render_mode world_vertex_coords;
 // up and piles up in the `fields`.
 
 #include "res://shaders/ground.gdshaderinc"
+#include "res://shaders/caustics.gdshaderinc"
 
 uniform sampler2D scan_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D scan_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock_orm : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D snow_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float own_rock = 0.0;  // 1: the rock set's colours, not the scan's
 uniform vec3 tint : source_color = vec3(1.0);
@@ -58,6 +60,14 @@ void fragment() {
 	lies = max(lies, smoothstep(0.28, 0.42, piled + (relief.y + bump.y) * 0.2));
 	NORMAL_MAP = mix(NORMAL_MAP, vec3(0.5, 0.5, 1.0), lies * 0.6);
 	ALBEDO = mix(ALBEDO, texture(snow_albedo, at.xz / 11.0).rgb * 1.6, lies);
-	ROUGHNESS = mix(mix(0.95, 0.45, weather_wetness), 0.8, lies);
+	// Its roughness and hollows from the side it mostly shows; water stains run down it.
+	vec2 side = share.y > 0.5 ? at.xz : (share.x > share.z ? at.zy : at.xy);
+	vec3 orm = texture(rock_orm, side / tile).rgb;
+	float run = mottle(share.y > 0.5 ? at.xz * 0.13 : vec2(side.x * 0.45, at.y * 0.05));
+	ALBEDO *= mix(0.7 + 0.6 * run, 1.0, lies);
+	AO = mix(orm.r, 1.0, lies);
+	ROUGHNESS = mix(clamp(orm.g + (0.5 - run) * 0.3, 0.2, 1.0) * (1.0 - 0.5 * weather_wetness), 0.8, lies);
 	SPECULAR = 0.35;
+	BACKLIGHT = vec3(0.10, 0.13, 0.17) * lies;  // snow lets some light through
+	EMISSION = ALBEDO * caustic_light(at, facing, TIME);
 }

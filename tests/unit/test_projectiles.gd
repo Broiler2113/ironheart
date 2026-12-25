@@ -194,3 +194,16 @@ func test_shell_bursts_at_the_end_of_its_life() -> void:
 		assert_null(impacts[0][1], "it touched nothing")
 	assert_eq(target.hits, 1, "the burst reaches the part anyway")
 	assert_lt(target.last.amount if target.last else 0.0, 50.0, "less at a distance")
+
+
+func test_burning_shots_carry_a_few_lights() -> void:
+	for i: int in ProjectileManager.LIT_MOST + 2:
+		pm.fire(ProjectileManager.Kind.PLASMA, Vector3(i * 5.0, 40.0, 0.0), Vector3(0.0, 0.0, -100.0), _info(), 0, 5.0)
+	pm.fire(ProjectileManager.Kind.BULLET, Vector3(0.0, 40.0, 0.0), Vector3(0.0, 0.0, -100.0), _info(), 0, 5.0)
+	pm._update_visuals()
+	var on: Array = pm._lamps.filter(func(l: OmniLight3D) -> bool: return l.visible)
+	assert_eq(on.size(), ProjectileManager.LIT_MOST, "no more than the cap")
+	assert_eq(VfxManager.shot_lights, on.size(), "the light budget knows of them")
+	pm.clear()
+	pm._update_visuals()
+	assert_eq(VfxManager.shot_lights, 0, "out with their shots")

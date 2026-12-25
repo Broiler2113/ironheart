@@ -6,16 +6,32 @@ extends Node3D
 ## starts CLOSING_SPEED * delta behind the round, so a surface closing on it
 ## at up to that speed is crossed too. Missiles, plasma and shells explode
 ## where their life runs out (the autocannon's airburst). One MultiMesh per
-## kind renders them; missiles drag pooled smoke-trail emitters.
+## kind draws them: a round's streak, a missile and its jet, burning gas, a
+## wet glob of acid; burning fuel (`is_fuel`) shows as the thrower's own jet
+## (MechWeapons). What smokes or drips drags a pooled emitter (TRAILS).
 
 signal impacted(kind: int, collider: Object, position: Vector3, hit: int)
 
 enum Kind { BULLET, MISSILE, PLASMA, ACID, SHELL }
 
 const MAX: int = 768
-const TRAILS: int = 48
+## What a shot leaves in the air behind it, by Kind: [effect, how many at
+## once, how far behind it starts (m)]. Only shots slower than TRAIL_SPEED:
+## a faster one would leave a dotted line.
+const TRAILS: Dictionary = {
+	Kind.MISSILE: [&"missile_trail", 32, 4.0], Kind.SHELL: [&"shell_trail", 12, 1.0],
+	Kind.PLASMA: [&"plasma_trail", 16, 2.0], Kind.ACID: [&"acid_trail", 16, 0.5],
+}
+const TRAIL_SPEED: float = 300.0
+## What burns in flight lights the street it flies down: colour, energy, reach
+## (m); so many of them at once.
+const LIT: Dictionary = {
+	Kind.MISSILE: [Color(1.0, 0.6, 0.3), 2.5, 55.0], Kind.PLASMA: [Color(0.5, 0.66, 1.0), 7.0, 100.0],
+}
+const LIT_MOST: int = 5
 ## m/s (spec v2 M2: no tunnelling at 100 m/s).
 const CLOSING_SPEED: float = 100.0
+const ROCKET: float = 0.7  ## a missile's length to the support kit's shell (5 m)
 const DIVE_TURN: float = 3.0  ## a missile turns this much tighter on its dive onto a back plate, or its loop ends in a tower
 
 ## Object with intercept_projectile(from, to, info) -> int (0 pass, 1 blocked,
@@ -42,8 +58,11 @@ var _free := PackedInt32Array()
 var _free_top: int = 0
 var _active := PackedInt32Array()
 var _active_count: int = 0
-var _trail_free: Array[int] = []
+var _trail_free: Dictionary = {}  ## Kind -> Array of the free ones, the longest unused first
 var _trail_nodes: Array[GPUParticles3D] = []
+var _size := PackedFloat32Array()  ## how big it looks (1: a common one of its kind)
+var _dim := PackedFloat32Array()  ## how much dimmer than the brightest it burns
+var _fired: int = 0
 
 var _query := PhysicsRayQueryParameters3D.new()
 ## Hit proxies (spec v2.2 2.2): HitProxy.capsules() once per physics frame,
@@ -53,6 +72,7 @@ var _sphere := SphereShape3D.new()
 var _thick_q := PhysicsShapeQueryParameters3D.new()
 var _mm: Array[MultiMesh] = []
 var _counts := PackedInt32Array()
+var _lamps: Array[OmniLight3D] = []
 
 
 func _ready() -> void:
@@ -69,6 +89,8 @@ func _ready() -> void:
 	_kind.resize(MAX)
 	_mask.resize(MAX)
 	_trail.resize(MAX)
+	_size.resize(MAX)
+	_dim.resize(MAX)
 	_free.resize(MAX)
 	_active.resize(MAX)
 	_target.resize(MAX)
@@ -102,13 +124,22 @@ func fire(kind: int, from: Vector3, vel: Vector3, info: DamageInfo, mask: int, l
 	_mask[i] = mask
 	_target[i] = homing
 	_info[i] = info
+	_fired += 1
+	_size[i] = look_size(kind, info)
+	# Of a stream of small rounds one in three is a tracer.
+	_dim[i] = 0.85 if kind == Kind.BULLET and _size[i] < 0.8 and _fired % 3 > 0 else 0.0
 	_trail[i] = -1
-	if kind == Kind.MISSILE and not _trail_free.is_empty():
-		var t: int = _trail_free.pop_back()
-		_trail[i] = t
-		_trail_nodes[t].global_position = from
-		_trail_nodes[t].restart()
-		_trail_nodes[t].emitting = true
+	var free: Array = _trail_free.get(kind, [])
+	if not free.is_empty() and _cruise[i] < TRAIL_SPEED and not is_fuel(kind, info):
+		_trail[i] = int(free.pop_front())  # the one whose last smoke is the oldest
+		var p: GPUParticles3D = _trail_nodes[_trail[i]]
+		EffectLibrary.set_layer_scale(p, _size[i])
+		EffectLibrary.blow(p, WeatherManager.wind)
+		(p.process_material as ParticleProcessMaterial).emission_box_extents = \
+			Vector3(0.1, 0.1, _cruise[i] * 0.5 / Engine.physics_ticks_per_second)
+		p.amount_ratio = VfxManager.governor_particles
+		_lay_trail(i)
+		p.emitting = true
 	_active[_active_count] = i
 	_active_count += 1
 	if telemetry:
@@ -118,6 +149,38 @@ func fire(kind: int, from: Vector3, vel: Vector3, info: DamageInfo, mask: int, l
 
 func active_count() -> int:
 	return _active_count
+
+
+## A flamethrower's shot: burning fuel.
+static func is_fuel(kind: int, info: DamageInfo) -> bool:
+	return kind == Kind.PLASMA and info.type == DamageInfo.Type.FIRE
+
+
+## How big a shot looks next to a common one of its kind: by its blast, or by
+## its damage (a rotary's round 0.5, a rifle's 0.8, a rail gun's slug 2).
+static func look_size(kind: int, info: DamageInfo) -> float:
+	match kind:
+		Kind.BULLET:
+			return clampf(pow(info.amount / 40.0, 0.35), 0.5, 2.0)
+		Kind.MISSILE:
+			return clampf(info.radius / 8.0, 0.7, 1.3)
+		Kind.SHELL:
+			return clampf(info.radius / 10.0, 0.7, 1.7)
+		Kind.PLASMA:
+			return clampf(info.radius / 5.0, 0.5, 1.4)
+	return 2.2 if info.source is Monster else 0.8
+
+
+## Puts a shot's trail emitter where the last step's flight was, along it.
+func _lay_trail(i: int) -> void:
+	var kind: int = _kind[i]
+	var dir: Vector3 = _vel[i].normalized()
+	var back: float = float((TRAILS[kind] as Array)[2]) * _size[i] + _vel[i].length() * 0.5 / Engine.physics_ticks_per_second
+	_trail_nodes[_trail[i]].global_transform = Transform3D(facing(dir), _pos[i] - dir * minf(back, _vel[i].length() * _age[i]))
+
+
+static func facing(dir: Vector3) -> Basis:
+	return Basis.looking_at(dir, Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT)
 
 
 ## Returns active hostile projectiles targeting the player's mech for vision assist arcs (spec v2.1 1.6).
@@ -226,7 +289,7 @@ func _step(i: int, delta: float, space: PhysicsDirectSpaceState3D) -> bool:
 	_pos[i] = np
 	_vel[i] = v
 	if _trail[i] >= 0:
-		_trail_nodes[_trail[i]].global_position = np
+		_lay_trail(i)
 	return true
 
 
@@ -319,21 +382,20 @@ func _impact(i: int, pos: Vector3, normal: Vector3, collider: Object, space: Phy
 
 
 func _impact_feedback(kind: int, pos: Vector3, normal: Vector3, hit_kind: int, info: DamageInfo) -> void:
+	var size: float = look_size(kind, info)
 	match kind:
 		Kind.BULLET:
 			# Flesh hits: the target spawns its own gore, scaled by damage.
 			if hit_kind == DamageInfo.Hit.BUILDING or hit_kind == DamageInfo.Hit.NONE:
-				VfxManager.spawn(&"rubble_puff", pos, normal, 0.5)
+				VfxManager.spawn(&"rubble_puff", pos, normal, size)
 			elif hit_kind != DamageInfo.Hit.FLESH and hit_kind != DamageInfo.Hit.WEAK:
-				VfxManager.spawn(&"sparks", pos, normal, 0.7)
-		Kind.MISSILE:
-			VfxManager.spawn(&"explosion", pos, normal, 0.8)
-		Kind.SHELL:
-			VfxManager.spawn(&"explosion", pos, normal, clampf(info.radius / 10.0, 0.4, 1.2))
+				VfxManager.spawn(&"sparks", pos, normal, size)
+		Kind.MISSILE, Kind.SHELL:
+			VfxManager.spawn(&"explosion", pos, normal, clampf(info.radius / 11.0, 0.5, 1.6))
 		Kind.PLASMA:
-			VfxManager.spawn(&"plasma_burst", pos, normal, 1.0)
+			VfxManager.spawn(&"flame_burst" if is_fuel(kind, info) else &"plasma_burst", pos, normal, size)
 		Kind.ACID:
-			VfxManager.spawn(&"acid_splash", pos, normal, 1.0)
+			VfxManager.spawn(&"acid_splash", pos, normal, size)
 	var player_shot: bool = info.source != null and info.source is Mech
 	if player_shot and hit_kind != DamageInfo.Hit.NONE and hit_kind != DamageInfo.Hit.SHIELD:
 		Events.hit_confirmed.emit(DamageInfo.hit_kind_name(hit_kind), pos, info.amount)
@@ -344,7 +406,7 @@ func _release(i: int) -> void:
 		telemetry.resolve(i, null, DamageInfo.Hit.NONE)  # no-op if _impact closed it
 	if _trail[i] >= 0:
 		_trail_nodes[_trail[i]].emitting = false
-		_trail_free.append(_trail[i])
+		(_trail_free[int(_kind[i])] as Array).append(_trail[i])
 		_trail[i] = -1
 	_target[i] = null
 	_info[i] = null
@@ -366,59 +428,66 @@ static func _rotate_toward(v: Vector3, desired: Vector3, max_angle: float, max_d
 # --- visuals -------------------------------------------------------------
 
 func _build_visuals() -> void:
-	var specs: Array = [
-		[_box_mesh(Vector3(0.22, 0.22, 7.0)), MeshUtil.mat(Color(1.0, 0.75, 0.35), 0.5, 0.0, Color(1.0, 0.65, 0.25), 6.0)],
-		[_box_mesh(Vector3(0.55, 0.55, 2.6)), MeshUtil.mat(Color(0.75, 0.75, 0.72), 0.5, 0.5, Color(1.0, 0.5, 0.2), 0.6)],
-		[_sphere_mesh(1.4), MeshUtil.mat(Color(0.5, 0.85, 1.0), 0.2, 0.0, Color(0.4, 0.8, 1.0), 9.0)],
-		[_sphere_mesh(1.3), MeshUtil.mat(Color(0.45, 0.95, 0.2), 0.3, 0.0, Color(0.4, 1.0, 0.15), 3.0)],
-		[_box_mesh(Vector3(0.6, 0.6, 2.2)), MeshUtil.mat(Color(1.0, 0.55, 0.2), 0.5, 0.0, Color(1.0, 0.45, 0.1), 5.0)],
-	]
-	for spec: Array in specs:
+	var nose := Transform3D(Basis(Vector3.RIGHT, -PI * 0.5).scaled(Vector3.ONE * ROCKET), Vector3.ZERO)
+	var rocket: ArrayMesh = MeshUtil.from_scene("res://assets/models/support/support_kit.glb", "shell", nose).duplicate()
+	for m: Mesh in [EffectLibrary.glow(&"tracer"), EffectLibrary.gas(&"rocket", rocket), EffectLibrary.gas(&"plasma"),
+			EffectLibrary.glob(&"acid"), EffectLibrary.glow(&"round")]:  # in the order of Kind
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = spec[0] as Mesh
+		mm.use_custom_data = true
+		mm.mesh = m
 		mm.instance_count = MAX
 		mm.visible_instance_count = 0
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
-		mmi.material_override = spec[1] as Material
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mmi.custom_aabb = AABB(Vector3(-5000.0, -500.0, -5000.0), Vector3(10000.0, 3000.0, 10000.0))
+		mmi.layers |= Layers.RENDER_MIRROR
 		add_child(mmi)
 		_mm.append(mm)
-	for t: int in TRAILS:
-		var trail: GPUParticles3D = EffectLibrary.missile_trail()
-		add_child(trail)
-		_trail_nodes.append(trail)
-		_trail_free.append(t)
+	for _i: int in LIT_MOST:
+		_lamps.append(EffectLibrary.lamp(Color.WHITE, 1.0))
+		add_child(_lamps[-1])
+	for kind: int in TRAILS:
+		var free: Array[int] = []
+		for t: int in int((TRAILS[kind] as Array)[1]):
+			var trail: GPUParticles3D = EffectLibrary.continuous((TRAILS[kind] as Array)[0] as StringName,
+				clampf(Settings.quality_preset().particle_mult, 0.6, 1.5))
+			add_child(trail)
+			free.append(_trail_nodes.size())
+			_trail_nodes.append(trail)
+		_trail_free[kind] = free
 
 
 func _update_visuals() -> void:
 	_counts.resize(_mm.size())
 	_counts.fill(0)
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	var lit: int = 0
+	var fire_light: float = VfxManager.fire_light()
 	for r: int in _active_count:
 		var i: int = _active[r]
 		var k: int = _kind[i]
-		var dir: Vector3 = _vel[i]
-		if dir.length_squared() < 0.0001:
-			dir = Vector3.FORWARD
-		var up: Vector3 = Vector3.UP if absf(dir.normalized().y) < 0.98 else Vector3.RIGHT
-		_mm[k].set_instance_transform(_counts[k], Transform3D(Basis.looking_at(dir, up), _pos[i]))
+		if is_fuel(k, _info[i]):
+			continue
+		if lit < LIT_MOST and LIT.has(k):
+			var lamp: OmniLight3D = _lamps[lit]
+			lamp.light_color = (LIT[k] as Array)[0]
+			lamp.light_energy = float((LIT[k] as Array)[1]) * _size[i] * fire_light
+			lamp.omni_range = float((LIT[k] as Array)[2]) * _size[i]
+			lamp.global_position = _pos[i]
+			lit += 1
+		var dir: Vector3 = _vel[i].normalized() if _vel[i].length_squared() > 0.0001 else Vector3.FORWARD
+		var b: Basis = facing(dir)
+		if k == Kind.ACID:  # a card (EffectLibrary.glob): up along its way, its face to the eye
+			var side: Vector3 = dir.cross(cam.global_position - _pos[i] if cam else Vector3.UP).normalized()
+			b = Basis(side, dir, side.cross(dir)) if side != Vector3.ZERO else b
+		_mm[k].set_instance_transform(_counts[k], Transform3D(b * _size[i], _pos[i]))
+		# What the shaders read: its turn, the share of its life gone, where in its footage it is, how dim.
+		_mm[k].set_instance_custom_data(_counts[k], Color(fmod(i * 2.4, TAU) - PI, 0.0, fmod(i * 0.37, 1.0) + _age[i] * 0.5, _dim[i]))
 		_counts[k] += 1
 	for k: int in _mm.size():
 		_mm[k].visible_instance_count = _counts[k]
-
-
-static func _box_mesh(size: Vector3) -> BoxMesh:
-	var m := BoxMesh.new()
-	m.size = size
-	return m
-
-
-static func _sphere_mesh(r: float) -> SphereMesh:
-	var m := SphereMesh.new()
-	m.radius = r
-	m.height = r * 2.0
-	m.radial_segments = 10
-	m.rings = 5
-	return m
+	for n: int in LIT_MOST:
+		_lamps[n].visible = n < lit
+	VfxManager.shot_lights = lit

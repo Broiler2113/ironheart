@@ -191,34 +191,40 @@ func take(center: Vector3, radius: float, n: int, small_only: bool = false) -> A
 	return out
 
 
-## Takes the pieces lying up on something in the loaded cells `lo` to `hi` for which
-## `falls` (centre, half height) is true; they count as Active again.
-func take_held(lo: Vector2i, hi: Vector2i, falls: Callable) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for x: int in range(lo.x, hi.x + 1):
-		for z: int in range(lo.y, hi.y + 1):
-			var c: Cell = cells.get(Vector2i(x, z)) as Cell
-			if c == null or c.held == 0 or not c.packed.is_empty():
-				continue
-			for which: int in 2:
-				var a: PackedFloat32Array = c.small if which == 0 else c.big
-				var gone := PackedInt32Array()
-				for i: int in count(a):
-					if a[i * STRIDE + 15] > 0.5:
-						continue
-					var xf: Transform3D = record_xf(a, i)
-					if falls.call(xf.origin, half_height(xf.basis)):
-						out.append({"xf": xf, "color": record_color(a, i)})
-						gone.append(i)
-				c.held -= gone.size()
-				active += gone.size()
-				if which == 0:
-					baked -= gone.size()
-					c.small = _without(c.small, gone)
-				else:
-					frozen -= gone.size()
-					c.big = _without(c.big, gone)
-	return out
+## Looks at up to `n` of loaded cell k's pieces that lie up on something, from
+## record `from` down (the small ones count first, then the big ones): those
+## for which `falls` (centre, half height) is true go into `out` and count as
+## Active again. Returns the record it got down to; 0: all of them seen.
+func take_held(k: Vector2i, from: int, n: int, falls: Callable, out: Array[Dictionary]) -> int:
+	var c: Cell = cells.get(k) as Cell
+	if c == null or c.held == 0 or not c.packed.is_empty():
+		return 0
+	var smalls: int = count(c.small)
+	var at: int = mini(from, smalls + count(c.big))
+	var gone_small := PackedInt32Array()
+	var gone_big := PackedInt32Array()
+	while at > 0 and n > 0:
+		at -= 1
+		var a: PackedFloat32Array = c.small if at < smalls else c.big
+		var i: int = at if at < smalls else at - smalls
+		if a[i * STRIDE + 15] > 0.5:
+			continue
+		n -= 1
+		var xf: Transform3D = record_xf(a, i)
+		if falls.call(xf.origin, half_height(xf.basis)):
+			out.append({"xf": xf, "color": record_color(a, i)})
+			if at < smalls:
+				gone_small.append(i)
+			else:
+				gone_big.append(i)
+	c.held -= gone_small.size() + gone_big.size()
+	active += gone_small.size() + gone_big.size()
+	baked -= gone_small.size()
+	frozen -= gone_big.size()
+	# The last record moves into each hole: one seen already.
+	c.small = _without(c.small, gone_small)
+	c.big = _without(c.big, gone_big)
+	return at
 
 
 ## Half the height of a unit cube under `b`.

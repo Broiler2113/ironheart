@@ -19,13 +19,14 @@ uniform vec3 season = vec3(1.0);  // the leaves' colour over their own (may exce
 uniform float snow : hint_range(0.0, 1.0) = 0.0;
 uniform bool stand_in = false;  // this mesh is the far cards
 uniform bool always = false;  // ... at any distance
+const uint IN_MIRROR = 16u;  // Layers.RENDER_MIRROR: only the far cards show in water and ice
 
 varying flat float v_keep;
 
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
 	float far = clamp((distance(root.xz, MAIN_CAM_INV_VIEW_MATRIX[3].xz) - tree_detail) / BAND + 0.5, 0.0, 1.0);
-	v_keep = always ? 1.0 : (stand_in ? far : 1.0 - far);
+	v_keep = always || (CAMERA_VISIBLE_LAYERS & IN_MIRROR) != 0u ? 1.0 : (stand_in ? far : 1.0 - far);
 	if (v_keep <= 0.0) {
 		VERTEX = vec3(0.0);  // nothing to draw
 	} else {

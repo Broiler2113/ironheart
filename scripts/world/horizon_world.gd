@@ -125,4 +125,5 @@ static func _still(mesh: Mesh, node_name: String) -> MeshInstance3D:
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	mi.layers |= Layers.RENDER_MIRROR
 	return mi

@@ -38,10 +38,8 @@ func run() -> void:
 	await wait(0.1)
 	var blip: Vector2 = s2.data["monster"]
 	check(blip.x > 90.0 and absf(blip.y) < 10.0, "S2 tactical: blip tracks monster right (%s)" % blip)
-	var at: Vector3 = arena.mech.global_position
-	var standing: int = arena.city.buildings.filter(func(b: Building) -> bool:
-		return b.grid.alive_count > 0 and Vector2(b.global_position.x - at.x, b.global_position.z - at.z).length() <= CockpitScreen.TACTICAL_REACH).size()
-	check((s2.data["buildings"] as Array).size() == standing, "S2 tactical: the %d standing buildings in reach (%d)" % [standing, (s2.data["buildings"] as Array).size()])
+	var standing: int = arena.city.buildings.filter(func(b: Building) -> bool: return not b.destroyed).size()
+	check((s2.data["map"] as CityMap).size() == standing, "S2 tactical: the %d standing buildings (%d)" % [standing, (s2.data["map"] as CityMap).size()])
 	check((s2.data["hazards"] as Array).size() == 10, "S2 tactical: 10 hazards (%d)" % (s2.data["hazards"] as Array).size())
 
 	var s3: CockpitScreen = cp.screen_by_id(&"S3")

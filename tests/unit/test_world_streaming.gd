@@ -122,6 +122,7 @@ func test_a_chunk_goes_near_far_away_and_back_with_its_damage() -> void:
 	assert_eq(s.shown(key), ChunkStreamer.Ring.NEAR)
 	var n: int = (c.data["buildings"] as Array).size()
 	assert_eq(c.buildings.filter(func(x: Variant) -> bool: return x != null).size(), n, "every building is real up close")
+	assert_eq(c.hlod.layers, Layers.RENDER_MIRROR, "near: the merged stand-in shows in the mirror alone")
 	var b: Building = c.buildings[0]
 	b.grid.damage(Vector3(0.0, b.grid.cell.y * 0.5, 0.0), b.grid.cell.x * 1.5, 1e9)
 	var alive: int = b.grid.alive_count
@@ -130,7 +131,7 @@ func test_a_chunk_goes_near_far_away_and_back_with_its_damage() -> void:
 	s.set_focus(centre + Vector2(w.near_radius + w.chunk_size + 50.0, 0.0))
 	await _wait_idle(s)
 	assert_eq(s.shown(key), ChunkStreamer.Ring.FAR)
-	assert_true(c.hlod != null and c.hlod.visible, "far: the merged stand-in shows")
+	assert_true(c.hlod != null and c.hlod.layers & Layers.RENDER_WORLD != 0, "far: the merged stand-in shows")
 	assert_eq(c.buildings.filter(func(x: Variant) -> bool: return x != null).size(), 0, "far: no real buildings")
 	assert_true(c.records.has(0), "the damage was recorded")
 

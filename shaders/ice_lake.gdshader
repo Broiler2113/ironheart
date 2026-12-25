@@ -6,6 +6,8 @@ shader_type spatial;
 // with the last floes in it.
 
 #include "res://shaders/terrain.gdshaderinc"
+#include "res://shaders/noise.gdshaderinc"
+#include "res://shaders/mirror.gdshaderinc"
 
 uniform sampler2D ice_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D ice_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -45,7 +47,11 @@ void fragment() {
 	vec2 w = at.xz / 9.0;
 	n = mix(n, lay(texture(water_normal, w + TIME * 0.02).rg * 0.5 + texture(water_normal, w.yx * 0.7 - TIME * 0.017).rg * 0.5, 0.7), open);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	ROUGHNESS = mix(mix(0.12, 0.5, crazed), 0.85, drift) * (1.0 - open) + 0.04 * open;
-	SPECULAR = 0.55;
+	float scuffed = mottle(at.xz * 0.16);  // polished by the wind here, frosted there
+	ROUGHNESS = mix(mix(0.05 + 0.22 * scuffed * scuffed, 0.5, crazed), 0.85, drift) * (1.0 - open) + 0.04 * open;
+	SPECULAR = 0.65;
+	BACKLIGHT = mix(vec3(0.05, 0.12, 0.16), vec3(0.10, 0.13, 0.17), drift) * (1.0 - open);  // light goes into ice and snow
+	float clear = max(1.0 - drift, open);
+	RADIANCE = clear > 0.02 ? in_mirror(SCREEN_UV, at.y, n.xz * mix(0.05, 0.08, open), ROUGHNESS * 0.2, FRAGCOORD.xy, dot(VIEW, VIEW_MATRIX[1].xyz)) * vec4(vec3(1.0), clear) : vec4(0.0);
 	ALPHA = 1.0 - smoothstep(0.93, 1.0, UV.x);
 }

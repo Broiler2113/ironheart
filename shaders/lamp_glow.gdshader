@@ -38,7 +38,8 @@ void vertex() {
 		p = head + (INV_VIEW_MATRIX[0].xyz * at.x + INV_VIEW_MATRIX[1].xyz * at.y) * size;
 		p = mix(p, CAMERA_POSITION_WORLD, min(0.6 / far, 0.5));  // before its own lantern
 	}
-	if (length(MODEL_MATRIX[1].xyz) < 0.5 || strength <= 0.0) {
+	bool mirrored = (CAMERA_VISIBLE_LAYERS & 16u) != 0u;  // Layers.RENDER_MIRROR: seen from under the ground, so no pools
+	if (length(MODEL_MATRIX[1].xyz) < 0.5 || strength <= 0.0 || (mirrored && pool > 0.5)) {
 		p = CAMERA_POSITION_WORLD;  // it is out
 	}
 	VERTEX = (VIEW_MATRIX * vec4(p, 1.0)).xyz;

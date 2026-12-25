@@ -1,6 +1,6 @@
 extends Node
-## Named effects -> pooled instances (round-robin), light flashes, shockwave
-## rings and refraction waves, pulsing fountains and a capped decal pool
+## Named effects -> pooled instances (round-robin), light flashes,
+## refraction waves, pulsing fountains and a capped decal pool
 ## (blood splats, streaks and growing pools, oil, cracks, scorch, acid).
 ## Respects the gore setting (spec v2.2 3.10: organic effects are swapped for
 ## non-organic ones when Off; Reduced halves them, drops gibs and leaves no
@@ -57,11 +57,12 @@ const DRY_TICK: float = 0.25
 
 var _pools: Dictionary = {}  ## effect -> {"nodes": Array[Node3D], "next": int}
 var _flashes: Array[Dictionary] = []
+var _jets: Array = []  ## [emitter, its light]: what burns on lights the world
+var shot_lights: int = 0  ## lights the shots in flight carry (ProjectileManager)
 ## Effect light flashes at once: a third of the dynamic-light budget (spec
 ## v2.3 2.3; fires, the cockpit and the monster's core use the rest). A new
 ## flash takes over the oldest.
 var max_flashes: int = maxi(int(PerfBudgets.get_budgets().lights_shadowless / 3.0), 1)
-var _rings: Array[Dictionary] = []
 var _waves: Array[Dictionary] = []
 var _landing_gen: int = 0  ## bumped by clear(): sprays still in the air land nowhere
 var _pulses: Array[Dictionary] = []  ## pulsing fountains: {p, t, dur, ratio}
@@ -93,6 +94,7 @@ var lights := LightBudget.new(PerfBudgets.get_budgets().lights_shadowless, PerfB
 var hazes := LightBudget.new(MAX_HAZES, 0)  ## heat haze cards over fires, the nearest drawn
 const MAX_HAZES: int = 8
 var _light_clock: float = 0.0
+var _wind := Vector2.ZERO  ## what the attached emitters' smoke drifts on
 var _haze_mat: ShaderMaterial = null
 var _haze_quad: QuadMesh = null
 ## Counters for tests and the debug overlay.
@@ -161,7 +163,10 @@ func resolve(effect: StringName) -> StringName:
 
 func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: float = 1.0) -> void:
 	var name_resolved: StringName = resolve(effect)
-	if name_resolved == &"" or not EffectLibrary.has_effect(name_resolved):
+	if name_resolved == &"":
+		return
+	if not EffectLibrary.has_effect(name_resolved):
+		push_warning("VfxManager.spawn: '%s' is no burst (a continuous effect is attached)" % name_resolved)
 		return
 	var pool: Dictionary = _pool(name_resolved)
 	var nodes: Array = pool["nodes"]
@@ -183,6 +188,7 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 		var p := c as GPUParticles3D
 		if p:
 			EffectLibrary.set_layer_scale(p, scale)
+			EffectLibrary.blow(p, WeatherManager.wind)
 			p.amount_ratio = ratio
 			p.restart()
 			p.emitting = true
@@ -193,9 +199,7 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 			if is_instance_valid(old):
 				old.visible = false
 		_flashes.append({"light": light, "t": 0.0, "dur": float(fx.get_meta(&"light_time")),
-			"energy": float(fx.get_meta(&"light_energy")) * sqrt(scale), "range": light.omni_range})
-	if fx.has_meta(&"ring"):
-		_rings.append({"ring": fx.get_meta(&"ring"), "t": 0.0, "radius": float(fx.get_meta(&"ring_radius")) * scale})
+			"energy": float(fx.get_meta(&"light_energy")) * scale * fire_light(), "range": light.omni_range})
 	if fx.has_meta(&"wave"):
 		_waves.append({"wave": fx.get_meta(&"wave"), "t": 0.0, "radius": float(fx.get_meta(&"wave_radius")) * scale})
 	spawned[name_resolved] = int(spawned.get(name_resolved, 0)) + 1
@@ -383,8 +387,11 @@ func attach(effect: StringName, parent: Node3D, local_pos: Vector3 = Vector3.ZER
 		p.amount_ratio = REDUCED_RATIO
 	p.position = local_pos
 	p.basis = _basis_from_dir(dir)
+	EffectLibrary.blow(p, WeatherManager.wind)
 	parent.add_child(p)
 	p.emitting = true
+	if p.has_node(^"Light"):
+		_jets.append([p, p.get_node(^"Light")])
 	budget.add(EffectLibrary.category(e), p.amount * p.amount_ratio, duration, p)  # its owner's: counted, never refused
 	spawned[e] = int(spawned.get(e, 0)) + 1
 	if duration > 0.0:
@@ -397,10 +404,14 @@ func attach(effect: StringName, parent: Node3D, local_pos: Vector3 = Vector3.ZER
 
 
 ## Spec v2.3 7.2 distance LOD for attached emitters (fires, smoke columns):
-## fewer cards the farther they are.
+## fewer cards the farther they are; and a wind that turns takes them along.
 func _lod_attached(eye: Vector3) -> void:
+	var turned: bool = not _wind.is_equal_approx(WeatherManager.wind)
+	_wind = WeatherManager.wind
 	for o: Object in budget.emitters():
 		var p := o as GPUParticles3D
+		if turned:
+			EffectLibrary.blow(p, _wind)
 		if p.has_meta(&"ratio"):
 			p.amount_ratio = float(p.get_meta(&"ratio")) * budget.lod(eye.distance_to(p.global_position) / maxf(effect_lod, 0.05))
 
@@ -543,6 +554,12 @@ func _ray(a: Vector3, b: Vector3, mech: bool = false) -> Dictionary:
 	return world.direct_space_state.intersect_ray(q)
 
 
+## How much the light of what burns shows: by day the sun drowns most of it
+## (TimeOfDayDef.street_light is how dark it is); the flash setting dims it.
+func fire_light() -> float:
+	return Settings.flash_intensity * lerpf(0.35, 1.0, WeatherManager.time_def().street_light)
+
+
 func clear() -> void:
 	_landing_gen += 1
 	for effect: StringName in _pools:
@@ -550,7 +567,7 @@ func clear() -> void:
 			n.queue_free()
 	_pools.clear()
 	_flashes.clear()
-	_rings.clear()
+	_jets.clear()
 	_waves.clear()
 	budget.clear()
 	_growing.clear()
@@ -586,10 +603,22 @@ func _probed_process(delta: float) -> void:
 	_light_clock -= delta
 	if _light_clock <= 0.0 and cam:
 		_light_clock = 0.1
-		lights.update(cam.global_position, _flashes.size())
+		lights.update(cam.global_position, _flashes.size() + shot_lights
+			+ _jets.reduce(func(n: int, j: Array) -> int: return n + int(is_instance_valid(j[1]) and (j[1] as Light3D).visible), 0))
 		hazes.update(cam.global_position, 0)
 		_lod_attached(cam.global_position)
-	var i: int = _flashes.size() - 1
+	var i: int = _jets.size() - 1
+	while i >= 0:
+		if is_instance_valid(_jets[i][0]):  # it trembles, it does not flicker
+			var l := _jets[i][1] as OmniLight3D
+			var full: float = float(l.get_meta(&"energy")) * fire_light()
+			l.light_energy = move_toward(l.light_energy, full * (0.88 + 0.08 * sin(_time * 23.0) + 0.04 * sin(_time * 61.0))
+				if (_jets[i][0] as GPUParticles3D).emitting else 0.0, full * delta * 6.0)
+			l.visible = l.light_energy > 0.0
+		else:
+			_jets.remove_at(i)
+		i -= 1
+	i = _flashes.size() - 1
 	while i >= 0:
 		var f: Dictionary = _flashes[i]
 		var light: OmniLight3D = f["light"] as OmniLight3D
@@ -602,22 +631,6 @@ func _probed_process(delta: float) -> void:
 		else:
 			light.visible = true
 			light.light_energy = float(f["energy"]) * k * k
-		i -= 1
-	i = _rings.size() - 1
-	while i >= 0:
-		var r: Dictionary = _rings[i]
-		var ring: MeshInstance3D = r["ring"] as MeshInstance3D
-		r["t"] = float(r["t"]) + delta
-		var t: float = float(r["t"]) / 0.45
-		if t >= 1.0 or not is_instance_valid(ring):
-			if is_instance_valid(ring):
-				ring.visible = false
-			_rings.remove_at(i)
-		else:
-			ring.visible = true
-			var rad: float = float(r["radius"]) * (0.15 + 0.85 * sqrt(t))
-			ring.scale = Vector3(rad, rad * 0.4, rad)
-			(ring.material_override as StandardMaterial3D).albedo_color.a = 0.6 * (1.0 - t)
 		i -= 1
 	i = _waves.size() - 1
 	while i >= 0:

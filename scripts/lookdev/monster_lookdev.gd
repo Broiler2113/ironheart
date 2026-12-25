@@ -51,11 +51,11 @@ func _ready() -> void:
 	_env.background_mode = Environment.BG_SKY
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	_env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	_env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	_env.fog_enabled = true
 	_env.fog_aerial_perspective = 0.6
 	_env.ssao_enabled = true
 	_env.glow_enabled = true
+	EnvironmentBuilder.set_glow(_env)
 	var we := WorldEnvironment.new()
 	we.environment = _env
 	add_child(we)
@@ -252,6 +252,7 @@ func _frame(subject: Node3D) -> void:
 func _apply() -> void:
 	var p: Dictionary = PRESETS.get(preset, PRESETS[&"day"])
 	EnvironmentBuilder.set_sky(_env, StringName(p["sky"]))
+	GradingPreset.load_preset(StringName(p["sky"])).apply_grading_only(_env)
 	_env.fog_density = float(p["fog"])
 	_env.fog_light_color = p["fog_color"]
 	var sa: Vector2 = p["sun_angle"]
@@ -262,6 +263,9 @@ func _apply() -> void:
 	for f: OmniLight3D in _fires:
 		f.light_energy = 6.0 * fire
 		f.visible = fire > 0.0
+	WeatherView.set_rim(WeatherManager.time_def(StringName(String(preset).get_slice("_", 0)) if preset in [&"dusk", &"night_fire"] else &"day"),
+		0.5 if preset == &"storm" else 1.0)
+	RenderingServer.global_shader_parameter_set(&"rim_from", (_sun.global_basis.z + Vector3.UP * 0.4).normalized())
 	RenderingServer.global_shader_parameter_set(&"weather_wetness", float(p["wet"]))
 	RenderingServer.global_shader_parameter_set(&"monster_under_glow",
 		Vector4(MonsterBody.FIRE_GLOW.r, MonsterBody.FIRE_GLOW.g, MonsterBody.FIRE_GLOW.b, fire))

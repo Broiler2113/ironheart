@@ -34,14 +34,12 @@ func _build_lighting() -> void:
 	_env.background_mode = Environment.BG_SKY
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	_env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	_env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	_env.ssao_enabled = true
 	_env.ssao_radius = 2.4
 	_env.ssao_intensity = 1.4
 	_env.glow_enabled = true
-	_env.glow_intensity = 0.5
-	_env.glow_bloom = 0.12
-	_env.glow_hdr_threshold = 1.05
+	EnvironmentBuilder.set_glow(_env)
 
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"

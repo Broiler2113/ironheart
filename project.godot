@@ -1265,6 +1265,7 @@ environment/volumetric_fog/volume_depth=48
 environment/defaults/default_clear_color=Color(0.08, 0.06, 0.07, 1)
 occlusion_culling/use_occlusion_culling=true
 environment/screen_space_reflection/roughness_quality=0
+reflections/specular_occlusion/enabled=false
 
 [shader_globals]
 
@@ -1291,6 +1292,34 @@ street_light={
 snow_cover={
 "type": "float",
 "value": 0.0
+}
+rim_light={
+"type": "vec3",
+"value": Vector3(0.3, 0.36, 0.42)
+}
+rim_from={
+"type": "vec3",
+"value": Vector3(0.35, 0.85, 0.4)
+}
+mirror={
+"type": "sampler2D",
+"value": ""
+}
+mirror_at={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+caustic_net={
+"type": "sampler2D",
+"value": "res://assets/textures/materials/water_caustics.jpg"
+}
+water_area={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+water_glint={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
 }
 monster_under_glow={
 "type": "vec4",

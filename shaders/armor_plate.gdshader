@@ -4,6 +4,11 @@ shader_type spatial;
 // darken the surface and tilt it toward the bowl's middle, scorches darken and
 // roughen it, chips knock the paint off to bare metal, cracks draw dark lines.
 
+#include "res://shaders/rim_light.gdshaderinc"
+#include "res://shaders/caustics.gdshaderinc"
+
+global uniform float weather_wetness;
+
 uniform sampler2D albedo_tex : source_color, hint_default_white, filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic;
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap_anisotropic;
@@ -15,6 +20,7 @@ uniform vec4 marks[32];      // xyz position, w radius
 uniform vec2 mark_info[32];  // x depth (m), y type: 0 dent, 1 scorch, 2 crack, 3 chip, 5 blood
 
 varying vec3 obj_pos;
+varying vec3 world_pos;
 
 float hash(vec3 p) {
 	p = fract(p * 0.3183099 + 0.1);
@@ -34,6 +40,7 @@ float noise(vec3 x) {
 
 void vertex() {
 	obj_pos = VERTEX;
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
@@ -41,6 +48,10 @@ void fragment() {
 	vec3 col = texture(albedo_tex, UV).rgb * tint;
 	float rough = orm.g;
 	float metal = orm.b;
+	// Dust settled and oil wiped into the paint, never the same twice.
+	float worn = noise(obj_pos * 0.55) * 0.6 + noise(obj_pos * 2.1 + 9.0) * 0.4;
+	col *= 0.78 + 0.44 * worn;
+	rough = clamp(rough + (0.5 - worn) * 0.35, 0.06, 1.0) * (1.0 - 0.4 * weather_wetness);
 	vec3 bend = vec3(0.0);
 	for (int i = 0; i < mark_count; i++) {
 		vec3 o = obj_pos - marks[i].xyz;
@@ -85,5 +96,6 @@ void fragment() {
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	AO = orm.r;
-	EMISSION = texture(emission_tex, UV).rgb * emission_energy;
+	EMISSION = texture(emission_tex, UV).rgb * emission_energy + rim_glow(NORMAL, VIEW, INV_VIEW_MATRIX)
+		+ col * caustic_light(world_pos, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, TIME);
 }

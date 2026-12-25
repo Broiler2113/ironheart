@@ -8,6 +8,12 @@ extends Node3D
 const BOLT_TIME: float = 0.18
 const BOLT_SIZE := Vector2(95.0, 380.0)
 const FLASH_TIME: float = 0.35
+const SUN_YAW: float = -38.0
+## The air thickens with the weather's own fog by this share of it, up to this
+## much a metre; the plain fog thins out so that this far off (m) it is as before.
+const AIR_FOG: float = 0.1
+const AIR_MOST: float = 0.003
+const AIR_EVEN: float = 1500.0
 
 var mech: Mech = null
 ## True in the arena: the weather clock runs only during the fight.
@@ -22,6 +28,7 @@ var _flash: float = 0.0
 var _bolt: MeshInstance3D = null
 var _bolt_left: float = 0.0
 var _stamp: String = ""
+var _haze: float = 0.0  ## the weather's fog (a metre), with the air's
 
 
 func setup(env_nodes: Dictionary, p_mech: Mech) -> void:
@@ -93,7 +100,7 @@ func _apply() -> void:
 	var w := WeatherManager
 	var t: TimeOfDayDef = w.time_def()
 	var light: float = w.value(&"light_mult")
-	var stamp: String = "%s%s%s%.2f%.2f" % [w.weather, w.next_weather, w.time_of_day, w.blend, light]
+	var stamp: String = "%s%s%s%.2f%.2f%s" % [w.weather, w.next_weather, w.time_of_day, w.blend, light, _env.volumetric_fog_enabled]
 	if stamp != _stamp:
 		_stamp = stamp
 		RenderingServer.global_shader_parameter_set(&"weather_wetness", w.rain)  # MasterOrganic: rain on the hide
@@ -102,24 +109,38 @@ func _apply() -> void:
 		var sky: StringName = sky_key(active_w, w.time_of_day)
 		EnvironmentBuilder.set_sky(_env, sky, clampf(0.45 + light * 0.55, 0.25, 1.25))
 		GradingPreset.load_preset(sky).apply_grading_only(_env)
-		_sun.rotation_degrees = Vector3(t.sun_pitch, -38.0, 0.0)
+		EnvironmentBuilder.set_glow(_env, t.glow_from)
+		_sun.rotation_degrees = Vector3(t.sun_pitch, SUN_YAW, 0.0)
 		_sun.light_color = t.sun_color
 		_sun.light_energy = t.sun_energy * light
 		_env.fog_light_color = w.color(&"fog_color") * clampf(t.ambient_energy * 1.4, 0.08, 1.0)
-		_env.fog_density = w.value(&"fog_density") + (w.biome.fog_add if w.biome else 0.0)
+		_haze = w.value(&"fog_density") + (w.biome.fog_add if w.biome else 0.0)
+		var air: float = minf(t.air + _haze * AIR_FOG, AIR_MOST) if _env.volumetric_fog_enabled else 0.0
+		_env.volumetric_fog_density = air
+		_env.fog_density = maxf(_haze - air * EnvironmentBuilder.AIR / AIR_EVEN, 0.0)
 		# Thin air takes the sky's colour with distance; thick weather hides the sky.
-		var thick: float = clampf(_env.fog_density / 0.015, 0.0, 1.0)
+		var thick: float = clampf(_haze / 0.015, 0.0, 1.0)
 		_env.fog_aerial_perspective = 0.7 * (1.0 - thick)
 		_env.fog_sky_affect = lerpf(0.15, 1.0, thick)
 		# Thick weather fog is gameplay (it hides the monster), so it shows on
 		# every quality tier.
-		_env.fog_enabled = Settings.quality_preset().fog or _env.fog_density > 0.002
+		_env.fog_enabled = Settings.quality_preset().fog or _haze > 0.002
 		_set_particles(active_w)
 	_env.ambient_light_energy = t.ambient_energy * lerpf(1.0, light, 0.5) + _flash * 2.0
+	set_rim(t, light, _flash)
 	RenderingServer.global_shader_parameter_set(&"window_light", Vector2(t.window_glow, w.lights_left()))
-	RenderingServer.global_shader_parameter_set(&"street_light", Vector2(t.street_light, _env.fog_density if _env.fog_enabled else 0.0))
+	RenderingServer.global_shader_parameter_set(&"street_light", Vector2(t.street_light, _haze if _env.fog_enabled else 0.0))
 	if _particles:
 		_particles.amount_ratio = w.value(&"particle_amount") if Settings.weather else 0.0
+
+
+## The rim light of a time of day under a weather's `light`; lightning throws
+## its own (`flash`).
+static func set_rim(t: TimeOfDayDef, light: float, flash: float = 0.0) -> void:
+	var c: Color = t.rim_color.srgb_to_linear() * t.rim_energy * lerpf(1.0, light, 0.5)
+	RenderingServer.global_shader_parameter_set(&"rim_light", Vector3(c.r, c.g, c.b) + Vector3(2.4, 2.8, 4.0) * flash)
+	RenderingServer.global_shader_parameter_set(&"rim_from",
+		(Basis.from_euler(Vector3(deg_to_rad(t.sun_pitch), deg_to_rad(SUN_YAW), 0.0)).z + Vector3.UP * 0.4).normalized())
 
 
 func _set_particles(id: StringName) -> void:
