@@ -28,6 +28,8 @@ shader_type spatial;
 #include "res://shaders/caustics.gdshaderinc"
 
 global uniform float weather_wetness;
+global uniform vec4 pilot_at;  // the pilot's eye; w 1: there is one
+global uniform vec3 pilot_ahead;  // out of the window
 global uniform vec4 monster_under_glow;
 
 uniform vec3 base_color : source_color = vec3(0.15, 0.16, 0.14);
@@ -230,8 +232,20 @@ mat3 rot_between(vec3 a, vec3 b) {
 		vec3(v.x * v.z * k + v.y, v.y * v.z * k - v.x, v.z * v.z * k + c));
 }
 
+// How far (m) along `pilot_ahead` flesh at `at` (world) gives way: what comes
+// too close flattens on the outside of the pilot's window, 2 m from the eye;
+// 3 to 6 m aside it closes round the hull.
+float pressed(vec3 at) {
+	const float HULL = 5.0;
+	vec3 off = at - pilot_at.xyz;
+	float along = dot(off, pilot_ahead);
+	float edge = mix(2.0, -HULL, smoothstep(3.0, 6.0, length(off - pilot_ahead * along)));
+	return max(edge - along, 0.0) * smoothstep(-HULL - 3.0, -HULL, along) * pilot_at.w;
+}
+
 void vertex() {
-	vec3 cam = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
+	mat4 to_model = inverse(MODEL_MATRIX);
+	vec3 cam = (to_model * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
 	if (skinned) {
 		obj_pos = vec3(UV, UV2.x);
 		obj_nrm = normalize(CUSTOM0.xyz);
@@ -257,6 +271,7 @@ void vertex() {
 		}
 		VERTEX += normalize(NORMAL) * (tumor_amount * tumor_h * (1.0 + 0.12 * bt) + pulse_swell * bt);
 	}
+	VERTEX += mat3(to_model) * pilot_ahead * pressed((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	obj_view = skin_rot * (cam - VERTEX);
 	world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }

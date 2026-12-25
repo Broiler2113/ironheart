@@ -59,6 +59,9 @@ const PANEL: Array = [
 	[&"support_4", "SUP 4", PanelControl.Kind.SWITCH, Color(1.0, 0.55, 0.1)],
 ]
 const PICK_RADIUS: float = 0.06
+## The cabin's share of the depth range, counted from the eye (Z_CLIP_SCALE):
+## all of it is drawn in front of whatever is 6 cm from the eye or farther.
+const IN_FRONT: float = 0.1
 const CLOSE_GORE_RANGE: float = 35.0
 const HANGERS: Array[Vector4] = [Vector4(1.25, 1.33, -2.0, 0.2), Vector4(-1.6, 1.33, -2.0, 0.28)]
 
@@ -231,14 +234,21 @@ func build(p_def: CockpitDef = null) -> void:
 		c.position = Vector3((float(i) - float(PANEL.size() - 1) * 0.5) * p_space, 0.06, 0.18)
 		controls.append(c)
 
-	# Indoors: neither sun nor sky lights the cabin or shines in its metal.
-	for n: Node in find_children("*", "MeshInstance3D", true, false):
+	# Indoors: neither sun nor sky lights the cabin or shines in its metal, and
+	# nothing outside is ever drawn over it, however close it comes.
+	for n: Node in find_children("*", "GeometryInstance3D", true, false):
+		(n as GeometryInstance3D).layers = Layers.RENDER_CABIN
+		if n is Label3D:
+			(n as Label3D).no_depth_test = true
 		var mi := n as MeshInstance3D
-		mi.layers = Layers.RENDER_CABIN
+		if mi == null:
+			continue
 		for i: int in mi.get_surface_override_material_count():
 			var m := mi.get_active_material(i) as BaseMaterial3D
 			if m != null:
 				m.disable_ambient_light = true
+				m.use_z_clip_scale = true
+				m.z_clip_scale = IN_FRONT
 
 	if not _signals_connected:
 		_signals_connected = true
@@ -348,6 +358,8 @@ func hud_panes(whole: bool = false) -> Array[Rect2]:
 func _build_glass_regions_from_def() -> void:
 	_glass_mat = ShaderMaterial.new()
 	_glass_mat.shader = load("res://shaders/cockpit_glass.gdshader") as Shader
+	_glass_mat.set_shader_parameter(&"in_front", IN_FRONT)
+	_glass_mat.render_priority = Material.RENDER_PRIORITY_MAX  # over the smoke outside
 	_glass_mat.set_shader_parameter(&"aspect", WINDOW_SIZE.x / WINDOW_SIZE.y)
 	_glass_mat.set_shader_parameter(&"residue", GlassState.BLOOD_RESIDUE)
 	var blood: FluidProfile = FluidProfile.get_profile(&"blood")
@@ -672,6 +684,10 @@ func wipe() -> void:
 		AudioManager.play(&"wiper")
 
 
+func _exit_tree() -> void:
+	RenderingServer.global_shader_parameter_set(&"pilot_at", Vector4.ZERO)
+
+
 func _process(delta: float) -> void:
 	var probe_t0: int = PerfProbe.start()
 	_probed_process(delta)
@@ -682,6 +698,9 @@ func _probed_process(delta: float) -> void:
 	if mech == null:
 		return
 	_clock += delta
+	var eye: Vector3 = to_global(eye_position)
+	RenderingServer.global_shader_parameter_set(&"pilot_at", Vector4(eye.x, eye.y, eye.z, 1.0))  # MasterOrganic: stays out
+	RenderingServer.global_shader_parameter_set(&"pilot_ahead", -global_basis.z)
 	glass_state.tick(delta)
 	hud_glitch_pulse = move_toward(hud_glitch_pulse, 0.0, delta * 3.5)
 	screen_jitter = move_toward(screen_jitter, 0.0, delta * 5.0)

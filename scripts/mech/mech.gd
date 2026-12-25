@@ -179,6 +179,13 @@ func _ready() -> void:
 	cs.shape = cap
 	cs.position = Vector3(0.0, 14.5, 0.0)
 	add_child(cs)
+	if not is_enemy:  # walls stay outside the pilot's window, however the hull turns and tips
+		var room := CollisionShape3D.new()
+		var ball := SphereShape3D.new()
+		ball.radius = 7.2
+		room.shape = ball
+		room.position = Vector3(0.0, 23.2, 0.0)
+		add_child(room)
 
 	body = MechBody.new()
 	body.name = "Body"

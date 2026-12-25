@@ -63,7 +63,7 @@ func build(p_action: StringName, p_title: String, p_kind: int, color: Color) -> 
 ## Clicked in panel mode. False when broken (it sparks; use the hotkey).
 func activate() -> bool:
 	if broken:
-		VfxManager.spawn(&"sparks", global_position, Vector3.UP, 0.3, (GameState.mech as Mech).velocity if GameState.mech else Vector3.ZERO)
+		VfxManager.spawn(&"cockpit_sparks", global_position, Vector3.UP, 1.0, (GameState.mech as Mech).velocity if GameState.mech else Vector3.ZERO)
 		return false
 	AudioManager.play(&"ui_click")
 	var tw: Tween = create_tween()

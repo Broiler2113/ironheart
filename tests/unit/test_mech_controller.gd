@@ -62,6 +62,25 @@ func test_walks_forward_with_inertia() -> void:
 	assert_almost_eq(mech.speed, 0.0, 0.01)
 
 
+func test_walls_stay_outside_the_pilots_window() -> void:
+	var wall := StaticBody3D.new()
+	wall.collision_layer = Layers.BUILDINGS
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(200.0, 120.0, 20.0)
+	cs.shape = box
+	wall.add_child(cs)
+	wall.position = Vector3(0.0, 60.0, -50.0)  # its face at z -40
+	add_child_autofree(wall)
+	mech.input.move = 1.0
+	_run(4.0)
+	assert_lt(mech.global_position.z, -30.0, "the mech stands against the wall")
+	for pitch: float in [mech.stats.torso_pitch_min_deg, 0.0, mech.stats.torso_pitch_max_deg]:
+		mech.body.pose(0.0, 0.0, deg_to_rad(pitch), 0.0, 0.0)
+		var pane: Vector3 = mech.cockpit.to_global(Vector3(0.0, Cockpit.WINDOW_CENTER_Y, Cockpit.WINDOW_Z))
+		assert_gt(pane.z, -40.0, "looking %.0f deg up, the window is %.1f m from the wall" % [pitch, pane.z + 40.0])
+
+
 func test_sprint_is_faster_and_builds_more_slowly() -> void:
 	mech.input.move = 1.0
 	mech.input.sprint = true

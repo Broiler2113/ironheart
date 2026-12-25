@@ -127,6 +127,33 @@ func test_all_six_cockpits_pass_section_2_3_layout_and_reachability_checks() -> 
 			assert_lt(ny, 0.96, "%s %s vertically reachable in panel mode (ny=%.2f)" % [cid, ctrl.name, ny])
 
 
+## Nothing outside may be drawn over the cabin, however close it comes: every
+## piece of it lies in the front of the depth range.
+func test_all_of_the_cabin_is_drawn_in_front_of_the_world() -> void:
+	for cid: StringName in REQUIRED_COCKPITS:
+		var cp := Cockpit.new()
+		add_child_autofree(cp)
+		cp.build(CockpitBank.get_bank().get_def(cid))
+		var bad: PackedStringArray = []
+		for n: Node in cp.find_children("*", "GeometryInstance3D", true, false):
+			var front: bool = (n as GeometryInstance3D).layers == Layers.RENDER_CABIN
+			if n is Label3D:
+				front = front and (n as Label3D).no_depth_test
+			else:
+				var mi := n as MeshInstance3D
+				for i: int in mi.get_surface_override_material_count():
+					var m: Material = mi.get_active_material(i)
+					var depth: float = 1.0
+					if m is ShaderMaterial:
+						depth = (m as ShaderMaterial).get_shader_parameter(&"in_front")
+					elif m is BaseMaterial3D and (m as BaseMaterial3D).use_z_clip_scale:
+						depth = (m as BaseMaterial3D).z_clip_scale
+					front = front and is_equal_approx(depth, Cockpit.IN_FRONT)
+			if not front:
+				bad.append(String(cp.get_path_to(n)))
+		assert_eq(", ".join(bad), "", "%s: all of the cabin is drawn in front" % cid)
+
+
 func test_exposure_multiplier_math_and_identical_cockpit_component_hp() -> void:
 	var bank: CockpitBank = CockpitBank.get_bank()
 	var canopy: CockpitDef = bank.get_def(&"panoramic_canopy")

@@ -27,6 +27,7 @@ uniform float daylight = 1.0;  // how lit what sticks to the glass is
 uniform vec3 light_color = vec3(0.75, 0.85, 1.0);
 uniform float light_energy = 0.6;
 uniform float aspect = 2.5;
+uniform float in_front = 1.0;  // Cockpit.IN_FRONT
 uniform sampler2D screen : hint_screen_texture, filter_linear;
 uniform sampler2D scratch_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
 uniform sampler2D frost_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
@@ -96,6 +97,10 @@ void over(inout vec4 dst, vec3 col, float a) {
 	float sum = a + dst.a * (1.0 - a);
 	dst.rgb = mix(dst.rgb * dst.a, col, a) / max(sum, 0.0001);
 	dst.a = sum;
+}
+
+void vertex() {
+	Z_CLIP_SCALE = in_front;
 }
 
 void fragment() {

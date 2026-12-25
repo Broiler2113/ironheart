@@ -11,6 +11,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
 uniform ivec2 frames = ivec2(1, 1);
 uniform float energy = 1.0;
+uniform float in_front = 1.0;  // the cabin's own: Cockpit.IN_FRONT
 
 void vertex() {
 	float n = float(frames.x * frames.y);
@@ -20,6 +21,7 @@ void vertex() {
 	float thin = max(pixel / max(abs(VERTEX.x) * length(MODEL_MATRIX[0].xyz), 0.0001), 1.0);
 	VERTEX.x *= thin;
 	COLOR.a /= sqrt(thin);
+	Z_CLIP_SCALE = in_front;
 	COLOR.rgb = mix(pow((COLOR.rgb + vec3(0.055)) / 1.055, vec3(2.4)), COLOR.rgb / 12.92, lessThan(COLOR.rgb, vec3(0.04045)));
 }
 

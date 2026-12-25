@@ -15,6 +15,7 @@ extends RefCounted
 ## in VfxManager, and a splash plays there).
 ## `energy` is how many times brighter than white a glowing layer burns: past
 ## TimeOfDayDef.glow_from it blooms.
+## A `cabin` layer (streaks) is inside with the pilot, drawn like the cabin.
 ## Smoke, fire and dust are `puff` layers (a PUFFS sheet, fx_puff.gdshader):
 ## lit cards of filmed footage, that part of it `from`..`to`; `heat` how
 ## brightly its fire shines (none: smoke or dust), `gas` what burns (GASES),
@@ -214,7 +215,7 @@ const SPECS: Dictionary = {
 	&"shell_casings": {"pool": 6, "layers": [
 		{"amount": 10, "life": 1.4, "vel": [6.0, 10.0], "spread": 25.0, "gravity": 30.0, "scale": [0.15, 0.25], "curve": "none", "colors": [Color(0.85, 0.65, 0.25), Color(0.7, 0.5, 0.2)], "blend": "mix", "dir": Vector3(1, 0.4, 0.2), "collide": true, "fb": &"chips"}]},
 	&"cockpit_sparks": {"pool": 6, "layers": [
-		{"amount": 16, "life": 0.5, "vel": [1.5, 4.0], "spread": 60.0, "gravity": 6.0, "scale": [0.015, 0.035], "curve": "shrink", "colors": [Color(1.0, 0.85, 0.5), Color(1.0, 0.4, 0.1, 0.0)], "blend": "add", "energy": 4.0, "streak": true, "fb": &"sparks"}],
+		{"amount": 16, "life": 0.5, "vel": [1.5, 4.0], "spread": 60.0, "gravity": 6.0, "scale": [0.015, 0.035], "curve": "shrink", "colors": [Color(1.0, 0.85, 0.5), Color(1.0, 0.4, 0.1, 0.0)], "blend": "add", "energy": 4.0, "streak": true, "fb": &"sparks", "cabin": true}],
 		"light": {"color": Color(1.0, 0.7, 0.3), "energy": 1.5, "range": 2.5, "time": 0.12}},
 	&"debris_dust": {"pool": 16, "layers": [
 		{"amount": 10, "life": 3.6, "vel": [3.0, 14.0], "spread": 90.0, "drag": 0.14, "rise": 0.4, "scale": [6.5, 13.0], "curve": "swell", "puff": &"billow", "from": 0.4, "colors": [Color(0.52, 0.48, 0.43, 0.0), Color(0.52, 0.48, 0.43, 0.7), Color(0.5, 0.47, 0.43, 0.32), Color(0.5, 0.47, 0.43, 0.0)], "sphere": 5.0, "soft": 3.0}]},
@@ -479,7 +480,9 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 		reach += (absf(float(layer.get("rise", 0.0))) + 10.0) * float(layer["life"])
 	p.visibility_aabb = AABB(Vector3.ONE * -reach, Vector3.ONE * reach * 2.0)
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if String(layer.get("blend", "mix")) == "add" or layer.has("heat"):  # what glows shows in water and wet streets too
+	if layer.has("cabin"):
+		p.layers = Layers.RENDER_CABIN
+	elif String(layer.get("blend", "mix")) == "add" or layer.has("heat"):  # what glows shows in water and wet streets too
 		p.layers |= Layers.RENDER_MIRROR
 
 	var sprite: StringName = layer.get("sprite", &"") as StringName
@@ -613,8 +616,8 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 		streak = false
 
 	var energy: float = float(layer.get("energy", 1.0))
-	var key: String = "%s|%s|%s|%s|%s|%s|%s|%s" % [String(layer.get("blend", "mix")), str(layer.get("collide", false)),
-		fb_kind, sprite, fluid_id, streak, trail, energy]
+	var key: String = "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [String(layer.get("blend", "mix")), str(layer.get("collide", false)),
+		fb_kind, sprite, fluid_id, streak, trail, energy, layer.has("cabin")]
 	if not _draw_cache.has(key):
 		var q: PrimitiveMesh
 		if trail:
@@ -681,6 +684,7 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 			gm.set_shader_parameter(&"albedo_tex", dm.albedo_texture)
 			gm.set_shader_parameter(&"frames", Vector2i(dm.particles_anim_h_frames, dm.particles_anim_v_frames))
 			gm.set_shader_parameter(&"energy", energy)
+			gm.set_shader_parameter(&"in_front", Cockpit.IN_FRONT if layer.has("cabin") else 1.0)
 			q.material = gm
 		_draw_cache[key] = q
 	p.draw_pass_1 = _draw_cache[key] as Mesh

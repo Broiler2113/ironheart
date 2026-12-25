@@ -513,6 +513,12 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `TimeOfDayDef.street_light` and `QualityPreset.lamp_reach`, dark once its
   post falls or its district loses power; cars get lights at night
   (`AmbientLife._with_lights`).
+- User request, nothing comes through the glass: the cabin is drawn in front
+  of the world (`Cockpit.IN_FRONT`, set on every cabin material in
+  `Cockpit.build`; a shader of its own needs `Z_CLIP_SCALE`), kaiju skin
+  flattens on the outside of the window (`pressed` in `master_organic`,
+  globals `pilot_at`, `pilot_ahead`), and the player's mech has a second
+  collision ball round its cabin.
 - P7f R8 nature and biome kits: `Ground` (what maps stand on: slices of the
   `ground_*` texture arrays), `HorizonWorld` (real mountain rings,
   `tools/derive_terrain.py`), `TreeKit` (`tools/derive_nature.py`; whole

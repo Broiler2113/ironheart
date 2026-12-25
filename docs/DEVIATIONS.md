@@ -1921,3 +1921,22 @@ ragged ends, a tight halo, and light on everything around it).
   pooled emitter that was just put somewhere else.
 - The flamethrower's rolling fire and black smoke never lit: switching the jet
   on stopped at its lamp with a script error.
+
+### User request: nothing comes through the cockpit's glass
+
+Up close, a kaiju's arm or a wall could stick through the window into the
+cabin. Three things keep the outside out now:
+
+- The cabin is drawn in front of the world whatever the distances
+  (`Cockpit.IN_FRONT`, the engine's z clip scale): panes, frames, consoles,
+  lamps, labels and the sparks inside take the first tenth of the depth range.
+  A new piece of the cabin gets it in `Cockpit.build`;
+  `test_cockpit_variants` checks every piece.
+- A kaiju's skin gives way (`pressed` in `master_organic.gdshader`): what comes
+  nearer than 2 m to the pilot's eye flattens against the outside of the
+  window, and round the hull further aside. It looks like flesh pressed on
+  glass. Only the picture bends: hitboxes stay where they are.
+- The player's mech has a second collision shape round its cabin (a 7.2 m
+  ball). Looking down tips the whole upper hull forward, and the old capsule
+  let a wall come within 0.3 m of the pilot's eye. Buildings now stop the mech
+  about 1.7 m sooner, at that height only.
