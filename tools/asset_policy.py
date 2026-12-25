@@ -11,7 +11,8 @@ Generated entries need (3.3): justification, search_log (10+ queries over 3+
 sources: [{"source", "query", "found"}]), closest_real, generator (script
 path), seed and gen_approval "human". At most 5% of a category's files and
 2% of all shipping bytes may be generated; none in a forbidden category
-(3.2). Compromises (4) are a `compromise` field: text, or {ideal, used, gap,
+(3.2). What is modelled for the game in Sculta ("modelled", at the user's
+request) is not counted as generated. Compromises (4) are a `compromise` field: text, or {ideal, used, gap,
 notes}.
 """
 import json
@@ -95,7 +96,7 @@ def check(manifest, slots, size=_size):
             if mid not in by_id:
                 errors.append(f"slot '{s.get('slot_id')}' names unknown manifest id '{mid}'")
     stats = {
-        "provenance": {p: sum(1 for e in entries if e.get("provenance") == p) for p in ("sourced", "derived", "generated", "placeholder")},
+        "provenance": {p: sum(1 for e in entries if e.get("provenance") == p) for p in ("sourced", "derived", "modelled", "generated", "placeholder")},
         "placeholders": sum(1 for s in slots.get("slots", []) if s.get("status") == "placeholder"),
         "compromises": sum(1 for e in entries if e.get("compromise")),
         "hero_compromises": sum(1 for e in entries if e.get("compromise") and any(
@@ -191,8 +192,8 @@ def main(argv):
         for path, text in docs.items():
             open(path, "w", encoding="utf-8").write(text)
     p = st["provenance"]
-    print("asset policy: %d sourced, %d derived, %d generated, %d placeholder entries; %d placeholder slots; %d compromises (%d hero)" % (
-        p["sourced"], p["derived"], p["generated"], p["placeholder"], st["placeholders"], st["compromises"], st["hero_compromises"]))
+    print("asset policy: %d sourced, %d derived, %d modelled, %d generated, %d placeholder entries; %d placeholder slots; %d compromises (%d hero)" % (
+        p["sourced"], p["derived"], p["modelled"], p["generated"], p["placeholder"], st["placeholders"], st["compromises"], st["hero_compromises"]))
     print("generated share by files: " + ", ".join("%s %.1f%%" % (c, 100.0 * v) for c, v in sorted(st["generated_share"].items()))
           + "; by bytes %.1f%%" % (100.0 * st["generated_bytes"]))
     stale = [os.path.relpath(path, ROOT) for path, text in docs.items()

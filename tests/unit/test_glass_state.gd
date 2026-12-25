@@ -55,5 +55,35 @@ func test_blood_lands_as_ageing_splats() -> void:
 	assert_eq(g.splat_ages()[0], 5.0, "ages drive the runs and drying in the shader")
 	for i: int in 20:
 		g.splatter(&"blood", 0.5)
-	assert_eq(g.splats.size(), GlassState.MAX_SPLATS, "the oldest give way")
+	assert_eq(g.splats.size(), GlassState.MAX_SPLATS, "the smallest give way")
 	assert_eq(g.splat_born.size(), g.splats.size())
+	assert_eq(g.splat_ways.size(), g.splats.size())
+
+
+func test_a_wipe_leaves_what_lands_behind_the_blade() -> void:
+	var g := GlassState.new()
+	g.land(0, Vector2(0.9, 0.5), Vector3(0.0, 0.0, 1.0), 0.3)
+	g.start_wipe()  # it starts on the right and comes back there last
+	g.tick(GlassState.WIPE_TIME * 0.6)
+	var before: int = g.splats.size()
+	g.land(0, Vector2(0.1, 0.5), Vector3(0.0, 0.0, 1.0), 0.3)
+	var new: int = g.splats.size() - before
+	g.tick(GlassState.WIPE_TIME * 0.45)
+	assert_eq(g.wipe, -1.0)
+	assert_eq(g.splats.size(), new, "the blade had passed the left side when it landed")
+	assert_gt(g.blood, 0.0)
+	assert_lt(g.splats[0].x, 0.2)
+
+
+func test_acid_and_dirt_splat_as_their_own_kind() -> void:
+	var g := GlassState.new()
+	g.splatter(&"acid", 0.3)
+	g.splatter(&"dirt", 0.1)
+	g.splatter(&"dust", 0.5)
+	var kinds: Array = g.splats.map(func(s: Vector4) -> StringName: return GlassState.SPLAT_KINDS[floori(s.w / float(GlassState.SPLAT_CELLS))])
+	assert_eq(kinds, [&"acid", &"acid", &"dirt"], "dust is a film alone")
+	g.splatter(&"blood", 0.4)
+	assert_eq(g.splats.size(), 6)
+	g.wash()
+	assert_eq(g.splats.size(), 3, "gore Off takes the blood alone")
+	assert_eq(g.blood, 0.0)

@@ -868,18 +868,17 @@ func _update_grapple(delta: float) -> void:
 			rig.kick(deg_to_rad(-4.0), deg_to_rad(1.5))
 			rig.add_trauma(0.8)
 			AudioManager.play(&"grapple_rip")
-			Events.glass_splatter.emit(&"blood", 0.5)
 			Events.grapple_finished.emit(part, true)
 		MechGrapple.Result.SLIPPED:
 			rig.add_trauma(0.25)
 			Events.grapple_finished.emit(part, false)
 		MechGrapple.Result.THRUST:
 			mon.finish(aim_origin())
+			apply_push(_flat(global_position - mon.global_position).normalized() * stats.finisher_push)
 			rig.fov_kick()
 			rig.kick(deg_to_rad(-6.0), deg_to_rad(2.0))
 			rig.add_trauma(1.0)
 			AudioManager.play(&"finisher_thrust")
-			Events.glass_splatter.emit(&"blood", 1.0)
 			Events.grapple_finished.emit(&"core", true)
 
 

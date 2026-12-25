@@ -45,7 +45,7 @@ TOWERS = {"glass": "Facade023B", "stone": "Facade025B", "fins": "Facade021B"}
 SETS = {"weathered_plank_siding": "house", "old_stone_wall": "house", "clay_roof_tiles_03": "house", "grey_roof_tiles": "house",
     "roof_tiles_14": "house", "concrete_layers_02": "dam"}
 SOURCES = (["ph_" + p for p in MODELS] + [m[0] for m in OGA_MODELS] + ["ac_" + a.lower() for a in TOWERS.values()]
-    + ["ph_" + p for p in SETS] + ["ph_Barrel_01", "ac_leaking001"])
+    + ["ph_" + p for p in SETS] + ["ph_Barrel_01", "ac_leaking001", "ph_rock_07", "ph_rubble"])
 OUT = os.path.join("assets", "models", "city")
 # Slot -> the derived file it binds (all of them city_kit).
 BIND = {
@@ -135,7 +135,7 @@ def derived() -> None:
             "roof dressing from the air conditioner, a utility pole preset and the wooden bucket on four poles; street "
             "props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a "
             "canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels "
-            "placed; rubble chunks cut from the kit walls. Decimated to budgets. Towers: cell pieces cut in relief after the "
+            "placed; the rubble chunk is a scanned rock cut flat and dressed in poured and broken concrete. Decimated to budgets. Towers: cell pieces cut in relief after the "
             "facade sheets' depth maps, backed with the kit's walls.",
         "used_in_slots": sorted(BIND), "approval": "approved", "provenance": "derived", "derived_from": SOURCES,
     }

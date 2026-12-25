@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bifo16grue7mn"
-path="res://.godot/imported/cockpit_kit_T_Trim_03_Cables.jpg-2ecd2f55e9434e8995b029493b96ae30.ctex"
+path.bptc="res://.godot/imported/cockpit_kit_T_Trim_03_Cables.jpg-2ecd2f55e9434e8995b029493b96ae30.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8eb03caedad9e7c90b399bf464265b82"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cockpit/cockpit_kit_T_Trim_03_Cables.jpg"
-dest_files=["res://.godot/imported/cockpit_kit_T_Trim_03_Cables.jpg-2ecd2f55e9434e8995b029493b96ae30.ctex"]
+dest_files=["res://.godot/imported/cockpit_kit_T_Trim_03_Cables.jpg-2ecd2f55e9434e8995b029493b96ae30.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

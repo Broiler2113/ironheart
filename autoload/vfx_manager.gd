@@ -18,21 +18,21 @@ const GORE_SUBSTITUTE: Dictionary = {
 	&"wound_ooze": &"",
 	&"blood_fountain": &"spark_fountain",
 }
-const ORGANIC_DECALS: Array[StringName] = [&"blood", &"pool", &"streak"]
+const ORGANIC_DECALS: Array[StringName] = [&"blood", &"pool", &"streak", &"run"]
 ## Fluid decals: kind -> [texture name in EffectLibrary.BLOOD_DIR, variants,
 ## FluidProfile id].
 const FLUID_DECALS: Dictionary = {
-	&"blood": ["splat", 14, &"blood"], &"streak": ["streak", 7, &"blood"], &"pool": ["pool", 4, &"blood"],
+	&"blood": ["splat", 14, &"blood"], &"streak": ["streak", 7, &"blood"], &"pool": ["pool", 4, &"blood"], &"run": ["run", 4, &"blood"],
 	&"oil": ["splat", 14, &"oil"],
 }
 ## A spray landing at least this big also leaves a streak along its path.
 const STREAK_FROM: float = 8.0
-## A traced spray landing at least this big (m) pools in the low ground instead of splatting.
+## A gout's landing at least this big (m) pools in the low ground instead of splatting.
 const POOL_FROM: float = 7.0
+## One that comes in flatter than this (the share of its speed along the ground) is drawn out into a streak.
+const GRAZING: float = 0.75
 ## How much wider blood pools spread in full rain.
 const RAIN_SPREAD: float = 0.8
-## Time step (s) of a traced spray drop's arc.
-const LANDING_STEP: float = 0.15
 ## Sourced decal sets (tools/fetch_vfx.py).
 const DECAL_PATHS: Dictionary = {
 	&"crack": "res://assets/textures/decals/decal_crack.png",
@@ -77,7 +77,7 @@ var shot_lights: int = 0  ## lights the shots in flight carry (ProjectileManager
 ## flash takes over the oldest.
 var max_flashes: int = maxi(int(PerfBudgets.get_budgets().lights_shadowless / 3.0), 1)
 var _waves: Array[Dictionary] = []
-var _landing_gen: int = 0  ## bumped by clear(): sprays still in the air land nowhere
+var gouts: BloodGouts = null  ## the strands of blood in the air, and where they land
 var _pulses: Array[Dictionary] = []  ## pulsing fountains: {p, t, dur, ratio}
 var _growing: Array[Dictionary] = []  ## spreading pools: {decal, t, dur, size}
 var _decals: Array[Decal] = []
@@ -129,6 +129,8 @@ func _ready() -> void:
 	stains.name = "Stains"
 	stains.quad = _quad
 	add_child(stains)
+	gouts = BloodGouts.new()
+	add_child(gouts)
 	Settings.changed.connect(_on_settings_changed)
 	Events.origin_shifted.connect(_on_origin_shifted)
 	_on_settings_changed()
@@ -155,8 +157,9 @@ func _on_settings_changed() -> void:
 ## The streaming world moved everything by -by: marks move with it.
 func _on_origin_shifted(by: Vector3) -> void:
 	for c: Node in get_children():
-		if c is Node3D:
+		if c is Node3D and c != gouts:
 			(c as Node3D).global_position -= by
+	gouts.shift(by)
 
 
 ## How much organic gore shows: 0 Off, REDUCED_RATIO Reduced, 1 Full. The
@@ -234,8 +237,9 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 ## with it), and a spray shows its whole droplet count from
 ## SprayProfile.FULL_SCALE. A jet or shower (`duration`, else the profile's)
 ## is its own node on `parent` (a stump's jet follows the body) and pulses
-## out; a burst is pooled. `shooter`: where the shot came from, for an exit
-## spray's back-splash. Null when the gore setting or the budget leaves it out.
+## out; a burst is pooled. Its gouts (BloodGouts) are what lands. `shooter`:
+## where the shot came from, for an exit spray's back-splash. Null when the
+## gore setting or the budget leaves it out.
 func spray(id: StringName, pos: Vector3, dir: Vector3, scale: float = 1.0, parent: Node3D = null,
 		shooter: Vector3 = Vector3.INF, duration: float = -1.0) -> Node3D:
 	var prof: SprayProfile = SprayProfile.get_profile(id)
@@ -262,7 +266,7 @@ func spray(id: StringName, pos: Vector3, dir: Vector3, scale: float = 1.0, paren
 		var p := c as GPUParticles3D
 		if p == null:
 			continue
-		var off: bool = reduced and (p.name == &"Ribbons" or p.name == &"Chunks")  # Reduced: no strands, no gibs
+		var off: bool = reduced and p.name == &"Chunks"  # Reduced: no gibs
 		var m := p.process_material as ParticleProcessMaterial
 		EffectLibrary.set_layer_scale(p, scale)
 		EffectLibrary.set_layer_velocity(p, sqrt(scale))
@@ -279,13 +283,7 @@ func spray(id: StringName, pos: Vector3, dir: Vector3, scale: float = 1.0, paren
 		p.emitting = not off
 	if prof.back_splash > 0.0 and shooter != Vector3.INF and pos.distance_to(shooter) < prof.back_range:
 		spray(&"fan", pos, (shooter - pos).normalized(), scale * prof.back_splash)
-	_trace_landings(prof, pos, dir, scale, dur)
-	if storm and prof.glass > 0.0 and GameState.mech:
-		var to: Vector3 = GameState.mech.global_position - pos
-		if Vector2(to.x, to.z).length() < prof.area * sqrt(scale):  # under it: the glass keeps catching it
-			for i: int in maxi(int(dur / 0.6), 1):
-				get_tree().create_timer(prof.flight() + 0.6 * i, false).timeout.connect(Events.glass_splatter.emit.bind(&"blood", prof.glass))
-			(GameState.mech as Mech).splash_blood(GameState.mech.global_position + Vector3.UP * 30.0, 1.2)
+	gouts.pour(prof, fx, scale, dur, share * (REDUCED_RATIO if reduced else 1.0))
 	var key := StringName("spray_" + String(id))
 	spawned[key] = int(spawned.get(key, 0)) + 1
 	return fx
@@ -326,63 +324,18 @@ func _spray_node(id: StringName, prof: SprayProfile, dur: float, parent: Node3D)
 	return nodes_p[(int(pool["next"]) + nodes_p.size() - 1) % nodes_p.size()] as Node3D
 
 
-## Where a spray comes down (spec v2.3 8.2), traced on the CPU for the
-## profile's `splats` sample drops, since GPU collisions report nothing back.
-## Each lands when its drop would: a splat on the ground (baked into the stain
-## layer when it leaves the decal pool), a pool in the lowest ground nearby
-## for a big one, a streak running down a wall, blood on the mech and its glass.
-func _trace_landings(prof: SprayProfile, from: Vector3, dir: Vector3, scale: float, dur: float) -> void:
-	if prof.splats <= 0 or Settings.gore != Settings.Gore.FULL:
-		return
-	var rng: RandomNumberGenerator = RunRng.stream(&"fx")
-	var g := Vector3(WeatherManager.wind.x * prof.wind, -prof.gravity, WeatherManager.wind.y * prof.wind)
-	var v0: float = prof.speed() * sqrt(scale)
-	var cone: float = deg_to_rad(minf(prof.spread * sqrt(scale), 85.0))
-	var b: Basis = _basis_from_dir(dir)
-	for i: int in prof.splats:
-		var at: Vector3 = from
-		var t: float = 0.0
-		var hit: Dictionary = {}
-		if prof.area > 0.0:  # a storm's drops fall straight from its disc
-			var r: float = prof.area * sqrt(scale) * sqrt(rng.randf())
-			var a: float = rng.randf() * TAU
-			at += Vector3(cos(a) * r, prof.height, sin(a) * r)
-			hit = _ray(at, at + Vector3.DOWN * (prof.height + 60.0), true)
-			if not hit.is_empty():
-				t = sqrt(2.0 * (at.y - (hit["position"] as Vector3).y) / maxf(prof.gravity, 0.1))
-		else:
-			var a: float = rng.randf() * TAU
-			var c: float = rng.randf() * cone
-			var vel: Vector3 = b * Vector3(sin(c) * cos(a), cos(c), sin(c) * sin(a)) * v0 * rng.randf_range(0.7, 1.0)
-			while t < 8.0 and hit.is_empty():
-				var nv: Vector3 = vel + g * LANDING_STEP
-				nv -= nv.normalized() * minf(prof.drag * LANDING_STEP, nv.length())
-				var nxt: Vector3 = at + (vel + nv) * 0.5 * LANDING_STEP
-				hit = _ray(at, nxt, true)
-				at = nxt
-				vel = nv
-				t += LANDING_STEP
-		if not hit.is_empty():
-			get_tree().create_timer(t + (rng.randf() * dur if dur > 0.0 else 0.0), false).timeout.connect(
-				_spray_lands.bind(hit, prof.splat_size * scale, prof.glass, _landing_gen))
-
-
-func _spray_lands(hit: Dictionary, size: float, glass: float, gen: int) -> void:
-	if Settings.gore != Settings.Gore.FULL or gen != _landing_gen:  # cleared since: another map
-		return
-	var cid: int = int(hit.get("collider_id", 0))  # by id: the collider may be gone by now
-	var col: Object = instance_from_id(cid) if is_instance_id_valid(cid) else null
-	var pos: Vector3 = hit["position"]
-	var n: Vector3 = hit["normal"]
-	if col is Area3D and is_instance_valid(GameState.mech) \
-			and (col as Node).get_meta(&"damage_target", null) == GameState.mech:
-		(GameState.mech as Mech).splash_blood(pos, size * 0.25)
-		if glass > 0.0:
-			Events.glass_splatter.emit(&"blood", glass)
-	elif absf(n.y) < 0.5:
-		decal(&"streak", pos, n, size, Vector3.DOWN)  # runs down the wall
+## A gout meets the world (spec v2.3 8.2): it runs down a wall, pools in the
+## lowest ground nearby when it is a big one, is drawn out along its way when
+## it comes in flat, else splats. All of it bakes into the stain layer when it
+## leaves the decal pool.
+func blood_lands(pos: Vector3, n: Vector3, way: Vector3, size: float) -> void:
+	var flat: Vector3 = way.slide(n)
+	if absf(n.y) < 0.5:
+		decal(&"run", pos, n, size, Vector3.DOWN)
 	elif size >= POOL_FROM:
 		blood_pool(_low_point(pos, size * 0.5), size, 3.0)
+	elif flat.length() > way.length() * GRAZING:
+		decal(&"streak", pos + flat.normalized() * size * 0.4, n, size * 1.5, flat)
 	else:
 		decal(&"blood", pos, n, size)
 
@@ -392,7 +345,7 @@ func _spray_lands(hit: Dictionary, size: float, glass: float, gen: int) -> void:
 func _low_point(pos: Vector3, r: float) -> Vector3:
 	var best: Vector3 = pos
 	for o: Vector3 in [Vector3(r, 0.0, 0.0), Vector3(-r, 0.0, 0.0), Vector3(0.0, 0.0, r), Vector3(0.0, 0.0, -r)]:
-		var h: Dictionary = _ray(pos + o + Vector3.UP * 6.0, pos + o + Vector3.DOWN * 20.0)
+		var h: Dictionary = ray(pos + o + Vector3.UP * 6.0, pos + o + Vector3.DOWN * 20.0)
 		if not h.is_empty() and (h["position"] as Vector3).y < best.y - 0.2:
 			best = h["position"]
 	return best
@@ -596,7 +549,7 @@ func _land(kind: StringName, from: Vector3, dir: Vector3, size: float) -> Decal:
 		return null
 	var flat := Vector3(dir.x, 0.0, dir.z)
 	var at: Vector3 = from + flat.normalized() * minf(size * 2.0, 12.0) if flat.length_squared() > 0.01 else from
-	var hit: Dictionary = _ray(at + Vector3.UP, at + Vector3.DOWN * 200.0)
+	var hit: Dictionary = ray(at + Vector3.UP, at + Vector3.DOWN * 200.0)
 	if hit.is_empty():
 		return null
 	var pos: Vector3 = hit["position"]
@@ -630,13 +583,13 @@ static func _grow(d: Decal, s: float) -> void:
 	d.size = Vector3(s, minf(s * 0.6, DECAL_DEPTH), s)
 
 
-func _ray(a: Vector3, b: Vector3, mech: bool = false) -> Dictionary:
+## What blood lands on between `a` and `b`: the world, or `mask` (hitboxes).
+func ray(a: Vector3, b: Vector3, mask: int = Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.RUBBLE) -> Dictionary:
 	var world: World3D = get_viewport().get_world_3d()
 	if world == null:
 		return {}
-	var q := PhysicsRayQueryParameters3D.create(a, b, Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.RUBBLE
-		| (Layers.MECH_HITBOX if mech else 0))
-	q.collide_with_areas = mech
+	var q := PhysicsRayQueryParameters3D.create(a, b, mask)
+	q.collide_with_areas = mask == Layers.MECH_HITBOX
 	return world.direct_space_state.intersect_ray(q)
 
 
@@ -647,7 +600,7 @@ func fire_light() -> float:
 
 
 func clear() -> void:
-	_landing_gen += 1
+	gouts.clear()
 	for effect: StringName in _pools:
 		for n: Node3D in (_pools[effect]["nodes"] as Array):
 			n.queue_free()
@@ -806,6 +759,7 @@ func prewarm(pos: Vector3) -> void:
 			if c is GPUParticles3D:
 				(c as GPUParticles3D).restart()
 				(c as GPUParticles3D).emitting = true
+	gouts.warm(pos)
 	for effect: StringName in EffectLibrary.CONTINUOUS:
 		if resolve(effect) != effect:
 			continue

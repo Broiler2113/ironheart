@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c07xey2tb7oe4"
-path="res://.godot/imported/rubble_rock_07_nor_gl_1k.jpg-642b19291ecc52958e16fe0cbfa86094.ctex"
+uid="uid://8y11h1di6qpj"
+path="res://.godot/imported/splats.png-a4841f25f12542027880533c15bc5a16.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "fb5f169a7e0c7041052af58a6185dfff"
 }
 
 [deps]
 
-source_file="res://assets/models/city/rubble_rock_07_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/rubble_rock_07_nor_gl_1k.jpg-642b19291ecc52958e16fe0cbfa86094.ctex"]
+source_file="res://assets/textures/blood/splats.png"
+dest_files=["res://.godot/imported/splats.png-a4841f25f12542027880533c15bc5a16.ctex"]
 
 [params]
 

@@ -1512,7 +1512,7 @@
       "local_paths": [
         "assets/models/monsters/kaiju_lizard.glb"
       ],
-      "modifications": "tools/derive_kaiju.py with tools/kaiju/lizard.json: Lizardman joined, voxel-remeshed, decimated, scaled to 60 m, rigged and weighted to MonsterBody's bones, arms and tail end cut with caps, eyes/core/ribs as copies of its own faces; back growths are the barbed leg tips of the Antlion Demon sculpt, set on the back plate sockets.",
+      "modifications": "tools/derive_kaiju.py with tools/kaiju/lizard.json: Lizardman joined, voxel-remeshed, decimated, scaled to 60 m, rigged and weighted to MonsterBody's bones, arms and tail end cut with caps, eyes as copies of its own faces; back growths are the barbed leg tips of the Antlion Demon sculpt, set on the back plate sockets. The mouth is cut open to the cheeks and the chest sunk into a raw cavity; the fangs, gums, tongue, spit, ribs, heart and vessels in them are modelled for the game in Sculta (tools/kaiju/lizard_mouth.sculta, maw.sculta).",
       "used_in_slots": [
         "monster.plan.biped"
       ],
@@ -1522,7 +1522,7 @@
         "oga_lizardman",
         "oga_antlion_demon"
       ],
-      "sha256": "1757e03ed97d5426360e6e530df7bddee62f073eec3cabf8d406d789e6bc37e4"
+      "sha256": "659c0beac76acffcc2fed6cbe590ec56a63dc00f784fdcf1a793a1cd87017df5"
     },
     {
       "id": "oga_spyfly",
@@ -1684,8 +1684,6 @@
         "vfx.blood_puff",
         "vfx.blood_spray",
         "vfx.blood_mist",
-        "vfx.gore_chunks",
-        "vfx.bone_shards",
         "vfx.wound_ooze",
         "vfx.blood_fountain",
         "vfx.oil_spray"
@@ -1719,8 +1717,6 @@
         "vfx.blood_puff",
         "vfx.blood_spray",
         "vfx.blood_mist",
-        "vfx.gore_chunks",
-        "vfx.bone_shards",
         "vfx.wound_ooze",
         "vfx.blood_fountain",
         "vfx.oil_spray"
@@ -1748,8 +1744,6 @@
         "vfx.blood_puff",
         "vfx.blood_spray",
         "vfx.blood_mist",
-        "vfx.gore_chunks",
-        "vfx.bone_shards",
         "vfx.wound_ooze",
         "vfx.blood_fountain",
         "vfx.oil_spray"
@@ -1777,37 +1771,6 @@
         "vfx.blood_puff",
         "vfx.blood_spray",
         "vfx.blood_mist",
-        "vfx.gore_chunks",
-        "vfx.bone_shards",
-        "vfx.wound_ooze",
-        "vfx.blood_fountain",
-        "vfx.oil_spray"
-      ],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": []
-    },
-    {
-      "id": "ac_leaking006",
-      "name": "Leaking 006 (decal)",
-      "type": "texture",
-      "source_name": "ambientCG",
-      "source_url": "https://ambientcg.com/view?id=Leaking006",
-      "author": "Lennart Demes (ambientCG)",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-21",
-      "sha256": "3807d3a23714c90c6bbfa9b28292f9a0022f63d6ef7515974c7cda0c94196060",
-      "local_paths": [
-        "assets/_source/ac_leaking006/Leaking006_1K-JPG_Opacity.jpg"
-      ],
-      "modifications": "None (raw source files).",
-      "used_in_slots": [
-        "vfx.blood_puff",
-        "vfx.blood_spray",
-        "vfx.blood_mist",
-        "vfx.gore_chunks",
-        "vfx.bone_shards",
         "vfx.wound_ooze",
         "vfx.blood_fountain",
         "vfx.oil_spray"
@@ -1835,8 +1798,6 @@
         "vfx.blood_puff",
         "vfx.blood_spray",
         "vfx.blood_mist",
-        "vfx.gore_chunks",
-        "vfx.bone_shards",
         "vfx.wound_ooze",
         "vfx.blood_fountain",
         "vfx.oil_spray"
@@ -1855,23 +1816,24 @@
       "license": "CC-BY-3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "date_downloaded": "2026-12-21",
-      "sha256": "6df336ffccec3b000b8c02ec01f366888b35564eea286d61bd8e34219787c01d",
+      "sha256": "c3d0f9e03c76dcc8c8f27ad3cf0413ce658971816949f7185e2b1fa9209ff18b",
       "local_paths": [
         "assets/textures/blood/glass_run.png",
         "assets/textures/blood/glass_smear.png",
-        "assets/textures/blood/glass_splats.png",
         "assets/textures/blood/p_burst.png",
         "assets/textures/blood/p_burst_n.png",
-        "assets/textures/blood/p_chunks.png",
-        "assets/textures/blood/p_chunks_n.png",
         "assets/textures/blood/p_drops.png",
         "assets/textures/blood/p_drops_n.png",
+        "assets/textures/blood/p_fine.png",
+        "assets/textures/blood/p_fine_n.png",
         "assets/textures/blood/p_mist.png",
         "assets/textures/blood/p_mist_n.png",
-        "assets/textures/blood/p_shards.png",
-        "assets/textures/blood/p_shards_n.png",
         "assets/textures/blood/p_splash.png",
         "assets/textures/blood/p_splash_n.png",
+        "assets/textures/blood/p_star.png",
+        "assets/textures/blood/p_star_n.png",
+        "assets/textures/blood/p_strands.png",
+        "assets/textures/blood/p_strands_n.png",
         "assets/textures/blood/pool_00.png",
         "assets/textures/blood/pool_00_n.png",
         "assets/textures/blood/pool_01.png",
@@ -1880,6 +1842,14 @@
         "assets/textures/blood/pool_02_n.png",
         "assets/textures/blood/pool_03.png",
         "assets/textures/blood/pool_03_n.png",
+        "assets/textures/blood/run_00.png",
+        "assets/textures/blood/run_00_n.png",
+        "assets/textures/blood/run_01.png",
+        "assets/textures/blood/run_01_n.png",
+        "assets/textures/blood/run_02.png",
+        "assets/textures/blood/run_02_n.png",
+        "assets/textures/blood/run_03.png",
+        "assets/textures/blood/run_03_n.png",
         "assets/textures/blood/splat_00.png",
         "assets/textures/blood/splat_00_n.png",
         "assets/textures/blood/splat_01.png",
@@ -1908,6 +1878,7 @@
         "assets/textures/blood/splat_12_n.png",
         "assets/textures/blood/splat_13.png",
         "assets/textures/blood/splat_13_n.png",
+        "assets/textures/blood/splats.png",
         "assets/textures/blood/streak_00.png",
         "assets/textures/blood/streak_00_n.png",
         "assets/textures/blood/streak_01.png",
@@ -1924,13 +1895,11 @@
         "assets/textures/blood/streak_06_n.png",
         "assets/textures/blood/street.png"
       ],
-      "modifications": "tools/fetch_blood.py: splats cut around the densest clusters of ExileGL's spatter sheet and PWL's splats upscaled with clean edges; streaks from PWL's sprays and long bands of the sheet; pools from PWL's splats fattened; all as a grey shade with alpha (the BloodProfile colour tints them) and a normal map of the liquid's edge. Sprites: TobiasM's splat (burst), single drops cut from the sheet (4x4, long axis along the velocity), Kenney's white puffs without their rims (mist, 4x4), overcrafted's splash frames (3x2 flipbook), flesh (Leather Red 02) and ivory (Ivory 001 A) sets cut by PWL's masks (gibs). Windshield: sheet and PWL splats (4x4), ambientCG Leaking 006 (runs) and 001 (wiper smear) opacity maps. Streets: the pools and splats again, smears from Leaking 001 and 006, tyre tracks from Tire Tracks 001's height map, the gibs' flesh on spatter.",
+      "modifications": "tools/fetch_blood.py: all blood is PWL's splats, upscaled with clean edges, turned to the way they fly, laid over one another and strewn with their own single drops: a distance field atlas (splats, 4x4), decals (splats, streaks, runs down walls, pools fattened) and sprites for the air (strands, stars, fine drops), as a grey shade with alpha (the BloodProfile colour tints them) and a normal map of the liquid's edge. Water, oil and acid: TobiasM's splat (burst), single drops cut from ExileGL's sheet (4x4, long axis along the velocity), Kenney's white puffs without their rims (mist, 4x4), overcrafted's splash frames (3x2 flipbook). Windshield: PWL's loose drips (runs) and Leaking 001's streaks cut clean (the wiper's smear), distance fields too. Streets: the pools and splats again, smears of PWL's long splats and Leaking 001's streaks, tyre tracks from Tire Tracks 001's height map, shreds of Leather Red 02 on splats.",
       "used_in_slots": [
         "vfx.blood_puff",
         "vfx.blood_spray",
         "vfx.blood_mist",
-        "vfx.gore_chunks",
-        "vfx.bone_shards",
         "vfx.wound_ooze",
         "vfx.blood_fountain",
         "vfx.oil_spray"
@@ -1942,12 +1911,10 @@
         "oga_blood_pwl",
         "oga_blood_tobiasm",
         "oga_blood_overcrafted",
-        "ac_leaking006",
         "ac_leaking001",
         "ac_tiretracks001",
         "oga_smoke_kenney",
-        "ph_leather_red_02",
-        "ac_ivory001a"
+        "ph_leather_red_02"
       ]
     },
     {
@@ -1985,8 +1952,6 @@
         "vfx.blood_puff",
         "vfx.blood_spray",
         "vfx.blood_mist",
-        "vfx.gore_chunks",
-        "vfx.bone_shards",
         "vfx.wound_ooze",
         "vfx.blood_fountain",
         "vfx.oil_spray"
@@ -3349,7 +3314,7 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "baed973393a2410b993183b002b3af988e145ed4d5f3957dffb92dcd94d6e567",
+      "sha256": "e2de1473f9ff6a3a087b9c896bd0eaa43cd92e439e0db11e8eb423597d08f30d",
       "local_paths": [
         "assets/models/city/hlod_facades.png",
         "assets/models/city/kit_apartments.glb",
@@ -3440,14 +3405,14 @@
         "assets/models/city/roof_tank_wooden_bucket_02_diff_1k.jpg",
         "assets/models/city/roof_tank_wooden_bucket_02_nor_gl_1k.jpg",
         "assets/models/city/rubble.glb",
+        "assets/models/city/rubble_concrete_albedo.jpg",
+        "assets/models/city/rubble_concrete_normal.jpg",
+        "assets/models/city/rubble_concrete_orm.jpg",
         "assets/models/city/rubble_modular_electricity_poles_pieces_arm_1k.jpg",
         "assets/models/city/rubble_modular_electricity_poles_pieces_diff_1k.jpg",
-        "assets/models/city/rubble_modular_electricity_poles_pieces_nor_gl_1k.jpg",
-        "assets/models/city/rubble_rock_07_arm_1k.jpg",
-        "assets/models/city/rubble_rock_07_diff_1k.jpg",
-        "assets/models/city/rubble_rock_07_nor_gl_1k.jpg"
+        "assets/models/city/rubble_modular_electricity_poles_pieces_nor_gl_1k.jpg"
       ],
-      "modifications": "tools/derive_city_kit.py: the facade kits' window, door and plain wall modules cut into 5 x 3 m cell pieces (side strips cut from the wall, Solidify thickness, the wall laid flat as the slab); roof dressing from the air conditioner, a utility pole preset and the wooden bucket on four poles; street props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels placed; rubble chunks cut from the kit walls. Decimated to budgets. Towers: cell pieces cut in relief after the facade sheets' depth maps, backed with the kit's walls.",
+      "modifications": "tools/derive_city_kit.py: the facade kits' window, door and plain wall modules cut into 5 x 3 m cell pieces (side strips cut from the wall, Solidify thickness, the wall laid flat as the slab); roof dressing from the air conditioner, a utility pole preset and the wooden bucket on four poles; street props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels placed; the rubble chunk is a scanned rock cut flat and dressed in poured and broken concrete. Decimated to budgets. Towers: cell pieces cut in relief after the facade sheets' depth maps, backed with the kit's walls.",
       "used_in_slots": [
         "city.building.dam",
         "city.building.highway",
@@ -3491,7 +3456,9 @@
         "ph_roof_tiles_14",
         "ph_concrete_layers_02",
         "ph_Barrel_01",
-        "ac_leaking001"
+        "ac_leaking001",
+        "ph_rock_07",
+        "ph_rubble"
       ]
     },
     {
@@ -8245,8 +8212,6 @@
         "vfx.blood_puff",
         "vfx.blood_spray",
         "vfx.blood_mist",
-        "vfx.gore_chunks",
-        "vfx.bone_shards",
         "vfx.wound_ooze",
         "vfx.blood_fountain",
         "vfx.oil_spray"
@@ -8822,6 +8787,30 @@
       "provenance": "sourced",
       "derived_from": [],
       "sha256": "ebfc2c5304e3f7eb83ad35a7233ed478860f74886290b6d2e34f3ea60951d963"
+    },
+    {
+      "id": "kaiju_gibs",
+      "name": "Torn flesh and bone of the kaiju",
+      "type": "model",
+      "source_name": "IRONHEART",
+      "source_url": "https://github.com/Broiler2113/ironheart",
+      "author": "IRONHEART (modelled in Sculta)",
+      "license": "Own work",
+      "license_url": "https://github.com/Broiler2113/ironheart",
+      "date_downloaded": "2026-12-25",
+      "local_paths": [
+        "assets/models/monsters/gibs.glb"
+      ],
+      "modifications": "Modelled for the game: tools/kaiju/gibs.sculta, packed into one mesh a kind by tools/derive_gibs.py.",
+      "used_in_slots": [
+        "vfx.gore_chunks",
+        "vfx.bone_shards"
+      ],
+      "approval": "approved",
+      "provenance": "modelled",
+      "derived_from": [],
+      "generator": "tools/kaiju/gibs.sculta",
+      "sha256": "45ed12fbf7b9b4ef2a9cf72857c245645acc8224dcdebd075b9628eeb9bfbff5"
     }
   ]
 }

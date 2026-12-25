@@ -54,9 +54,10 @@ per kit in BuildingArchetype.KIT_ALBEDO's order (HLOD): the panel piece
 rendered head-on, for a tower its sheet's mean cell; then a cell of each roof a
 house can have. Alpha is 0 on the glass, where the far windows light up.
 
-Rubble (DebrisPool): rubble.glb, `chunk` (Poly Haven rock 07, decimated)
-and `rebar` (a threaded bolt of the utility pole set), each fitted to the
-unit cube about the origin (the pool scales them to a piece's box).
+Rubble (DebrisPool): rubble.glb, `chunk` (Poly Haven rock 07, decimated and
+cut flat on four sides: poured concrete there, broken concrete elsewhere) and
+`rebar` (a threaded bolt of the utility pole set), each fitted to the unit
+cube about the origin (the pool scales them to a piece's box).
 """
 import bpy, bmesh, math, os, sys
 import numpy as np
@@ -468,8 +469,8 @@ def worn(source, k, tone=None):
     return a
 
 
-def image(name, a):
-    img = bpy.data.images.new(name, a.shape[1], a.shape[0])
+def image(name, a, data=False):
+    img = bpy.data.images.new(name, a.shape[1], a.shape[0], is_data=data)
     img.pixels.foreach_set(a.astype(np.float32).ravel())
     return img
 
@@ -1059,9 +1060,73 @@ def unit(o, name):
     return o
 
 
+CHUNK_TONE = 0.3  # the mean brightness (linear) of broken concrete (DebrisPool.CHUNK_ALBEDO)
+
+
+def concrete(k):
+    """Map k of the chunk's sheet: poured concrete above, broken concrete below."""
+    poured = worn(("ph_concrete_layers_02/concrete_layers_02", 1, 0.0), k, CHUNK_TONE)
+    src = os.path.join(SRC, "ph_rubble", "rubble_%s_1k.jpg")
+    broken = pixels(src % {"albedo": "diff", "normal": "nor_gl", "orm": "ao"}[k])
+    if k == "albedo":
+        c = linear(broken[..., :3])
+        broken[..., :3] = stored(c * CHUNK_TONE / (c @ LUMA).mean())
+    elif k == "orm":
+        broken[..., 1] = pixels(src % "rough")[..., 1]
+        broken[..., 2] = 0.0
+    a = np.concatenate([broken, poured])  # rows from the bottom
+    a = image("concrete_" + k, a.reshape(LAYER, 2, LAYER // 2, 2, 4).mean((1, 3)), k != "albedo")
+    a.pack()
+    return a
+
+
+def concrete_mat():
+    m = tex_mat("broken_concrete", None)
+    nodes, links = m.node_tree.nodes, m.node_tree.links
+    bsdf = nodes["Principled BSDF"]
+    nodes["Image Texture"].image = concrete("albedo")
+    bump, orm = nodes.new("ShaderNodeTexImage"), nodes.new("ShaderNodeTexImage")
+    bump.image, orm.image = concrete("normal"), concrete("orm")
+    turn, split = nodes.new("ShaderNodeNormalMap"), nodes.new("ShaderNodeSeparateColor")
+    links.new(bump.outputs["Color"], turn.inputs["Color"])
+    links.new(turn.outputs["Normal"], bsdf.inputs["Normal"])
+    links.new(orm.outputs["Color"], split.inputs["Color"])
+    links.new(split.outputs["Green"], bsdf.inputs["Roughness"])
+    links.new(split.outputs["Blue"], bsdf.inputs["Metallic"])
+    return m
+
+
 def rubble():
     chunk = piece("rock_07", "rock_07")
-    decimate(chunk, 120)
+    decimate(chunk, 90)
+    me = unit(chunk, "chunk").data
+    while me.color_attributes:  # the scan's own colours would darken every piece
+        me.color_attributes.remove(me.color_attributes[0])
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    flat = bm.faces.layers.int.new("flat")
+    for at, out in (((0, 0, 0.26), (0.05, 0, 1)), ((0, 0, -0.24), (0, 0.07, -1)), ((0.3, 0, 0), (1, 0.2, 0.1)), ((0, -0.33, 0), (-0.25, -1, 0.1))):
+        cut = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=at, plane_no=out, clear_outer=True)
+        for f in bmesh.ops.holes_fill(bm, edges=[e for e in cut["geom_cut"] if isinstance(e, bmesh.types.BMEdge)])["faces"]:
+            f[flat] = 1
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    lo = Vector([min(v.co[a] for v in bm.verts) for a in range(3)])
+    size = Vector([max(v.co[a] for v in bm.verts) for a in range(3)]) - lo
+    uv = bm.loops.layers.uv.active
+    for f in bm.faces:  # laid on from the side it faces most
+        f.smooth = True
+        a = max(range(3), key=lambda i: abs(f.normal[i]))
+        for loop in f.loops:
+            p = [(loop.vert.co[i] - lo[i]) / size[i] for i in range(3) if i != a]
+            loop[uv].uv = (0.02 + 0.96 * p[0], (0.51 if f[flat] else 0.01) + 0.48 * p[1])
+    bm.faces.layers.int.remove(flat)
+    bm.to_mesh(me)
+    bm.free()
+    me.use_auto_smooth = True
+    me.auto_smooth_angle = math.radians(32.0)
+    me.materials.clear()
+    me.materials.append(concrete_mat())
     bar = copy(imp("modular_electricity_poles")["bolt_large"], "bar")
     bar.data.transform(Matrix.Rotation(math.pi / 2, 4, "X"))  # along z (Godot y: the bar's axis)
     decimate(bar, 60)
@@ -1078,10 +1143,11 @@ if not only:
         cells[style] = rendered(style)
     cars()
     street_props()
-    rubble()
     roof("roof_ac", "exterior_aircon_unit", ["exterior_aircon_unit_rusted"], 600)
     roof("roof_mast", "modular_electricity_poles", ["preset_02_"], 900)
     tank()
+if not only or "rubble" in only:
+    rubble()
 for style, make in BIOMES.items():
     if not only or style in only:
         make()
@@ -1093,4 +1159,5 @@ if not only or "towers" in only:
         tower(style, t)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     cells.update(tower_cells())
-hlod(cells)
+if cells:
+    hlod(cells)

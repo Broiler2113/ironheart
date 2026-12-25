@@ -49,13 +49,14 @@ const BLOOD_DIR: String = "res://assets/textures/blood/"
 ## particle keeps one random frame), alpha scissor (else blended), stretched
 ## along its velocity (a tall quad facing the camera, else a billboard)]
 const SPRITES: Dictionary = {
-	&"drops": ["p_drops", 4, 4, false, true, true],
+	&"strands": ["p_strands", 4, 4, false, true, true],  # blood: cut from the same drawings as its decals
+	&"star": ["p_star", 2, 2, false, false, false],
+	&"fine": ["p_fine", 4, 4, false, false, false],
+	&"drops": ["p_drops", 4, 4, false, true, true],  # water, oil and acid
 	&"burst": ["p_burst", 1, 1, false, false, false],
 	&"sheet": ["p_burst", 1, 1, false, false, true],  # water thrown up
 	&"mist": ["p_mist", 4, 4, false, false, false],
 	&"splash": ["p_splash", 3, 2, true, false, false],
-	&"chunks": ["p_chunks", 4, 4, false, true, false],
-	&"shards": ["p_shards", 4, 4, false, true, false],
 }
 ## A stretched sprite's quad (width, length).
 const STRETCH: Vector2 = Vector2(0.5, 1.5)
@@ -65,10 +66,12 @@ const SPLASH: Dictionary = {"amount": 24, "life": 0.4, "vel": [0.5, 2.0], "sprea
 	"scale": [0.6, 1.4], "curve": "none", "sprite": &"splash", "alpha": [1.0, 0.8]}
 ## The blood a flying chunk drips behind it (sub-emitter at a constant rate).
 const DRIP: Dictionary = {"life": 0.6, "vel": [0.2, 1.5], "spread": 180.0, "gravity": 20.0, "scale": [0.12, 0.3],
-	"curve": "none", "sprite": &"drops", "fluid": &"blood", "alpha": [1.0, 0.7]}
+	"curve": "none", "sprite": &"strands", "fluid": &"blood", "alpha": [1.0, 0.7]}
 const WAVE_SHADER: Shader = preload("res://shaders/shockwave.gdshader")
 const STREAK_SHADER: Shader = preload("res://shaders/particle_streak.gdshader")
 const GLOW_STREAK_SHADER: Shader = preload("res://shaders/particle_streak_glow.gdshader")
+const GIB_SHADER: Shader = preload("res://shaders/gib.gdshader")
+const GIBS_PATH: String = "res://assets/models/monsters/gibs.glb"
 const SHOT_SHADER: Shader = preload("res://shaders/shot_glow.gdshader")
 const PUFF_SHADER: Shader = preload("res://shaders/fx_puff.gdshader")
 const BLAST_IN_AIR: float = 1.5  ## how strongly the light of fire and blasts shows in the air (volumetric fog)
@@ -153,17 +156,17 @@ const SPECS: Dictionary = {
 	&"pale_sparks": {"pool": 24, "layers": [
 		{"amount": 18, "life": 0.5, "vel": [8.0, 30.0], "spread": 55.0, "gravity": 20.0, "scale": [0.12, 0.28], "curve": "shrink", "colors": [Color(0.8, 0.9, 1.0), Color(0.4, 0.5, 0.9, 0.0)], "blend": "add", "energy": 6.0, "streak": true, "fb": &"sparks"}]},
 	&"blood_puff": {"pool": 24, "layers": [
-		{"amount": 16, "life": 0.9, "vel": [6.0, 20.0], "spread": 45.0, "gravity": 18.0, "scale": [0.25, 0.7], "curve": "none", "sprite": &"drops", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true},
-		{"amount": 4, "life": 0.45, "vel": [1.0, 5.0], "spread": 50.0, "gravity": 4.0, "scale": [1.5, 3.5], "curve": "puff", "sprite": &"burst", "fluid": &"blood", "alpha": [0.9, 0.0]}]},
+		{"amount": 16, "life": 0.9, "vel": [6.0, 20.0], "spread": 45.0, "gravity": 18.0, "scale": [0.25, 0.7], "curve": "none", "sprite": &"strands", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true},
+		{"amount": 4, "life": 0.45, "vel": [1.0, 5.0], "spread": 50.0, "gravity": 4.0, "scale": [1.5, 3.5], "curve": "puff", "sprite": &"star", "fluid": &"blood", "alpha": [0.9, 0.0]}]},
 	&"blood_spray": {"pool": 12, "layers": [
-		{"amount": 70, "life": 1.8, "vel": [14.0, 42.0], "spread": 35.0, "gravity": 26.0, "scale": [0.4, 1.2], "curve": "none", "sprite": &"drops", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true},
-		{"amount": 12, "life": 2.0, "vel": [2.0, 6.0], "spread": 90.0, "gravity": 1.5, "scale": [4.0, 9.0], "curve": "grow", "sprite": &"mist", "fluid": &"blood", "alpha": [0.7, 0.0], "sphere": 2.0}]},
+		{"amount": 70, "life": 1.8, "vel": [14.0, 42.0], "spread": 35.0, "gravity": 26.0, "scale": [0.4, 1.2], "curve": "none", "sprite": &"strands", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true},
+		{"amount": 12, "life": 2.0, "vel": [2.0, 6.0], "spread": 90.0, "gravity": 1.5, "scale": [4.0, 9.0], "curve": "grow", "sprite": &"fine", "fluid": &"blood", "alpha": [0.9, 0.0], "sphere": 2.0}]},
 	&"blood_mist": {"pool": 8, "layers": [
-		{"amount": 20, "life": 2.5, "vel": [1.0, 5.0], "spread": 180.0, "gravity": 1.0, "scale": [6.0, 14.0], "curve": "grow", "sprite": &"mist", "fluid": &"blood", "alpha": [0.65, 0.0], "sphere": 4.0}]},
+		{"amount": 20, "life": 2.5, "vel": [1.0, 5.0], "spread": 180.0, "gravity": 1.0, "scale": [6.0, 14.0], "curve": "grow", "sprite": &"fine", "fluid": &"blood", "alpha": [0.9, 0.0], "sphere": 4.0}]},
 	&"gore_chunks": {"pool": 8, "layers": [
-		{"amount": 24, "life": 2.5, "vel": [10.0, 30.0], "spread": 60.0, "gravity": 30.0, "scale": [0.8, 2.0], "curve": "none", "sprite": &"chunks", "colors": [Color(0.9, 0.78, 0.76), Color(0.55, 0.42, 0.4)], "collide": true}]},
+		{"amount": 24, "life": 2.5, "vel": [10.0, 30.0], "spread": 60.0, "gravity": 30.0, "scale": [0.8, 2.0], "curve": "none", "gib": &"flesh", "collide": true}]},
 	&"bone_shards": {"pool": 10, "layers": [
-		{"amount": 18, "life": 1.8, "vel": [12.0, 30.0], "spread": 55.0, "gravity": 30.0, "scale": [0.4, 1.1], "curve": "none", "sprite": &"shards", "colors": [Color(1.0, 0.97, 0.9), Color(0.8, 0.76, 0.68)], "collide": true}]},
+		{"amount": 18, "life": 1.8, "vel": [12.0, 30.0], "spread": 55.0, "gravity": 30.0, "scale": [0.4, 1.1], "curve": "none", "gib": &"bone", "collide": true}]},
 	&"oil_spray": {"pool": 12, "layers": [
 		{"amount": 30, "life": 1.2, "vel": [8.0, 22.0], "spread": 30.0, "gravity": 22.0, "scale": [0.2, 0.6], "curve": "none", "sprite": &"drops", "fluid": &"oil", "alpha": [1.0, 1.0], "splash": true},
 		{"amount": 6, "life": 1.4, "vel": [1.0, 4.0], "spread": 60.0, "gravity": 0.5, "scale": [2.0, 5.0], "curve": "grow", "sprite": &"mist", "fluid": &"oil", "alpha": [0.6, 0.0]}]},
@@ -234,7 +237,7 @@ const SPECS: Dictionary = {
 		{"amount": 8, "life": 0.8, "vel": [7.0, 20.0], "spread": 5.0, "gravity": 24.0, "scale": [0.7, 1.6], "curve": "puff", "sprite": &"sheet", "fluid": &"water", "alpha": [0.85, 0.0]},
 		{"amount": 14, "life": 1.0, "vel": [8.0, 21.0], "spread": 13.0, "gravity": 24.0, "scale": [0.08, 0.3], "curve": "none", "sprite": &"drops", "fluid": &"water", "alpha": [0.8, 0.8]}]},
 	&"wound_ooze": {"pool": 16, "layers": [
-		{"amount": 6, "life": 1.4, "vel": [1.0, 4.0], "spread": 40.0, "gravity": 14.0, "scale": [0.3, 0.8], "curve": "none", "sprite": &"drops", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true}]},
+		{"amount": 6, "life": 1.4, "vel": [1.0, 4.0], "spread": 40.0, "gravity": 14.0, "scale": [0.3, 0.8], "curve": "none", "sprite": &"strands", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true}]},
 	&"dust_column": {"pool": 8, "layers": [
 		{"amount": 34, "life": 15.0, "vel": [12.0, 46.0], "spread": 28.0, "drag": 0.03, "rise": 2.2, "scale": [22.0, 48.0], "curve": "swell", "puff": &"billow", "from": 0.35, "colors": [Color(0.52, 0.48, 0.43, 0.0), Color(0.52, 0.48, 0.43, 0.85), Color(0.5, 0.47, 0.43, 0.45), Color(0.49, 0.46, 0.43, 0.0)], "sphere": 12.0, "soft": 6.0}]},
 	&"smoke_screen": {"pool": 3, "layers": [
@@ -275,7 +278,7 @@ const CONTINUOUS: Dictionary = {
 	&"fire_tongues": {"amount": 11, "life": 1.0, "vel": [1.0, 4.0], "spread": 6.0, "drag": 0.2, "rise": 3.0, "scale": [2.0, 3.8], "curve": "puff", "puff": &"tongue", "tall": 2.0, "turn": 8.0, "heat": 3.5, "cool": [0.5, 1.0], "colors": [Color(0.1, 0.09, 0.09, 0.0), Color(0.1, 0.09, 0.09, 0.3), Color(0.12, 0.11, 0.11, 0.0)], "box": Vector3(2.0, 0.5, 2.0)},
 	&"fire_embers": {"amount": 30, "life": 4.0, "vel": [3.0, 9.0], "spread": 25.0, "gravity": -2.0, "scale": [0.06, 0.15], "curve": "shrink", "colors": [Color(1.0, 0.75, 0.3), Color(1.0, 0.35, 0.05, 0.0)], "blend": "add", "energy": 6.0, "sphere": 2.0, "damping": 0.3},
 	&"smoke_column": {"amount": 26, "life": 10.0, "vel": [6.0, 14.0], "spread": 12.0, "drag": 0.03, "rise": 6.0, "carry": 0.2, "scale": [11.0, 27.0], "curve": "swell", "puff": &"billow", "from": 0.4, "colors": [Color(0.09, 0.085, 0.08, 0.0), Color(0.09, 0.085, 0.08, 0.85), Color(0.15, 0.145, 0.14, 0.5), Color(0.22, 0.21, 0.2, 0.0)], "sphere": 5.0, "soft": 4.0},
-	&"blood_fountain": {"amount": 90, "life": 1.8, "vel": [12.0, 26.0], "spread": 18.0, "gravity": 24.0, "scale": [0.4, 1.1], "curve": "none", "sprite": &"drops", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true, "pulse": true},
+	&"blood_fountain": {"amount": 90, "life": 1.8, "vel": [12.0, 26.0], "spread": 18.0, "gravity": 24.0, "scale": [0.4, 1.1], "curve": "none", "sprite": &"strands", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true, "pulse": true},
 	&"spark_fountain": {"amount": 50, "life": 0.6, "vel": [10.0, 26.0], "spread": 25.0, "gravity": 18.0, "scale": [0.12, 0.3], "curve": "shrink", "colors": [Color(0.8, 0.9, 1.0), Color(0.3, 0.5, 1.0, 0.0)], "blend": "add", "energy": 6.0, "pulse": true, "streak": true, "fb": &"sparks"},
 	&"coolant_spray": {"amount": 46, "life": 1.0, "vel": [16.0, 34.0], "spread": 10.0, "drag": 0.16, "rise": -0.8, "scale": [0.8, 2.6], "curve": "swell", "puff": &"wisp", "colors": [Color(0.88, 0.94, 0.98, 0.8), Color(0.88, 0.92, 0.96, 0.4), Color(0.88, 0.92, 0.96, 0.0)]},
 	&"rain": {"amount": 2500, "life": 1.2, "vel": [55.0, 65.0], "spread": 3.0, "gravity": 0.0, "scale": [0.08, 0.12], "curve": "none", "colors": [Color(0.7, 0.75, 0.8, 0.45), Color(0.7, 0.75, 0.8, 0.45)], "blend": "mix", "dir": Vector3(0.1, -1, 0), "box": Vector3(90, 2, 90)},
@@ -593,6 +596,9 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 		m.sub_emitter_amount_at_collision = 1
 		var sl: Dictionary = SPLASH.duplicate()
 		sl["fluid"] = fluid_id
+		if fluid_id == &"blood":
+			sl["sprite"] = &"star"
+			sl["curve"] = "puff"
 		var sub: GPUParticles3D = make_particles(sl, particle_mult, false)
 		sub.name = "Splash"
 		sub.visibility_aabb = p.visibility_aabb
@@ -628,38 +634,21 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 			_draw_cache[pk] = card
 		p.draw_pass_1 = _draw_cache[pk] as Mesh
 		return p
-	var trail: bool = float(layer.get("trail", 0.0)) > 0.0
-	if trail:  # strands: lit ribbons that stretch behind their heads and break when they die
-		p.trail_enabled = true
-		p.trail_lifetime = float(layer["trail"])
-		stretch = false
-		streak = false
-
+	if layer.has("gib"):
+		p.draw_pass_1 = _gib(layer["gib"] as StringName)
+		return p
 	var energy: float = float(layer.get("energy", 1.0))
-	var key: String = "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [String(layer.get("blend", "mix")), str(layer.get("collide", false)),
-		fb_kind, sprite, fluid_id, streak, trail, energy, layer.has("cabin")]
+	var key: String = "%s|%s|%s|%s|%s|%s|%s|%s" % [String(layer.get("blend", "mix")), str(layer.get("collide", false)),
+		fb_kind, sprite, fluid_id, streak, energy, layer.has("cabin")]
 	if not _draw_cache.has(key):
-		var q: PrimitiveMesh
-		if trail:
-			q = _ribbon()
-		else:
-			var quad := QuadMesh.new()
-			quad.size = SPARK if streak else (STRETCH if stretch else Vector2.ONE)
-			q = quad
+		var q := QuadMesh.new()
+		q.size = SPARK if streak else (STRETCH if stretch else Vector2.ONE)
 		var dm := StandardMaterial3D.new()
 		dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		dm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 		dm.billboard_keep_scale = true  # else every particle draws at 1 m
 		dm.vertex_color_use_as_albedo = true
 		dm.albedo_color = Color(energy, energy, energy).linear_to_srgb()  # the shader gets it linear again
-		if trail:  # lit and glossy along the strand, seen from both sides
-			dm.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-			dm.use_particle_trails = true
-			dm.cull_mode = BaseMaterial3D.CULL_DISABLED
-			dm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
-			dm.roughness = fluid.fresh_roughness if fluid else 0.2
-			dm.metallic_specular = fluid.specular if fluid else 0.6
-			dm.vertex_color_is_srgb = true
 		if sprite != &"":
 			# Lit, glossy, with the sprite's normal map (spec v2.2 3.2).
 			var sp: Array = SPRITES[sprite]
@@ -709,6 +698,23 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 		_draw_cache[key] = q
 	p.draw_pass_1 = _draw_cache[key] as Mesh
 	return p
+
+
+## What is torn out of a kaiju ("flesh" or "bone"): a mesh of all its shapes.
+static func _gib(kind: StringName) -> Mesh:
+	if not _draw_cache.has(kind):
+		var root: Node = (load(GIBS_PATH) as PackedScene).instantiate()
+		var mesh: Mesh = (root.get_node(NodePath(String(kind).capitalize())) as MeshInstance3D).mesh
+		root.free()
+		var m := ShaderMaterial.new()
+		m.shader = GIB_SHADER
+		m.set_shader_parameter(&"shapes", 5.0 if kind == &"flesh" else 4.0)
+		m.set_shader_parameter(&"blood", FluidProfile.get_profile(&"blood").venous)
+		m.set_shader_parameter(&"grain_h", load("res://assets/textures/materials/flesh_hide_height.jpg"))
+		m.set_shader_parameter(&"grain_n", load("res://assets/textures/materials/lava_crust_normal.jpg"))
+		mesh.surface_set_material(0, m)
+		_draw_cache[kind] = mesh
+	return _draw_cache[kind] as Mesh
 
 
 ## How far something slowed by the air (`drag`, 1/m; 0: not at all) gets in `t` seconds.
@@ -763,22 +769,6 @@ static func blow(p: GPUParticles3D, wind: Vector2) -> void:
 static func pulse_pressure(t: float, duration: float, hz: float = 1.2, decay: float = 1.5) -> float:
 	var d: float = pow(clampf(1.0 - t / duration, 0.0, 1.0), decay) if duration > 0.0 else 1.0
 	return d if hz <= 0.0 else d * (0.35 + 0.65 * pow(maxf(sin(t * TAU * hz), 0.0), 2.0))
-
-
-## The strand mesh: a crossed ribbon tapering at both ends (a new one per
-## material, as the mesh holds it).
-static func _ribbon() -> RibbonTrailMesh:
-	var rm := RibbonTrailMesh.new()
-	rm.shape = RibbonTrailMesh.SHAPE_CROSS
-	rm.size = 1.0
-	rm.sections = 6
-	rm.section_segments = 1
-	var c := Curve.new()
-	c.add_point(Vector2(0.0, 0.1))
-	c.add_point(Vector2(0.3, 1.0))
-	c.add_point(Vector2(1.0, 0.15))
-	rm.curve = c
-	return rm
 
 
 ## Rescales a layer's launch speed only (fountain pressure).

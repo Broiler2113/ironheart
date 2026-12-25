@@ -12,7 +12,7 @@ uniform sampler2DArray skins : source_color, filter_linear_mipmap;
 uniform vec3 paints[8] : source_color;
 uniform float gore = 1.0;  // how bloody they may be shown
 uniform sampler2D blood_tex : filter_linear_mipmap, repeat_enable;  // spatter in its alpha
-uniform vec3 blood : source_color = vec3(0.3, 0.02, 0.02);
+uniform vec3 blood : source_color;
 varying flat vec3 paint;
 varying flat float hits;
 varying flat float layer;

@@ -1,0 +1,20 @@
+# The biped's mouth, modelled in Sculta (tools/derive_kaiju.py runs this). `gape`
+# and `tongue` lie in the sculpt's own coordinates (it faces -Y): the gape is
+# what is cut out of the head, so the lips part back to the cheeks. A fang
+# stands on the origin, its tip at z = 1, hooked towards +y; `gum` swells round
+# its root; a `string` of spit hangs between the jaws.
+#   npx -y sculta-3d@0.5.1 eval --scene --no-strict --out mouth.glb --render mouth.png tools/kaiju/lizard_mouth.sculta
+_slit = extrude2d([(-1.15, 2.485), (-1.05, 2.505), (-0.95, 2.53), (-0.87, 2.553), (-0.8, 2.581), (-0.7, 2.634), (-0.63, 2.663), (-0.615, 2.654), (-0.63, 2.645), (-0.7, 2.616), (-0.8, 2.559), (-0.87, 2.527), (-0.95, 2.5), (-1.05, 2.475), (-1.15, 2.455)], -0.3, 0.3, plane="yz")
+_hollow = icosphere(1.0, subdiv=3) | deform("noise", amount=0.08, scale=3.0, octaves=2, seed=2) | scale(0.12, 0.165, 0.072) | rot(25, 0, 0) | move(0, -0.735, 2.605)
+_gullet = tube(bezier([(0, -0.68, 2.62), (0, -0.54, 2.67), (0, -0.4, 2.6), (0, -0.3, 2.42)], segs=12), r=0.055)
+gape = _slit | add(_hollow) | add(_gullet)
+
+def fang(r, bend, lean, twist, seed) = sweep(ellipse2d(r, r*0.76, segs=10), bezier([(0, 0, -0.22), (lean*0.2, bend*0.05, 0.25), (lean*0.6, bend*0.3, 0.68), (lean, bend, 1.0)], segs=9), scales=[0.85, 1.08, 1.0, 0.8, 0.5, 0.0], twist=twist) | deform("noise", amount=r*0.1, scale=5.0, octaves=3, seed=seed) | mat("tooth", color=(0.7, 0.6, 0.42), roughness=0.35)
+fang_0 = fang(0.17, 0.2, 0.03, 15, 3)
+fang_1 = fang(0.115, 0.38, -0.08, 35, 11)
+fang_2 = fang(0.14, 0.1, 0.14, -20, 23)
+# One that broke off.
+fang_3 = fang(0.18, 0.12, 0.0, 10, 31) | cut(box(1.0, 1.0, 1.0, at=(0, 0, 1.05), rot=(18, 24, 0)))
+gum = icosphere(1.0, subdiv=1) | scale(0.25, 0.21, 0.13) | move(0, 0, -0.02) | deform("noise", amount=0.07, scale=5.0, octaves=3, seed=9) | mat("gum", color=(0.25, 0.03, 0.03), roughness=0.3)
+tongue = sweep(ellipse2d(0.056, 0.02, segs=16), bezier([(0, -0.44, 2.56), (0, -0.6, 2.66), (0.012, -0.72, 2.545), (0.02, -0.84, 2.515), (0.05, -0.93, 2.54), (0.045, -0.95, 2.62)], segs=26), scales=[1.0, 1.1, 1.2, 1.05, 0.7, 0.0], twist=14) | deform("noise", amount=0.006, scale=30.0, octaves=3, seed=4) | mat("tongue", color=(0.3, 0.04, 0.05), roughness=0.3)
+string = sweep(circle2d(0.02, segs=6), [(0, 0, 0), (0, 0, 0.12), (0, 0, 0.3), (0, 0, 0.5), (0, 0, 0.7), (0, 0, 0.88), (0, 0, 1)], scales=[3.2, 1.3, 0.6, 0.4, 0.55, 1.2, 3.0]) | mat("spit", color=(0.6, 0.55, 0.45), roughness=0.1)

@@ -67,8 +67,6 @@ func test_every_profile_loads_and_builds() -> void:
 	var arc: SprayProfile = SprayProfile.get_profile(&"arterial")
 	assert_almost_eq(arc.speed() * arc.speed() / arc.gravity, arc.arc_length, 0.01, "the launch speed carries the arc")
 	assert_almost_eq(arc.arc_length * 2.0, 40.0, 0.5, "a Large monster's arcs reach about 40 m (scale 2 doubles them)")
-	var jet: Node3D = autofree(arc.build(1.0, false))
-	assert_true((jet.get_node(^"Ribbons") as GPUParticles3D).trail_enabled, "strands trail")
 	var chunks: Node3D = autofree(SprayProfile.get_profile(&"chunk_shower").build(1.0, true))
 	assert_not_null(chunks.get_node_or_null(^"Chunks/Drip"), "chunks drip blood")
 
@@ -82,6 +80,10 @@ func test_wounds_severings_and_deaths_use_profiles() -> void:
 			eye = a
 	Combat.hit(eye, DamageInfo.make(100.0, DamageInfo.Type.KINETIC, eye.global_position, Vector3.FORWARD, null))
 	assert_eq(_grew(before, &"exit"), 1, "a weak-point hit sprays out the far side")
+	before = VfxManager.spawned.duplicate()
+	for i: int in 30:
+		Combat.hit(eye, DamageInfo.make(7.0, DamageInfo.Type.KINETIC, eye.global_position, Vector3.FORWARD, null))
+	assert_between(_grew(before, &"exit"), 1, 5, "bullets add up to a spray")
 	before = VfxManager.spawned.duplicate()
 	m.kill_part(&"left_arm")
 	assert_eq(_grew(before, &"arterial"), 2, "a severing jets from the stump and the cut end")
@@ -134,7 +136,7 @@ func test_gore_settings() -> void:
 		assert_not_null(fx, id)
 		for c: Node in fx.get_children():
 			var layer := c as GPUParticles3D
-			if layer.name == &"Ribbons" or layer.name == &"Chunks":
+			if layer.name == &"Chunks":
 				assert_false(layer.emitting, "%s: no %s on Reduced" % [id, layer.name])
 			else:
 				assert_lte(layer.amount_ratio, VfxManager.REDUCED_RATIO + 0.001, "%s halves its %s" % [id, layer.name])
@@ -174,13 +176,38 @@ func test_arterial_jets_pulse_and_die_away() -> void:
 	assert_false((jet.get_node(^"Drops") as GPUParticles3D).emitting, "and stops when its time is up")
 
 
+func test_a_gout_lands_on_the_glass_where_it_crosses_it() -> void:
+	var mech := Mech.new()
+	add_child_autofree(mech)
+	await wait_seconds(0.5)  # it settles on its feet
+	var was: Node3D = GameState.mech
+	GameState.mech = mech
+	WeatherManager.wind = Vector2.ZERO
+	var cab: Cockpit = mech.cockpit
+	var pane: GlassRegion = cab.glass_regions[0]
+	var mark: Vector3 = pane.local_center + pane.local_basis * Vector3(0.6, -0.3, 0.0)
+	# From 30 m ahead and 10 m up, there in a second.
+	var from: Vector3 = cab.to_global(mark + Vector3(4.0, 10.0, -30.0))
+	VfxManager.gouts._add(from, cab.to_global(mark) - from + Vector3.UP * BloodGouts.GRAVITY * 0.5, 0.3, 3.0, 0.0)
+	assert_true(cab.glass_state.is_clean())
+	await wait_seconds(1.3)
+	GameState.mech = was
+	assert_false(cab.glass_state.splats.is_empty(), "it lands on the glass")
+	if not cab.glass_state.splats.is_empty():
+		var s: Vector4 = cab.glass_state.splats[0]
+		assert_almost_eq((s.x - 0.5) * pane.size.x, 0.6, 0.1, "right where it came in")
+		assert_almost_eq((0.5 - s.y) * pane.size.y, -0.3, 0.1)
+		assert_eq(cab.glass_state.splat_ways[0].w, 0.0, "on that pane")
+		assert_gt(cab.glass_state.splat_ways[0].y, 0.0, "drawn out downwards, the way it fell")
+
+
 func test_landings_leave_blood_that_persists() -> void:
 	var before: int = int(VfxManager.spawned.get(&"decal_blood", 0)) + int(VfxManager.spawned.get(&"decal_pool", 0))
 	VfxManager.spray(&"fan", Vector3(5.0, 15.0, 5.0), Vector3(0.3, 1.0, 0.0).normalized(), 1.0)
 	await wait_seconds(4.0)
 	var placed: Array[Decal] = []
 	for d: Decal in VfxManager._decals:
-		if d.visible and String(d.get_meta(&"kind", &"")) in ["blood", "pool"]:
+		if d.visible and String(d.get_meta(&"kind", &"")) in ["blood", "pool", "streak"]:
 			placed.append(d)
 	assert_gt(int(VfxManager.spawned.get(&"decal_blood", 0)) + int(VfxManager.spawned.get(&"decal_pool", 0)), before, "the spray came down")
 	assert_false(placed.is_empty())

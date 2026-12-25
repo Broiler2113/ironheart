@@ -68,7 +68,7 @@ var _owner_target: Node = null
 var _hide: ShaderMaterial
 var _belly: ShaderMaterial
 var _skin_mats: Array[ShaderMaterial] = []  ## one per skin mesh, for its marks
-var _bone: ShaderMaterial
+var _plain: Dictionary[StringName, ShaderMaterial] = {}  ## bone, tooth, spit...: by organic id, as the model asks
 var _osteoderm: ShaderMaterial
 var _wound: ShaderMaterial
 var _core_mat: ShaderMaterial
@@ -166,7 +166,6 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 	_belly = _organic(&"hide_membrane" if _plan == BodyPlan.Style.FLYER else &"belly",
 		Color.from_hsv(fposmod(hue + 0.08, 1.0), 0.17, 0.23) if hue > 0.0 else Color.TRANSPARENT)
 	_variants(stats, [_hide, _belly])
-	_bone = _organic(&"bone")
 	_osteoderm = _organic(&"plate")
 	_wound = _organic(&"wound")
 	_core_mat = _organic(&"core")
@@ -274,7 +273,7 @@ func _build_model(stats: MonsterStats) -> void:
 		st.visible = false
 		stumps[id] = st
 
-	for m: ShaderMaterial in [_hide, _belly, _bone, _osteoderm, _wound, _core_mat, _eye_mat]:
+	for m: ShaderMaterial in [_hide, _belly, _osteoderm, _wound, _core_mat, _eye_mat]:
 		m.set_shader_parameter(&"skinned", true)
 	_eye_mat.set_shader_parameter(&"pupils", [Vector4(sk[&"eye_l"].x, sk[&"eye_l"].y, sk[&"eye_l"].z, model.height * 0.008),
 		Vector4(sk[&"eye_r"].x, sk[&"eye_r"].y, sk[&"eye_r"].z, model.height * 0.008)])
@@ -315,10 +314,13 @@ func _build_model(stats: MonsterStats) -> void:
 				mat = _eye_mat
 			&"core":
 				mat = _core_mat
-			&"bone":
-				mat = _bone
-			_:
+			&"wound":
 				mat = _wound
+			_:
+				if not _plain.has(slot):
+					_plain[slot] = _organic(slot)
+					_plain[slot].set_shader_parameter(&"skinned", true)
+				mat = _plain[slot]
 		mi.material_override = mat
 		mi.layers = Layers.RENDER_CREATURES
 		mi.set_instance_shader_parameter(&"seed", _skin_seed)
@@ -878,7 +880,7 @@ func _exit_tree() -> void:
 
 ## Glow and rib opening follow how exposed the core is (0..1, 1 = open).
 func set_core_exposure(exposure: float, forced_open: bool) -> void:
-	_core_mat.set_shader_parameter(&"emission_energy", lerpf(0.8, 7.0, exposure))
+	_core_mat.set_shader_parameter(&"emission_energy", lerpf(0.9, 7.0, exposure))
 	_core_glow = lerpf(0.6, 5.0, exposure)
 	_core_open_target = forced_open
 

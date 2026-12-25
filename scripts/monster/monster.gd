@@ -30,6 +30,8 @@ var _fell: bool = false
 var _fall_side: float = 1.0  ## +1 topples toward local +X
 var _ooze_t: float = 0.0
 var _pool_t: float = 0.0
+var _burst: Dictionary = {}  ## part -> thirds of its flesh at whose loss it has burst
+var _bled: float = 0.0  ## damage to weak points since the last spray out of one
 var _rng := RandomNumberGenerator.new()
 var _shape: CollisionShape3D = null
 var _proxy_local: Array = []  ## HitProxy.local_capsule, measured on first use
@@ -132,7 +134,7 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	var r: Dictionary = model.apply_hit(id, info, zone)
 	if info.source == GameState.mech and RunState.active:
 		RunState.record_player_damage(info.type, float(r["damage"]))
-	_hit_gore(kind, info, float(r["damage"]))
+	_hit_gore(id, kind, info, float(r["damage"]))
 	_mark(collider as Node3D, info, float(r["damage"]))
 	var t_kind: StringName = &"weakpoint" if kind == DamageInfo.Hit.WEAK else (&"armor" if kind == DamageInfo.Hit.ARMOR else &"flesh")
 	ImpactDirector.trigger(&"hit", StringName("hit_" + String(t_kind)), info.position, info.direction, float(r["damage"]), t_kind, info.source, {"part_id": id})
@@ -151,9 +153,10 @@ func _mark(hitbox: Node3D, info: DamageInfo, dmg: float) -> void:
 
 ## Impact gore scaled by damage (spec v2.3 8.1): a puff on flesh, a fan
 ## spray from heavy flesh hits, an exit spray through a weak point (back at a
-## close shooter, strands when heavy), bone shards from heavy hits. The
-## sprays trace where their blood lands.
-func _hit_gore(kind: int, info: DamageInfo, dmg: float) -> void:
+## close shooter, strands when heavy; bullets add up to one), bone shards from heavy hits; and with
+## every third of a part's flesh gone its wound gives way. The sprays' gouts
+## are the blood that lands.
+func _hit_gore(id: StringName, kind: int, info: DamageInfo, dmg: float) -> void:
 	if dmg <= 0.0:
 		return
 	var s: float = clampf(sqrt(dmg / stats.gore_ref_damage), 0.3, 3.0)
@@ -162,6 +165,10 @@ func _hit_gore(kind: int, info: DamageInfo, dmg: float) -> void:
 	if kind == DamageInfo.Hit.FLESH or kind == DamageInfo.Hit.WEAK:
 		VfxManager.spawn(&"blood_puff", info.position, back, s)
 	if kind == DamageInfo.Hit.WEAK:
+		_bled += dmg
+	if _bled >= stats.gore_ref_damage:
+		_bled = 0.0
+		s = maxf(s, 1.0)
 		var src := info.source as Node3D
 		VfxManager.spray(&"exit", info.position, -back, s * spray_scale(), null,
 			src.global_position if is_instance_valid(src) else Vector3.INF)
@@ -171,6 +178,17 @@ func _hit_gore(kind: int, info: DamageInfo, dmg: float) -> void:
 		VfxManager.spray(&"fan", info.position, back, s * spray_scale())
 	if heavy:
 		VfxManager.spawn(&"bone_shards", info.position, back, s)
+	var third: int = floori((1.0 - model.fraction(id)) * 3.0)
+	if third > int(_burst.get(id, 0)) and kind != DamageInfo.Hit.ARMOR:
+		_burst[id] = third
+		_erupt(id, info.position, back)
+
+
+## A wound gives way: flesh and blood burst out of it, and for a moment it pumps.
+func _erupt(id: StringName, at: Vector3, out: Vector3) -> void:
+	VfxManager.spray(&"fan", at, out, 1.5 * spray_scale())
+	VfxManager.spray(&"chunk_shower", at, out, spray_scale())
+	VfxManager.spray(&"arterial", at, (out + Vector3.UP * 0.5).normalized(), 0.7 * spray_scale(), body.aim_nodes[id] as Node3D, Vector3.INF, 2.5)
 
 
 ## Sprays grow with the monster (spec v2.3 8.2): 1 at 40 m tall.

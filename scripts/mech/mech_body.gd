@@ -218,6 +218,9 @@ func _material(tex: String, tint: Color) -> ShaderMaterial:
 		var path: String = "res://assets/textures/mech/%s_%s.%s" % [tex, map, "jpg" if tex == "pipe" else "png"]
 		if ResourceLoader.exists(path):
 			m.set_shader_parameter(StringName(map + "_tex"), load(path))
+	m.set_shader_parameter(&"splat_tex", load(EffectLibrary.BLOOD_DIR + "splats.png"))
+	m.set_shader_parameter(&"run_tex", load(EffectLibrary.BLOOD_DIR + "glass_run.png"))
+	m.set_shader_parameter(&"blood", FluidProfile.get_profile(&"blood").fresh)
 	return m
 
 

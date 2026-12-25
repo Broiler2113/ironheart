@@ -239,6 +239,8 @@ extends Resource
 @export var finisher_lock_time: float
 @export var finisher_charge_time: float
 @export var finisher_recover_time: float
+## How fast (m/s) the thrust throws the mech back, out from under the body.
+@export var finisher_push: float
 
 @export_group("Support")
 ## Supports carried into a fight (spec v2 10.1; relics add more).

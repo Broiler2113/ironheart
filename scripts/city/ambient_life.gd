@@ -392,6 +392,7 @@ static func _car_meshes(cfg: AmbientConfig) -> Array[ArrayMesh]:
 		mat.set_shader_parameter(&"paints", cfg.car_colors)
 		mat.set_shader_parameter(&"gore", VfxManager.gore_scale())
 		mat.set_shader_parameter(&"blood_tex", load(SPATTER))
+		mat.set_shader_parameter(&"blood", FluidProfile.get_profile(&"blood").venous)
 		mats.append(mat)
 		var arrays: Array = []
 		arrays.resize(Mesh.ARRAY_MAX)
@@ -471,6 +472,7 @@ static func _people_mesh(cfg: AmbientConfig, far: String) -> ArrayMesh:
 	mat.set_shader_parameter(&"styles", _styles(cfg))
 	mat.set_shader_parameter(&"gore", VfxManager.gore_scale())
 	mat.set_shader_parameter(&"blood_tex", load(SPATTER))
+	mat.set_shader_parameter(&"blood", FluidProfile.get_profile(&"blood").venous)
 	var mesh := base.duplicate() as ArrayMesh
 	mesh.surface_set_material(0, mat)
 	return mesh

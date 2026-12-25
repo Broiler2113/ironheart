@@ -1,0 +1,23 @@
+# What is torn out of a kaiju, modelled in Sculta (tools/derive_gibs.py runs
+# this): frayed bundles of muscle, a ragged sheet of hide with meat under it,
+# shreds round a snapped bone, a sinew, and splinters of bone, each about 1
+# across. A part is what its name says last (flesh, hide, bone).
+#   npx -y sculta-3d@0.5.1 eval --scene --no-strict --out gibs.glb --render gibs.png --view quad tools/kaiju/gibs.sculta
+def frac(x) = x - x // 1
+def rnd(i, s) = frac(sin(i*12.99 + s*78.23)*437.58)
+def fibre(i, s, l, w, r) = sweep(ellipse2d(r*(0.7+rnd(i, s)*0.7), r*(0.35+rnd(i, s+1)*0.3), segs=5), bezier([(-l*(0.35+0.5*rnd(i, s+2)), w*(rnd(i, s+3)-0.5)*2.6, w*(rnd(i, s+4)-0.5)*2.6), (-l*0.2, w*(rnd(i, s+5)-0.5)*1.5, w*(rnd(i, s+6)-0.5)*1.5), (l*0.2, w*(rnd(i, s+7)-0.5)*1.5, w*(rnd(i, s+8)-0.5)*1.5), (l*(0.35+0.5*rnd(i, s+9)), w*(rnd(i, s+10)-0.5)*3.2, w*(rnd(i, s+11)-0.5)*3.2)], segs=6), scales=[0.0, 0.8, 1.25, 1.1, 0.6, 0.0], twist=50*(rnd(i, s+12)-0.5))
+def rag(n, s, r, t) = extrude2d([(r*(0.62+0.5*rnd(i, s)*rnd(i+3, s))*cos((i+0.7*rnd(i, s+1))*2*pi/n), r*(0.62+0.5*rnd(i, s)*rnd(i+3, s))*sin((i+0.7*rnd(i, s+1))*2*pi/n)*0.7) for i in range(n)], -t, t)
+def snapped(r, l, seed) = cyl(r, l, segs=8) | cut(box(1, 1, 1, at=(0, 0, l*0.5+0.42), rot=(38, 14, 0))) | cut(box(1, 1, 1, at=(0.1, 0.1, l*0.5+0.4), rot=(-30, 30, 0))) | cut(box(1, 1, 1, at=(0.1, 0, -l*0.5-0.42), rot=(-30, 24, 0))) | deform("noise", amount=r*0.35, scale=4.0, octaves=2, seed=seed)
+
+flesh_0 = union([fibre(i, 1, 1.15, 0.2, 0.13) for i in range(9)]) | deform("noise", amount=0.05, scale=5.0, octaves=2, seed=3)
+flesh_1 = union([fibre(i, 5, 0.8, 0.26, 0.15) for i in range(8)]) | deform("bend", angle=60, axis="x") | deform("noise", amount=0.05, scale=5.0, octaves=2, seed=5)
+flesh_2_hide = rag(26, 2, 0.6, 0.03) | deform("noise", amount=0.2, scale=1.7, octaves=3, seed=11) | move(0, 0, 0.1)
+flesh_2 = union([fibre(i, 9, 0.7, 0.32, 0.13) for i in range(8)]) | scale(1, 1, 0.45) | deform("noise", amount=0.2, scale=1.7, octaves=3, seed=11)
+flesh_3 = union([fibre(i, 13, 0.75, 0.2, 0.11) for i in range(6)]) | rot(0, 25, 0)
+flesh_3_bone = snapped(0.1, 1.3, 5) | rot(0, 68, 12)
+flesh_4 = union([fibre(i, 21, 1.35, 0.1, 0.07) for i in range(4)]) | deform("noise", amount=0.1, scale=2.0, octaves=2, seed=7)
+
+bone_0 = sweep(ellipse2d(0.13, 0.05, segs=6), bezier([(-0.6, 0, 0), (-0.2, 0.08, 0.05), (0.2, 0.06, 0.05), (0.65, -0.04, 0)], segs=8), scales=[0.0, 0.9, 1.1, 0.4, 0.0], twist=30) | deform("noise", amount=0.07, scale=6.0, octaves=2, seed=3)
+bone_1 = sweep(ellipse2d(0.055, 0.04, segs=5), bezier([(-0.7, 0, 0), (-0.2, 0.03, 0.06), (0.3, -0.03, 0.04), (0.7, 0.04, 0)], segs=6), scales=[0.0, 1.0, 0.7, 0.0]) | deform("noise", amount=0.03, scale=6.0, octaves=2, seed=9)
+bone_2 = snapped(0.15, 0.95, 13) | rot(0, 90, 0)
+bone_3 = rag(9, 4, 0.42, 0.035) | deform("noise", amount=0.12, scale=2.5, octaves=2, seed=21)

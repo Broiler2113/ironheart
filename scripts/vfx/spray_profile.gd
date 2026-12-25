@@ -4,7 +4,8 @@ extends Resource
 ## strands, curtains, mist, chunk showers and the blood storm are all these
 ## fields in `data/vfx/sprays/<id>.tres`. `build` turns one into effect
 ## layers (EffectLibrary.make_particles); `VfxManager.spray` spawns it,
-## pushes it with the wind, pulses a jet and traces where its drops land.
+## pushes it with the wind, pulses a jet and throws its gouts (BloodGouts):
+## the big strands, and all of the blood that lands.
 
 const DIR: String = "res://data/vfx/sprays/"
 ## Every profile (prewarmed behind the loading screen; tests walk them).
@@ -30,15 +31,13 @@ const FULL_SCALE: float = 2.0
 @export var sheet: float  ## curtain width (m): drops leave along a line across the spray
 @export var area: float  ## storm radius (m): drops fall from a disc this wide
 @export var height: float  ## storm: how high above the spawn point the drops start (m)
-@export var ribbons: int  ## strands per burst: trails that stretch and break
-@export var ribbon_time: float  ## how long a strand trails behind its head (s)
 @export var mist: int  ## aerosol cards drifting with the wind
 @export var chunks: int  ## flesh and bone fragments, each dripping a blood trail
 @export var back_splash: float  ## exit sprays: scale of a fan thrown back at a shooter within back_range
 @export var back_range: float  ## m
-@export var splats: int  ## landing points traced per burst: ground splats and pools, streaks down walls, the mech
-@export var splat_size: float  ## m, at scale 1
-@export var glass: float  ## splatter on the mech's glass when the spray reaches it (0 to 1)
+@export var gouts: float  ## strands thrown out per burst, or a second for a jet or shower at full pressure
+@export var aimed: float  ## the share of them thrown at a mech within reach (0 to 1)
+@export var splat_size: float  ## what one leaves where it lands (m), at scale 1
 
 static var _cache: Dictionary = {}
 
@@ -60,13 +59,13 @@ func flight() -> float:
 	return sqrt(2.0 * height / maxf(gravity, 0.1)) + 0.6 if kind == &"storm" else 1.41 * speed() / maxf(gravity, 0.1) + 1.2
 
 
-## The effect layers, named Drops, Ribbons, Mist and Chunks.
+## The effect layers, named Drops, Mist and Chunks.
 func layers() -> Dictionary:
 	var v: float = speed()
 	var out: Dictionary = {}
 	if droplets > 0:
 		var d: Dictionary = {"amount": droplets, "life": flight(), "vel": [v * 0.7, v], "spread": spread, "gravity": gravity,
-			"damping": drag, "scale": [size_min, size_max], "curve": "none", "sprite": &"drops", "fluid": &"blood",
+			"damping": drag, "scale": [size_min, size_max], "curve": "none", "sprite": &"strands", "fluid": &"blood",
 			"alpha": [1.0, 1.0], "splash": true}
 		if sheet > 0.0:
 			d["box"] = Vector3(sheet * 0.5, 0.4, 0.4)
@@ -74,20 +73,16 @@ func layers() -> Dictionary:
 			d["box"] = Vector3(area, 1.0, area)
 			d["vel"] = [0.0, 3.0]
 		out[&"Drops"] = d
-	if ribbons > 0:
-		out[&"Ribbons"] = {"amount": ribbons, "life": flight() * 0.6, "vel": [v * 0.55, v * 0.85], "spread": spread * 0.7,
-			"gravity": gravity, "damping": drag, "scale": [size_min * 0.5, size_max * 0.5], "curve": "none",
-			"fluid": &"blood", "alpha": [1.0, 0.0], "trail": ribbon_time}
 	if mist > 0:
 		var m: Dictionary = {"amount": mist, "life": 2.6, "vel": [1.0, 5.0], "spread": 90.0, "gravity": 0.5,
-			"scale": [size_max * 5.0, size_max * 12.0], "curve": "grow", "sprite": &"mist", "fluid": &"blood",
-			"alpha": [0.55, 0.0], "sphere": 1.5 + sheet * 0.3}
+			"scale": [size_max * 5.0, size_max * 12.0], "curve": "grow", "sprite": &"fine", "fluid": &"blood",
+			"alpha": [0.9, 0.0], "sphere": 1.5 + sheet * 0.3}
 		if area > 0.0:  # a storm's haze sinks through the whole shower
 			m.merge({"box": Vector3(area, 1.0, area), "vel": [8.0, 14.0], "spread": 15.0, "gravity": gravity * 0.2, "life": flight()}, true)
 		out[&"Mist"] = m
 	if chunks > 0:
 		out[&"Chunks"] = {"amount": chunks, "life": 2.6, "vel": [v * 0.4, v * 0.8], "spread": spread + 25.0, "gravity": 30.0,
-			"scale": [0.8, 2.0], "curve": "none", "sprite": &"chunks", "colors": [Color(0.9, 0.78, 0.76), Color(0.55, 0.42, 0.4)],
+			"scale": [0.8, 2.0], "curve": "none", "gib": &"flesh",
 			"collide": true, "bounce": 0.15, "drip": 14.0}
 	return out
 

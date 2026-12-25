@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://jrqdku57woof"
-path="res://.godot/imported/prop_canopy_modular_electricity_poles_diff_1k.jpg-6148d7a91cfdb2f0dd372f8ada392ea0.ctex"
+path.s3tc="res://.godot/imported/prop_canopy_modular_electricity_poles_diff_1k.jpg-6148d7a91cfdb2f0dd372f8ada392ea0.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c780b96d73a8f488de407c7779287304"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/city/prop_canopy_modular_electricity_poles_diff_1k.jpg"
-dest_files=["res://.godot/imported/prop_canopy_modular_electricity_poles_diff_1k.jpg-6148d7a91cfdb2f0dd372f8ada392ea0.ctex"]
+dest_files=["res://.godot/imported/prop_canopy_modular_electricity_poles_diff_1k.jpg-6148d7a91cfdb2f0dd372f8ada392ea0.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

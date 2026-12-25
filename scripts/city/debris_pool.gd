@@ -51,11 +51,11 @@ var _shed: Array[Node] = []  ## what shed each chunk (it does not hurt them)
 var _order: Array[int] = []  ## active bodies, oldest first
 var _queue: Array[Dictionary] = []  ## spawns waiting for a body
 var _mats: Dictionary = {}  ## rgba32 -> material (a handful of facade tints)
-## The pieces' and the rebar's real meshes (tools/derive_city_kit.py: a
-## rock and a threaded bolt fitted to the unit cube, scaled to each box).
+## The pieces' and the rebar's real meshes (tools/derive_city_kit.py: broken
+## concrete and a threaded bolt fitted to the unit cube, scaled to each box).
 const RUBBLE_PATH: String = "res://assets/models/city/rubble.glb"
-## The rock's and the bolt's texture mean albedo: tints divide by them.
-const ROCK_ALBEDO := Color(0.47, 0.38, 0.30)
+## The concrete's and the bolt's texture mean albedo: tints divide by them.
+const CHUNK_ALBEDO := Color(0.61, 0.57, 0.54)
 const BOLT_ALBEDO := Color(0.47, 0.45, 0.42)
 var _mesh: Mesh = null
 var _rubble_mat: StandardMaterial3D = null
@@ -945,7 +945,7 @@ func _hit_building(b: Building, i: int) -> void:
 func _mat_for(color: Color) -> StandardMaterial3D:
 	var key: int = color.to_rgba32()
 	if not _mats.has(key):
-		_mats[key] = _tinted(_mesh, color.darkened(0.15), ROCK_ALBEDO)
+		_mats[key] = _tinted(_mesh, color.darkened(0.15), CHUNK_ALBEDO)
 	return _mats[key] as StandardMaterial3D
 
 

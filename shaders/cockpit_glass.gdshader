@@ -1,10 +1,12 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 
+#include "res://shaders/blood.gdshaderinc"
+
 // Windshield layer (spec 7.2), driven by GlassState through the Cockpit:
-// star cracks, acid / dirt / dust films, blood splats (sourced shapes that
-// run down the glass and darken from fresh to dried along the blood
-// FluidProfile), blood smeared by the wiper (a sourced smear in polar
+// star cracks, dirt / dust films, splats of blood, acid and mud (sourced
+// shapes drawn out the way they flew, that run down the glass; blood darkens
+// from fresh to dried along its FluidProfile), blood smeared by the wiper (a sourced smear in polar
 // coordinates around its pivot), the wiper blade while it sweeps, heat shimmer when overheated, a
 // reflection of the interior light and speed lines at high speed (spec v2
 // 7.1: streaks rushing out from the screen centre). UV (0,0) is the top left as seen
@@ -13,7 +15,6 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabl
 uniform vec4 cracks[8];  // uv.x, uv.y, size, seed
 uniform int crack_count = 0;
 uniform float blood = 0.0;
-uniform float acid = 0.0;
 uniform float dirt = 0.0;
 uniform float dust = 0.0;
 uniform float streaks = 0.0;
@@ -26,7 +27,9 @@ uniform float speed_lines = 0.0;
 uniform float daylight = 1.0;  // how lit what sticks to the glass is
 uniform vec3 light_color = vec3(0.75, 0.85, 1.0);
 uniform float light_energy = 0.6;
-uniform float aspect = 2.5;
+instance uniform float aspect = 2.5;  // the pane's width over its height
+instance uniform float tall = 1.9;  // its height (m)
+instance uniform float pane = 0.0;  // which one it is
 uniform float in_front = 1.0;  // Cockpit.IN_FRONT
 uniform sampler2D screen : hint_screen_texture, filter_linear;
 uniform sampler2D scratch_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
@@ -34,20 +37,19 @@ uniform sampler2D frost_tex : hint_default_black, filter_linear_mipmap, repeat_e
 uniform sampler2D rain_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D crack_tex : hint_default_black, filter_linear_mipmap;  // 2x1 atlas
 uniform bool has_glass_maps = false;
-uniform vec4 splats[16];  // uv.x, uv.y, size (UV height), atlas cell
-uniform float splat_age[16];
+uniform vec4 splats[32];  // uv.x, uv.y, size (m), atlas cell + 16 x (0 blood, 1 acid, 2 mud)
+uniform vec4 splat_way[32];  // the way it flew over the glass (x right, y down), how far that drew it out, its pane
+uniform float splat_age[32];
 uniform int splat_count = 0;
-uniform sampler2D splat_tex : hint_default_black, filter_linear_mipmap;  // 4x4 atlas
-uniform sampler2D run_tex : hint_default_black, filter_linear_mipmap;
-uniform sampler2D smear_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
-uniform vec3 blood_fresh : source_color = vec3(0.48, 0.04, 0.03);
-uniform vec3 blood_venous : source_color = vec3(0.25, 0.02, 0.02);
-uniform vec3 blood_dried : source_color = vec3(0.16, 0.065, 0.04);
+uniform float wipe_time = 0.9;
+uniform sampler2D smear_tex : hint_default_black, filter_linear_mipmap, repeat_enable;  // the wiper's strokes, the edge at 0.5
+uniform vec3 blood_fresh : source_color;
+uniform vec3 blood_venous : source_color;
+uniform vec3 blood_dried : source_color;
 uniform float venous_time = 4.0;
 uniform float dry_time = 60.0;
-// A run reaches RUN_LEN splat sizes below its splat after RUN_TIME seconds.
-const float RUN_TIME = 8.0;
-const float RUN_LEN = 3.0;
+const float SPREADS = 0.09;  // s from the hit to the whole splat
+const float RUN_LEN = 1.5;  // a drip gets this many splat sizes long, slower and slower
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -110,11 +112,14 @@ void fragment() {
 	vec2 q = vec2((uv.x - 0.5) * aspect, 1.08 - uv.y);
 	float ang = atan(q.y, q.x);
 	float keep = 1.0;
+	float since = 1e6;  // s since the blade passed here: what landed later is still there
 	float blade = 0.0;
 	if (wipe >= 0.0) {
 		float t = wipe < 0.5 ? wipe * 2.0 : 2.0 - wipe * 2.0;
 		float theta = t * 3.14159;
 		keep = wipe < 0.5 ? step(theta, ang) : 0.0;
+		float pass = ang / 6.28318;
+		since = keep > 0.5 ? since : (wipe - (wipe > 1.0 - pass ? 1.0 - pass : pass)) * wipe_time;
 		vec2 dir = vec2(cos(theta), sin(theta));
 		float along = dot(q, dir);
 		blade = (1.0 - smoothstep(0.008, 0.016, abs(q.x * dir.y - q.y * dir.x))) * step(0.1, along) * step(along, 1.7);
@@ -135,38 +140,35 @@ void fragment() {
 	float resid = streaks + (1.0 - keep) * blood * residue;
 	if (resid > 0.001) {
 		float sm = texture(smear_tex, vec2(length(q) / 1.7, ang / 3.14159)).r;
-		over(c, blood_dried, clamp(resid, 0.0, 1.0) * smoothstep(0.15, 0.7, sm) * 0.6);
+		over(c, blood_dried, clamp(resid * 1.5, 0.0, 1.0) * smoothstep(0.42, 0.58, sm) * 0.75);
 	}
-	if (acid > 0.001) {
-		float am = smoothstep(1.0 - acid * 0.8, 1.06 - acid * 0.8, fbm(p * 3.5 + 11.7)) * keep;
-		over(c, vec3(0.1, 0.42, 0.012), am * 0.6);
-	}
+	float gore = 0.0;  // the glass's own marks hardly show on it
+	float px = length(vec2(length(dFdx(p)), length(dFdy(p)))) * 0.7 * tall;  // m a pixel covers
 	for (int i = 0; i < splat_count; i++) {
 		vec4 s = splats[i];
-		vec2 d = (uv - s.xy) * vec2(aspect, 1.0) / s.z;
-		if (abs(d.x) > 0.5 || d.y < -0.5 || d.y > 0.8 + RUN_LEN) {
+		vec4 way = splat_way[i];
+		vec2 d = (p - s.xy * vec2(aspect, 1.0)) * tall / s.z;  // in splat sizes, y down
+		if (way.w != pane || splat_age[i] > since || abs(d.x) > 0.8 || d.y < -0.8 || d.y > 1.0 + RUN_LEN) {
 			continue;
 		}
+		float kind = floor(s.w / 16.0);
+		float cell = mod(s.w, 16.0);
 		float age = splat_age[i];
-		float m = 0.0;
-		if (d.y < 0.5) {
-			vec2 cell = vec2(mod(s.w, 4.0), floor(s.w / 4.0));
-			m = texture(splat_tex, (cell + d + 0.5) * 0.25).r;
+		float soft = blood_edge(px / s.z);
+		vec2 e = vec2(-way.y * d.x + way.x * d.y, (-way.x * d.x - way.y * d.y) / way.z) / mix(0.45, 1.0, smoothstep(0.0, SPREADS, age));
+		float m = splat_at(cell, e, px / s.z);
+		// Drips from under its heavy end, straight down whatever way it flew.
+		vec2 heart = cell > 3.5 ? -way.xy * 0.22 * way.z : vec2(0.0);
+		for (int k = 0; k < (kind > 1.5 || cell > 11.5 ? 0 : 2); k++) {
+			float hk = hash(s.xy * 9.0 + float(k) * 3.7);
+			float len = RUN_LEN * (1.0 - exp(-max(age - 0.3, 0.0) * (0.25 + 0.5 * kind))) * (0.2 + 0.8 * hash(s.yx * 7.0 + float(k) * 1.3));
+			vec2 r = d - heart - vec2((float(k) - 0.5) * 0.2 + (hk - 0.5) * 0.12, 0.05);
+			m = max(m, drip_at(floor(hk * 3.99), r, len, 0.05 + 0.05 * hk, px / s.z));
 		}
-		// Two drips per splat, each a narrow strip of the sourced run that
-		// slides further down as the splat ages.
-		for (int k = 0; k < 2; k++) {
-			float hk = hash(s.xy + float(k) * 3.7);
-			float w = 0.04 + 0.05 * hk;
-			float dx = d.x - (hk - 0.5) * 0.5;
-			float len = RUN_LEN * clamp(age / RUN_TIME, 0.0, 1.0) * (0.25 + 0.75 * hash(s.yx + float(k) * 1.3));
-			if (abs(dx) < w && d.y > 0.0 && d.y < len) {
-				float r = texture(run_tex, vec2(dx / (2.0 * w) + 0.5, 0.1 + 0.8 * d.y / RUN_LEN)).r;
-				m = max(m, r * (1.0 - smoothstep(len * 0.8, len, d.y)));
-			}
-		}
-		// Thin film glows red against the light, thick blood goes dark.
-		over(c, blood_at(age) * mix(1.0, 0.35, smoothstep(0.5, 1.0, m)), smoothstep(0.08, 0.35, m) * keep * 0.94);
+		vec3 fluid = kind < 0.5 ? blood_at(age) : (kind < 1.5 ? vec3(0.17, 0.2, 0.012) : vec3(0.07, 0.05, 0.03) * (0.5 + noise(p * 60.0)));
+		m = smoothstep(0.5 - soft, 0.5 + soft, m);
+		gore = kind < 0.5 ? max(gore, m) : gore;
+		over(c, fluid, m * (kind < 0.5 ? 0.98 : (kind < 1.5 ? 0.7 : 0.9)));
 	}
 	c.rgb *= daylight;
 	if (wet > 0.001) {
@@ -200,7 +202,7 @@ void fragment() {
 	}
 	if (has_glass_maps) {
 		float sc = texture(scratch_tex, uv).r;
-		over(c, vec3(0.84, 0.88, 0.92) * daylight, sc * (0.05 + light_energy * 0.12));
+		over(c, vec3(0.84, 0.88, 0.92) * daylight, sc * (0.05 + light_energy * 0.12) * (1.0 - 0.8 * gore));
 	}
 	// Cracks.
 	float k = 0.0;
@@ -224,7 +226,7 @@ void fragment() {
 		over(c, vec3(0.92, 0.96, 1.0), thin * dash * lit * smoothstep(0.2, 0.6, r) * speed_lines * 0.4);
 	}
 	// Interior light reflected near the top of the glass.
-	float refl = exp(-dot((uv - vec2(0.5, 0.1)) * vec2(aspect * 0.6, 2.4), (uv - vec2(0.5, 0.1)) * vec2(aspect * 0.6, 2.4))) * light_energy * 0.16;
+	float refl = exp(-dot((uv - vec2(0.5, 0.1)) * vec2(aspect * 0.6, 2.4), (uv - vec2(0.5, 0.1)) * vec2(aspect * 0.6, 2.4))) * light_energy * 0.16 * (1.0 - 0.7 * gore);
 	c.rgb += light_color * refl;
 	c.a = max(c.a, refl);
 	if (heat > 0.001) {

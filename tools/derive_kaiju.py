@@ -10,17 +10,23 @@ it so its standing height is `height` m and turn it to face Godot's -Z, build an
 armature whose bones carry MonsterBody's pivot names, weight the skin to it by
 bone heat (the jaw by a cut below the mouth line), split off what MonsterBody
 needs to hide or detach on its own (each arm and the tail end, cut on a plane
-with a cap; back plates, eyes, the core and its two rib plates as copies of the
-skin's own faces, thickened), and export the GLB. Each vertex carries its bind
+with a cap; back plates, eyes and the core as copies of the skin's own faces,
+thickened; with a `maw` the skin sinks into a raw cavity where the core's heart
+hangs behind two rows of ribs; with a `mouth` the lips are cut open back to the
+cheeks and set with fangs; both from parts modelled in Sculta,
+tools/kaiju/*.sculta), and export the GLB. Each vertex carries its bind
 position (UV, UV2.x), its part (UV2.y) and its bind normal (CUSTOM0, from
 TEXCOORD_2/3), so MasterOrganic textures, wounds and marks stay on the skin as
 it bends. Writes data/monster/models/<id>.tres (KaijuModel: hitbox radii, bone
 tips, sockets).
 """
-import bpy, bmesh, sys, json, math, os, shutil, tempfile
+import bpy, bmesh, sys, json, math, os, random, shutil, tempfile
 import numpy as np
-from mathutils import Vector, Matrix, Quaternion, Euler
+from mathutils import Vector, Matrix, Quaternion, Euler, noise
 from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sculta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC = json.load(open(sys.argv[sys.argv.index("--") + 1]))
@@ -301,9 +307,35 @@ for kt in SPEC.get("kit", []):
 body.data.remesh_voxel_size = max(body.dimensions) * SPEC.get("voxel", 0.004)
 body.data.use_remesh_fix_poles = True
 bpy.ops.object.voxel_remesh()
+MOUTH = sculta.parts(os.path.join(ROOT, "tools", "kaiju", SPEC["mouth"]["model"] + ".sculta")) if "mouth" in SPEC else {}
+bpy.context.view_layer.objects.active = body
+body.select_set(True)
+if MOUTH:
+    gape = bpy.data.objects.new("gape", MOUTH["gape"])
+    bpy.context.collection.objects.link(gape)
+    cut = body.modifiers.new("cut", "BOOLEAN")
+    cut.operation, cut.solver, cut.object = "DIFFERENCE", "FAST", gape
+    bpy.ops.object.modifier_apply(modifier="cut")
+    bpy.data.objects.remove(gape, do_unlink=True)
 dec = body.modifiers.new("dec", "DECIMATE")
-dec.ratio = min(1.0, SPEC["tris"] / max(1, 2 * len(body.data.polygons)))
+dec.ratio = min(1.0, SPEC["tris"] / max(1, sum(len(p.vertices) - 2 for p in body.data.polygons)))
 bpy.ops.object.modifier_apply(modifier="dec")
+jr = SPEC["regions"]["jaw"]
+
+
+def slit(y):
+    return float(np.interp(y, [p[0] for p in jr["slit"]], [p[1] for p in jr["slit"]]))
+
+
+if MOUTH:  # finer lips
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    near = lambda c: abs(c.x) < jr["half"] * 1.1 and -1.05 < c.y < jr["throat"][0] and abs(c.z - slit(c.y)) < 0.045
+    bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if all(near(v.co) for v in e.verts)], cuts=1, smooth=0.3,
+                              use_grid_fill=True)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    bm.to_mesh(body.data)
+    bm.free()
 
 # --- normalise: ground at z 0, centred on the pelvis, `height` tall, facing +Y
 # (glTF then faces Godot's -Z) ------------------------------------------------
@@ -383,11 +415,33 @@ def dominant(v):
 
 
 # Jaw: below a line from the hinge to the mouth's front gap, ahead of the hinge;
-# or (`centre`, `radius`) a ball, for mouthparts that hang below the head.
-jr = SPEC["regions"]["jaw"]
+# or (`centre`, `radius`) a ball, for mouthparts that hang below the head; or
+# what lies below the `slit` ([y, z] from the front to the corner of the mouth,
+# in the sculpt's coordinates), narrower than `half`, fading into the throat
+# between `throat`'s two y.
 hinge = J["Jaw"]
 jaw_g = body.vertex_groups["Jaw"]
-if "centre" in jr:
+
+
+def ramp(a, b, x):
+    t = max(0.0, min(1.0, (x - a) / (b - a)))
+    return t * t * (3.0 - 2.0 * t)
+
+
+if "slit" in jr:
+    back = N.inverted()
+    for v in body.data.vertices:
+        p = back @ v.co
+        if abs(p.x) > jr["half"] * 1.25 or p.y > jr["throat"][1]:
+            continue
+        band = 0.006 + max(0.0, p.y - jr["slit"][-1][0]) * 0.7  # the cheek stretches behind the corner
+        w = (ramp(slit(p.y) + band, slit(p.y) - band, p.z) * ramp(jr["throat"][1], jr["throat"][0], p.y)
+             * ramp(jr["half"] * 1.25, jr["half"], abs(p.x)))
+        if w > 0.0:
+            for g in v.groups:
+                g.weight *= (1.0 - w)
+            jaw_g.add([v.index], w, "ADD")
+elif "centre" in jr:
     jc, jrad = N @ Vector(jr["centre"]), jr["radius"] * s
     for v in body.data.vertices:
         d = (v.co - jc).length
@@ -507,6 +561,21 @@ def copy_faces(obj, idx, name):
     return o
 
 
+def lift_faces(idx, name):
+    """copy_faces() off the body, which loses them but for a rim under the copy."""
+    o = copy_faces(body, idx, name)
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    bm.faces.ensure_lookup_table()
+    gone = {bm.faces[i] for i in idx}
+    for _ in range(2):
+        gone = {f for f in gone if all(g in gone for v in f.verts for g in v.link_faces)}
+    bmesh.ops.delete(bm, geom=list(gone), context="FACES")
+    bm.to_mesh(body.data)
+    bm.free()
+    return o
+
+
 def rigid(o, bone):
     for g in list(o.vertex_groups):
         o.vertex_groups.remove(g)
@@ -544,16 +613,192 @@ for k in ("eye_l", "eye_r"):
     pieces[o.name] = (o, "eye")
 
 core_c, core_n = sockets["core"]
-o = copy_faces(body, faces_where(body, lambda me, p: (p.center - core_c).length < reg["core_r"] * H), "Core")
-thicken(o, 0.002 * H, 0.0)
-rigid(o, "Torso")
-pieces["Core"] = (o, "core")
-for rib, sgn in (("RibL", -1.0), ("RibR", 1.0)) if "rib_r" in reg else ():
-    o = copy_faces(body, faces_where(body, lambda me, p: (p.center - core_c).length < reg["rib_r"] * H
-                                     and (p.center - core_c).x * sgn > 0.0), rib)
-    thicken(o, 0.004 * H, 0.012 * H)
-    rigid(o, rib)
-    pieces[rib] = (o, "bone")
+
+
+def put(me, frame, bone):
+    """A Sculta part placed on the body, bound to `bone`."""
+    me = me.copy()
+    me.transform(frame)
+    o = bpy.data.objects.new("part", me)
+    bpy.context.collection.objects.link(o)
+    rigid(o, bone)
+    return o
+
+
+def join(parts, name):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in parts:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    if len(parts) > 1:
+        bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active
+    o.name = o.data.name = name
+    return o
+
+
+def maw(mw):
+    """The skin sinks into a raw slot (`half`: across and along, `depth`; in
+    heights) with the heart at its bottom, `ribs` a side closing over it."""
+    a, b, depth = mw["half"][0] * H, mw["half"][1] * H, mw["depth"] * H
+    out = Vector((0.0, core_n.y, core_n.z)).normalized()
+    across = Vector((1.0, 0.0, 0.0))
+    along = out.cross(across)
+    across = along.cross(out)
+
+    def off(p):  # 1 on the slot's rim
+        d = p - core_c
+        if not -0.12 * H < d.dot(out) < 0.06 * H:  # the back, the chin
+            return 9.0
+        return (abs(d.dot(across) / a) ** 2.6 + abs(d.dot(along) / b) ** 2.6) ** (1.0 / 2.6)
+
+    tree = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+
+    def skin(x, z):
+        return tree.ray_cast(core_c + across * x + along * z + out * 0.3 * H, -out)[0]
+
+    kit = sculta.parts(os.path.join(ROOT, "tools", "kaiju", "maw.sculta"))
+    rng = random.Random(mw.get("seed", 1))
+
+    # Finer skin there, with a ragged rim that swells into lips.
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if all(off(v.co) < 1.45 for v in e.verts)], cuts=1,
+                              smooth=0.3, use_grid_fill=True)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    bm.to_mesh(body.data)
+    bm.free()
+    torn = lambda p: noise.noise(p * (24.0 / H)) * 0.16 + noise.noise(p * (90.0 / H)) * 0.07
+    n = mw["ribs"]
+    for rib, sgn in (("RibL", -1.0), ("RibR", 1.0)):
+        parts = []
+        for k in range(n):
+            z = b * (0.88 - 1.76 * (k + (0.0 if sgn < 0.0 else 0.5)) / (n - 0.5))
+            x = sgn * a * 1.12 * (1.0 - min(abs(z / b), 0.93) ** 2.6) ** (1.0 / 2.6)
+            root = skin(x, z)
+            tip = skin(-sgn * a * rng.uniform(0.0, 0.35), z - b * rng.uniform(0.02, 0.09)) - out * depth * 0.1
+            to = tip - root
+            X = to.normalized()
+            Y = out.cross(X).normalized()
+            Z = X.cross(Y)
+            turned = Matrix((X, Y, Z)).transposed() @ Matrix.Rotation(rng.uniform(-0.2, 0.2), 3, "X")
+            kind = "rib_3" if (rib, k) in [("RibR", 1), ("RibL", n - 2)] else "rib_%d" % rng.randrange(3)
+            parts.append(put(kit[kind], Matrix.Translation(root) @ turned.to_4x4() @ Matrix.Scale(to.length, 4)
+                             @ Matrix.Diagonal((1.0, mw["thick"] * rng.uniform(0.85, 1.15), mw["thick"] * 0.9, 1.0)), rib))
+        pieces[rib] = (join(parts, rib), "bone")
+    for v in body.data.vertices:
+        q = off(v.co) + torn(v.co) * 0.6
+        t = max(0.0, min(1.0, (1.0 - q) / 0.55))
+        v.co += out * (0.011 * H * math.exp(-((q - 1.1) / 0.13) ** 2) - depth * t * t * (3.0 - 2.0 * t))
+    body.data.update()
+    raw = lift_faces(faces_where(body, lambda me, p: off(p.center) + torn(p.center) < 1.2), "Maw")
+    thicken(raw, 0.0015 * H, 0.0)
+    pieces["Maw"] = (raw, "wound")
+    at = Matrix.Translation(core_c - out * depth * 0.72) @ Matrix((across, along, out)).transposed().to_4x4()
+    size = mw["heart"] * H
+    pieces["Core"] = (join([put(kit["heart"], at @ Matrix.Scale(size, 4), "Torso")], "Core"), "core")
+    pieces["Vessels"] = (join([put(kit["veins"], at @ Matrix.Scale(size, 4), "Torso")], "Vessels"), "wound")
+
+
+def mouth(mt):
+    """Rows of fangs along the cut lips (`rows`: jaw or upper, how many, how far
+    inside the lip, their length, how far they lean out; lengths in the sculpt's
+    units), raw flesh inside, a tongue, strings of spit from lip to lip."""
+    back = N.inverted()
+    tree = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+    rng = random.Random(mt.get("seed", 1))
+    up = Vector((0.0, 0.0, 1.0))
+    centre = Vector((0.0, mt["centre"], 0.0))
+
+    def gum(d, r, way, far=0.2):  # the flesh over (way 1) or under the slit there
+        q = centre + d * r
+        q.z = slit(q.y)
+        hit, n, _, _ = tree.ray_cast(N @ q, up * way, far * s)
+        return hit if hit is not None and n.z * way < 0.0 else None
+
+    def lip(phi, way):  # how far out the lip's edge stands in the direction phi (0 = ahead)
+        d = Vector((math.sin(phi), -math.cos(phi), 0.0))
+        r = 0.45
+        while r > 0.05 and gum(d, r, way, 0.075) is None:
+            r -= 0.003
+        return d, r
+
+    teeth, flesh = [], []
+    for row in mt["rows"]:
+        way = -1.0 if row["jaw"] else 1.0
+        bone = "Jaw" if row["jaw"] else "Head"
+        for k in range(row["n"]):
+            f = (k + rng.uniform(-0.22, 0.22)) / (row["n"] - 1) * 2.0 - 1.0
+            phi = f * math.radians(mt["span"])
+            d, r = lip(phi, way)
+            root = gum(d, r - row["in"], way)
+            if root is None:
+                continue
+            out = nd(d)
+            Z = (-up * way + out * (row["lean"] + rng.uniform(-0.12, 0.12)) + up.cross(out) * rng.uniform(-0.16, 0.16)).normalized()
+            Y = (-out - Z * (-out).dot(Z)).normalized()
+            L = row["len"][0] + (row["len"][1] - row["len"][0]) * (0.5 + 0.5 * math.cos(phi * 1.3))
+            L *= rng.uniform(0.5, 1.25) * s
+            frame = (Matrix.Translation(root) @ Matrix((Y.cross(Z), Y, Z)).transposed().to_4x4() @ Matrix.Scale(L, 4)
+                     @ Matrix.Diagonal((row.get("fat", 1.0), row.get("fat", 1.0), 1.0, 1.0)))
+            kind = 3 if rng.random() < 0.09 else rng.randrange(3)
+            teeth.append(put(MOUTH["fang_%d" % kind], frame, bone))
+            flesh.append(put(MOUTH["gum"], frame, bone))
+    pieces["Teeth"] = (join(teeth, "Teeth"), "tooth")
+
+    # The flesh inside: faces that look across the slit at others.
+    turn_back = back.to_3x3()
+
+    def inner(me, f):
+        p = back @ f.center
+        if not (abs(p.x) < 0.2 and -1.03 < p.y < mt["centre"] + 0.24 and 2.38 < p.z < 2.78):
+            return False
+        n = (turn_back @ f.normal).normalized()
+        dz = p.z - slit(p.y)
+        if n.z * dz > 0.002:
+            return False
+        hit = tree.ray_cast(f.center + f.normal * 0.004 * s, f.normal, 0.3 * s)[0]
+        return hit is not None or (dz > 0.0 and n.z < -0.75)
+
+    raw = lift_faces(faces_where(body, inner), "Mouth")
+    thicken(raw, 0.0012 * H, 0.0)
+    flesh.append(put(MOUTH["tongue"], N, "Jaw"))
+    pieces["Mouth"] = (join([raw] + flesh, "Mouth"), "wound")
+
+    # Spit: strings hung from both lips, so an opening jaw draws them out.
+    strings = []
+    for k in range(mt.get("spit", 0)):
+        d, r = lip(math.radians(mt["span"]) * rng.uniform(-0.95, 0.95), -1.0)
+        r -= rng.uniform(0.01, 0.04)
+        a, b = gum(d, r, 1.0), gum(d, r, -1.0)
+        if a is None or b is None or (a - b).length > 0.25 * s:
+            continue
+        Z = b - a
+        wide = rng.uniform(0.35, 0.8) * s * 0.3
+        frame = (Matrix.Translation(a) @ Z.to_track_quat("Z", "Y").to_matrix().to_4x4()
+                 @ Matrix.Diagonal((wide, wide, Z.length, 1.0)))
+        o = put(MOUTH["string"], Matrix.Identity(4), "Head")
+        low = o.vertex_groups.new(name="Jaw")
+        for v in o.data.vertices:
+            t = v.co.z
+            o.vertex_groups["Head"].add([v.index], 1.0 - t, "REPLACE")
+            low.add([v.index], t, "REPLACE")
+            v.co = frame @ v.co
+        strings.append(o)
+    if strings:
+        pieces["Spit"] = (join(strings, "Spit"), "spit")
+    print("MOUTH", len(teeth), "teeth", len(strings), "strings")
+
+
+if "mouth" in SPEC:
+    mouth(SPEC["mouth"])
+if "maw" in SPEC:
+    maw(SPEC["maw"])
+else:
+    o = copy_faces(body, faces_where(body, lambda me, p: (p.center - core_c).length < reg["core_r"] * H), "Core")
+    thicken(o, 0.002 * H, 0.0)
+    rigid(o, "Torso")
+    pieces["Core"] = (o, "core")
 
 plate_size = {}
 
@@ -916,4 +1161,5 @@ materials = %s
 """ % (ID, ID, SPEC["plan"], H, gdict({b: "%.4f" % r for b, r in radii.items()}), gdict(tip_out), gdict(sock_out),
        gdict(mats))
 open(os.path.join(ROOT, "data/monster/models/%s.tres" % ID), "w").write(tres)
-print("DERIVED", ID, "tris", sum(len(o.data.polygons) for o, _ in pieces.values()), "pieces", list(pieces))
+print("DERIVED", ID, "tris", sum(len(o.data.polygons) for o, _ in pieces.values()), "pieces",
+      {n: len(o.data.polygons) for n, (o, _) in pieces.items()})

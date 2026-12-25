@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3wdjmcwclxr8"
-path="res://.godot/imported/cockpit_kit_mounted_fluorescent_lights_diff_1k.jpg-5f27967148c36bf632799905828f73ce.ctex"
+path.bptc="res://.godot/imported/cockpit_kit_mounted_fluorescent_lights_diff_1k.jpg-5f27967148c36bf632799905828f73ce.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "764329f53fc17ad9ed28abfd48e02000"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cockpit/cockpit_kit_mounted_fluorescent_lights_diff_1k.jpg"
-dest_files=["res://.godot/imported/cockpit_kit_mounted_fluorescent_lights_diff_1k.jpg-5f27967148c36bf632799905828f73ce.ctex"]
+dest_files=["res://.godot/imported/cockpit_kit_mounted_fluorescent_lights_diff_1k.jpg-5f27967148c36bf632799905828f73ce.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -8,7 +8,6 @@ extends Scenario
 
 var lines: Array[String] = []
 var grapples: Array = []
-var glass_blood: float = 0.0
 var started: bool = false
 var won: bool = false
 
@@ -26,9 +25,6 @@ func run() -> void:
 	mech.set_controller(pilot)
 	Events.comms.connect(func(text: String, _d: float) -> void: lines.append(text))
 	Events.grapple_finished.connect(func(p: StringName, ok: bool) -> void: grapples.append([p, ok]))
-	Events.glass_splatter.connect(func(k: StringName, amount: float) -> void:
-		if k == &"blood":
-			glass_blood += amount)
 	Events.fight_started.connect(func() -> void: started = true)
 	Events.fight_won.connect(func() -> void: won = true)
 
@@ -84,7 +80,8 @@ func run() -> void:
 	check(mon.model.finishable() and not mon.dead, "the phase 4 core hit knocks it down for the finisher")
 	await wait(2.0)
 	check(str(mech.prompt.get("text", "")) == "FINISHER", "the finisher prompt shows (%s)" % [mech.prompt])
-	var blood_before: float = glass_blood
+	var on_glass: int = mech.cockpit.glass_state.splats.size()
+	var stood: Vector3 = mech.global_position
 	pilot.press(&"alt_left_pressed")
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -96,10 +93,11 @@ func run() -> void:
 		t += get_physics_process_delta_time()
 		shake = maxf(shake, mech.rig.trauma)
 	check(mon.dead and won and GameState.flow == GameState.Flow.WON, "the thrust kills the monster and wins (%.1f s)" % t)
-	check(glass_blood - blood_before >= 1.0, "blood spatters the glass")
-	for i: int in 30:
+	for i: int in 90:
 		await get_tree().physics_frame
 		shake = maxf(shake, mech.rig.trauma)
+	check(mech.cockpit.glass_state.splats.size() > on_glass + 5, "the burst core's blood lands on the glass (%d splats)" % mech.cockpit.glass_state.splats.size())
+	check(mech.global_position.distance_to(stood) > 15.0, "the thrust throws the mech clear of the body (%.0f m)" % mech.global_position.distance_to(stood))
 	check(shake >= 0.9 and is_equal_approx(Engine.time_scale, 1.0), "the thrust shakes the cockpit, time keeps its speed (%.2f)" % shake)
 	check(grapples.has([&"core", true]), "the finisher reports success")
 	await wait(arena.flow.stats.victory_delay + 1.0)

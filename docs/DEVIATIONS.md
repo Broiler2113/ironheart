@@ -1030,7 +1030,8 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   `tools/derive_kaiju.py` (`tools/kaiju/<id>.json`): joined,
   voxel-remeshed, decimated, scaled, rigged to MonsterBody's pivot names,
   arms and tail end cut with caps; eyes, core and ribs are copies of its
-  own faces. MonsterBody drives the skeleton from its pivots
+  own faces (its mouth and chest have since been cut open and set with parts
+  modelled in Sculta, see the user requests at the end). MonsterBody drives the skeleton from its pivots
   (`_sync_skeleton`), so animation, hitboxes (capsules along the bones) and
   the AI are unchanged. Each vertex carries its bind position, part and
   normal, so MasterOrganic's textures, wounds and marks stay on the skin
@@ -1093,14 +1094,14 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   wore, and an ambientCG set (Leather 026) nothing used.
 - **P5.23 Gore v2 is drawn from a sourced blood set.** Splats, streaks,
   pools, particle sprites and the windshield blood come from OpenGameArt
-  (ExileGL, PWL, TobiasM, overcrafted; Kenney's white puffs for the mist)
-  and ambientCG (Leaking 006 and 001)
-  through `tools/fetch_blood.py` (`blood_set`); colour and drying come from
+  through `tools/fetch_blood.py` (`blood_set`): since the user asked for one
+  dark, drawn style all blood is cut from PWL's drawings, and the photographed
+  sets (ExileGL, TobiasM, overcrafted, Kenney's white puffs, ambientCG's
+  Leaking 001) are left to water, oil, acid and mist; colour and drying come from
   `FluidProfile` at runtime, so the textures are grey shade with alpha.
   Short of v2.2 3.3's required set: one splash flipbook (3x2) and one burst
   sprite instead of 4 sprays and 4 bursts (no more CC0/CC-BY ones were
-  realistic enough), and gibs are sprites cut from the flesh and ivory sets,
-  not meshes. Wound normal and height maps are the flesh set's.
+  realistic enough). Gibs are meshes since the user requests at the end. Wound normal and height maps are the flesh set's.
 - **P5.24 No flaps or exposed-anatomy meshes.** v2.2 3.5 asks for hanging
   skin flaps and exposed organs; no sourced model of either fits, so wounds
   show depth in the shader (fat, muscle, bone) and cut faces show a
@@ -1401,14 +1402,12 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   frame across runs of the same commit, before and after S7).
 - P6.34 Blood sprays (spec v2.3 8, S8): drops collide with the GPU's
   camera-following heightfield and burst into splash sub-emitters, but the
-  splats they leave come from CPU traces, not GPU collision callbacks
-  (Godot has none): each spray traces `splats` sample drops along their
-  arc (gravity, wind, drag) and lands them when those drops would, as
-  ground splats (baked into the stain layer when they leave the decal pool),
-  pools at the lowest point nearby from 7 m, streaks running down walls,
-  BLOOD marks on the mech's plates and glass splatter. Ribbons are particle
-  trails with a crossed ribbon mesh, not simulated strands that stretch and
-  break. Arterial arcs reach 20 m at scale 1 and 40 m for a Large monster
+  splats they leave come from the CPU, not from GPU collision callbacks
+  (Godot has none): each spray throws `gouts` (`BloodGouts`: gravity, wind),
+  drawn as strands that stretch and break, and what each one meets gets its
+  ground splat (baked into the stain layer when it leaves the decal pool),
+  pool at the lowest point nearby from 7 m, streak running down a wall, BLOOD
+  mark on the mech's plates or splat on the glass. Arterial arcs reach 20 m at scale 1 and 40 m for a Large monster
   (scale 2 doubles the launch energy). Reduced also turns chunk showers'
   chunks off, with strands, curtains and storms. The blood share of the
   effect budget is 0.375: 15,000 sustained and 56,250 at peak on Medium
@@ -2004,3 +2003,54 @@ water no longer shows its whole bed.
   nothing), and its size is one that no step of the render scale changes on
   common screens (`test_perf_governor`). A window of an odd size may still
   show it.
+- "Make all blood dark like the single splats on the glass and make it all drawn
+  in the same artstyle": every splat, streak, pool, run, flying strand and drop
+  is cut from the same seven drawings by PWL (`tools/fetch_blood.py`), as
+  distance fields where it is seen close (`blood.gdshaderinc`), and takes its
+  one dark maroon from `FluidProfile`. The photographed spatter and the bright
+  red of fresh sprays, sunlit wounds, meat and street blood are gone.
+- "The kaiju actively bursts out blood and that's what lands on the mech": the
+  splats on the glass used to appear at random spots, some of them without any
+  blood in the air. Now a wound throws gouts (`BloodGouts`: strands flown on the
+  CPU in one draw call), a share of them at a mech within 110 m, and each lands
+  on the very spot of the pane, plate, wall or street it meets, in the direction
+  it came from (`GlassState.land`). A kaiju's part tears open at each third of
+  the health it loses (`Monster._erupt`: a fan, chunks and a pumping jet), and
+  the finisher's thrust empties the core over the mech.
+- Splats on the glass are as large as they are on the pane in metres, run down
+  it from their lowest edge, dry, and the wiper takes away what its blade has
+  passed; what lands behind the blade stays. The glass's own scratches and
+  reflections no longer shine through them.
+- Raw meat was smooth and pink: opened hide, cut faces and wounds show the
+  fibres of a muscle, soaked and dark, and skin scatters light by metres
+  (`subsurface_scattering_depth_scale` 1: a body 60 m tall shone like wax).
+- The biped's core was a brown disc with a saw-toothed rim. Its chest is a raw
+  cavity now: the skin sinks into it with torn, swollen lips, a heart whose
+  cracks glow hangs at the bottom on its vessels, and two rows of ribs close
+  over it, breathe and swing open with the core. Its lips tore into strands
+  when it roared, for the edge of the upper one was bound to the lower jaw, and
+  it had no teeth. The mouth is cut back to the cheeks and holds four rows of
+  fangs, a tongue and strings of spit that an opening jaw draws out.
+- "Use this for modelling from now on (it's called Forma)": the tool is called
+  Sculta now (npm `sculta-3d`, pinned to 0.5.1 in `tools/derive_kaiju.py`).
+  Ribs, heart, fangs, gums, tongue and the cut of the mouth are its first
+  models (`tools/kaiju/*.sculta`). This overrules v2.4's "no generated models"
+  by the user's word: the parts are set into a sourced sculpt or stand in the
+  manifest as "modelled", and wear sourced materials. The tool's own licence
+  (GPL-3.0) does not reach what it makes.
+- Torn flesh flew as round sprites cut from a leather photograph and bone as
+  flat splats. They are Sculta's models now: frayed bundles of muscle, a rag of
+  hide, meat round a snapped bone, splinters, tumbling, each particle one of
+  the shapes in a single mesh (`tools/derive_gibs.py`, `gib.gdshader`).
+- Bullets into a weak point threw a spray each (30 a second from a minigun):
+  now 100 damage add up to one (`Monster._bled`), and the bloodier the window
+  is, the less more of it is thrown there.
+- The finisher ended inside the falling kaiju: its thrust now throws the mech
+  about 30 m back (`MechStats.finisher_push`), which also keeps the death in
+  view.
+- A collapse left black, glossy blobs: rubble is broken concrete now, with the
+  building's own colour on it (`DebrisPool.CHUNK_ALBEDO`).
+- Godot had unpacked 114 textures of the models without compression, about
+  730 MB of video memory. `tools/compress_textures.py` packs them after an
+  import, and `check_assets.sh` fails if one is left.
+- The glass said "SYNC DESYNC"; it says "SYNC LOW".

@@ -64,6 +64,19 @@ func repair(amount: float) -> void:
 			glass_mesh.visible = true
 
 
+## Where something that goes from `a` to `b` (cockpit space) comes in through
+## this pane from outside: x and y from its middle, z after how many such
+## steps (INF: never).
+func crossing(a: Vector3, b: Vector3) -> Vector3:
+	var p: Vector3 = (a - local_center) * local_basis
+	var step: Vector3 = (b - a) * local_basis
+	if p.z >= 0.0 or step.z <= 0.0001:
+		return Vector3(0.0, 0.0, INF)
+	var t: float = -p.z / step.z
+	var at: Vector3 = p + step * t
+	return Vector3(at.x, at.y, t) if absf(at.x) <= size.x * 0.5 and absf(at.y) <= size.y * 0.5 else Vector3(0.0, 0.0, INF)
+
+
 ## Whether the cockpit-local ray crosses this pane.
 func hit_by(ray_origin: Vector3, ray_dir: Vector3) -> bool:
 	var n: Vector3 = local_basis.z

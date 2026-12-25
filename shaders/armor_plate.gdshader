@@ -3,10 +3,12 @@ shader_type spatial;
 // the paint; a gun's muzzle glows with its heat. Damage marks (spec v2 14) are
 // in object space: dents and cracks darken the surface and tilt it toward the
 // bowl's middle, scorches darken and roughen it, chips knock the paint off to
-// bare metal, cracks draw dark lines.
+// bare metal, cracks draw dark lines, blood lies on it as it is drawn on the
+// glass.
 
 #include "res://shaders/rim_light.gdshaderinc"
 #include "res://shaders/caustics.gdshaderinc"
+#include "res://shaders/blood.gdshaderinc"
 
 global uniform float weather_wetness;
 
@@ -16,12 +18,14 @@ uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap_anisotropic
 uniform sampler2D emission_tex : source_color, hint_default_black, filter_linear_mipmap;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float emission_energy = 1.0;
+uniform vec3 blood : source_color;
 instance uniform float heat = 0.0;  // how hot the piece is, 1 at most, where its second UV set says; below 0 a plasma coil's blue
 uniform int mark_count = 0;
 uniform vec4 marks[32];      // xyz position, w radius
 uniform vec2 mark_info[32];  // x depth (m), y type: 0 dent, 1 scorch, 2 crack, 3 chip, 5 blood
 
 varying vec3 obj_pos;
+varying vec3 obj_n;
 varying vec3 world_pos;
 
 float hash(vec3 p) {
@@ -42,6 +46,7 @@ float noise(vec3 x) {
 
 void vertex() {
 	obj_pos = VERTEX;
+	obj_n = NORMAL;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -56,6 +61,7 @@ void fragment() {
 	col *= 0.78 + 0.44 * worn;
 	rough = clamp(rough + (0.5 - worn) * 0.35, 0.06, 1.0) * (1.0 - 0.4 * weather_wetness);
 	vec3 bend = vec3(0.0);
+	float texel = length(fwidth(obj_pos)) * 0.6;
 	for (int i = 0; i < mark_count; i++) {
 		vec3 o = obj_pos - marks[i].xyz;
 		float d = length(o);
@@ -67,11 +73,22 @@ void fragment() {
 		vec3 q = obj_pos + marks[i].xyz * 1.7;
 		float f = 1.0 - smoothstep(r * (0.4 + 0.4 * noise(q * 3.0)), r * 1.5, d);
 		if (t == 5) {
-			// Blood: a wet splash whose runs stretch down the plate, thinning as they go.
-			vec3 ob = vec3(o.x * (1.0 + 2.5 * step(o.y, 0.0) * noise(vec3(q.x * 9.0, 0.0, q.z * 9.0))), max(o.y, 0.0) + min(o.y, 0.0) * 0.3, o.z);
-			float fb = 1.0 - smoothstep(r * (0.35 + 0.4 * noise(q * 5.0)), r * 1.2, length(ob));
-			col = mix(col, vec3(0.2, 0.012, 0.01), fb * 0.9);
-			rough = mix(rough, 0.1, fb);
+			// Blood: a splash on the face it met, running down it if it stands.
+			vec3 an = abs(obj_n);
+			bool lies = an.y > max(an.x, an.z);
+			vec2 e = (lies ? o.xz : vec2(an.x > an.z ? o.z : o.x, -o.y)) / (r * 2.5);
+			float turn = hash(marks[i].xyz * 3.1);
+			float px = texel / (r * 2.5);
+			vec2 way = vec2(cos(turn * 6.28318), sin(turn * 6.28318));
+			float m = splat_at(floor(turn * 7.99), vec2(dot(e, way), dot(e, vec2(-way.y, way.x))), px);
+			for (int k = 0; k < (lies ? 0 : 2); k++) {
+				float hk = hash(marks[i].xyz * 5.3 + float(k));
+				m = max(m, drip_at(floor(hk * 3.99), e - vec2((float(k) - 0.5) * 0.24, 0.05), 0.35 + hk, 0.06 + 0.05 * hk, px));
+			}
+			float soft = blood_edge(px);
+			float fb = smoothstep(0.5 - soft, 0.5 + soft, m);
+			col = mix(col, blood, fb * 0.97);
+			rough = mix(rough, 0.25, fb);
 			metal = mix(metal, 0.0, fb);
 		} else if (t == 1) {
 			col = mix(col, vec3(0.035, 0.03, 0.028), f * 0.9);

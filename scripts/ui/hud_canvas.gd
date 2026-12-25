@@ -1198,7 +1198,7 @@ func _draw_alerts(pri: Color, jammed: bool) -> void:
 			_outline(p, 5.0, Color(pri, 0.28))
 		_alert("%s  %d%%" % [tr("SYNC OVERDRIVE"), roundi(mech.sync.ratio)], pri, 18)
 	elif mech.sync and mech.sync.aim_latency_sec() > 0.001:
-		_alert("%s  %d%%" % [tr("SYNC DESYNC"), roundi(mech.sync.ratio)], pri, 18, _flash(0.65))
+		_alert("%s  %d%%" % [tr("SYNC LOW"), roundi(mech.sync.ratio)], pri, 18, _flash(0.65))
 	if grave or it.alert(false, mech.heat.is_overheated()) == MechIntegrity.Alert.CRITICAL:
 		_alarm_tiles(pri)
 

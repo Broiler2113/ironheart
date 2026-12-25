@@ -1,0 +1,53 @@
+"""What is torn out of a kaiju: tools/kaiju/gibs.sculta packed into two meshes,
+Flesh and Bone, that hold all their shapes at once (gib.gdshader shows each
+particle one of them). A corner's U is its shape's number plus what it is made
+of (.1 flesh, .5 hide, .9 bone).
+
+  blender -b --factory-startup --python tools/derive_gibs.py
+"""
+import math
+import os
+import re
+import sys
+
+import bpy
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import sculta
+
+OUT = os.path.join(ROOT, "assets", "models", "monsters", "gibs.glb")
+MATTER = {"flesh": 0.1, "hide": 0.5, "bone": 0.9}
+FACES = {"flesh": 260, "bone": 60}  # a shape's
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+kinds = {"flesh": [], "bone": []}
+for name, me in sorted(sculta.parts(os.path.join(ROOT, "tools", "kaiju", "gibs.sculta")).items()):
+    kind, shape = re.match(r"(flesh|bone)_(\d)", name).groups()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.context.view_layer.objects.active = ob
+    ob.modifiers.new("tri", "TRIANGULATE")
+    m = ob.modifiers.new("less", "DECIMATE")
+    m.ratio = min(1.0, FACES[kind] / sum(len(p.vertices) - 2 for p in me.polygons))
+    ob.select_set(True)
+    bpy.ops.object.convert(target="MESH")
+    me = ob.data
+    uv = me.uv_layers.new(name="UVMap")
+    for c in uv.data:
+        c.uv = (int(shape) + MATTER[name.split("_")[-1] if name[-1].isalpha() else kind], 0.0)
+    for p in me.polygons:
+        p.use_smooth = True
+    me.use_auto_smooth = True
+    me.auto_smooth_angle = math.radians(50)
+    kinds[kind].append(ob)
+    ob.select_set(False)
+for kind, obs in kinds.items():
+    for ob in obs:
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active = obs[0]
+    bpy.ops.object.join()
+    obs[0].name = obs[0].data.name = kind.capitalize()
+    print("GIBS", kind, len(obs[0].data.polygons), "triangles")
+    obs[0].select_set(False)
+bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_materials="NONE", export_animations=False)

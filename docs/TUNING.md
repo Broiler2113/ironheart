@@ -136,6 +136,7 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 | grapple_range | A downed monster's targeted arm, tail, jaw or leg (and the core, for the finisher) within this distance of the cockpit can be grappled (spec: about 18 m) | 14 – 24 |
 | grapple_gain, grapple_decay, grapple_time_limit | Struggle progress per alternating melee / left alt-fire press, decay per second, seconds before the grip slips (0.09, 0.12, 6: about 3 to 5 s of steady presses) | 0.06 – 0.14, 0.05 – 0.2, 4 – 9 |
 | finisher_lock_time, finisher_charge_time, finisher_recover_time | Finisher stages: lock onto the core, bunker charge, hold after the thrust | 0.5 – 1.2, 1 – 2, 1 – 2.5 |
+| finisher_push | How fast (m/s) the thrust throws the mech back, so that the body does not fall on it (40 m/s2 stop it: 50 is about 30 m) | 30 – 60 |
 
 ### Weight, power and overdrive (spec v2 7.1, 7.5) — `StatResolver`, `Overdrive`
 
@@ -1592,15 +1593,13 @@ and severings).
 | sheet | Curtain width (m): drops leave along a line across the spray | 10 – 40 |
 | area | Storm radius (m) | 30 – 70 |
 | height | Storm: drop height above the spawn point (m) | 40 – 80 |
-| ribbons | Strands per burst (trails that stretch and break) | 0 – 30 |
-| ribbon_time | How long a strand trails behind its head (s) | 0.2 – 0.8 |
 | mist | Aerosol cards (a storm's sink through its area as a haze) | 0 – 30 |
 | chunks | Flesh and bone fragments, each dripping a blood trail | 0 – 40 |
 | back_splash | Exit sprays: scale of the fan thrown back at a shooter within back_range | 0.3 – 0.8 |
 | back_range | m | 30 – 100 |
-| splats | Landing points traced per burst: ground splats (pools in low ground from 7 m), streaks down walls, the mech | 0 – 16 |
-| splat_size | Landing size (m) at scale 1 | 2 – 8 |
-| glass | Splatter on the mech's glass when the spray reaches it | 0.2 – 0.8 |
+| gouts | Strands thrown per burst, or a second by a jet or storm at full pressure (`BloodGouts`): what is seen to fly is what lands, as splats (pools in low ground from 7 m), streaks, runs down walls, on the mech and its glass | 0 – 20 |
+| aimed | Share of them thrown at the mech from close by, less the farther it is (none from 110 m) | 0.2 – 0.5 |
+| splat_size | Landing size (m) at scale 1 | 2 – 6 |
 
 ## Work scheduler — `data/perf/work_scheduler.tres` (`WorkSchedulerConfig`)
 

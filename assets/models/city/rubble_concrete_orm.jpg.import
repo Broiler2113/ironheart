@@ -2,23 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crf88o6vlx812"
-path="res://.godot/imported/rubble_rock_07_diff_1k.jpg-5fa8bc3ea781eee388c822aed808ad36.ctex"
+uid="uid://cyhfxurgfll3j"
+path.s3tc="res://.godot/imported/rubble_concrete_orm.jpg-99e89cd656f25995f44d624142a13124.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "25de3f1cd0d8f2b84c3c756ac8ef3b26"
+"md5": "cb6a415dce325da298e62e0166c88a81"
 }
 
 [deps]
 
-source_file="res://assets/models/city/rubble_rock_07_diff_1k.jpg"
-dest_files=["res://.godot/imported/rubble_rock_07_diff_1k.jpg-5fa8bc3ea781eee388c822aed808ad36.ctex"]
+source_file="res://assets/models/city/rubble_concrete_orm.jpg"
+dest_files=["res://.godot/imported/rubble_concrete_orm.jpg-99e89cd656f25995f44d624142a13124.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

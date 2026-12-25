@@ -35,6 +35,17 @@
       "approval": "approved"
     },
     {
+      "id": "kaiju_gibs",
+      "name": "Torn flesh and bone of the kaiju",
+      "type": "model",
+      "author": "IRONHEART (modelled in Sculta)",
+      "license": "Own work",
+      "license_url": "https://github.com/Broiler2113/ironheart",
+      "source_name": "IRONHEART",
+      "source_url": "https://github.com/Broiler2113/ironheart",
+      "approval": "approved"
+    },
+    {
       "id": "kaiju_lizard",
       "name": "Biped kaiju (rigged, from the Lizardman sculpt)",
       "type": "model",
@@ -3147,17 +3158,6 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "ambientCG",
       "source_url": "https://ambientcg.com/view?id=Leaking001",
-      "approval": "approved"
-    },
-    {
-      "id": "ac_leaking006",
-      "name": "Leaking 006 (decal)",
-      "type": "texture",
-      "author": "Lennart Demes (ambientCG)",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "ambientCG",
-      "source_url": "https://ambientcg.com/view?id=Leaking006",
       "approval": "approved"
     },
     {

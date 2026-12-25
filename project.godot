@@ -1260,6 +1260,7 @@ limits/cluster_builder/max_clustered_elements=1024.0
 global_illumination/gi/use_half_resolution=true
 environment/ssao/quality=1
 global_illumination/sdfgi/probe_ray_count=0
+environment/subsurface_scattering/subsurface_scattering_depth_scale=1.0
 environment/volumetric_fog/volume_size=50
 environment/volumetric_fog/volume_depth=48
 environment/defaults/default_clear_color=Color(0.08, 0.06, 0.07, 1)

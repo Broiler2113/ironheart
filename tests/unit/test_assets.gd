@@ -465,7 +465,7 @@ func test_r6_support_carriers_are_real() -> void:
 
 ## v2.4 4.3 generator-input lint: every piece a generator can place (building
 ## kits and roof dressing, street props, debris, scatter, trees, kaiju) has a
-## manifest entry whose provenance is sourced or derived.
+## manifest entry whose provenance is sourced, derived or modelled in Sculta.
 func test_generator_inputs_are_real() -> void:
 	var prov: Dictionary = {}  # res:// path -> provenance
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ContentRegistry.MANIFEST_PATH))
@@ -492,7 +492,7 @@ func test_generator_inputs_are_real() -> void:
 	for p: String in MonsterBody.MODELS.values():
 		lib[(load(p) as KaijuModel).scene.resource_path] = p
 	for p: String in lib:
-		assert_true(str(prov.get(p, "")) in ["sourced", "derived"], "%s (%s) is %s" % [p, lib[p], prov.get(p, "not in the manifest")])
+		assert_true(str(prov.get(p, "")) in ["sourced", "derived", "modelled"], "%s (%s) is %s" % [p, lib[p], prov.get(p, "not in the manifest")])
 
 
 func test_r7_city_kit_fits_the_grid_and_props() -> void:

@@ -267,7 +267,10 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   MasterOrganic's horror layers (tumours, pulse, fissures, flaying,
   vessels, bruises, pustules) are `OrganicMaterialDef` fields. `PostFx`
   has a pixel filter (`Settings.pixelate`, off by default). Look-dev tokens:
-  `focus:head`, `hue:0.3`, `fly:1`.
+  `focus:head`, `hue:0.3`, `fly:1`. The biped's `maw` (a raw chest with ribs
+  over a glowing heart) and `mouth` (cut lips, fangs, tongue, spit) are parts
+  modelled in Sculta. A piece wears the organic material its slot in
+  `KaijuModel.materials` names.
 - P5d Q3 gore v2: blood comes from the sourced `blood_set`
   (`tools/fetch_blood.py`, `assets/textures/blood/`) tinted by `FluidProfile`
   (`data/vfx/blood_profile.tres`, `oil_profile.tres`: fresh, venous, dried
@@ -277,8 +280,7 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   camera-following heightfield; fluid decals pick a splat, streak or pool
   variant with its normal map and dry (`VfxManager._dry`); Reduced drops
   `EffectLibrary.GIBS` and halves particles; decal caps 80 / 200 / 400 /
-  600. The glass shows up to 16 `GlassState.splats` that run and dry; the
-  wiper smear is a sourced texture. MasterOrganic layers wounds (fat,
+  600. MasterOrganic layers wounds (fat,
   muscle, bone) and draws cross-sections on cut faces (`instance uniform
   cap`, set from `MonsterBody._cut_disc`; `Cap_*` go with the severed
   piece). Big mech hits spray oil (`MechStats.oil_spray_damage`,
@@ -398,14 +400,16 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   arterial, fan, exit, strands, curtain, mist, chunk_shower, blood_storm)
   through `VfxManager.spray(id, pos, dir, scale, parent, shooter,
   duration)`: layers Drops (lit stretched drops splashing on collision),
-  Ribbons (particle trails), Mist, Chunks (dripping a blood trail through a
-  constant sub-emitter); scale grows drops, speed by its square root;
+  Mist, Chunks (dripping a blood trail through a constant sub-emitter); scale grows drops, speed by its square root;
   wind pushes them through the process material's gravity; jets pulse
   (`pulse_hz`, `decay`) on their parent; the blood share is 0.375 of the
-  effect budget. Landings are traced on the CPU (`_trace_landings`, the
-  profile's `splats` sample drops) and land when the drops would: splats,
-  pools in the lowest ground nearby, streaks down walls, `Mech.splash_blood`
-  (a BLOOD damage mark that runs down the plate) and glass splatter.
+  effect budget. What lands are its `gouts` (`BloodGouts`, `VfxManager.gouts`:
+  strands flown on the CPU, one draw call, a share `aimed` at the mech):
+  splats, pools in the lowest ground nearby, streaks down walls,
+  `Mech.splash_blood` (a BLOOD damage mark that runs down the plate) and
+  `GlassState.land` where one crosses a pane. Nothing else may put blood on
+  the glass. All blood is one dark colour in one drawn style: cut new sprites
+  from PWL's drawings (`tools/fetch_blood.py`), never from photographs.
   `Monster.spray_scale()` (height / 40 m) sizes them; weak points spray
   exit wounds, heavy flesh hits fans, severings jets + curtain + chunks
   (Large: a storm too), deaths jets + curtain + mist (Large: a storm).
@@ -604,6 +608,16 @@ script, scene and resource so they all get parsed.
 
 ## Conventions
 
+- Modelling (user request): a new model is made in Sculta, the tool once called
+  Forma: a `.sculta` file kept with the script that uses it
+  (`tools/kaiju/*.sculta`), `npx -y sculta-3d@0.5.1 eval --scene --no-strict
+  --out x.glb --render x.png --view quad <file>` (`spec` prints the language).
+  It is dressed in sourced materials; skinning and cutting stay in Blender
+  (`tools/sculta.py` loads the parts there). A model of its own is "modelled"
+  in the manifest, its `generator` the `.sculta` file.
+- After a derived model is imported run `python3 tools/compress_textures.py`
+  and import again: Godot unpacks a model's textures uncompressed
+  (`check_assets.sh` fails on one).
 - `snake_case` files/functions/variables, `PascalCase` classes and nodes,
   `class_name` for reusable classes. Static types everywhere (enforced).
 - All gameplay numbers live in `.tres` resources under `data/`; resource class

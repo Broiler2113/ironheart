@@ -55,6 +55,7 @@ uniform float detail_uv_scale = 1.2;
 uniform float detail_strength = 0.5;
 uniform sampler2D flesh_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D flesh_normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+const vec3 FLESH = vec3(0.06, 0.003, 0.003);  // as dark as the blood (data/vfx/blood_profile.tres)
 uniform bool has_flesh = false;
 uniform sampler2D bone_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 
@@ -276,6 +277,18 @@ void vertex() {
 	world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 
+// Raw muscle in the rest pose: bundles a metre thick that run down the body,
+// of fibres and strands. x: how light it is, y and z: how far its surface
+// leans round the body and up it.
+vec3 muscle(vec3 q) {
+	float bundle = noise(vec3(q.x * 1.5, q.y * 0.2, q.z * 1.5) + 17.0) - 0.5;
+	float fibre = noise(vec3(q.x * 4.5, q.y * 0.55, q.z * 4.5) + 91.0) - 0.5;
+	float strand = noise(vec3(q.x * 12.0, q.y * 2.2, q.z * 12.0) + 37.0) - 0.5;
+	return vec3((0.85 + 1.1 * fibre + 0.9 * strand) * mix(0.25, 1.1, smoothstep(0.02, 0.14, abs(bundle))),
+			bundle * 2.4 + fibre * 2.6 + strand * 2.0, strand * 1.6 - fibre * 0.8);
+}
+
+
 void fragment() {
 	vec3 p = obj_pos * pattern_scale + vec3(seed * 7.31, seed * 3.17, seed * 5.53);
 	float n = fbm(p);
@@ -343,7 +356,7 @@ void fragment() {
 	float mucus = smoothstep(0.55, 0.7, noise(p * 1.7 + 31.0) + cavity * 0.4) * mucus_amount;
 
 	float bt = beat(TIME * pulse_rate + seed);
-	vec3 emit = emission_color * emission_energy * mix(1.0, 0.3 + 1.4 * bt, pulse_glow);
+	vec3 emit = emission_color * emission_energy * mix(1.0, 0.3 + 1.4 * bt, pulse_glow) * smoothstep(0.2, 0.75, n) * 2.0;
 
 	// Body horror. Stretched, paler skin on the tumours; bruises; vessels.
 	col = mix(col, col * 1.15 + vec3(0.02, 0.016, 0.016), tumor_h * 0.7);
@@ -355,6 +368,8 @@ void fragment() {
 		emit *= pupil;
 		col = mix(col, emission_color, pupil * 0.5);
 	}
+	float by_night = mix(0.3, 1.0, street_light.x);  // by day its glow is a faint one
+	vec3 side = normalize(vec3(nrm.z, 0.0, -nrm.x) + vec3(0.001));  // round the body
 	float bruise = smoothstep(0.45, 0.75, fbm(p * 1.6 + 13.0)) * bruise_amount;
 	col = mix(col, bruise_color * (0.6 + 0.8 * detail), bruise);
 	if (vessel_amount > 0.0) {
@@ -376,7 +391,7 @@ void fragment() {
 		vec3 fq = obj_pos * fissure_scale;
 		vec3 warp = vec3(noise(fq * 0.7 + 3.0), noise(fq * 0.7 + 11.0), noise(fq * 0.7 + 19.0)) - 0.5;
 		vec2 vd = voronoi(fq + warp * 1.4 + vec3(seed * 5.0), to_c, ch);
-		float edge = vd.y - vd.x;
+		float edge = vd.y - vd.x + (detail - 0.5) * 0.09;
 		float mask = smoothstep(1.0 - fissure_amount, 1.15 - fissure_amount, noise(p * 0.55 + 51.0) + tumor_h * 0.25);
 		float w = mix(0.03, 0.22, noise(fq * 1.7 + 53.0)) * mask * smoothstep(0.38, 0.62, noise(fq * 2.3 + 57.0));
 		float crack = 1.0 - smoothstep(w * 0.45, w, edge);
@@ -387,40 +402,44 @@ void fragment() {
 		fis_rim = max((1.0 - smoothstep(w, w * 2.2 + 0.03, edge)) * mask, smoothstep(th - 0.035, th, fm) * step(0.001, flay_amount)) * (1.0 - fis_open);
 		// The torn edge falls away into the crevice.
 		col *= 1.0 - fis_rim * 0.6;
-		// Muscle: the flesh set and fibres running along the body.
-		float fibre = noise(vec3(obj_pos.x * 3.0, obj_pos.y * 0.35, obj_pos.z * 3.0) + 91.0);
-		vec3 raw = mix(vec3(0.03, 0.006, 0.005), vec3(0.12, 0.019, 0.015), fibre);
+		vec3 fl = muscle(obj_pos);
+		vec3 raw = FLESH * 0.8 * fl.x;
 		if (has_flesh) {
 			vec2 fx; vec2 fy; vec2 fz;
 			tri_uv(obj_pos, s, skin_uv_scale * 1.5, fx, fy, fz);
 			raw = TRI(flesh_albedo_tex, fx, fy, fz, b).rgb / max(dot(textureLod(flesh_albedo_tex, vec2(0.5), 14.0).rgb, vec3(0.3333)), 0.02)
-				* vec3(0.075, 0.012, 0.01) * (0.4 + 1.2 * fibre);
+				* FLESH * 0.8 * fl.x;
 		}
+		obj_n = normalize(obj_n + (side * fl.y + vec3(0.0, fl.z, 0.0)) * flay);
 		col = mix(col, mix(vec3(0.05, 0.035, 0.03), raw, gore), fis_open);
-		float deep = (1.0 - smoothstep(0.0, w * 0.25, edge)) * crack * step(0.08, w);
-		emit += vein_color * fissure_glow * deep * mix(1.0, 0.25 + 1.5 * bt, pulse_glow) * (0.7 + 0.6 * detail);
+		// What glows down there shows in stretches, duller at its edges.
+		float deep = 1.0 - smoothstep(0.0, w * 0.4, edge);
+		deep *= deep * crack * smoothstep(0.05, 0.14, w) * smoothstep(0.4, 0.75, noise(p * 1.9 + 71.0));
+		emit += vein_color * fissure_glow * by_night * deep * mix(1.0, 0.25 + 1.5 * bt, pulse_glow) * (0.4 + 1.2 * detail);
 	}
 	// Pustules: glossy domes, yellow at the head, inflamed at the base; a
-	// few are eyes, black and wet with a glowing pupil.
+	// few are eyes: a slit in an iris that glows in the dark.
 	float pust = 0.0;
 	if (pustule_amount > 0.0) {
 		float cluster = smoothstep(0.64, 0.72, noise(p * 0.6 + 61.0) + pustule_amount * 0.2 + tumor_h * 0.25) * (1.0 - fis_open);
 		if (cluster > 0.0) {
 			vec3 to_c;
 			float ch;
-			voronoi(obj_pos * fissure_scale * 0.9 + vec3(71.0), to_c, ch);
+			vec2 near = voronoi(obj_pos * fissure_scale * 0.9 + vec3(71.0), to_c, ch);
 			float r = (0.22 + 0.25 * ch) * step(0.3, ch);
 			float rr = length(to_c) / max(r, 0.001);
-			pust = (1.0 - smoothstep(0.8, 1.0, rr)) * cluster * gore;
+			pust = (1.0 - smoothstep(0.8, 1.0, rr)) * smoothstep(0.0, 0.14, near.y - near.x) * cluster * gore;  // neighbours meet in a crease
 			vec3 out_d = -to_c / max(r, 0.001);
 			obj_n = normalize(obj_n + (out_d - nrm * dot(out_d, nrm)) * pust * 1.4);
 			vec3 inflamed = vec3(0.16, 0.035, 0.03);
 			col = mix(col, inflamed * 0.8, (1.0 - smoothstep(1.0, 1.5, rr)) * (1.0 - pust) * cluster * 0.6 * gore);
 			if (ch > 0.86) {
-				col = mix(col, vec3(0.015, 0.01, 0.01), pust);
-				float pupil = (1.0 - smoothstep(0.12, 0.2, rr)) * pust;
-				emit += pustule_color * 3.0 * pupil;
-				col = mix(col, pustule_color, pupil);
+				col = mix(col, vec3(0.05, 0.012, 0.01), pust);
+				float iris = (1.0 - smoothstep(0.5, 0.6, rr)) * pust;
+				float slit = 1.0 - smoothstep(0.08, 0.16, abs(dot(to_c, side)) / max(r, 0.001));
+				vec3 lit = pustule_color * vec3(0.5, 0.3, 0.1) * (0.3 + 1.4 * detail) * iris * (1.0 - slit);
+				col = mix(col, lit, iris);
+				emit += lit * 2.0 * by_night;
 			} else {
 				col = mix(col, mix(inflamed, pustule_color, smoothstep(0.85, 0.25, rr)), pust);
 			}
@@ -428,11 +447,18 @@ void fragment() {
 	}
 
 	// Marks: the deepest wound opening here, and how charred it is.
+	// Blood runs down the hide below it, in lanes of their own length.
 	float mark_open = 0.0;
 	float charred = 0.0;
+	float runs = 0.0;
+	float lane = mark_count > 0 ? noise(vec3(obj_pos.x * 1.9, obj_pos.y * 0.09, obj_pos.z * 1.9) + 23.0) : 0.0;
 	for (int i = 0; i < mark_count; i++) {
-		float md = distance(obj_pos, marks[i].xyz);
+		vec3 off = obj_pos - marks[i].xyz;
+		float md = length(off);
 		float r = marks[i].w;
+		if (off.y < 0.0 && int(mark_info[i].y + 0.5) != 1) {
+			runs = max(runs, smoothstep(0.5, 0.58, lane + off.y / (r * 26.0)) * (1.0 - smoothstep(r * 0.6, r * 1.1, length(off.xz))));
+		}
 		if (md > r * 1.4) {
 			continue;
 		}
@@ -459,19 +485,26 @@ void fragment() {
 
 	float open = smoothstep(0.0, 0.025, depth) * has;
 	float rim_w = smoothstep(-0.05, 0.0, depth) * (1.0 - open) * has;
-	col = mix(col, vec3(0.06, 0.015, 0.012) * mix(0.6, 1.0, gore), rim_w * 0.8);
+	float soaked = max(runs, smoothstep(-0.2, 0.0, depth) * smoothstep(0.35, 0.6, noise(p * 2.3 + 5.0)) * has) * (1.0 - open) * gore;
+	col = mix(col, FLESH * 0.55, soaked * 0.9);
+	col = mix(col, vec3(0.04, 0.008, 0.007) * mix(0.6, 1.0, gore), rim_w * 0.8);
 	if (open > 0.0) {
-		vec3 flesh = mix(vec3(0.2, 0.02, 0.015), vec3(0.34, 0.035, 0.025), detail);
+		vec3 fl = muscle(obj_pos);
+		vec3 flesh = FLESH;
 		if (has_flesh) {
 			vec2 fx; vec2 fy; vec2 fz;
 			tri_uv(obj_pos, s, skin_uv_scale * 2.5, fx, fy, fz);
 			flesh = TRI(flesh_albedo_tex, fx, fy, fz, b).rgb / max(dot(textureLod(flesh_albedo_tex, vec2(0.5), 14.0).rgb, vec3(0.3333)), 0.02)
-				* vec3(0.3, 0.035, 0.028);
+				* FLESH;
 			obj_n = normalize(mix(obj_n, tri_normal(flesh_normal_tex, fx, fy, fz, b, nrm, s, 1.0), open));
 		}
-		// Layers by depth (spec v2.2 3.4): yellow fat just under the rim,
-		// muscle, and bone in the deepest wounds of badly hurt parts.
-		flesh = mix(flesh, vec3(0.5, 0.38, 0.17) * (0.75 + 0.5 * detail), (1.0 - smoothstep(0.02, 0.055, depth)) * 0.75);
+		// Layers by depth (spec v2.2 3.4): scraps of yellow fat just under the
+		// rim, muscle, darker the deeper, and bone in the deepest wounds of
+		// badly hurt parts.
+		obj_n = normalize(obj_n + (side * fl.y + vec3(0.0, fl.z, 0.0)) * open);
+		fl.x *= mix(0.3, 1.0, smoothstep(0.38, 0.5, noise(p * 3.4 + 27.0)));  // clots
+		flesh *= fl.x * mix(0.35, 1.0, smoothstep(0.0, 0.05, depth)) * mix(1.0, 0.4, smoothstep(0.06, 0.2, depth));
+		flesh = mix(flesh, vec3(0.24, 0.15, 0.06) * (0.75 + 0.5 * detail), (1.0 - smoothstep(0.012, 0.045, depth)) * smoothstep(0.42, 0.62, noise(p * 5.0 + 9.0)) * 0.7);
 		float bone_l = smoothstep(0.11, 0.14, hp_depth) * smoothstep(0.65, 0.9, d);
 		if (has_flesh && bone_l > 0.0) {
 			vec2 bx; vec2 by; vec2 bz;
@@ -492,24 +525,24 @@ void fragment() {
 			tri_uv(obj_pos, s, skin_uv_scale * 2.0, bx, by, bz);
 			cut = mix(cut, TRI(bone_albedo_tex, bx, by, bz, b).rgb * vec3(0.95, 0.88, 0.75), 1.0 - smoothstep(0.24, 0.28, r));
 		}
-		cut = mix(cut, vec3(0.22, 0.025, 0.02) * (0.7 + 0.6 * detail), 1.0 - smoothstep(0.09, 0.13, r));
+		cut = mix(cut, FLESH * (0.7 + 0.6 * detail), 1.0 - smoothstep(0.09, 0.13, r));
 		col = mix(col, cut, gore);
 	}
 	// Glowing fluid: thin veins in the open flesh of badly hurt parts, and
 	// small pools in the deepest pockets.
 	float vein = 1.0 - smoothstep(0.0, 0.035, abs(noise(p * 3.1 + 7.0) - 0.5));
 	float glow = clamp(vein * smoothstep(0.45, 0.9, d) + smoothstep(0.15, 0.19, hp_depth), 0.0, 1.0) * open * gore;
-	emit += vein_color * glow * (0.8 + 0.6 * detail);
-	col = mix(col, vein_color * 0.8, glow * 0.4);
+	emit += vein_color * glow * by_night * (0.8 + 0.6 * detail);
+	col = mix(col, vein_color * 0.8, glow * 0.4 * by_night);
 
 	// Wetness: wet folds, mucus, the edges and insides of wounds, rain on
 	// faces that look up. Wet hide darkens, gets glossy and specular.
 	vec3 world_n = normalize(MODEL_NORMAL_MATRIX * (transpose(skin_rot) * obj_n));
 	float rain = weather_wetness * smoothstep(-0.2, 0.6, world_n.y);
-	float wet = clamp(wetness + cavity * cavity_wetness + mucus + (rim_w + open + fis_open + fis_rim * 0.5 + pust) * 0.7 * gore + rain, 0.0, 1.0) * (1.0 - charred) * (1.0 - dirt * 0.6);
+	float wet = clamp(wetness + cavity * cavity_wetness + mucus + (rim_w + soaked + open + fis_open + fis_rim * 0.5 + pust * 0.6) * 0.7 * gore + rain, 0.0, 1.0) * (1.0 - charred) * (1.0 - dirt * 0.6);
 	col *= mix(1.0, 0.62, wet * (1.0 - max(open, max(fis_open, pust))));
 	col = mix(col, col * vec3(0.95, 1.05, 0.8) + vec3(0.02, 0.025, 0.0), mucus * 0.5);
-	rough = mix(rough, 0.2, wet);
+	rough = mix(rough, mix(0.2, 0.42, max(open, fis_open)), wet);
 
 	// Fire light from below: the underside and the low body glow.
 	float under = max(-world_n.y, 0.0) * 0.8 + 0.2;
@@ -522,7 +555,7 @@ void fragment() {
 	AO = ao;
 	AO_LIGHT_AFFECT = 0.4;
 	SPECULAR = mix(specular_level, 0.75, wet);
-	SSS_STRENGTH = sss_strength * (1.0 - charred) * (1.0 - dirt * 0.5);
+	SSS_STRENGTH = sss_strength * (1.0 - charred) * (1.0 - dirt * 0.5) * (1.0 - 0.6 * open);
 	SSS_TRANSMITTANCE_COLOR = vec4(sss_color, 1.0);
 	SSS_TRANSMITTANCE_DEPTH = sss_depth;
 	SSS_TRANSMITTANCE_BOOST = 0.15;

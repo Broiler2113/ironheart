@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://daovr5o31phil"
-path="res://.godot/imported/glass_splats.png-6d90235747b4402a3b1dcdb195c9757b.ctex"
+uid="uid://cpwew8b804ltx"
+path="res://.godot/imported/run_02_n.png-7d30777bef43da9efb1651ec168c40e9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/blood/glass_splats.png"
-dest_files=["res://.godot/imported/glass_splats.png-6d90235747b4402a3b1dcdb195c9757b.ctex"]
+source_file="res://assets/textures/blood/run_02_n.png"
+dest_files=["res://.godot/imported/run_02_n.png-7d30777bef43da9efb1651ec168c40e9.ctex"]
 
 [params]
 

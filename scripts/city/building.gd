@@ -23,6 +23,7 @@ const KIT_CELL := Vector2(5.0, 3.0)
 const KIT_PATH: String = "res://assets/models/city/kit_%s.glb"
 const ROOF_PATH: String = "res://assets/models/city/%s.glb"
 const FLAT_LOD: float = 0.15  ## m: the error at which a tower's relief goes (Viewport.mesh_lod_threshold)
+const CONCRETE := Color(0.62, 0.6, 0.57)
 const TURNS: Array[float] = [0.0, -PI * 0.5, PI, PI * 0.5]  ## to face each of BuildingGrid.DIRS
 const VERGE: float = 1.1  ## a pitched roof's end cells are this much longer (derive_city_kit.py)
 ## Instance colour multipliers per damage stage: intact, cracked, rebar.
@@ -1148,11 +1149,12 @@ func _cell_color(_i: int) -> Color:
 	return base_color
 
 
-## What breaks off it looks like its walls.
+## What breaks off it: concrete in one of three tones, with a tinge of its walls.
 func _debris_color() -> Color:
 	var own: Color = BuildingArchetype.KIT_ALBEDO.get(archetype.kit, Color.WHITE)
 	var grey: float = own.get_luminance()
-	return Color(base_color * Color(grey, grey, grey).lerp(own, base_color.a), 1.0)
+	var wall := Color(base_color * Color(grey, grey, grey).lerp(own, base_color.a), 1.0)
+	return CONCRETE.lerp(wall, 0.3).darkened(0.14 * float(_rng.randi() % 3))
 
 
 func _hide_cell(i: int) -> void:

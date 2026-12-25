@@ -92,18 +92,27 @@ func run() -> void:
 	pilot.press(&"wipe_pressed")
 	await wait(1.2)
 	check(glass.is_clean() and glass.streaks > 0.0 and glass.cracks.size() == 1, "the wiper clears the fluids, leaves blood streaks, not the crack")
-	Events.hit_confirmed.emit(&"flesh", cp.global_position + Vector3(0.0, 0.0, -20.0), 900.0)
-	Events.hit_confirmed.emit(&"armor", cp.global_position + Vector3(0.0, 0.0, -20.0), 900.0)
-	check(glass.blood > 0.1, "flesh struck at close range spatters the glass (%.2f)" % glass.blood)
-	Events.hit_confirmed.emit(&"flesh", cp.global_position + Vector3(0.0, 0.0, -200.0), 900.0)
-	var near_only: float = glass.blood
+	var ahead: Vector3 = -cp.global_basis.z
+	for i: int in 4:
+		VfxManager.spray(&"fan", cp.global_position + ahead * 20.0, -ahead, 2.0)
+	check(glass.splats.is_empty(), "blood that bursts out 20 m away is still in the air")
+	await wait(2.0)
+	check(glass.blood > 0.1 and not glass.splats.is_empty(), "then it lands on the glass (%.2f)" % glass.blood)
+	pilot.press(&"wipe_pressed")
+	await wait(1.2)
+	for i: int in 4:
+		VfxManager.spray(&"fan", cp.global_position + ahead * 200.0, -ahead, 2.0)
+	await wait(4.0)
+	check(glass.splats.is_empty(), "none comes from 200 m away")
+	Events.glass_splatter.emit(&"blood", 0.3)
 	var gore: int = Settings.gore
 	Settings.gore = Settings.Gore.OFF
 	Settings.changed.emit()
 	check(glass.blood == 0.0 and glass.streaks == 0.0, "gore Off washes blood off the glass")
 	Events.glass_splatter.emit(&"blood", 0.6)
-	Events.hit_confirmed.emit(&"flesh", cp.global_position + Vector3(0.0, 0.0, -20.0), 900.0)
-	check(glass.blood == 0.0 and near_only < 0.4, "and none lands while it is Off")
+	VfxManager.spray(&"fan", cp.global_position + ahead * 20.0, -ahead, 2.0)
+	await wait(2.0)
+	check(glass.blood == 0.0, "and none lands while it is Off")
 	Settings.gore = gore
 	Settings.changed.emit()
 

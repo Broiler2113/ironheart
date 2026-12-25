@@ -14,7 +14,7 @@ uniform float walk_rate = 1.0;
 uniform float run_rate = 1.6;
 uniform float gore = 1.0;  // how bloody the dead may be shown
 uniform sampler2D blood_tex : filter_linear_mipmap, repeat_enable;
-uniform vec3 blood : source_color = vec3(0.3, 0.02, 0.02);
+uniform vec3 blood : source_color;
 varying flat float dead;
 varying flat float style;
 varying vec3 color;

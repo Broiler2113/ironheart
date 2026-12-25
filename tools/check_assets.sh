@@ -30,7 +30,9 @@ REQUIRED_FIELDS = (
 )
 # Spec v2.4 1.1: shippable = sourced or derived; generated needs the small-gap
 # fields and human approval (R1 gates release on it); placeholder never ships.
-PROVENANCE = {"sourced", "derived", "generated", "placeholder"}
+# The user since asked for models made in Sculta: "modelled", by the .sculta
+# file its generator names.
+PROVENANCE = {"sourced", "derived", "modelled", "generated", "placeholder"}
 
 errors = []
 manifest = json.load(open(MANIFEST, "r", encoding="utf-8"))
@@ -57,6 +59,8 @@ for e in entries:
         errors.append(f"manifest '{eid}' invalid provenance '{e.get('provenance')}'")
     if e.get("provenance") == "derived" and not e.get("derived_from"):
         errors.append(f"manifest '{eid}' is derived but lists no derived_from sources")
+    if e.get("provenance") == "modelled" and not (str(e.get("generator")).endswith(".sculta") and os.path.exists(os.path.join(ROOT, e["generator"]))):
+        errors.append(f"manifest '{eid}' is modelled but its generator is no .sculta file")
     lic = str(e.get("license", "")).upper()
     if any(b in lic for b in TIER3_BLOCKED):
         if not (allow_nc and "NC" in lic and "ND" not in lic and "SA" not in lic):
@@ -87,7 +91,7 @@ for s in slots_doc.get("slots", []):
     status = s.get("status")
     if status not in ("real", "generated", "placeholder"):
         errors.append(f"slot '{sid}' invalid status '{status}'")
-    shippable = all(manifest_by_id.get(mid, {}).get("provenance") in ("sourced", "derived") for mid in s.get("manifest_ids", []))
+    shippable = all(manifest_by_id.get(mid, {}).get("provenance") in ("sourced", "derived", "modelled") for mid in s.get("manifest_ids", []))
     if status == "real" and not shippable:
         errors.append(f"slot '{sid}' is marked real but uses generated/placeholder assets")
     if status != "placeholder":
@@ -110,6 +114,9 @@ PY
 
 echo "--- [assets] no procedural art (spec v2.4 R0) ---"
 python3 tools/lint_procedural.py || FAIL=1
+
+echo "--- [assets] model textures are compressed in video memory ---"
+python3 tools/compress_textures.py --check || FAIL=1
 
 echo "--- [assets] small-gap policy (spec v2.4 R1) ---"
 python3 tools/asset_policy.py --selftest || FAIL=1

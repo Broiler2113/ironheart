@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3rvsl77cn4vx"
-path="res://.godot/imported/p_shards_n.png-e97115a831f61cfe8524125dfcb0d9a6.ctex"
+uid="uid://buut13l8ue7pe"
+path="res://.godot/imported/run_03.png-228966ed8fbba1e3c3f05c18ea8571c4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/blood/p_shards_n.png"
-dest_files=["res://.godot/imported/p_shards_n.png-e97115a831f61cfe8524125dfcb0d9a6.ctex"]
+source_file="res://assets/textures/blood/run_03.png"
+dest_files=["res://.godot/imported/run_03.png-228966ed8fbba1e3c3f05c18ea8571c4.ctex"]
 
 [params]
 

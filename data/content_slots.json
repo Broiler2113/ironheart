@@ -5616,7 +5616,7 @@
       "manifest_ids": [
         "blood_set"
       ],
-      "path": "res://assets/textures/blood/p_drops.png",
+      "path": "res://assets/textures/blood/p_strands.png",
       "priority": 4,
       "slot_id": "vfx.blood_puff",
       "status": "real"
@@ -5627,7 +5627,7 @@
       "manifest_ids": [
         "blood_set"
       ],
-      "path": "res://assets/textures/blood/p_drops.png",
+      "path": "res://assets/textures/blood/p_strands.png",
       "priority": 4,
       "slot_id": "vfx.blood_spray",
       "status": "real"
@@ -5638,7 +5638,7 @@
       "manifest_ids": [
         "blood_set"
       ],
-      "path": "res://assets/textures/blood/p_drops.png",
+      "path": "res://assets/textures/blood/p_strands.png",
       "priority": 4,
       "slot_id": "vfx.blood_mist",
       "status": "real"
@@ -5647,9 +5647,9 @@
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "blood_set"
+        "kaiju_gibs"
       ],
-      "path": "res://assets/textures/blood/p_drops.png",
+      "path": "res://assets/models/monsters/gibs.glb",
       "priority": 4,
       "slot_id": "vfx.gore_chunks",
       "status": "real"
@@ -5658,9 +5658,9 @@
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "blood_set"
+        "kaiju_gibs"
       ],
-      "path": "res://assets/textures/blood/p_drops.png",
+      "path": "res://assets/models/monsters/gibs.glb",
       "priority": 4,
       "slot_id": "vfx.bone_shards",
       "status": "real"
@@ -5847,7 +5847,7 @@
       "manifest_ids": [
         "blood_set"
       ],
-      "path": "res://assets/textures/blood/p_drops.png",
+      "path": "res://assets/textures/blood/p_strands.png",
       "priority": 4,
       "slot_id": "vfx.wound_ooze",
       "status": "real"
@@ -5935,7 +5935,7 @@
       "manifest_ids": [
         "blood_set"
       ],
-      "path": "res://assets/textures/blood/p_drops.png",
+      "path": "res://assets/textures/blood/p_strands.png",
       "priority": 4,
       "slot_id": "vfx.blood_fountain",
       "status": "real"

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://iyt615ev8u1j"
-path="res://.godot/imported/p_chunks_n.png-fb8e0d10c0b5f8121f0c1befef0bbafd.ctex"
+uid="uid://ca7xkhuu7fbi8"
+path="res://.godot/imported/run_00.png-315b0b8ff8e69f7f2eff690bb0acc6d4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/blood/p_chunks_n.png"
-dest_files=["res://.godot/imported/p_chunks_n.png-fb8e0d10c0b5f8121f0c1befef0bbafd.ctex"]
+source_file="res://assets/textures/blood/run_00.png"
+dest_files=["res://.godot/imported/run_00.png-315b0b8ff8e69f7f2eff690bb0acc6d4.ctex"]
 
 [params]
 
