@@ -250,6 +250,17 @@ func test_fountain_pressure_pulses_and_dies_away() -> void:
 	assert_gt(EffectLibrary.pulse_pressure(30.25, 0.0), 0.0, "no duration: keeps pumping")
 
 
+func test_a_facades_panes_share_one_emitter() -> void:
+	VfxManager.clear()
+	for i: int in 30:
+		VfxManager.spawn(&"glass_shards", Vector3(i, 10, 0), Vector3.FORWARD)
+	var nodes: Array = (VfxManager._pool(&"glass_shards") as Dictionary)["nodes"]
+	assert_eq(nodes.size(), 1, "no pool to run out of")
+	var p := (nodes[0] as Node).get_child(0) as GPUParticles3D
+	assert_gt(p.amount, 30 * 12, "room for every pane of a facade")
+	assert_false(p.emitting, "it only throws what it is told to")
+
+
 func test_what_burns_lights_the_world_but_not_the_cabin() -> void:
 	var flash: float = Settings.flash_intensity
 	Settings.flash_intensity = 1.0

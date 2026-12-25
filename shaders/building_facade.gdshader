@@ -14,6 +14,7 @@ uniform vec3 lit_color : source_color = vec3(1.0, 0.78, 0.45);
 global uniform vec2 window_light;
 
 varying flat float seed;
+varying flat float broken;
 varying float height;
 varying vec2 pane;
 
@@ -22,7 +23,8 @@ float hash(vec2 p) {
 }
 
 void vertex() {
-	seed = INSTANCE_CUSTOM.r;
+	seed = fract(INSTANCE_CUSTOM.r);
+	broken = step(1.0, INSTANCE_CUSTOM.r);  // Building._shatter
 	height = VERTEX.y;
 	pane = VERTEX.xy;
 	// No two panes hang quite true: each mirrors its own piece of the sky.
@@ -37,4 +39,12 @@ void fragment() {
 	METALLIC = 0.35;
 	SPECULAR = 0.8;
 	EMISSION = lit_color * window_light.x * lit * (0.55 + 0.45 * smoothstep(-1.0, 1.0, height));
+	if (broken > 0.0) {
+		vec2 left = shattered(pane * 2.2 + seed * 40.0);
+		ALBEDO = mix(vec3(0.012), ALBEDO + left.y * 0.35, left.x);
+		ROUGHNESS = mix(1.0, ROUGHNESS + left.y * 0.4, left.x);
+		METALLIC *= left.x;
+		SPECULAR *= left.x;
+		EMISSION *= left.x * 0.3;
+	}
 }

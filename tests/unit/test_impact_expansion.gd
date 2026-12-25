@@ -29,6 +29,15 @@ func _city() -> City:
 	return city
 
 
+func test_broken_windows_stay_broken() -> void:
+	var city: City = _city()
+	var b: Building = city.tallest()
+	assert_eq(b.burst_windows_in_band(b.global_position, 0.0, 200.0, 5), 5)
+	var again: Building = autofree(Building.new())
+	again.prepare({"archetype": b.archetype, "nx": b.grid.nx, "ny": b.grid.ny, "nz": b.grid.nz, "seed": 1, "record": b.record()}, city.layout.cell_size)
+	assert_eq(again.burst_count(), 5, "its chunk's record keeps them")
+
+
 func test_shockwave_subscribers() -> void:
 	var city: City = _city()
 	assert_not_null(city.shockwaves, "City owns ShockwaveManager")

@@ -1,0 +1,12 @@
+# Splinters of a window pane, about 1 m long: what the city's glass breaks
+# into (tools/derive_gibs.py keeps their upper faces, shaders/shard.gdshader
+# tumbles them). Thin daggers from the edge of the blow, broad pieces from
+# the pane's corners.
+def splinter(p) = extrude2d(p, -0.004, 0.004)
+
+shard_0 = splinter([(-0.5, -0.03), (-0.1, -0.09), (0.5, 0.0), (-0.05, 0.11), (-0.44, 0.06)])
+shard_1 = splinter([(-0.42, -0.2), (0.16, -0.27), (0.48, 0.06), (0.02, 0.24)])
+shard_2 = splinter([(-0.5, 0.1), (-0.3, -0.16), (0.35, -0.06), (0.5, 0.17)])
+shard_3 = splinter([(-0.36, -0.31), (0.4, -0.22), (0.12, 0.38), (-0.2, 0.26)])
+shard_4 = splinter([(-0.5, 0.02), (0.02, -0.17), (0.5, -0.12)])
+shard_5 = splinter([(-0.25, -0.22), (0.3, -0.12), (0.18, 0.2), (-0.12, 0.27), (-0.31, 0.05)])

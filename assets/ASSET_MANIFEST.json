@@ -2897,7 +2897,7 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "0a4a97421ac1337a670751927f4b09ec42fd0f45edf6071e3d831a423b31c8e6",
+      "sha256": "5660f8343fbb8ccbbfaabf9ac472832437c3035cfde44808d7bac81913f3e027",
       "local_paths": [
         "assets/_source/oga_kenney_particle_pack/License.txt",
         "assets/_source/oga_kenney_particle_pack/circle_05.png",
@@ -2915,10 +2915,6 @@
         "assets/_source/oga_kenney_particle_pack/spark_05.png",
         "assets/_source/oga_kenney_particle_pack/spark_06.png",
         "assets/_source/oga_kenney_particle_pack/spark_07.png",
-        "assets/_source/oga_kenney_particle_pack/star_01.png",
-        "assets/_source/oga_kenney_particle_pack/star_02.png",
-        "assets/_source/oga_kenney_particle_pack/star_03.png",
-        "assets/_source/oga_kenney_particle_pack/star_04.png",
         "assets/_source/oga_kenney_particle_pack/dirt_01.png",
         "assets/_source/oga_kenney_particle_pack/dirt_02.png",
         "assets/_source/oga_kenney_particle_pack/dirt_03.png",
@@ -3071,7 +3067,7 @@
       "license": "CC-BY-3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "8892e107414c438922d9ac7e291db435ce568a2dd186764be24f905bb1195df8",
+      "sha256": "142e77d2654fab0c42b5586a69305341f021af3b8f44ce781be23103c8f4caa0",
       "local_paths": [
         "assets/textures/decals/decal_acid_burn.png",
         "assets/textures/decals/decal_bullet_hole.png",
@@ -3084,7 +3080,6 @@
         "assets/textures/materials/glass_grime_orm.png",
         "assets/textures/vfx/fb_chips.png",
         "assets/textures/vfx/fb_electric_arc.png",
-        "assets/textures/vfx/fb_glass_shards.png",
         "assets/textures/vfx/fb_soft.png",
         "assets/textures/vfx/fb_sparks.png",
         "assets/textures/vfx/fx_ball.png",
@@ -3100,7 +3095,7 @@
         "assets/textures/vfx/glass_scratches.png",
         "assets/textures/vfx/shockwave_distort_normal.png"
       ],
-      "modifications": "tools/fetch_vfx.py: Unity Labs' simulated explosions, fire balls, flame and smoke and Keith333's flame photographs turned into data (the smoke's shade, the heat from the fire's colour, coverage), their empty margins cut; Kenney particle pack trace (sparks), spark (arcs), star (glass glints) and dirt (chips) sprites one per particle, its circle 05 the soft dot; the shockwave's distortion from ambientCG Ice 002's normal; glass cracks as the high-passed crack lines of Keith333's photos, scratches and smudges from ambientCG Surface Imperfections 013 / 003, frost from Ice 002's crystal edges, rain from the blood sheet's drops laid on a wrapping tile; decals from Kenney's scorches over Poly Haven Burned Ground 01, a PWL splat over Green Metal Rust recoloured (acid), an ambientCG Asphalt Damage Set 002 pothole (crater) and Keith333's radial cracks (ground crack); detail normals from Poly Haven Hangar Concrete Floor and Green Metal Rust.",
+      "modifications": "tools/fetch_vfx.py: Unity Labs' simulated explosions, fire balls, flame and smoke and Keith333's flame photographs turned into data (the smoke's shade, the heat from the fire's colour, coverage), their empty margins cut; Kenney particle pack trace (sparks), spark (arcs) and dirt (chips) sprites one per particle, its circle 05 the soft dot; the shockwave's distortion from ambientCG Ice 002's normal; glass cracks as the high-passed crack lines of Keith333's photos, scratches and smudges from ambientCG Surface Imperfections 013 / 003, frost from Ice 002's crystal edges, rain from the blood sheet's drops laid on a wrapping tile; decals from Kenney's scorches over Poly Haven Burned Ground 01, a PWL splat over Green Metal Rust recoloured (acid), an ambientCG Asphalt Damage Set 002 pothole (crater) and Keith333's radial cracks (ground crack); detail normals from Poly Haven Hangar Concrete Floor and Green Metal Rust.",
       "used_in_slots": [],
       "approval": "approved",
       "provenance": "derived",
@@ -9202,6 +9197,29 @@
       "provenance": "sourced",
       "derived_from": [],
       "sha256": "4cb966a5d96cb0203290d50418b238df34e1f464b7b24a64578ea09fb34d8430"
+    },
+    {
+      "id": "glass_shards",
+      "name": "The splinters a window breaks into",
+      "type": "model",
+      "source_name": "IRONHEART",
+      "source_url": "https://github.com/Broiler2113/ironheart",
+      "author": "IRONHEART (modelled in Sculta)",
+      "license": "Own work",
+      "license_url": "https://github.com/Broiler2113/ironheart",
+      "date_downloaded": "2026-12-25",
+      "local_paths": [
+        "assets/models/city/glass_shards.glb"
+      ],
+      "modifications": "Modelled for the game: tools/city/glass.sculta, packed into one mesh by tools/derive_gibs.py.",
+      "used_in_slots": [
+        "vfx.glass_shards"
+      ],
+      "approval": "approved",
+      "provenance": "modelled",
+      "derived_from": [],
+      "generator": "tools/city/glass.sculta",
+      "sha256": "18dcdffd0c49c6e147d8a74acf992990c4f6bee49ffc7a5c6fb2b5db062e0dc5"
     }
   ]
 }

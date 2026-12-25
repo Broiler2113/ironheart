@@ -79,7 +79,7 @@ var _bufs: Array[PackedFloat32Array] = []  ## per Part: instance data from prepa
 var _boxes: Array[AABB] = []  ## first collision boxes from prepare()
 var _owners: Dictionary = {}  ## collision box (AABB) -> its shape owner
 var _hurt := PackedInt32Array()  ## damaged cells of a restored record
-var _burst_windows: Dictionary = {}  ## cell index -> true once shattered by shockwave
+var _burst_windows: Dictionary = {}  ## cell index -> true once its panes are broken
 var _occluder: OccluderInstance3D = null
 var solved: bool = false  ## its solve is done; the results wait for the next integrity job
 var _burn_at := Vector3.INF  ## where it stood when _burn_xz was found
@@ -126,6 +126,8 @@ func setup(spec: Dictionary, p_layout: CityLayout, p_city: City) -> void:
 	if not _hurt.is_empty():
 		_show_stages(_hurt, false)
 		_hurt = PackedInt32Array()
+	for i: int in _burst_windows:  # a restored record's
+		_shatter(i)
 	_build_props()
 	_rebuild_collision()
 	_add_occluder()
@@ -177,6 +179,8 @@ func prepare(spec: Dictionary, width: float) -> void:
 		for i: int in grid.size():
 			if grid.is_alive(i) and grid.hp[i] < grid.max_hp[i]:
 				_hurt.append(i)
+		for i: int in spec["record"].get("windows", []) as Array:
+			_burst_windows[i] = true
 	_visual_data()
 	_boxes = grid.boxes()
 
@@ -255,6 +259,8 @@ func _show_stages(cells: PackedInt32Array, puff: bool = true) -> void:
 			continue
 		_stage[i] = s
 		_mmi[_part[i]].multimesh.set_instance_color(_main[i], _cell_color(i) * STAGE_TINT[s])
+		if grid.type[i] == BuildingGrid.Cell.WALL and not _burst_windows.has(i):
+			_shatter(i)
 		if s == 2 and puff:
 			VfxManager.spawn(&"rubble_puff", to_global(grid.center(i)), Vector3.UP, 0.8)
 
@@ -373,6 +379,7 @@ func _step_cascade(delta: float) -> void:
 			continue
 		_cascade.remove_at(k)
 		var j: int = int(e.x)
+		_shatter(j)
 		var wp: Vector3 = to_global(grid.center(j))
 		var away: Vector3 = (global_basis * Vector3(grid.center(j).x, 0.0, grid.center(j).z)).normalized() + Vector3.UP * 0.2
 		VfxManager.spawn(&"glass_shards", wp + away * 1.2, away.normalized(), facade.break_scale)
@@ -382,9 +389,28 @@ func _step_cascade(delta: float) -> void:
 		AudioManager.play_world_delayed(&"glass_burst", sound, float(n))
 
 
-## Panels burst so far by cascades and shockwaves.
+## The panes of cell `i` are broken from now on: a seed (INSTANCE_CUSTOM.r) of 1 or more says so to the facade shaders.
+func _shatter(i: int) -> void:
+	_burst_windows[i] = true
+	if archetype.windows_per_cell <= 0 or _main[i] < 0 or _mmi[_part[i]] == null:
+		return
+	var mm: MultiMesh = _mmi[_part[i]].multimesh
+	var c: Color = mm.get_instance_custom_data(_main[i])
+	if c.r < 1.0:
+		c.r += 1.0
+		mm.set_instance_custom_data(_main[i], c)
+
+
+## Panels burst so far by cascades, shockwaves and hits.
 func burst_count() -> int:
 	return _burst_windows.size()
+
+
+## The damage to keep while the chunk is unloaded (BuildingGrid.record and the broken windows).
+func record() -> Dictionary:
+	var r: Dictionary = grid.record()
+	r["windows"] = _burst_windows.keys()
+	return r
 
 
 # --- structural integrity and collapse ----------------------------------------------
@@ -525,7 +551,8 @@ func burst_windows_in_band(origin: Vector3, r_inner: float, r_outer: float, max_
 	if destroyed or grid == null or archetype == null or archetype.windows_per_cell <= 0:
 		return 0
 	if _wall_xz.is_empty():
-		for i: int in grid.size():
+		for k: int in grid.size():
+			var i: int = k * 7919 % grid.size()  # a prime's stride: panes burst all over a facade, not floor by floor
 			if grid.type[i] == BuildingGrid.Cell.WALL:
 				var c: Vector3 = grid.center(i)
 				_walls.append(i)
@@ -546,7 +573,7 @@ func burst_windows_in_band(origin: Vector3, r_inner: float, r_outer: float, max_
 		var i: int = _walls[k]
 		if _burst_windows.has(i) or not grid.is_alive(i):
 			continue
-		_burst_windows[i] = true
+		_shatter(i)
 		count += 1
 		var wp: Vector3 = to_global(grid.center(i))
 		sound_pos = wp
@@ -1030,6 +1057,7 @@ func _build_visuals() -> void:
 		if buf.is_empty():
 			continue
 		var mm := _new_multimesh(_mesh(p, grid.cell, archetype.kit, archetype.windows_per_cell > 0), floori(buf.size() / 20.0))
+		mm.set_instance_transform(0, _hidden)  # keeps the cells' data on the CPU, or the first hit reads it back from the GPU
 		mm.buffer = buf
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = Part.keys()[p] as String

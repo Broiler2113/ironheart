@@ -28,7 +28,7 @@ class Chunk:
 	var buildings: Array = []  ## per data building: Building or null
 	var built: int = 0  ## buildings made, in order
 	var prepared: Array = []  ## per data building: Building prepared off-thread, not yet added
-	var records: Dictionary = {}  ## building index -> BuildingGrid.record()
+	var records: Dictionary = {}  ## building index -> Building.record()
 	var tops: Dictionary = {}  ## building index -> standing height (m) for the HLOD
 	var scatter_ring: int = Ring.NONE  ## the ring its dressing is shown for
 
@@ -454,13 +454,13 @@ func _drop_building(c: Chunk) -> bool:
 		if b == null:
 			continue
 		var g: BuildingGrid = b.grid
-		var hurt: bool = false
+		var hurt: bool = b.burst_count() > 0
 		for k: int in g.size():
 			if g.hp[k] < g.max_hp[k] or (g.max_hp[k] > 0.0 and not g.is_alive(k)):
 				hurt = true
 				break
 		if hurt:
-			c.records[i] = g.record()
+			c.records[i] = b.record()
 			c.tops[i] = _standing(g)
 			c.hlod_stale = true
 		city.leave(b)

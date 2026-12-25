@@ -35,6 +35,17 @@
       "approval": "approved"
     },
     {
+      "id": "glass_shards",
+      "name": "The splinters a window breaks into",
+      "type": "model",
+      "author": "IRONHEART (modelled in Sculta)",
+      "license": "Own work",
+      "license_url": "https://github.com/Broiler2113/ironheart",
+      "source_name": "IRONHEART",
+      "source_url": "https://github.com/Broiler2113/ironheart",
+      "approval": "approved"
+    },
+    {
       "id": "kaiju_fly",
       "name": "Flyer kaiju (rigged, from the Spy Fly sculpt)",
       "type": "model",

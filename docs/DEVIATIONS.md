@@ -2096,3 +2096,10 @@ water no longer shows its whole bed.
   It is a lattice mast on three legs with a triangular lamp, and triangular
   markers that point at it from the edge of the site
   (`tools/city/beacon.sculta`), all lamps in the mission's colour.
+- A shock wave's windows burst without a trace: each of its steps restarted the
+  ten glass effects of the step before, and the panes stayed whole. One emitter
+  throws every pane's splinters now (a spec's `shared`, `VfxManager._throw`),
+  modelled as glass (`tools/city/glass.sculta`, `shard.gdshader`), and a broken
+  window stays broken (`Building._shatter`), also over a chunk's reload.
+- The first hit on a building made Godot fetch its cells back from the graphics
+  card and wait for it; they are kept on the CPU from the start.

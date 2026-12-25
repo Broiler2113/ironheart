@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled;
 
+#include "tumble.gdshaderinc"
+
 // Flesh and bone torn out of a kaiju. The particles' mesh holds every shape
 // there is (tools/derive_gibs.py); each particle shows the one its random
 // animation offset (INSTANCE_CUSTOM.z) points at and tumbles, slower and slower
@@ -20,13 +22,7 @@ void vertex() {
 	matter = fract(UV.x);
 	at = VERTEX;
 	float n = min(floor(INSTANCE_CUSTOM.z * shapes), shapes - 1.0);
-	vec3 r = fract(sin(vec3(1.0, 2.0, 3.0) * (float(INSTANCE_ID) + 1.0) * vec3(12.99, 78.23, 37.72)) * 437.58);
-	vec3 k = normalize(r - 0.5);
-	float age = INSTANCE_CUSTOM.y;
-	float a = r.x * TAU + (6.0 + 14.0 * r.y) * (1.0 - (1.0 - age) * (1.0 - age));
-	float c = cos(a);
-	float s = sin(a);
-	mat3 turn = (1.0 - c) * outerProduct(k, k) + mat3(vec3(c, k.z * s, -k.y * s), vec3(-k.z * s, c, k.x * s), vec3(k.y * s, -k.x * s, c));
+	mat3 turn = tumble(INSTANCE_ID, INSTANCE_CUSTOM.y);
 	VERTEX = floor(UV.x) == n ? turn * VERTEX : vec3(0.0);
 	TANGENT = turn * normalize(cross(vec3(0.3, 0.9, 0.2), NORMAL) + vec3(0.0001));
 	NORMAL = turn * NORMAL;

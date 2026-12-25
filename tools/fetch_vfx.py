@@ -40,7 +40,7 @@ def ac(asset: str, maps: list) -> dict:
 SOURCES = [
     ("oga_kenney_particle_pack", "Particle Pack", "https://opengameart.org/content/particle-pack-80-sprites", "Kenney",
         "CC0-1.0", {KP + n: n for n in ["License.txt", "circle_05.png"] + ["%s_%02d.png" % (k, i) for k, n in
-            (("trace", 7), ("spark", 7), ("star", 4), ("dirt", 3), ("scorch", 3))
+            (("trace", 7), ("spark", 7), ("dirt", 3), ("scorch", 3))
             for i in range(1, n + 1)]}),
     ("unity_vfx_flipbooks", "Free VFX image sequences & flipbooks",
         "https://unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks", "Unity Labs Paris (Thomas Iche)",
@@ -172,7 +172,7 @@ def flipbooks() -> list:
     # One frame per particle from the particle pack.
     pack = src("oga_kenney_particle_pack", "%s_%02d.png")
     for name, kind, n, cols in (("fb_sparks.png", "trace", 7, 7), ("fb_electric_arc.png", "spark", 7, 7),
-            ("fb_glass_shards.png", "star", 4, 4), ("fb_chips.png", "dirt", 3, 3)):
+            ("fb_chips.png", "dirt", 3, 3)):
         fr = [cell(glow(pack % (kind, i))) for i in range(1, n + 1)]
         out.append(save(os.path.join(VFX, name), atlas(fr, (cols, n // cols), (CELL, CELL))))
     out.append(save(os.path.join(VFX, "fb_soft.png"), cell(glow(src("oga_kenney_particle_pack", "circle_05.png")))))
@@ -306,7 +306,7 @@ def main() -> None:
         "sha256": sha(paths), "local_paths": sorted(os.path.relpath(p, ROOT) for p in paths),
         "modifications": "tools/fetch_vfx.py: Unity Labs' simulated explosions, fire balls, flame and smoke and Keith333's flame "
             "photographs turned into data (the smoke's shade, the heat from the fire's colour, coverage), their empty margins cut; "
-            "Kenney particle pack trace (sparks), spark (arcs), star (glass glints) and dirt (chips) "
+            "Kenney particle pack trace (sparks), spark (arcs) and dirt (chips) "
             "sprites one per particle, its circle 05 the soft dot; the shockwave's distortion from ambientCG Ice 002's "
             "normal; glass cracks as the high-passed crack lines of Keith333's photos, scratches and smudges from "
             "ambientCG Surface Imperfections 013 / 003, frost from Ice 002's crystal edges, rain from the blood "

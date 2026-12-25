@@ -17,6 +17,7 @@ global uniform float weather_wetness;
 
 varying flat vec2 cell;
 varying flat float lit;
+varying flat float broken;
 varying vec2 wall;  // m along it and up
 
 float hash(float p) {
@@ -24,7 +25,8 @@ float hash(float p) {
 }
 
 void vertex() {
-	float seed = INSTANCE_CUSTOM.r;
+	float seed = fract(INSTANCE_CUSTOM.r);
+	broken = step(1.0, INSTANCE_CUSTOM.r);  // Building._shatter
 	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 out_of = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	wall = vec2(dot(at.xz, vec2(-out_of.z, out_of.x)), at.y);
@@ -49,4 +51,14 @@ void fragment() {
 	SPECULAR = mix(1.0, 0.5, smoothstep(0.05, 0.25, orm.g));  // coated glass mirrors the sky
 	NORMAL_MAP = texture(normal_tex, at).rgb;
 	EMISSION = texture(glow_tex, at).rgb * lit;
+	if (broken > 0.0) {
+		vec2 left = shattered(wall * 1.4);
+		float gone = (1.0 - left.x) * (1.0 - smoothstep(0.2, 0.3, texture(orm_tex, at).g));  // only the glass breaks, not its frame
+		ALBEDO = mix(ALBEDO + left.y * left.x * 0.2, vec3(0.012), gone);
+		ROUGHNESS = mix(ROUGHNESS, 1.0, gone);
+		METALLIC *= 1.0 - gone;
+		SPECULAR *= 1.0 - gone;
+		EMISSION *= 1.0 - gone;
+		NORMAL_MAP = mix(NORMAL_MAP, vec3(0.5, 0.5, 1.0), gone);
+	}
 }

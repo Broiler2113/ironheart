@@ -5834,9 +5834,9 @@
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [
-        "vfx_texture_set"
+        "glass_shards"
       ],
-      "path": "res://assets/textures/vfx/fb_glass_shards.png",
+      "path": "res://assets/models/city/glass_shards.glb",
       "priority": 4,
       "slot_id": "vfx.glass_shards",
       "status": "real"

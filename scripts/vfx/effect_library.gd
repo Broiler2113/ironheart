@@ -72,6 +72,8 @@ const STREAK_SHADER: Shader = preload("res://shaders/particle_streak.gdshader")
 const GLOW_STREAK_SHADER: Shader = preload("res://shaders/particle_streak_glow.gdshader")
 const GIB_SHADER: Shader = preload("res://shaders/gib.gdshader")
 const GIBS_PATH: String = "res://assets/models/monsters/gibs.glb"
+const SHARD_SHADER: Shader = preload("res://shaders/shard.gdshader")
+const SHARDS_PATH: String = "res://assets/models/city/glass_shards.glb"
 const SHOT_SHADER: Shader = preload("res://shaders/shot_glow.gdshader")
 const PUFF_SHADER: Shader = preload("res://shaders/fx_puff.gdshader")
 const BLAST_IN_AIR: float = 1.5  ## how strongly the light of fire and blasts shows in the air (volumetric fog)
@@ -219,8 +221,8 @@ const SPECS: Dictionary = {
 		{"amount": 9, "life": 0.16, "vel": [0.0, 4.0], "spread": 180.0, "gravity": 0.0, "scale": [2.5, 6.0], "curve": "none", "colors": [Color(0.8, 0.88, 1.0), Color(0.3, 0.45, 1.0, 0.0)], "blend": "add", "energy": 6.0, "sphere": 4.0, "fb": &"electric"},
 		{"amount": 30, "life": 0.4, "vel": [20.0, 60.0], "spread": 180.0, "gravity": 10.0, "scale": [0.12, 0.3], "curve": "shrink", "colors": [Color(0.85, 0.92, 1.0), Color(0.3, 0.5, 1.0, 0.0)], "blend": "add", "energy": 6.0, "streak": true, "sphere": 3.0, "fb": &"sparks"}],
 		"light": {"color": Color(0.5, 0.7, 1.0), "energy": 8.0, "range": 60.0, "time": 0.4}},
-	&"glass_shards": {"pool": 10, "layers": [
-		{"amount": 24, "life": 1.6, "vel": [4.0, 14.0], "spread": 70.0, "gravity": 25.0, "scale": [0.2, 0.6], "curve": "none", "colors": [Color(0.75, 0.85, 0.9, 0.9), Color(0.6, 0.7, 0.8, 0.6)], "blend": "add", "collide": true, "fb": &"glass"}]},
+	&"glass_shards": {"pool": 1, "shared": 3000, "layers": [
+		{"amount": 12, "life": 2.4, "vel": [4.0, 14.0], "spread": 70.0, "gravity": 25.0, "scale": [0.25, 1.3], "curve": "none", "gib": &"glass", "collide": true}]},
 	&"shell_casings": {"pool": 6, "layers": [
 		{"amount": 10, "life": 1.4, "vel": [6.0, 10.0], "spread": 25.0, "gravity": 30.0, "scale": [0.15, 0.25], "curve": "none", "colors": [Color(0.85, 0.65, 0.25), Color(0.7, 0.5, 0.2)], "blend": "mix", "dir": Vector3(1, 0.4, 0.2), "collide": true, "fb": &"chips"}]},
 	&"cockpit_sparks": {"pool": 6, "layers": [
@@ -296,7 +298,6 @@ const CONTINUOUS: Dictionary = {
 const FLIPBOOKS: Dictionary = {
 	&"sparks": ["res://assets/textures/vfx/fb_sparks.png", 7, 1],
 	&"electric": ["res://assets/textures/vfx/fb_electric_arc.png", 7, 1],
-	&"glass": ["res://assets/textures/vfx/fb_glass_shards.png", 4, 1],
 	&"chips": ["res://assets/textures/vfx/fb_chips.png", 3, 1],
 	&"soft": ["res://assets/textures/vfx/fb_soft.png", 1, 1],
 }
@@ -341,6 +342,9 @@ static func build(effect: StringName, particle_mult: float) -> Node3D:
 		root.add_child(p)
 		life = maxf(life, float(layer["life"]))
 		total += p.amount + (p.get_node(^"Splash") as GPUParticles3D).amount if p.has_node(^"Splash") else p.amount
+		if spec.has("shared"):  # one emitter throws every burst's particles (VfxManager._throw), wherever they are
+			p.amount = roundi(int(spec["shared"]) * particle_mult)
+			p.visibility_aabb = AABB(Vector3.ONE * -5000.0, Vector3.ONE * 10000.0)
 	if spec.has("light"):
 		var ls: Dictionary = spec["light"]
 		var light: OmniLight3D = lamp(ls["color"] as Color, float(ls["range"]))
@@ -704,18 +708,20 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 	return p
 
 
-## What is torn out of a kaiju ("flesh" or "bone"): a mesh of all its shapes.
+## What is torn out of a kaiju ("flesh" or "bone") or a window ("glass"): a mesh of all its shapes.
 static func _gib(kind: StringName) -> Mesh:
 	if not _draw_cache.has(kind):
-		var root: Node = (load(GIBS_PATH) as PackedScene).instantiate()
+		var glass: bool = kind == &"glass"
+		var root: Node = (load(SHARDS_PATH if glass else GIBS_PATH) as PackedScene).instantiate()
 		var mesh: Mesh = (root.get_node(NodePath(String(kind).capitalize())) as MeshInstance3D).mesh
 		root.free()
 		var m := ShaderMaterial.new()
-		m.shader = GIB_SHADER
-		m.set_shader_parameter(&"shapes", 5.0 if kind == &"flesh" else 4.0)
-		m.set_shader_parameter(&"blood", FluidProfile.get_profile(&"blood").venous)
-		m.set_shader_parameter(&"grain_h", load("res://assets/textures/materials/flesh_hide_height.jpg"))
-		m.set_shader_parameter(&"grain_n", load("res://assets/textures/materials/lava_crust_normal.jpg"))
+		m.shader = SHARD_SHADER if glass else GIB_SHADER
+		if not glass:
+			m.set_shader_parameter(&"shapes", 5.0 if kind == &"flesh" else 4.0)
+			m.set_shader_parameter(&"blood", FluidProfile.get_profile(&"blood").venous)
+			m.set_shader_parameter(&"grain_h", load("res://assets/textures/materials/flesh_hide_height.jpg"))
+			m.set_shader_parameter(&"grain_n", load("res://assets/textures/materials/lava_crust_normal.jpg"))
 		mesh.surface_set_material(0, m)
 		_draw_cache[kind] = mesh
 	return _draw_cache[kind] as Mesh

@@ -205,6 +205,10 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 	if share <= 0.0:
 		return
 	ratio *= share
+	if (EffectLibrary.SPECS[name_resolved] as Dictionary).has("shared"):
+		spawned[name_resolved] = int(spawned.get(name_resolved, 0)) + 1
+		_throw(fx.get_child(0) as GPUParticles3D, roundi(count * ratio), pos, dir, scale)
+		return
 	fx.global_transform = Transform3D(_basis_from_dir(dir), pos)
 	for c: Node in fx.get_children():
 		var p := c as GPUParticles3D
@@ -229,6 +233,18 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 	if fx.has_meta(&"wave"):
 		_waves.append({"wave": fx.get_meta(&"wave"), "t": 0.0, "radius": float(fx.get_meta(&"wave_radius")) * scale})
 	spawned[name_resolved] = int(spawned.get(name_resolved, 0)) + 1
+
+
+## A burst out of the one emitter its effect has: dozens in one step (a facade's panes) would cut each other short in a
+## pool.
+func _throw(p: GPUParticles3D, n: int, pos: Vector3, dir: Vector3, scale: float) -> void:
+	var m := p.process_material as ParticleProcessMaterial
+	var rng: RandomNumberGenerator = RunRng.stream(&"fx")
+	var out: Basis = _basis_from_dir(dir)
+	for i: int in n:
+		var v: Vector3 = out * Vector3.UP.rotated(Vector3.RIGHT, deg_to_rad(m.spread) * rng.randf()).rotated(Vector3.UP, TAU * rng.randf())
+		p.emit_particle(Transform3D(Basis.IDENTITY, pos), v * rng.randf_range(m.initial_velocity_min, m.initial_velocity_max) * scale,
+			Color.WHITE, Color.WHITE, GPUParticles3D.EMIT_FLAG_POSITION | GPUParticles3D.EMIT_FLAG_VELOCITY)
 
 
 ## A blood spray (spec v2.3 8): SprayProfile `id` at `pos` along `dir`
@@ -757,6 +773,9 @@ func prewarm(pos: Vector3) -> void:
 			_blood_texture("%s_%02d_n" % [info[0], v])
 	for effect: StringName in EffectLibrary.SPECS:
 		if resolve(effect) != effect:
+			continue
+		if (EffectLibrary.SPECS[effect] as Dictionary).has("shared"):
+			spawn(effect, pos)
 			continue
 		var fx: Node3D = (_pool(effect)["nodes"] as Array)[0] as Node3D
 		fx.global_position = pos

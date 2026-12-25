@@ -19,6 +19,27 @@ float mottle(vec2 p) {
 	return blotch(p) * 0.65 + blotch(mat2(vec2(1.6, 1.2), vec2(-1.2, 1.6)) * p + 17.0) * 0.35;
 }
 
+// A broken pane: x is 0 where the glass is gone and 1 on what is left of it, y how near that is to a crack or a broken
+// edge. `p` counts in splinters.
+vec2 shattered(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	float near = 9.0;
+	float next = 9.0;
+	vec2 id = i;
+	for (int k = 0; k < 9; k++) {
+		vec2 g = vec2(float(k % 3), float(k / 3)) - 1.0;
+		vec2 r = g + vec2(grit(i + g), grit(i + g + 71.0)) - f;
+		float d = dot(r, r);
+		next = min(next, max(d, near));
+		if (d < near) {
+			near = d;
+			id = i + g;
+		}
+	}
+	return vec2(step(0.76, grit(id + 13.0)), 1.0 - smoothstep(0.0, 0.08, next - near));
+}
+
 // The slopes of the rings falling drops draw on standing water, `at` in metres.
 vec2 rain_rings(vec2 at, float t) {
 	vec2 n = vec2(0.0);

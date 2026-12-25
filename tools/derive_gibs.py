@@ -2,7 +2,9 @@
 Flesh and Bone, that hold all their shapes at once (gib.gdshader shows each
 particle one of them). A corner's U is its shape's number plus what it is made
 of (.1 flesh, .5 hide, .9 bone). And what is left where a limb came off:
-tools/kaiju/stump.sculta, a mesh per matter (Flesh, Bone, Hide).
+tools/kaiju/stump.sculta, a mesh per matter (Flesh, Bone, Hide). And the
+splinters a window breaks into: tools/city/glass.sculta, flat faces in one
+mesh like the gibs (shard.gdshader).
 
   blender -b --factory-startup --python tools/derive_gibs.py
 """
@@ -69,3 +71,19 @@ for name, me in sculta.parts(os.path.join(ROOT, "tools", "kaiju", "stump.sculta"
     ob.data.auto_smooth_angle = math.radians(50)
     print("STUMP", ob.name, len(ob.data.polygons), "triangles")
 bpy.ops.export_scene.gltf(filepath=OUT.replace("gibs", "stump"), export_format="GLB", export_materials="NONE", export_animations=False)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+verts, faces, shapes = [], [], []
+for shape, (_name, me) in enumerate(sorted(sculta.parts(os.path.join(ROOT, "tools", "city", "glass.sculta")).items())):
+    for p in me.polygons:
+        if p.normal.z > 0.5:  # a splinter is thin: one face, seen from both sides
+            faces.append(range(len(verts), len(verts) + len(p.vertices)))
+            verts += [me.vertices[v].co.copy() for v in p.vertices]
+            shapes += [shape + 0.5] * len(p.vertices)
+me = bpy.data.meshes.new("Glass")
+me.from_pydata(verts, [], faces)
+for uv, shape in zip(me.uv_layers.new(name="UVMap").data, shapes):
+    uv.uv = (shape, 0.0)
+bpy.context.scene.collection.objects.link(bpy.data.objects.new("Glass", me))
+print("GLASS", len(me.polygons), "faces")
+bpy.ops.export_scene.gltf(filepath=os.path.join(ROOT, "assets", "models", "city", "glass_shards.glb"), export_format="GLB", export_materials="NONE", export_animations=False)
