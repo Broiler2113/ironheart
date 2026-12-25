@@ -6,14 +6,14 @@
 script = ExtResource("1")
 texture_set = "rock_face_03"
 detail_set = "croc_scales"
-base_color = Color(0.46, 0.43, 0.4, 1)
+base_color = Color(0.21, 0.195, 0.18, 1)
 tint_strength = 0.78
 roughness = 0.9
 specular = 0.5
 uv_scale = 0.12
 detail_uv_scale = 1.2
 detail_strength = 0.45
-normal_strength = 1.0
+normal_strength = 2.0
 parallax_depth = 0.03
 scar_amount = 0.35
 dirt_amount = 0.4

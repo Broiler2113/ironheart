@@ -119,7 +119,7 @@ void fragment() {
 		float along = dot(q, dir);
 		blade = (1.0 - smoothstep(0.008, 0.016, abs(q.x * dir.y - q.y * dir.x))) * step(0.1, along) * step(along, 1.7);
 	}
-	vec4 c = vec4(0.6, 0.72, 0.78, 0.04);
+	vec4 c = vec4(0.6, 0.72, 0.78, 0.012);  // more of it milks the blacks outside
 	float edge = max(abs(uv.x - 0.5) * 2.0, abs(uv.y - 0.5) * 2.0);
 	over(c, vec3(0.02, 0.022, 0.02), smoothstep(0.86, 0.99, edge) * (0.35 + 0.35 * noise(p * 22.0)));  // grime along the frame
 	// Films, each skipped while its amount is zero (uniform branches cost

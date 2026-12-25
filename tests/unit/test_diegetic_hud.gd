@@ -156,6 +156,32 @@ func test_hud_draws_no_vector_shapes() -> void:
 		assert_null(shape.search(FileAccess.get_file_as_string(p)), "%s draws vector shapes" % p)
 
 
+func test_no_mark_on_a_part_hidden_behind_the_body() -> void:
+	var tail := Vector3(4.0, 18.0, 30.0)  # a 70 m kaiju's, which looks along -Z
+	assert_true(HudCanvas.hidden_behind(tail, Vector3(10.0, 0.0, -120.0), 16.0), "the tail, seen from the front")
+	assert_false(HudCanvas.hidden_behind(tail, Vector3(120.0, 0.0, 0.0), 16.0), "the tail, from the side")
+	assert_false(HudCanvas.hidden_behind(tail, Vector3(0.0, 0.0, 120.0), 16.0), "the tail, from behind")
+	assert_false(HudCanvas.hidden_behind(Vector3(22.0, 40.0, 2.0), Vector3(0.0, 0.0, -120.0), 16.0), "an arm, from the front")
+
+
+func test_a_name_plate_stays_over_the_head() -> void:
+	# User request: the kaiju's name must not stand on its crotch.
+	var pane := Rect2(270.0, 80.0, 1380.0, 820.0)
+	var compass := Rect2(730.0, 80.0, 460.0, 82.0)
+	var reticle := Rect2(900.0, 480.0, 120.0, 120.0)
+	var plate := Vector2(290.0, 22.0)
+	for tall: float in [40.0, 200.0, 600.0, 1800.0]:
+		for x: float in [300.0, 700.0, 960.0, 1300.0, 1640.0]:
+			for y: float in [-900.0, -300.0, 100.0, 300.0, 540.0, 700.0]:
+				var body := Rect2(x - tall * 0.36, y, tall * 0.72, tall)
+				var r := Rect2(HudCanvas.plate_at(body, plate, pane, compass, reticle), plate)
+				var at: String = "a body %.0f px high with its head at %.0f, %.0f" % [tall, x, y]
+				assert_true(pane.encloses(r), at + ": the plate is on the glass")
+				assert_false(r.intersects(compass) or r.intersects(reticle), at + ": and covers neither compass nor reticle")
+				if body.get_center().y > pane.position.y + 60.0:
+					assert_lt(r.end.y, body.get_center().y, at + ": and is over its waist")
+
+
 func test_slivers_draw_without_an_error() -> void:
 	# A bar at almost nothing: the renderer's own triangulation refused it.
 	var ci := Control.new()

@@ -484,7 +484,9 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   spot, and draws through `_slab`, `_titled`, `_block`, `_tag`. A pane's
   `opening` (and `more_glass`) in the bank is what the eye sees of it:
   `test_cockpit_variants` checks it against the built cockpit. Danger is
-  told by solid, blinking and striped blocks, never by a second colour.
+  told by solid, blinking and striped blocks, never by a second colour. A
+  kaiju or enemy mech wears one plate with its name over its head
+  (`_draw_body`, `plate_at` keeps it off everything else), never on the body.
 - User request: the cockpits are dark and grimy inside. The kit's textures
   are repainted by `tools/derive_cockpit_kit.py` (`PAINT`, `PROP_PAINT`:
   how bright each paint's middle tone may be). The cabin is on
@@ -536,7 +538,8 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   upside down for the nearest water or ice, or wet streets
   (`in_mirror` / `ground_mirror` in `mirror.gdshaderinc`); what should be
   mirrored wears `Layers.RENDER_MIRROR`. `noise`, `caustics` and `rim_light`
-  `.gdshaderinc` hold the wear, the ponds' caustics and the rim light.
+  `.gdshaderinc` hold the wear, the ponds' caustics, the rim light and the
+  street lamps' light on what is far too big for them (`street_glow`).
   `WeatherView` sets air, rim, grading and bloom from `TimeOfDayDef` and
   `GradingPreset`; `QualityPreset.fineness` / `mirror` are the tiers' knobs.
 - User request, ripples: `BiomeWorld.splash(p, size)` is what falls into the
@@ -560,7 +563,8 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `TimeOfDayDef.glow_from`. Whatever leaves a moving thing starts with its
   speed: pass `spawn` its `carry` (`MechWeapons._speed_at`); attached puffs
   take it from the body they are on (a spec's `carry`, 1 by default); a moving
-  body gets a `VfxManager.wake` that parts smoke and fire.
+  body gets a `VfxManager.wake` that parts smoke and fire. A running ring
+  (stomp, roar, shock aura) is `shock_ring`: dust, not a mesh.
 - P7e R2 audio: every sound is a recording. `tools/fetch_audio.py` lists the
   sources (Freesound CC0 / CC-BY, Kevin MacLeod's music; `assets/_source/`),
   `tools/derive_audio.py` holds a recipe per sound (cuts, speeds, layers),

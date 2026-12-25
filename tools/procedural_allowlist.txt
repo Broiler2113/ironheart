@@ -15,8 +15,6 @@ scripts/mech/cockpit.gd	StandardMaterial3D	1
 scripts/mech/mech.gd	SphereMesh	1
 scripts/monster/acid_pool.gd	CylinderMesh	1
 scripts/monster/acid_pool.gd	MeshUtil.flat_material	1
-scripts/monster/monster_ai.gd	MeshUtil.flat_material	1
-scripts/monster/monster_ai.gd	TorusMesh	1
 scripts/run/mission_tracker.gd	CylinderMesh	1
 scripts/run/mission_tracker.gd	MeshUtil.flat_material	2
 scripts/run/mission_tracker.gd	SphereMesh	1

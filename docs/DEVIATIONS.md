@@ -1971,3 +1971,29 @@ water no longer shows its whole bed.
 - Found on the way: rubble hung in the air for good when what it lay on
   belonged to the neighbouring 32 m cell and fell. A cell that loses its
   support wakes the cells it reaches into now.
+
+### User requests: the kaiju's name plate, and what filming the fight showed
+
+- "Make the name appear not on the kaiju's crotch": the frame of a whole kaiju
+  or enemy mech is as big as its body now, and its name, size, threat and
+  distance stand on one plate over its head (`HudCanvas.plate_at`): never below
+  its waist, nor on the compass or the reticle; close up it moves to the top of
+  the window and steps aside for warnings. The part aimed at wears only its
+  name, beside its frame; a part behind the kaiju's own body or behind the
+  compass wears no mark (the tail's stood between the legs). While the kaiju
+  winds up, the pattern readout of the best sensors stands on the plate.
+- The tail hung dead straight behind the hips and showed between the legs from
+  the front. It lies in a curl to one side at rest and now and then swings over
+  (`MotionProfile.tail_curl`).
+- The ring of a stomp, a roar and the shock aura was a flat, half transparent
+  torus. It is a front of the street's dust now that runs at the ring's speed
+  (`shock_ring`, `EffectLibrary.RING_SPEED`), inside the pressure wave the
+  explosions have.
+- The kaiju looked like a pale toy by day: its hides are darker, their scales
+  also lie over it ten times as large (the size of cars), raw meat is darker,
+  and wet skin is never smoother than 0.2 (its round growths were chrome balls).
+- The rim light is a thin edge: as wide as it was, it made jelly of a body by
+  day and a hologram by night. At night the lamplit street throws its light up
+  at what stands in it instead (`street_glow` in `rim_light.gdshaderinc`).
+- The window's own veil is 1.2 % instead of 4 %, and the day has a little more
+  exposure and contrast: the view was milky.

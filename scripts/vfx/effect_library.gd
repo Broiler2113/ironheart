@@ -60,6 +60,7 @@ const SPRITES: Dictionary = {
 ## A stretched sprite's quad (width, length).
 const STRETCH: Vector2 = Vector2(0.5, 1.5)
 ## The splash a droplet leaves where it lands (sub-emitter on collision).
+const RING_SPEED: float = 60.0  ## how fast the front of a "shock_ring" runs at scale 1
 const SPLASH: Dictionary = {"amount": 24, "life": 0.4, "vel": [0.5, 2.0], "spread": 30.0, "gravity": 4.0,
 	"scale": [0.6, 1.4], "curve": "none", "sprite": &"splash", "alpha": [1.0, 0.8]}
 ## The blood a flying chunk drips behind it (sub-emitter at a constant rate).
@@ -241,6 +242,12 @@ const SPECS: Dictionary = {
 	&"dust_wave": {"pool": 6, "layers": [
 		{"amount": 34, "life": 8.0, "vel": [18.0, 44.0], "spread": 180.0, "flat": 1.0, "dir": Vector3(1, 0, 0), "drag": 0.05, "rise": 0.7, "scale": [12.0, 25.0], "curve": "swell", "puff": &"billow", "from": 0.35, "colors": [Color(0.53, 0.49, 0.44, 0.0), Color(0.53, 0.49, 0.44, 0.85), Color(0.5, 0.47, 0.43, 0.42), Color(0.49, 0.46, 0.43, 0.0)], "sphere": 6.0, "soft": 4.0},
 		{"amount": 14, "life": 15.0, "vel": [4.0, 12.0], "spread": 180.0, "flat": 1.0, "dir": Vector3(1, 0, 0), "drag": 0.05, "rise": 0.4, "scale": [22.0, 40.0], "curve": "swell", "puff": &"wisp", "colors": [Color(0.55, 0.51, 0.47, 0.0), Color(0.55, 0.51, 0.47, 0.5), Color(0.53, 0.5, 0.46, 0.28), Color(0.52, 0.49, 0.46, 0.0)], "sphere": 14.0, "soft": 6.0}]},
+	# The front of a stomp's or a roar's pressure wave (at RING_SPEED), the dust that hangs behind it and the grit it kicks up.
+	&"shock_ring": {"pool": 4, "layers": [
+		{"amount": 64, "life": 1.6, "vel": [57.0, 63.0], "spread": 180.0, "flat": 1.0, "dir": Vector3(1, 0, 0), "scale": [8.0, 13.0], "curve": "swell", "puff": &"billow", "from": 0.3, "colors": [Color(0.56, 0.52, 0.47, 0.0), Color(0.56, 0.52, 0.47, 0.8), Color(0.54, 0.51, 0.46, 0.5), Color(0.53, 0.5, 0.46, 0.0)], "sphere": 3.0, "soft": 4.0},
+		{"amount": 26, "life": 5.0, "vel": [16.0, 56.0], "spread": 180.0, "flat": 1.0, "dir": Vector3(1, 0, 0), "drag": 0.035, "rise": 1.0, "scale": [10.0, 19.0], "curve": "swell", "puff": &"wisp", "colors": [Color(0.55, 0.51, 0.47, 0.0), Color(0.55, 0.51, 0.47, 0.45), Color(0.53, 0.5, 0.46, 0.25), Color(0.52, 0.49, 0.46, 0.0)], "sphere": 6.0, "soft": 5.0},
+		{"amount": 40, "life": 1.8, "vel": [18.0, 52.0], "spread": 180.0, "flat": 0.86, "dir": Vector3(1, 0, 0), "gravity": 26.0, "scale": [0.2, 0.8], "curve": "none", "colors": [Color(0.4, 0.38, 0.35), Color(0.34, 0.32, 0.3)], "sphere": 5.0, "collide": true, "bounce": 0.3, "fb": &"chips"}],
+		"wave": 80.0},
 	&"dust_surge": {"pool": 16, "layers": [
 		{"amount": 16, "life": 7.0, "vel": [20.0, 52.0], "spread": 12.0, "drag": 0.04, "rise": 0.7, "scale": [9.0, 19.0], "curve": "swell", "puff": &"billow", "from": 0.35, "colors": [Color(0.53, 0.49, 0.44, 0.0), Color(0.53, 0.49, 0.44, 0.8), Color(0.5, 0.47, 0.43, 0.4), Color(0.49, 0.46, 0.43, 0.0)], "sphere": 4.0, "soft": 4.0}]},
 	&"bird_scatter": {"pool": 8, "layers": [

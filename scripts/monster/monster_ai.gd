@@ -479,24 +479,10 @@ func _hit_point(a: AttackStats) -> Vector3:
 	return m + Vector3(0.0, brain.rng.randf_range(15.0, 23.0), 0.0) + back * 3.0 + side
 
 
+## A pressure wave: the street's dust runs along with its front.
 func _spawn_ring(a: AttackStats, at: Vector3) -> void:
-	var emp: bool = a.emp_time > 0.0
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.94
-	torus.outer_radius = 1.0
-	torus.rings = 64
-	torus.ring_segments = 8
-	var mat := MeshUtil.mat(Color(0.75, 0.88, 1.0, 0.5) if emp else Color(0.45, 0.38, 0.3, 0.8), 1.0)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var mi := MeshInstance3D.new()
-	mi.mesh = torus
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	monster.get_parent().add_child(mi)
-	mi.global_position = Vector3(at.x, 14.0 if emp else 1.0, at.z)
-	mi.scale = Vector3(0.1, 1.0, 0.1)
-	_rings.append({"attack": a, "center": Vector3(at.x, 0.0, at.z), "r": 0.0, "hit": false, "mesh": mi, "mat": mat, "alpha": mat.albedo_color.a})
+	VfxManager.spawn(&"shock_ring", Vector3(at.x, 2.0, at.z), Vector3.UP, a.speed / EffectLibrary.RING_SPEED)
+	_rings.append({"attack": a, "center": Vector3(at.x, 0.0, at.z), "r": 0.0, "hit": false})
 
 
 ## Rings expand at their speed; the front hits the mech once as it passes.
@@ -512,14 +498,8 @@ func _update_rings(delta: float) -> void:
 			if d <= r + MECH_RADIUS and d >= prev - MECH_RADIUS and (a.emp_time > 0.0 or _in_reach()):
 				ring["hit"] = true
 				_deliver(a, _hit_point(a))
-		var mi: MeshInstance3D = ring["mesh"]
-		if r >= a.reach or not is_instance_valid(mi):
-			if is_instance_valid(mi):
-				mi.queue_free()
+		if r >= a.reach:
 			_rings.remove_at(i)
-			continue
-		mi.scale = Vector3(r, 60.0, r)
-		(ring["mat"] as StandardMaterial3D).albedo_color.a = float(ring["alpha"]) * (1.0 - r / a.reach)
 
 
 func _spit(a: AttackStats) -> void:

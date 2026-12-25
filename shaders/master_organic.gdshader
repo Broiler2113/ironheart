@@ -316,6 +316,14 @@ void fragment() {
 		tri_uv(obj_pos, s, detail_uv_scale, dx, dy, dz);
 		vec3 dn = tri_normal(detail_normal_tex, dx, dy, dz, b, nrm, s, detail_strength);
 		obj_n = normalize(obj_n + dn - nrm);
+		// The same scales once more, ten times as big: what is left of the
+		// hide from a street away.
+		tri_uv(obj_pos, s, detail_uv_scale * 0.1, dx, dy, dz);
+		vec3 big = tri_normal(detail_normal_tex, dx, dy, dz, b, nrm, s, detail_strength * 2.4);
+		float groove = smoothstep(0.03, 0.4, 1.0 - dot(big, nrm));
+		obj_n = normalize(obj_n + (big - nrm) * 0.9);
+		col *= 1.0 - 0.7 * groove;
+		ao *= 1.0 - 0.5 * groove;
 	}
 
 	// Layers: scars (pale, smooth ridges), dirt and soot (cavities and the
@@ -381,12 +389,12 @@ void fragment() {
 		col *= 1.0 - fis_rim * 0.6;
 		// Muscle: the flesh set and fibres running along the body.
 		float fibre = noise(vec3(obj_pos.x * 3.0, obj_pos.y * 0.35, obj_pos.z * 3.0) + 91.0);
-		vec3 raw = mix(vec3(0.09, 0.016, 0.014), vec3(0.22, 0.035, 0.028), fibre);
+		vec3 raw = mix(vec3(0.03, 0.006, 0.005), vec3(0.12, 0.019, 0.015), fibre);
 		if (has_flesh) {
 			vec2 fx; vec2 fy; vec2 fz;
 			tri_uv(obj_pos, s, skin_uv_scale * 1.5, fx, fy, fz);
 			raw = TRI(flesh_albedo_tex, fx, fy, fz, b).rgb / max(dot(textureLod(flesh_albedo_tex, vec2(0.5), 14.0).rgb, vec3(0.3333)), 0.02)
-				* vec3(0.17, 0.026, 0.021) * (0.6 + 0.8 * fibre);
+				* vec3(0.075, 0.012, 0.01) * (0.4 + 1.2 * fibre);
 		}
 		col = mix(col, mix(vec3(0.05, 0.035, 0.03), raw, gore), fis_open);
 		float deep = (1.0 - smoothstep(0.0, w * 0.25, edge)) * crack * step(0.08, w);
@@ -406,7 +414,7 @@ void fragment() {
 			pust = (1.0 - smoothstep(0.8, 1.0, rr)) * cluster * gore;
 			vec3 out_d = -to_c / max(r, 0.001);
 			obj_n = normalize(obj_n + (out_d - nrm * dot(out_d, nrm)) * pust * 1.4);
-			vec3 inflamed = vec3(0.4, 0.08, 0.07);
+			vec3 inflamed = vec3(0.16, 0.035, 0.03);
 			col = mix(col, inflamed * 0.8, (1.0 - smoothstep(1.0, 1.5, rr)) * (1.0 - pust) * cluster * 0.6 * gore);
 			if (ch > 0.86) {
 				col = mix(col, vec3(0.015, 0.01, 0.01), pust);
@@ -501,7 +509,7 @@ void fragment() {
 	float wet = clamp(wetness + cavity * cavity_wetness + mucus + (rim_w + open + fis_open + fis_rim * 0.5 + pust) * 0.7 * gore + rain, 0.0, 1.0) * (1.0 - charred) * (1.0 - dirt * 0.6);
 	col *= mix(1.0, 0.62, wet * (1.0 - max(open, max(fis_open, pust))));
 	col = mix(col, col * vec3(0.95, 1.05, 0.8) + vec3(0.02, 0.025, 0.0), mucus * 0.5);
-	rough = mix(rough, 0.07, wet);
+	rough = mix(rough, 0.2, wet);
 
 	// Fire light from below: the underside and the low body glow.
 	float under = max(-world_n.y, 0.0) * 0.8 + 0.2;
@@ -522,5 +530,6 @@ void fragment() {
 	RIM_TINT = rim_tint;
 	EMISSION = emit + vec3(0.9, 0.38, 0.1) * thermal * (0.18 + 0.22 * detail)
 		+ rim_glow(normalize(shape * 1.5 + NORMAL), VIEW, INV_VIEW_MATRIX) * (0.6 + 0.8 * wet)
+		+ col * street_glow(world_n, world_y)
 		+ col * caustic_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, world_n, TIME);
 }

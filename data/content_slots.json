@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "slot_count": 521,
+  "slot_count": 522,
   "slots": [
     {
       "category": "materials",
@@ -6004,6 +6004,17 @@
       "path": "res://assets/textures/vfx/fb_soft.png",
       "priority": 4,
       "slot_id": "vfx.ash",
+      "status": "real"
+    },
+    {
+      "category": "vfx",
+      "fallback_path": "res://scripts/vfx/effect_library.gd",
+      "manifest_ids": [
+        "vfx_texture_set"
+      ],
+      "path": "res://assets/textures/vfx/fx_billow.png",
+      "priority": 4,
+      "slot_id": "vfx.shock_ring",
       "status": "real"
     },
     {

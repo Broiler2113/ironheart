@@ -103,5 +103,6 @@ void fragment() {
 	vec3 h = vec3(abs(heat) * max(UV2.x, 0.0));
 	vec3 hot = heat < 0.0 ? vec3(1.2, 5.0, 9.0) * pow(h, vec3(4.0, 2.4, 2.0)) : vec3(9.0, 4.2, 0.9) * pow(h, vec3(2.2, 3.2, 5.0));
 	EMISSION = texture(emission_tex, UV).rgb * emission_energy + hot * orm.r * (0.4 + 6.0 * albedo.g) + rim_glow(NORMAL, VIEW, INV_VIEW_MATRIX)
+		+ col * street_glow((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, world_pos.y)
 		+ col * caustic_light(world_pos, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, TIME);
 }

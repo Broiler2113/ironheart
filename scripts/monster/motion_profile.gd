@@ -23,6 +23,8 @@ extends Resource
 ## Tail lag behind a turn (rad per rad/s of turning) and its spring (Hz).
 @export var tail_lag: float
 @export var tail_hz: float
+## How far each tail joint bends aside at rest (rad): the tail lies in a curl.
+@export var tail_curl: float
 ## How far the head wanders (rad) while the monster stands idle.
 @export var idle_look: float
 

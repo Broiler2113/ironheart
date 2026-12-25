@@ -1771,4 +1771,5 @@ crouches a little (at most 15% of its hip height) to get the bend.
 | accel_time, brake_time | Seconds from a stand to walk speed and back at body scale 1 (times sqrt(scale)) | 0.5 – 1.2 |
 | breath_rate, breath_rate_hurt | Breaths per second unhurt and with half its parts' HP gone | 0.15 – 0.35, 0.5 – 0.8 |
 | tail_lag, tail_hz | Tail swing behind a turn (rad per rad/s) and its spring frequency (Hz) | 0.3 – 0.7, 0.6 – 1.3 |
+| tail_curl | How far each tail joint bends aside at rest (rad) | 0 – 0.25 |
 | idle_look | How far the head wanders while idle (rad) | 0.2 – 0.5 |

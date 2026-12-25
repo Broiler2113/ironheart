@@ -6,14 +6,14 @@
 script = ExtResource("1")
 texture_set = "flesh_hide"
 detail_set = "brown_leather"
-base_color = Color(0.5, 0.38, 0.36, 1)
+base_color = Color(0.24, 0.18, 0.17, 1)
 tint_strength = 0.78
 roughness = 0.75
 specular = 0.5
 uv_scale = 0.2
 detail_uv_scale = 1.0
 detail_strength = 0.45
-normal_strength = 1.0
+normal_strength = 1.6
 parallax_depth = 0.02
 scar_amount = 0.4
 dirt_amount = 0.25

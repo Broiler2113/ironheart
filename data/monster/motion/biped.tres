@@ -15,4 +15,5 @@ breath_rate = 0.22
 breath_rate_hurt = 0.6
 tail_lag = 0.5
 tail_hz = 0.9
+tail_curl = 0.2
 idle_look = 0.35

@@ -6,7 +6,7 @@
 script = ExtResource("1")
 texture_set = "flesh_hide"
 detail_set = ""
-base_color = Color(0.45, 0.05, 0.05, 1)
+base_color = Color(0.25, 0.03, 0.03, 1)
 tint_strength = 0.75
 roughness = 0.3
 specular = 0.5

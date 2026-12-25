@@ -106,6 +106,7 @@ var _laid_for: Array = []
 var _tags: Array[Rect2] = []  ## the labels drawn this frame
 var _alert_zone: int = 0
 var _alert_y: float = 0.0
+var _warned := Rect2()  ## what the warnings under the compass covered last
 
 
 func _ready() -> void:
@@ -120,7 +121,7 @@ func _ready() -> void:
 		_target_pool.append({
 			"id": &"", "kind": &"kaiju", "pos": Vector3.ZERO, "label": "",
 			"type_tag": "", "size_tag": "", "threat": 0, "threat_tag": "T1",
-			"dist": 0.0, "uv": Vector2.ZERO,
+			"dist": 0.0, "uv": Vector2.ZERO, "tall": 0.0,
 			"is_part": false, "is_weak": false, "priority_rank": 0,
 		})
 	Events.hit_confirmed.connect(_on_hit_confirmed)
@@ -313,6 +314,7 @@ func populate_targets(raw: Array[Dictionary], delta: float = 0.016) -> void:
 		slot["threat"] = int(src["threat"])
 		slot["threat_tag"] = src.get("threat_tag", "T3")
 		slot["dist"] = float(src["dist"])
+		slot["tall"] = float(src.get("tall", 0.0))
 		slot["is_part"] = bool(src.get("is_part", false))
 		slot["is_weak"] = bool(src.get("is_weak", false))
 		slot["priority_rank"] = i + 1
@@ -322,6 +324,18 @@ func populate_targets(raw: Array[Dictionary], delta: float = 0.016) -> void:
 		if not seen.has(k):
 			_frame_snap.erase(k)
 			_lag_pos.erase(k)
+
+
+func _behind(at: Vector3, mon: Monster) -> bool:
+	return hidden_behind(at - mon.global_position, mech.global_position - mon.global_position, mon.stats.body_radius)
+
+
+## Whether a part is out of sight behind the kaiju's own body, like its tail and back plates from the front
+## (both seen from the middle of the body).
+static func hidden_behind(part: Vector3, eye: Vector3, radius: float) -> bool:
+	var to: Vector2 = Vector2(eye.x, eye.z).normalized()
+	var p := Vector2(part.x, part.z)
+	return p.dot(to) < -0.5 * radius and absf(p.cross(to)) < radius
 
 
 func _gather_tracked_targets(delta: float = 0.016) -> void:
@@ -338,10 +352,14 @@ func _gather_tracked_targets(delta: float = 0.016) -> void:
 		if d <= max_range:
 			var sz_tag: String = String(mon.stats.size_class).to_upper() if mon and mon.stats else "APEX"
 			var phase_n: int = mon.model.phase if mon and mon.model else 1
+			var tall: float = mon.stats.height if mon and mon.stats else 44.0
+			var feet: float = mon_node.global_position.y + (mon.hover if mon else 0.0)
+			var head: Node3D = mon.part_node(&"head") if mon and mon.body else null
+			var top: Vector3 = head.global_position + Vector3(0.0, 0.1 * tall, 0.0) if head else mon_node.global_position + Vector3(0.0, tall, 0.0)
 			var threat_t: String = "T%d" % clampi(phase_n + 2, 1, 5)
 			raw.append({
 				"id": &"monster", "kind": &"kaiju",
-				"pos": mon_node.global_position + Vector3(0.0, 22.0 * (mon.stats.body_scale if mon and mon.stats else 1.0), 0.0),
+				"pos": top, "tall": maxf(top.y - feet, 1.0),
 				"label": GameInfo.monster_name(), "type_tag": "KAIJU", "size_tag": sz_tag,
 				"threat": 100 + phase_n * 10, "threat_tag": threat_t, "dist": d,
 				"is_part": false, "is_weak": false,
@@ -355,7 +373,7 @@ func _gather_tracked_targets(delta: float = 0.016) -> void:
 				if pnode == null or not is_instance_valid(pnode):
 					continue
 				var pd: float = mech.global_position.distance_to(pnode.global_position)
-				if pd > max_range:
+				if pd > max_range or _behind(pnode.global_position, mon):
 					continue
 				var is_wp: bool = mon.stats.weak_points.has(part_id) or (part_id == &"core" and mon.model.core_exposed())
 				var is_locked_p: bool = part_id == mech.target_id
@@ -369,7 +387,7 @@ func _gather_tracked_targets(delta: float = 0.016) -> void:
 					"threat_tag": "WP" if is_wp else "PT",
 					"dist": pd, "is_part": true, "is_weak": is_wp,
 				})
-		elif mech.target_node and is_instance_valid(mech.target_node):
+		elif mech.target_node and is_instance_valid(mech.target_node) and not (mon and _behind(mech.target_node.global_position, mon)):
 			var td: float = mech.global_position.distance_to(mech.target_node.global_position)
 			if td <= max_range:
 				raw.append({
@@ -399,7 +417,7 @@ func _gather_tracked_targets(delta: float = 0.016) -> void:
 		var thr: int = int(em.get_meta(&"threat_rating", 3))
 		raw.append({
 			"id": StringName("mech_%d" % em.get_instance_id()), "kind": &"mech",
-			"pos": em.global_position + Vector3(0.0, 14.0, 0.0),
+			"pos": em.global_position + Vector3(0.0, CockpitScreen.MECH_HEIGHT, 0.0), "tall": CockpitScreen.MECH_HEIGHT,
 			"label": str(em.get_meta(&"callsign", arch)),
 			"type_tag": arch, "size_tag": str(em.get_meta(&"weapon_class", "")),
 			"threat": 85 + thr * 8, "threat_tag": "T%d" % clampi(thr, 1, 5), "dist": ed,
@@ -550,6 +568,8 @@ func _alert_slot(s: Vector2) -> Rect2:
 		if _alert_y + s.y <= z.size.y:
 			var w: float = minf(s.x, z.size.x)
 			var r := Rect2(z.position.x + (z.size.x - w) * _lean(z), z.position.y + _alert_y, w, s.y)
+			if _alert_zone == 0 and not split:
+				_warned = _warned.merge(r) if _warned.has_area() else r
 			_alert_y += s.y + GAP
 			return r
 		_alert_zone += 1
@@ -709,9 +729,10 @@ func _ruler(at: Vector2, dir: Vector2, length: float, col: Color) -> void:
 		HudDraw.seg(self, p - dir.orthogonal() * (5.0 if i % 3 == 2 else 2.5), p + dir.orthogonal() * (5.0 if i % 3 == 2 else 2.5), 1.5, Color(col, 0.55))
 
 
-## Target tracking brackets + part frames + scan-line snap-on + lead indicator + edge indicators.
-## A part wears its name only; one that is neither aimed at nor weak is dimmer
-## and goes without where another label stands.
+## Frames round whole kaiju and mechs (`_draw_body`) and round parts, scan-line
+## snap-on, lead and edge indicators. A part wears its name only, beside it; one
+## that is neither aimed at nor weak is dimmer and goes without where another
+## label stands.
 ## NEVER draws any health bar or HP percentage (spec v2.1 1.5, 1.6).
 func _draw_targets(pri: Color, tier: SensorTierDef, deg: Dictionary) -> void:
 	var lock: LockOn = mech.weapons.lock
@@ -724,26 +745,39 @@ func _draw_targets(pri: Color, tier: SensorTierDef, deg: Dictionary) -> void:
 	var telegraph_atk: AttackStats = mon.ai.telegraph_attack() if mon and is_instance_valid(mon) and mon.ai else null
 	for slot: Dictionary in tracked_targets:
 		var p: Vector2 = (slot["uv"] as Vector2) * size
-		if jitter > 0.2:
-			p += Vector2(_rng.randf_range(-jitter, jitter), _rng.randf_range(-jitter, jitter))
-		var is_part: bool = bool(slot["is_part"])
+		var shake := Vector2(_rng.randf_range(-jitter, jitter), _rng.randf_range(-jitter, jitter)) if jitter > 0.2 else Vector2.ZERO
+		p += shake
+		if not bool(slot["is_part"]):
+			var info: String = "  ".join([tr("EST") if estimated else "",
+				"P%d" % int(slot["priority_rank"]) if tier.multi_priority and full_mode and int(slot["priority_rank"]) <= 3 else "",
+				tr(str(slot["type_tag"])), str(slot["size_tag"]), str(slot["threat_tag"]), tr("%dm") % int(slot["dist"]),
+			].filter(func(w: String) -> bool: return w != ""))
+			var col := Color(pri, 0.72 if weak_track and _blink > 0.7 else 1.0)
+			# The attack it winds up for (spec v2.1 1.8: Advanced/Elite + Full density).
+			if slot["id"] == &"monster" and telegraph_atk and tier.pattern_readout and full_mode:
+				info = "%s: %s" % [tr("PATTERN"), telegraph_atk.label()]
+			var feet: Vector3 = (slot["pos"] as Vector3) - Vector3(0.0, float(slot["tall"]), 0.0)
+			_draw_body(p, (_project(feet)["uv"] as Vector2) * size + shake, str(slot["label"]), info, tr("%dm") % int(slot["dist"]),
+					col, weak_track, float(_frame_snap.get(slot["id"], 1.0)))
+			continue
 		var is_weak: bool = bool(slot["is_weak"])
 		var is_primary: bool = slot["id"] == mech.target_id and mech.target_id != &""
 		var locked: bool = is_primary and lock.is_locked() and not lock_broken
 		var room: float = _room(p, _pane_at(p))
-		if room < (16.0 if is_part else 24.0):
-			if not is_part or is_primary:
+		if room < 16.0:
+			if is_primary:
 				_edge_arrow(p, tr("%dm") % int(slot["dist"]), pri)
 			continue
+		if nav.grow(8.0).has_point(p):  # behind the compass
+			continue
 		var dist: float = maxf(float(slot["dist"]), 1.0)
-		var half: float = clampf((1500.0 if is_part else 2400.0) / dist, 16.0 if is_part else 24.0, 56.0 if is_part else 82.0)
-		var alpha: float = 1.0 if is_primary or is_weak or not is_part else 0.6
+		var half: float = clampf(1500.0 / dist, 16.0, 56.0)
+		var alpha: float = 1.0 if is_primary or is_weak else 0.6
 		# Part frames shrink and fade close up and never cover weak-point centers (spec v2.1 1.6).
 		if dist < 55.0:
 			var close_k: float = clampf(dist / 55.0, 0.35, 1.0)
 			half *= close_k
-			if is_part:
-				alpha *= clampf(0.35 + close_k * 0.65, 0.35, 1.0)
+			alpha *= clampf(0.35 + close_k * 0.65, 0.35, 1.0)
 		if estimated:
 			half *= 1.25  # wider uncertainty frame for estimated targets
 		var snap: float = float(_frame_snap.get(slot["id"], 1.0))
@@ -751,34 +785,24 @@ func _draw_targets(pri: Color, tier: SensorTierDef, deg: Dictionary) -> void:
 		var draw_col := Color(pri, alpha * (0.72 if weak_track and _blink > 0.7 else 1.0))
 		if weak_track:
 			HudDraw.glyph(self, &"frame_dashed", p, half * 3.2, draw_col)  # its picture is smaller
-		elif is_part and not locked:
+		elif not locked:
 			HudDraw.glyph(self, &"frame_part", p, half * 3.2, draw_col)
 		else:
-			_brackets(p, half, draw_col, 3.0 if is_part else 4.0)
-			if locked:
-				for i: int in 4:
-					var out := Vector2.from_angle(PI * 0.5 * float(i))
-					_wedge(p + out * (half - 9.0), -out, 7.0, draw_col)
+			_brackets(Rect2(p, Vector2.ZERO).grow(half), half * 0.5, draw_col, 3.0)
+			for i: int in 4:
+				var out := Vector2.from_angle(PI * 0.5 * float(i))
+				_wedge(p + out * (half - 9.0), -out, 7.0, draw_col)
 		# Scan-line snap-on sweep during acquisition animation.
 		if snap < 0.99:
 			HudDraw.flat(self, Rect2(p.x - half, lerpf(p.y - half, p.y + half, snap), half * 2.0, 2.0), Color(draw_col, 0.7))
 		if is_primary and lock.progress > 0.0 and not locked and not lock_broken:
 			HudDraw.gauge(self, p, half * 0.74, lock.progress, draw_col, 20)
-		var top_tag: String = "  ".join([tr(str(slot["type_tag"])), str(slot["size_tag"]), str(slot["threat_tag"])].filter(func(w: String) -> bool: return w != ""))
-		if estimated:
-			top_tag = tr("EST") + "  " + top_tag
-		if tier.multi_priority and full_mode and not is_part and int(slot["priority_rank"]) <= 3:
-			top_tag = "P%d  %s" % [int(slot["priority_rank"]), top_tag]
-		var plain: bool = is_part and not is_primary and not is_weak
-		if not is_part or is_primary:
-			_tag(p + Vector2(-half, -half - 15.0 * LINE - 4.0), "%s  %dm" % [top_tag, int(dist)], draw_col, 15)
+		var plain: bool = not is_primary and not is_weak
 		var lbl: String = str(slot["label"])
 		if locked:
 			lbl += "  " + tr("LOCK x%d") % mech.weapons.salvo
-		_tag(p + Vector2(-half, half + 4.0), lbl, draw_col, MIN_FONT if plain else 17, locked or is_weak, 0.0, plain)
-		# Pattern readout during monster telegraph (spec v2.1 1.8: Advanced/Elite + Full density).
-		if slot["id"] == &"monster" and telegraph_atk and tier.pattern_readout and full_mode:
-			_tag(p + Vector2(half + 10.0, -11.0), "%s: %s" % [tr("PATTERN"), telegraph_atk.label()], pri, 16, _flash(0.7))
+		var fs: int = MIN_FONT if plain else 17
+		_tag(p + Vector2(half + 6.0, -0.5 * LINE * float(fs)), lbl, draw_col, fs, locked or is_weak, 0.0, plain)
 	# Reticle lead indicator (Basic+).
 	var t: Node3D = mech.target_node
 	var speed: float = mech.weapons.lead_speed()
@@ -793,14 +817,75 @@ static func _room(p: Vector2, pane: Rect2) -> float:
 	return minf(minf(p.x - pane.position.x, pane.end.x - p.x), minf(p.y - pane.position.y, pane.end.y - p.y)) if pane.has_area() else 0.0
 
 
-## Four square corners round `c`.
-func _brackets(c: Vector2, half: float, col: Color, width: float) -> void:
-	var arm: float = half * 0.5
-	for x: float in [-1.0, 1.0]:
-		for y: float in [-1.0, 1.0]:
-			var corner: Vector2 = c + Vector2(x, y) * half
-			HudDraw.flat(self, Rect2(minf(corner.x, corner.x - x * arm), minf(corner.y, corner.y - y * width), arm, width), col)
-			HudDraw.flat(self, Rect2(minf(corner.x, corner.x - x * width), minf(corner.y, corner.y - y * arm), width, arm), col)
+## The frame of a whole kaiju or mech whose head shows at `top` and feet at
+## `feet`: corners round as much of it as the window shows, dashed lines when
+## the track is weak, its name plate over its head; an arrow when it is out of
+## sight.
+func _draw_body(top: Vector2, feet: Vector2, label: String, info: String, far: String, col: Color, weak: bool, snap: float) -> void:
+	var box := Rect2(top, Vector2(0.0, feet.y - top.y)).abs()
+	box = box.merge(Rect2(feet, Vector2.ZERO)).grow_individual(box.size.y * 0.36, 0.0, box.size.y * 0.36, 0.0)
+	var pane := Rect2()  # the one that shows most of it
+	for g: Rect2 in glass:
+		var part: Rect2 = g.intersection(box)
+		if minf(part.size.x, part.size.y) > 16.0 and part.get_area() > pane.intersection(box).get_area():
+			pane = g
+	if not pane.has_area():
+		_edge_arrow(box.get_center(), far, col)
+		return
+	var frame: Rect2 = box.grow(maxf(16.0 - box.size.x * 0.5, 0.0) + (1.0 - snap) * box.size.x * 0.22)
+	if weak:
+		var ring := PackedVector2Array([frame.position, Vector2(frame.end.x, frame.position.y), frame.end, Vector2(frame.position.x, frame.end.y)])
+		for i: int in 4:
+			HudDraw.dashed(self, ring[i], ring[(i + 1) % 4], 2.0, col)
+	else:
+		_brackets(frame, clampf(frame.size.x * 0.16, 8.0, 34.0), col, 4.0)
+	if snap < 0.99:
+		HudDraw.flat(self, Rect2(frame.position.x, lerpf(frame.position.y, frame.end.y, snap), frame.size.x, 2.0), Color(col, 0.7))
+	var h: float = 17.0 * LINE
+	var name_w: float = _width(label, 17, _banner_font) + 12.0 if label != "" else 0.0
+	var plate := Vector2(name_w + _width(info, 15, _banner_font) + 12.0, h)
+	pane = pane.grow(-EDGE)
+	if plate.x > pane.size.x or plate.y > pane.size.y:
+		return
+	var to: Vector2 = plate_at(frame, plate, pane, nav.merge(_warned) if _warned.has_area() else nav, _reticle)
+	_tags.append(Rect2(to, plate))
+	_slab(Rect2(to, plate), col, 2.0)
+	if label != "":
+		HudDraw.flat(self, Rect2(to, Vector2(name_w, h)), col)
+		_put(_banner_font, to + Vector2(name_w * 0.5, 17.0 * (LINE + CAP) * 0.5), label, INK, 17, 0.5, false)
+	_put(_banner_font, to + Vector2(name_w + 6.0, 0.5 * h + 15.0 * CAP * 0.5), info, col, 15, 0.0, false)
+
+
+## Where the name plate of a body goes (its top left corner): over the head,
+## or at the top of `pane` when that is above it; over the reticle and beside
+## the compass (and the warnings under it) where it would cover them. Never on
+## the body's lower half.
+static func plate_at(body: Rect2, plate: Vector2, pane: Rect2, compass: Rect2, reticle: Rect2) -> Vector2:
+	var at := Vector2(body.get_center().x - plate.x * 0.5, body.position.y - plate.y - 5.0)
+	if Rect2(at, plate).intersects(reticle):
+		at.y = reticle.position.y - plate.y - 4.0
+	at = at.clamp(pane.position, pane.end - plate)
+	if Rect2(at, plate).intersects(compass):
+		var left: float = compass.position.x - plate.x - GAP
+		var right: float = compass.end.x + GAP
+		if at.x + plate.x * 0.5 < compass.get_center().x and left >= pane.position.x or right + plate.x > pane.end.x:
+			at.x = left
+		else:
+			at.x = right
+		if at.x < pane.position.x:  # no room beside it: under it
+			at = Vector2(clampf(body.get_center().x - plate.x * 0.5, pane.position.x, pane.end.x - plate.x), compass.end.y + GAP)
+	return at
+
+
+## Four square corners of `box`, each where it is on the glass.
+func _brackets(box: Rect2, arm: float, col: Color, width: float) -> void:
+	for x: float in [0.0, 1.0]:
+		for y: float in [0.0, 1.0]:
+			var corner: Vector2 = box.position + box.size * Vector2(x, y)
+			if not _shown(Rect2(corner, Vector2.ZERO).expand(corner + Vector2(1.0 - 2.0 * x, 1.0 - 2.0 * y) * arm)):
+				continue
+			HudDraw.flat(self, Rect2(corner - Vector2(x * arm, y * width), Vector2(arm, width)), col)
+			HudDraw.flat(self, Rect2(corner - Vector2(x * width, y * arm), Vector2(width, arm)), col)
 
 
 ## An arrow on the edge of the nearest pane toward `p`, a point past the
@@ -1073,6 +1158,7 @@ func _draw_shield(col: Color, strength: float) -> void:
 func _draw_alerts(pri: Color, jammed: bool) -> void:
 	_alert_zone = 0
 	_alert_y = 0.0
+	_warned = Rect2()
 	if mech.destroyed:
 		_alert(tr("MECH DESTROYED"), pri, 36)
 		_alarm_tiles(pri)

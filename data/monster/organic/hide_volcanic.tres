@@ -6,14 +6,14 @@
 script = ExtResource("1")
 texture_set = "croc_scales"
 detail_set = "brown_leather"
-base_color = Color(0.4, 0.36, 0.34, 1)
+base_color = Color(0.18, 0.16, 0.15, 1)
 tint_strength = 0.78
 roughness = 0.88
 specular = 0.5
 uv_scale = 0.45
 detail_uv_scale = 1.1
 detail_strength = 0.55
-normal_strength = 1.5
+normal_strength = 2.2
 parallax_depth = 0.02
 scar_amount = 0.3
 dirt_amount = 0.45
