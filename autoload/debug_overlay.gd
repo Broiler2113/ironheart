@@ -217,10 +217,9 @@ func budget_lines() -> PackedStringArray:
 	var scene: Node = get_tree().current_scene
 	var g: PerfGovernor = scene.get(&"governor") as PerfGovernor if scene else null
 	if g:
-		out.append("governor %s  target %d  avg %.1f ms  scale %.2f  particles %.2f  fx lod %.2f  shadows %.2f  fog %.2f" % [
+		out.append("governor %s  target %d  avg %.1f ms  scale %.2f  particles %.2f  fx lod %.2f  shadows %.2f" % [
 			"on" if Settings.governor else "off", Settings.target_fps, g.avg_ms, g.value(PerfGovernor.Knob.RENDER_SCALE),
-			g.value(PerfGovernor.Knob.PARTICLES), g.value(PerfGovernor.Knob.EFFECT_LOD), g.value(PerfGovernor.Knob.SHADOWS),
-			g.value(PerfGovernor.Knob.VOLUMETRIC)])
+			g.value(PerfGovernor.Knob.PARTICLES), g.value(PerfGovernor.Knob.EFFECT_LOD), g.value(PerfGovernor.Knob.SHADOWS)])
 	return out
 
 

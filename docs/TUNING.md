@@ -1513,7 +1513,7 @@ Spec v2.3 2.4. `PerfGovernor` measures each frame (the slower of CPU and
 GPU) against `Settings.target_fps` (30, 45 or 60; the governor is a setting,
 on by default, off in headless runs) and steps its knobs in this order when
 it is over, and back up in reverse when it has room: render scale, particle
-spawns, effect LOD, shadow distance, volumetric fog grid, ambient life. Each
+spawns, effect LOD, shadow distance, the mirror, ambient life. Each
 knob runs from the tier's value (render scale: `QualityPreset.render_scale`
 is the ceiling) to its floor in `steps` steps. It changes nothing persistent
 and no gameplay. `tests/unit/test_perf_governor.gd` holds the order and the
@@ -1531,7 +1531,6 @@ hysteresis.
 | particles_min | Particle spawn multiplier floor (spec: 0.4) | 0.3 – 0.6 |
 | effect_lod_min | Lowest effect LOD: the effect budget's distances (`lod_near`, `lod_far`, `flames_far`) are divided by it, so effects thin and drop out sooner | 0.3 – 0.7 |
 | shadow_min | Share of the tier's shadow distance | 0.4 – 0.8 |
-| volumetric_min | Share of the volumetric fog froxel grid (`project.godot` volume size) | 0.25 – 0.5 |
 | mirror_min | Share of the tier's mirror size (`QualityPreset.mirror`) | 0.3 – 0.7 |
 | ambient_min | Ambient life density (birds, traffic; read once S6 adds them) | 0.2 – 0.5 |
 

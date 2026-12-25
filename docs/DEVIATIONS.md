@@ -1997,3 +1997,10 @@ water no longer shows its whole bed.
   at what stands in it instead (`street_glow` in `rim_light.gdshaderinc`).
 - The window's own veil is 1.2 % instead of 4 %, and the day has a little more
   exposure and contrast: the view was milky.
+- The sky flashed white for one frame whenever the performance governor
+  changed the volumetric fog's grid, and on most screens also when it changed
+  the render scale: Godot then starts the fog anew. The grid is no knob of the
+  governor any more (spec v2.3 2.4 lists it; at 50 cells a side it saved next to
+  nothing), and its size is one that no step of the render scale changes on
+  common screens (`test_perf_governor`). A window of an odd size may still
+  show it.

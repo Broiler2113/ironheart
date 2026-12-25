@@ -202,9 +202,10 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   props step); `WorkScheduler` (static: `allow(queue)` before a job,
   `charge(queue, usec)` after; queues integrity, colliders, detach;
   `data/perf/work_scheduler.tres`); `PerfGovernor` (the arena's and the
-  streamed world's: render scale, particles, effect LOD, shadows, volumetric
-  fog, mirror, ambient life, with hysteresis; `data/perf/governor.tres`;
-  `Settings.governor` / `target_fps`; off headless);
+  streamed world's: render scale, particles, effect LOD, shadows, mirror,
+  ambient life, with hysteresis; `data/perf/governor.tres`;
+  `Settings.governor` / `target_fps`; off headless; never the fog's grid: a
+  new one shows the sky white for a frame);
   `QualityPreset.render_scale` (Medium 0.75 with FSR2); F3 shows measured
   vs `budgets.tres` and the governor. Cockpit screens refresh at 15 Hz and
   the tactical one draws cached `Building.outline()`s; fire and smoke step

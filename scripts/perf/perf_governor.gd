@@ -1,19 +1,21 @@
 class_name PerfGovernor
 extends RefCounted
 ## Spec v2.3 2.4: keeps the frame on target by stepping, in this order,
-## render scale, particle spawns, effect LOD, shadow distance, volumetric
-## quality, the mirror's size and ambient life down, and back up in reverse. A smoothed frame
-## time, a dead band (under_ratio to over_ratio), hold times and a cooldown
-## keep it from oscillating. Visual knobs only: it never touches persistent
-## objects or gameplay. Settings.governor turns it on, Settings.target_fps
-## sets the target.
+## render scale, particle spawns, effect LOD, shadow distance, the mirror's
+## size and ambient life down, and back up in reverse. A smoothed frame time,
+## a dead band (under_ratio to over_ratio), hold times and a cooldown keep it
+## from oscillating. Visual knobs only: it never touches persistent objects or
+## gameplay. Settings.governor turns it on, Settings.target_fps sets the
+## target. The volumetric fog's grid is no knob: a new one starts from nothing
+## and the sky is white for a frame (its size in project.godot is one that no
+## render scale step changes; test_perf_governor).
 
-enum Knob { RENDER_SCALE, PARTICLES, EFFECT_LOD, SHADOWS, VOLUMETRIC, MIRROR, AMBIENT }
+enum Knob { RENDER_SCALE, PARTICLES, EFFECT_LOD, SHADOWS, MIRROR, AMBIENT }
 
 const PATH: String = "res://data/perf/governor.tres"
 
 var config: GovernorConfig = null
-var level := PackedInt32Array([0, 0, 0, 0, 0, 0, 0])  ## per Knob: 0 = the tier's value, steps = the floor
+var level := PackedInt32Array([0, 0, 0, 0, 0, 0])  ## per Knob: 0 = the tier's value, steps = the floor
 var avg_ms: float = 0.0
 
 var _hi := PackedFloat32Array()
@@ -30,10 +32,10 @@ func _init(p_config: GovernorConfig = null, tier: QualityPreset = null) -> void:
 
 ## Knob ranges for `tier`, every knob back at the tier's value.
 func set_tier(tier: QualityPreset) -> void:
-	_hi = PackedFloat32Array([tier.render_scale, 1.0, 1.0, 1.0, 1.0 if tier.volumetric_fog else 0.0,
+	_hi = PackedFloat32Array([tier.render_scale, 1.0, 1.0, 1.0,
 		1.0 if tier.mirror > 0.0 else 0.0, 1.0])
 	_lo = PackedFloat32Array([config.render_scale_min, config.particles_min, config.effect_lod_min,
-		config.shadow_min, config.volumetric_min, config.mirror_min, config.ambient_min])
+		config.shadow_min, config.mirror_min, config.ambient_min])
 	level.fill(0)
 	avg_ms = 0.0
 	_over = 0.0
@@ -103,8 +105,3 @@ func apply(viewport: Viewport, env_nodes: Dictionary, tier: QualityPreset) -> vo
 	var sun: DirectionalLight3D = env_nodes.get("sun") as DirectionalLight3D
 	if sun:
 		sun.directional_shadow_max_distance = tier.shadow_distance * value(Knob.SHADOWS)
-	var env: Environment = env_nodes.get("environment") as Environment
-	if env and tier.volumetric_fog:
-		var base: int = int(ProjectSettings.get_setting("rendering/environment/volumetric_fog/volume_size", 64))
-		var depth: int = int(ProjectSettings.get_setting("rendering/environment/volumetric_fog/volume_depth", 64))
-		RenderingServer.environment_set_volumetric_fog_volume_size(maxi(int(float(base) * value(Knob.VOLUMETRIC)), 16), depth)

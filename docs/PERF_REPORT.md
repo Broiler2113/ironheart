@@ -242,7 +242,7 @@ runs).
   below 1.0 FSR2 upscales.
 - **Governor** (`PerfGovernor`, `data/perf/governor.tres`): steps render
   scale (to 0.6), particle spawns (to 0.4), small-effect reach, shadow
-  distance, volumetric fog grid and ambient life in that order, back in
+  distance, the mirror and ambient life in that order, back in
   reverse; dead band 0.8-1.08 x target, 0.6 s to step down, 4 s to step
   up, 1 s cooldown. Settings: on/off, 30/45/60 FPS. Unit tests hold the
   order, the reverse restore, the dead band, spike tolerance and

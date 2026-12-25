@@ -1,7 +1,6 @@
 extends GutTest
 ## Spec v2.3 2.4: the performance governor steps render scale first, then
-## particles, effect LOD, shadows, volumetrics, the mirror, ambient life; restores in
-## reverse; ignores frames inside its dead band and short spikes; and
+## particles, effect LOD, shadows, the mirror, ambient life; restores in reverse; ignores frames inside its dead band and short spikes; and
 ## settles without oscillating on a load that reacts to it. Also
 ## WorkScheduler's per-frame budgets (2.6 rule 3).
 
@@ -34,7 +33,7 @@ func test_slow_frames_step_render_scale_first_then_the_rest_in_order() -> void:
 				if g.level[k] != before[k] and (order.is_empty() or order[-1] != k):
 					order.append(k)
 	assert_eq(order, [PerfGovernor.Knob.RENDER_SCALE, PerfGovernor.Knob.PARTICLES, PerfGovernor.Knob.EFFECT_LOD,
-		PerfGovernor.Knob.SHADOWS, PerfGovernor.Knob.VOLUMETRIC, PerfGovernor.Knob.MIRROR, PerfGovernor.Knob.AMBIENT] as Array[int])
+		PerfGovernor.Knob.SHADOWS, PerfGovernor.Knob.MIRROR, PerfGovernor.Knob.AMBIENT] as Array[int])
 	assert_almost_eq(g.value(PerfGovernor.Knob.RENDER_SCALE), 0.6, 0.001, "render scale floor")
 	assert_almost_eq(g.value(PerfGovernor.Knob.PARTICLES), 0.4, 0.001, "particle floor")
 	assert_almost_eq(g.value(PerfGovernor.Knob.SHADOWS), 0.5, 0.001)
@@ -44,14 +43,13 @@ func test_slow_frames_step_render_scale_first_then_the_rest_in_order() -> void:
 func test_a_tier_without_an_effect_has_no_knob_for_it() -> void:
 	var g := PerfGovernor.new(null, load("res://data/settings/quality_low.tres") as QualityPreset)
 	_run(g, TARGET * 2.0, 120.0)
-	assert_eq(g.level[PerfGovernor.Knob.VOLUMETRIC], 0, "Low has no volumetric fog to lower")
-	assert_eq(g.level[PerfGovernor.Knob.MIRROR], 0, "nor a mirror")
+	assert_eq(g.level[PerfGovernor.Knob.MIRROR], 0, "Low has no mirror to lower")
 	assert_gt(g.level[PerfGovernor.Knob.AMBIENT], 0)
 
 
 func test_fast_frames_restore_in_reverse_order() -> void:
 	var g := PerfGovernor.new(null, _medium)
-	g.level = PackedInt32Array([4, 4, 0, 0, 0, 0, 1])
+	g.level = PackedInt32Array([4, 4, 0, 0, 0, 1])
 	var first: int = -1
 	for i: int in int(30.0 / DT):
 		var before: PackedInt32Array = g.level.duplicate()
@@ -61,7 +59,7 @@ func test_fast_frames_restore_in_reverse_order() -> void:
 					first = k
 	assert_eq(first, PerfGovernor.Knob.AMBIENT, "the last knob lowered comes back first")
 	_run(g, TARGET * 0.5, 120.0)
-	assert_eq(g.level, PackedInt32Array([0, 0, 0, 0, 0, 0, 0]), "everything back to the tier")
+	assert_eq(g.level, PackedInt32Array([0, 0, 0, 0, 0, 0]), "everything back to the tier")
 	assert_almost_eq(g.value(PerfGovernor.Knob.RENDER_SCALE), 0.75, 0.001, "never above the tier's render scale")
 
 
@@ -111,10 +109,24 @@ func test_switching_tier_resets_the_knobs() -> void:
 	assert_gt(g.level[0], 0)
 	var high: QualityPreset = load("res://data/settings/quality_high.tres") as QualityPreset
 	g.set_tier(high)
-	assert_eq(g.level, PackedInt32Array([0, 0, 0, 0, 0, 0, 0]))
+	assert_eq(g.level, PackedInt32Array([0, 0, 0, 0, 0, 0]))
 	assert_almost_eq(g.value(PerfGovernor.Knob.RENDER_SCALE), 1.0, 0.001)
-	_run(g, TARGET * 2.0, 60.0)
-	assert_gt(g.level[PerfGovernor.Knob.VOLUMETRIC], 0, "High has volumetric fog to lower")
+
+
+## The engine cuts the fog's grid from the picture's size (`_update_volumetric_fog`);
+## a step that changed it would show the sky white for a frame.
+func test_no_render_scale_step_starts_the_fog_anew() -> void:
+	var size := float(ProjectSettings.get_setting("rendering/environment/volumetric_fog/volume_size"))
+	var g := PerfGovernor.new(null, _medium)
+	for screen: Vector2 in [Vector2(1280, 720), Vector2(1280, 800), Vector2(1366, 768), Vector2(1600, 900), Vector2(1920, 1080), Vector2(1920, 1200),
+			Vector2(2560, 1080), Vector2(2560, 1440), Vector2(2560, 1600), Vector2(3440, 1440), Vector2(3840, 2160), Vector2(5120, 1440)] as Array[Vector2]:
+		var grids: Dictionary = {}
+		for k: int in g.config.steps + 1:
+			g.level[PerfGovernor.Knob.RENDER_SCALE] = k
+			var px: Vector2 = (screen * g.value(PerfGovernor.Knob.RENDER_SCALE)).floor()
+			var ratio: float = px.x / floorf((px.x + px.y) * 0.5)
+			grids[Vector2i(int(size * ratio), int(size / ratio))] = true
+		assert_eq(grids.size(), 1, "%s: %s" % [screen, grids.keys()])
 
 
 func test_work_scheduler_spends_each_queue_budget_once_per_frame() -> void:
