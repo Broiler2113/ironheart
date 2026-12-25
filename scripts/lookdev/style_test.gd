@@ -69,7 +69,7 @@ func apply_grading(preset_id: StringName) -> void:
 
 func _mat(id: String) -> Material:
 	var p: String = "res://data/art/materials/master_%s.tres" % id
-	return load(p) as Material if ResourceLoader.exists(p) else MeshUtil.mat(Color(0.5, 0.5, 0.5))
+	return load(p) as Material if ResourceLoader.exists(p) else LookdevStage.mat(Color(0.5, 0.5, 0.5))
 
 
 func _build_ground_and_street() -> void:
@@ -102,10 +102,10 @@ func _build_mech_reference() -> void:
 
 	# Feet & legs (0..14 m)
 	for side: float in [-3.4, 3.4]:
-		MeshUtil.box(Vector3(3.4, 1.8, 5.6), bare, mech, Vector3(side, 0.9, 0.6))
-		MeshUtil.box(Vector3(2.8, 7.2, 3.0), painted, mech, Vector3(side, 5.2, 0.0))
-		MeshUtil.box(Vector3(3.2, 2.2, 3.4), bare, mech, Vector3(side, 9.6, 0.2))
-		MeshUtil.box(Vector3(2.6, 5.6, 2.8), painted, mech, Vector3(side, 13.0, 0.0))
+		LookdevStage.box(Vector3(3.4, 1.8, 5.6), bare, mech, Vector3(side, 0.9, 0.6))
+		LookdevStage.box(Vector3(2.8, 7.2, 3.0), painted, mech, Vector3(side, 5.2, 0.0))
+		LookdevStage.box(Vector3(3.2, 2.2, 3.4), bare, mech, Vector3(side, 9.6, 0.2))
+		LookdevStage.box(Vector3(2.6, 5.6, 2.8), painted, mech, Vector3(side, 13.0, 0.0))
 		# Exposed hydraulic piston & rubber cable
 		var cyl := CylinderMesh.new()
 		cyl.top_radius = 0.35
@@ -119,33 +119,33 @@ func _build_mech_reference() -> void:
 		MeshUtil.add(hose, rubber, mech, Vector3(side * 0.65, 11.5, -1.3))
 
 	# Pelvis & chunky riveted torso (15..27 m)
-	MeshUtil.box(Vector3(9.4, 3.2, 5.4), bare, mech, Vector3(0.0, 16.4, 0.0))
-	MeshUtil.box(Vector3(10.8, 8.6, 7.2), painted, mech, Vector3(0.0, 22.0, 0.0))
+	LookdevStage.box(Vector3(9.4, 3.2, 5.4), bare, mech, Vector3(0.0, 16.4, 0.0))
+	LookdevStage.box(Vector3(10.8, 8.6, 7.2), painted, mech, Vector3(0.0, 22.0, 0.0))
 	# Rust-orange industrial shoulder pauldrons & hazard stripe plate
-	MeshUtil.box(Vector3(3.8, 3.6, 5.6), orange, mech, Vector3(-7.2, 24.4, 0.0))
-	MeshUtil.box(Vector3(3.8, 3.6, 5.6), orange, mech, Vector3(7.2, 24.4, 0.0))
-	MeshUtil.box(Vector3(4.6, 1.8, 1.2), glass, mech, Vector3(0.0, 23.4, 3.4))
+	LookdevStage.box(Vector3(3.8, 3.6, 5.6), orange, mech, Vector3(-7.2, 24.4, 0.0))
+	LookdevStage.box(Vector3(3.8, 3.6, 5.6), orange, mech, Vector3(7.2, 24.4, 0.0))
+	LookdevStage.box(Vector3(4.6, 1.8, 1.2), glass, mech, Vector3(0.0, 23.4, 3.4))
 	# Emissive warning beacon on cockpit brow (Asset Spec emissive discipline)
-	var warn := MeshUtil.mat(pal.emissive_warning, 0.3, 0.0, pal.emissive_warning, 4.5)
-	MeshUtil.box(Vector3(1.6, 0.38, 0.3), warn, mech, Vector3(0.0, 25.2, 3.65))
+	var warn := LookdevStage.mat(pal.emissive_warning, 0.3, 0.0, pal.emissive_warning, 4.5)
+	LookdevStage.box(Vector3(1.6, 0.38, 0.3), warn, mech, Vector3(0.0, 25.2, 3.65))
 	# Head sensor turret (27..30 m)
-	MeshUtil.box(Vector3(4.2, 3.0, 4.0), bare, mech, Vector3(0.0, 28.0, 0.2))
+	LookdevStage.box(Vector3(4.2, 3.0, 4.0), bare, mech, Vector3(0.0, 28.0, 0.2))
 	# Right-arm autocannon barrel + heat glow tip
-	MeshUtil.box(Vector3(2.4, 2.4, 7.5), bare, mech, Vector3(7.4, 18.2, 3.6))
+	LookdevStage.box(Vector3(2.4, 2.4, 7.5), bare, mech, Vector3(7.4, 18.2, 3.6))
 	var barrel := CylinderMesh.new()
 	barrel.top_radius = 0.45
 	barrel.bottom_radius = 0.55
 	barrel.height = 9.0
 	var bmi: MeshInstance3D = MeshUtil.add(barrel, bare, mech, Vector3(7.4, 18.2, 10.5))
 	bmi.rotation_degrees.x = 90.0
-	var heat_mat := MeshUtil.mat(pal.emissive_heat_glow, 0.4, 0.2, pal.emissive_heat_glow, 3.2)
-	MeshUtil.box(Vector3(0.95, 0.95, 1.2), heat_mat, mech, Vector3(7.4, 18.2, 14.5))
+	var heat_mat := LookdevStage.mat(pal.emissive_heat_glow, 0.4, 0.2, pal.emissive_heat_glow, 3.2)
+	LookdevStage.box(Vector3(0.95, 0.95, 1.2), heat_mat, mech, Vector3(7.4, 18.2, 14.5))
 
 	# 1.8 m human reference standing near the right mech foot
 	var hum := CapsuleMesh.new()
 	hum.radius = 0.26
 	hum.height = 1.8
-	var hmat := MeshUtil.mat(pal.ui_amber, 0.6)
+	var hmat := LookdevStage.mat(pal.ui_amber, 0.6)
 	MeshUtil.add(hum, hmat, self, Vector3(-4.2, 0.9, 1.5))
 
 
@@ -161,12 +161,12 @@ func _build_city_corner() -> void:
 	add_child(corner)
 
 	# Concrete industrial office tower (28 m) with recessed curtain-wall glass bands
-	MeshUtil.box(Vector3(14.0, 28.0, 12.0), concrete, corner, Vector3(-4.0, 14.0, 0.0))
+	LookdevStage.box(Vector3(14.0, 28.0, 12.0), concrete, corner, Vector3(-4.0, 14.0, 0.0))
 	for fl: int in 6:
-		MeshUtil.box(Vector3(14.2, 1.7, 10.6), glass, corner, Vector3(-4.0, 4.2 + float(fl) * 3.8, 0.8))
+		LookdevStage.box(Vector3(14.2, 1.7, 10.6), glass, corner, Vector3(-4.0, 4.2 + float(fl) * 3.8, 0.8))
 	# Adjacent gritty brick warehouse (13 m) with steel roof vents
-	MeshUtil.box(Vector3(12.0, 13.0, 11.0), brick, corner, Vector3(9.5, 6.5, 1.0))
-	MeshUtil.box(Vector3(4.0, 2.2, 3.2), bare, corner, Vector3(9.0, 14.1, 1.0))
+	LookdevStage.box(Vector3(12.0, 13.0, 11.0), brick, corner, Vector3(9.5, 6.5, 1.0))
+	LookdevStage.box(Vector3(4.0, 2.2, 3.2), bare, corner, Vector3(9.0, 14.1, 1.0))
 
 
 func _build_organic_and_calibration() -> void:
@@ -176,8 +176,8 @@ func _build_organic_and_calibration() -> void:
 	organic_mesh.radius = 3.2
 	organic_mesh.height = 5.4
 	MeshUtil.add(organic_mesh, _mat("organic"), self, Vector3(2.5, 2.4, -4.5))
-	var wp_mat := MeshUtil.mat(pal.emissive_weakpoint, 0.35, 0.0, pal.emissive_weakpoint, 4.0)
-	MeshUtil.box(Vector3(1.8, 0.45, 0.6), wp_mat, self, Vector3(2.5, 3.1, -1.6))
+	var wp_mat := LookdevStage.mat(pal.emissive_weakpoint, 0.35, 0.0, pal.emissive_weakpoint, 4.0)
+	LookdevStage.box(Vector3(1.8, 0.45, 0.6), wp_mat, self, Vector3(2.5, 3.1, -1.6))
 
 	# Calibration spheres (chrome + 50% grey)
 	var sph := SphereMesh.new()
@@ -200,7 +200,7 @@ func _build_organic_and_calibration() -> void:
 		"asphalt", "glass", "rubber", "organic",
 	]
 	for i: int in swatch_ids.size():
-		MeshUtil.box(Vector3(1.5, 2.2, 0.6), _mat(swatch_ids[i]), self, Vector3(4.5 + float(i) * 1.85, 1.1, 8.0))
+		LookdevStage.box(Vector3(1.5, 2.2, 0.6), _mat(swatch_ids[i]), self, Vector3(4.5 + float(i) * 1.85, 1.1, 8.0))
 
 
 func _build_camera() -> void:

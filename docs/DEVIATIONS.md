@@ -104,7 +104,7 @@ Each entry: what the spec asked for, what was built instead, and why.
     neither screen-space shader builds mipmaps of the screen any more (the
     lens dirt samples four wide taps instead).
   - Static pieces that share a material are merged into one mesh
-    (`MeshUtil.batch`): cockpit, mech body and weapon mounts, roof props.
+    (`MeshUtil.batch`; `from_scene` since the models are real): cockpit, mech body and weapon mounts, roof props.
     Props stop drawing past 450 m.
   - Start shows a loading screen; the arena fills every effect pool and
     fires each effect once behind it, so shaders compile before the fight

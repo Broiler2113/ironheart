@@ -110,11 +110,11 @@ static func _mesh_for(p: Prop, lit: bool) -> Mesh:
 	var key: String = "%s_%s" % [_mesh_key(p), lit]
 	if not _tile_meshes.has(key):
 		var am := Prop._mesh(p.stats.kind, p.variant).duplicate() as ArrayMesh
-		if p.stats.kind == PropStats.Kind.LAMP:
+		if p.stats.kind == PropStats.Kind.LAMP and lit:
 			for si: int in am.get_surface_count():
 				var n: String = am.surface_get_material(si).resource_name
 				if n.contains("glass") or n.contains("bulb"):
-					am.surface_set_material(si, Prop.bulb(lit))
+					am.surface_set_material(si, Prop.bulb())
 		_tile_meshes[key] = am
 	return _tile_meshes[key] as ArrayMesh
 

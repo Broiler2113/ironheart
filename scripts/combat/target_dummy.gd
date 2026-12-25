@@ -1,6 +1,6 @@
 class_name TargetDummy
 extends Node3D
-## Weapons-test target used until the monster exists: a swaying tower with
+## Weapons-test target of the scenarios, hitboxes only: a swaying tower with
 ## lockable parts. Arms are armored, the head is flesh, the core is a weak
 ## point. Broken parts come back after a few seconds.
 
@@ -26,8 +26,6 @@ var _t: float = 0.0
 
 func _ready() -> void:
 	_base = position
-	var m := MeshUtil.mat(Color(0.35, 0.3, 0.28), 0.8)
-	MeshUtil.box(Vector3(10.0, 40.0, 8.0), m, self, Vector3(0.0, 20.0, 0.0))
 	for id: StringName in PARTS:
 		var spec: Array = PARTS[id]
 		var area := Area3D.new()
@@ -43,8 +41,6 @@ func _ready() -> void:
 		sphere.radius = float(spec[1])
 		cs.shape = sphere
 		area.add_child(cs)
-		var color: Color = [Color.WHITE, Color(0.6, 0.6, 0.65), Color(0.7, 0.2, 0.2), Color(1.0, 0.8, 0.2)][int(spec[2]) % 4]
-		MeshUtil.sphere(float(spec[1]), MeshUtil.mat(color, 0.6), area)
 		add_child(area)
 		_nodes[id] = area
 		hp[id] = float(spec[3])

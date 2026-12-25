@@ -20,8 +20,7 @@ const CAR_VARIANTS: int = 9
 
 static var _meshes: Dictionary = {}  ## Vector2i(kind, variant) -> ArrayMesh
 static var _tinted_mats: Dictionary = {}  ## source material -> its copy taking the instance colour
-static var _bulb_on: StandardMaterial3D = null
-static var _bulb_off: StandardMaterial3D = null
+static var _bulb: BaseMaterial3D = null
 
 var stats: PropStats = null
 var city: City = null
@@ -336,8 +335,13 @@ static func _tinted(m: Material) -> Material:
 	return _tinted_mats[m] as Material
 
 
-static func bulb(on: bool) -> StandardMaterial3D:
-	if _bulb_on == null:
-		_bulb_on = MeshUtil.mat(Color(1.0, 0.85, 0.6), 0.4, 0.0, Color(1.0, 0.8, 0.5), 5.0)
-		_bulb_off = MeshUtil.mat(Color(0.2, 0.2, 0.2), 0.4)
-	return _bulb_on if on else _bulb_off
+## The lamp model's own bulb, burning.
+static func bulb() -> BaseMaterial3D:
+	if _bulb == null:
+		var am: ArrayMesh = _mesh(PropStats.Kind.LAMP)
+		for si: int in am.get_surface_count():
+			if am.surface_get_material(si).resource_name.contains("bulb"):
+				_bulb = am.surface_get_material(si).duplicate() as BaseMaterial3D
+		_bulb.emission_enabled = true
+		_bulb.emission = Color(1.0, 0.8, 0.5)
+	return _bulb

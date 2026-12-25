@@ -55,7 +55,7 @@ func _load_mat(path: String, fallback_col: Color) -> Material:
 		var m: Material = load(path) as Material
 		if m != null:
 			return m
-	return MeshUtil.mat(fallback_col, 0.8)
+	return LookdevStage.mat(fallback_col, 0.8)
 
 
 func _add_block(parent: Node3D, label: String, sz: Vector3, pos: Vector3, mat: Material) -> void:

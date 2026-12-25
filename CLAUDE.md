@@ -174,7 +174,8 @@ R0, v2.2 Q0, v2.3 S0), P2 S1 size classes, P3 S2 performance, P4 v2.1
 rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
 
 - P1 audits: `tools/lint_procedural.py` (no-procedural-art lint;
-  `tools/procedural_allowlist.txt` may only shrink; `--report`, `--write`;
+  `tools/procedural_allowlist.txt` is empty and stays so, technical uses
+  are named with their reason in `TECHNICAL`; `--report`, `--write`;
   run by `check_assets.sh`), `docs/PROCEDURAL_AUDIT.md`; `HitTelemetry`
   (debug builds: per-shot CSV rows in `ProjectileManager.telemetry`),
   `tests/balance/hit_baseline` (bot vs Small/Medium/Large, by hand),
@@ -678,10 +679,8 @@ script, scene and resource so they all get parsed.
   (`GlassState` holds cracks, films and the wiper; `cockpit_glass` shader
   draws it). Lighting follows `MechIntegrity.alert()`. Comms lines come from
   `Comms` + `data/comms/comms_script.tres` through `Events.comms`.
-- Performance: static pieces built in code that share a material go
-  through `MeshUtil.batch(parent, keep)` (or `batch_tree`) once built;
-  `keep` lists nodes that move, hide or change on their own. Effects are
-  prewarmed behind the `LoadingScreen` (`VfxManager.prewarm`). Medium is
+- Performance: a model's pieces are merged by `MeshUtil.from_scene`.
+  Effects are prewarmed behind the `LoadingScreen` (`VfxManager.prewarm`). Medium is
   the default tier.
 - VFX: spawn named effects through `VfxManager` (`spawn`, `attach`,
   `decal`, `blood_splat`, `blood_pool`, `oil_splat`); never instance

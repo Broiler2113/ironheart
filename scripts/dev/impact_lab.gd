@@ -34,14 +34,14 @@ func _build_stage() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(200.0, 200.0)
 	floor_mesh.mesh = plane
-	floor_mesh.material_override = MeshUtil.mat(Color(0.22, 0.23, 0.24), 0.9)
+	floor_mesh.material_override = LookdevStage.mat(Color(0.22, 0.23, 0.24), 0.9)
 	add_child(floor_mesh)
 	_dummy_mesh = MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = Vector3(12.0, 24.0, 12.0)
 	_dummy_mesh.mesh = box
 	_dummy_mesh.position = dummy_pos
-	_dummy_mesh.material_override = MeshUtil.mat(Color(0.6, 0.35, 0.2), 0.6, 0.3)
+	_dummy_mesh.material_override = LookdevStage.mat(Color(0.6, 0.35, 0.2), 0.6, 0.3)
 	add_child(_dummy_mesh)
 	_cam = Camera3D.new()
 	add_child(_cam)

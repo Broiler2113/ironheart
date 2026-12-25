@@ -37,7 +37,7 @@ func setup(city: City) -> void:
 		if st.kind == PropStats.Kind.LAMP:
 			_stats = st
 	power = WeatherManager.time_def().street_light
-	Prop.bulb(true).emission_energy_multiplier = 5.0 * power
+	Prop.bulb().emission_energy_multiplier = 5.0 * power
 	if power <= 0.0:
 		return
 	_light = RenderingServer.spot_light_create()

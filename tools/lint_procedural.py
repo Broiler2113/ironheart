@@ -19,8 +19,8 @@ import sys
 
 ROOT = os.getcwd()  # run from the repo root (check_assets.sh does)
 ALLOWLIST = os.path.join(ROOT, "tools", "procedural_allowlist.txt")
-# Total allowlisted hits when R0 landed; R10 needs 0. Lower it as hits go.
-BASELINE = 304
+# Total allowlisted hits: 304 when R0 landed, 0 since R10.
+BASELINE = 0
 
 # token -> category. Tokens are matched as whole words in resources and as
 # constructor/helper calls in scripts.
@@ -45,8 +45,22 @@ SCRIPT_PATTERNS = [(re.compile(r"\b%s\.new\(" % t), t, c) for t, c in RESOURCE_T
     (re.compile(r"\bAudioStreamWAV\.new\("), "AudioStreamWAV", "audio"),
     (re.compile(r"\bdraw_(line|rect|arc|circle|polyline|polygon|colored_polygon|multiline|dashed_line)\("), "draw_call", "hud_draw"),
 ]
-# Technical allowlist (v2.4 1.2/1.3): particle billboards, trails, fog volumes,
-# collision shapes are not art and are not matched at all.
+# Technical uses (v2.4 1.2/1.3): particle billboards, trails, fog volumes and
+# collision shapes are not matched at all; these few are, up to so many hits.
+RAMP = "a colour ramp the grading reads (1.2)"
+TECHNICAL = {
+    ("autoload/vfx_manager.gd", "PlaneMesh"): (1, "the quad settled decals are drawn on, in their sourced textures"),
+    ("autoload/vfx_manager.gd", "StandardMaterial3D"): (1, "puts the decal's sourced textures on that quad"),
+    ("scripts/mech/cockpit.gd", "StandardMaterial3D"): (1, "shows a console screen's viewport"),
+    ("scripts/util/mesh_util.gd", "StandardMaterial3D"): (1, "pbr_mat: a real texture set"),
+    ("scripts/util/mesh_util.gd", "code_geometry"): (2, "merges the pieces of real models"),
+    ("scripts/vfx/effect_library.gd", "GradientTexture1D"): (1, "particles' colour over their life (1.2)"),
+    ("scripts/vfx/effect_library.gd", "SphereMesh"): (1, "where a blast bends the light: no surface of its own"),
+    ("scripts/vfx/effect_library.gd", "StandardMaterial3D"): (1, "puts sourced sprites on particle billboards"),
+    ("scripts/world/ground.gd", "PlaneMesh"): (1, "the land's shape; its surface is the sourced ground arrays"),
+    **{("data/art/grading/%s.tres" % t, "GradientTexture1D"): (1, RAMP)
+       for t in ("dawn", "day", "dusk", "night", "overcast", "storm")},
+}
 SCAN_RES = ("scenes", "assets", "data")
 SCAN_GD = ("scripts", "autoload")
 SKIP = ("scenes/lookdev", "scripts/lookdev", "scripts/dev", "scenes/dev",
@@ -89,7 +103,7 @@ def scan():
                             n = len(rx.findall(code))
                             if n:
                                 hits[(path, token)] += n
-    return hits
+    return +(hits - collections.Counter({k: n for k, (n, _why) in TECHNICAL.items()}))
 
 
 def category(token):

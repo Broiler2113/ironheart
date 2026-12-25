@@ -59,10 +59,10 @@ func _build_environment() -> void:
 func _build_floor() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(200.0, 200.0)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.32, 0.33, 0.34)
-	mat.roughness = 0.85
-	MeshUtil.add(plane, mat, self, Vector3.ZERO)
+	var floor_mat := StandardMaterial3D.new()
+	floor_mat.albedo_color = Color(0.32, 0.33, 0.34)
+	floor_mat.roughness = 0.85
+	MeshUtil.add(plane, floor_mat, self, Vector3.ZERO)
 
 
 func _build_references() -> void:
@@ -71,7 +71,7 @@ func _build_references() -> void:
 	add_child(refs)
 
 	# 1.8 m human silhouette at X = -8
-	var human_mat := MeshUtil.mat(Color(0.95, 0.65, 0.15), 0.7)
+	var human_mat := mat(Color(0.95, 0.65, 0.15), 0.7)
 	var human_body := CapsuleMesh.new()
 	human_body.radius = 0.25
 	human_body.height = 1.8
@@ -79,7 +79,7 @@ func _build_references() -> void:
 	hmi.name = "RefHuman_1_8m"
 
 	# 30 m mech silhouette at X = -18
-	var mech_mat := MeshUtil.mat(Color(0.30, 0.34, 0.30), 0.65, 0.35)
+	var mech_mat := mat(Color(0.30, 0.34, 0.30), 0.65, 0.35)
 	var mech_box := BoxMesh.new()
 	mech_box.size = Vector3(11.0, 30.0, 8.0)
 	var mmi: MeshInstance3D = MeshUtil.add(mech_box, mech_mat, refs, Vector3(-18.0, 15.0, -4.0))
@@ -124,3 +124,21 @@ func debug_capture_setup(setup: String) -> void:
 				if res is PackedScene:
 					var inst: Node = (res as PackedScene).instantiate()
 					subject_root.add_child(inst)
+
+
+static func mat(color: Color, roughness: float = 0.8, metallic: float = 0.0, emission: Color = Color.BLACK, emission_energy: float = 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = roughness
+	m.metallic = metallic
+	if emission != Color.BLACK:
+		m.emission_enabled = true
+		m.emission = emission
+		m.emission_energy_multiplier = emission_energy
+	return m
+
+
+static func box(size: Vector3, material: Material, parent: Node3D, pos: Vector3 = Vector3.ZERO, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var m := BoxMesh.new()
+	m.size = size
+	return MeshUtil.add(m, material, parent, pos, rot_deg)
