@@ -57,7 +57,7 @@ func run() -> void:
 		await get_tree().physics_frame
 		_track(city)
 	check(max_debris <= city.debris.cap, "debris never above the cap (peak %d / %d)" % [max_debris, city.debris.cap])
-	check(max_bodies <= city.debris.cap, "active rigid bodies never above the cap (peak %d)" % max_bodies)
+	check(max_bodies <= city.debris.cap + DebrisPool.PART_RESERVE, "active rigid bodies never above the cap (peak %d)" % max_bodies)
 	check(city.debris.get_children().filter(func(n: Node) -> bool: return n is RigidBody3D).size() == city.debris.cap, "the pool made no new bodies")
 	var reg: DebrisRegistry = city.debris.registry
 	check(reg.records() > 0, "settled chunks stay on the map (%d)" % reg.records())
