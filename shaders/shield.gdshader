@@ -41,12 +41,13 @@ void fragment() {
 	float lit = plate.y;
 	float shimmer = 0.5 + 0.5 * sin(TIME * (0.6 + 1.6 * plate.z) + plate.z * 60.0);
 	float coming = 1.0 - plate.x;
-	float calm = (0.012 + 0.03 * shimmer * plate.z) + 0.10 * edge * (0.4 + 0.6 * shimmer) + 0.35 * line;
+	float calm = (0.03 + 0.09 * shimmer * plate.z) + 0.2 * edge * (0.4 + 0.6 * shimmer) + 0.65 * line;
 	calm *= 0.5 + 2.0 * plate.w + 1.2 * graze;
 	calm += coming * (0.6 + 2.0 * edge);
 	calm *= mix(0.4, 1.0, strength);
-	float struck = lit * (0.22 + 0.9 * edge + 1.6 * line);
+	float struck = lit * (0.5 + 1.6 * edge + 2.6 * line);
 	vec3 hot = mix(tint, vec3(0.75, 0.93, 1.0), clamp(struck * 0.6, 0.0, 1.0));
 	ALBEDO = tint * calm + hot * struck;
-	ALPHA = clamp(0.03 + 0.10 * plate.w + 0.10 * line + 0.12 * lit, 0.0, 0.45);
+	// What it takes from behind: enough for its blue to stand against a bright sky.
+	ALPHA = clamp(0.07 + 0.12 * plate.w + 0.35 * line + 0.10 * edge + 0.22 * lit, 0.0, 0.6);
 }

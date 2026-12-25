@@ -450,7 +450,14 @@ static func gas(kind: StringName, am: ArrayMesh = null) -> ArrayMesh:
 ## same wet drops its spray does.
 static func glob(fluid: StringName) -> Mesh:
 	var p: GPUParticles3D = make_particles({"amount": 1, "life": 1.0, "vel": [0.0, 0.0], "scale": [1.0, 1.0], "sprite": &"drops", "fluid": fluid}, 1.0, true)
-	var card: Mesh = p.draw_pass_1
+	var arrays: Array = p.draw_pass_1.surface_get_arrays(0)
+	var colors := PackedColorArray()
+	colors.resize(4)
+	colors.fill(FluidProfile.get_profile(fluid).fresh)  # no particle ramp out here to colour it
+	arrays[Mesh.ARRAY_COLOR] = colors
+	var card := ArrayMesh.new()
+	card.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	card.surface_set_material(0, p.draw_pass_1.surface_get_material(0))
 	p.free()
 	return card
 

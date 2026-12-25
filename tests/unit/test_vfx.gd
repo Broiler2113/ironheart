@@ -122,6 +122,12 @@ func test_blood_dries_and_oil_is_not_gore() -> void:
 	assert_not_null(VfxManager.decal(&"oil", Vector3.ZERO, Vector3.UP, 4.0))
 
 
+func test_acid_in_flight_wears_its_own_colour() -> void:
+	var colors: PackedColorArray = EffectLibrary.glob(&"acid").surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	assert_eq(colors.size(), 4)
+	assert_almost_eq(colors[0].g, FluidProfile.get_profile(&"acid").fresh.g, 0.01)
+
+
 func test_acid_spreads_boils_and_dries_to_a_burn() -> void:
 	_apply(Settings.Gore.FULL)
 	var pool := AcidPool.new()
