@@ -71,6 +71,22 @@ scenarios pass; two fail.
 | X6 tiers measurable | The bot never fought an enemy mech: the balance smoke test only built both | `tests/balance/mech_duels` fights the bot against every tier and archetype (5 x 5, `docs/BALANCE.md`); `mech_duel` scenario (Rookie) in check.sh. Fixes it found: armor no longer cancels small hits (`armor_flat_cap`), pierce counts on mechs, enemy pilots fire in duty cycles (`fire_duty` by tier), low tiers aim wider, the bot shields, dodges lock warnings and closes on siege and sniper mechs | Ace and Rival beat the starter build 4 times in 5: tuned again with Q4 (TTK) |
 | X7 mission tested for real | `enemy_mech_mission` disarmed the lance by script and won by god-hits | The bot fights the lance (god mode on the player only) to a win within 600 s | |
 
+## P7 results (0.11.0)
+
+Every "superseded" row above has its replacement; nothing our scripts drew or
+synthesised is left (`docs/PROCEDURAL_AUDIT.md`: 0 hits, empty allowlist).
+
+| Was | Is now | Made by |
+|---|---|---|
+| A2 decals, trims, windshield maps; A8 flipbooks | Photographed and drawn sprite sets, filmed fire and smoke | `fetch_vfx.py`, `fetch_blood.py` |
+| A3, A10 synthesised sound and music | Recordings (Freesound), music by Kevin MacLeod | `fetch_audio.py`, `derive_audio.py` |
+| A4, X3 cockpit primitives | Six interiors kitbashed from CC0 machinery | `derive_cockpit_kit.py` |
+| A5, X6 modules and chassis | UNIT 666 and Poly Haven parts; fists and shield modelled in Sculta | `derive_mech.py`, `derive_mech_kit.py`, `derive_shield.py` |
+| A6 city boxes | Modular facades, towers, houses, dam, street props, rubble, window glass | `derive_city_kit.py`, `derive_gibs.py` |
+| A7 monster parts and skins | Four sculpted kaiju, `master_organic`; maw, mouth, stumps and torn pieces modelled in Sculta | `derive_kaiju.py`, `derive_gibs.py` |
+| A9 trees, landmarks, terrain | Real tree, rock and mountain models, photographed skies | `derive_nature.py`, `derive_terrain.py` |
+| X2 code-drawn HUD | One texture-drawn canvas over the whole window | `derive_hud_art.py`, `fetch_icons.py` |
+
 ## Tests
 
 The v2.1 suites map one-to-one onto the acceptance lists but are coarse
