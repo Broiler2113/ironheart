@@ -1526,7 +1526,9 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   The Poly Haven parts wear the mech's paints (`hull` matches UNIT 666's
   blue-grey plate under the run's tint, `dark`, `accent`; object-space
   triplanar so they do not swim), not their own colours: a yellow generator
-  and red gas bottles read as junk bolted on. Duct rings are the heat glow.
+  and red gas bottles read as junk bolted on. Barrels, hoses and muzzle
+  rings are the industrial pipes in their own worn steel (see "User requests:
+  the shooting").
 - A slot binds a kit node (`"node"` in `content_slots.json`,
   `ContentRegistry.slot_node`); `ContentRegistry.instantiate_piece(slot)`
   returns the node freed of the rest with its `<node>__` prefixes dropped
@@ -1895,8 +1897,13 @@ ragged ends, a tight halo, and light on everything around it).
   than nature's, so that a shot lights the street without bleaching the smoke
   at the muzzle. The flash setting scales all of it. Fast guns' lights
   overlap into a steady one: no flicker.
-- Muzzles are burnt metal that glows red when the gun is held long; plasma
-  guns glow as they charge.
+- A muzzle ring is two steel pipe flanges with their bolts, eight studs
+  across the gap and a core between them, all cut from one real pipe
+  (`ring` in `tools/derive_mech_kit.py`); it was a bent sheet of air duct
+  that looked half transparent. The core glows white when the gun is held
+  long, the flanges and the barrel's end only redden; plasma coils glow blue
+  as they charge. The guns' paints reflected under one percent of the light
+  and are brighter now, so that the metal shows its wear.
 - The smoke of the Smoke Shells support and the flame of the ejecting capsule
   were spawned as continuous effects, which `VfxManager.spawn` cannot do, so
   they were never seen. Both show now, and such a call warns.

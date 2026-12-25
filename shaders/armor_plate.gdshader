@@ -1,8 +1,9 @@
 shader_type spatial;
 // Mech armor on its real texture set (albedo, normal, ORM, emission) tinted by
-// the paint, with damage marks (spec v2 14) in object space: dents and cracks
-// darken the surface and tilt it toward the bowl's middle, scorches darken and
-// roughen it, chips knock the paint off to bare metal, cracks draw dark lines.
+// the paint; a gun's muzzle glows with its heat. Damage marks (spec v2 14) are
+// in object space: dents and cracks darken the surface and tilt it toward the
+// bowl's middle, scorches darken and roughen it, chips knock the paint off to
+// bare metal, cracks draw dark lines.
 
 #include "res://shaders/rim_light.gdshaderinc"
 #include "res://shaders/caustics.gdshaderinc"
@@ -15,6 +16,7 @@ uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap_anisotropic
 uniform sampler2D emission_tex : source_color, hint_default_black, filter_linear_mipmap;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float emission_energy = 1.0;
+instance uniform float heat = 0.0;  // how hot the piece is, 1 at most, where its second UV set says; below 0 a plasma coil's blue
 uniform int mark_count = 0;
 uniform vec4 marks[32];      // xyz position, w radius
 uniform vec2 mark_info[32];  // x depth (m), y type: 0 dent, 1 scorch, 2 crack, 3 chip, 5 blood
@@ -45,7 +47,8 @@ void vertex() {
 
 void fragment() {
 	vec3 orm = texture(orm_tex, UV).rgb;
-	vec3 col = texture(albedo_tex, UV).rgb * tint;
+	vec3 albedo = texture(albedo_tex, UV).rgb;
+	vec3 col = albedo * tint;
 	float rough = orm.g;
 	float metal = orm.b;
 	// Dust settled and oil wiped into the paint, never the same twice.
@@ -96,6 +99,9 @@ void fragment() {
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	AO = orm.r;
-	EMISSION = texture(emission_tex, UV).rgb * emission_energy + rim_glow(NORMAL, VIEW, INV_VIEW_MATRIX)
+	// Hot steel: dull red first, then orange, white-hot last; its scale stays darker.
+	vec3 h = vec3(abs(heat) * max(UV2.x, 0.0));
+	vec3 hot = heat < 0.0 ? vec3(1.2, 5.0, 9.0) * pow(h, vec3(4.0, 2.4, 2.0)) : vec3(9.0, 4.2, 0.9) * pow(h, vec3(2.2, 3.2, 5.0));
+	EMISSION = texture(emission_tex, UV).rgb * emission_energy + hot * orm.r * (0.4 + 6.0 * albedo.g) + rim_glow(NORMAL, VIEW, INV_VIEW_MATRIX)
 		+ col * caustic_light(world_pos, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, TIME);
 }

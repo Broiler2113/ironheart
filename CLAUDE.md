@@ -443,7 +443,9 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `__EffectPoints`. A slot's `"node"` (`ContentRegistry.slot_node`) names its
   piece; `ContentRegistry.instantiate_piece(slot)` gives it with the prefixes
   dropped. Surfaces are dressed by material name (`MechBody._dress`: the
-  texture sets, `hull` / `dark` / `accent` paints, `glow`). Enemy mechs are
+  texture sets, `hull` / `dark` / `accent` paints, bare `pipe` steel). A
+  corner's second UV says how hot it gets, the `heat` instance uniform how
+  hot the gun is now (below 0 a plasma coil's blue). Enemy mechs are
   the real chassis; a destroyed mech burns out (`MechBody.burn_out`) and
   slumps (`Mech._pose`). Supports fly `assets/models/support/support_kit.glb`
   (`tools/fetch_support.py`, `tools/derive_support.py`: `aircraft`, `drone`,

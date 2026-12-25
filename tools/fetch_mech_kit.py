@@ -12,18 +12,21 @@ import os
 import sys
 
 from fetch_blood import MANIFEST, ROOT, SLOTS, sha
-from fetch_scatter import fetch
+from fetch_scatter import API, fetch, get
 
 # Poly Haven id -> what it becomes (tools/derive_mech_kit.py)
 MODELS = {
     "old_military_compressor": "receivers, the heavy tread", "portable_generator": "plasma and reactor housings",
     "power_box_01": "capacitor banks", "ammo_box": "magazines", "security_camera_01": "the radar head",
     "portable_searchlight": "scopes and the visor", "overhead_crane": "gauss rails",
-    "propane_torch_02": "nozzles", "modular_airduct_circular_01": "barrels, sleeves, tubes and fans",
-    "modular_industrial_pipes_01": "barrels and hoses",
+    "propane_torch_02": "the pilot light", "modular_airduct_circular_01": "missile tubes and fans",
+    "modular_industrial_pipes_01": "barrels, muzzle rings and hoses",
 }
 # Already fetched for the city and the scatter; the kit uses them too.
 SHARED = ["ph_exterior_aircon_unit", "ph_small_lpg_tank", "ph_utility_box_01"]
+# The pipes' own steel at 2K: MechBody's "pipe" set, on every barrel and muzzle ring.
+PIPES = "modular_industrial_pipes_01"
+PIPE_MAPS = {"group01_diff": "albedo", "group01_nor_gl": "normal", "group01_arm": "orm"}
 KIT = "assets/models/mech/mech_kit.glb"
 CHASSIS = "assets/models/mech/chassis.glb"
 
@@ -31,6 +34,24 @@ CHASSIS = "assets/models/mech/chassis.glb"
 def main() -> None:
     fetch(MODELS, "Kitbashed into the mech kit (assets/models/mech/mech_kit.glb: %s) by tools/derive_mech_kit.py.",
         "mech.kit.%s")
+    pipe_set()
+
+
+def pipe_set() -> None:
+    files = json.loads(get("%s/files/%s" % (API, PIPES)))
+    manifest = json.load(open(MANIFEST, encoding="utf-8"))
+    entry = next(e for e in manifest["entries"] if e["id"] == "ph_" + PIPES)
+    for src, name in PIPE_MAPS.items():
+        path = "assets/textures/mech/pipe_%s.jpg" % name
+        with open(os.path.join(ROOT, path), "wb") as f:
+            f.write(get(files[src]["2k"]["jpg"]["url"]))
+        if path not in entry["local_paths"]:
+            entry["local_paths"].append(path)
+    entry["sha256"] = sha([os.path.join(ROOT, p) for p in entry["local_paths"]])
+    note = " Its first texture group at 2K is the steel of the mech's gun barrels."
+    entry["modifications"] = entry["modifications"].replace(note, "") + note
+    json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=2)
+    open(MANIFEST, "a").write("\n")
 
 
 def derived() -> None:
@@ -72,8 +93,8 @@ def derived() -> None:
         "sha256": sha([os.path.join(ROOT, f) for f in files]), "local_paths": files,
         "modifications": "tools/derive_mech_kit.py: UNIT 666's rotary gun, cannon, shoulder pad and back dome (its "
             "texture sets, put on by MechBody) and Poly Haven machinery (repainted with the mech's paints) kitbashed "
-            "into 13 forearm weapons (UNIT 666 receivers with duct and pipe barrels, ammo box magazines, a searchlight "
-            "scope, gauss rails from the crane's rails, gas tanks with torch nozzles) and 12 modules (heat sinks from "
+            "into 13 forearm weapons (UNIT 666 receivers with pipe barrels, muzzle rings of the pipes' bolted flanges, "
+            "ammo box magazines, a searchlight scope, gauss rails from the crane's rails, gas tanks) and 12 modules (heat sinks from "
             "the air conditioner, jump pack tanks over duct fans, a shield dome with duct rings, missile tubes in the "
             "utility cabinet, the camera as radar, the searchlight as visor, the compressor as tread, the generator "
             "as reactor, a power box tesla coil, the ammo box pod); scaled to the 30 m mech, decimated to budgets, "

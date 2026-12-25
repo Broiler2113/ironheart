@@ -42,7 +42,8 @@ const GUARD_TILT: float = 0.05
 const PUNCH_INWARD: float = 0.44
 const PUNCH_RISE: float = 0.3
 const SPIKE_REST_Z: float = -6.0
-const KIT_HULL := Color(0.52, 0.57, 0.63)
+const KIT_HULL := Color(1.04, 1.2, 1.37)  ## over metal_plate_02, which is dark brown on its own
+const GUNMETAL := Color(0.86, 0.82, 0.8)  ## over the guns' pipe steel
 const CHAR_TINT := Color(0.2, 0.18, 0.17)  ## the wreck's soot over every texture set
 const TORSO_Y: float = 15.5
 const HULL_COLOR: Color = Color(0.32, 0.34, 0.36)
@@ -97,8 +98,8 @@ class Mount:
 	var root: Node3D
 	var muzzle: Marker3D
 	var spinner: Node3D = null  ## barrels that spin up
-	var glow: StandardMaterial3D = null  ## the muzzle's metal: glows with the charge or the heat of firing
-	var idle: float = 0.0  ## how much it always glows
+	var glow: Array[GeometryInstance3D] = []  ## the barrel and its rings: they glow with the charge or the heat of firing
+	var idle: float = 0.0  ## how much it always glows (a plasma coil, in blue)
 	var spike: Node3D = null  ## pile bunker stake
 
 
@@ -108,8 +109,8 @@ func build() -> void:
 	var tint: Color = Color.WHITE.lerp(paint / top if top > 0.0 else Color.WHITE, 0.5)
 	# The kit's paints: the hull matches UNIT 666's blue-grey plate under the same tint.
 	_hull = MeshUtil.pbr_mat("metal_plate_02", KIT_HULL * tint, 0.55, 0.5, 0.25)
-	_dark = MeshUtil.pbr_mat("metal_plate_02", Color(0.28, 0.30, 0.32), 0.48, 0.76, 0.28)
-	_accent = MeshUtil.pbr_mat("metal_plate_02", accent_color.lerp(Color.WHITE, 0.28), 0.50, 0.35, 0.45)
+	_dark = MeshUtil.pbr_mat("metal_plate_02", Color(0.61, 0.7, 0.8), 0.48, 0.76, 0.28)
+	_accent = MeshUtil.pbr_mat("metal_plate_02", accent_color.lerp(Color.WHITE, 0.28) * 1.6, 0.50, 0.35, 0.45)
 	for m: StandardMaterial3D in [_hull, _dark, _accent]:
 		m.uv1_world_triplanar = false  # in the part's own space: no swimming as the mech moves
 	var kit: Node3D = CHASSIS.instantiate()
@@ -117,9 +118,10 @@ func build() -> void:
 	_sets.clear()
 	for tex: String in ["unit_body", "unit_attach", "mech_char"]:
 		_sets[tex] = _material(tex, tint)
+	_sets["pipe"] = _material("pipe", GUNMETAL)
 	for mi: MeshInstance3D in kit.find_children("*", "MeshInstance3D", true, false):
 		parts[String(mi.name)] = mi
-		_dress(mi, null)
+		_dress(mi)
 
 	legs_pivot = MeshUtil.pivot("Legs", self)
 	_put(parts["Pelvis"], legs_pivot)
@@ -207,26 +209,25 @@ func _put(mi: MeshInstance3D, parent: Node3D, pos: Vector3 = Vector3.ZERO) -> Me
 	return mi
 
 
-## One texture set (unit_body, unit_attach, mech_char) on the armor shader.
+## One texture set (unit_body, unit_attach, mech_char, the guns' pipe) on the armor shader.
 func _material(tex: String, tint: Color) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = PLATE_SHADER
 	m.set_shader_parameter(&"tint", tint)
 	for map: String in ["albedo", "normal", "orm", "emission"]:
-		var path: String = "res://assets/textures/mech/%s_%s.png" % [tex, map]
+		var path: String = "res://assets/textures/mech/%s_%s.%s" % [tex, map, "jpg" if tex == "pipe" else "png"]
 		if ResourceLoader.exists(path):
 			m.set_shader_parameter(StringName(map + "_tex"), load(path))
 	return m
 
 
 ## Puts the mech's materials on a model piece's surfaces by their names: the
-## real texture sets (armor_plate.gdshader), the paints (hull, dark, accent) and
-## the weapon's heat glow.
-func _dress(node: Node, glow: StandardMaterial3D) -> void:
+## real texture sets (armor_plate.gdshader) and the paints (hull, dark, accent).
+func _dress(node: Node) -> void:
 	for mi: MeshInstance3D in ([node] if node is MeshInstance3D else []) + node.find_children("*", "MeshInstance3D", true, false):
 		for i: int in mi.mesh.get_surface_count():
 			var n: String = mi.mesh.surface_get_material(i).resource_name
-			var m: Material = _sets.get(n, {&"hull": _hull, &"dark": _dark, &"accent": _accent, &"glow": glow}.get(StringName(n))) as Material
+			var m: Material = _sets.get(n, {&"hull": _hull, &"dark": _dark, &"accent": _accent}.get(StringName(n))) as Material
 			if m != null:
 				mi.set_surface_override_material(i, m)
 
@@ -242,8 +243,10 @@ func burn_out() -> void:
 	for m: StandardMaterial3D in [_hull, _dark, _accent]:
 		m.albedo_color = m.albedo_color * CHAR_TINT
 	for m: Mount in mounts:
-		if m and m.glow:
-			m.glow.emission_enabled = false
+		if m:
+			for g: GeometryInstance3D in m.glow:
+				g.set_instance_shader_parameter(&"heat", 0.0)
+			m.glow.clear()
 
 
 ## Shows a component's damage marks on its piece, with those of the other
@@ -355,17 +358,10 @@ func mount_weapon(side: int, stats: WeaponStats) -> Mount:
 	var wkit: Node3D = ContentRegistry.instantiate_piece("module.%s.mesh" % String(stats.id)) if stats.id != &"none" else null
 	if wkit != null:
 		m.root.add_child(wkit)
-		var blue: bool = stats.id == &"plasma" or stats.id == &"ion_lance"
-		var hot := Color(0.3, 0.7, 1.0) if blue else Color(1.0, 0.27, 0.06)
-		m.glow = MeshUtil.pbr_mat("metal_plate_02", Color(0.2, 0.19, 0.18), 0.5, 0.8, 0.28)  # burnt metal: its heat alone shines
-		m.glow.uv1_world_triplanar = false
-		m.glow.emission_enabled = true
-		m.glow.emission = hot
-		m.glow.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-		m.glow.emission_texture = m.glow.albedo_texture
-		m.idle = 2.5 if blue else 0.0
-		m.glow.emission_energy_multiplier = m.idle
-		_dress(wkit, m.glow)
+		_dress(wkit)
+		for part: String in ["Visual", "HeatGlow"]:
+			m.glow.append(wkit.find_child(part, true, false) as GeometryInstance3D)
+		m.idle = 0.4 if stats.id == &"plasma" or stats.id == &"ion_lance" else 0.0
 		m.spinner = wkit.find_child("Barrels", true, false) as Node3D
 		m.spike = wkit.find_child("Spike", true, false) as Node3D
 		tip = (wkit.find_child("MuzzlePoint", true, false) as Node3D).position
@@ -373,6 +369,7 @@ func mount_weapon(side: int, stats: WeaponStats) -> Mount:
 	m.muzzle.position = tip
 	m.root.add_child(m.muzzle)
 	mounts[i] = m
+	set_weapon_state(side, 0.0, 0.0)
 	return m
 
 
@@ -392,8 +389,8 @@ func set_weapon_state(side: int, barrel_angle: float, heat: float) -> void:
 		return
 	if m.spinner:
 		m.spinner.rotation.z = barrel_angle
-	if m.glow:
-		m.glow.emission_energy_multiplier = m.idle + heat * heat * 7.0
+	for g: GeometryInstance3D in m.glow:
+		g.set_instance_shader_parameter(&"heat", -lerpf(m.idle, 1.0, heat) if m.idle > 0.0 else heat)
 
 
 ## Component hitbox nearest to a world point.
@@ -423,11 +420,15 @@ func show_modules(l: Loadout) -> void:
 		var m: ModuleInstance = l.get_module(slot)
 		if m == null:
 			continue
-		var look: Node3D = ContentRegistry.instantiate_piece("module.%s.mesh" % String(m.def().id))
+		var piece: String = "module.%s.mesh" % String(m.def().id)
+		var look: Node3D = ContentRegistry.instantiate_piece(piece)
 		if look == null:
 			continue
 		look.name = "Module_%s" % String(slot)
 		look.position = MODULE_SPOTS[slot]
 		(legs_pivot if slot == &"legs" else upper_pivot).add_child(look)
-		_dress(look, null)
+		_dress(look)
+		var glow := look.find_child("HeatGlow", true, false) as GeometryInstance3D
+		if glow:  # a shield's coils shine blue, burners and reactors are red-hot
+			glow.set_instance_shader_parameter(&"heat", -0.6 if ContentRegistry.slot_node(piece).contains("shield") else 0.6)
 		module_looks[slot] = look

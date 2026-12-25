@@ -7,12 +7,12 @@ Writes assets/models/mech/mech_kit.glb: one root node per weapon (weapon_<model>
 and module (mod_<model>), the names the slots bind (ContentRegistry.slot_node).
 A root's children are named <root>__<role> (MechBody drops the prefix):
 Visual (the static parts), Barrels (spinning, origin on the spin axis),
-Spike (the stake, origin at its centre), HeatGlow (material "glow"), and the
+Spike (the stake, origin at its centre), HeatGlow (what glows with the heat), and the
 empties Socket_Mount, MuzzlePoint and EffectPoints. Coordinates in comments
 and arguments are Godot's (x right, y up, -z forward); a weapon runs from its
 root along -Z, a module is centred on its root.
 """
-import bpy, os, math, zipfile, tempfile
+import bpy, bmesh, os, math, zipfile, tempfile
 from mathutils import Vector, Matrix
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -77,9 +77,7 @@ for o in S.values():
     o.hide_render = True
     o.hide_set(True)
 
-GLOW = bpy.data.materials.new("glow")
-GLOW.diffuse_color = (1.0, 0.55, 0.15, 1.0)
-PAINT = {n: bpy.data.materials.new(n) for n in ("hull", "dark", "accent")}  # MechBody's paints (names only)
+PAINT = {n: bpy.data.materials.new(n) for n in ("hull", "dark", "accent", "pipe")}  # MechBody's paints and steel (names only)
 DUCT = "modular_airduct_circular_01/modular_airduct_circular_"
 PIPE = "modular_industrial_pipes_01/modular_industrial_pipes_01_"
 U_ROTARY = ["Parts_002", "Parts_003", "Parts_004"]
@@ -138,7 +136,8 @@ def bash(roles, fwd=(0, 1, 0), up=(0, 0, 1), at=(0, 0, 0), size=(None, None, Non
     scaled together so their bounds fit `size` (Godot; None leaves an axis
     free; `stretch` fits each given axis), mirrored in x, centred on `at`,
     decimated to `budget` triangles each and wearing `mat` (one of the mech's
-    paints: hull, dark, accent; None keeps UNIT 666's sets). -> {role: object}"""
+    paints: hull, dark, accent; pipe: the pipes' own steel; None keeps
+    UNIT 666's sets). -> {role: object}"""
     f = Vector(fwd).normalized()
     u = Vector(up).normalized()
     r = f.cross(u)
@@ -173,12 +172,83 @@ def gbox(o):
     return Vector((lo.x, lo.z, -hi.y)), Vector((hi.x, hi.z, -lo.y))
 
 
-def sleeve(o, back=0.5, grow=1.3, depth=0.7, kind="single"):
-    """A duct ring round o's front end, `back` metres behind it (the heat glow)."""
-    lo, hi = gbox(o)
-    w, h = (hi.x - lo.x) * grow, (hi.y - lo.y) * grow
-    return bash({"glow": [DUCT + kind]}, at=((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z + back), size=(w, h, depth),
-                stretch=True, budget=600, mat=None)["glow"]
+def heated(o, how):
+    """Writes how hot each corner of o gets, how(position) from 0 to 1 as hot
+    as the gun, into its second UV set (armor_plate.gdshader's heat)."""
+    layer = o.data.uv_layers.new(name="heat")
+    for loop in o.data.loops:
+        layer.data[loop.index].uv = (how(o.data.vertices[loop.vertex_index].co), 0.0)
+
+
+def pipe_slice(name, near=0.0, far=9.0, how=lambda r, d: 0.0):
+    """Adds the source piece pipe/<name>: what lies `near` to `far` metres from
+    a pipe's end, its twelve sides made round, heated by how(radius, depth)."""
+    o = S[PIPE + "pipe01"].copy()
+    o.data = o.data.copy()
+    bpy.context.scene.collection.objects.link(o)
+    lo, hi = bounds([o])
+    o.data.transform(Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -hi.z)))
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    for z, way in ((-far, 1), (-near, -1)):
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, z), plane_no=(0, 0, way), clear_inner=True)
+    off = lambda v: (math.degrees(math.atan2(v.co.y, v.co.x)) % 30.0) - 15.0  # noqa: E731  from the middle of its side
+    corner = lambda v: abs(off(v)) > 14.0 and not 0.07 < v.co.xy.length < 0.095  # noqa: E731  no bolt
+    sides = [e for e in bm.edges if all(corner(v) for v in e.verts) and e.verts[0].co.xy.angle(e.verts[1].co.xy) > 0.4]
+    new = bmesh.ops.subdivide_edges(bm, edges=sides, cuts=2)
+    for v in {g for g in new["geom_inner"] if isinstance(g, bmesh.types.BMVert)}:
+        v.co.xy *= math.cos(math.radians(off(v))) / math.cos(math.radians(15.0))
+    bm.to_mesh(o.data)
+    bm.free()
+    if o.data.has_custom_normals:
+        with bpy.context.temp_override(object=o, active_object=o, mesh=o.data):
+            bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    o.data.use_auto_smooth = True
+    o.data.auto_smooth_angle = math.radians(35.0)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    heated(o, lambda p: how(p.xy.length, -p.z))
+    S["pipe/" + name] = o
+
+
+def section(o, z):
+    """What o is like across at Godot z: (x, y) of its middle, its width."""
+    cut = []
+    for e in o.data.edges:
+        a, b = (o.data.vertices[i].co for i in e.vertices)
+        if min(-a.y, -b.y) <= z <= max(-a.y, -b.y) and a.y != b.y:
+            cut.append(a.lerp(b, (-z - a.y) / (b.y - a.y)))
+    x0, x1 = min(p.x for p in cut), max(p.x for p in cut)
+    y0, y1 = min(p.z for p in cut), max(p.z for p in cut)
+    return (x0 + x1) / 2, (y0 + y1) / 2, max(x1 - x0, y1 - y0)
+
+
+def ring(o, back=-0.03, grow=1.75, long=1.5, head=0.6):
+    """A heavy muzzle ring round o, `back` metres behind its front, `grow`
+    times as wide as o is `head` metres behind it (past 1.78 the flanges' necks
+    would no longer sit on the barrel) and `long` times its own radius: two
+    flanges bolted together over the barrel's hottest metal, which glows
+    between them."""
+    z = gbox(o)[0].z + back
+    x, y, w = section(o, z + head)
+    r = w * grow / 2
+    print("RING %.2f m wide on a barrel of %.2f, %.2f long" % (2 * r, w, long * r))
+    one, gap = 0.31 * long * r, 0.38 * long * r
+    parts = [("flange", way, x, y, at, 2 * r, one) for way, at in ((-1, z + one / 2), (1, z + 1.5 * one + gap))]
+    parts.append(("core", 1, x, y, z + one + gap / 2, 1.56 * r, gap * 1.1))
+    for i in range(8):
+        a = math.radians(45.0 * i)
+        parts.append(("stud", 1, x + 0.8 * r * math.cos(a), y + 0.8 * r * math.sin(a), z + one + gap / 2, 0.11 * r, gap * 1.1))
+    return join([bash({"p": ["pipe/" + n]}, fwd=(0, 0, way), up=(0, 1, 0), at=(px, py, pz), size=(wide, wide, deep), stretch=True,
+                      budget=60 if n == "stud" else 4000, mat="pipe")["p"] for n, way, px, py, pz, wide, deep in parts], "tmp")
+
+
+pipe_slice("jacket")
+# A barrel is hot towards its muzzle, a flange at the inner edge of its face.
+pipe_slice("barrel", how=lambda r, d: 0.25 * max(1.0 - d / 0.45, 0.0))
+pipe_slice("flange", 0.0, 0.042, lambda r, d: (0.52 - 0.42 * min(max(r - 0.06, 0.0) / 0.04, 1.0)) * (1.0 - 0.6 * d / 0.042))
+pipe_slice("core", 0.3, 0.4, lambda r, d: 1.0)
+pipe_slice("stud", 0.3, 0.4, lambda r, d: 0.3)
 
 
 def front(o):
@@ -209,8 +279,6 @@ def item(name, visual, barrels=None, glow=None, spike=None, muzzle=None, effects
         spinner = barrels
     if glow is not None:
         glow.name = glow.data.name = name + "__HeatGlow"
-        glow.data.materials.clear()
-        glow.data.materials.append(GLOW)
         if spinner is not None:
             glow.data.transform(Matrix.Translation(-spinner.location))
             glow.parent = spinner
@@ -242,6 +310,8 @@ def item(name, visual, barrels=None, glow=None, spike=None, muzzle=None, effects
 U = None
 
 g = bash({"body": U_ROTARY, "spin": U_SPIN + U_TIPS, "glow": U_TIPS}, at=(0, 0, -5.0), size=(None, None, 11.0), budget=6000, mat=U)
+tip, end = gbox(g["glow"])
+heated(g["glow"], lambda p: 1.0 - 0.8 * (-p.y - tip.z) / (end.z - tip.z))
 item("weapon_rotary", [g["body"]], barrels=g["spin"], glow=g["glow"])
 
 
@@ -253,13 +323,13 @@ def cannon(length, at_z):
 body, barrel = cannon(15.5, -7.6)
 lo, hi = gbox(body)
 scope = bash({"s": ["portable_searchlight/portable_searchlight"]}, fwd=(0, -1, 0), at=(0, hi.y + 0.7, -4.0), size=(None, None, 2.4), mat="dark")["s"]
-item("weapon_marksman", [body, barrel, scope], glow=sleeve(barrel, back=1.2), muzzle=front(barrel))
+item("weapon_marksman", [body, barrel, scope], glow=ring(barrel), muzzle=front(barrel))
 
 body, barrel = cannon(12.5, -6.4)
 lo, hi = gbox(body)
 mag = bash({"m": ["ammo_box/ammo_box", "ammo_box/ammo_box_latch"]}, at=(0, lo.y - 0.9, -3.6), size=(None, 2.2, None), mat="accent")["m"]
-rail = bash({"r": [PIPE + "pipe02"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, hi.y + 0.3, -5.0), size=(0.5, 0.5, 6.0), stretch=True, mat="dark")["r"]
-item("weapon_burst_rifle", [body, barrel, mag, rail], glow=sleeve(barrel, back=0.9), muzzle=front(barrel))
+rail = bash({"r": [PIPE + "pipe02"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, hi.y + 0.3, -5.0), size=(0.5, 0.5, 6.0), stretch=True, mat="pipe")["r"]
+item("weapon_burst_rifle", [body, barrel, mag, rail], glow=ring(barrel), muzzle=front(barrel))
 
 
 def receiver(length, at_z):
@@ -269,77 +339,78 @@ def receiver(length, at_z):
 body = receiver(6.0, -2.6)
 lo, hi = gbox(body)
 by = (lo.y + hi.y) / 2
-barrel = bash({"b": [PIPE + "pipe02"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, by, -9.0), size=(1.2, 1.2, 7.4), stretch=True, mat="dark")["b"]
-jacket = bash({"j": [DUCT + "double"]}, at=(0, by, -7.2), size=(2.0, 2.0, 3.2), stretch=True, mat="hull")["j"]
+barrel = bash({"b": ["pipe/barrel"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, by, -9.0), size=(1.2, 1.2, 7.4), stretch=True, mat="pipe")["b"]
+jacket = bash({"j": ["pipe/jacket"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, by, -7.2), size=(2.5, 2.5, 3.4), stretch=True, mat="pipe")["j"]
 ammo = bash({"a": ["ammo_box/ammo_box"]}, at=(hi.x + 0.6, by - 0.6, -2.4), size=(None, 2.6, None), mat="accent")["a"]
-item("weapon_autocannon", [body, barrel, jacket, ammo], glow=sleeve(barrel, back=0.6), muzzle=front(barrel))
+item("weapon_autocannon", [body, barrel, jacket, ammo], glow=ring(barrel), muzzle=front(barrel))
 
 body = receiver(7.0, -3.0)
 lo, hi = gbox(body)
 by = (lo.y + hi.y) / 2
-b1 = bash({"b": [PIPE + "pipe02"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(-0.6, by, -10.2), size=(1.1, 1.1, 8.4), stretch=True, mat="dark")["b"]
-b2 = bash({"b": [PIPE + "pipe02"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0.6, by, -10.2), size=(1.1, 1.1, 8.4), stretch=True, mat="dark")["b"]
-jacket = bash({"j": [DUCT + "double"]}, at=(0, by, -8.0), size=(3.0, 2.0, 3.0), stretch=True, mat="hull")["j"]
+b1 = bash({"b": ["pipe/barrel"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(-0.6, by, -10.2), size=(1.1, 1.1, 8.4), stretch=True, mat="pipe")["b"]
+b2 = bash({"b": ["pipe/barrel"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0.6, by, -10.2), size=(1.1, 1.1, 8.4), stretch=True, mat="pipe")["b"]
+jacket = bash({"j": ["pipe/jacket"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, by, -8.0), size=(3.6, 2.5, 3.2), stretch=True, mat="pipe")["j"]
 ammo = bash({"a": ["ammo_box/ammo_box"]}, at=(hi.x + 0.7, by - 0.6, -2.6), size=(None, 3.0, None), mat="accent")["a"]
+rings = [ring(b1), ring(b2)]
 both = join([b1, b2], "tmp")
-item("weapon_heavy_autocannon", [body, both, jacket, ammo], glow=sleeve(both, back=0.6, grow=1.15), muzzle=front(both))
+item("weapon_heavy_autocannon", [body, both, jacket, ammo], glow=join(rings, "tmp"), muzzle=front(both))
 
 body = receiver(5.6, -2.4)
 lo, hi = gbox(body)
 by = (lo.y + hi.y) / 2
-b1 = bash({"b": [PIPE + "pipe02"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(-0.7, by, -7.8), size=(1.3, 1.3, 6.2), stretch=True, mat="dark")["b"]
-b2 = bash({"b": [PIPE + "pipe02"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0.7, by, -7.8), size=(1.3, 1.3, 6.2), stretch=True, mat="dark")["b"]
+b1 = bash({"b": ["pipe/barrel"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(-0.7, by, -7.8), size=(1.3, 1.3, 6.2), stretch=True, mat="pipe")["b"]
+b2 = bash({"b": ["pipe/barrel"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0.7, by, -7.8), size=(1.3, 1.3, 6.2), stretch=True, mat="pipe")["b"]
 guard = bash({"g": ["power_box_01/power_box_01_box"]}, fwd=(0, 0, 1), up=(0, -1, 0), at=(0, by + 1.1, -7.4), size=(3.0, 0.5, 4.4), stretch=True, mat="hull")["g"]
+rings = [ring(b1), ring(b2)]
 both = join([b1, b2], "tmp")
-item("weapon_shotgun", [body, both, guard], glow=sleeve(both, back=0.5, grow=1.15), muzzle=front(both))
+item("weapon_shotgun", [body, both, guard], glow=join(rings, "tmp"), muzzle=front(both))
 
 core = bash({"c": ["Parts_021"]}, at=(0, 0, -9.0), size=(None, None, 14.0), mat=U)["c"]
 lo, hi = gbox(core)
 cy = (lo.y + hi.y) / 2
 rails = bash({"r": ["overhead_crane/overhead_crane_rails"]}, fwd=(1, 0, 0), at=(0, cy, -8.4), size=(2.4, 0.8, 15.2), stretch=True, mat="dark")["r"]
 cap = bash({"c": ["power_box_01/power_box_01_box"]}, fwd=(0, 0, 1), up=(0, -1, 0), at=(0, hi.y + 0.5, -2.6), size=(2.6, 1.0, 4.4), stretch=True, mat="hull")["c"]
-rings = [bash({"g": [DUCT + "single"]}, at=(0, cy, z), size=(1.9, 1.9, 0.6), stretch=True, budget=600, mat=None)["g"] for z in (-6.0, -10.0, -14.0)]
-item("weapon_gauss", [core, rails, cap], glow=join(rings, "tmp"), muzzle=front(core))
+coils = [ring(core, back=b, grow=1.5, long=1.1) for b in (0.8, 4.8, 8.8)]
+item("weapon_gauss", [core, rails, cap], glow=join(coils, "tmp"), muzzle=front(core))
 
 body = receiver(5.2, -2.2)
 lo, hi = gbox(body)
 by = (lo.y + hi.y) / 2
-barrel = bash({"b": [DUCT + "triple"]}, at=(0, by, -7.0), size=(2.0, 2.0, 4.6), stretch=True, mat="dark")["b"]
-rings = [sleeve(barrel, back=b, grow=1.2, depth=0.6) for b in (0.6, 2.2)]
+barrel = bash({"b": ["pipe/barrel"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, by, -7.0), size=(2.8, 2.8, 4.6), stretch=True, mat="pipe")["b"]
+coils = [ring(barrel, back=b, grow=g, long=1.1) for b, g in ((-0.03, 1.68), (1.9, 1.5))]
 spike = bash({"s": ["Parts_021"]}, at=(0, -1.9, -6.0), size=(None, None, 5.0), mat=U)["s"]
-item("weapon_plasma", [body, barrel], glow=join(rings, "tmp"), spike=spike, muzzle=front(barrel))
+item("weapon_plasma", [body, barrel], glow=join(coils, "tmp"), spike=spike, muzzle=front(barrel))
 
 body = receiver(6.0, -2.6)
 lo, hi = gbox(body)
 by = (lo.y + hi.y) / 2
-barrel = bash({"b": [DUCT + "double"]}, at=(0, by, -7.9), size=(2.4, 2.4, 4.4), stretch=True, mat="dark")["b"]
-item("weapon_hand_cannon", [body, barrel], glow=sleeve(barrel, back=0.5, grow=1.15), muzzle=front(barrel))
+barrel = bash({"b": ["pipe/barrel"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, by + 0.5, -8.8), size=(2.8, 2.8, 6.2), stretch=True, mat="pipe")["b"]
+item("weapon_hand_cannon", [body, barrel], glow=ring(barrel, grow=1.68, long=1.1), muzzle=front(barrel))
 
 body = receiver(5.6, -2.4)
 lo, hi = gbox(body)
 by = (lo.y + hi.y) / 2
 drum = bash({"d": ["small_lpg_tank/small_lpg_tank"]}, fwd=(1, 0, 0), at=(0, lo.y - 1.0, -5.0), size=(2.6, 2.4, None), mat="accent")["d"]
-barrel = bash({"b": [DUCT + "double"]}, at=(0, by, -8.4), size=(1.9, 1.9, 5.2), stretch=True, mat="dark")["b"]
-item("weapon_grenade_launcher", [body, drum, barrel], glow=sleeve(barrel, back=0.5, grow=1.15), muzzle=front(barrel))
+barrel = bash({"b": ["pipe/barrel"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, by + 0.5, -8.75), size=(2.5, 2.5, 5.9), stretch=True, mat="pipe")["b"]
+item("weapon_grenade_launcher", [body, drum, barrel], glow=ring(barrel, grow=1.68, long=1.1), muzzle=front(barrel))
 
 t1 = bash({"t": ["small_lpg_tank/small_lpg_tank"]}, fwd=(0, 0, 1), up=(0, -1, 0), at=(-1.0, 0, -3.0), size=(None, None, 5.2), mat="accent")["t"]
 t2 = bash({"t": ["small_lpg_tank/small_lpg_tank"]}, fwd=(0, 0, 1), up=(0, -1, 0), at=(1.0, 0, -3.0), size=(None, None, 5.2), mat="accent")["t"]
-hose = bash({"h": [PIPE + "pipe02"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, 1.1, -6.8), size=(0.9, 0.9, 5.0), stretch=True, mat="dark")["h"]
-nozzle = bash({"n": ["propane_torch_02/propane_torch_02"]}, fwd=(0, 0, 1), up=(0, -1, 0), at=(0, 1.1, -10.2), size=(None, None, 2.8), mat="dark")["n"]
-item("weapon_flamethrower", [t1, t2, hose, nozzle], glow=sleeve(nozzle, back=0.4, grow=1.6, depth=0.5), muzzle=front(nozzle))
+hose = bash({"h": ["pipe/barrel"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, 1.1, -7.9), size=(1.4, 1.4, 7.4), stretch=True, mat="pipe")["h"]
+pilot = bash({"n": ["propane_torch_02/propane_torch_02"]}, fwd=(0, 0, 1), up=(0, -1, 0), at=(0, 2.2, -10.0), size=(None, None, 3.4), mat="dark")["n"]
+item("weapon_flamethrower", [t1, t2, hose, pilot], glow=ring(hose), muzzle=front(hose))
 
 tank = bash({"t": ["small_lpg_tank/small_lpg_tank"]}, fwd=(0, 0, 1), up=(0, -1, 0), at=(0, -0.6, -2.8), size=(None, None, 5.0), mat="accent")["t"]
 valve = bash({"v": [PIPE + "pipe08"]}, at=(0, 1.4, -4.4), size=(None, 1.8, None), mat="dark")["v"]
-hose = bash({"h": [PIPE + "pipe02"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, 1.0, -7.0), size=(0.8, 0.8, 4.6), stretch=True, mat="dark")["h"]
-nozzle = bash({"n": ["propane_torch_02/propane_torch_02"]}, fwd=(0, 0, 1), up=(0, -1, 0), at=(0, 1.0, -10.2), size=(None, None, 2.4), mat="dark")["n"]
-item("weapon_acid_sprayer", [tank, valve, hose, nozzle], glow=sleeve(nozzle, back=0.4, grow=1.6, depth=0.5), muzzle=front(nozzle))
+hose = bash({"h": ["pipe/barrel"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, 1.0, -8.0), size=(1.2, 1.2, 6.8), stretch=True, mat="pipe")["h"]
+item("weapon_acid_sprayer", [tank, valve, hose], glow=ring(hose), muzzle=front(hose))
 
 body = receiver(7.4, -3.2)
 lo, hi = gbox(body)
 by = (lo.y + hi.y) / 2
-barrel = bash({"b": [DUCT + "triple"]}, at=(0, by, -11.0), size=(2.4, 2.4, 8.6), stretch=True, mat="dark")["b"]
+barrel = bash({"b": ["pipe/barrel"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, by, -11.0), size=(3.5, 3.5, 8.6), stretch=True, mat="pipe")["b"]
 inner = bash({"i": ["Parts_021"]}, at=(0, by, -11.0), size=(None, None, 8.0), mat=U)["i"]
-item("weapon_siege_cannon", [body, barrel, inner], glow=sleeve(barrel, back=0.7, grow=1.2), muzzle=front(barrel))
+item("weapon_siege_cannon", [body, barrel, inner], glow=ring(barrel, grow=1.68, long=1.35), muzzle=front(barrel))
 
 # --- modules (centred on their MechBody spot) -----------------------------------------------------------
 
@@ -352,12 +423,12 @@ for x in (-1.5, 1.5):
     parts.append(bash({"t": ["small_lpg_tank/small_lpg_tank"]}, at=(x, 0.6, 0), size=(None, 3.6, None), budget=3500, mat="hull")["t"])
     fan = bash({"f": [DUCT + "fan"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(x, -1.9, 0), size=(2.2, None, 2.2), budget=2000, mat="dark")["f"]
     parts.append(fan)
-    glows.append(bash({"g": [DUCT + "single"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(x, -2.5, 0), size=(1.8, 0.5, 1.8), stretch=True, budget=600, mat=None)["g"])
+    glows.append(bash({"g": ["pipe/flange"]}, at=(x, -2.5, 0), size=(1.8, 0.5, 1.8), stretch=True, budget=600, mat="pipe")["g"])
 item("mod_back_jump_pack", parts, glow=join(glows, "tmp"))
 
 dome = bash({"d": ["Body_003"]}, at=(0, -0.4, 0), size=(3.8, None, None), mat=U)["d"]
 lo, hi = gbox(dome)
-rings = [bash({"g": [DUCT + "single"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, hi.y + 0.3 + 0.5 * i, 0), size=(2.8 - 0.7 * i, 0.4, 2.8 - 0.7 * i), stretch=True, budget=600, mat=None)["g"] for i in range(3)]
+rings = [bash({"g": ["pipe/flange"]}, at=(0, hi.y + 0.3 + 0.5 * i, 0), size=(2.8 - 0.7 * i, 0.4, 2.8 - 0.7 * i), stretch=True, budget=600, mat="pipe")["g"] for i in range(3)]
 item("mod_back_shield_gen", [dome], glow=join(rings, "tmp"))
 
 cam = bash({"c": ["security_camera_01/security_camera_01"]}, fwd=(0, -1, 0), at=(0, 1.0, 0), size=(None, None, 3.4), budget=6000, mat="hull")["c"]
@@ -380,8 +451,8 @@ tubes = [bash({"t": [DUCT + "single"]}, at=(-0.9 + 0.9 * (i % 3), -0.5 + 1.0 * (
 item("mod_shoulder_missile_pod", [box] + tubes)
 
 pb = bash({"b": ["power_box_01/power_box_01_box"]}, fwd=(0, 0, 1), up=(0, -1, 0), at=(0, -0.6, 0), size=(2.4, 1.6, 2.8), stretch=True, mat="hull")["b"]
-mast = bash({"m": [PIPE + "pipe02"]}, at=(0, 1.2, 0), size=(0.5, 2.6, 0.5), stretch=True, mat="dark")["m"]
-coils = [bash({"g": [DUCT + "single"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, 0.6 + 0.65 * i, 0), size=(2.0 - 0.4 * i, 0.35, 2.0 - 0.4 * i), stretch=True, budget=600, mat=None)["g"] for i in range(4)]
+mast = bash({"m": [PIPE + "pipe02"]}, at=(0, 1.2, 0), size=(0.5, 2.6, 0.5), stretch=True, mat="pipe")["m"]
+coils = [bash({"g": ["pipe/flange"]}, at=(0, 0.6 + 0.65 * i, 0), size=(2.0 - 0.4 * i, 0.35, 2.0 - 0.4 * i), stretch=True, budget=600, mat="pipe")["g"] for i in range(4)]
 item("mod_shoulder_tesla", [pb, mast], glow=join(coils, "tmp"))
 
 p1 = bash({"p": ["Parts_023"]}, fwd=(0, 0, 1), up=(0, -1, 0), at=(-1.6, 0, 0), size=(3.2, 3.6, 1.5), stretch=True, mat=U)["p"]
@@ -390,7 +461,7 @@ item("mod_torso_armor", [p1, p2])
 
 gen = bash({"g": ["portable_generator/portable_generator"]}, fwd=(1, 0, 0), at=(0, 0, 0), size=(4.6, None, None), budget=6000, mat="hull")["g"]
 lo, hi = gbox(gen)
-core = bash({"c": [DUCT + "single"]}, fwd=(0, 0, 1), up=(0, 1, 0), at=(0, hi.y + 0.2, 0), size=(1.6, 0.5, 1.6), stretch=True, budget=600, mat=None)["c"]
+core = bash({"c": ["pipe/flange"]}, at=(0, hi.y + 0.2, 0), size=(1.6, 0.5, 1.6), stretch=True, budget=600, mat="pipe")["c"]
 item("mod_torso_reactor", [gen], glow=core)
 
 box = bash({"b": ["ammo_box/ammo_box", "ammo_box/ammo_box_handle", "ammo_box/ammo_box_latch"]}, fwd=(1, 0, 0), at=(0, 0, 0), size=(None, 2.4, None), budget=4000, mat="accent")["b"]

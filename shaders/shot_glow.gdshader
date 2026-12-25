@@ -2,10 +2,10 @@ shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, skip_vertex_transform, fog_disabled, shadows_disabled;
 // The streak a tracer or a beam draws in the air (EffectLibrary.glow): a quad
 // along its path (the instance's Z axis, towards its tail, as many times as
-// long as that axis, as wide as its X axis) turned to the camera, wearing a frame of a sourced sprite
-// sheet. Its core is never thinner than a pixel and a half: seen end on a shot
-// is a ball, far off a spark. VERTEX.xy is a corner (-1 to 1); INSTANCE_CUSTOM.w
-// is how much dimmer than the others it burns.
+// long as that axis, as wide as its X axis) turned to the camera, wearing a
+// frame of a sourced sprite sheet. Its core is never thinner than a pixel and a
+// half: seen end on a shot is a ball, far off a spark. VERTEX.xy is a corner
+// (-1 to 1); INSTANCE_CUSTOM.w is how much dimmer than the others it burns.
 
 global uniform vec2 street_light;  // how dark it is (0: day), the fog's density
 
