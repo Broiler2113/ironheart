@@ -21,6 +21,7 @@ const PIPE_ROOM: float = 4.0  ## m kept open to each side
 ## Sides (m) of what takes a block's middle.
 const PEAK := Vector2(56.0, 90.0)
 const LAKE := Vector2(50.0, 85.0)
+const POND_EDGE: float = 4.0  ## lawn between a city's pond and the pavement (m)
 const VENT: float = 56.0
 ## The dam: its centre line and half length (m).
 const DAM_Z: float = -270.0
@@ -79,8 +80,11 @@ static func plan(def: BiomeDef, gen: WorldGen, blocks: Array[StreetPlan.Block]) 
 		for k: int in def.slabs:
 			slabs.append(_slab(rc, h, def.peak_top, r))
 	var lakes: Array[Rect2] = []
-	for b: StreetPlan.Block in free.slice(0, def.lakes):
-		lakes.append(_take(gen, b, r.randf_range(LAKE.x, LAKE.y)))
+	if gen.zone_override == null and def.lakes > 0:
+		lakes.append(_pond(gen))
+	else:
+		for b: StreetPlan.Block in free.slice(0, def.lakes):
+			lakes.append(_take(gen, b, r.randf_range(LAKE.x, LAKE.y)))
 	var vents: Array[Vector2] = []
 	for b: StreetPlan.Block in free.slice(def.lakes, def.lakes + def.vents):
 		vents.append(_take(gen, b, VENT).get_center())
@@ -118,6 +122,26 @@ static func _take(gen: WorldGen, b: StreetPlan.Block, side: float) -> Rect2:
 	gen.taken[b.id] = true
 	_keep(gen, rc)
 	return rc
+
+
+## A city's pond: on its plaza (the last clear zone), as large as the biggest
+## lawn between the streets there lets it be.
+static func _pond(gen: WorldGen) -> Rect2:
+	var best := Rect2()
+	var plaza: Rect2 = gen.city.clear_zones.back()
+	for b: StreetPlan.Block in gen.streets.within(plaza.grow(LAKE.y))["blocks"]:
+		var lawn: PackedVector2Array = StreetPlan.inset(StreetPlan.cut_to(b.poly, plaza), POND_EDGE)
+		if lawn.is_empty():
+			continue
+		var box: Rect2 = StreetPlan.bounds(lawn)
+		for k: int in range(20, 0, -1):  # smaller until its corners lie on the lawn
+			var size: Vector2 = (box.size * float(k) / 20.0).min(Vector2.ONE * LAKE.y)
+			var rc := Rect2(box.get_center() - size * 0.5, size)
+			if Array(StreetPlan.corners(rc)).all(func(c: Vector2) -> bool: return Geometry2D.is_point_in_polygon(c, lawn)):
+				best = rc if rc.get_area() > best.get_area() else best
+				break
+	gen.keep_out.append(best)
+	return best
 
 
 static func _keep(gen: WorldGen, rc: Rect2) -> void:

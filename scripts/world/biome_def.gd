@@ -73,8 +73,9 @@ const DIR: String = "res://data/world/biomes/"
 @export var avalanche_speed: float
 
 @export_group("Ice")
-## Blocks turned into frozen lakes (open ponds where ice_hp is 0), the cell
-## size of their ice (m), each cell's HP; impacts under ice_force do nothing.
+## Blocks turned into frozen lakes (open ponds where ice_hp is 0, a city's one
+## on its plaza), the cell size of their ice (m), each cell's HP; impacts under
+## ice_force do nothing.
 @export var lakes: int
 @export var ice_cell: float
 @export var ice_hp: float

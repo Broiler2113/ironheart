@@ -864,7 +864,7 @@ numbers below are the shipped biomes'.
 | slabs, slab_size | Snow slabs per peak, their size (m) | 2, 12 × 2.5 × 9 |
 | avalanche_reach, avalanche_force | A blast within reach dealing this much (or a footstep this strong) releases a slab | 30, 80 – 120 |
 | avalanche_chunks, avalanche_speed | Debris chunks a slab breaks into and their speed down the slope (m/s) | 4 – 8, 18 – 26 |
-| lakes, ice_cell | Frozen lakes, their ice cell size (m) | 6, 8 |
+| lakes, ice_cell | Frozen lakes (open ponds where ice_hp is 0; a city has one, on its plaza), their ice cell size (m) | 6, 8 |
 | ice_hp, ice_force | HP per ice cell (cracked below half); hits under ice_force do nothing | 150, 40 |
 | water_move_mult | Movement in broken ice water | 0.5 – 0.7 |
 | vents, eruption_interval, eruption_warning | Vents, seconds between eruptions, warning seconds (comms, smoke) | 4, 50 – 90, 6 – 10 |

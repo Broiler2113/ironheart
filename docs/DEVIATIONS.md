@@ -1855,8 +1855,9 @@ enough for 60 FPS on an RTX 2070 at the default tier.
   for the streets when it rains, and only while such a surface is in sight.
   Near buildings stand in it as their simple far shapes. The dam is left out
   of its own reservoir's picture (it hides what stands behind it).
-- Forest and mountain maps have ponds (`BiomeGen`, `pond.gdshader`), so that
-  reflections and caustics are seen in play; wading slows the mech a little.
+- Forest and mountain maps have ponds (`BiomeGen`, `pond.gdshader`), and a
+  city has one on its plaza, where the fight starts, so that reflections and
+  caustics are seen in play; wading slows the mech a little.
   Caustics are thrown on what stands at the water's edge too.
 - The sun's shadows reach 300 m on Medium in two cascades. The cabin takes
   no sun, no ambient light and none of the effects' lights: its own lamps

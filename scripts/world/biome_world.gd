@@ -91,7 +91,7 @@ func waters() -> Array[Array]:
 	if _basin:
 		out.append([_basin.position.y, BiomeGen.RESERVOIR, true])
 	for rc: Rect2 in sim.features["lakes"] as Array[Rect2]:
-		out.append([LAKE_UP, rc, false])
+		out.append([_lake_up(), rc, false])
 	for m: Dictionary in sim.features["mud"] as Array[Dictionary]:
 		out.append([MUD_UP, Rect2(m["pos"] as Vector2, Vector2.ZERO).grow(float(m["radius"])), false])
 	return out
@@ -328,8 +328,13 @@ func _build_lakes() -> void:
 
 
 func _lake(rc: Rect2, wears: ShaderMaterial) -> void:
-	var sheet := MeshUtil.add(piece("lake"), wears, self, _v3(rc.get_center()) + Vector3.UP * LAKE_UP)
+	var sheet := MeshUtil.add(piece("lake"), wears, self, _v3(rc.get_center()) + Vector3.UP * _lake_up())
 	sheet.scale = Vector3(rc.size.x * 0.5, 1.0, rc.size.y * 0.5)
+
+
+## A city's lies on a block's slab.
+func _lake_up() -> float:
+	return LAKE_UP + (WorldGen.Pieces.PAD if def.archetypes.is_empty() else 0.0)
 
 
 ## Shows one ice cell's state: whole, cracked, broken (open water).
