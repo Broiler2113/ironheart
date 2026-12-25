@@ -81,7 +81,7 @@ SOUNDS = {
     "explosion3": 93741, "explosion4": 80401, "bomb": 35643,
     "glass_break": 221528, "glass_shatter": 41348, "glass_jar": 260434,
     # the streets
-    "car_horns": 438617, "horn_nissan": 331540, "horn_volvo": 636503, "horn_short": 734253,
+    "car_horns": 438617, "horn_nissan": 331540, "horn_volvo": 636503,
     "car_crash_glass": 592388, "car_crash": 237375, "car_crash_debris": 847085,
     "crowd_panic": 491405, "crowd_screams": 459101, "body_fall": 673424, "limp_fall": 739009,
     # monsters

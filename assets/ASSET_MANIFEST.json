@@ -8375,26 +8375,6 @@
       "sha256": "bf219a6d490bfe65ca3c8c2cd267e11ec70d377aae88f4fb0af9a8cf9162400a"
     },
     {
-      "id": "fs_734253",
-      "name": "Car Horn",
-      "type": "sfx",
-      "source_name": "Freesound",
-      "source_url": "https://freesound.org/people/yfjesse/sounds/734253/",
-      "author": "yfjesse",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-24",
-      "local_paths": [
-        "assets/_source/freesound/fs_734253.mp3"
-      ],
-      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
-      "used_in_slots": [],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": [],
-      "sha256": "1d04bc29b84473620fc793702d8803932a8bac6ce88ffdb686c1b4c7c4f65c5e"
-    },
-    {
       "id": "fs_592388",
       "name": "Car Crash (with Glass)",
       "type": "sfx",

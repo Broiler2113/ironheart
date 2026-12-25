@@ -402,7 +402,6 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Fall debris (crash)** (`sfx`) — by xkeril. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/xkeril/sounds/703248/).
 - **Heavy Whoosh** (`sfx`) — by SoundBiterSFX. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/SoundBiterSFX/sounds/730959/).
 - **50Hz  electrical mains hum** (`sfx`) — by chungus43A. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/chungus43A/sounds/733736/).
-- **Car Horn** (`sfx`) — by yfjesse. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/yfjesse/sounds/734253/).
 - **Cannon boom** (`sfx`) — by Quassorr. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Quassorr/sounds/758072/).
 - **Walkie-talkie end of transmission** (`sfx`) — by LukaCafuka. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/LukaCafuka/sounds/760245/).
 - **shotgun shoot** (`sfx`) — by MrGungus. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/MrGungus/sounds/773873/).
