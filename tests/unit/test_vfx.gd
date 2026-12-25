@@ -258,6 +258,51 @@ func test_what_burns_lights_the_world_but_not_the_cabin() -> void:
 	Settings.flash_intensity = flash
 
 
+func test_what_a_moving_gun_lets_off_starts_with_its_speed() -> void:
+	var run := Vector3(28.0, 0.0, 0.0)
+	VfxManager.spawn(&"muzzle_blast", Vector3.ZERO, Vector3.FORWARD, 1.0, run)
+	var fx: Node3D = VfxManager._riding.keys()[0] as Node3D
+	var kinds: Dictionary = {}
+	for p: GPUParticles3D in fx.find_children("*", "GPUParticles3D", false, false):
+		kinds[p.local_coords] = true
+		assert_eq((p.process_material as ParticleProcessMaterial).inherit_velocity_ratio, 0.0 if p.local_coords else 1.0,
+			"the smoke takes the speed along, the flame stays on the muzzle")
+	assert_eq(kinds.size(), 2, "flames and smoke")
+	for i: int in 30:
+		VfxManager._ride(1.0 / 60.0)
+	assert_almost_eq(fx.global_position.x, run.x * (VfxManager.RIDE_TIME - 1.0 / 60.0), 0.5, "it rides along for a moment")
+	assert_eq(VfxManager._riding.size(), 0)
+	VfxManager.clear()
+	VfxManager.spawn(&"muzzle_blast", Vector3.ZERO, Vector3.FORWARD, 1.0)
+	assert_eq(VfxManager._riding.size(), 0, "nothing to carry when it stands")
+
+	var body := CharacterBody3D.new()
+	_holder.add_child(body)
+	var smoke: GPUParticles3D = VfxManager.attach(&"gun_smoke", body, Vector3(0.0, 0.0, -10.0))
+	var rain: GPUParticles3D = VfxManager.attach(&"rain", body)
+	assert_eq((smoke.process_material as ParticleProcessMaterial).inherit_velocity_ratio, 1.0)
+	assert_eq((rain.process_material as ParticleProcessMaterial).inherit_velocity_ratio, 0.0, "rain does not run along")
+	VfxManager.wake(body, Vector3.ZERO, Vector3.ONE * 30.0)
+	var push: GPUParticlesAttractorBox3D = body.get_node(^"Wake")
+	for i: int in 60:  # it walks and turns: the muzzle swings on top of the walk
+		body.global_position += run / 60.0
+		body.rotation.y += 1.0 / 60.0
+		body.velocity = run
+		VfxManager._ride(1.0 / 60.0)
+	var rider: Array = VfxManager._riders.filter(func(r: Array) -> bool: return is_same(r[0], smoke))[0]
+	var want: Vector3 = run + Vector3.UP.cross(smoke.global_position - body.global_position)
+	assert_almost_eq((rider[3] as Vector3).distance_to(want), 0.0, 1.0, "the speed of the muzzle, its swing included")
+	assert_true(push.visible)
+	assert_lt(push.strength, 0.0, "it pushes")
+	assert_almost_eq(push.global_basis.z.dot(run.normalized()), 1.0, 0.001, "along the way it goes")
+	body.global_position += Vector3(4000.0, 0.0, 0.0)  # the world's origin moved
+	VfxManager._ride(1.0 / 60.0)
+	assert_almost_eq((rider[3] as Vector3).x, run.x, 0.01, "a jump is no speed")
+	body.velocity = Vector3.ZERO
+	VfxManager._ride(1.0 / 60.0)
+	assert_false(push.visible, "still air round a standing one")
+
+
 func test_particles_draw_at_their_scale() -> void:
 	for e: StringName in [&"explosion", &"blood_mist", &"blood_spray"]:
 		var fx: Node3D = EffectLibrary.build(e, 1.0)

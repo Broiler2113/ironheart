@@ -54,10 +54,23 @@ const WAVE_TIME: float = 0.5
 const HEIGHTFIELD_SIZE: Vector3 = Vector3(384.0, 400.0, 384.0)
 const HEIGHTFIELD_STEP: float = 32.0
 const DRY_TICK: float = 0.25
+## What a moving gun lets off starts with its speed; the short flames and the
+## light of a burst stay at the muzzle this long (s).
+const RIDE_TIME: float = 0.3
+## An attached emitter that jumps this far (m) in a frame was put there.
+const JUMP: float = 10.0
+## A moving body pushes smoke, dust and flames out of its way: this times its
+## speed squared (m/s2, in its middle), WAKE_MOST at most, partly along with it.
+const WAKE: float = 0.12
+const WAKE_MOST: float = 800.0
+const WAKE_ALONG: float = 0.35
 
 var _pools: Dictionary = {}  ## effect -> {"nodes": Array[Node3D], "next": int}
 var _flashes: Array[Dictionary] = []
 var _jets: Array = []  ## [emitter, its light]: what burns on lights the world
+var _riding: Dictionary = {}  ## a burst's node -> [the speed it was let off with, how long it still rides along]
+var _riders: Array = []  ## [attached emitter, the body it is on, where it was, its speed]
+var _wakes: Array[GPUParticlesAttractorBox3D] = []
 var shot_lights: int = 0  ## lights the shots in flight carry (ProjectileManager)
 ## Effect light flashes at once: a third of the dynamic-light budget (spec
 ## v2.3 2.3; fires, the cockpit and the monster's core use the rest). A new
@@ -103,6 +116,7 @@ var spawned: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	process_priority = 1000  # after the emitters, which make up a speed of their own (_ride)
 	_heightfield = GPUParticlesCollisionHeightField3D.new()
 	_heightfield.size = HEIGHTFIELD_SIZE
 	_heightfield.resolution = GPUParticlesCollisionHeightField3D.RESOLUTION_512
@@ -161,7 +175,9 @@ func resolve(effect: StringName) -> StringName:
 	return effect
 
 
-func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: float = 1.0) -> void:
+## `carry`: the speed of what lets it off (a running mech's muzzle): the smoke
+## starts with it and the air takes it away again.
+func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: float = 1.0, carry: Vector3 = Vector3.ZERO) -> void:
 	var name_resolved: StringName = resolve(effect)
 	if name_resolved == &"":
 		return
@@ -189,9 +205,13 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 		if p:
 			EffectLibrary.set_layer_scale(p, scale)
 			EffectLibrary.blow(p, WeatherManager.wind)
+			(p.process_material as ParticleProcessMaterial).inherit_velocity_ratio = 0.0 if carry.is_zero_approx() or p.local_coords else 1.0
 			p.amount_ratio = ratio
 			p.restart()
 			p.emitting = true
+	_riding.erase(fx)
+	if not carry.is_zero_approx():
+		_riding[fx] = [carry, RIDE_TIME]
 	if fx.has_meta(&"light"):
 		var light: OmniLight3D = fx.get_meta(&"light") as OmniLight3D
 		while _flashes.size() >= max_flashes:
@@ -390,6 +410,14 @@ func attach(effect: StringName, parent: Node3D, local_pos: Vector3 = Vector3.ZER
 	EffectLibrary.blow(p, WeatherManager.wind)
 	parent.add_child(p)
 	p.emitting = true
+	var m := p.process_material as ParticleProcessMaterial
+	if m.has_meta(&"rise") and not p.local_coords:  # smoke or fire off something that moves
+		var on: Node = parent
+		while on and not on is CharacterBody3D:
+			on = on.get_parent()
+		if on:
+			m.inherit_velocity_ratio = float((EffectLibrary.CONTINUOUS[e] as Dictionary).get("carry", 1.0))
+			_riders.append([p, on, Vector3.INF, Vector3.ZERO])
 	if p.has_node(^"Light"):
 		_jets.append([p, p.get_node(^"Light")])
 	budget.add(EffectLibrary.category(e), p.amount * p.amount_ratio, duration, p)  # its owner's: counted, never refused
@@ -401,6 +429,61 @@ func attach(effect: StringName, parent: Node3D, local_pos: Vector3 = Vector3.ZER
 	else:
 		p.set_meta(&"ratio", p.amount_ratio)  # thinned by distance (_lod_attached)
 	return p
+
+
+## A moving body parts the smoke, dust and flames around it: a box of `size`
+## round `centre` (its own space) that pushes the harder the faster it moves.
+func wake(body: CharacterBody3D, centre: Vector3, size: Vector3) -> void:
+	var a := GPUParticlesAttractorBox3D.new()
+	a.name = "Wake"
+	a.position = centre
+	a.size = size
+	a.directionality = WAKE_ALONG
+	a.visible = false
+	body.add_child(a)
+	_wakes.append(a)
+
+
+## Gives what leaves moving things their speed. The engine takes an emitter's
+## speed from how far it was moved since the last frame, which is nothing for
+## what moves in physics steps and anything for a pooled one: this has the last
+## word every frame.
+func _ride(delta: float) -> void:
+	for fx: Node3D in _riding.keys():
+		var ride: Array = _riding[fx]
+		if float(ride[1]) < RIDE_TIME:  # not in the frame it was let off in
+			fx.global_position += (ride[0] as Vector3) * delta
+		ride[1] = float(ride[1]) - delta
+		if float(ride[1]) <= 0.0:
+			_riding.erase(fx)
+		for c: Node in fx.get_children():
+			if c is GPUParticles3D:
+				RenderingServer.particles_set_emitter_velocity((c as GPUParticles3D).get_base(), ride[0] as Vector3)
+	for i: int in range(_riders.size() - 1, -1, -1):
+		var r: Array = _riders[i]
+		if not is_instance_valid(r[0]):
+			_riders.remove_at(i)
+			continue
+		var p := r[0] as GPUParticles3D
+		if not p.emitting:
+			r[2] = Vector3.INF
+			continue
+		var at: Vector3 = p.global_position
+		var step: Vector3 = at - (r[2] as Vector3)
+		r[3] = (r[3] as Vector3).lerp(step / delta, minf(delta * 15.0, 1.0)) if step.length_squared() < JUMP * JUMP \
+			else (r[1] as CharacterBody3D).velocity
+		r[2] = at
+		RenderingServer.particles_set_emitter_velocity(p.get_base(), r[3] as Vector3)
+	for i: int in range(_wakes.size() - 1, -1, -1):
+		if not is_instance_valid(_wakes[i]):
+			_wakes.remove_at(i)
+			continue
+		var a: GPUParticlesAttractorBox3D = _wakes[i]
+		var v: Vector3 = (a.get_parent() as CharacterBody3D).velocity
+		a.visible = v.length_squared() > 9.0
+		if a.visible:
+			a.global_basis = ProjectileManager.facing(-v.normalized())  # its Z axis along the way it goes
+			a.strength = -minf(v.length_squared() * WAKE, WAKE_MOST)
 
 
 ## Spec v2.3 7.2 distance LOD for attached emitters (fires, smoke columns):
@@ -566,6 +649,7 @@ func clear() -> void:
 		for n: Node3D in (_pools[effect]["nodes"] as Array):
 			n.queue_free()
 	_pools.clear()
+	_riding.clear()
 	_flashes.clear()
 	_jets.clear()
 	_waves.clear()
@@ -600,6 +684,8 @@ func _probed_process(delta: float) -> void:
 		_dry_clock = 0.0
 		_dry()
 	budget.step(delta)
+	if delta > 0.0:
+		_ride(delta)
 	_light_clock -= delta
 	if _light_clock <= 0.0 and cam:
 		_light_clock = 0.1

@@ -174,9 +174,10 @@ func _pour(i: int, delta: float) -> void:
 		if mech.cockpit and p.get_child_count() > 0:  # burning fuel
 			mech.cockpit.fire_outside(-1.0 if i == 0 else 1.0)
 	if p.emitting != on:
-		for e: GPUParticles3D in [p] + p.get_children():
-			EffectLibrary.blow(e, WeatherManager.wind)
-			e.emitting = on
+		for e: Node in [p] + p.get_children():
+			if e is GPUParticles3D:  # its light is a child too
+				EffectLibrary.blow(e as GPUParticles3D, WeatherManager.wind)
+				(e as GPUParticles3D).emitting = on
 
 
 func _update_aim_point() -> void:
@@ -246,21 +247,27 @@ func _fire(side: int, w: ArmWeapon, n: int) -> void:
 	_hot[0 if side < 0 else 1] = minf(_hot[0 if side < 0 else 1] + 0.025 + recoil * 0.06, 1.0)
 	ImpactDirector.trigger(&"shot", s.id, muzzle, aim, dmg * float(n), &"", mech, {"side": side})
 	_pour_left[0 if side < 0 else 1] = SMOULDER
+	var carry: Vector3 = _speed_at(muzzle)
 	match s.projectile_kind:
 		ProjectileManager.Kind.PLASMA:
 			if s.damage_type == DamageInfo.Type.FIRE:
 				_pour_left[0 if side < 0 else 1] = 1.5 / s.fire_rate  # the jet stops with the trigger
-				VfxManager.spawn(&"flame_spit", muzzle, aim)
+				VfxManager.spawn(&"flame_spit", muzzle, aim, 1.0, carry)
 			else:
-				VfxManager.spawn(&"plasma_flash", muzzle, aim, 0.6 + 0.5 * minf(w.shot_damage_mult, 1.0))
+				VfxManager.spawn(&"plasma_flash", muzzle, aim, 0.6 + 0.5 * minf(w.shot_damage_mult, 1.0), carry)
 		ProjectileManager.Kind.BULLET, ProjectileManager.Kind.SHELL:
 			if s.recoil_deg >= BIG_GUN:
-				VfxManager.spawn(&"muzzle_blast", muzzle, aim, clampf(0.35 + s.recoil_deg * 0.21, 0.6, 1.4))
+				VfxManager.spawn(&"muzzle_blast", muzzle, aim, clampf(0.35 + s.recoil_deg * 0.21, 0.6, 1.4), carry)
 			else:
-				VfxManager.spawn(&"muzzle_flash", muzzle, aim, RunRng.stream(&"fx").randf_range(0.8, 1.2))
+				VfxManager.spawn(&"muzzle_flash", muzzle, aim, RunRng.stream(&"fx").randf_range(0.8, 1.2), carry)
 	if s.projectile_kind == ProjectileManager.Kind.BULLET and _casing_timer <= 0.0:
 		_casing_timer = 0.5  # out of the breech
-		VfxManager.spawn(&"shell_casings", muzzle - aim * 5.0, mech.body.torso_pivot.global_basis.x * float(side))
+		VfxManager.spawn(&"shell_casings", muzzle - aim * 5.0, mech.body.torso_pivot.global_basis.x * float(side), 1.0, carry)
+
+
+## How fast a point on the hull moves: the mech's own way and its turning.
+func _speed_at(p: Vector3) -> Vector3:
+	return mech.velocity + Vector3(0.0, mech.torso.yaw_vel, 0.0).cross(p - mech.global_position)
 
 
 static func spread_dir(dir: Vector3, cone: float) -> Vector3:
@@ -392,7 +399,7 @@ func _launch_one(wmult: float) -> void:
 	pm.fire(ProjectileManager.Kind.MISSILE, from, vel + mech.velocity, info, shot_mask(),
 		missiles.max_range / missiles.projectile_speed + 1.5, 0.0, tgt, missiles.homing_turn_rate, missiles.projectile_speed)
 	mech.heat.add(missiles.heat_per_shot * sqrt(wmult))
-	VfxManager.spawn(&"launch_blast", from, -vel.normalized(), clampf(missiles.blast_radius / 8.0, 0.7, 1.2))
+	VfxManager.spawn(&"launch_blast", from, -vel.normalized(), clampf(missiles.blast_radius / 8.0, 0.7, 1.2), _speed_at(from))
 	ImpactDirector.trigger(&"shot", missiles.id, from, aim, missiles.damage, &"", mech)
 	if not mech.is_enemy:
 		GameState.stats["shots_fired"] = int(GameState.stats["shots_fired"]) + 1

@@ -1907,3 +1907,16 @@ ragged ends, a tight halo, and light on everything around it).
 - The smoke of the Smoke Shells support and the flame of the ejecting capsule
   were spawned as continuous effects, which `VfxManager.spawn` cannot do, so
   they were never seen. Both show now, and such a call warns.
+- Asked for next: fire and smoke that behave accordingly while the mech moves.
+  What a gun lets off starts with the muzzle's own speed, its swing included
+  (`carry`), and the air takes it away: smoke is thrown ahead of a running
+  mech, slows, and streams back past the window. Flames shorter than
+  `RIDE_TIME` and their light stay on the muzzle instead of slipping off it. A
+  jet's tongues keep the way the nozzle pointed when they left it, so that
+  fire bends behind a turning gun. A mech or a kaiju pushes the smoke, dust
+  and flames it runs through aside (`VfxManager.wake`, a particle attractor
+  that grows with the square of its speed). The engine's own emitter speed is
+  no use here: it reads 0 for what moves in physics steps and nonsense for a
+  pooled emitter that was just put somewhere else.
+- The flamethrower's rolling fire and black smoke never lit: switching the jet
+  on stopped at its lamp with a script error.

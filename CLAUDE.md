@@ -543,7 +543,10 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   jet's `light` with `at`, `ProjectileManager.LIT`), never on the cabin,
   which has `Cockpit.fire_outside`. The bloom is
   `EnvironmentBuilder.set_glow`: what is brighter than
-  `TimeOfDayDef.glow_from`.
+  `TimeOfDayDef.glow_from`. Whatever leaves a moving thing starts with its
+  speed: pass `spawn` its `carry` (`MechWeapons._speed_at`); attached puffs
+  take it from the body they are on (a spec's `carry`, 1 by default); a moving
+  body gets a `VfxManager.wake` that parts smoke and fire.
 - P7e R2 audio: every sound is a recording. `tools/fetch_audio.py` lists the
   sources (Freesound CC0 / CC-BY, Kevin MacLeod's music; `assets/_source/`),
   `tools/derive_audio.py` holds a recipe per sound (cuts, speeds, layers),

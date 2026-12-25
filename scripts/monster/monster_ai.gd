@@ -608,7 +608,7 @@ func _update_beam(a: AttackStats, ang: float, delta: float) -> void:
 	if spit:
 		_spark_cd = 0.08
 		if breath:
-			VfxManager.spawn(&"flame_spit", from + dir * 10.0, dir, 3.0)
+			VfxManager.spawn(&"flame_spit", from + dir * 10.0, dir, 3.0, monster.velocity)
 	if hit.is_empty():
 		return
 	if spit:

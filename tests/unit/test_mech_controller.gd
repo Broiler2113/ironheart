@@ -254,6 +254,19 @@ func test_destroyed_arm_disables_its_weapon() -> void:
 	assert_false(mech.weapons.right.firing, "no rotary without the right arm")
 
 
+func test_a_flamethrower_pours_all_its_fire() -> void:
+	mech.weapons.equip(MechWeapons.RIGHT, load("res://data/mech/weapon_stats_flamethrower.tres") as WeaponStats)
+	var jet: GPUParticles3D = mech.weapons._pours[1]
+	var parts: Array = [jet] + jet.find_children("*", "GPUParticles3D", true, false)
+	assert_gt(parts.size(), 1, "tongues and rolling fire")
+	assert_true(jet.has_node(^"Light"))
+	for on: bool in [true, false]:
+		mech.weapons._pour_left[1] = 1.0 if on else 0.0
+		_run(DT)
+		for p: GPUParticles3D in parts:
+			assert_eq(p.emitting, on, "all of it burns with the trigger")
+
+
 func test_sensor_loss_disables_lock_and_scrambles_hud() -> void:
 	assert_true(mech.lock_enabled())
 	_cripple(&"sensors", 0.2)

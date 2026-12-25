@@ -52,6 +52,7 @@ func _ready() -> void:
 	cs.shape = cap
 	cs.position = Vector3(0.0, 23.0 * k, 0.0)
 	add_child(cs)
+	VfxManager.wake(self, cs.position, Vector3(cap.radius * 2.0 + 16.0, cap.height + 10.0, cap.radius * 2.0 + 16.0))
 	body = MonsterBody.new()
 	body.name = "Body"
 	add_child(body)

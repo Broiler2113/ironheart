@@ -832,7 +832,7 @@ func apply_cockpit_impact(flash_color: Color, flash_energy: float, flash_duratio
 		var rng: RandomNumberGenerator = RunRng.stream(&"fx")
 		for _i: int in count:
 			var sp_pos: Vector3 = to_global(Vector3(rng.randf_range(-1.4, 1.4), rng.randf_range(0.6, 1.4), rng.randf_range(-1.6, -0.4)))
-			VfxManager.spawn(&"cockpit_sparks", sp_pos, Vector3.DOWN, 1.0)
+			VfxManager.spawn(&"cockpit_sparks", sp_pos, Vector3.DOWN, 1.0, mech.velocity if mech else Vector3.ZERO)
 
 
 # --- what lands on the glass ---------------------------------------------------------

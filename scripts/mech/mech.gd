@@ -191,6 +191,7 @@ func _ready() -> void:
 		body.paint = RunState.paint_color()
 	add_child(body)
 	body.build()
+	VfxManager.wake(self, Vector3(0.0, 16.0, 0.0), Vector3(32.0, 38.0, 32.0))
 	body.show_modules(loadout)
 	for area: Area3D in body.hitboxes.values():
 		area.set_meta(&"damage_target", self)
@@ -997,7 +998,7 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 		if comp == &"cockpit" and amount >= stats.panel_break_damage and cockpit:
 			cockpit.break_random()
 	if integrity.last_crit:
-		VfxManager.spawn(&"electric_arcs", (body.hitboxes[&"reactor"] as Node3D).global_position, Vector3.UP, 1.5)
+		VfxManager.spawn(&"electric_arcs", (body.hitboxes[&"reactor"] as Node3D).global_position, Vector3.UP, 1.5, velocity)
 		if rig:
 			rig.add_trauma(0.5)
 	_check_integrity()
@@ -1064,7 +1065,7 @@ func _sync_plates(fly: bool) -> void:
 			var box: AABB = mi.global_transform * mi.mesh.get_aabb()
 			var at: Vector3 = box.get_center()
 			var out: Vector3 = _flat(at - global_position).normalized()
-			VfxManager.spawn(&"electric_arcs", at, out, 1.0)
+			VfxManager.spawn(&"electric_arcs", at, out, 1.0, velocity)
 			var city := GameState.city as City
 			if city and city.debris:
 				city.debris.spawn(at + out, box.size, velocity + out * 10.0 + Vector3.UP * 8.0, body.paint, self)
@@ -1123,7 +1124,7 @@ func _update_integrity(delta: float) -> void:
 			var r: RandomNumberGenerator = RunRng.stream(&"fx")
 			_spark_wait = r.randf_range(0.5, 1.6)
 			var p: Vector3 = cockpit.global_transform * Vector3(r.randf_range(-1.6, 1.6), r.randf_range(0.3, 1.4), r.randf_range(-1.0, 0.3))
-			VfxManager.spawn(&"cockpit_sparks", p, Vector3.UP, 0.6 + sev)
+			VfxManager.spawn(&"cockpit_sparks", p, Vector3.UP, 0.6 + sev, velocity)
 	if not burned.is_empty():
 		_check_integrity()
 
@@ -1144,7 +1145,7 @@ func _check_integrity() -> void:
 			else:
 				Events.mech_component_destroyed.emit(c)
 				sync.on_system_failure()
-			VfxManager.spawn(&"explosion", at, Vector3.UP, 0.8)
+			VfxManager.spawn(&"explosion", at, Vector3.UP, 0.8, velocity)
 			VfxManager.attach(&"smoke_column", body.hitboxes[c] as Node3D, Vector3.ZERO, Vector3.UP, 30.0)
 			if rig:
 				rig.add_trauma(0.6)
@@ -1500,7 +1501,7 @@ func _update_modules(delta: float) -> void:
 			if mon and mon.global_position.distance_to(global_position) < stats.aura_radius + 20.0:
 				var info := DamageInfo.make(stats.aura_dps * AURA_TICK * damage_mult(DamageInfo.Type.SHOCK), DamageInfo.Type.SHOCK, global_position, Vector3.UP, self)
 				Combat.explode(get_world_3d().direct_space_state, global_position + Vector3.UP * 12.0, stats.aura_radius, info, Layers.MONSTER_HITBOX, false)
-				VfxManager.spawn(&"electric_arcs", global_position + Vector3.UP * 18.0, Vector3.UP, 1.5)
+				VfxManager.spawn(&"electric_arcs", global_position + Vector3.UP * 18.0, Vector3.UP, 1.5, velocity)
 	if stats.thermal > 0.0 and not _thermal_shown and GameState.monster and GameState.monster.has_method(&"set_thermal"):
 		_thermal_shown = true
 		GameState.monster.call(&"set_thermal", true)

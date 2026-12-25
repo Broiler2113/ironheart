@@ -238,10 +238,10 @@ const SPECS: Dictionary = {
 const ALONG: Vector3 = Vector3(0.1, 0.1, 1.0)
 ## Continuous emitters (attached to things, toggled with `emitting`).
 const CONTINUOUS: Dictionary = {
-	&"flame_jet": {"amount": 170, "life": 1.2, "vel": [60.0, 78.0], "spread": 3.0, "drag": 0.006, "rise": 7.0, "scale": [2.6, 5.6], "curve": "jet", "puff": &"tongue", "along": 2.6, "heat": 5.0, "cool": [0.45, 1.0], "box": Vector3(0.15, 0.6, 0.15),
+	&"flame_jet": {"amount": 170, "life": 1.2, "vel": [60.0, 78.0], "spread": 3.0, "drag": 0.006, "rise": 7.0, "scale": [2.6, 5.6], "curve": "jet", "puff": &"tongue", "along": 2.6, "aimed": true, "heat": 5.0, "cool": [0.45, 1.0], "box": Vector3(0.15, 0.6, 0.15),
 		"light": {"color": Color(1.0, 0.55, 0.22), "energy": 9.0, "range": 130.0, "at": 22.0}},
 	&"flame_roll": {"amount": 84, "life": 1.9, "vel": [46.0, 72.0], "spread": 4.5, "drag": 0.008, "rise": 9.0, "scale": [7.5, 14.0], "curve": "jet", "puff": &"blast", "from": 0.06, "to": 0.95, "turn": 180.0, "heat": 3.8, "colors": [Color(0.1, 0.095, 0.09, 0.5), Color(0.1, 0.095, 0.09, 0.9), Color(0.11, 0.105, 0.1, 0.8), Color(0.18, 0.17, 0.165, 0.0)], "box": Vector3(0.3, 0.6, 0.3), "soft": 3.0},
-	&"fire_breath": {"amount": 160, "life": 0.8, "vel": [180.0, 250.0], "spread": 4.0, "drag": 0.003, "rise": 9.0, "scale": [6.0, 12.0], "curve": "jet", "puff": &"tongue", "along": 2.6, "heat": 4.2, "cool": [0.5, 1.0], "colors": [Color(0.12, 0.11, 0.1, 0.1), Color(0.12, 0.11, 0.1, 0.3), Color(0.14, 0.13, 0.12, 0.6), Color(0.2, 0.19, 0.18, 0.0)], "box": Vector3(0.6, 1.9, 0.6), "soft": 3.0,
+	&"fire_breath": {"amount": 160, "life": 0.8, "vel": [180.0, 250.0], "spread": 4.0, "drag": 0.003, "rise": 9.0, "scale": [6.0, 12.0], "curve": "jet", "puff": &"tongue", "along": 2.6, "aimed": true, "heat": 4.2, "cool": [0.5, 1.0], "colors": [Color(0.12, 0.11, 0.1, 0.1), Color(0.12, 0.11, 0.1, 0.3), Color(0.14, 0.13, 0.12, 0.6), Color(0.2, 0.19, 0.18, 0.0)], "box": Vector3(0.6, 1.9, 0.6), "soft": 3.0,
 		"light": {"color": Color(1.0, 0.55, 0.22), "energy": 18.0, "range": 200.0, "at": 45.0}},
 	&"gun_smoke": {"amount": 34, "life": 2.0, "vel": [8.0, 46.0], "spread": 9.0, "drag": 0.16, "rise": 1.5, "scale": [2.2, 5.0], "curve": "swell", "puff": &"wisp", "colors": [Color(0.6, 0.58, 0.55, 0.3), Color(0.6, 0.58, 0.55, 0.6), Color(0.62, 0.6, 0.57, 0.3), Color(0.64, 0.62, 0.6, 0.0)]},
 	&"missile_trail": {"amount": 260, "life": 2.6, "vel": [0.5, 3.0], "spread": 180.0, "drag": 0.4, "rise": 0.5, "scale": [2.2, 4.0], "curve": "trail", "puff": &"billow", "from": 0.5, "colors": [Color(0.74, 0.72, 0.69, 0.85), Color(0.72, 0.71, 0.69, 0.7), Color(0.7, 0.69, 0.68, 0.35), Color(0.7, 0.7, 0.69, 0.0)], "box": ALONG},
@@ -253,7 +253,7 @@ const CONTINUOUS: Dictionary = {
 	&"fire": {"amount": 13, "life": 1.3, "vel": [1.0, 4.0], "spread": 14.0, "drag": 0.2, "rise": 4.0, "scale": [4.0, 7.5], "curve": "puff", "puff": &"flame", "turn": 14.0, "heat": 3.0, "cool": [0.35, 1.0], "colors": [Color(0.1, 0.09, 0.09, 0.0), Color(0.1, 0.09, 0.09, 0.5), Color(0.12, 0.11, 0.11, 0.35), Color(0.14, 0.13, 0.13, 0.0)], "sphere": 4.0},
 	&"fire_tongues": {"amount": 11, "life": 1.0, "vel": [1.0, 4.0], "spread": 6.0, "drag": 0.2, "rise": 3.0, "scale": [2.0, 3.8], "curve": "puff", "puff": &"tongue", "tall": 2.0, "turn": 8.0, "heat": 3.5, "cool": [0.5, 1.0], "colors": [Color(0.1, 0.09, 0.09, 0.0), Color(0.1, 0.09, 0.09, 0.3), Color(0.12, 0.11, 0.11, 0.0)], "box": Vector3(2.0, 0.5, 2.0)},
 	&"fire_embers": {"amount": 30, "life": 4.0, "vel": [3.0, 9.0], "spread": 25.0, "gravity": -2.0, "scale": [0.06, 0.15], "curve": "shrink", "colors": [Color(1.0, 0.75, 0.3), Color(1.0, 0.35, 0.05, 0.0)], "blend": "add", "energy": 6.0, "sphere": 2.0, "damping": 0.3},
-	&"smoke_column": {"amount": 26, "life": 10.0, "vel": [6.0, 14.0], "spread": 12.0, "drag": 0.03, "rise": 6.0, "scale": [11.0, 27.0], "curve": "swell", "puff": &"billow", "from": 0.4, "colors": [Color(0.09, 0.085, 0.08, 0.0), Color(0.09, 0.085, 0.08, 0.85), Color(0.15, 0.145, 0.14, 0.5), Color(0.22, 0.21, 0.2, 0.0)], "sphere": 5.0, "soft": 4.0},
+	&"smoke_column": {"amount": 26, "life": 10.0, "vel": [6.0, 14.0], "spread": 12.0, "drag": 0.03, "rise": 6.0, "carry": 0.2, "scale": [11.0, 27.0], "curve": "swell", "puff": &"billow", "from": 0.4, "colors": [Color(0.09, 0.085, 0.08, 0.0), Color(0.09, 0.085, 0.08, 0.85), Color(0.15, 0.145, 0.14, 0.5), Color(0.22, 0.21, 0.2, 0.0)], "sphere": 5.0, "soft": 4.0},
 	&"blood_fountain": {"amount": 90, "life": 1.8, "vel": [12.0, 26.0], "spread": 18.0, "gravity": 24.0, "scale": [0.4, 1.1], "curve": "none", "sprite": &"drops", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true, "pulse": true},
 	&"spark_fountain": {"amount": 50, "life": 0.6, "vel": [10.0, 26.0], "spread": 25.0, "gravity": 18.0, "scale": [0.12, 0.3], "curve": "shrink", "colors": [Color(0.8, 0.9, 1.0), Color(0.3, 0.5, 1.0, 0.0)], "blend": "add", "energy": 6.0, "pulse": true, "streak": true, "fb": &"sparks"},
 	&"coolant_spray": {"amount": 46, "life": 1.0, "vel": [16.0, 34.0], "spread": 10.0, "drag": 0.16, "rise": -0.8, "scale": [0.8, 2.6], "curve": "swell", "puff": &"wisp", "colors": [Color(0.88, 0.94, 0.98, 0.8), Color(0.88, 0.92, 0.96, 0.4), Color(0.88, 0.92, 0.96, 0.0)]},
@@ -468,7 +468,7 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 	p.lifetime = float(layer["life"])
 	p.one_shot = one_shot
 	p.explosiveness = float(layer.get("explosiveness", 1.0 if one_shot else 0.0))
-	p.local_coords = false
+	p.local_coords = layer.has("heat") and float(layer["life"]) < 0.2  # a flame this short never leaves its muzzle
 	p.emitting = false
 	p.fixed_fps = 0
 	p.interpolate = true
@@ -487,6 +487,7 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 	var fluid: FluidProfile = FluidProfile.get_profile(fluid_id) if fluid_id != &"" else null
 	var fb_kind: StringName = layer.get("fb", &"soft") as StringName
 	var m := ParticleProcessMaterial.new()
+	m.attractor_interaction_enabled = puff != &""  # VfxManager.wake
 	m.direction = layer.get("dir", Vector3.UP) as Vector3
 	m.spread = float(layer.get("spread", 30.0))
 	m.flatness = float(layer.get("flat", 0.0))  # 1: a ring in the plane across "dir" (ground billows)
@@ -507,7 +508,7 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 		m.angle_max = 0.0
 	if puff != &"":
 		_puff_motion(m, layer)
-		if layer.has("along"):
+		if layer.has("along") and not layer.has("aimed"):
 			p.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Y_TO_VELOCITY
 	elif sprite != &"" and bool((SPRITES[sprite] as Array)[3]):
 		m.anim_speed_min = 1.0
