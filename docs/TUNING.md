@@ -539,6 +539,7 @@ monster's plaza clear. The landmark takes the block nearest `landmark_pos`.
 | destroyed_ratio | A building counts as destroyed with this share of cells left | 0.1 – 0.4 |
 | stage_cracked_below, stage_rebar_below | Damage stages: a cell under this share of its HP shows cracked, under the next exposed rebar | 0.5 – 0.8, 0.2 – 0.4 |
 | fracture | Pre-baked shard sets for debris (`tools/gen_fracture.gd` bakes `fracture_patterns.tres`) | — |
+| blast_core | Metres round a blast where cells go to pieces; further out they tear loose in whole sections | 6 – 12 |
 | debris_per_cell, debris_per_section | Chance a shot-out cell throws a chunk; chunks per landing section | 0.1 – 0.5, 2 – 10 |
 | debris_life, debris_life_per_m | Longest a chunk stays a rigid body (base plus per metre of size); then, or when it comes to rest, it is baked onto the map for good | 5 – 15, 2 – 6 |
 | debris_damage_size, debris_damage_speed, debris_damage, debris_damage_max | Chunks at least this big and fast hurt the mech/monster: size × speed/10 × damage, at most debris_damage_max a chunk (a tail sweep bats chunks at 60–100 m/s). Chunks of a single broken cell stay under 2.4 m (under debris_damage_size), so only landing sections' chunks hurt | 2 – 3, 8 – 16, 15 – 50, 100 – 250 |

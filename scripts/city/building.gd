@@ -249,10 +249,14 @@ func take_hit(info: DamageInfo, _collider: Object) -> int:
 	var p: Vector3 = to_local(info.position)
 	if info.radius <= 0.0 and info.direction.length_squared() > 0.0:
 		p += (global_basis.inverse() * info.direction).normalized() * 0.3
-	var killed: PackedInt32Array = grid.damage(p, info.radius, info.amount * info.building_mult * archetype.weakness)
+	var killed: PackedInt32Array = grid.damage(p, info.radius, info.amount * info.building_mult * archetype.weakness, layout.blast_core)
 	_show_stages(grid.hurt)
 	if not killed.is_empty():
 		_on_cells_destroyed(killed, info.position)
+	if not grid.torn.is_empty():  # the rim of a big blast comes down in one piece per few floors
+		VfxManager.spawn(&"debris_dust", info.position, Vector3.UP, info.radius / 10.0)
+		collapse(grid.torn)
+		city.queue_integrity(self)
 	return DamageInfo.Hit.BUILDING
 
 

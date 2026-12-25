@@ -46,6 +46,7 @@ stage_cracked_below = 0.66
 stage_rebar_below = 0.33
 collapse_poise_per_cell = 3.0
 debris_per_cell = 0.3
+blast_core = 8.0
 debris_per_section = 6
 debris_life = 8.0
 debris_life_per_m = 4.0

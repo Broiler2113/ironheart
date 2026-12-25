@@ -67,6 +67,9 @@ extends Resource
 @export_group("Debris")
 ## Chance a cell destroyed by a hit throws a debris body.
 @export var debris_per_cell: float
+## Metres round a blast where cells go to pieces; what it breaks further out
+## tears loose in whole sections.
+@export var blast_core: float
 ## Chunks thrown per falling section (at most).
 @export var debris_per_section: int
 ## Longest a small chunk stays a rigid body (s), and extra seconds per metre

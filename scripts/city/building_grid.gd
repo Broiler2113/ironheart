@@ -27,6 +27,9 @@ var hp: PackedFloat32Array = PackedFloat32Array()
 var max_hp: PackedFloat32Array = PackedFloat32Array()
 ## Cells the last damage() call hurt without destroying.
 var hurt: PackedInt32Array = PackedInt32Array()
+## Cells the last damage() call broke beyond its `core`: still there, for the
+## caller to drop.
+var torn: PackedInt32Array = PackedInt32Array()
 var alive: PackedByteArray = PackedByteArray()
 var alive_count: int = 0
 
@@ -176,9 +179,10 @@ func _fill_hp(arch: BuildingArchetype, p_seed: int) -> void:
 ## sphere touches takes `amount` with linear falloff to 25% at the edge; with
 ## r = 0 the cell at `p` takes it all (or the nearest live neighbour when that
 ## one is already gone). Returns the cells destroyed.
-func damage(p: Vector3, r: float, amount: float) -> PackedInt32Array:
+func damage(p: Vector3, r: float, amount: float, core: float = INF) -> PackedInt32Array:
 	var killed := PackedInt32Array()
 	hurt.clear()
+	torn.clear()
 	if amount <= 0.0:
 		return killed
 	if r <= 0.0:
@@ -195,8 +199,13 @@ func damage(p: Vector3, r: float, amount: float) -> PackedInt32Array:
 				if alive[i] == 0:
 					continue
 				var d: float = _box_distance(i, p)
-				if d <= r:
-					_hurt(i, amount * (1.0 - 0.75 * d / r), killed)
+				if d > r:
+					continue
+				var dealt: float = amount * (1.0 - 0.75 * d / r)
+				if d > core and hp[i] <= dealt:
+					torn.append(i)
+				else:
+					_hurt(i, dealt, killed)
 	return killed
 
 

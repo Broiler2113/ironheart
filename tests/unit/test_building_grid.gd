@@ -104,6 +104,18 @@ func test_point_damage_hits_the_cell_then_its_nearest_live_neighbour() -> void:
 	assert_ne(again[0], i)
 
 
+func test_a_big_blast_tears_its_rim_loose() -> void:
+	var whole: BuildingGrid = _tower()
+	var g: BuildingGrid = _tower()
+	var at: Vector3 = g.center(g.idx(3, 1, 3))
+	var gone: PackedInt32Array = whole.damage(at, 14.0, 1.0e5)
+	var killed: PackedInt32Array = g.damage(at, 14.0, 1.0e5, 5.0)
+	assert_gt(killed.size(), 0)
+	assert_eq(killed.size() + g.torn.size(), gone.size(), "the same cells give way")
+	for i: int in g.torn:
+		assert_true(g.is_alive(i), "still there for the caller to drop")
+
+
 func test_area_damage_falls_off() -> void:
 	var g: BuildingGrid = _tower()
 	var c: int = g.idx(3, 1, 3)
