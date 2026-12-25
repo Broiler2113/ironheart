@@ -823,6 +823,8 @@ bus = &"External"
 min_interval = 0.12
 unit_size = 50.0
 max_distance = 800.0
+size_ref = 1.5
+size_pitch = 0.1
 
 [sub_resource type="Resource" id="monster_sever"]
 script = ExtResource("2")
