@@ -743,6 +743,7 @@ func _draw_targets(pri: Color, tier: SensorTierDef, deg: Dictionary) -> void:
 	var full_mode: bool = Settings.hud_density >= Settings.HudDensity.FULL_ANALYSIS
 	var mon: Monster = GameState.monster as Monster
 	var telegraph_atk: AttackStats = mon.ai.telegraph_attack() if mon and is_instance_valid(mon) and mon.ai else null
+	var middle: float = (_project(mon.global_position)["uv"] as Vector2).x * size.x if mon and is_instance_valid(mon) else -INF
 	for slot: Dictionary in tracked_targets:
 		var p: Vector2 = (slot["uv"] as Vector2) * size
 		var shake := Vector2(_rng.randf_range(-jitter, jitter), _rng.randf_range(-jitter, jitter)) if jitter > 0.2 else Vector2.ZERO
@@ -802,7 +803,8 @@ func _draw_targets(pri: Color, tier: SensorTierDef, deg: Dictionary) -> void:
 		if locked:
 			lbl += "  " + tr("LOCK x%d") % mech.weapons.salvo
 		var fs: int = MIN_FONT if plain else 17
-		_tag(p + Vector2(half + 6.0, -0.5 * LINE * float(fs)), lbl, draw_col, fs, locked or is_weak, 0.0, plain)
+		var left: bool = p.x < middle - 4.0  # names stand on the outside, off the body
+		_tag(p + Vector2(-half - 6.0 if left else half + 6.0, -0.5 * LINE * float(fs)), lbl, draw_col, fs, locked or is_weak, 1.0 if left else 0.0, plain)
 	# Reticle lead indicator (Basic+).
 	var t: Node3D = mech.target_node
 	var speed: float = mech.weapons.lead_speed()
@@ -847,7 +849,10 @@ func _draw_body(top: Vector2, feet: Vector2, label: String, info: String, far: S
 	pane = pane.grow(-EDGE)
 	if plate.x > pane.size.x or plate.y > pane.size.y:
 		return
-	var to: Vector2 = plate_at(frame, plate, pane, nav.merge(_warned) if _warned.has_area() else nav, _reticle)
+	var keep: Rect2 = _reticle
+	if not threats.is_empty() or lock_warning_active:  # their arrows stand on the ring round it
+		keep = keep.expand(dead - Vector2(0.0, RING + 26.0))
+	var to: Vector2 = plate_at(frame, plate, pane, nav.merge(_warned) if _warned.has_area() else nav, keep)
 	_tags.append(Rect2(to, plate))
 	_slab(Rect2(to, plate), col, 2.0)
 	if label != "":
@@ -1448,8 +1453,8 @@ func _tag(at: Vector2, s: String, col: Color, fs: int, lit: bool = true, align: 
 		return
 	var to := Vector2(at.x - box.x * align, at.y).clamp(pane.position, pane.end - box)
 	if Rect2(to, box).intersects(_reticle):
-		to.x = _reticle.end.x + 8.0
-		if to.x + box.x > pane.end.x:
+		to.x = _reticle.end.x + 8.0 if align < 1.0 else _reticle.position.x - 8.0 - box.x
+		if to.x + box.x > pane.end.x or to.x < pane.position.x:
 			return
 	if shy and _tags.any(func(r: Rect2) -> bool: return r.intersects(Rect2(to, box))):
 		return
