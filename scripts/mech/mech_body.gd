@@ -40,7 +40,10 @@ const GUARD_TILT: float = 0.05
 ## How far a punch swings the arm inward and up (rad) to meet the aim line
 ## (and cross the windshield).
 const PUNCH_INWARD: float = 0.44
-const PUNCH_RISE: float = 0.3
+const PUNCH_RISE: float = 0.22
+## How far the forearm turns over in a punch (rad): the gun on it swings
+## outboard, or it would hide the fist and what it hits from the pilot.
+const PUNCH_ROLL: float = 1.75
 const SPIKE_REST_Z: float = -6.0
 const KIT_HULL := Color(1.04, 1.2, 1.37)  ## over metal_plate_02, which is dark brown on its own
 const GUNMETAL := Color(0.86, 0.82, 0.8)  ## over the guns' pipe steel
@@ -346,7 +349,7 @@ func pose_arms(ext_left: float, ext_right: float, spike: float, spike_side: int 
 		var out: float = maxf(e, 0.0)
 		var back: float = maxf(-e, 0.0)
 		var rec: float = _arm_recoil[i]
-		_shoulders[i].rotation = Vector3(_pitch + out * PUNCH_RISE - back * 0.3 + rec * 0.08, side * (TOE_IN + out * PUNCH_INWARD - back * 0.12), 0.0)
+		_shoulders[i].rotation = Vector3(_pitch + out * PUNCH_RISE - back * 0.3 + rec * 0.08, side * (TOE_IN + out * PUNCH_INWARD - back * 0.12), -side * out * PUNCH_ROLL)
 		_elbows[i].rotation.x = lerpf(GUARD_TILT, -0.12, out) + back * 0.6 + rec * 0.12
 		_elbows[i].position = ELBOW + Vector3(0.0, 0.0, back * 1.4 + rec * 0.7 - out * PUNCH_REACH)
 		_rods[i].visible = out > 0.0

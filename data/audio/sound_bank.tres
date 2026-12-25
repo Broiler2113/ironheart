@@ -37,11 +37,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_punch_01.wav" id="34_2tjnb"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_punch_02.wav" id="35_pwq3n"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_punch_03.wav" id="36_1max5"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/boost.wav" id="37_cxvpg"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/jets_roar.wav" id="38_ot5jm"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/speed_wind.wav" id="39_6s1kj"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/mech_slide.wav" id="40_lbmf1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/air_slam.wav" id="41_xec7j"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/vent_hiss.wav" id="42_gwtej"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/overheat.wav" id="43_aegs7"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/alarm_heat.wav" id="44_ud4e2"]
@@ -66,9 +64,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/mech_hit_02.wav" id="63_vmorr"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/mech_hit_03.wav" id="64_4bvrg"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/acid_sizzle.wav" id="65_7mhu8"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/shock_zap.wav" id="66_mahwr"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/component_destroyed.wav" id="67_t73e0"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/shield_block.wav" id="68_5x2fo"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/shield_perfect.wav" id="69_nljyh"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/shield_break.wav" id="70_d0xxo"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/repair_start.wav" id="71_hbw12"]
@@ -77,7 +73,6 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/glass_crack_01.wav" id="74_cosj7"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/glass_crack_02.wav" id="75_2t5uh"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/glass_crack_03.wav" id="76_exoby"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/glass_splat.wav" id="77_fel3d"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/wiper.wav" id="78_isbu2"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/mech_destroyed.wav" id="79_48ykq"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/monster_footstep_01.wav" id="80_ppyf3"]
@@ -103,13 +98,10 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/tail_windup.wav" id="101_6htax"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/thrash_snarl.wav" id="102_6omex"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/rage_howl.wav" id="103_4qpui"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acid_spit.wav" id="104_am8av"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/charge.wav" id="106_v7dlo"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/claw_swipe.wav" id="107_rukfm"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/core_beam.wav" id="108_mfvfd"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/grab.wav" id="109_7ay1h"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/roar.wav" id="110_i7mep"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/stomp.wav" id="111_sbcly"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/tail_sweep.wav" id="112_fukb6"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/thrash.wav" id="113_nrcro"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/wounded_rage.wav" id="114_430fl"]
@@ -183,7 +175,6 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_ion_lance_02.wav" id="163_1mit8"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_ion_lance_03.wav" id="164_yowns"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/concussion_ring.wav" id="165_7763u"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/impact_rumble.wav" id="166_34126"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/building_groan.wav" id="167_hv5sc"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/glass_burst_01.wav" id="168_xwfdt"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/glass_burst_02.wav" id="169_m7vp1"]
@@ -207,6 +198,105 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/water_hit_01.wav" id="177_waterh1"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/water_hit_02.wav" id="178_waterh2"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/water_hit_03.wav" id="179_waterh3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_burst_rifle_04.wav" id="v_weapon_burst_rifle_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_burst_rifle_05.wav" id="v_weapon_burst_rifle_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_burst_rifle_06.wav" id="v_weapon_burst_rifle_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_repeater_04.wav" id="v_weapon_repeater_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_repeater_05.wav" id="v_weapon_repeater_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_repeater_06.wav" id="v_weapon_repeater_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_autocannon_04.wav" id="v_weapon_autocannon_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_autocannon_05.wav" id="v_weapon_autocannon_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_autocannon_06.wav" id="v_weapon_autocannon_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_heavy_autocannon_04.wav" id="v_weapon_heavy_autocannon_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_heavy_autocannon_05.wav" id="v_weapon_heavy_autocannon_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_heavy_autocannon_06.wav" id="v_weapon_heavy_autocannon_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_caustic_rifle_04.wav" id="v_weapon_caustic_rifle_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_caustic_rifle_05.wav" id="v_weapon_caustic_rifle_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_caustic_rifle_06.wav" id="v_weapon_caustic_rifle_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_missile_04.wav" id="v_weapon_missile_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_missile_05.wav" id="v_weapon_missile_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_missile_06.wav" id="v_weapon_missile_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_melee_04.wav" id="v_weapon_melee_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_melee_05.wav" id="v_weapon_melee_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_melee_06.wav" id="v_weapon_melee_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_punch_04.wav" id="v_weapon_punch_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_punch_05.wav" id="v_weapon_punch_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/weapon_punch_06.wav" id="v_weapon_punch_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/mech_footstep_04.wav" id="v_mech_footstep_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/mech_footstep_05.wav" id="v_mech_footstep_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/mech_footstep_06.wav" id="v_mech_footstep_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/boost_01.wav" id="v_boost_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/boost_02.wav" id="v_boost_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/boost_03.wav" id="v_boost_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/glass_crack_04.wav" id="v_glass_crack_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/glass_crack_05.wav" id="v_glass_crack_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/glass_crack_06.wav" id="v_glass_crack_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/glass_splat_01.wav" id="v_glass_splat_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/glass_splat_02.wav" id="v_glass_splat_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/glass_splat_03.wav" id="v_glass_splat_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/glass_splat_04.wav" id="v_glass_splat_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/glass_splat_05.wav" id="v_glass_splat_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/glass_splat_06.wav" id="v_glass_splat_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/air_slam_01.wav" id="v_air_slam_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/air_slam_02.wav" id="v_air_slam_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/air_slam_03.wav" id="v_air_slam_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/hit_armor_04.wav" id="v_hit_armor_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/hit_armor_05.wav" id="v_hit_armor_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/hit_armor_06.wav" id="v_hit_armor_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/hit_flesh_04.wav" id="v_hit_flesh_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/hit_flesh_05.wav" id="v_hit_flesh_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/hit_flesh_06.wav" id="v_hit_flesh_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/hit_weak_04.wav" id="v_hit_weak_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/hit_weak_05.wav" id="v_hit_weak_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/hit_weak_06.wav" id="v_hit_weak_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/hit_building_04.wav" id="v_hit_building_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/hit_building_05.wav" id="v_hit_building_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/hit_building_06.wav" id="v_hit_building_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/mech_hit_04.wav" id="v_mech_hit_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/mech_hit_05.wav" id="v_mech_hit_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/mech_hit_06.wav" id="v_mech_hit_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/shock_zap_01.wav" id="v_shock_zap_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/shock_zap_02.wav" id="v_shock_zap_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/shock_zap_03.wav" id="v_shock_zap_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/shield_block_01.wav" id="v_shield_block_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/shield_block_02.wav" id="v_shield_block_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/shield_block_03.wav" id="v_shield_block_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/shield_block_04.wav" id="v_shield_block_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/shield_block_05.wav" id="v_shield_block_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/shield_block_06.wav" id="v_shield_block_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/impact_rumble_01.wav" id="v_impact_rumble_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/impact_rumble_02.wav" id="v_impact_rumble_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/impact_rumble_03.wav" id="v_impact_rumble_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/debris_ping_04.wav" id="v_debris_ping_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/debris_ping_05.wav" id="v_debris_ping_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/debris_ping_06.wav" id="v_debris_ping_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/building_crack_04.wav" id="v_building_crack_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/building_crack_05.wav" id="v_building_crack_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/building_crack_06.wav" id="v_building_crack_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/debris_impact_04.wav" id="v_debris_impact_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/debris_impact_05.wav" id="v_debris_impact_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/debris_impact_06.wav" id="v_debris_impact_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/water_hit_04.wav" id="v_water_hit_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/water_hit_05.wav" id="v_water_hit_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/water_hit_06.wav" id="v_water_hit_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/debris_small_04.wav" id="v_debris_small_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/debris_small_05.wav" id="v_debris_small_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/debris_small_06.wav" id="v_debris_small_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/explosion_04.wav" id="v_explosion_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/explosion_05.wav" id="v_explosion_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/explosion_06.wav" id="v_explosion_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/monster_footstep_04.wav" id="v_monster_footstep_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/monster_footstep_05.wav" id="v_monster_footstep_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/monster_footstep_06.wav" id="v_monster_footstep_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acid_spit_01.wav" id="v_acid_spit_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acid_spit_02.wav" id="v_acid_spit_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/acid_spit_03.wav" id="v_acid_spit_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/claw_swipe_01.wav" id="v_claw_swipe_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/claw_swipe_02.wav" id="v_claw_swipe_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/claw_swipe_03.wav" id="v_claw_swipe_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/stomp_01.wav" id="v_stomp_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/stomp_02.wav" id="v_stomp_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/monsters/stomp_03.wav" id="v_stomp_03"]
 
 [sub_resource type="Resource" id="monster_adapt"]
 script = ExtResource("2")
@@ -219,8 +309,10 @@ unit_size = 50.0
 [sub_resource type="Resource" id="weapon_burst_rifle"]
 script = ExtResource("2")
 id = &"weapon_burst_rifle"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("3_xt2l4")
-variants = Array[AudioStream]([ExtResource("3_xt2l4"), ExtResource("4_octte"), ExtResource("5_hh7bo")])
+variants = Array[AudioStream]([ExtResource("3_xt2l4"), ExtResource("4_octte"), ExtResource("5_hh7bo"), ExtResource("v_weapon_burst_rifle_04"), ExtResource("v_weapon_burst_rifle_05"), ExtResource("v_weapon_burst_rifle_06")])
 bus = &"Cockpit"
 volume_db = -4.0
 pitch_jitter = 0.05
@@ -229,6 +321,8 @@ min_interval = 0.03
 [sub_resource type="Resource" id="weapon_marksman"]
 script = ExtResource("2")
 id = &"weapon_marksman"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("6_sf6au")
 variants = Array[AudioStream]([ExtResource("6_sf6au"), ExtResource("7_k5ofm"), ExtResource("8_xyxj0")])
 bus = &"Cockpit"
@@ -238,8 +332,10 @@ pitch_jitter = 0.03
 [sub_resource type="Resource" id="weapon_autocannon"]
 script = ExtResource("2")
 id = &"weapon_autocannon"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("9_20iqx")
-variants = Array[AudioStream]([ExtResource("9_20iqx"), ExtResource("10_p1hcf"), ExtResource("11_mg28i")])
+variants = Array[AudioStream]([ExtResource("9_20iqx"), ExtResource("10_p1hcf"), ExtResource("11_mg28i"), ExtResource("v_weapon_autocannon_04"), ExtResource("v_weapon_autocannon_05"), ExtResource("v_weapon_autocannon_06")])
 bus = &"Cockpit"
 volume_db = 0.5
 pitch_jitter = 0.06
@@ -248,6 +344,8 @@ min_interval = 0.05
 [sub_resource type="Resource" id="weapon_shotgun"]
 script = ExtResource("2")
 id = &"weapon_shotgun"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("12_od0sm")
 variants = Array[AudioStream]([ExtResource("12_od0sm"), ExtResource("13_8s0jq"), ExtResource("14_b1hp0")])
 bus = &"Cockpit"
@@ -271,8 +369,10 @@ volume_db = -2.0
 [sub_resource type="Resource" id="mech_footstep"]
 script = ExtResource("2")
 id = &"mech_footstep"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("17_ujhsc")
-variants = Array[AudioStream]([ExtResource("17_ujhsc"), ExtResource("18_j77wk"), ExtResource("19_sle87")])
+variants = Array[AudioStream]([ExtResource("17_ujhsc"), ExtResource("18_j77wk"), ExtResource("19_sle87"), ExtResource("v_mech_footstep_04"), ExtResource("v_mech_footstep_05"), ExtResource("v_mech_footstep_06")])
 bus = &"Cockpit"
 volume_db = -2.0
 pitch_jitter = 0.06
@@ -320,6 +420,8 @@ loop = true
 [sub_resource type="Resource" id="weapon_plasma"]
 script = ExtResource("2")
 id = &"weapon_plasma"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("25_serx4")
 variants = Array[AudioStream]([ExtResource("25_serx4"), ExtResource("26_vele3"), ExtResource("27_wqmn8")])
 bus = &"Cockpit"
@@ -328,8 +430,10 @@ volume_db = -1.0
 [sub_resource type="Resource" id="weapon_missile"]
 script = ExtResource("2")
 id = &"weapon_missile"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("28_akomr")
-variants = Array[AudioStream]([ExtResource("28_akomr"), ExtResource("29_k38gq"), ExtResource("30_ydqk2")])
+variants = Array[AudioStream]([ExtResource("28_akomr"), ExtResource("29_k38gq"), ExtResource("30_ydqk2"), ExtResource("v_weapon_missile_04"), ExtResource("v_weapon_missile_05"), ExtResource("v_weapon_missile_06")])
 bus = &"Cockpit"
 volume_db = -4.0
 pitch_jitter = 0.08
@@ -338,22 +442,29 @@ min_interval = 0.05
 [sub_resource type="Resource" id="weapon_melee"]
 script = ExtResource("2")
 id = &"weapon_melee"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("31_dyx57")
-variants = Array[AudioStream]([ExtResource("31_dyx57"), ExtResource("32_4d8ju"), ExtResource("33_nve4b")])
+variants = Array[AudioStream]([ExtResource("31_dyx57"), ExtResource("32_4d8ju"), ExtResource("33_nve4b"), ExtResource("v_weapon_melee_04"), ExtResource("v_weapon_melee_05"), ExtResource("v_weapon_melee_06")])
 bus = &"Cockpit"
 
 [sub_resource type="Resource" id="weapon_punch"]
 script = ExtResource("2")
 id = &"weapon_punch"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("34_2tjnb")
-variants = Array[AudioStream]([ExtResource("34_2tjnb"), ExtResource("35_pwq3n"), ExtResource("36_1max5")])
+variants = Array[AudioStream]([ExtResource("34_2tjnb"), ExtResource("35_pwq3n"), ExtResource("36_1max5"), ExtResource("v_weapon_punch_04"), ExtResource("v_weapon_punch_05"), ExtResource("v_weapon_punch_06")])
 bus = &"Cockpit"
 volume_db = -2.0
 
 [sub_resource type="Resource" id="boost"]
 script = ExtResource("2")
 id = &"boost"
-stream = ExtResource("37_cxvpg")
+pitch_jitter = 0.06
+volume_jitter = 1.5
+stream = ExtResource("v_boost_01")
+variants = Array[AudioStream]([ExtResource("v_boost_01"), ExtResource("v_boost_02"), ExtResource("v_boost_03")])
 bus = &"Cockpit"
 volume_db = -6.5
 
@@ -376,15 +487,19 @@ loop = true
 [sub_resource type="Resource" id="mech_slide"]
 script = ExtResource("2")
 id = &"mech_slide"
+pitch_jitter = 0.05
+volume_jitter = 1
 stream = ExtResource("40_lbmf1")
 bus = &"Cockpit"
 volume_db = -3.0
-pitch_jitter = 0.05
 
 [sub_resource type="Resource" id="air_slam"]
 script = ExtResource("2")
 id = &"air_slam"
-stream = ExtResource("41_xec7j")
+pitch_jitter = 0.05
+volume_jitter = 1.5
+stream = ExtResource("v_air_slam_01")
+variants = Array[AudioStream]([ExtResource("v_air_slam_01"), ExtResource("v_air_slam_02"), ExtResource("v_air_slam_03")])
 bus = &"Cockpit"
 
 [sub_resource type="Resource" id="vent_hiss"]
@@ -453,8 +568,10 @@ loop = true
 [sub_resource type="Resource" id="hit_armor"]
 script = ExtResource("2")
 id = &"hit_armor"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("50_6gr1t")
-variants = Array[AudioStream]([ExtResource("50_6gr1t"), ExtResource("51_xpg1l"), ExtResource("52_qw18j")])
+variants = Array[AudioStream]([ExtResource("50_6gr1t"), ExtResource("51_xpg1l"), ExtResource("52_qw18j"), ExtResource("v_hit_armor_04"), ExtResource("v_hit_armor_05"), ExtResource("v_hit_armor_06")])
 bus = &"Cockpit"
 volume_db = -13.5
 pitch_jitter = 0.1
@@ -464,8 +581,10 @@ size_ref = 60.0
 [sub_resource type="Resource" id="hit_flesh"]
 script = ExtResource("2")
 id = &"hit_flesh"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("53_oqpx3")
-variants = Array[AudioStream]([ExtResource("53_oqpx3"), ExtResource("54_ptifi"), ExtResource("55_cwwld")])
+variants = Array[AudioStream]([ExtResource("53_oqpx3"), ExtResource("54_ptifi"), ExtResource("55_cwwld"), ExtResource("v_hit_flesh_04"), ExtResource("v_hit_flesh_05"), ExtResource("v_hit_flesh_06")])
 bus = &"Cockpit"
 volume_db = -7.0
 pitch_jitter = 0.1
@@ -475,8 +594,10 @@ size_ref = 60.0
 [sub_resource type="Resource" id="hit_weak"]
 script = ExtResource("2")
 id = &"hit_weak"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("56_q2km5")
-variants = Array[AudioStream]([ExtResource("56_q2km5"), ExtResource("57_puyoc"), ExtResource("58_n6pm7")])
+variants = Array[AudioStream]([ExtResource("56_q2km5"), ExtResource("57_puyoc"), ExtResource("58_n6pm7"), ExtResource("v_hit_weak_04"), ExtResource("v_hit_weak_05"), ExtResource("v_hit_weak_06")])
 bus = &"Cockpit"
 volume_db = -8.0
 min_interval = 0.06
@@ -484,8 +605,10 @@ min_interval = 0.06
 [sub_resource type="Resource" id="hit_building"]
 script = ExtResource("2")
 id = &"hit_building"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("59_323wg")
-variants = Array[AudioStream]([ExtResource("59_323wg"), ExtResource("60_jq6la"), ExtResource("61_6s17v")])
+variants = Array[AudioStream]([ExtResource("59_323wg"), ExtResource("60_jq6la"), ExtResource("61_6s17v"), ExtResource("v_hit_building_04"), ExtResource("v_hit_building_05"), ExtResource("v_hit_building_06")])
 bus = &"Cockpit"
 volume_db = -14.5
 pitch_jitter = 0.1
@@ -494,8 +617,10 @@ min_interval = 0.06
 [sub_resource type="Resource" id="mech_hit"]
 script = ExtResource("2")
 id = &"mech_hit"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("62_u7280")
-variants = Array[AudioStream]([ExtResource("62_u7280"), ExtResource("63_vmorr"), ExtResource("64_4bvrg")])
+variants = Array[AudioStream]([ExtResource("62_u7280"), ExtResource("63_vmorr"), ExtResource("64_4bvrg"), ExtResource("v_mech_hit_04"), ExtResource("v_mech_hit_05"), ExtResource("v_mech_hit_06")])
 bus = &"Cockpit"
 volume_db = -2.0
 pitch_jitter = 0.05
@@ -507,6 +632,8 @@ min_size = 10.0
 [sub_resource type="Resource" id="acid_sizzle"]
 script = ExtResource("2")
 id = &"acid_sizzle"
+pitch_jitter = 0.08
+volume_jitter = 1
 stream = ExtResource("65_7mhu8")
 bus = &"Cockpit"
 volume_db = -18.0
@@ -515,7 +642,10 @@ min_interval = 0.5
 [sub_resource type="Resource" id="shock_zap"]
 script = ExtResource("2")
 id = &"shock_zap"
-stream = ExtResource("66_mahwr")
+pitch_jitter = 0.05
+volume_jitter = 1.5
+stream = ExtResource("v_shock_zap_01")
+variants = Array[AudioStream]([ExtResource("v_shock_zap_01"), ExtResource("v_shock_zap_02"), ExtResource("v_shock_zap_03")])
 bus = &"Cockpit"
 volume_db = -7.0
 min_interval = 0.3
@@ -523,6 +653,8 @@ min_interval = 0.3
 [sub_resource type="Resource" id="component_destroyed"]
 script = ExtResource("2")
 id = &"component_destroyed"
+pitch_jitter = 0.05
+volume_jitter = 1
 stream = ExtResource("67_t73e0")
 bus = &"Cockpit"
 volume_db = 1.0
@@ -530,7 +662,10 @@ volume_db = 1.0
 [sub_resource type="Resource" id="shield_block"]
 script = ExtResource("2")
 id = &"shield_block"
-stream = ExtResource("68_5x2fo")
+pitch_jitter = 0.05
+volume_jitter = 1.5
+stream = ExtResource("v_shield_block_01")
+variants = Array[AudioStream]([ExtResource("v_shield_block_01"), ExtResource("v_shield_block_02"), ExtResource("v_shield_block_03"), ExtResource("v_shield_block_04"), ExtResource("v_shield_block_05"), ExtResource("v_shield_block_06")])
 bus = &"Cockpit"
 volume_db = -14.5
 min_interval = 0.08
@@ -538,6 +673,8 @@ min_interval = 0.08
 [sub_resource type="Resource" id="shield_perfect"]
 script = ExtResource("2")
 id = &"shield_perfect"
+pitch_jitter = 0.04
+volume_jitter = 1
 stream = ExtResource("69_nljyh")
 bus = &"Cockpit"
 volume_db = -13.0
@@ -545,6 +682,8 @@ volume_db = -13.0
 [sub_resource type="Resource" id="shield_break"]
 script = ExtResource("2")
 id = &"shield_break"
+pitch_jitter = 0.04
+volume_jitter = 1
 stream = ExtResource("70_d0xxo")
 bus = &"Cockpit"
 volume_db = -9.0
@@ -566,6 +705,8 @@ volume_db = -18.0
 [sub_resource type="Resource" id="emp_hit"]
 script = ExtResource("2")
 id = &"emp_hit"
+pitch_jitter = 0.05
+volume_jitter = 1
 stream = ExtResource("73_ccrrr")
 bus = &"Cockpit"
 volume_db = -1.0
@@ -573,8 +714,10 @@ volume_db = -1.0
 [sub_resource type="Resource" id="glass_crack"]
 script = ExtResource("2")
 id = &"glass_crack"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("74_cosj7")
-variants = Array[AudioStream]([ExtResource("74_cosj7"), ExtResource("75_2t5uh"), ExtResource("76_exoby")])
+variants = Array[AudioStream]([ExtResource("74_cosj7"), ExtResource("75_2t5uh"), ExtResource("76_exoby"), ExtResource("v_glass_crack_04"), ExtResource("v_glass_crack_05"), ExtResource("v_glass_crack_06")])
 bus = &"Cockpit"
 volume_db = 1.0
 min_interval = 0.05
@@ -584,7 +727,10 @@ size_pitch = 0.2
 [sub_resource type="Resource" id="glass_splat"]
 script = ExtResource("2")
 id = &"glass_splat"
-stream = ExtResource("77_fel3d")
+pitch_jitter = 0.05
+volume_jitter = 1.5
+stream = ExtResource("v_glass_splat_01")
+variants = Array[AudioStream]([ExtResource("v_glass_splat_01"), ExtResource("v_glass_splat_02"), ExtResource("v_glass_splat_03"), ExtResource("v_glass_splat_04"), ExtResource("v_glass_splat_05"), ExtResource("v_glass_splat_06")])
 bus = &"Cockpit"
 volume_db = -12.5
 min_interval = 0.15
@@ -593,6 +739,8 @@ size_ref = 0.3
 [sub_resource type="Resource" id="wiper"]
 script = ExtResource("2")
 id = &"wiper"
+pitch_jitter = 0.04
+volume_jitter = 1
 stream = ExtResource("78_isbu2")
 bus = &"Cockpit"
 volume_db = -16.0
@@ -606,8 +754,10 @@ bus = &"Cockpit"
 [sub_resource type="Resource" id="monster_footstep"]
 script = ExtResource("2")
 id = &"monster_footstep"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("80_ppyf3")
-variants = Array[AudioStream]([ExtResource("80_ppyf3"), ExtResource("81_n7nrg"), ExtResource("82_yo2m0")])
+variants = Array[AudioStream]([ExtResource("80_ppyf3"), ExtResource("81_n7nrg"), ExtResource("82_yo2m0"), ExtResource("v_monster_footstep_04"), ExtResource("v_monster_footstep_05"), ExtResource("v_monster_footstep_06")])
 bus = &"External"
 pitch_jitter = 0.08
 unit_size = 45.0
@@ -618,6 +768,8 @@ size_pitch = 0.2
 [sub_resource type="Resource" id="monster_roar"]
 script = ExtResource("2")
 id = &"monster_roar"
+pitch_jitter = 0.05
+volume_jitter = 1
 stream = ExtResource("83_lvyk6")
 bus = &"External"
 unit_size = 80.0
@@ -626,6 +778,8 @@ max_distance = 1200.0
 [sub_resource type="Resource" id="monster_growl"]
 script = ExtResource("2")
 id = &"monster_growl"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("84_m77ln")
 variants = Array[AudioStream]([ExtResource("84_m77ln"), ExtResource("85_dyyr5"), ExtResource("86_xpyxh")])
 bus = &"External"
@@ -638,6 +792,8 @@ max_distance = 700.0
 [sub_resource type="Resource" id="monster_pain"]
 script = ExtResource("2")
 id = &"monster_pain"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("87_i78p2")
 variants = Array[AudioStream]([ExtResource("87_i78p2"), ExtResource("88_jofel"), ExtResource("89_kmdhe")])
 bus = &"External"
@@ -653,6 +809,8 @@ min_size = 120.0
 [sub_resource type="Resource" id="monster_sever"]
 script = ExtResource("2")
 id = &"monster_sever"
+pitch_jitter = 0.06
+volume_jitter = 1
 stream = ExtResource("90_3t7to")
 bus = &"External"
 unit_size = 50.0
@@ -669,6 +827,8 @@ max_distance = 1500.0
 [sub_resource type="Resource" id="monster_landed"]
 script = ExtResource("2")
 id = &"monster_landed"
+pitch_jitter = 0.05
+volume_jitter = 1
 stream = ExtResource("92_l4bve")
 bus = &"External"
 unit_size = 90.0
@@ -677,6 +837,8 @@ max_distance = 1500.0
 [sub_resource type="Resource" id="acid_gurgle"]
 script = ExtResource("2")
 id = &"acid_gurgle"
+pitch_jitter = 0.08
+volume_jitter = 1
 stream = ExtResource("93_m7vjw")
 bus = &"External"
 volume_db = 3.0
@@ -686,6 +848,8 @@ max_distance = 800.0
 [sub_resource type="Resource" id="charge_snort"]
 script = ExtResource("2")
 id = &"charge_snort"
+pitch_jitter = 0.05
+volume_jitter = 1
 stream = ExtResource("95_mxa5a")
 bus = &"External"
 volume_db = 3.0
@@ -695,6 +859,8 @@ max_distance = 800.0
 [sub_resource type="Resource" id="claw_windup"]
 script = ExtResource("2")
 id = &"claw_windup"
+pitch_jitter = 0.05
+volume_jitter = 1
 stream = ExtResource("96_00oqk")
 bus = &"External"
 volume_db = 3.0
@@ -712,6 +878,8 @@ max_distance = 1000.0
 [sub_resource type="Resource" id="grab_windup"]
 script = ExtResource("2")
 id = &"grab_windup"
+pitch_jitter = 0.05
+volume_jitter = 1
 stream = ExtResource("98_1nbhp")
 bus = &"External"
 volume_db = 3.0
@@ -721,6 +889,8 @@ max_distance = 800.0
 [sub_resource type="Resource" id="roar_inhale"]
 script = ExtResource("2")
 id = &"roar_inhale"
+pitch_jitter = 0.05
+volume_jitter = 1
 stream = ExtResource("99_b6l7f")
 bus = &"External"
 volume_db = 3.0
@@ -730,6 +900,8 @@ max_distance = 900.0
 [sub_resource type="Resource" id="stomp_windup"]
 script = ExtResource("2")
 id = &"stomp_windup"
+pitch_jitter = 0.05
+volume_jitter = 1
 stream = ExtResource("100_ux5kd")
 bus = &"External"
 volume_db = 2.5
@@ -739,6 +911,8 @@ max_distance = 900.0
 [sub_resource type="Resource" id="tail_windup"]
 script = ExtResource("2")
 id = &"tail_windup"
+pitch_jitter = 0.05
+volume_jitter = 1
 stream = ExtResource("101_6htax")
 bus = &"External"
 volume_db = 2.0
@@ -748,6 +922,8 @@ max_distance = 800.0
 [sub_resource type="Resource" id="thrash_snarl"]
 script = ExtResource("2")
 id = &"thrash_snarl"
+pitch_jitter = 0.06
+volume_jitter = 1
 stream = ExtResource("102_6omex")
 bus = &"External"
 unit_size = 55.0
@@ -756,6 +932,8 @@ max_distance = 800.0
 [sub_resource type="Resource" id="rage_howl"]
 script = ExtResource("2")
 id = &"rage_howl"
+pitch_jitter = 0.05
+volume_jitter = 1
 stream = ExtResource("103_4qpui")
 bus = &"External"
 volume_db = 3.0
@@ -765,7 +943,10 @@ max_distance = 1200.0
 [sub_resource type="Resource" id="acid_spit"]
 script = ExtResource("2")
 id = &"acid_spit"
-stream = ExtResource("104_am8av")
+pitch_jitter = 0.05
+volume_jitter = 1.5
+stream = ExtResource("v_acid_spit_01")
+variants = Array[AudioStream]([ExtResource("v_acid_spit_01"), ExtResource("v_acid_spit_02"), ExtResource("v_acid_spit_03")])
 bus = &"External"
 unit_size = 50.0
 max_distance = 800.0
@@ -773,6 +954,8 @@ max_distance = 800.0
 [sub_resource type="Resource" id="charge"]
 script = ExtResource("2")
 id = &"charge"
+pitch_jitter = 0.05
+volume_jitter = 1
 stream = ExtResource("106_v7dlo")
 bus = &"External"
 unit_size = 60.0
@@ -781,7 +964,10 @@ max_distance = 900.0
 [sub_resource type="Resource" id="claw_swipe"]
 script = ExtResource("2")
 id = &"claw_swipe"
-stream = ExtResource("107_rukfm")
+pitch_jitter = 0.05
+volume_jitter = 1.5
+stream = ExtResource("v_claw_swipe_01")
+variants = Array[AudioStream]([ExtResource("v_claw_swipe_01"), ExtResource("v_claw_swipe_02"), ExtResource("v_claw_swipe_03")])
 bus = &"External"
 unit_size = 55.0
 max_distance = 800.0
@@ -789,6 +975,8 @@ max_distance = 800.0
 [sub_resource type="Resource" id="core_beam"]
 script = ExtResource("2")
 id = &"core_beam"
+pitch_jitter = 0.03
+volume_jitter = 1
 stream = ExtResource("108_mfvfd")
 bus = &"External"
 unit_size = 80.0
@@ -797,6 +985,8 @@ max_distance = 1200.0
 [sub_resource type="Resource" id="grab"]
 script = ExtResource("2")
 id = &"grab"
+pitch_jitter = 0.06
+volume_jitter = 1
 stream = ExtResource("109_7ay1h")
 bus = &"External"
 unit_size = 55.0
@@ -805,6 +995,8 @@ max_distance = 800.0
 [sub_resource type="Resource" id="roar"]
 script = ExtResource("2")
 id = &"roar"
+pitch_jitter = 0.05
+volume_jitter = 1
 stream = ExtResource("110_i7mep")
 bus = &"External"
 unit_size = 80.0
@@ -813,7 +1005,10 @@ max_distance = 1200.0
 [sub_resource type="Resource" id="stomp"]
 script = ExtResource("2")
 id = &"stomp"
-stream = ExtResource("111_sbcly")
+pitch_jitter = 0.05
+volume_jitter = 1.5
+stream = ExtResource("v_stomp_01")
+variants = Array[AudioStream]([ExtResource("v_stomp_01"), ExtResource("v_stomp_02"), ExtResource("v_stomp_03")])
 bus = &"External"
 unit_size = 80.0
 max_distance = 1200.0
@@ -821,6 +1016,8 @@ max_distance = 1200.0
 [sub_resource type="Resource" id="tail_sweep"]
 script = ExtResource("2")
 id = &"tail_sweep"
+pitch_jitter = 0.08
+volume_jitter = 1
 stream = ExtResource("112_fukb6")
 bus = &"External"
 unit_size = 60.0
@@ -829,6 +1026,8 @@ max_distance = 900.0
 [sub_resource type="Resource" id="thrash"]
 script = ExtResource("2")
 id = &"thrash"
+pitch_jitter = 0.08
+volume_jitter = 1
 stream = ExtResource("113_nrcro")
 bus = &"External"
 unit_size = 60.0
@@ -862,6 +1061,8 @@ max_distance = 900.0
 [sub_resource type="Resource" id="fire_breath"]
 script = ExtResource("2")
 id = &"fire_breath"
+pitch_jitter = 0.04
+volume_jitter = 1
 stream = ExtResource("117_dllq6")
 bus = &"External"
 unit_size = 80.0
@@ -870,6 +1071,8 @@ max_distance = 1200.0
 [sub_resource type="Resource" id="shock_aura"]
 script = ExtResource("2")
 id = &"shock_aura"
+pitch_jitter = 0.04
+volume_jitter = 1
 stream = ExtResource("118_j5s06")
 bus = &"External"
 unit_size = 80.0
@@ -878,6 +1081,8 @@ max_distance = 1200.0
 [sub_resource type="Resource" id="building_collapse"]
 script = ExtResource("2")
 id = &"building_collapse"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("119_a4g7d")
 variants = Array[AudioStream]([ExtResource("119_a4g7d"), ExtResource("120_l4ss3"), ExtResource("121_4ktl3")])
 bus = &"External"
@@ -889,8 +1094,10 @@ size_pitch = 0.15
 [sub_resource type="Resource" id="building_crack"]
 script = ExtResource("2")
 id = &"building_crack"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("122_xuvfk")
-variants = Array[AudioStream]([ExtResource("122_xuvfk"), ExtResource("123_6dcvi"), ExtResource("124_4b038")])
+variants = Array[AudioStream]([ExtResource("122_xuvfk"), ExtResource("123_6dcvi"), ExtResource("124_4b038"), ExtResource("v_building_crack_04"), ExtResource("v_building_crack_05"), ExtResource("v_building_crack_06")])
 bus = &"External"
 pitch_jitter = 0.1
 min_interval = 0.15
@@ -902,10 +1109,11 @@ size_pitch = 0.2
 [sub_resource type="Resource" id="debris_whistle"]
 script = ExtResource("2")
 id = &"debris_whistle"
+pitch_jitter = 0.1
+volume_jitter = 1
 stream = ExtResource("125_gwm6v")
 bus = &"External"
 volume_db = -4.0
-pitch_jitter = 0.1
 min_interval = 0.3
 unit_size = 40.0
 max_distance = 600.0
@@ -913,8 +1121,10 @@ max_distance = 600.0
 [sub_resource type="Resource" id="debris_impact"]
 script = ExtResource("2")
 id = &"debris_impact"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("126_ntfsb")
-variants = Array[AudioStream]([ExtResource("126_ntfsb"), ExtResource("127_w1yf0"), ExtResource("128_ucdad")])
+variants = Array[AudioStream]([ExtResource("126_ntfsb"), ExtResource("127_w1yf0"), ExtResource("128_ucdad"), ExtResource("v_debris_impact_04"), ExtResource("v_debris_impact_05"), ExtResource("v_debris_impact_06")])
 bus = &"External"
 pitch_jitter = 0.08
 unit_size = 45.0
@@ -925,8 +1135,10 @@ size_pitch = 0.25
 [sub_resource type="Resource" id="debris_small"]
 script = ExtResource("2")
 id = &"debris_small"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("129_wg7hr")
-variants = Array[AudioStream]([ExtResource("129_wg7hr"), ExtResource("130_684nr"), ExtResource("131_0nk5j")])
+variants = Array[AudioStream]([ExtResource("129_wg7hr"), ExtResource("130_684nr"), ExtResource("131_0nk5j"), ExtResource("v_debris_small_04"), ExtResource("v_debris_small_05"), ExtResource("v_debris_small_06")])
 bus = &"External"
 pitch_jitter = 0.15
 min_interval = 0.08
@@ -938,6 +1150,8 @@ size_pitch = 0.3
 [sub_resource type="Resource" id="water_splash"]
 script = ExtResource("2")
 id = &"water_splash"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("174_waters1")
 variants = Array[AudioStream]([ExtResource("174_waters1"), ExtResource("175_waters2"), ExtResource("176_waters3")])
 bus = &"External"
@@ -953,8 +1167,10 @@ size_pitch = 0.3
 [sub_resource type="Resource" id="water_hit"]
 script = ExtResource("2")
 id = &"water_hit"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("177_waterh1")
-variants = Array[AudioStream]([ExtResource("177_waterh1"), ExtResource("178_waterh2"), ExtResource("179_waterh3")])
+variants = Array[AudioStream]([ExtResource("177_waterh1"), ExtResource("178_waterh2"), ExtResource("179_waterh3"), ExtResource("v_water_hit_04"), ExtResource("v_water_hit_05"), ExtResource("v_water_hit_06")])
 bus = &"External"
 volume_db = -4.0
 pitch_jitter = 0.12
@@ -966,6 +1182,8 @@ max_distance = 400.0
 [sub_resource type="Resource" id="hazard_explosion"]
 script = ExtResource("2")
 id = &"hazard_explosion"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("132_or6qm")
 variants = Array[AudioStream]([ExtResource("132_or6qm"), ExtResource("133_knp14"), ExtResource("134_bjigm")])
 bus = &"External"
@@ -976,8 +1194,10 @@ max_distance = 1500.0
 [sub_resource type="Resource" id="explosion"]
 script = ExtResource("2")
 id = &"explosion"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("135_83urm")
-variants = Array[AudioStream]([ExtResource("135_83urm"), ExtResource("136_11jqf"), ExtResource("137_pnbtm")])
+variants = Array[AudioStream]([ExtResource("135_83urm"), ExtResource("136_11jqf"), ExtResource("137_pnbtm"), ExtResource("v_explosion_04"), ExtResource("v_explosion_05"), ExtResource("v_explosion_06")])
 bus = &"External"
 volume_db = 2.5
 pitch_jitter = 0.08
@@ -1008,6 +1228,8 @@ max_distance = 2000.0
 [sub_resource type="Resource" id="distant_boom"]
 script = ExtResource("2")
 id = &"distant_boom"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("140_ugfm4")
 variants = Array[AudioStream]([ExtResource("140_ugfm4"), ExtResource("141_hnoyj"), ExtResource("142_hou3t")])
 bus = &"External"
@@ -1035,6 +1257,8 @@ loop = true
 [sub_resource type="Resource" id="thunder"]
 script = ExtResource("2")
 id = &"thunder"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("145_wqmn8")
 variants = Array[AudioStream]([ExtResource("145_wqmn8"), ExtResource("146_akomr"), ExtResource("147_k38gq")])
 bus = &"External"
@@ -1105,14 +1329,17 @@ volume_db = -9.0
 [sub_resource type="Resource" id="grapple_strain"]
 script = ExtResource("2")
 id = &"grapple_strain"
+pitch_jitter = 0.12
+volume_jitter = 1
 stream = ExtResource("139_cvb21")
 bus = &"Cockpit"
 volume_db = -4.0
-pitch_jitter = 0.12
 
 [sub_resource type="Resource" id="grapple_rip"]
 script = ExtResource("2")
 id = &"grapple_rip"
+pitch_jitter = 0.06
+volume_jitter = 1
 stream = ExtResource("140_2417p")
 bus = &"Cockpit"
 
@@ -1147,8 +1374,10 @@ volume_db = -8.0
 [sub_resource type="Resource" id="weapon_repeater"]
 script = ExtResource("2")
 id = &"weapon_repeater"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("147_f1lyw")
-variants = Array[AudioStream]([ExtResource("147_f1lyw"), ExtResource("148_bjjpl"), ExtResource("149_1g17i")])
+variants = Array[AudioStream]([ExtResource("147_f1lyw"), ExtResource("148_bjjpl"), ExtResource("149_1g17i"), ExtResource("v_weapon_repeater_04"), ExtResource("v_weapon_repeater_05"), ExtResource("v_weapon_repeater_06")])
 bus = &"Cockpit"
 volume_db = -4.0
 pitch_jitter = 0.05
@@ -1157,6 +1386,8 @@ min_interval = 0.03
 [sub_resource type="Resource" id="weapon_longbow"]
 script = ExtResource("2")
 id = &"weapon_longbow"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("150_5028x")
 variants = Array[AudioStream]([ExtResource("150_5028x"), ExtResource("151_j6tn1"), ExtResource("152_01ma4")])
 bus = &"Cockpit"
@@ -1166,6 +1397,8 @@ pitch_jitter = 0.03
 [sub_resource type="Resource" id="weapon_scattergun"]
 script = ExtResource("2")
 id = &"weapon_scattergun"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("153_7jyw1")
 variants = Array[AudioStream]([ExtResource("153_7jyw1"), ExtResource("154_e73hw"), ExtResource("155_neymj")])
 bus = &"Cockpit"
@@ -1175,8 +1408,10 @@ pitch_jitter = 0.05
 [sub_resource type="Resource" id="weapon_caustic_rifle"]
 script = ExtResource("2")
 id = &"weapon_caustic_rifle"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("156_efe1p")
-variants = Array[AudioStream]([ExtResource("156_efe1p"), ExtResource("157_kgdet"), ExtResource("158_reu3w")])
+variants = Array[AudioStream]([ExtResource("156_efe1p"), ExtResource("157_kgdet"), ExtResource("158_reu3w"), ExtResource("v_weapon_caustic_rifle_04"), ExtResource("v_weapon_caustic_rifle_05"), ExtResource("v_weapon_caustic_rifle_06")])
 bus = &"Cockpit"
 volume_db = 0.5
 pitch_jitter = 0.05
@@ -1185,8 +1420,10 @@ min_interval = 0.03
 [sub_resource type="Resource" id="weapon_heavy_autocannon"]
 script = ExtResource("2")
 id = &"weapon_heavy_autocannon"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("159_u7y7r")
-variants = Array[AudioStream]([ExtResource("159_u7y7r"), ExtResource("160_w7e04"), ExtResource("161_7rf1q")])
+variants = Array[AudioStream]([ExtResource("159_u7y7r"), ExtResource("160_w7e04"), ExtResource("161_7rf1q"), ExtResource("v_weapon_heavy_autocannon_04"), ExtResource("v_weapon_heavy_autocannon_05"), ExtResource("v_weapon_heavy_autocannon_06")])
 bus = &"Cockpit"
 volume_db = 0.5
 pitch_jitter = 0.06
@@ -1195,6 +1432,8 @@ min_interval = 0.05
 [sub_resource type="Resource" id="weapon_ion_lance"]
 script = ExtResource("2")
 id = &"weapon_ion_lance"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("162_715mr")
 variants = Array[AudioStream]([ExtResource("162_715mr"), ExtResource("163_1mit8"), ExtResource("164_yowns")])
 bus = &"Cockpit"
@@ -1210,7 +1449,10 @@ volume_db = -14.0
 [sub_resource type="Resource" id="impact_rumble"]
 script = ExtResource("2")
 id = &"impact_rumble"
-stream = ExtResource("166_34126")
+pitch_jitter = 0.05
+volume_jitter = 1.5
+stream = ExtResource("v_impact_rumble_01")
+variants = Array[AudioStream]([ExtResource("v_impact_rumble_01"), ExtResource("v_impact_rumble_02"), ExtResource("v_impact_rumble_03")])
 bus = &"Cockpit"
 volume_db = -1.0
 pitch_jitter = 0.05
@@ -1219,16 +1461,19 @@ size_ref = 1000.0
 [sub_resource type="Resource" id="building_groan"]
 script = ExtResource("2")
 id = &"building_groan"
+pitch_jitter = 0.08
+volume_jitter = 1
 stream = ExtResource("167_hv5sc")
 bus = &"External"
 volume_db = -2.0
-pitch_jitter = 0.08
 unit_size = 40.0
 max_distance = 550.0
 
 [sub_resource type="Resource" id="glass_burst"]
 script = ExtResource("2")
 id = &"glass_burst"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("168_xwfdt")
 variants = Array[AudioStream]([ExtResource("168_xwfdt"), ExtResource("169_m7vp1"), ExtResource("170_vgqj3")])
 bus = &"External"
@@ -1241,8 +1486,10 @@ max_distance = 450.0
 [sub_resource type="Resource" id="debris_ping"]
 script = ExtResource("2")
 id = &"debris_ping"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("171_wucb7")
-variants = Array[AudioStream]([ExtResource("171_wucb7"), ExtResource("172_8ycui"), ExtResource("173_wlt5f")])
+variants = Array[AudioStream]([ExtResource("171_wucb7"), ExtResource("172_8ycui"), ExtResource("173_wlt5f"), ExtResource("v_debris_ping_04"), ExtResource("v_debris_ping_05"), ExtResource("v_debris_ping_06")])
 bus = &"Cockpit"
 volume_db = -9.5
 pitch_jitter = 0.18
@@ -1251,6 +1498,8 @@ min_interval = 0.07
 [sub_resource type="Resource" id="car_crash"]
 script = ExtResource("2")
 id = &"car_crash"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("st_car_crash_1")
 variants = Array[AudioStream]([ExtResource("st_car_crash_1"), ExtResource("st_car_crash_2"), ExtResource("st_car_crash_3")])
 bus = &"External"
@@ -1264,6 +1513,8 @@ max_distance = 400.0
 [sub_resource type="Resource" id="car_horn"]
 script = ExtResource("2")
 id = &"car_horn"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("st_car_horn_1")
 variants = Array[AudioStream]([ExtResource("st_car_horn_1"), ExtResource("st_car_horn_2"), ExtResource("st_car_horn_3")])
 bus = &"External"
@@ -1277,6 +1528,8 @@ max_distance = 300.0
 [sub_resource type="Resource" id="body_hit"]
 script = ExtResource("2")
 id = &"body_hit"
+pitch_jitter = 0.05
+volume_jitter = 1.5
 stream = ExtResource("st_body_hit_1")
 variants = Array[AudioStream]([ExtResource("st_body_hit_1"), ExtResource("st_body_hit_2"), ExtResource("st_body_hit_3")])
 bus = &"External"

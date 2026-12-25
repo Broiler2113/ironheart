@@ -116,6 +116,19 @@ func test_size_scales_volume_and_pitch() -> void:
 	assert_null(AudioManager.play_3d(&"monster_pain", Vector3.ZERO, 5.0), "chip damage stays silent")
 
 
+func test_what_repeats_never_sounds_the_same() -> void:
+	for id: StringName in [&"mech_footstep", &"monster_footstep", &"weapon_autocannon", &"weapon_burst_rifle", &"weapon_punch",
+			&"hit_flesh", &"hit_armor", &"mech_hit", &"glass_splat", &"shield_block", &"explosion", &"debris_impact"]:
+		var takes := AudioManager.stream(id) as AudioStreamRandomizer
+		assert_gte(takes.streams_count, 6, "%s takes" % id)
+		assert_eq(takes.playback_mode, AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS, String(id))
+		assert_gt(_event(id).pitch_jitter * _event(id).volume_jitter, 0.0, String(id))
+	var a: AudioStreamPlayer3D = AudioManager.play_3d(&"debris_impact", Vector3.ZERO, 40.0)
+	var b: AudioStreamPlayer3D = AudioManager.play_3d(&"debris_impact", Vector3.ZERO, 40.0)
+	assert_ne(a.volume_db, b.volume_db)
+	assert_ne(a.pitch_scale, b.pitch_scale)
+
+
 func _event(id: StringName) -> SoundEvent:
 	for ev: SoundEvent in AudioManager.bank.events:
 		if ev.id == id:

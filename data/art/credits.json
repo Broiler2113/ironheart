@@ -79,6 +79,17 @@
       "approval": "approved"
     },
     {
+      "id": "kaiju_stump",
+      "name": "A kaiju's torn stump",
+      "type": "model",
+      "author": "IRONHEART (modelled in Sculta)",
+      "license": "Own work",
+      "license_url": "https://github.com/Broiler2113/ironheart",
+      "source_name": "IRONHEART",
+      "source_url": "https://github.com/Broiler2113/ironheart",
+      "approval": "approved"
+    },
+    {
       "id": "kaiju_tortoise",
       "name": "Quadruped kaiju (rigged, from the Tortoise sculpt)",
       "type": "model",
@@ -333,7 +344,7 @@
     },
     {
       "id": "authored_sfx_cockpit",
-      "name": "IRONHEART sfx cockpit (15 files)",
+      "name": "IRONHEART sfx cockpit (23 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC-BY-4.0",
@@ -344,7 +355,7 @@
     },
     {
       "id": "authored_sfx_destruction",
-      "name": "IRONHEART sfx destruction (39 files)",
+      "name": "IRONHEART sfx destruction (54 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC-BY-4.0",
@@ -355,7 +366,7 @@
     },
     {
       "id": "authored_sfx_impacts",
-      "name": "IRONHEART sfx impacts (29 files)",
+      "name": "IRONHEART sfx impacts (58 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC-BY-4.0",
@@ -366,7 +377,7 @@
     },
     {
       "id": "authored_sfx_mech",
-      "name": "IRONHEART sfx mech (16 files)",
+      "name": "IRONHEART sfx mech (21 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC-BY-4.0",
@@ -377,7 +388,7 @@
     },
     {
       "id": "authored_sfx_monsters",
-      "name": "IRONHEART sfx monsters (38 files)",
+      "name": "IRONHEART sfx monsters (47 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC-BY-4.0",
@@ -399,7 +410,7 @@
     },
     {
       "id": "authored_sfx_weapons",
-      "name": "IRONHEART sfx weapons (45 files)",
+      "name": "IRONHEART sfx weapons (69 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC-BY-4.0",
@@ -615,6 +626,17 @@
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/onteca/sounds/197775/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_204027",
+      "name": "Impacts_Splatter_Pineapple_002.wav",
+      "type": "sfx",
+      "author": "duckduckpony",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/duckduckpony/sounds/204027/",
       "approval": "approved"
     },
     {
@@ -1110,6 +1132,17 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/Vilkas_Sound/sounds/753178/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_789961",
+      "name": "TF_prime_inspired_bulkhead_or_breakdown_footstep_sounds_02252025",
+      "type": "sfx",
+      "author": "Artninja",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Artninja/sounds/789961/",
       "approval": "approved"
     },
     {
@@ -2171,6 +2204,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_186930",
+      "name": "cannon_boom10.wav",
+      "type": "sfx",
+      "author": "ReadeOnly",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/ReadeOnly/sounds/186930/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_187767",
       "name": "Cannon Shot",
       "type": "sfx",
@@ -2457,6 +2501,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_365574",
+      "name": "Blunt Force Trauma (Clean and Juicy)",
+      "type": "sfx",
+      "author": "TheFilmLook",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/TheFilmLook/sounds/365574/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_387924",
       "name": "Fire -massive no cracking.wav",
       "type": "sfx",
@@ -2710,6 +2765,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_481962",
+      "name": "R28-04-Sword Hits ans Slides.wav",
+      "type": "sfx",
+      "author": "craigsmith",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/481962/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_491405",
       "name": "Crowd in panic",
       "type": "sfx",
@@ -2853,6 +2919,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_648403",
+      "name": "220729_Helium_tube_hits.wav",
+      "type": "sfx",
+      "author": "CasualSoundExplorer",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/CasualSoundExplorer/sounds/648403/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_673424",
       "name": "Falling body hits the floor",
       "type": "sfx",
@@ -2985,6 +3062,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_758072",
+      "name": "Cannon boom",
+      "type": "sfx",
+      "author": "Quassorr",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Quassorr/sounds/758072/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_760245",
       "name": "Walkie-talkie end of transmission",
       "type": "sfx",
@@ -3059,6 +3147,39 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/qubodup/sounds/832414/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_837389",
+      "name": "Heavy Robot Footsteps",
+      "type": "sfx",
+      "author": "Artem_Zaitsev",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Artem_Zaitsev/sounds/837389/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_851648",
+      "name": "Slimy Squish Stabs",
+      "type": "sfx",
+      "author": "MattSum03",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/MattSum03/sounds/851648/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_853281",
+      "name": "Deep Boom Heavy Cannon Fire - Game SFX (2 of 2)",
+      "type": "sfx",
+      "author": "el_boss",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/el_boss/sounds/853281/",
       "approval": "approved"
     },
     {

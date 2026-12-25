@@ -77,6 +77,7 @@ uniform float rim_amount = 0.25;
 uniform float rim_tint = 0.5;
 uniform vec3 emission_color : source_color = vec3(0.0);
 uniform float emission_energy = 0.0;
+uniform float life = 1.0;  // 0: dead, its heart still, its light out
 uniform vec3 vein_color : source_color = vec3(1.0, 0.3, 0.05);
 // Thermal vision (module): the body glows hot.
 uniform float thermal = 0.0;
@@ -260,7 +261,7 @@ void vertex() {
 	}
 	tumor_h = 0.0;
 	if (tumor_amount > 0.0 || pulse_swell > 0.0) {
-		float bt = beat(TIME * pulse_rate + seed);
+		float bt = beat(TIME * pulse_rate + seed) * life;
 		if (tumor_amount > 0.0) {
 			// Push the lumps out and tilt the bind normal down their slopes.
 			tumor_h = tumor_field(obj_pos);
@@ -290,6 +291,8 @@ vec3 muscle(vec3 q) {
 
 
 void fragment() {
+	if (pressed((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz) > 0.2)
+		discard;  // skin that runs on behind the pilot is stretched right through the cabin
 	vec3 p = obj_pos * pattern_scale + vec3(seed * 7.31, seed * 3.17, seed * 5.53);
 	float n = fbm(p);
 	float detail = noise(p * 6.0);
@@ -505,11 +508,11 @@ void fragment() {
 		fl.x *= mix(0.3, 1.0, smoothstep(0.38, 0.5, noise(p * 3.4 + 27.0)));  // clots
 		flesh *= fl.x * mix(0.35, 1.0, smoothstep(0.0, 0.05, depth)) * mix(1.0, 0.4, smoothstep(0.06, 0.2, depth));
 		flesh = mix(flesh, vec3(0.24, 0.15, 0.06) * (0.75 + 0.5 * detail), (1.0 - smoothstep(0.012, 0.045, depth)) * smoothstep(0.42, 0.62, noise(p * 5.0 + 9.0)) * 0.7);
-		float bone_l = smoothstep(0.11, 0.14, hp_depth) * smoothstep(0.65, 0.9, d);
+		float bone_l = smoothstep(0.17, 0.2, hp_depth) * smoothstep(0.65, 0.9, d);
 		if (has_flesh && bone_l > 0.0) {
 			vec2 bx; vec2 by; vec2 bz;
 			tri_uv(obj_pos, s, skin_uv_scale * 2.0, bx, by, bz);
-			flesh = mix(flesh, TRI(bone_albedo_tex, bx, by, bz, b).rgb * vec3(0.95, 0.88, 0.75), bone_l);
+			flesh = mix(flesh, TRI(bone_albedo_tex, bx, by, bz, b).rgb * mix(vec3(0.17, 0.05, 0.04), vec3(0.36, 0.28, 0.2), smoothstep(0.35, 0.6, noise(p * 2.9 + 33.0))), bone_l);  // bloody
 		}
 		vec3 scorch = vec3(0.05, 0.045, 0.04) * (0.8 + 0.4 * detail);
 		col = mix(col, mix(scorch, flesh, gore), open);
@@ -528,12 +531,11 @@ void fragment() {
 		cut = mix(cut, FLESH * (0.7 + 0.6 * detail), 1.0 - smoothstep(0.09, 0.13, r));
 		col = mix(col, cut, gore);
 	}
-	// Glowing fluid: thin veins in the open flesh of badly hurt parts, and
-	// small pools in the deepest pockets.
+	// Glowing fluid: thin veins in the open flesh of badly hurt parts.
 	float vein = 1.0 - smoothstep(0.0, 0.035, abs(noise(p * 3.1 + 7.0) - 0.5));
-	float glow = clamp(vein * smoothstep(0.45, 0.9, d) + smoothstep(0.15, 0.19, hp_depth), 0.0, 1.0) * open * gore;
+	float glow = vein * smoothstep(0.45, 0.9, d) * open * gore;
 	emit += vein_color * glow * by_night * (0.8 + 0.6 * detail);
-	col = mix(col, vein_color * 0.8, glow * 0.4 * by_night);
+	col = mix(col, vein_color * 0.8, glow * 0.4 * by_night * life);
 
 	// Wetness: wet folds, mucus, the edges and insides of wounds, rain on
 	// faces that look up. Wet hide darkens, gets glossy and specular.
@@ -543,6 +545,8 @@ void fragment() {
 	col *= mix(1.0, 0.62, wet * (1.0 - max(open, max(fis_open, pust))));
 	col = mix(col, col * vec3(0.95, 1.05, 0.8) + vec3(0.02, 0.025, 0.0), mucus * 0.5);
 	rough = mix(rough, mix(0.2, 0.42, max(open, fis_open)), wet);
+
+	emit *= life;
 
 	// Fire light from below: the underside and the low body glow.
 	float under = max(-world_n.y, 0.0) * 0.8 + 0.2;
@@ -563,6 +567,7 @@ void fragment() {
 	RIM_TINT = rim_tint;
 	EMISSION = emit + vec3(0.9, 0.38, 0.1) * thermal * (0.18 + 0.22 * detail)
 		+ rim_glow(normalize(shape * 1.5 + NORMAL), VIEW, INV_VIEW_MATRIX) * (0.6 + 0.8 * wet)
+			* min(rim_amount * 4.0, 1.0) * (1.0 - 0.8 * max(open, fis_open))  // ragged flesh is all outline: it would turn white
 		+ col * street_glow(world_n, world_y)
 		+ col * caustic_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, world_n, TIME);
 }

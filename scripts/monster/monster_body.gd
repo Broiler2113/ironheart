@@ -111,6 +111,13 @@ var _twitch_w := PackedFloat32Array()  ## per bone: how hard it twitches
 var _skin_seed: float = 0.0
 var _core_light: OmniLight3D
 var _core_glow: float = 1.0
+## 1 alive. A dead one's heart stops and the light in it goes out.
+var life: float = 1.0:
+	set(v):
+		life = v
+		for m: ShaderMaterial in _skin_mats + [_core_mat, _eye_mat, _wound]:
+			m.set_shader_parameter(&"life", v)
+var _torn: Dictionary[MeshInstance3D, Node3D] = {}  ## a cut face -> the torn flesh over it
 ## Spec v2.2 4.6 motion: the plan's MotionProfile, the gait cycle (0..1, two
 ## steps; walk() runs it by distance), whether the monster stands idle (the
 ## head wanders; the AI sets it), how enraged its stance is by phase (0..1)
@@ -302,6 +309,10 @@ func _build_model(stats: MonsterStats) -> void:
 		if not legs:
 			_crook[i] = Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * 0.09
 	var body_mesh: MeshInstance3D = null
+	var torn_mats: Dictionary[String, ShaderMaterial] = {"Flesh": _organic(&"torn"), "Bone": _organic(&"bone"), "Hide": _hide.duplicate()}
+	torn_mats["Hide"].set_shader_parameter(&"skinned", false)
+	torn_mats["Hide"].set_shader_parameter(&"damage", 0.8)
+	_skin_mats.append_array([torn_mats["Flesh"], torn_mats["Hide"]])
 	for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
 		var nm := StringName(mi.name)
 		var mat: ShaderMaterial
@@ -337,6 +348,10 @@ func _build_model(stats: MonsterStats) -> void:
 		if String(nm).begins_with("Cap_") or stump_of.has(nm):
 			mi.visible = false
 			mi.set_instance_shader_parameter(&"cap", _cut_disc(mi.mesh))
+			var root: Node3D = limb_roots[stump_of[nm]] if stump_of.has(nm) else piece_root[nm]
+			var holder: Node3D = stumps[stump_of[nm]] if stump_of.has(nm) else MeshUtil.pivot("Torn", root)
+			holder.visible = false
+			_tear(mi, holder, _rest_pos[root], torn_mats)
 	for id: StringName in PARTS:
 		if not String(id).begins_with("plate"):
 			skin_meshes[id] = [body_mesh]
@@ -497,6 +512,8 @@ func _apply_gore() -> void:
 	var g: float = VfxManager.gore_scale()
 	for m: ShaderMaterial in _skin_mats + [_hide, _belly, _wound, _core_mat]:
 		m.set_shader_parameter(&"gore", g)
+	for t: Node3D in _torn.values():
+		t.visible = g > 0.0
 	_wound.set_shader_parameter(&"base_color", Color(0.45, 0.05, 0.05) if g > 0.0 else Color(0.1, 0.095, 0.09))
 	_wound.set_shader_parameter(&"emission_energy", 0.4 if g > 0.0 else 0.0)
 	_wound.set_shader_parameter(&"has_skin_tex", g > 0.0)
@@ -631,7 +648,7 @@ func pose(delta: float, gait: float, look: Vector3, stagger: float, collapse: fl
 	# The heart's light beats with MasterOrganic's beat() (shader TIME ~ ticks).
 	var f: float = fposmod(fmod(Time.get_ticks_msec() * 0.001, 3600.0) * 0.75 + _skin_seed, 1.0)
 	var heart: float = exp(-f * 11.0) + (0.6 * exp(-(f - 0.24) * 13.0) if f >= 0.24 else 0.0)
-	_core_light.light_energy = _core_glow * (0.35 + 1.1 * heart)
+	_core_light.light_energy = _core_glow * life * (0.35 + 1.1 * heart)
 	# The rib cage heaves with each breath.
 	for rib: Node3D in ribs:
 		rib.rotation.y = -float(rib.get_meta(&"side")) * (_core_open * 1.3 + (breath * 0.5 + 0.5) * (0.03 + 0.04 * _hurt))
@@ -937,6 +954,7 @@ func detach(root: Node3D, container: Node, mass: float, push: Vector3) -> RigidB
 		torn.resize(PARTS.size())
 		torn.fill(0.85)
 		mat.set_shader_parameter(&"part_damage", torn)
+		mat.set_shader_parameter(&"life", 0.0)
 		copy.material_override = mat
 		copy.layers = mi.layers
 		copy.set_instance_shader_parameter(&"seed", mi.get_instance_shader_parameter(&"seed"))
@@ -944,6 +962,10 @@ func detach(root: Node3D, container: Node, mass: float, push: Vector3) -> RigidB
 			copy.set_instance_shader_parameter(&"cap", mi.get_instance_shader_parameter(&"cap"))
 		copy.transform = xf.affine_inverse() * mi.global_transform * Transform3D(Basis(), centre)
 		rb.add_child(copy)
+		if _torn.has(mi):
+			var at: Transform3D = xf.affine_inverse() * _torn[mi].global_transform
+			_torn[mi].reparent(rb)
+			_torn[mi].transform = at
 		var cs := CollisionShape3D.new()
 		var hull := ConvexPolygonShape3D.new()
 		hull.points = baked.get_meta(&"hull")
@@ -1032,6 +1054,26 @@ static func _cut_disc(mesh: Mesh) -> Vector4:
 		d.append(c.distance_to(Vector3(uv[i].x, uv[i].y, uv2[i].x)))
 	d.sort()
 	return Vector4(c.x, c.y, c.z, d[int(d.size() * 0.8)] if not d.is_empty() else 0.0)
+
+
+## Ripped muscle, a snapped bone and rags of hide (tools/kaiju/stump.sculta)
+## over a cut `face`, in bind space like the skin; `holder`, at `rest` there,
+## shows it once the limb is off.
+func _tear(face: MeshInstance3D, holder: Node3D, rest: Vector3, mats: Dictionary[String, ShaderMaterial]) -> void:
+	var cut: Vector4 = face.get_instance_shader_parameter(&"cap")
+	var out := Vector3.ZERO
+	for n: Vector3 in face.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL] as PackedVector3Array:
+		out += n
+	out = out.normalized()
+	var down: Vector3 = Vector3.DOWN.slide(out).normalized()
+	var xf := Transform3D(Basis(out.cross(down), out, down) * Basis.from_scale(Vector3.ONE * cut.w), Vector3(cut.x, cut.y, cut.z))
+	_torn[face] = MeshUtil.pivot("Flesh", holder, -rest)
+	for matter: String in mats:
+		var mi := MeshInstance3D.new()
+		mi.mesh = MeshUtil.from_scene(ContentRegistry.resolve_path("vfx.limb_stump"), matter, xf)
+		mi.material_override = mats[matter]
+		mi.layers = Layers.RENDER_CREATURES
+		_torn[face].add_child(mi)
 
 
 ## The cap shown where `id` was cut off.

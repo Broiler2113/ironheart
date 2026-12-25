@@ -283,7 +283,10 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   600. MasterOrganic layers wounds (fat,
   muscle, bone) and draws cross-sections on cut faces (`instance uniform
   cap`, set from `MonsterBody._cut_disc`; `Cap_*` go with the severed
-  piece). Big mech hits spray oil (`MechStats.oil_spray_damage`,
+  piece); `stump.glb` (`tools/kaiju/stump.sculta`) stands out of both
+  (`_tear`). A layer with a `gib` is a mesh of torn pieces (`gibs.glb`); both
+  come from `tools/derive_gibs.py`. `MonsterBody.life` puts a dead one's
+  lights out. Big mech hits spray oil (`MechStats.oil_spray_damage`,
   `VfxManager.oil_splat`). `quality_capture -- --only=gore` captures the
   gore set alone.
 - P5e Q4 monster animation: `MotionProfile` per plan
@@ -301,8 +304,9 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
 - Mech redesign (user art direction: a sci-fi industrial mech): `MechBody`
   builds on `assets/models/mech/chassis.glb` (`tools/fetch_mech.py`, then
   `tools/derive_mech.py`: UNIT 666's hull, pelvis and legs with the Mech
-  Character's forearms, fists, punch rods and thigh struts; one node per
-  piece with its origin on its pivot). Pieces wear `armor_plate.gdshader` on
+  Character's forearms, punch rods and thigh struts and the fists of
+  `tools/mech/fist.sculta`; one node per piece with its origin on its
+  pivot). Pieces wear `armor_plate.gdshader` on
   their texture set (`assets/textures/mech/<set>_<map>.png`) tinted by the
   paint. `MechBody.plates` wear a component's marks, `MechBody.armor` flies
   off when its armor is gone, `hull_meshes` are on `Layers.RENDER_OWN_HULL`

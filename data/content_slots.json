@@ -4142,7 +4142,7 @@
       "manifest_ids": [
         "authored_sfx_mech"
       ],
-      "path": "res://assets/audio/sfx/mech/boost.wav",
+      "path": "res://assets/audio/sfx/mech/boost_01.wav",
       "priority": 2,
       "slot_id": "sfx.boost",
       "status": "real"
@@ -4186,7 +4186,7 @@
       "manifest_ids": [
         "authored_sfx_impacts"
       ],
-      "path": "res://assets/audio/sfx/impacts/air_slam.wav",
+      "path": "res://assets/audio/sfx/impacts/air_slam_01.wav",
       "priority": 2,
       "slot_id": "sfx.air_slam",
       "status": "real"
@@ -4351,7 +4351,7 @@
       "manifest_ids": [
         "authored_sfx_impacts"
       ],
-      "path": "res://assets/audio/sfx/impacts/shock_zap.wav",
+      "path": "res://assets/audio/sfx/impacts/shock_zap_01.wav",
       "priority": 2,
       "slot_id": "sfx.shock_zap",
       "status": "real"
@@ -4373,7 +4373,7 @@
       "manifest_ids": [
         "authored_sfx_impacts"
       ],
-      "path": "res://assets/audio/sfx/impacts/shield_block.wav",
+      "path": "res://assets/audio/sfx/impacts/shield_block_01.wav",
       "priority": 2,
       "slot_id": "sfx.shield_block",
       "status": "real"
@@ -4450,7 +4450,7 @@
       "manifest_ids": [
         "authored_sfx_cockpit"
       ],
-      "path": "res://assets/audio/sfx/cockpit/glass_splat.wav",
+      "path": "res://assets/audio/sfx/cockpit/glass_splat_01.wav",
       "priority": 2,
       "slot_id": "sfx.glass_splat",
       "status": "real"
@@ -4670,7 +4670,7 @@
       "manifest_ids": [
         "authored_sfx_monsters"
       ],
-      "path": "res://assets/audio/sfx/monsters/acid_spit.wav",
+      "path": "res://assets/audio/sfx/monsters/acid_spit_01.wav",
       "priority": 2,
       "slot_id": "sfx.acid_spit",
       "status": "real"
@@ -4692,7 +4692,7 @@
       "manifest_ids": [
         "authored_sfx_monsters"
       ],
-      "path": "res://assets/audio/sfx/monsters/claw_swipe.wav",
+      "path": "res://assets/audio/sfx/monsters/claw_swipe_01.wav",
       "priority": 2,
       "slot_id": "sfx.claw_swipe",
       "status": "real"
@@ -4736,7 +4736,7 @@
       "manifest_ids": [
         "authored_sfx_monsters"
       ],
-      "path": "res://assets/audio/sfx/monsters/stomp.wav",
+      "path": "res://assets/audio/sfx/monsters/stomp_01.wav",
       "priority": 2,
       "slot_id": "sfx.stomp",
       "status": "real"
@@ -5220,7 +5220,7 @@
       "manifest_ids": [
         "authored_sfx_impacts"
       ],
-      "path": "res://assets/audio/sfx/impacts/impact_rumble.wav",
+      "path": "res://assets/audio/sfx/impacts/impact_rumble_01.wav",
       "priority": 2,
       "slot_id": "sfx.impact_rumble",
       "status": "real"
@@ -5663,6 +5663,17 @@
       "path": "res://assets/models/monsters/gibs.glb",
       "priority": 4,
       "slot_id": "vfx.gore_chunks",
+      "status": "real"
+    },
+    {
+      "category": "vfx",
+      "fallback_path": "res://scripts/monster/monster_body.gd",
+      "manifest_ids": [
+        "kaiju_stump"
+      ],
+      "path": "res://assets/models/monsters/stump.glb",
+      "priority": 4,
+      "slot_id": "vfx.limb_stump",
       "status": "real"
     },
     {

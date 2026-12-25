@@ -94,6 +94,16 @@ vec3 blood_at(float age) {
 	return mix(blood_venous, blood_dried, clamp((age - venous_time) / dry_time, 0.0, 1.0));
 }
 
+// Dirt thrown against the glass: crumbs, one at most in a cell of p.
+float crumbs(vec2 p, float share) {
+	p += (noise(p * 3.1) - 0.5) * 0.35;  // none is round
+	vec2 g = floor(p);
+	vec2 off = fract(p) - 0.5 - (vec2(hash(g + 3.1), hash(g + 7.7)) - 0.5) * 0.5;
+	float big = hash(g + 1.7);
+	float r = 0.07 + 0.3 * big * big;
+	return step(hash(g), share) * (1.0 - smoothstep(r * 0.6, r, length(off)));
+}
+
 // Lays a film over what is on the glass already.
 void over(inout vec4 dst, vec3 col, float a) {
 	float sum = a + dst.a * (1.0 - a);
@@ -134,8 +144,9 @@ void fragment() {
 		over(c, vec3(0.3, 0.24, 0.17), haze * 0.5);
 	}
 	if (dirt > 0.001) {
-		float mud = smoothstep(1.0 - dirt * 0.75, 1.08 - dirt * 0.75, fbm(p * 5.0 + 5.3)) * keep;
-		over(c, vec3(0.08, 0.055, 0.03), mud * 0.65);
+		float thick = dirt * smoothstep(0.25, 0.7, fbm(p * 3.0 + 5.3));  // it comes in sprays, not as a sheet
+		float mud = max(crumbs(p * 38.0, thick * 0.4), crumbs(p * 95.0 + 9.0, thick * 0.7)) * keep;
+		over(c, vec3(0.07, 0.05, 0.03) * (0.5 + noise(p * 60.0)), mud * 0.9);
 	}
 	float resid = streaks + (1.0 - keep) * blood * residue;
 	if (resid > 0.001) {

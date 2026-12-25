@@ -1151,19 +1151,21 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   a sci-fi industrial mech).** `tools/derive_mech.py` builds
   `assets/models/mech/chassis.glb` from UNIT 666 (CC-BY 4.0: hull, pelvis,
   legs, shoulder pads; scaled x3 to 26.6 m, its guns left out) and the Mech
-  Character model (CC0: forearms, fists curled from its rig, upper arms as
-  the punch rods, thighs as the struts under UNIT 666's thigh shells). The
+  Character model (CC0: forearms, upper arms as the punch rods, thighs as
+  the struts under UNIT 666's thigh shells); the closed iron fists are our
+  own, modelled in Sculta (`tools/mech/fist.sculta`). The
   hull is cut at its waist (15 m) into the turning hull and the fixed
   pelvis. The rig follows the model: hips 10.8 m (were 14), knees 5.9 m,
   shoulders 10.85 m out at 19.6 m (were 7.4 m out at 23.3 m); the cockpit
   anchor, the torso pivot and the elbow and fist offsets are unchanged.
   The hull no longer pitches: the cockpit (upper pivot) pitches and the arms
   pitch at their shoulders, so the pads stay on their sockets. A punch
-  swings the arm 0.5 rad inward and 0.5 rad up (were 0.32 and 0.26), so a
-  thrown fist crosses the windshield (21 degrees aside, 11 down) and lands
-  higher on a kaiju. The legs and hull are wider than the 5.5 m collision
-  capsule, which is unchanged (the mech plows through buildings, and a
-  wider capsule would change how it moves in the packed streets).
+  swings the arm 0.5 rad inward and 0.22 rad up, so a thrown fist crosses the
+  windshield, and turns the forearm over (`MechBody.PUNCH_ROLL`), or the gun on
+  it would hide the fist from the pilot. The legs and hull are wider than the
+  5.5 m collision capsule, which is unchanged (the mech plows through
+  buildings, and a wider capsule would change how it moves in the packed
+  streets).
 - **P5.32 Marks and flying armor are separate pieces.** `MechBody.plates`
   is the piece that wears a component's marks (the hull carries cockpit,
   torso and reactor marks together, up to the shader's 32), `MechBody.armor`
@@ -1581,7 +1583,7 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
 
 ### P7e R2 audio (v2.4 R2)
 
-- All 189 files under `assets/audio/` are cut from real recordings: 147 from
+- All 295 files under `assets/audio/` are cut from real recordings: 172 from
   Freesound (CC0 or CC-BY, its high quality previews) and seven pieces by
   Kevin MacLeod (CC-BY). `tools/fetch_audio.py` lists and downloads them into
   `assets/_source/`; `tools/derive_audio.py` holds one recipe per sound
@@ -1602,6 +1604,13 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   fade over each other by phase (`SoundBank.music_levels`), and each is long
   enough not to wear out (114 to 138 s against 16 s).
 - Comms stay sound-only: radio squelch and handset clicks, no speech.
+- User request (a sound designer's reel): nothing that repeats may sound like
+  a machine gun of one sample. What is heard often (steps, shots, blows, hits,
+  splats on the glass, debris, explosions) has six takes, made of different
+  recordings and different hits of one, shuffled so that none follows itself
+  (`AudioStreamRandomizer`), and every such sound rolls its pitch and its
+  volume anew (`pitch_jitter`, `volume_jitter`). Alarms and the interface keep
+  their exact sound: those are signals.
 
 ### P7f R4/R8 nature, terrain and biome kits (v2.4 R8)
 
@@ -1815,7 +1824,9 @@ into crowds, street lamps that light the streets.
   they fled, hide in doorways, or stand (`AmbientConfig`: `nerve`,
   `ruthless`, `dodge`, `patience`, `abandon_chance`, `hide_chance`). A few
   drivers do not brake for a crowd. Everyone lives in 1,000 cars and 3,400
-  people within 450 m of the player; who falls behind is brought back ahead,
+  people within 450 m of the player, the first crowds thickest round them (265
+  people in the window's view of the main crossing instead of 130, for the same
+  cost); who falls behind is brought back ahead,
   out of sight. The far rings have none.
 - A person run over, stepped on or blown up leaves a body, a pool and
   splats, a car that hits one trails blood behind its wheels
@@ -1934,7 +1945,9 @@ cabin. Three things keep the outside out now:
 - A kaiju's skin gives way (`pressed` in `master_organic.gdshader`): what comes
   nearer than 2 m to the pilot's eye flattens against the outside of the
   window, and round the hull further aside. It looks like flesh pressed on
-  glass. Only the picture bends: hitboxes stay where they are.
+  glass. Only the picture bends: hitboxes stay where they are. Skin that runs
+  on behind the pilot is stretched from there through the cabin, and is not
+  drawn.
 - The player's mech has a second collision shape round its cabin (a 7.2 m
   ball). Looking down tips the whole upper hull forward, and the old capsule
   let a wall come within 0.3 m of the pilot's eye. Buildings now stop the mech
@@ -1991,9 +2004,23 @@ water no longer shows its whole bed.
 - The kaiju looked like a pale toy by day: its hides are darker, their scales
   also lie over it ten times as large (the size of cars), raw meat is darker,
   and wet skin is never smoother than 0.2 (its round growths were chrome balls).
+- A torn-off limb left a flat painted disc. Ripped muscle, a snapped bone and
+  rags of hide (`tools/kaiju/stump.sculta`) stand out of both cut faces now
+  (`MonsterBody._tear`; none with gore Off). A dead kaiju's heart stops and its
+  lights go out (`MonsterBody.life`), a torn-off piece's at once.
+- A kaiju that roars throws its head back: close up, only its chin showed. In
+  the finisher the mech's fist sinks between the ribs just before the blow.
+- The glare of the eyes and the heart lay on the skin round them as rows of
+  dots, the steps of the engine's scattering blur: what glows does not scatter.
+- Dirt on the glass is grit; it was a brown film.
+- After a panic the streets stayed half empty: half the places tried for a car
+  to come back at lay in plain view. They are picked out of sight now
+  (`AmbientSim._unseen`).
 - The rim light is a thin edge: as wide as it was, it made jelly of a body by
-  day and a hologram by night. At night the lamplit street throws its light up
-  at what stands in it instead (`street_glow` in `rim_light.gdshaderinc`).
+  day and a hologram by night. The day's is weaker still, and torn flesh has
+  none: all edges, it turned to white foil. At night the lamplit street
+  throws its light up at what stands in it instead (`street_glow` in
+  `rim_light.gdshaderinc`).
 - The window's own veil is 1.2 % instead of 4 %, and the day has a little more
   exposure and contrast: the view was milky.
 - The sky flashed white for one frame whenever the performance governor

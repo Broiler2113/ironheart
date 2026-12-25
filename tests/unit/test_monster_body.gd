@@ -105,6 +105,8 @@ func test_severed_arm_detaches_as_a_falling_rigid_body() -> void:
 		if v is Vector4 and (v as Vector4).w > 0.0:
 			caps += 1
 	assert_eq(caps, 1, "the severed arm takes its own cut face")
+	assert_true(monster.body._torn[stump].is_visible_in_tree(), "torn flesh stands out of the stump")
+	assert_eq(monster.body._torn.values().filter(func(t: Node3D) -> bool: return rb.is_ancestor_of(t) and t.is_visible_in_tree()).size(), 1, "and out of the arm")
 	for a: Area3D in monster.body.hitboxes[&"left_arm"]:
 		assert_eq(a.collision_layer, 0, "severed hitboxes are off")
 	for c: Dictionary in monster.target_candidates():
@@ -202,6 +204,7 @@ func test_gore_setting_reaches_skin_and_stumps() -> void:
 	for e: StringName in EffectLibrary.ORGANIC:
 		assert_eq(_grew(before, e), 0, "no %s when severing with gore Off" % e)
 	assert_eq(_grew(before, &"decal_pool"), 0)
+	assert_false(monster.body._torn[monster.body.stump_mesh(&"left_arm")].visible, "and no torn flesh")
 	_gore(saved)
 
 

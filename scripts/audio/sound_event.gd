@@ -4,10 +4,11 @@ extends Resource
 
 @export var id: StringName = &""
 @export var stream: AudioStream = null
-@export var variants: Array[AudioStream] = []  ## optional multi-variant pool wrapped in AudioStreamRandomizer
+@export var variants: Array[AudioStream] = []  ## several takes, shuffled: never the same one twice in a row
 @export var bus: StringName = &""
 @export var volume_db: float = 0.0
 @export var pitch_jitter: float = 0.0  ## random pitch spread, fraction of 1
+@export var volume_jitter: float = 0.0  ## random volume spread, dB each way
 @export var min_interval: float = 0.0  ## seconds before it may play again
 @export var max_voices: int = 0  ## 0 = unlimited up to bus/global cap
 @export var loop: bool = false

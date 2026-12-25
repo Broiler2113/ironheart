@@ -13,6 +13,11 @@ enum Result { NONE, PULL, RIPPED, SLIPPED, THRUST, DONE }
 const MELEE: int = 1
 const BUNKER: int = 2
 
+## The fist sinks in this long before the blow goes off (s), and comes back
+## to the guard over the recovery's last part.
+const SINKS: float = 0.2
+const RETURNS: float = 0.5
+
 var stats: MechStats = null
 var state: int = State.NONE
 var part: StringName = &""
@@ -103,13 +108,14 @@ func update(delta: float, melee: bool, bunker: bool) -> int:
 
 ## Arm pose (MechBody.pose_arms: left extension, right extension, spike).
 ## Grappling: both arms out, each jerking back on its pull. Finisher: the
-## left arm draws back through the charge, then drives the spike in.
+## left arm draws back through the charge, sinks in, then drives the spike.
 func arm_pose() -> Vector3:
 	if state == State.GRAPPLE:
 		return Vector3(0.85 - 0.6 * _yank[0], 0.85 - 0.6 * _yank[1], 0.0)
 	if state == State.FINISHER:
 		if _thrust_done:
-			return Vector3(1.0, 0.4, 1.0)
-		var c: float = charge()
-		return Vector3(-0.3 * lock_progress() - 0.7 * c, 0.4 * lock_progress(), -c)
+			return Vector3(1.0, 0.4, 1.0) * clampf((thrust_time() + stats.finisher_recover_time - time) / RETURNS, 0.0, 1.0)
+		var c: float = clampf((time - stats.finisher_lock_time) / (stats.finisher_charge_time - SINKS), 0.0, 1.0)
+		var out: float = clampf((time - thrust_time() + SINKS) / 0.08, 0.0, 1.0)
+		return Vector3(lerpf(-0.3 * lock_progress() - 0.7 * c, 1.0, out), 0.4 * lock_progress(), -c)
 	return Vector3.ZERO

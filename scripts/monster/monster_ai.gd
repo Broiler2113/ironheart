@@ -233,12 +233,17 @@ func _roar_moment() -> void:
 	b.act_target[MonsterBody.Act.REAR] = 0.9 if t > 0.6 else 0.4
 	b.jaw_open = 1.0 if t > 0.8 else 0.2
 	b.eye_flare = 1.0
-	monster.look_target = monster.global_position + _forward() * 40.0 + Vector3(0.0, 90.0, 0.0)
+	monster.look_target = _sky()
 	if t > 1.0 and not _roared:
 		_roared = true
 		_impact(&"roar", monster.body.head.global_position)
 		if brain.state == MonsterBrain.State.PHASE_TRANSITION and brain.phase == 2 and _roar:
 			_spawn_ring(_roar, monster.body.head.global_position)
+
+
+## Where it throws its head to roar.
+func _sky() -> Vector3:
+	return monster.global_position + _forward() * 40.0 + Vector3(0.0, 90.0, 0.0)
 
 
 ## Phase 2 set piece (spec 8.6): the monster smashes the nearest standing
@@ -727,6 +732,7 @@ func _pose(a: AttackStats, active: bool, t: float) -> void:
 		&"roar":
 			b.act_target[MonsterBody.Act.REAR] = 0.9 if active else 0.6
 			b.jaw_open = 1.0 if active else 0.3
+			monster.look_target = _sky()
 		&"grab":
 			b.act_target[MonsterBody.Act.RAISE_L + _arm] = 0.0 if active else 0.6
 			b.act_target[MonsterBody.Act.REACH_L + _arm] = 1.0 if active else 0.0

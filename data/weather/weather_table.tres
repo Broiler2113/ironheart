@@ -322,7 +322,7 @@ air = 0.00012
 window_glow = 0.12
 street_light = 0.0
 rim_color = Color(0.86, 0.94, 1.0, 1)
-rim_energy = 1.0
+rim_energy = 0.3
 glow_from = 1.6
 
 [sub_resource type="Resource" id="t_dusk"]

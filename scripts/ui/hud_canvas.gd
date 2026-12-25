@@ -900,6 +900,9 @@ func _edge_arrow(p: Vector2, label: String, col: Color) -> void:
 	var at: Vector2 = _on_pane(p)
 	if window.grow(-24.0).has_point(p) or at.distance_to(dead) < 120.0:
 		return
+	var compass: Rect2 = nav.grow(20.0)
+	if compass.has_point(at):  # beside it
+		at.x = compass.position.x if at.x < compass.get_center().x else compass.end.x
 	var dir: Vector2 = (p - at).normalized() if p.distance_squared_to(at) > 1.0 else (at - dead).normalized()
 	_wedge(at, dir, 13.0, col)
 	_tag(at - dir * 18.0 + Vector2(0.0, -10.0), label, col, 15, true, 0.5 + 0.5 * dir.x)

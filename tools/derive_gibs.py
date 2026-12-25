@@ -1,7 +1,8 @@
 """What is torn out of a kaiju: tools/kaiju/gibs.sculta packed into two meshes,
 Flesh and Bone, that hold all their shapes at once (gib.gdshader shows each
 particle one of them). A corner's U is its shape's number plus what it is made
-of (.1 flesh, .5 hide, .9 bone).
+of (.1 flesh, .5 hide, .9 bone). And what is left where a limb came off:
+tools/kaiju/stump.sculta, a mesh per matter (Flesh, Bone, Hide).
 
   blender -b --factory-startup --python tools/derive_gibs.py
 """
@@ -19,6 +20,7 @@ import sculta
 OUT = os.path.join(ROOT, "assets", "models", "monsters", "gibs.glb")
 MATTER = {"flesh": 0.1, "hide": 0.5, "bone": 0.9}
 FACES = {"flesh": 260, "bone": 60}  # a shape's
+STUMP_FACES = {"flesh": 5500, "hide": 2600, "bone": 700}
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 kinds = {"flesh": [], "bone": []}
@@ -51,3 +53,19 @@ for kind, obs in kinds.items():
     print("GIBS", kind, len(obs[0].data.polygons), "triangles")
     obs[0].select_set(False)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_materials="NONE", export_animations=False)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+for name, me in sculta.parts(os.path.join(ROOT, "tools", "kaiju", "stump.sculta")).items():
+    ob = bpy.data.objects.new(name.capitalize(), me)
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    ob.modifiers.new("tri", "TRIANGULATE")
+    ob.modifiers.new("less", "DECIMATE").ratio = STUMP_FACES[name] / sum(len(p.vertices) - 2 for p in me.polygons)
+    bpy.ops.object.convert(target="MESH")
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    ob.data.use_auto_smooth = name == "bone"
+    ob.data.auto_smooth_angle = math.radians(50)
+    print("STUMP", ob.name, len(ob.data.polygons), "triangles")
+bpy.ops.export_scene.gltf(filepath=OUT.replace("gibs", "stump"), export_format="GLB", export_materials="NONE", export_animations=False)

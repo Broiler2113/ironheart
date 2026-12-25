@@ -1392,9 +1392,7 @@ func _build_shield() -> void:
 	_shield_mat = ShaderMaterial.new()
 	_shield_mat.shader = load("res://shaders/shield.gdshader") as Shader
 	_shield_mat.set_shader_parameter(&"arc_cos", cos(deg_to_rad(stats.shield_arc_deg * 0.5)))
-	var model: Node = (load(SHIELD_MODEL) as PackedScene).instantiate()
-	_shield_mesh = MeshUtil.add((model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh, _shield_mat, body.upper_pivot)
-	model.free()
+	_shield_mesh = MeshUtil.add(MeshUtil.from_scene(SHIELD_MODEL), _shield_mat, body.upper_pivot)
 	_shield_mesh.name = "Shield"
 	_shield_mesh.scale = Vector3.ONE * stats.shield_radius
 	_shield_mesh.extra_cull_margin = stats.shield_radius * 0.3  # plates on their way in

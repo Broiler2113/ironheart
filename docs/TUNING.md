@@ -745,7 +745,7 @@ of sight.
 | abandon_radius, abandon_chance | Drivers this close to the danger (m) may leave the car at once | 60 – 150, 0 – 0.6 |
 | hide_chance, hide_reach | Chance to run into the nearest house, and how far off it may be (m) | 0 – 0.6, 4 – 15 |
 | stragglers | How many still come to where there is something to run from, of those who would when all is well | 0 – 0.5 |
-| evacuees | People a second who run out of the houses round the monster | 0 – 15 |
+| evacuees | People a second who run out of the houses round the monster | 0 – 30 |
 | calm_time | Seconds without a danger in reach until they mind the rules again | 6 – 30 |
 | walk_rate, run_rate | Animation cycles a second | 0.8 – 1.2, 1.2 – 2 |
 | car_models | Which of `prop_car.glb`'s nine cars drive about, each as often as it is listed | — |
@@ -1025,13 +1025,15 @@ in four phases, with a set piece at each phase change (`ApexDirector`).
 
 ## Audio — `data/audio/sound_bank.tres` (`SoundBank`, `SoundEvent`)
 
-Each event: `bus`, `volume_db`, `pitch_jitter`, `min_interval` (s before it
+Each event: `bus`, `volume_db`, `pitch_jitter` and `volume_jitter` (fraction
+and dB each way, rolled anew each time), `min_interval` (s before it
 may play again), `max_voices` (per-event concurrent voice cap; 0 unlimited),
 `loop`, 3D `unit_size` (m at full volume) and
 `max_distance`, and size scaling: `play(id, size)` scales the volume by
 size / `size_ref` and the pitch by (`size_ref` / size) ^ `size_pitch`;
 sizes under `min_size` stay silent. `stream` is its recording, `variants`
-several takes, one picked at random. The recordings are cut and layered by the
+several takes, shuffled so that none plays twice in a row (what repeats a
+lot has six). The recordings are cut and layered by the
 recipes in `tools/derive_audio.py`.
 `SoundBank.events` holds them all, keyed by name.
 
@@ -1720,8 +1722,8 @@ High are settings per device (`Settings.aim_assist_mouse` default Low,
 
 Spec v2.2 4.5. Every monster surface wears `shaders/master_organic.gdshader`
 built from one of these (`hide_scaled`, `hide_rock`, `hide_volcanic`,
-`hide_membrane`, `belly`, `bone`, `claw`, `plate`, `gum`, `wound`, `core`,
-`eye`). Texture sets are real CC0 maps in `assets/textures/materials/`
+`hide_membrane`, `belly`, `bone`, `claw`, `plate`, `gum`, `wound`, `torn`,
+`core`, `eye`). Texture sets are real CC0 maps in `assets/textures/materials/`
 (`tools/fetch_organic.py`); `base_color` is the set's mean colour (the
 shader divides the map by its 1x1 mip). The skin hue replaces `base_color` on the hide
 and belly; the biome adds dirt and wetness, an elemental ability recolours

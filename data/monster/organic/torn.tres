@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="OrganicMaterialDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/organic_material_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+texture_set = "flesh_hide"
+detail_set = "lava_crust"
+base_color = Color(0.12, 0.007, 0.01, 1)
+tint_strength = 0.8
+roughness = 0.75
+specular = 0.3
+uv_scale = 0.3
+detail_uv_scale = 0.4
+detail_strength = 0.4
+normal_strength = 1.0
+parallax_depth = 0.0
+scar_amount = 0.0
+dirt_amount = 0.0
+dirt_color = Color(0.11, 0.09, 0.07, 1)
+mucus_amount = 0.0
+growth_amount = 0.0
+growth_color = Color(0.2, 0.24, 0.1, 1)
+wetness = 0.1
+cavity_wetness = 0.15
+sss_strength = 0.3
+sss_color = Color(0.5, 0.04, 0.02, 1)
+sss_depth = 0.6
+rim = 0.0
+rim_tint = 0.5
+emission_color = Color(0, 0, 0, 1)
+emission_energy = 0.0
+wounds = true
+tumor_amount = 0.0
+tumor_scale = 0.22
+pulse_rate = 0.75
+pulse_swell = 0.0
+pulse_glow = 0.0
+fissure_amount = 0.0
+fissure_scale = 0.4
+flay_amount = 0.0
+fissure_glow = 0.0
+vessel_amount = 0.7
+vessel_color = Color(0.03, 0.004, 0.006, 1)
+bruise_amount = 0.8
+bruise_color = Color(0.045, 0.004, 0.005, 1)
+pustule_amount = 0.0
+pustule_color = Color(0, 0, 0, 1)

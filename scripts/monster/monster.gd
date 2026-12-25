@@ -326,6 +326,7 @@ func _die() -> void:
 	if stats.size_class == &"large":  # spec 8.1: a Large death rains blood over the streets
 		VfxManager.spray(&"blood_storm", global_position, Vector3.DOWN, spray_scale())
 	_fall_side = _fall_side_toward_city()
+	create_tween().tween_property(body, ^"life", 0.0, 5.0)
 	Events.camera_trauma.emit(1.0, global_position)
 	Events.monster_died.emit()
 

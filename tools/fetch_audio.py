@@ -33,6 +33,7 @@ LICENSES = {  # sound page license link -> manifest license
 SOUNDS = {
     # weapons
     "hmg": 165394, "gunshot": 415912,
+    "cannon_boom": 186930, "cannon_deep": 853281, "cannon_short": 758072,
     "handgun": 423114, "cannon": 187767, "tank": 239135,
     "cannon2": 448002, "shotgun": 773873, "shotgun_clink": 418435,
     "grenade": 609587, "minigun": 153492,
@@ -47,12 +48,13 @@ SOUNDS = {
     "metal_hit": 338969, "pipe_hit": 244983, "big_impact": 430977,
     "punch": 493916, "sword_hit": 536104, "metal_impact": 530486,
     "anvil": 103632, "metal_drop": 872962,
+    "sword_hits": 481962, "tube_hits": 648403, "blunt_hits": 365574,
     "girders": 675486, "groan": 481787, "clamp": 123253,
     "chair_hydraulic": 180480,
     "servos": 177153, "ratchet": 591529,
     # mech
     "robot_step1": 813056, "robot_step2": 813053,
-    "robot_step5": 815039,
+    "robot_step5": 815039, "prime_steps": 789961, "robot_walk": 837389,
     "mains_hum": 733736, "tube_hum": 541812,
     "wind": 205966, "steam_hiss": 119741, "air_release": 457294,
     "charging": 257229, "charge_up": 610361,
@@ -62,10 +64,10 @@ SOUNDS = {
     "buzzer": 832414, "alarm_siren": 420661, "bad_beep": 216090,
     "bleep": 429677, "lock_on": 189327, "powerup": 132560,
     "ui_done": 277031, "wipers": 134964, "crack_crunch": 422623,
-    "ice_break": 329744, "wet_splat": 446115, "click": 213148,
+    "ice_break": 329744, "wet_splat": 446115, "splatter": 204027, "click": 213148,
     "ui_click": 536108,
     # impacts and effects
-    "mud_splat": 445109, "squirt": 167073, "gore_splat": 414296,
+    "mud_splat": 445109, "squirt": 167073, "gore_splat": 414296, "squish_stabs": 851648,
     "bones": 333910, "acid_bubble": 202094, "zap": 315918,
     "electricity": 398274, "sparks": 32682, "force_field": 702771,
     "force_field2": 702772, "bell": 411749, "emp": 110564,
@@ -114,7 +116,7 @@ MUSIC = {
 
 def get(url: str) -> tuple:
     """The response's bytes and final URL."""
-    for wait in (5, 20, 60, 0):  # Freesound answers 403 to bursts of requests
+    for wait in (5, 20, 60, 120, 240, 0):  # Freesound answers 403 to bursts of requests
         try:
             r = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300)
             return r.read(), r.geturl()
@@ -153,6 +155,7 @@ def main() -> None:
         path = source_path(key)
         old = entries.get(mid)
         if old is None or missing(path):
+            time.sleep(8)
             data, page = get("https://freesound.org/s/%d/" % sid)
             html = data.decode("utf-8", "replace")
             m = re.search(r'title="Go to the full license text" href="https?://([^"]+?)/?"', html)

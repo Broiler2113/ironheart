@@ -1,24 +1,28 @@
 """Derive the player's mech chassis (spec v2.4: derived processing of real
-models, kitbashed) from UNIT 666 (hull, pelvis, legs, shoulder pads) and the
-Mech Character model (forearms, fists, punch rods, thigh struts).
+models, kitbashed) from UNIT 666 (hull, pelvis, legs, shoulder pads), the
+Mech Character model (forearms, punch rods, thigh struts) and our own iron
+fists (tools/mech/fist.sculta).
 
     blender -b --factory-startup --python tools/derive_mech.py
 
 Run tools/fetch_mech.py first. UNIT 666 is turned to face Godot's -Z and scaled
 x3; its hull is cut at the waist into the turning hull and the pelvis; its guns
-are left out. The Mech Character's fingers are curled into fists and its arm
-and thigh pieces are cut out by their bones, turned and scaled onto the joints.
+are left out. The Mech Character's arm and thigh pieces are cut out by their
+bones, turned and scaled onto the joints.
 Every piece is one node whose origin is the MechBody pivot it rides on.
 
 Writes assets/models/mech/chassis.glb, assets/textures/mech/<set>_<map>.png
 (sets unit_body, unit_attach, mech_char; maps albedo, normal, orm, emission)
 and the mech_chassis entry of assets/ASSET_MANIFEST.json.
 """
-import bpy, bmesh, os, math, json, zipfile, tempfile, hashlib, datetime
+import bpy, bmesh, os, sys, math, json, zipfile, tempfile, hashlib, datetime
 import numpy as np
 from mathutils import Vector, Matrix
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import sculta
+
 TMP = tempfile.mkdtemp()
 for rel in ("assets/_source/oga_unit666/unit666_low.zip", "assets/_source/oga_mech_character/mech_character.zip"):
     zipfile.ZipFile(os.path.join(ROOT, rel)).extractall(TMP)
@@ -28,8 +32,7 @@ WAIST = 15.0        # hull / pelvis cut (m): the hull's narrowest height
 TORSO_Y = 15.5      # MechBody.TORSO_Y
 ELBOW = (0.0, -2.6, -1.8)  # MechBody.ELBOW (Godot), from the shoulder
 FOREARM = 9.2       # elbow to wrist (m)
-CURL = 80.0         # finger curl (degrees)
-THUMB = (35.0, 55.0)
+PIPE_SPAN = 4.0     # m of a fist's steel one pipe texture covers
 FLIP_UNIT_G = True  # UNIT 666's normal maps are DirectX (green down)
 
 
@@ -176,17 +179,6 @@ bpy.ops.import_scene.fbx(filepath=os.path.join(TMP, "Mech", "Mech.FBX"))
 rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 body = next(o for o in bpy.data.objects if o.type == "MESH" and o.parent == rig)
 body.data.materials[0].name = "mech_char"
-for s in "LR":
-    for f in range(1, 5):
-        for seg in ("", "1"):
-            pb = rig.pose.bones["Bip001 %s Finger%d%s" % (s, f, seg)]
-            pb.rotation_mode = "XYZ"
-            pb.rotation_euler = (0, 0, math.radians(CURL))
-    for seg, a in zip(("", "1"), THUMB):
-        pb = rig.pose.bones["Bip001 %s Finger0%s" % (s, seg)]
-        pb.rotation_mode = "XYZ"
-        pb.rotation_euler = (0, 0, math.radians(a))
-bpy.context.view_layer.update()
 J = {b.name: rig.matrix_world @ b.head_local for b in rig.data.bones}
 dg = bpy.context.evaluated_depsgraph_get()
 posed = bpy.data.meshes.new_from_object(body.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
@@ -224,6 +216,40 @@ def piece_from(mesh, want, name, m, origin):
     pieces[name] = o
 
 
+FIST = sculta.parts(os.path.join(ROOT, "tools", "mech", "fist.sculta"))  # the left one, by paint
+
+
+def fist(s, wrist):
+    """Its parts in one piece, a surface per paint; the right one is its mirror image."""
+    bm = bmesh.new()
+    me = bpy.data.meshes.new("Fist_" + s)
+    for i, (part, mesh) in enumerate(FIST.items()):
+        have = len(bm.faces)
+        bm.from_mesh(mesh)
+        for f in list(bm.faces)[have:]:
+            f.material_index = i
+        paint = part.split(".")[0].lower()
+        me.materials.append(bpy.data.materials.get(paint) or bpy.data.materials.new(paint))
+    if s == "R":
+        bmesh.ops.scale(bm, vec=(-1, 1, 1), verts=bm.verts)
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    uv = bm.loops.layers.uv.verify()
+    for f in bm.faces:  # the pipe steel is not laid on by shader like the paints
+        f.smooth = True
+        n = [abs(c) for c in f.normal]
+        a, b = [k for k in range(3) if k != n.index(max(n))]
+        for lp in f.loops:
+            lp[uv].uv = (lp.vert.co[a] / PIPE_SPAN, lp.vert.co[b] / PIPE_SPAN)
+    bm.to_mesh(me)
+    bm.free()
+    me.use_auto_smooth = True
+    me.auto_smooth_angle = math.radians(32)
+    o = bpy.data.objects.new(me.name, me)
+    o.location = wrist
+    bpy.context.scene.collection.objects.link(o)
+    pieces[me.name] = o
+
+
 def onto(a, b, to_a, to_b, turn=Matrix.Identity(4)):
     """Turn (about a), scale and move so source points a, b land on to_a, to_b."""
     d = (turn.to_3x3() @ (b - a)).normalized()
@@ -241,7 +267,7 @@ for s in "LR":
     b = "Bip001 %s " % s
     arm = onto(J[b + "Forearm"], J[b + "Hand"], el, wr)
     piece_from(posed, [b + "Forearm"], "Forearm_" + s, arm, el)
-    piece_from(posed, [b + "Hand", b + "Finger"], "Fist_" + s, arm, wr)
+    fist(s, wr)
     # The upper arm is the punch piston: rear end at the elbow, reaching forward.
     rod_len = (J[b + "Forearm"] - J[b + "UpperArm"]).length * (FOREARM / (J[b + "Hand"] - J[b + "Forearm"]).length)
     piece_from(posed, [b + "UpperArm"], "Rod_" + s, onto(J[b + "UpperArm"], J[b + "Forearm"], el, el + B(0, 0, -rod_len)), el)
@@ -323,8 +349,8 @@ entries["mech_chassis"] = {
     "date_downloaded": entries.get("mech_chassis", {}).get("date_downloaded", datetime.date.today().isoformat()),
     "local_paths": ["assets/models/mech/chassis.glb"] + written,
     "modifications": "tools/derive_mech.py: UNIT 666 turned, scaled x3, hull cut at the waist and capped, guns left out, "
-                     "pieces grouped per joint; the Mech Character's fingers curled into fists and its forearms, hands, "
-                     "upper arms and thighs cut out by bone and fitted onto the joints; normal maps' green flipped to "
+                     "pieces grouped per joint; the Mech Character's forearms, upper arms and thighs cut out by bone and "
+                     "fitted onto the joints; the fists are our own (tools/mech/fist.sculta); normal maps' green flipped to "
                      "OpenGL; the Mech Character's albedo desaturated to 35% and its ORM map derived from its specular map.",
     "used_in_slots": ["mech.player.chassis"], "approval": "approved", "provenance": "derived",
     "derived_from": ["oga_unit666", "oga_mech_character"],

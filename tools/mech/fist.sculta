@@ -1,0 +1,39 @@
+# The mech's left fist, closed: y ahead, z up, the thumb at +x, the wrist's
+# pivot at the origin (m). Parts are named by the paint they wear.
+def fx(i) = -1.42 + 1.05*i                       # finger i's middle, little finger first
+def fl(i) = [0.86, 1.0, 1.06, 1.0][i]            # and how big it is
+def pin(x, y, z, r, w) = cyl(r, w, segs=20) | rot(0, 90, 0) | move(x, y, z)
+def nut(x, y, z, r) = cyl(r, 0.2, segs=6) | rot(0, 90, 0) | move(x, y, z)
+def slab(sx, sy, sz, w) = box(sx, sy, sz) | bevel("all", w)
+
+_palm = slab(4.0, 3.0, 1.9, 0.22) | move(0.15, 1.3, -0.95)
+_heel = slab(3.2, 1.2, 1.0, 0.2) | move(0.1, 0.5, -2.05)
+_wrist = cyl(1.45, 2.4, segs=28) | rot(-90, 0, 0) | move(0.1, -1.0, -0.95)
+_near = [slab(0.96, 1.3*fl(i), 2.3*fl(i), 0.14) | move(fx(i), 3.72, -1.02) for i in range(4)]
+_mid = [slab(0.92, 2.0, 0.95*fl(i), 0.14) | move(fx(i), 2.85, -2.5) for i in range(4)]
+_tip = [slab(0.84, 0.8, 1.1, 0.14) | move(fx(i), 1.75, -2.0) for i in range(4)]
+_thumb_root = slab(1.15, 2.1, 1.25, 0.18) | rot(-34, 0, -10) | move(2.55, 1.45, -1.75)
+_thumb_near = slab(2.0, 1.12, 1.0, 0.16) | rot(0, -20, -14) | move(1.75, 2.75, -3.1)
+_thumb_tip = slab(1.55, 1.02, 0.86, 0.18) | rot(0, 4, 6) | move(0.15, 2.92, -3.38)
+Dark = union([_palm, _heel, _wrist, _thumb_root, _thumb_near, _thumb_tip] + _near + _mid + _tip) | mat("dark", color=(0.16, 0.18, 0.2), metallic=0.8, roughness=0.5)
+
+# Armour: over the back of the hand, each finger's outside, the thumb's.
+_back = extrude2d([(-1.75, 0.1), (1.95, 0.1), (2.35, 1.9), (2.1, 2.95), (-1.75, 2.95), (-2.1, 1.9)], -0.02, 0.42) | bevel("top_rim", 0.16)
+_ridge = extrude2d([(-0.7, 0.4), (0.95, 0.4), (1.2, 2.5), (-0.95, 2.5)], 0.4, 0.68) | bevel("top_rim", 0.14)
+_strike = [slab(0.8, 0.42, 1.75*fl(i), 0.13) | move(fx(i), 3.72 + 0.65*fl(i) + 0.1, -0.95) for i in range(4)]
+_under = [slab(0.7, 1.45, 0.26, 0.09) | move(fx(i), 2.8, -2.98 - 0.02*i) for i in range(4)]
+_flank = [slab(0.24, 0.85, 1.7, 0.09) | move(2.27, 3.7, -1.0), slab(0.24, 1.3, 0.6, 0.09) | move(2.25, 2.85, -2.45), slab(0.24, 0.85, 1.4, 0.09) | move(-1.95, 3.7, -1.0)]
+_cap = [slab(0.24, 1.5, 0.85, 0.1) | rot(-34, 0, -10) | move(3.12, 1.38, -1.78), slab(1.5, 0.8, 0.24, 0.1) | rot(0, -20, -14) | move(1.95, 2.72, -3.62), slab(1.05, 0.7, 0.22, 0.09) | rot(0, 4, 6) | move(0.1, 2.92, -3.84)]
+Hull = union([_back, _ridge] + _under + _flank + _cap) | mat("hull", color=(0.45, 0.52, 0.58), metallic=0.5, roughness=0.5)
+Accent = union(_strike) | mat("accent", color=(0.75, 0.3, 0.1), metallic=0.4, roughness=0.5)
+
+# Steel: the hinges, their nuts, the rams that close the hand, a hose.
+_knuckles = [pin(fx(i), 2.98, -0.12, 0.6*fl(i), 0.8) for i in range(4)]
+_hinges = [pin(fx(i), 3.78, -2.38, 0.52*fl(i), 0.98) for i in range(4)] + [pin(fx(i), 1.8, -2.48, 0.46, 0.94) for i in range(4)]
+_nuts = [nut(x, y, z, r) for x in [-1.98, 2.28] for (y, z, r) in [(2.98, -0.12, 0.4), (3.78, -2.38, 0.34), (1.8, -2.48, 0.3)]]
+_thumb_pins = [pin(2.68, 2.4, -2.62, 0.62, 1.05), nut(3.24, 2.4, -2.62, 0.36), cyl(0.5, 1.16, segs=20) | rot(8, 0, 0) | move(0.92, 2.86, -3.3), pin(2.45, 0.6, -1.25, 0.72, 1.1), nut(3.04, 0.6, -1.25, 0.42)]
+_rams = [tube([(fx(i)*0.8, -1.5, -2.25), (fx(i)*0.95, 0.35, -2.75)], r=0.27, segs=12) for i in range(4)] + [tube([(fx(i)*0.95, 0.3, -2.74), (fx(i), 1.75, -2.75)], r=0.14, segs=10) for i in range(4)]
+_collars = [pipe(1.78, 1.4, 0.34, segs=28) | rot(-90, 0, 0) | move(0.1, y, -0.95) for y in [-1.7, -0.55]]
+_bolts = [cyl(0.13, 0.12, segs=6) | rot(90, 0, 0) | move(0.1 + 1.6*cos(2*pi*k/12), -0.34, -0.95 + 1.6*sin(2*pi*k/12)) for k in range(12)]
+_hose = tube(bezier([(1.7, -1.6, -1.5), (2.9, -0.9, -2.2), (2.9, 0.1, -2.4), (2.55, 0.7, -2.0)], segs=8), r=0.15, segs=8)
+Pipe = union(_knuckles + _hinges + _nuts + _thumb_pins + _rams + _collars + _bolts + [_hose]) | mat("pipe", color=(0.6, 0.6, 0.6), metallic=0.9, roughness=0.35)

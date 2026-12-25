@@ -74,8 +74,6 @@ func _ready() -> void:
 static func _make_randomizer(ev: SoundEvent) -> AudioStreamRandomizer:
 	var rand_s := AudioStreamRandomizer.new()
 	rand_s.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
-	rand_s.random_pitch = 1.0 + clampf(ev.pitch_jitter, 0.0, 0.25)
-	rand_s.random_volume_offset_db = 0.8
 	for idx: int in ev.variants.size():
 		if ev.variants[idx] != null:
 			rand_s.add_stream(idx, ev.variants[idx], 1.0)
@@ -253,7 +251,7 @@ func _start(p: Variant, ev: SoundEvent, size: float) -> void:
 	var rel: float = size / ev.size_ref if ev.size_ref > 0.0 and size > 0.0 else 1.0
 	p.stream = stream(ev.id)
 	p.bus = ev.bus
-	p.volume_db = ev.volume_db + linear_to_db(clampf(rel, 0.05, 4.0))
+	p.volume_db = ev.volume_db + linear_to_db(clampf(rel, 0.05, 4.0)) + _rng.randf_range(-ev.volume_jitter, ev.volume_jitter)
 	p.pitch_scale = (1.0 + _rng.randf_range(-ev.pitch_jitter, ev.pitch_jitter)) * clampf(pow(1.0 / rel, ev.size_pitch), 0.5, 2.0)
 	p.set_meta(&"t", Time.get_ticks_msec())
 	p.set_meta(&"ev_id", ev.id)

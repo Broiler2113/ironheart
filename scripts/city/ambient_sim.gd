@@ -460,10 +460,15 @@ func _kept() -> int:
 	return cfg.drivers if cars > 0 else 0
 
 
+## How far off, in the direction `way`, nobody can be seen appearing.
+func _unseen(way: Vector2) -> float:
+	return cfg.behind if view.dot(way) < -0.2 else cfg.unseen
+
+
 ## Where the player might see someone appear.
 func _seen(p: Vector2) -> bool:
 	var to: Vector2 = p - centre
-	return to.length() < (cfg.behind if view.dot(to.normalized()) < -0.2 else cfg.unseen)
+	return to.length() < _unseen(to.normalized())
 
 
 ## A cell near `q`, sooner of a wide street; -1 when there is none.
@@ -477,8 +482,10 @@ func _pick(q: Vector2) -> int:
 
 
 func _enter(i: int, anywhere: bool) -> bool:
-	var least: float = 0.0 if anywhere else cfg.behind
-	var c: int = _pick(centre + Vector2.from_angle(_rng.randf() * TAU) * sqrt(lerpf(least * least, cfg.reach * cfg.reach, _rng.randf())))
+	var way := Vector2.from_angle(_rng.randf() * TAU)
+	var least: float = 0.0 if anywhere else _unseen(way)
+	var out: float = cfg.reach * _rng.randf() if anywhere and i >= cars else sqrt(lerpf(least * least, cfg.reach * cfg.reach, _rng.randf()))  # the first crowds are thickest where the player looks
+	var c: int = _pick(centre + way * out)
 	if c < 0:
 		return false
 	var rd: Road = net.roads[floori(c / 1024.0)]
