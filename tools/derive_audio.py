@@ -95,6 +95,8 @@ SFX = {
         "building_groan": (1, 3.0, [("groan", 0.0, 0.55, 1.0), ("girders", 18.6, 0.5, 0.5, 0.5)]),
         "debris_whistle": (1, 1.4, [("falling_bomb", 0.2, 1.3, 1.0)]),
         "debris_impact": (3, 1.3, [("debris_big", 0.01, 0.9, 1.0), ("falling_rock", (1.27, 1.78, 3.08), 0.7, 0.9), ("big_impact", 0.0, 0.7, 0.6)]),
+        "water_splash": (3, 2.4, [("water_splash", 0.0, 0.75, 1.0), ("big_splash", 0.12, 0.7, 0.8), ("depth_charges", (0.52, 5.78, 12.17), 1.0, 0.4)]),
+        "water_hit": (3, 0.8, [("bullets_in_water", (0.92, 4.17, 8.57), 0.85, 1.0)]),
         "debris_small": (3, 0.8, [("rocks", (1.23, 0.89, 1.93), 1.0, 1.0), ("gravel", (0.62, 1.8, 2.17), 1.1, 0.7)]),
         "explosion": (3, 2.6, [(("explosion1", "explosion2", "explosion3"), (0.35, 0.05, 0.0), 1.0, 1.0),
             ("deep_boom", 0.06, 0.9, 0.6), ("debris_fall", 0.0, 0.8, 0.3, 0.5)]),

@@ -84,13 +84,13 @@ func run() -> void:
 	check(reg.created == reg.active + reg.frozen + reg.baked, "no debris deleted")
 
 
-## The tallest building of `structure`, `floors`+ high (a glass facade if asked).
+## The tallest building of `structure`, `floors`+ high (a glass facade with all its panes if asked).
 func _pick(city: City, structure: StringName, floors: int, glass: bool = false) -> Building:
 	var best: Building = null
 	for b: Building in city.buildings:
 		if b.structure == null or b.structure.id != structure or b.grid.ny < floors or b.is_busy() or b.intact_fraction() < 0.99:
 			continue
-		if glass and not b.facade.cascade:
+		if glass and (not b.facade.cascade or b.burst_count() > 0):  # a collapse's shockwave bursts every pane near it
 			continue
 		if best == null or b.height() > best.height():
 			best = b

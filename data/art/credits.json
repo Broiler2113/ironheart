@@ -300,7 +300,7 @@
     },
     {
       "id": "authored_sfx_destruction",
-      "name": "IRONHEART sfx destruction (33 files)",
+      "name": "IRONHEART sfx destruction (39 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC-BY-4.0",
@@ -681,6 +681,17 @@
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/kwahmah_02/sounds/268829/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_273834",
+      "name": "Big Splash.wav",
+      "type": "sfx",
+      "author": "darcydunes",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/darcydunes/sounds/273834/",
       "approval": "approved"
     },
     {
@@ -2611,6 +2622,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_469608",
+      "name": "Watersplash",
+      "type": "sfx",
+      "author": "Sheyvan",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Sheyvan/sounds/469608/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_475135",
       "name": "FX - Swoosh - Low Pitch",
       "type": "sfx",
@@ -2798,6 +2820,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_674886",
+      "name": "S17-10 Depth charge with water sounds.wav",
+      "type": "sfx",
+      "author": "craigsmith",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/674886/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_675486",
       "name": "S35-22 Steel girders wrench and tear; creaking metal.wav",
       "type": "sfx",
@@ -2806,6 +2839,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/craigsmith/sounds/675486/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_675947",
+      "name": "S31-17 Bullets hitting water.wav",
+      "type": "sfx",
+      "author": "craigsmith",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/675947/",
       "approval": "approved"
     },
     {

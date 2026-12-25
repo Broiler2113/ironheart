@@ -59,7 +59,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
 - **IRONHEART sfx cockpit (15 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
-- **IRONHEART sfx destruction (33 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
+- **IRONHEART sfx destruction (39 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
 - **IRONHEART sfx impacts (29 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
@@ -128,6 +128,8 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Glass Break - Medium Jar** (`sfx`) — by RoganMcDougald. License: [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/). Source: [Freesound](https://freesound.org/people/RoganMcDougald/sounds/260434/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
 - **Huge Footsteps.wav** (`sfx`) — by kwahmah_02. License: [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/). Source: [Freesound](https://freesound.org/people/kwahmah_02/sounds/268829/).
+  - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
+- **Big Splash.wav** (`sfx`) — by darcydunes. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/darcydunes/sounds/273834/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
 - **UI Completed Status Alert Notification SFX003.wav** (`sfx`) — by Headphaze. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/Headphaze/sounds/277031/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
@@ -352,6 +354,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Tinnitus** (`sfx`) — by Klangkobold. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Klangkobold/sounds/455304/).
 - **Air (or steam) pressure release** (`sfx`) — by brunoboselli. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/brunoboselli/sounds/457294/).
 - **Crowd Screaming** (`sfx`) — by DigestContent. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/DigestContent/sounds/459101/).
+- **Watersplash** (`sfx`) — by Sheyvan. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Sheyvan/sounds/469608/).
 - **FX - Swoosh - Low Pitch** (`sfx`) — by bolkmar. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/bolkmar/sounds/475135/).
 - **End radio transmission** (`sfx`) — by ReadeOnly. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/ReadeOnly/sounds/47646/).
 - **Metallic groan long.wav** (`sfx`) — by Crinkem. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Crinkem/sounds/481787/).
@@ -369,7 +372,9 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Grenade Explosion SFX (medium-sized, meaty, realistic)** (`sfx`) — by unfa. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/unfa/sounds/609587/).
 - **Charge up** (`sfx`) — by BrickDeveloper171. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/BrickDeveloper171/sounds/610361/).
 - **Falling body hits the floor** (`sfx`) — by courtneyeck. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/courtneyeck/sounds/673424/).
+- **S17-10 Depth charge with water sounds.wav** (`sfx`) — by craigsmith. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/craigsmith/sounds/674886/).
 - **S35-22 Steel girders wrench and tear; creaking metal.wav** (`sfx`) — by craigsmith. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/craigsmith/sounds/675486/).
+- **S31-17 Bullets hitting water.wav** (`sfx`) — by craigsmith. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/craigsmith/sounds/675947/).
 - **Heavy Whoosh, Swoosh, Low, sfx, effect** (`sfx`) — by FALL-E. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/FALL-E/sounds/697432/).
 - **Force Field 01.wav** (`sfx`) — by LilMati. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/LilMati/sounds/702771/).
 - **Force Field 02.wav** (`sfx`) — by LilMati. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/LilMati/sounds/702772/).

@@ -40,6 +40,10 @@ const CATEGORY: Dictionary = {
 	&"thruster": &"trails", &"shell_casings": &"trails",
 	&"rain": &"weather", &"snow": &"weather", &"sand": &"weather", &"ash": &"weather",
 }
+## What raises dust -> the splash it makes on water instead (BiomeWorld.splash; at scale 1).
+const WET: Dictionary = {
+	&"footstep_dust": 0.5, &"rubble_puff": 0.1, &"debris_dust": 0.8, &"dust_cloud": 1.2, &"dust_wave": 3.0, &"dust_surge": 1.5,
+}
 const BLOOD_DIR: String = "res://assets/textures/blood/"
 ## sprite -> [texture, h frames, v frames, plays as a flipbook (else each
 ## particle keeps one random frame), alpha scissor (else blended), stretched
@@ -47,6 +51,7 @@ const BLOOD_DIR: String = "res://assets/textures/blood/"
 const SPRITES: Dictionary = {
 	&"drops": ["p_drops", 4, 4, false, true, true],
 	&"burst": ["p_burst", 1, 1, false, false, false],
+	&"sheet": ["p_burst", 1, 1, false, false, true],  # water thrown up
 	&"mist": ["p_mist", 4, 4, false, false, false],
 	&"splash": ["p_splash", 3, 2, true, false, false],
 	&"chunks": ["p_chunks", 4, 4, false, true, false],
@@ -219,6 +224,14 @@ const SPECS: Dictionary = {
 		"light": {"color": Color(1.0, 0.7, 0.3), "energy": 1.5, "range": 2.5, "time": 0.12}},
 	&"debris_dust": {"pool": 16, "layers": [
 		{"amount": 10, "life": 3.6, "vel": [3.0, 14.0], "spread": 90.0, "drag": 0.14, "rise": 0.4, "scale": [6.5, 13.0], "curve": "swell", "puff": &"billow", "from": 0.4, "colors": [Color(0.52, 0.48, 0.43, 0.0), Color(0.52, 0.48, 0.43, 0.7), Color(0.5, 0.47, 0.43, 0.32), Color(0.5, 0.47, 0.43, 0.0)], "sphere": 5.0, "soft": 3.0}]},
+	&"water_splash": {"pool": 16, "layers": [
+		{"amount": 4, "life": 2.4, "vel": [2.0, 8.0], "spread": 70.0, "drag": 0.25, "rise": 0.5, "scale": [4.0, 8.0], "curve": "swell", "puff": &"wisp", "colors": [Color(0.86, 0.9, 0.92, 0.0), Color(0.86, 0.9, 0.92, 0.2), Color(0.86, 0.9, 0.92, 0.08), Color(0.86, 0.9, 0.92, 0.0)], "sphere": 1.5},
+		{"amount": 9, "life": 0.95, "vel": [2.0, 9.0], "spread": 75.0, "gravity": 9.0, "scale": [3.0, 6.5], "curve": "puff", "sprite": &"mist", "fluid": &"water", "alpha": [0.75, 0.0], "sphere": 1.6},
+		{"amount": 20, "life": 1.25, "vel": [8.0, 22.0], "spread": 32.0, "gravity": 21.0, "scale": [2.2, 4.6], "curve": "puff", "sprite": &"sheet", "fluid": &"water", "alpha": [0.65, 0.0], "sphere": 1.6},
+		{"amount": 64, "life": 2.0, "vel": [9.0, 27.0], "spread": 36.0, "gravity": 21.0, "scale": [0.12, 0.5], "curve": "none", "sprite": &"drops", "fluid": &"water", "alpha": [0.8, 0.8], "sphere": 2.0, "splash": true}]},
+	&"water_hit": {"pool": 24, "layers": [
+		{"amount": 8, "life": 0.8, "vel": [7.0, 20.0], "spread": 5.0, "gravity": 24.0, "scale": [0.7, 1.6], "curve": "puff", "sprite": &"sheet", "fluid": &"water", "alpha": [0.85, 0.0]},
+		{"amount": 14, "life": 1.0, "vel": [8.0, 21.0], "spread": 13.0, "gravity": 24.0, "scale": [0.08, 0.3], "curve": "none", "sprite": &"drops", "fluid": &"water", "alpha": [0.8, 0.8]}]},
 	&"wound_ooze": {"pool": 16, "layers": [
 		{"amount": 6, "life": 1.4, "vel": [1.0, 4.0], "spread": 40.0, "gravity": 14.0, "scale": [0.3, 0.8], "curve": "none", "sprite": &"drops", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true}]},
 	&"dust_column": {"pool": 8, "layers": [

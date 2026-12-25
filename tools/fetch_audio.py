@@ -99,6 +99,7 @@ SOUNDS = {
     "air_raid": 412171, "boom_far": 108640, "boom_far2": 142598,
     "boom_muffled": 149966, "rain_car": 400402, "thunder1": 360328,
     "thunder2": 527664, "thunder3": 121946,
+    "water_splash": 469608, "big_splash": 273834, "depth_charges": 674886, "bullets_in_water": 675947,
     # radio
     "squelch": 524205, "radio_end": 47646, "walkie_end": 760245,
     "static": 17804,

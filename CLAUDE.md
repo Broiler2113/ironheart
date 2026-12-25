@@ -539,6 +539,14 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `.gdshaderinc` hold the wear, the ponds' caustics and the rim light.
   `WeatherView` sets air, rim, grading and bloom from `TimeOfDayDef` and
   `GradingPreset`; `QualityPreset.fineness` / `mirror` are the tiers' knobs.
+- User request, ripples: `BiomeWorld.splash(p, size)` is what falls into the
+  water (1: a mech's foot), `Ripples.stir` what moves through it; the waves
+  run on the graphics card (`shaders/ripples.glsl`) and every water shader
+  reads them with `ripple()` (`ripples.gdshaderinc`).
+  `BiomeWorld.surface(p)` is the water's height, `BiomeSim.bed(p)` how far a
+  pond's bed lies below the land; `Ground.solid` and `DebrisRegistry.land`
+  follow it. An effect that raises dust needs its splash in
+  `EffectLibrary.WET`.
 - User requests, the shooting: judge it from the cockpit. A layer with `puff`
   wears filmed footage (`EffectLibrary.PUFFS`, `fx_*.png` by
   `tools/fetch_vfx.py`: red smoke's light and dark, green heat, alpha cover;

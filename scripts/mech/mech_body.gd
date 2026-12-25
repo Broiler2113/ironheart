@@ -312,6 +312,14 @@ func pose(legs_heading: float, torso_world_yaw: float, pitch: float, stride_phas
 		_knees[i].rotation.x = lerpf(maxf(0.0, -cos(stride_phase + PI * float(i))) * 0.5 * moving, 0.1 if i == 0 else 0.9, k)
 
 
+## Where its feet are (global).
+func feet() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for i: int in 2:
+		out.append(_knees[i].to_global(Vector3.DOWN * (_hips[i].position.y + _knees[i].position.y)))
+	return out
+
+
 ## Kicks the firing arm backward visually (spec v2.1 4.2).
 func kick_arm_recoil(side: int, amount: float) -> void:
 	var i: int = 0 if side < 0 else 1

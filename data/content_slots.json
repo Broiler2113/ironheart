@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "slot_count": 517,
+  "slot_count": 521,
   "slots": [
     {
       "category": "materials",
@@ -4879,6 +4879,28 @@
       "manifest_ids": [
         "authored_sfx_destruction"
       ],
+      "path": "res://assets/audio/sfx/destruction/water_splash_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.water_splash",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_destruction"
+      ],
+      "path": "res://assets/audio/sfx/destruction/water_hit_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.water_hit",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_destruction"
+      ],
       "path": "res://assets/audio/sfx/destruction/hazard_explosion_01.wav",
       "priority": 2,
       "slot_id": "sfx.hazard_explosion",
@@ -5729,6 +5751,28 @@
       "path": "res://assets/textures/vfx/fx_billow.png",
       "priority": 4,
       "slot_id": "vfx.footstep_dust",
+      "status": "real"
+    },
+    {
+      "category": "vfx",
+      "fallback_path": "res://scripts/vfx/effect_library.gd",
+      "manifest_ids": [
+        "vfx_texture_set"
+      ],
+      "path": "res://assets/textures/vfx/fx_billow.png",
+      "priority": 4,
+      "slot_id": "vfx.water_splash",
+      "status": "real"
+    },
+    {
+      "category": "vfx",
+      "fallback_path": "res://scripts/vfx/effect_library.gd",
+      "manifest_ids": [
+        "vfx_texture_set"
+      ],
+      "path": "res://assets/textures/vfx/fx_billow.png",
+      "priority": 4,
+      "slot_id": "vfx.water_hit",
       "status": "real"
     },
     {

@@ -36,6 +36,7 @@ var active: int = 0
 var frozen: int = 0
 var baked: int = 0
 var cells: Dictionary = {}  ## Vector2i -> Cell
+var land: BiomeSim = null  ## whose ponds' beds lie below 0 (BiomeWorld)
 
 
 static func key_of(p: Vector3) -> Vector2i:
@@ -256,7 +257,7 @@ static func _without(a: PackedFloat32Array, gone: PackedInt32Array) -> PackedFlo
 func heights(c: Cell) -> PackedFloat32Array:
 	if not c.heights.is_empty() or c.small.is_empty():
 		return c.heights
-	var h := PackedFloat32Array()
+	var h: PackedFloat32Array = land.beds(c.key * int(CELL), Vector2i(HF, HF)) if land else PackedFloat32Array()
 	h.resize(HF * HF)
 	var origin := Vector2(c.key) * CELL
 	var a: PackedFloat32Array = c.small
@@ -317,7 +318,7 @@ func depth_at(p: Vector3) -> float:
 		return 0.0
 	var x: int = clampi(roundi(p.x - float(c.key.x) * CELL), 0, HF - 1)
 	var z: int = clampi(roundi(p.z - float(c.key.y) * CELL), 0, HF - 1)
-	return h[z * HF + x]
+	return h[z * HF + x] - (land.bed(Vector2(c.key) * CELL + Vector2(x, z)) if land else 0.0)
 
 
 ## Packs a cell for a streamed-out chunk (spec 5.5). Counts stay.

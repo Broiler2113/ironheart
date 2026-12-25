@@ -4,7 +4,7 @@ extends Scenario
 ## lake ice and its water slows the mech. Volcanic: a vent warns over comms,
 ## erupts and grows its lava pool, which burns the mech. Dam: blasts breach
 ## the dam, the valley floods, the water slows and hurts the mech and puts
-## the fires out.
+## the fires out. A pond is a basin whose water answers what gets into it.
 
 const ARENA: String = "res://scenes/arena/arena.tscn"
 
@@ -16,6 +16,7 @@ func _init() -> void:
 func run() -> void:
 	timeout_sec = 300.0
 	await _mountains()
+	await _pond()
 	await _tundra()
 	await _volcanic()
 	await _dam()
@@ -50,6 +51,48 @@ func _mountains() -> void:
 	await wait(0.3)
 	check(w.sim.released[0] == 1, "a big blast by it sets it off")
 	check(DebugOverlay.awake_rigid_bodies() >= awake + floori(w.def.avalanche_chunks / 2.0), "it slides as chunks (%d bodies)" % DebugOverlay.awake_rigid_bodies())
+
+
+## In the mountains' first lake.
+func _pond() -> void:
+	var w: BiomeWorld = GameState.biome
+	var rc: Rect2 = w.sim.ponds()[0]
+	var mid: Vector2 = rc.get_center()
+	var at := Vector3(mid.x, 0.0, mid.y)
+	var top: float = w.surface(mid)
+	check(top > 0.0 and w.sim.bed(mid) < -3.0, "pond: %.1f m deep in the middle" % (top - w.sim.bed(mid)))
+	check(w.surface(rc.position) == -INF, "dry at its corner")
+	arena.mech.global_position = at + Vector3.UP * 12.0
+	await wait(2.0)
+	var seen: Dictionary = VfxManager.spawned.duplicate()
+	check(absf(arena.mech.global_position.y - w.sim.bed(mid)) < 0.6, "the mech stands on its bed (%.2f)" % arena.mech.global_position.y)
+	check(int(seen.get(&"water_splash", 0)) > 0, "its jump in splashes")
+	check(w.ripples.awake > 0.0 and w.ripples.middle.distance_to(mid) < Ripples.SLACK, "and stirs the water there")
+	GameState.projectiles.fire(ProjectileManager.Kind.BULLET, at + Vector3(10.0, 20.0, 0.0), Vector3.DOWN * 200.0,
+		DamageInfo.make(20.0, DamageInfo.Type.KINETIC, at, Vector3.DOWN, null), Layers.WORLD, 2.0)
+	arena.city.debris.spawn(at + Vector3(-12.0, 20.0, 0.0), Vector3.ONE * 2.0, Vector3.ZERO)
+	await wait(2.6)
+	check(int(VfxManager.spawned.get(&"water_hit", 0)) > int(seen.get(&"water_hit", 0)), "a shot throws up a jet")
+	check(int(VfxManager.spawned.get(&"water_splash", 0)) > int(seen.get(&"water_splash", 0)), "a falling block splashes")
+	check(int(VfxManager.spawned.get(&"debris_dust", 0)) == int(seen.get(&"debris_dust", 0)), "and raises no dust")
+	arena.city.start_fire(at, 6.0, 60.0)
+	check(arena.city.fires().is_empty(), "nothing burns on it")
+	var pilot := ScriptedPilot.new()
+	arena.mech.set_controller(pilot)
+	arena.mech.input.move = 1.0
+	var slow: float = 0.0
+	for k: int in 40:
+		await wait(0.25)
+		if w.sim.bed(BiomeWorld._v2(arena.mech.global_position)) < -3.0:
+			slow = maxf(slow, arena.mech.ground_speed())
+		if not rc.has_point(BiomeWorld._v2(arena.mech.global_position)):
+			break
+	check(arena.mech.global_position.y > -0.5 and not rc.has_point(BiomeWorld._v2(arena.mech.global_position)), "it walks out up the shore (%.1v)" % arena.mech.global_position)
+	check(slow < arena.mech.stats.cruise_speed * 0.9, "wading is slower (%.0f of %.0f m/s)" % [slow, arena.mech.stats.cruise_speed])
+	arena.monster.global_position = at + Vector3.UP * 8.0
+	seen = VfxManager.spawned.duplicate()
+	await wait(2.0)
+	check(int(VfxManager.spawned.get(&"water_splash", 0)) > int(seen.get(&"water_splash", 0)) and arena.monster.body.feet()[0].y < -1.0, "a kaiju's feet splash and stand on the bed too (%.1f)" % arena.monster.body.feet()[0].y)
 
 
 func _tundra() -> void:

@@ -277,6 +277,11 @@ func _step(i: int, delta: float, space: PhysicsDirectSpaceState3D) -> bool:
 		_query.exclude = []
 	if not _caps.is_empty() and _try_proxy(i, np, v, hit, space):
 		return false
+	if GameState.biome:  # water stops it unless something stood before it
+		var wet: Vector3 = GameState.biome.crossing(p, np)
+		if wet.is_finite() and (hit.is_empty() or (hit["position"] as Vector3).y < wet.y):
+			_impact(i, wet, Vector3.UP, null, space, false)
+			return false
 	if not hit.is_empty():
 		_impact(i, hit["position"] as Vector3, hit["normal"] as Vector3, hit["collider"] as Object, space, false)
 		return false

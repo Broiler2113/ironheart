@@ -503,19 +503,28 @@ func lies(at: Vector3, high: float, but: Array[RID] = []) -> bool:
 ## their colliders have gone too.
 func undermine(at: Vector3, r: float) -> void:
 	var p: Vector3 = to_local(at)
-	var lo: Vector2i = DebrisRegistry.key_of(p - Vector3(r, 0.0, r))
-	var hi: Vector2i = DebrisRegistry.key_of(p + Vector3(r, 0.0, r))
-	for x: int in range(lo.x, hi.x + 1):
-		for z: int in range(lo.y, hi.y + 1):
-			_undermined[Vector2i(x, z)] = Vector3i(Engine.get_physics_frames() + 1, ALL, 0)
+	for k: Vector2i in _cells(p - Vector3(r, 0.0, r), p + Vector3(r, 0.0, r)):
+		_undermined[k] = Vector3i(Engine.get_physics_frames() + 1, ALL, 0)
 	set_physics_process(true)
+
+
+## The rubble cells from corner to corner (pool space).
+static func _cells(from: Vector3, to: Vector3) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var hi: Vector2i = DebrisRegistry.key_of(to)
+	for x: int in range(DebrisRegistry.key_of(from).x, hi.x + 1):
+		for z: int in range(DebrisRegistry.key_of(from).y, hi.y + 1):
+			out.append(Vector2i(x, z))
+	return out
 
 
 ## Of the next LOOKS pieces of undermined cell k, those that lie on nothing
 ## any more fall: as bodies while there are free ones, the rest through the
-## queue. When all are seen and some fell, what lay on those has its turn.
+## queue. When all are seen and some fell, what lay on those has its turn,
+## in the next cell too.
 func _drop_from(k: Vector2i) -> void:
 	var u: Vector3i = _undermined[k]
+	var again := Vector3i(Engine.get_physics_frames() + BODY_WAIT * 2, ALL, 0)
 	var recs: Array[Dictionary] = []
 	u.y = registry.take_held(k, u.y, LOOKS, func(p: Vector3, high: float) -> bool: return not lies(to_global(p), high), recs)
 	for rec: Dictionary in recs:
@@ -524,6 +533,10 @@ func _drop_from(k: Vector2i) -> void:
 		registry.replaced()  # _spawn_xf counts it again
 		_spawn_xf(Transform3D(global_basis * xf.basis.orthonormalized(), to_global(xf.origin)),
 			Vector3(xf.basis.x.length(), xf.basis.y.length(), xf.basis.z.length()), Vector3.DOWN, rec["color"] as Color, null)
+		var r: Vector3 = Vector3(0.5, 0.0, 0.5) * xf.basis.get_scale().length()
+		for n: Vector2i in _cells(xf.origin - r, xf.origin + r):
+			if n != k:
+				_undermined[n] = (_undermined.get(n, again) as Vector3i).max(Vector3i(0, 0, 1))
 	var fell: bool = u.z > 0 or not recs.is_empty()
 	if u.y > 0:
 		_undermined[k] = Vector3i(u.x, u.y, int(fell))
@@ -531,8 +544,9 @@ func _drop_from(k: Vector2i) -> void:
 	var mid := Vector3(float(k.x) + 0.5, 0.0, float(k.y) + 0.5) * DebrisRegistry.CELL
 	for hs: Node in get_tree().get_nodes_in_group(&"hero_shatter"):
 		fell = (hs as HeroShatter).undermine(to_global(mid), DebrisRegistry.CELL * 0.75) or fell
-	if fell:
-		_undermined[k] = Vector3i(Engine.get_physics_frames() + BODY_WAIT * 2, ALL, 0)
+	if fell or _cells(mid - Vector3.ONE * DebrisRegistry.CELL, mid + Vector3.ONE * DebrisRegistry.CELL).any(
+			func(n: Vector2i) -> bool: return _dirty.has(n) or _body_due.has(n)):  # some lie on colliders not rebuilt yet
+		_undermined[k] = again
 	else:
 		_undermined.erase(k)
 
@@ -821,11 +835,13 @@ func _build_body(k: Vector2i, c: DebrisRegistry.Cell) -> void:
 	PhysicsServer3D.body_attach_object_instance_id(body, get_instance_id())
 	var shapes: Array[RID] = []
 	if not h.is_empty():
+		var low: float = 0.0
 		var top: float = 0.0
 		for v: float in h:
+			low = minf(low, v)
 			top = maxf(top, v)
 		var hs: RID = PhysicsServer3D.heightmap_shape_create()
-		PhysicsServer3D.shape_set_data(hs, {"width": DebrisRegistry.HF, "depth": DebrisRegistry.HF, "heights": h, "min_height": 0.0, "max_height": top})
+		PhysicsServer3D.shape_set_data(hs, {"width": DebrisRegistry.HF, "depth": DebrisRegistry.HF, "heights": h, "min_height": low, "max_height": top})
 		var half: float = float(DebrisRegistry.HF - 1) * 0.5
 		PhysicsServer3D.body_add_shape(body, hs, Transform3D(Basis.IDENTITY, Vector3(float(k.x) * DebrisRegistry.CELL + half, 0.0, float(k.y) * DebrisRegistry.CELL + half)))
 		shapes.append(hs)

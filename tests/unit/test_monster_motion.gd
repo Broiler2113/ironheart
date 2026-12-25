@@ -24,8 +24,9 @@ func before_each() -> void:
 
 
 ## Walks a body of `plan` for `frames` at its walk speed (then brakes and
-## stands for `stand` frames): the fastest a standing foot moved (m/s), touchdowns while walking,
-## and whether every foot stood still at the end.
+## stands for `stand` frames): the fastest a standing foot moved (m/s), how far
+## its sole was from the ground at most, touchdowns while walking, and whether
+## every foot stood still at the end.
 func _walk(plan: BodyPlan.Style, frames: int, stand: int) -> Dictionary:
 	var stats: MonsterStats = (load("res://data/monster/monster_stats.tres") as MonsterStats).duplicate() as MonsterStats
 	stats.plan = plan
@@ -34,6 +35,7 @@ func _walk(plan: BodyPlan.Style, frames: int, stand: int) -> Dictionary:
 	body.build(null, stats)
 	var v := Vector3(0.0, 0.0, -stats.walk_speed)
 	var slide: float = 0.0
+	var sole: float = 0.0
 	var landings: int = 0
 	var settled_landings: int = 0
 	var prev: Array = []
@@ -54,13 +56,14 @@ func _walk(plan: BodyPlan.Style, frames: int, stand: int) -> Dictionary:
 			var p: Vector3 = body.foot(i)
 			if f > 20 and body.standing(i) and prev[i] is Vector3:
 				slide = maxf(slide, ((p - (prev[i] as Vector3)) / DT).length())
+				sole = maxf(sole, absf(body.feet()[i].y))
 			prev[i] = null
 			if body.standing(i):
 				prev[i] = p
 	var still: bool = settled_landings == 0
 	for i: int in body.leg_count():
 		still = still and body.standing(i)
-	return {"slide": slide, "landings": landings, "still": still, "legs": body.leg_count(),
+	return {"slide": slide, "sole": sole, "landings": landings, "still": still, "legs": body.leg_count(),
 		"cycles": stats.walk_speed * float(frames) * DT / (2.0 * body._step_len),
 		"speed": stats.walk_speed}
 
@@ -70,6 +73,7 @@ func test_standing_feet_do_not_slide() -> void:
 		var r: Dictionary = await _walk(plan, 360, 180)
 		var plan_name: String = String(BodyPlan.Style.keys()[plan])
 		assert_lt(float(r["slide"]), float(r["speed"]) * 0.05, "%s: standing feet stay put (fastest %.2f m/s)" % [plan_name, float(r["slide"])])
+		assert_lt(float(r["sole"]), 0.6, "%s: its soles are on the ground (water splashes where they are)" % plan_name)
 		var expected: float = float(r["cycles"]) * float(r["legs"])
 		assert_almost_eq(float(r["landings"]), expected, expected * 0.25 + 1.0, "%s: each foot lands once a cycle" % plan_name)
 		assert_true(bool(r["still"]), "%s: stopped, it settles on its feet" % plan_name)

@@ -185,7 +185,7 @@
     },
     {
       "id": "authored_sfx_destruction",
-      "name": "IRONHEART sfx destruction (33 files)",
+      "name": "IRONHEART sfx destruction (39 files)",
       "type": "sfx",
       "source_name": "IRONHEART Project (edit of real recordings)",
       "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
@@ -193,7 +193,7 @@
       "license": "CC-BY-4.0",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "716b5eb31c66174537419580f5c780e25e68207fcc290e6a0a4561d1273b806f",
+      "sha256": "58aeb88241f7538cbeaa2fa888e13286fba46e2b187a6bfa9adc0e5a47e51859",
       "local_paths": [
         "assets/audio/sfx/destruction/body_hit_01.wav",
         "assets/audio/sfx/destruction/body_hit_02.wav",
@@ -227,7 +227,13 @@
         "assets/audio/sfx/destruction/hazard_explosion_01.wav",
         "assets/audio/sfx/destruction/hazard_explosion_02.wav",
         "assets/audio/sfx/destruction/hazard_explosion_03.wav",
-        "assets/audio/sfx/destruction/power_down.wav"
+        "assets/audio/sfx/destruction/power_down.wav",
+        "assets/audio/sfx/destruction/water_hit_01.wav",
+        "assets/audio/sfx/destruction/water_hit_02.wav",
+        "assets/audio/sfx/destruction/water_hit_03.wav",
+        "assets/audio/sfx/destruction/water_splash_01.wav",
+        "assets/audio/sfx/destruction/water_splash_02.wav",
+        "assets/audio/sfx/destruction/water_splash_03.wav"
       ],
       "modifications": "Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.",
       "used_in_slots": [
@@ -246,8 +252,10 @@
       "provenance": "derived",
       "derived_from": [
         "fs_430977",
+        "fs_273834",
         "fs_673424",
         "fs_35643",
+        "fs_675947",
         "fs_237375",
         "fs_847085",
         "fs_592388",
@@ -258,6 +266,7 @@
         "fs_703247",
         "fs_703248",
         "fs_248150",
+        "fs_674886",
         "fs_235968",
         "fs_156031",
         "fs_93741",
@@ -278,6 +287,7 @@
         "fs_169994",
         "fs_222521",
         "fs_336023",
+        "fs_469608",
         "fs_315918"
       ]
     },
@@ -8732,6 +8742,86 @@
       "approval": "approved",
       "provenance": "sourced",
       "derived_from": []
+    },
+    {
+      "id": "fs_469608",
+      "name": "Watersplash",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Sheyvan/sounds/469608/",
+      "author": "Sheyvan",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-25",
+      "local_paths": [
+        "assets/_source/freesound/fs_469608.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "66457f359360e1f69e8fb6e0da583add6581edb32b3614cd7f71facd50556258"
+    },
+    {
+      "id": "fs_273834",
+      "name": "Big Splash.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/darcydunes/sounds/273834/",
+      "author": "darcydunes",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-25",
+      "local_paths": [
+        "assets/_source/freesound/fs_273834.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "fd52d9f6a55b2824346019562fbec0db20cc13fa8826196531fd1f230b54a0e4"
+    },
+    {
+      "id": "fs_674886",
+      "name": "S17-10 Depth charge with water sounds.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/674886/",
+      "author": "craigsmith",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-25",
+      "local_paths": [
+        "assets/_source/freesound/fs_674886.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "2fe7e67f46580d866f9719995b3703ad484d20697d205a0229eaacf0526197b6"
+    },
+    {
+      "id": "fs_675947",
+      "name": "S31-17 Bullets hitting water.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/675947/",
+      "author": "craigsmith",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-25",
+      "local_paths": [
+        "assets/_source/freesound/fs_675947.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "ebfc2c5304e3f7eb83ad35a7233ed478860f74886290b6d2e34f3ea60951d963"
     }
   ]
 }

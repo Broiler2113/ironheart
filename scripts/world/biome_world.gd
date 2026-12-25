@@ -8,7 +8,9 @@ extends Node3D
 ## then erupt (fire blast, thrown rocks, fires) and grow their lava pools,
 ## which burn whoever stands in them; mud slows; the dam, once enough of it
 ## is shot away, floods the valley: the surge batters whoever is in it while
-## the water rises, the water slows and puts the fires out.
+## the water rises, the water slows and puts the fires out. Water answers
+## whatever touches it (`surface`, `splash`, `Ripples`): feet, falling debris,
+## shots and blasts throw it up and send rings over it.
 ## Registered as GameState.biome: Mech and MonsterAI read move_mult.
 
 const TICK: float = 0.5
@@ -25,8 +27,19 @@ const FIELDS: int = 32
 const SHORE: float = 1.1
 ## Fires burn out under water this deep (m).
 const DOUSE_DEPTH: float = 0.5
-## Units wade this deep (m) in the reservoir.
+## Units wade this deep (m) in the reservoir and in the ponds' middles.
 const WADING: float = 4.0
+## In the water things slow down (1/s) and fall this fast (m/s2).
+const DRAG: float = 3.0
+const SINK: float = 6.0
+## A leg that wades: the width (m) and force (1/s, per m/s) it pushes with,
+## for a unit `TALL` m high, which leaves a splash of size 1 at each step in.
+## About every BOW m of its way it throws up spray, most at BOW_FAST m/s.
+const LEG: float = 3.6
+const PUSH: float = 2.2
+const TALL: float = 30.0
+const BOW: float = 7.0
+const BOW_FAST: float = 30.0
 ## How high (m) lakes and ponds, and mud pools, lie over the flat ground.
 const LAKE_UP: float = 0.08
 const MUD_UP: float = 0.1
@@ -35,6 +48,7 @@ var def: BiomeDef = null
 var sim: BiomeSim = null
 var city: City = null
 var dam: Building = null
+var ripples: Ripples = null  ## none on a dry map
 
 var _dam_cells: int = 0
 var _tick: float = 0.0
@@ -44,8 +58,11 @@ var _ice: Array[Image] = []  ## per lake: its cells' states, as the ice shader r
 var _ice_maps: Array[ImageTexture] = []
 var _lava: Array[MeshInstance3D] = []
 var _water: MeshInstance3D = null
+var _flood: Node3D = null  ## at its surface: what falls into it
 var _basin: Node3D = null  ## the reservoir's water, until it has run out: at its surface
 var _doused: bool = false
+var _top: float = -INF  ## no water stands higher (m)
+var _feet: Dictionary = {}  ## unit -> where its feet were a tick ago
 var _rng := RandomNumberGenerator.new()
 
 
@@ -66,14 +83,24 @@ func setup(p_city: City, p_def: BiomeDef, features: Dictionary) -> void:
 		_water = MeshUtil.add(piece("lake"), _river({&"lo": Vector3(-reach, -1.0, BiomeGen.RESERVOIR.end.y), &"soft": 30.0}), self)
 		_water.scale = Vector3(reach, 1.0, reach)
 		_water.visible = false
+		_flood = Node3D.new()
+		_flood.position.y = -20.0
+		add_child(_flood)
+		_catch(Rect2(-reach, BiomeGen.RESERVOIR.end.y, reach * 2.0, reach), 0.0, 10.0, _flood)
 		_build_reservoir()
 		Events.building_damaged.connect(_on_building_damaged)
+	if not waters().is_empty():
+		ripples = Ripples.new()
+		city.debris.registry.land = sim
+		_top = BiomeGen.FULL if dam else _lake_up() + 1.0
 	Events.explosion.connect(_on_explosion)
 	Events.monster_footstep.connect(_on_footstep)
 	GameState.biome = self
 
 
 func _exit_tree() -> void:
+	if ripples:
+		ripples.close()
 	if GameState.biome == self:
 		GameState.biome = null
 
@@ -91,7 +118,7 @@ func waters() -> Array[Array]:
 	if _basin:
 		out.append([_basin.position.y, BiomeGen.RESERVOIR, true])
 	for rc: Rect2 in sim.features["lakes"] as Array[Rect2]:
-		out.append([_lake_up(), rc, false])
+		out.append([_lake_up(), rc, def.ice_hp <= 0.0])
 	for m: Dictionary in sim.features["mud"] as Array[Dictionary]:
 		out.append([MUD_UP, Rect2(m["pos"] as Vector2, Vector2.ZERO).grow(float(m["radius"])), false])
 	return out
@@ -104,6 +131,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _probed_physics_process(delta: float) -> void:
+	if ripples:
+		_wade(delta)
+		var cam: Camera3D = get_viewport().get_camera_3d()
+		ripples.step(delta, _v2(cam.global_position) if cam else Vector2.ZERO)
 	if not GameState.in_fight():
 		return
 	for e: Vector2i in sim.step(delta):
@@ -114,6 +145,7 @@ func _probed_physics_process(delta: float) -> void:
 	if _water and sim.breached:
 		var level: float = sim.flood_level()
 		_water.position.y = level
+		_flood.position.y = level
 		_water.visible = level > 0.05
 		if level > DOUSE_DEPTH:
 			_douse()  # every frame: the water spreads as it rises and puts out fires lit since
@@ -139,10 +171,110 @@ func _probed_physics_process(delta: float) -> void:
 					DamageInfo.make(def.flood_dps * TICK, DamageInfo.Type.KINETIC, unit.global_position, Vector3.UP, self), mask, false)
 
 
+# --- water ----------------------------------------------------------------------------
+
+## How high (m) open water stands at `p`; -INF on dry land.
+func surface(p: Vector2) -> float:
+	var top: float = -INF
+	if sim.open_water(p):
+		top = _lake_up()
+	elif (sim.features["mud"] as Array[Dictionary]).any(func(m: Dictionary) -> bool: return p.distance_to(m["pos"] as Vector2) < float(m["radius"])):
+		top = MUD_UP
+	if _basin and BiomeGen.RESERVOIR.has_point(p):
+		top = _basin.position.y
+	elif _water and _water.visible and p.y > BiomeGen.RESERVOIR.end.y:
+		top = _water.position.y
+	return top
+
+
+## Where the way from `a` to `b` goes into the water; INF: nowhere.
+func crossing(a: Vector3, b: Vector3) -> Vector3:
+	if ripples and b.y < _top and a.y > b.y:
+		var level: float = surface(_v2(a.lerp(b, clampf((a.y - _lake_up()) / (a.y - b.y), 0.0, 1.0))))
+		if a.y >= level and b.y < level:
+			return a.lerp(b, (a.y - level) / (a.y - b.y))
+	return Vector3.INF
+
+
+## Something of `size` (1: a mech's foot) hits the water at `p`, or drives
+## through it with `carry` m/s: it throws up spray and rings run out. Mud
+## only heaves.
+func splash(p: Vector2, size: float, carry := Vector3.ZERO) -> void:
+	ripples.drop(p, size)
+	var at := Vector3(p.x, surface(p), p.y)
+	if at.y > -INF and (sim.features["mud"] as Array).is_empty():
+		var big: bool = size > 0.25
+		VfxManager.spawn(&"water_splash" if big else &"water_hit", at, Vector3.UP, pow(size, 0.6) if big else size * 8.0, carry)
+		AudioManager.play_3d(&"water_splash" if big else &"water_hit", at, size)
+
+
+## Water raises no dust: what would raise it at `pos` splashes instead. False
+## on dry land.
+func splashes(pos: Vector3, size: float) -> bool:
+	if ripples == null or pos.y > surface(_v2(pos)) + 1.0:
+		return false
+	splash(_v2(pos), size)
+	return true
+
+
+## Every leg in the water pushes it along; a foot that comes down into it splashes.
+func _wade(delta: float) -> void:
+	for unit: Node3D in [GameState.mech, GameState.monster] + GameState.enemy_mechs:
+		if not is_instance_valid(unit) or not (unit is Mech or unit is Monster):  # the shooting range's dummy has no feet
+			continue
+		var feet: PackedVector3Array = (unit as Mech).body.feet() if unit is Mech else (unit as Monster).body.feet()
+		var was: PackedVector3Array = _feet.get(unit, feet)
+		_feet[unit] = feet
+		var size: float = ((unit as Monster).stats.height if unit is Monster else TALL) / TALL
+		for i: int in feet.size():
+			var p: Vector2 = _v2(feet[i])
+			var top: float = surface(p)
+			if feet[i].y >= top:
+				continue
+			var way: Vector3 = (feet[i] - was[i]) / delta
+			if was[i].y >= top:
+				splash(p, size * clampf(-way.y / 12.0, 0.3, 2.0))
+			var push: Vector2 = _v2(way)
+			if push.length_squared() > 1.0:
+				ripples.stir(p, LEG * pow(size, 0.7), 0.0, push * PUSH, clampf(push.length() / BOW_FAST, 0.0, 0.8))
+				if _rng.randf() < push.length() * delta / (BOW * size):
+					splash(p + push.normalized() * LEG * size, size * clampf(push.length() / BOW_FAST, 0.0, 1.0), _v3(push) * 0.4)
+
+
+## What falls in at `rc`, whose water stands `top` m high and is `deep`,
+## splashes; it sinks slowly, unless it falls on ice (`still`).
+func _catch(rc: Rect2, top: float, deep: float, parent: Node3D = self, still: bool = true) -> void:
+	var area := Area3D.new()
+	area.collision_layer = 0
+	area.collision_mask = Layers.DEBRIS
+	area.monitorable = false
+	if still:
+		area.linear_damp_space_override = Area3D.SPACE_OVERRIDE_COMBINE
+		area.linear_damp = DRAG
+		area.gravity_space_override = Area3D.SPACE_OVERRIDE_REPLACE
+		area.gravity = SINK
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(rc.size.x, deep, rc.size.y)
+	cs.shape = box
+	area.add_child(cs)
+	area.position = _v3(rc.get_center()) + Vector3.UP * (top - deep * 0.5)
+	area.body_entered.connect(_on_fallen_in)
+	parent.add_child(area)
+
+
+func _on_fallen_in(body: Node3D) -> void:
+	var b := body as RigidBody3D
+	if b and b.linear_velocity.y < -3.0 and surface(_v2(b.global_position)) > -INF:
+		splash(_v2(b.global_position), clampf(pow(b.mass / 0.4, 1.0 / 3.0) * 0.35 * clampf(b.linear_velocity.y / -15.0, 0.4, 1.4), 0.15, 3.0))
+
+
 # --- events ---------------------------------------------------------------------------
 
 func _on_explosion(pos: Vector3, radius: float, damage: float) -> void:
 	_impact(pos, radius, damage)
+	if ripples and damage > 40.0 and absf(pos.y - surface(_v2(pos))) < radius * 0.5:
+		splash(_v2(pos), clampf(radius * 0.2, 0.5, 4.0))
 
 
 func _on_footstep(pos: Vector3, strength: float) -> void:
@@ -273,6 +405,7 @@ func _build_reservoir() -> void:
 	face.scale = Vector3.ONE * half.length() * 1.2
 	var bed: StaticBody3D = _solid(_v3(rc.get_center()) + Vector3.DOWN * BiomeGen.FULL, half, half, BiomeGen.FULL - WADING, _basin)
 	bed.collision_layer = Layers.SHALLOWS
+	_catch(rc, 0.0, BiomeGen.FULL, _basin)
 
 
 ## A frustum of rock to stand on and be stopped by.
@@ -315,16 +448,19 @@ func _build_lakes() -> void:
 	if not lakes.is_empty() and def.ice_hp <= 0.0:
 		pond = Ground.worn("pond")
 		pond.set_shader_parameter(&"water_normal", load(SETS + "water_normal.jpg"))
+		pond.set_shader_parameter(&"water_foam", load(SETS + "water_foam.jpg"))
 		pond.set_shader_parameter(&"bed", Ground.BIOMES[def.id][0])
 	for l: int in lakes.size():
 		if pond:
 			_lake(lakes[l], pond)
+			_catch(lakes[l], _lake_up(), WADING + _lake_up())
 			continue
 		_ice.append(Image.create(sim.ice_dims[l].x, sim.ice_dims[l].y, false, Image.FORMAT_L8))
 		_ice_maps.append(ImageTexture.create_from_image(_ice[l]))
 		_lake(lakes[l], _worn("ice_lake", {&"ice_albedo": "lake_ice_albedo", &"ice_normal": "lake_ice_normal",
-			&"snow_albedo": "snow_02_albedo", &"water_normal": "water_normal"},
+			&"snow_albedo": "snow_02_albedo", &"water_normal": "water_normal", &"water_foam": "water_foam"},
 			{&"cells": _ice_maps[l], &"corner": lakes[l].position, &"span": Vector2(sim.ice_dims[l]) * def.ice_cell}))
+		_catch(lakes[l], _lake_up() + 1.0, 1.0, self, false)
 
 
 func _lake(rc: Rect2, wears: ShaderMaterial) -> void:
@@ -382,7 +518,7 @@ func _build_mud(mud: Array[Dictionary]) -> void:
 	mmi.name = "Mud"
 	mmi.multimesh = mm
 	mmi.material_override = _worn("bog", {&"slime_albedo": "slime_albedo", &"slime_normal": "slime_normal",
-		&"mud_albedo": "brown_mud_02_albedo", &"mud_normal": "brown_mud_02_normal"})
+		&"mud_albedo": "brown_mud_02_albedo", &"mud_normal": "brown_mud_02_normal", &"water_foam": "water_foam"})
 	add_child(mmi)
 
 
@@ -392,3 +528,7 @@ static func _spread(radius: float) -> Vector3:
 
 static func _v3(p: Vector2) -> Vector3:
 	return Vector3(p.x, 0.0, p.y)
+
+
+static func _v2(p: Vector3) -> Vector2:
+	return Vector2(p.x, p.z)

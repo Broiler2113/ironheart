@@ -12,6 +12,10 @@ enum Erupt { WARNING, ERUPTION }
 
 ## Feet this low count as standing in mud or water (m).
 const WADE_HEIGHT: float = 2.0
+## An open pond's basin: where its shore runs (1: the ends of its rectangle)
+## and how far (m) from it the bed goes down to BiomeWorld.WADING.
+const SHORE: float = 0.85
+const SLOPE: float = 14.0
 
 var def: BiomeDef = null
 var features: Dictionary = {}
@@ -90,6 +94,39 @@ func cell_at(p: Vector2) -> Vector2i:
 			var q: Vector2 = (p - lakes[l].position) / def.ice_cell
 			return Vector2i(l, mini(floori(q.y), ice_dims[l].y - 1) * ice_dims[l].x + mini(floori(q.x), ice_dims[l].x - 1))
 	return Vector2i(-1, -1)
+
+
+## The open ponds (no ice on them): each a basin in the ground.
+func ponds() -> Array[Rect2]:
+	return features["lakes"] as Array[Rect2] if def.ice_hp <= 0.0 else [] as Array[Rect2]
+
+
+## How high (m) the ground lies at `p`: 0, less in an open pond.
+func bed(p: Vector2) -> float:
+	for rc: Rect2 in ponds():
+		if rc.has_point(p):
+			var half: Vector2 = rc.size * 0.5
+			var in_from: float = (SHORE - ((p - rc.get_center()) / half).length()) * minf(half.x, half.y)
+			return -BiomeWorld.WADING * smoothstep(0.0, SLOPE, in_from)
+	return 0.0
+
+
+## The bed at `size` points 1 m apart from `from` on, row by row; empty: flat all over.
+func beds(from: Vector2i, size: Vector2i) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var area := Rect2(from, size)
+	if ponds().any(func(rc: Rect2) -> bool: return rc.intersects(area)):
+		out.resize(size.x * size.y)
+		for z: int in size.y:
+			for x: int in size.x:
+				out[z * size.x + x] = bed(Vector2(from + Vector2i(x, z)))
+	return out
+
+
+## Is `p` over a lake's open water?
+func open_water(p: Vector2) -> bool:
+	var c: Vector2i = cell_at(p)
+	return c.x >= 0 and state(ice[c.x][c.y]) == Ice.BROKEN and (def.ice_hp > 0.0 or bed(p) < -0.2)
 
 
 # --- avalanches -----------------------------------------------------------------
@@ -171,9 +208,8 @@ func move_mult(pos: Vector3) -> float:
 		for mud: Dictionary in features["mud"] as Array[Dictionary]:
 			if (mud["pos"] as Vector2).distance_to(p) < float(mud["radius"]):
 				m = minf(m, def.mud_move_mult)
-		var c: Vector2i = cell_at(p)
-		if c.x >= 0 and state(ice[c.x][c.y]) == Ice.BROKEN:
-			m = minf(m, def.water_move_mult)
+		if open_water(p):
+			m = minf(m, def.water_move_mult if def.ice_hp > 0.0 else lerpf(1.0, def.water_move_mult, minf(-bed(p) / WADE_HEIGHT, 1.0)))
 	var d: float = water_depth(pos)
 	if d > 0.0:
 		m = minf(m, lerpf(1.0, def.flood_move_mult, clampf(d / def.flood_depth, 0.0, 1.0)))

@@ -184,6 +184,9 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 	if not EffectLibrary.has_effect(name_resolved):
 		push_warning("VfxManager.spawn: '%s' is no burst (a continuous effect is attached)" % name_resolved)
 		return
+	if GameState.biome and EffectLibrary.WET.has(name_resolved) \
+			and GameState.biome.splashes(pos, float(EffectLibrary.WET[name_resolved]) * scale):
+		return
 	var pool: Dictionary = _pool(name_resolved)
 	var nodes: Array = pool["nodes"]
 	var fx: Node3D = nodes[int(pool["next"])] as Node3D

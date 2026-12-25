@@ -752,6 +752,17 @@ func foot(i: int) -> Vector3:
 	return ((_legs[i] as Array)[2] as Node3D).global_position
 
 
+## Where all its soles are (global); a coiled body rests on one spot.
+func feet() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for i: int in _legs.size():
+		var ankle: Vector3 = _rest_pos[(_legs[i] as Array)[2]]
+		out.append(foot(i) + Vector3.DOWN * ankle.y * global_basis.get_scale().y)
+	if out.is_empty():
+		out.append(global_position)
+	return out
+
+
 ## Whether foot `i` is on the ground (carrying weight).
 func standing(i: int) -> bool:
 	return not _in_air[i]

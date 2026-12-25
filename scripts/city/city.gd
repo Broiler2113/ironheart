@@ -271,6 +271,8 @@ func add_smoke(pos: Vector3, amount: float) -> void:
 ## Starts a fire (the oldest goes out when max_fires burn already); the
 ## ground under it catches in the fire automaton, which spreads it on.
 func start_fire(pos: Vector3, radius: float, time: float) -> void:
+	if GameState.biome and GameState.biome.surface(_xz(pos)) > -INF:
+		return  # nothing burns on water
 	for o: Vector2 in [Vector2.ZERO, Vector2(1.0, 0.0), Vector2(-1.0, 0.0), Vector2(0.0, 1.0), Vector2(0.0, -1.0)]:
 		if fire:
 			fire.ignite(_xz(pos) + o * radius * 0.7)

@@ -116,16 +116,7 @@ func _build_ground() -> void:
 	horizon.name = "HorizonWorld"
 	var def := load(HorizonWorld.DEF_PATH) as HorizonDef
 	var size: float = (world.map_half + def.ground_margin) * 2.0
-	var ground := StaticBody3D.new()
-	ground.name = "Ground"
-	ground.collision_layer = Layers.WORLD
-	ground.collision_mask = 0
-	var cs := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(size, 2.0, size)
-	cs.shape = shape
-	cs.position = Vector3(0.0, -1.0, 0.0)
-	ground.add_child(cs)
+	var ground: StaticBody3D = Ground.solid(size)
 	ground.add_child(Ground.plane(size, &"city", world.map_half - world.edge_margin))
 	# Planes stop the mech at the map's edge; the skyline and hills stand past it.
 	for n: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:

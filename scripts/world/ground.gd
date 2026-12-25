@@ -23,6 +23,55 @@ static var _pads: ShaderMaterial = null
 static var _streets: ShaderMaterial = null
 
 
+## What a map stands on, `extent` m a side with its top at 0: boxes, and in
+## the open ponds of `sim` a basin (BiomeSim.beds) with a floor of its own under it.
+static func solid(extent: float, sim: BiomeSim = null) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = "Ground"
+	body.collision_layer = Layers.WORLD
+	body.collision_mask = 0
+	var flat: Array[Rect2] = [Rect2(Vector2.ONE * extent * -0.5, Vector2.ONE * extent)]
+	for rc: Rect2 in sim.ponds() if sim else [] as Array[Rect2]:
+		var from := Vector2i(rc.position.floor())
+		var size := Vector2i(rc.end.ceil()) - from
+		flat = around(flat, Rect2(from, size))
+		var bowl := HeightMapShape3D.new()
+		bowl.map_width = size.x + 1
+		bowl.map_depth = size.y + 1
+		bowl.map_data = sim.beds(from, size + Vector2i.ONE)
+		_under(body, bowl, Rect2(from, size), 0.0)
+		_under(body, BoxShape3D.new(), Rect2(from, size), -BiomeWorld.WADING)
+	for rc: Rect2 in flat:
+		_under(body, BoxShape3D.new(), rc, 0.0)
+	return body
+
+
+## `areas` without `hole`, still rectangles.
+static func around(areas: Array[Rect2], hole: Rect2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for a: Rect2 in areas:
+		var h: Rect2 = a.intersection(hole)
+		if not h.has_area():
+			out.append(a)
+			continue
+		for part: Rect2 in [Rect2(a.position, Vector2(h.position.x - a.position.x, a.size.y)), Rect2(h.end.x, a.position.y, a.end.x - h.end.x, a.size.y),
+				Rect2(h.position.x, a.position.y, h.size.x, h.position.y - a.position.y), Rect2(h.position.x, h.end.y, h.size.x, a.end.y - h.end.y)]:
+			if part.has_area():
+				out.append(part)
+	return out
+
+
+## `shape` under `rc`; a box fills it 2 m down from `top`.
+static func _under(body: StaticBody3D, shape: Shape3D, rc: Rect2, top: float) -> void:
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	cs.position = Vector3(rc.get_center().x, top, rc.get_center().y)
+	if shape is BoxShape3D:
+		(shape as BoxShape3D).size = Vector3(rc.size.x, 2.0, rc.size.y)
+		cs.position.y -= 1.0
+	body.add_child(cs)
+
+
 ## The plane under a map: `extent` m a side, the city's yards out to `limit`
 ## m from the middle.
 static func plane(extent: float, biome: StringName, limit: float) -> MeshInstance3D:

@@ -80,7 +80,6 @@ func _ready() -> void:
 	env_nodes = EnvironmentBuilder.build(self)
 	_apply_quality()
 	Settings.changed.connect(_apply_quality)
-	_build_ground()
 	_build_bounds()
 	GameState.reset_fight()
 	VfxManager.clear()
@@ -105,6 +104,7 @@ func _ready() -> void:
 		horizon_seed.seed = RunRng.derive(&"horizon")
 		horizon.setup(map_half, biome, horizon_seed.randi(), horizon_def)
 		_build_streamer()
+	_build_ground()
 	projectiles = ProjectileManager.new()
 	projectiles.name = "Projectiles"
 	add_child(projectiles)
@@ -300,18 +300,10 @@ func _apply_quality() -> void:
 	governor.apply(get_viewport(), env_nodes, Settings.quality_preset())
 
 
+## Once the biome stands: its ponds are basins in the ground.
 func _build_ground() -> void:
-	var ground := StaticBody3D.new()
-	ground.name = "Ground"
-	ground.collision_layer = Layers.WORLD
-	ground.collision_mask = 0
 	var extent: float = (map_half + (horizon_def.ground_margin if horizon_def else 1500.0)) * 2.0
-	var cs := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(extent, 2.0, extent)
-	cs.shape = shape
-	cs.position = Vector3(0.0, -1.0, 0.0)
-	ground.add_child(cs)
+	var ground: StaticBody3D = Ground.solid(extent, GameState.biome.sim if build_city else null)
 	var town: float = map_half - (load(StreamWorld.WORLD_PATH) as WorldLayout).edge_margin if build_city else 0.0
 	ground.add_child(Ground.plane(extent, biome.id if biome else &"city", town))
 	add_child(ground)

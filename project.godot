@@ -1309,6 +1309,14 @@ mirror_at={
 "type": "vec2",
 "value": Vector2(0, 0)
 }
+ripple_map={
+"type": "sampler2D",
+"value": ""
+}
+ripple_area={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 caustic_net={
 "type": "sampler2D",
 "value": "res://assets/textures/materials/water_caustics.jpg"

@@ -1940,3 +1940,34 @@ cabin. Three things keep the outside out now:
   ball). Looking down tips the whole upper hull forward, and the old capsule
   let a wall come within 0.3 m of the pilot's eye. Buildings now stop the mech
   about 1.7 m sooner, at that height only.
+
+### User request: ripples, and murkier water
+
+What walks into the water, falls into it or hits it makes waves now, and the
+water no longer shows its whole bed.
+
+- One square of water (256 m, half a metre a cell) is simulated on the graphics
+  card (`Ripples`, `shaders/ripples.glsl`): two sheets of waves of different
+  speed lie over each other, so that a step's rings spread and break up as
+  real ones do. The square follows what stirs the water and sleeps 12 s after the last
+  push. Every water shader reads it through `ripple()`: waves tilt the
+  surface, bend what is mirrored in it as strongly as real slopes would,
+  gather the light on the bed, and leave foam where the water was beaten.
+- Ponds are basins now, 4 m deep in the middle with shores to walk up
+  (`BiomeSim.bed`); they were painted on flat ground. Mech and kaiju stand on
+  the bed and wade more slowly the deeper it is, and rubble lies down there.
+  Frozen lakes stay flat: their ice carries.
+- Legs push the water along and throw up spray; a foot that comes down into
+  it, a falling block, an explosion and a jump each splash in their size
+  (`BiomeWorld.splash`), with their own recorded sounds. Shots end at the
+  surface in a jet of water. What would raise dust raises water there
+  (`EffectLibrary.WET`), and nothing burns on it.
+- The water is murky: from about a metre down the bed is gone, and the
+  caustics show near the shore, on what stands in the water and faintly on
+  the murk.
+- A splash is built of the blood sets' real splatter sprites, stretched along
+  their way and coloured as water, with filmed vapour over them: no free
+  footage of a splash was found under a licence the project may use.
+- Found on the way: rubble hung in the air for good when what it lay on
+  belonged to the neighbouring 32 m cell and fell. A cell that loses its
+  support wakes the cells it reaches into now.
