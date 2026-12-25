@@ -1341,8 +1341,8 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   trees a lot; forest parks 8,000+ trees a km². The fight core holds 200 to
   220 buildings (122 to 134 a km²) but keeps open lots for the fight, so its
   coverage is below 60%. Industrial yards carry barrels, tanks and crates:
-  no free shipping containers, silos or cranes were found (P7). Trees reuse
-  the generated asset-pass tree models until P7 replaces them.
+  no free shipping containers, silos or cranes were found (P7). Trees are
+  the real ones of P7f (`TreeKit`).
 - P6.30 Ambient life (spec v2.3 4.4): `AmbientSim` (RefCounted) runs the
   traffic and the crowds, `AmbientLife` draws them as MultiMeshes the GPU
   moves (`ambient_motion`: each instance is an anchor, a velocity and a

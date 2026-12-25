@@ -790,15 +790,14 @@ script, scene and resource so they all get parsed.
 
 ## Asset Pipeline Pass (A0–A12)
 
-The asset pass bound all 508 slots in `data/content_slots.json`, but under
-spec v2.4 only **15 are real** (Poly Haven materials and HDRIs, OFL fonts, MasterOrganic);
-**493 are generated** by our own scripts (`bpy` models, PIL/NumPy textures,
-DSP audio) and get replaced in the v2.4 R phases (`docs/PROCEDURAL_AUDIT.md`).
-Manifest entries carry `provenance` (sourced / derived / generated /
-placeholder) and `derived_from`; `ContentRegistry.has_asset(slot)` is true
-for any bound slot, `is_real` only for real ones. Attributions are generated
-into `CREDITS.md` and `data/art/credits.json` (`CreditsMenu`). What each A
-milestone added:
+The asset pass bound every slot in `data/content_slots.json` with models,
+textures and sounds our own scripts made. The v2.4 R phases replaced them all:
+every slot is real now (`docs/PROCEDURAL_AUDIT.md`), so what the list below
+says about generated or `bpy` files is history. Manifest entries carry
+`provenance` (sourced / derived / modelled / generated / placeholder) and
+`derived_from`; `ContentRegistry.is_real(slot)` is true for real ones.
+Attributions are generated into `CREDITS.md` and `data/art/credits.json`
+(`CreditsMenu`). What each A milestone added:
 
 - **A0–A1 Infrastructure & Art Lock:** `ContentRegistry` autoload, `tools/check_assets.sh`, `tools/gen_credits.py`, `tools/prune_unused.py`, `tools/asset_coverage.gd`, `ArtPalette` (`data/art/palette.tres`), `GradingPreset` (`data/art/grading/{dawn,day,dusk,night,overcast,storm}.tres`), `ui_theme.tres` with OFL-1.1 fonts (B612 and B612 Mono, the one typeface of the game), `scenes/lookdev/style_test.tscn`.
 - **A2 Materials, Skies & Decals:** 8 Poly Haven CC0 PBR surface sets (`worn_asphalt`, `hangar_concrete_floor`, `rock_face_03`, `metal_plate_02`, `sparse_grass`, `sand_01`, `snow_02`, `volcanic_rock_tiles`, `brown_mud_02`, `brown_leather`), 6 Poly Haven CC0 1K HDRIs, detail normal maps, trim sheets, impact decals, and windshield crack/splatter/grime maps.

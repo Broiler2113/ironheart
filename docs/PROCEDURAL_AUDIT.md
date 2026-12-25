@@ -7,6 +7,11 @@ than a real source asset. Two halves: procedural content built at runtime
 the lint allowlist (`tools/procedural_allowlist.txt`) only ever shrinks, and
 a generated slot never counts as real.
 
+**Now (P8):** the allowlist is empty (technical uses the spec allows are named
+in the lint with their reasons), all 526 slots are real, and the manifest holds
+no generated entry: 326 sourced, 24 derived, 5 modelled by hand in Sculta.
+What follows is how it stood.
+
 Snapshot at the start of the rework (v0.5.0). Re-run with
 `python3 tools/lint_procedural.py --report` and `godot --headless --path .
 --script res://tools/asset_coverage.gd`.
@@ -85,9 +90,9 @@ HUD are the bulk; dev and look-dev scenes (`scripts/dev`, `scripts/lookdev`,
 | authored_city_modular | 13 | gen_city_kit.py (bpy) | Kenney City Kit / Quaternius buildings (CC0) | R7: done (P7c, `city_kit`: Poly Haven modular facades) |
 | authored_industrial_hazards | 5 | gen_city_kit.py | Kenney / Quaternius industrial props | R7: done (P7c, `city_kit`) |
 | authored_vehicles_props | 9 | gen_city_kit.py | Kenney Car Kit, City Kit props | R7: car and lamp done (P7c, `city_kit`); support craft done (P7d, `support_kit`), the unused truck, wreck and barrier deleted; tree R8 |
-| authored_biome_kits | 12 | gen_biome_kits.py (bpy) | Quaternius nature packs, Poly Haven rocks | R6 |
-| authored_monster_parts | 15 | gen_monster_parts.py (bpy) | replaced in P5c: four kaiju derived from OpenGameArt sculpts (CC-BY), the parts and their generator deleted | R7 |
-| authored_monster_skins | 9 | gen_a7_monster_skins.py (PIL) | ambientCG / Poly Haven organic sets | R7 |
+| authored_biome_kits | 12 | gen_biome_kits.py (bpy) | Quaternius nature packs, Poly Haven rocks | R8: done (P7f, `tools/fetch_nature.py`) |
+| authored_monster_parts | 15 | gen_monster_parts.py (bpy) | replaced in P5c: four kaiju derived from OpenGameArt sculpts (CC-BY), the parts and their generator deleted | R7: done (P5c) |
+| authored_monster_skins | 9 | gen_a7_monster_skins.py (PIL) | ambientCG / Poly Haven organic sets | R7: done (P5 Q2, `tools/fetch_organic.py`) |
 
 Sourced and kept: 23 entries, 75 files (Poly Haven PBR sets and HDRIs,
 Google Fonts OFL, game-icons CC-BY).
