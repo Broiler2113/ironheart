@@ -122,6 +122,26 @@ func test_blood_dries_and_oil_is_not_gore() -> void:
 	assert_not_null(VfxManager.decal(&"oil", Vector3.ZERO, Vector3.UP, 4.0))
 
 
+func test_acid_spreads_boils_and_dries_to_a_burn() -> void:
+	_apply(Settings.Gore.FULL)
+	var pool := AcidPool.new()
+	pool.radius = 14.0
+	pool.life = 4.0
+	_holder.add_child(pool)
+	var spill := pool.find_children("*", "Decal", true, false)[0] as Decal
+	var small: float = spill.size.x
+	assert_eq(pool.find_children("*", "GPUParticles3D", true, false).size(), 2, "it spits and fumes")
+	pool._probed_physics_process(1.0)
+	assert_gt(spill.size.x, small * 2.0, "it has run out")
+	assert_eq(spill.modulate.a, 1.0)
+	var burns: int = int(VfxManager.spawned.get(&"decal_acid", 0))
+	pool._probed_physics_process(2.0)
+	assert_eq(int(VfxManager.spawned[&"decal_acid"]), burns + 1, "a burn where it dries")
+	assert_between(spill.modulate.a, 0.1, 0.9)
+	pool._probed_physics_process(1.5)
+	assert_true(pool.is_queued_for_deletion())
+
+
 func test_pools_and_budgets_respect_caps() -> void:
 	_apply(Settings.Gore.FULL, Settings.Quality.LOW)
 	var q: QualityPreset = Settings.quality_preset()

@@ -8811,6 +8811,75 @@
       "derived_from": [],
       "generator": "tools/kaiju/gibs.sculta",
       "sha256": "45ed12fbf7b9b4ef2a9cf72857c245645acc8224dcdebd075b9628eeb9bfbff5"
+    },
+    {
+      "id": "mech_shield",
+      "name": "The energy shield's plates",
+      "type": "model",
+      "source_name": "IRONHEART",
+      "source_url": "https://github.com/Broiler2113/ironheart",
+      "author": "IRONHEART (modelled in Sculta)",
+      "license": "Own work",
+      "license_url": "https://github.com/Broiler2113/ironheart",
+      "date_downloaded": "2026-12-25",
+      "local_paths": [
+        "assets/models/mech/shield.glb"
+      ],
+      "modifications": "Modelled for the game: tools/mech/shield.sculta, a middle point and a number baked into each plate by tools/derive_shield.py.",
+      "used_in_slots": [
+        "mech.shield"
+      ],
+      "approval": "approved",
+      "provenance": "modelled",
+      "derived_from": [],
+      "generator": "tools/mech/shield.sculta",
+      "sha256": "9287978550b150c9cb07ed89134a41bf0cf4d88c91292dc45b92532b3bfc101a"
+    },
+    {
+      "id": "mission_beacon",
+      "name": "The mission site's beacon and markers",
+      "type": "model",
+      "source_name": "IRONHEART",
+      "source_url": "https://github.com/Broiler2113/ironheart",
+      "author": "IRONHEART (modelled in Sculta)",
+      "license": "Own work",
+      "license_url": "https://github.com/Broiler2113/ironheart",
+      "date_downloaded": "2026-12-25",
+      "local_paths": [
+        "assets/models/city/beacon.glb"
+      ],
+      "modifications": "Modelled for the game: tools/city/beacon.sculta.",
+      "used_in_slots": [
+        "mission.beacon"
+      ],
+      "approval": "approved",
+      "provenance": "modelled",
+      "derived_from": [],
+      "generator": "tools/city/beacon.sculta",
+      "sha256": "1fa83dd5c57ed2b1a8ff5dcc8e659b03991f8ff5cd5c25c51d1d1246d630d143"
+    },
+    {
+      "id": "acid_bubble",
+      "name": "A bubble in a pool of acid",
+      "type": "model",
+      "source_name": "IRONHEART",
+      "source_url": "https://github.com/Broiler2113/ironheart",
+      "author": "IRONHEART (modelled in Sculta)",
+      "license": "Own work",
+      "license_url": "https://github.com/Broiler2113/ironheart",
+      "date_downloaded": "2026-12-25",
+      "local_paths": [
+        "assets/models/monsters/acid_bubble.glb"
+      ],
+      "modifications": "Modelled for the game: tools/kaiju/acid_bubble.sculta.",
+      "used_in_slots": [
+        "vfx.acid_bubble"
+      ],
+      "approval": "approved",
+      "provenance": "modelled",
+      "derived_from": [],
+      "generator": "tools/kaiju/acid_bubble.sculta",
+      "sha256": "16763f50e722850651a7fc1f0a06de36754991f3239d45cbdcf8b7ceaca8b7b5"
     }
   ]
 }

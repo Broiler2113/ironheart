@@ -12,13 +12,6 @@ scripts/city/prop.gd	MeshUtil.flat_material	2
 scripts/combat/target_dummy.gd	MeshUtil.flat_material	2
 scripts/combat/target_dummy.gd	MeshUtil.primitive	2
 scripts/mech/cockpit.gd	StandardMaterial3D	1
-scripts/mech/mech.gd	SphereMesh	1
-scripts/monster/acid_pool.gd	CylinderMesh	1
-scripts/monster/acid_pool.gd	MeshUtil.flat_material	1
-scripts/run/mission_tracker.gd	CylinderMesh	1
-scripts/run/mission_tracker.gd	MeshUtil.flat_material	2
-scripts/run/mission_tracker.gd	SphereMesh	1
-scripts/run/mission_tracker.gd	TorusMesh	1
 scripts/util/mesh_util.gd	BoxMesh	1
 scripts/util/mesh_util.gd	CapsuleMesh	1
 scripts/util/mesh_util.gd	CylinderMesh	1

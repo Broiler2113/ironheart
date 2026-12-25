@@ -2054,3 +2054,18 @@ water no longer shows its whole bed.
   730 MB of video memory. `tools/compress_textures.py` packs them after an
   import, and `check_assets.sh` fails if one is left.
 - The glass said "SYNC DESYNC"; it says "SYNC LOW".
+- The energy shield was a faint grid on a sphere that flashed as a whole. It is
+  1,280 triangular plates now (`tools/mech/shield.sculta`, a middle point and a
+  number baked into each by `tools/derive_shield.py`), to go with the
+  triangles on the glass: they fly in one after the other when it is raised,
+  and a blow makes the ones it met flare and recoil while its wave runs over
+  the rest (`Mech._hit_shield`, `shield.gdshader`).
+- An acid pool was a flat glowing disc. It is one of the drawn pools of the
+  blood set in the acid's colour (`VfxManager.puddle`): it runs out from where
+  the spit landed, boils up in bubbles (`tools/kaiju/acid_bubble.sculta`),
+  spits, fumes, lights what is round it and dries to its burn. All acid is as
+  dark as it already was on the glass, not the colour of highlighter pens.
+- A mission's site was marked by a pole with a ball on top and a glowing ring.
+  It is a lattice mast on three legs with a triangular lamp, and triangular
+  markers that point at it from the edge of the site
+  (`tools/city/beacon.sculta`), all lamps in the mission's colour.

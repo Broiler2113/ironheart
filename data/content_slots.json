@@ -5480,6 +5480,17 @@
     },
     {
       "category": "city_props",
+      "fallback_path": "res://scripts/run/mission_tracker.gd",
+      "manifest_ids": [
+        "mission_beacon"
+      ],
+      "path": "res://assets/models/city/beacon.glb",
+      "priority": 3,
+      "slot_id": "mission.beacon",
+      "status": "real"
+    },
+    {
+      "category": "city_props",
       "fallback_path": "res://data/city/props/shop.tres",
       "manifest_ids": [
         "city_kit"
@@ -5652,6 +5663,17 @@
       "path": "res://assets/models/monsters/gibs.glb",
       "priority": 4,
       "slot_id": "vfx.gore_chunks",
+      "status": "real"
+    },
+    {
+      "category": "vfx",
+      "fallback_path": "res://scripts/monster/acid_pool.gd",
+      "manifest_ids": [
+        "acid_bubble"
+      ],
+      "path": "res://assets/models/monsters/acid_bubble.glb",
+      "priority": 4,
+      "slot_id": "vfx.acid_bubble",
       "status": "real"
     },
     {
@@ -6133,6 +6155,17 @@
       "path": "res://assets/models/mech/chassis.glb",
       "priority": 1,
       "slot_id": "mech.player.chassis",
+      "status": "real"
+    },
+    {
+      "category": "mech",
+      "fallback_path": "res://scripts/mech/mech_body.gd",
+      "manifest_ids": [
+        "mech_shield"
+      ],
+      "path": "res://assets/models/mech/shield.glb",
+      "priority": 1,
+      "slot_id": "mech.shield",
       "status": "real"
     },
     {

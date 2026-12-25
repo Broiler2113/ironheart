@@ -1,10 +1,14 @@
 class_name AcidPool
 extends Node3D
-## Acid left where the monster's spit lands: a glowing, steaming puddle that
+## Acid left where the monster's spit lands: a boiling, fuming puddle that
 ## burns the mech's legs while it stands in it and melts building cells and
-## props it touches, then dries to a stain.
+## props it touches, then dries to a burn.
 
+const BUBBLE_SHADER: Shader = preload("res://shaders/acid_bubble.gdshader")
 const TICK: float = 0.25
+const SPREAD_TIME: float = 0.8
+const DRY_TIME: float = 2.0
+const BUBBLES: int = 60
 
 var radius: float = 0.0
 var life: float = 0.0
@@ -14,21 +18,44 @@ var source: Node = null
 
 var _age: float = 0.0
 var _tick: float = 0.0
-var _mat: StandardMaterial3D = null
+var _spill: Decal = null
+var _bubbles: MultiMeshInstance3D = null
 
 
 func _ready() -> void:
-	var disc := CylinderMesh.new()
-	disc.top_radius = radius
-	disc.bottom_radius = radius
-	disc.height = 0.2
-	disc.radial_segments = 24
-	disc.rings = 1
-	_mat = MeshUtil.mat(Color(0.35, 0.85, 0.1, 0.85), 0.15, 0.0, Color(0.3, 0.9, 0.1), 1.2)
-	_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var mi: MeshInstance3D = MeshUtil.add(disc, _mat, self, Vector3(0.0, 0.12, 0.0))
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	VfxManager.attach(&"steam", self, Vector3.ZERO, Vector3.UP, life)
+	_spill = VfxManager.puddle(&"acid_pool", self)
+	_bubble()
+	_spread(0.0)
+	VfxManager.attach(&"acid_boil", self, Vector3.ZERO, Vector3.UP, life - DRY_TIME)
+	VfxManager.attach(&"acid_fumes", self, Vector3.ZERO, Vector3.UP, life)
+
+
+func _spread(share: float) -> void:
+	var across: float = radius * 2.2 * lerpf(0.3, 1.0, sqrt(share))  # the drawings leave a margin
+	_spill.size = Vector3(across, VfxManager.DECAL_DEPTH, across)
+	_bubbles.scale = Vector3.ONE * across
+
+
+## The bubbles that boil up all over it: places on a spill 1 m across.
+func _bubble() -> void:
+	var rng: RandomNumberGenerator = RunRng.stream(&"fx")
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = MeshUtil.from_scene(ContentRegistry.resolve_path("vfx.acid_bubble"))
+	mm.instance_count = BUBBLES
+	for i: int in BUBBLES:
+		var at: Vector2 = Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * 0.42
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * rng.randf_range(0.006, 0.03)), Vector3(at.x, 0.0, at.y)))
+		mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), at.x + 0.5, at.y + 0.5))
+	var m := ShaderMaterial.new()
+	m.shader = BUBBLE_SHADER
+	m.set_shader_parameter(&"tint", _spill.modulate)
+	m.set_shader_parameter(&"drawing", _spill.texture_albedo)
+	_bubbles = MultiMeshInstance3D.new()
+	_bubbles.multimesh = mm
+	_bubbles.material_override = m
+	_spill.add_child(_bubbles)
 
 
 func _physics_process(delta: float) -> void:
@@ -40,10 +67,14 @@ func _physics_process(delta: float) -> void:
 func _probed_physics_process(delta: float) -> void:
 	_age += delta
 	if _age >= life:
-		VfxManager.decal(&"acid", global_position, Vector3.UP, radius * 2.0)
 		queue_free()
 		return
-	_mat.albedo_color.a = 0.85 * (1.0 - smoothstep(life - 2.0, life, _age))
+	if _age - delta < SPREAD_TIME:
+		_spread(minf(_age / SPREAD_TIME, 1.0))
+	if _age - delta <= life - DRY_TIME and _age > life - DRY_TIME:
+		VfxManager.decal(&"acid", global_position, Vector3.UP, radius * 2.0)
+	_spill.modulate.a = 1.0 - smoothstep(life - DRY_TIME, life, _age)
+	(_bubbles.material_override as ShaderMaterial).set_shader_parameter(&"there", _spill.modulate.a)
 	_tick -= delta
 	if _tick > 0.0:
 		return

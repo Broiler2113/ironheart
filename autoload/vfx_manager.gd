@@ -23,7 +23,7 @@ const ORGANIC_DECALS: Array[StringName] = [&"blood", &"pool", &"streak", &"run"]
 ## FluidProfile id].
 const FLUID_DECALS: Dictionary = {
 	&"blood": ["splat", 14, &"blood"], &"streak": ["streak", 7, &"blood"], &"pool": ["pool", 4, &"blood"], &"run": ["run", 4, &"blood"],
-	&"oil": ["splat", 14, &"oil"],
+	&"oil": ["splat", 14, &"oil"], &"acid_pool": ["pool", 4, &"acid"],
 }
 ## A spray landing at least this big also leaves a streak along its path.
 const STREAK_FROM: float = 8.0
@@ -499,15 +499,7 @@ func decal(kind: StringName, pos: Vector3, normal: Vector3, size: float, along: 
 			break
 	var aspect: float = 1.0
 	if FLUID_DECALS.has(kind):
-		var info: Array = FLUID_DECALS[kind]
-		var name_v: String = "%s_%02d" % [info[0], RunRng.stream(&"fx").randi() % int(info[1])]
-		var fluid: FluidProfile = FluidProfile.get_profile(info[2] as StringName)
-		d.texture_albedo = _blood_texture(name_v)
-		d.texture_normal = _blood_texture(name_v + "_n")
-		d.texture_orm = _orm(fluid, false)
-		d.modulate = fluid.fresh
-		aspect = float(d.texture_albedo.get_width()) / float(d.texture_albedo.get_height())
-		d.set_meta(&"fluid", fluid)
+		aspect = _wet_through(d, kind)
 		d.set_meta(&"born", _time)
 		if not d.get_meta(&"wet", false):
 			_wet.append(d)
@@ -529,6 +521,28 @@ func decal(kind: StringName, pos: Vector3, normal: Vector3, size: float, along: 
 	d.set_meta(&"kind", kind)
 	d.visible = true
 	spawned[StringName("decal_" + String(kind))] = int(spawned.get(StringName("decal_" + String(kind)), 0)) + 1
+	return d
+
+
+## Dresses a decal as one of a fluid's drawings; returns its width over its height.
+func _wet_through(d: Decal, kind: StringName) -> float:
+	var info: Array = FLUID_DECALS[kind]
+	var name_v: String = "%s_%02d" % [info[0], RunRng.stream(&"fx").randi() % int(info[1])]
+	var fluid: FluidProfile = FluidProfile.get_profile(info[2] as StringName)
+	d.texture_albedo = _blood_texture(name_v)
+	d.texture_normal = _blood_texture(name_v + "_n")
+	d.texture_orm = _orm(fluid, false)
+	d.modulate = fluid.fresh
+	d.set_meta(&"fluid", fluid)
+	return float(d.texture_albedo.get_width()) / float(d.texture_albedo.get_height())
+
+
+## A puddle `parent` keeps to itself, outside the pool of marks (AcidPool's).
+func puddle(kind: StringName, parent: Node3D) -> Decal:
+	var d := Decal.new()
+	_wet_through(d, kind)
+	d.rotation.y = RunRng.stream(&"fx").randf() * TAU
+	parent.add_child(d)
 	return d
 
 

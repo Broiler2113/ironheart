@@ -1,0 +1,2 @@
+# The energy shield: a dome of flat triangular plates (radius 1).
+Shield = icosphere(1, subdiv=3) | flat()

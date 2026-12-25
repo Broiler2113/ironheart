@@ -475,6 +475,28 @@ func test_a_disabled_mech_answers_nothing() -> void:
 		assert_gt(mech.ground_speed(), 1.0, "control comes back after being %s" % why)
 
 
+func test_a_blow_runs_over_the_shield() -> void:
+	mech.input.shield = true
+	_run(1.0)
+	assert_true(mech.shield.raised and mech._shield_mesh.visible)
+	assert_eq(mech._shield_up, 1.0, "every plate is in place")
+	var c: Vector3 = mech.shield_center()
+	var ahead: Vector3 = Mech._flat(mech.aim_direction()).normalized()
+	var info := DamageInfo.make(10.0, DamageInfo.Type.KINETIC, c, -ahead, null)
+	assert_eq(mech.intercept_projectile(c + ahead * 40.0, c, info), 1, "the shield stops a shot from ahead")
+	var hit: Vector4 = mech._shield_hits[0]
+	var at: Vector3 = mech.body.upper_pivot.global_basis * Vector3(hit.x, hit.y, hit.z)
+	assert_gt(at.dot(ahead), 0.99, "where it came in")
+	assert_eq(hit.w, 0.0, "just now")
+	mech.intercept_projectile(c + ahead * 40.0, c, info)
+	assert_gt(mech._shield_hits[1].w, 90.0, "a stream of shots makes no more than one wave at a time")
+	_run(0.5)
+	assert_almost_eq(mech._shield_hits[0].w, 0.5, 0.05)
+	mech.input.shield = false
+	_run(1.0)
+	assert_false(mech._shield_mesh.visible, "and it goes")
+
+
 func test_weather_reaches_the_mech() -> void:
 	var monster := Node3D.new()
 	add_child_autofree(monster)

@@ -24,6 +24,17 @@
       "approval": "approved"
     },
     {
+      "id": "acid_bubble",
+      "name": "A bubble in a pool of acid",
+      "type": "model",
+      "author": "IRONHEART (modelled in Sculta)",
+      "license": "Own work",
+      "license_url": "https://github.com/Broiler2113/ironheart",
+      "source_name": "IRONHEART",
+      "source_url": "https://github.com/Broiler2113/ironheart",
+      "approval": "approved"
+    },
+    {
       "id": "kaiju_fly",
       "name": "Flyer kaiju (rigged, from the Spy Fly sculpt)",
       "type": "model",
@@ -98,6 +109,28 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/old_military_compressor",
+      "approval": "approved"
+    },
+    {
+      "id": "mech_shield",
+      "name": "The energy shield's plates",
+      "type": "model",
+      "author": "IRONHEART (modelled in Sculta)",
+      "license": "Own work",
+      "license_url": "https://github.com/Broiler2113/ironheart",
+      "source_name": "IRONHEART",
+      "source_url": "https://github.com/Broiler2113/ironheart",
+      "approval": "approved"
+    },
+    {
+      "id": "mission_beacon",
+      "name": "The mission site's beacon and markers",
+      "type": "model",
+      "author": "IRONHEART (modelled in Sculta)",
+      "license": "Own work",
+      "license_url": "https://github.com/Broiler2113/ironheart",
+      "source_name": "IRONHEART",
+      "source_url": "https://github.com/Broiler2113/ironheart",
       "approval": "approved"
     },
     {

@@ -1,0 +1,28 @@
+# The beacon of a mission's site (MissionTracker): a mast dropped on three
+# legs, its lamps, and one of the markers that stand round the site.
+#   npx -y sculta-3d@0.5.1 eval --scene --no-strict --out assets/models/city/beacon.glb tools/city/beacon.sculta
+def at(k, r, z) = (r*cos(2*pi*k/3 + pi/6), r*sin(2*pi*k/3 + pi/6), z)
+def wide(z) = 4.2 - 3.0*z/62
+def rod(a, b, r) = tube([a, b], r=r, segs=6)
+def lvl(i) = 4 + 58*(1 - (1 - i/11)**1.25)
+_legs = [rod(at(k, wide(4), 4), at(k, wide(62), 62), 0.32) for k in range(3)]
+_rings = [rod(at(k, wide(lvl(i)), lvl(i)), at(k+1, wide(lvl(i)), lvl(i)), 0.15) for i in range(12) for k in range(3)]
+_braces = [rod(at(k, wide(lvl(i)), lvl(i)), at(k+1, wide(lvl(i+1)), lvl(i+1)), 0.12) for i in range(11) for k in range(3)]
+_cross = [rod(at(k+1, wide(lvl(i)), lvl(i)), at(k, wide(lvl(i+1)), lvl(i+1)), 0.12) for i in range(11) for k in range(3)]
+_struts = [rod(at(k, 9.0, 0.5), at(k, wide(13), 13), 0.4) for k in range(3)]
+_shoes = [cyl(1.7, 0.7, segs=6, z0=0) | rot(0, 0, 30) | move(9.0*cos(2*pi*k/3 + pi/6), 9.0*sin(2*pi*k/3 + pi/6), 0) for k in range(3)]
+_ties = [rod(at(k, 9.0, 0.6), at(k, wide(4), 4), 0.22) for k in range(3)]
+_foot = cone(4.6, 3.6, 3.4, segs=6, z0=0)
+_deck = cyl(4.0, 0.35, segs=6, z0=61.8)
+_rail = [rod((3.9*cos(k*pi/3), 3.9*sin(k*pi/3), 62), (3.9*cos(k*pi/3), 3.9*sin(k*pi/3), 63.3), 0.07) for k in range(6)]
+_hoop = [rod((3.9*cos(k*pi/3), 3.9*sin(k*pi/3), 63.3), (3.9*cos((k+1)*pi/3), 3.9*sin((k+1)*pi/3), 63.3), 0.07) for k in range(6)]
+def tri(r, z0, z1) = extrude2d(regpoly2d(3, r), z0, z1) | rot(0, 0, 30)
+_caps = [tri(4.2, z, z + 0.7) | bevel("top_rim", 0.2) for z in [63.0, 66.6, 70.2]]
+_posts = [cyl(0.42, 7.4, segs=6, z0=63) | move(3.1*cos(2*pi*k/3 + pi/6), 3.1*sin(2*pi*k/3 + pi/6), 0) for k in range(3)]
+_bars = [rod((1.62*cos(2*pi*k/3 - pi/6) + s*1.3*sin(2*pi*k/3 - pi/6), 1.62*sin(2*pi*k/3 - pi/6) - s*1.3*cos(2*pi*k/3 - pi/6), 63), (1.62*cos(2*pi*k/3 - pi/6) + s*1.3*sin(2*pi*k/3 - pi/6), 1.62*sin(2*pi*k/3 - pi/6) - s*1.3*cos(2*pi*k/3 - pi/6), 70.8), 0.09) for k in range(3) for s in [-1, 0, 1]]
+_spike = cone(0.35, 0.05, 6.5, segs=6, z0=70.8)
+Mast = union(_legs + _rings + _braces + _cross + _struts + _shoes + _ties + [_foot, _deck] + _rail + _hoop + _caps + _posts + _bars + [_spike]) | flat() | mat("steel", color=(0.5, 0.5, 0.5), metallic=0.8, roughness=0.5)
+Mast_Lamp = union([tri(2.95, 63.7, 66.6), tri(2.95, 67.3, 70.2)] + [cyl(0.55, 0.5, segs=6, z0=0.6) | move(9.6*cos(2*pi*k/3 + pi/6), 9.6*sin(2*pi*k/3 + pi/6), 0) for k in range(3)]) | flat() | mat("lamp", color=(1, 1, 1))
+_plate = extrude2d(regpoly2d(3, 2.6), 0, 0.5) | bevel("top_rim", 0.18)
+Marker = union([_plate, extrude2d(regpoly2d(3, 1.5), 0.3, 1.1) | bevel("top_rim", 0.25)]) | flat() | mat("steel", color=(0.5, 0.5, 0.5), metallic=0.8, roughness=0.5)
+Marker_Lamp = extrude2d(regpoly2d(3, 2.15) | cut2d(regpoly2d(3, 1.62)), 0.4, 0.68) | flat() | mat("lamp", color=(1, 1, 1))

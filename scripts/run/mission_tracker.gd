@@ -11,6 +11,8 @@ const COLORS: Dictionary = {
 	MissionDef.Kind.INTERCEPT: Color(1.0, 0.3, 0.25),
 	MissionDef.Kind.RAID_DEFENCE: Color(1.0, 0.55, 0.15),
 }
+const STEEL: String = "res://data/art/materials/master_metal_painted.tres"
+const MARKER_GAP: float = 12.0  ## m between the markers round the site
 
 var objective: MissionObjective = null
 var beacon: Node3D = null
@@ -137,21 +139,26 @@ func bonus_met() -> bool:
 		_charges - _arena.mech.integrity.charges, site)
 
 
+## The site's mast and the markers round it, `radius` m out, their points to
+## the mast and all their lamps in `col` (tools/city/beacon.sculta).
 func _build_beacon(col: Color, radius: float) -> void:
 	beacon = self
-	var glow := MeshUtil.mat(col, 0.5, 0.0, col, 4.0)
-	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var mast := CylinderMesh.new()
-	mast.top_radius = 0.8
-	mast.bottom_radius = 1.6
-	mast.height = 70.0
-	MeshUtil.add(mast, MeshUtil.mat(Color(0.25, 0.25, 0.27), 0.7), self, Vector3(0.0, 35.0, 0.0))
-	var lamp := SphereMesh.new()
-	lamp.radius = 3.0
-	lamp.height = 6.0
-	MeshUtil.add(lamp, glow, self, Vector3(0.0, 72.0, 0.0))
-	var ring := TorusMesh.new()
-	ring.inner_radius = radius - 1.5
-	ring.outer_radius = radius
-	ring.rings = 64
-	MeshUtil.add(ring, glow, self, Vector3(0.0, 0.3, 0.0))
+	var path: String = ContentRegistry.resolve_path("mission.beacon")
+	var lamp: BaseMaterial3D = null
+	for piece: String in ["Mast_Lamp", "Mast", "Marker", "Marker_Lamp"]:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = MeshUtil.from_scene(path, piece)
+		var away := Vector3(radius, 0.0, 0.0) if piece.begins_with("Marker") else Vector3.ZERO
+		mm.instance_count = maxi(roundi(TAU * away.x / MARKER_GAP), 1)
+		for i: int in mm.instance_count:
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, TAU * i / mm.instance_count)) * Transform3D(Basis(Vector3.UP, PI), away))
+		if lamp == null:
+			lamp = mm.mesh.surface_get_material(0).duplicate() as BaseMaterial3D
+			lamp.emission_enabled = true
+			lamp.emission = col * col  # deeper: the bloom washes it out
+			lamp.emission_energy_multiplier = 4.0
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = lamp if piece.ends_with("Lamp") else load(STEEL) as Material
+		add_child(mmi)

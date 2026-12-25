@@ -1,0 +1,4 @@
+# A bubble in a pool of a kaiju's acid (AcidPool), 1 in radius: a thin dome on
+# the skirt of liquid it pulls up.
+#   npx -y sculta-3d@0.5.1 eval --scene --no-strict --out assets/models/monsters/acid_bubble.glb tools/kaiju/acid_bubble.sculta
+Bubble = revolve([(0, 0), (1.45, 0), (1.18, 0.06), (1.04, 0.2), (1.0, 0.36), (0.94, 0.56), (0.8, 0.77), (0.58, 0.94), (0.3, 1.04), (0, 1.07)], segs=18) | smooth(80)

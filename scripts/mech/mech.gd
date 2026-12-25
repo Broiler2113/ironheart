@@ -15,6 +15,9 @@ const STATS_PATH: String = "res://data/mech/mech_stats.tres"
 const GRAPPLE_PARTS: Array[StringName] = [&"left_arm", &"right_arm", &"tail", &"jaw", &"left_leg", &"right_leg"]
 ## Seconds a Tab pick holds wherever the part is, so Tab can step through parts out of view.
 const TAB_GRACE: float = 1.5
+const SHIELD_MODEL: String = "res://assets/models/mech/shield.glb"  ## tools/derive_shield.py
+const SHIELD_HITS: int = 6  ## as many waves as shield.gdshader shows at once
+const SHIELD_TIME: float = 0.35  ## s its plates take to come up or go
 ## Phoenix Protocol brings the breached parts back to this share.
 const PHOENIX_SHARE: float = 0.15
 ## Shock aura damage ticks (s); below this speed (m/s) the mech stands still.
@@ -110,7 +113,8 @@ var _tabbed: bool = false  ## the target was picked with Tab (cycle_target)
 var _tab_grace: float = 0.0  ## seconds a fresh Tab pick holds outside the cone
 var _shield_mesh: MeshInstance3D = null
 var _shield_mat: ShaderMaterial = null
-var _shield_flash: float = 0.0
+var _shield_up: float = 0.0  ## 0 away, 1 every plate in place
+var _shield_hits: Array[Vector4] = []  ## where it was hit, seen from its centre, and how many seconds ago
 var _push: Vector3 = Vector3.ZERO
 var _down: Dictionary = {}  ## component -> destroyed last check
 var _spark_wait: float = 1.0
@@ -952,7 +956,9 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 			if shield.is_broken():
 				Events.mech_shield_broken.emit()
 			Events.mech_shield_blocked.emit(false)
-		_shield_flash = 1.0
+		var way: PackedVector3Array = Geometry3D.segment_intersects_sphere(info.position - info.direction * 60.0, info.position,
+			shield_center(), stats.shield_radius)
+		_hit_shield(src.global_position if way.is_empty() else way[0])
 	if amount <= 0.0:
 		if is_enemy:
 			Events.hit_confirmed.emit(&"shield", info.position, 0.0)
@@ -1368,8 +1374,7 @@ func intercept_projectile(from: Vector3, to: Vector3, info: DamageInfo) -> int:
 		if shield.is_broken():
 			Events.mech_shield_broken.emit()
 		Events.mech_shield_blocked.emit(perfect)
-	_shield_flash = 1.0
-	_shield_mat.set_shader_parameter(&"hit_local", body.upper_pivot.global_transform.affine_inverse() * hit[0] / stats.shield_radius)
+	_hit_shield(hit[0])
 	VfxManager.spawn(&"shield_hit", hit[0], (hit[0] - c).normalized(), 1.0)
 	if rig:
 		rig.add_trauma(0.08)
@@ -1384,26 +1389,39 @@ func reflect_target() -> Node3D:
 
 
 func _build_shield() -> void:
-	var mesh := SphereMesh.new()
-	mesh.radius = stats.shield_radius
-	mesh.height = stats.shield_radius * 2.0
-	mesh.radial_segments = 48
-	mesh.rings = 24
 	_shield_mat = ShaderMaterial.new()
 	_shield_mat.shader = load("res://shaders/shield.gdshader") as Shader
 	_shield_mat.set_shader_parameter(&"arc_cos", cos(deg_to_rad(stats.shield_arc_deg * 0.5)))
-	_shield_mesh = MeshUtil.add(mesh, _shield_mat, body.upper_pivot)
+	var model: Node = (load(SHIELD_MODEL) as PackedScene).instantiate()
+	_shield_mesh = MeshUtil.add((model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh, _shield_mat, body.upper_pivot)
+	model.free()
 	_shield_mesh.name = "Shield"
+	_shield_mesh.scale = Vector3.ONE * stats.shield_radius
+	_shield_mesh.extra_cull_margin = stats.shield_radius * 0.3  # plates on their way in
 	_shield_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_shield_mesh.visible = false
+	_shield_hits.resize(SHIELD_HITS)
+	_shield_hits.fill(Vector4(0.0, 0.0, 0.0, 99.0))
+
+
+## The plates round `at` flare up and recoil, and the blow's wave runs over the others.
+func _hit_shield(at: Vector3) -> void:
+	if _shield_hits[0].w < 0.12:  # a stream of fire: one wave after the other
+		return
+	var d: Vector3 = (body.upper_pivot.global_transform.affine_inverse() * at).normalized()
+	_shield_hits.pop_back()
+	_shield_hits.push_front(Vector4(d.x, d.y, d.z, 0.0))
 
 
 func _update_shield_visual(delta: float) -> void:
-	_shield_flash = maxf(_shield_flash - delta * 4.0, 0.0)
-	_shield_mesh.visible = shield.raised or _shield_flash > 0.0
+	_shield_up = move_toward(_shield_up, 1.0 if shield.raised else 0.0, delta / SHIELD_TIME)
+	for i: int in SHIELD_HITS:
+		_shield_hits[i].w += delta
+	_shield_mesh.visible = _shield_up > 0.0
 	if _shield_mesh.visible:
-		_shield_mat.set_shader_parameter(&"strength", clampf(shield.capacity / maxf(shield.effective_max(), 1.0), 0.25, 1.0))
-		_shield_mat.set_shader_parameter(&"flash", _shield_flash)
+		_shield_mat.set_shader_parameter(&"up", _shield_up)
+		_shield_mat.set_shader_parameter(&"hits", _shield_hits)
+		_shield_mat.set_shader_parameter(&"strength", clampf(shield.capacity / maxf(shield.effective_max(), 1.0), 0.0, 1.0))
 
 
 # --- debug -------------------------------------------------------------------
