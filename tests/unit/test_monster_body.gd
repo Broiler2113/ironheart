@@ -208,6 +208,20 @@ func test_gore_setting_reaches_skin_and_stumps() -> void:
 	_gore(saved)
 
 
+func test_a_fist_draws_blood_even_from_the_guarded_core() -> void:
+	var saved: int = Settings.gore
+	_gore(Settings.Gore.FULL)
+	var core: Node3D = monster.part_node(&"core")
+	var before: Dictionary = VfxManager.spawned.duplicate()
+	Combat.hit(core, _hit(20.0))
+	assert_eq(_grew(before, &"spray_fan"), 0, "a round only knocks sparks off it")
+	var fist: DamageInfo = _hit(90.0)
+	fist.is_melee = true
+	Combat.hit(core, fist)
+	assert_eq(_grew(before, &"spray_fan"), 1)
+	_gore(saved)
+
+
 func test_hits_scale_their_gore_with_damage() -> void:
 	var saved: int = Settings.gore
 	_gore(Settings.Gore.FULL)

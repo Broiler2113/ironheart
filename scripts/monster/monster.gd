@@ -152,7 +152,7 @@ func _mark(hitbox: Node3D, info: DamageInfo, dmg: float) -> void:
 
 
 ## Impact gore scaled by damage (spec v2.3 8.1): a puff on flesh, a fan
-## spray from heavy flesh hits, an exit spray through a weak point (back at a
+## spray from heavy flesh hits and every fist, an exit spray through a weak point (back at a
 ## close shooter, strands when heavy; bullets add up to one), bone shards from heavy hits; and with
 ## every third of a part's flesh gone its wound gives way. The sprays' gouts
 ## are the blood that lands.
@@ -162,6 +162,11 @@ func _hit_gore(id: StringName, kind: int, info: DamageInfo, dmg: float) -> void:
 	var s: float = clampf(sqrt(dmg / stats.gore_ref_damage), 0.3, 3.0)
 	var heavy: bool = dmg >= stats.gore_heavy_damage
 	var back: Vector3 = -info.direction if info.direction.length_squared() > 0.01 else Vector3.UP
+	if info.is_melee:  # a fist splits the hide, whatever it lands on
+		heavy = true
+		s = maxf(s, 1.4)
+		if kind == DamageInfo.Hit.ARMOR:
+			kind = DamageInfo.Hit.FLESH
 	if kind == DamageInfo.Hit.FLESH or kind == DamageInfo.Hit.WEAK:
 		VfxManager.spawn(&"blood_puff", info.position, back, s)
 	if kind == DamageInfo.Hit.WEAK:
@@ -176,6 +181,8 @@ func _hit_gore(id: StringName, kind: int, info: DamageInfo, dmg: float) -> void:
 			VfxManager.spray(&"strands", info.position, back, s * spray_scale())
 	elif kind == DamageInfo.Hit.FLESH and heavy:
 		VfxManager.spray(&"fan", info.position, back, s * spray_scale())
+		if info.is_melee:
+			VfxManager.spray(&"strands", info.position, back, s * spray_scale())
 	if heavy:
 		VfxManager.spawn(&"bone_shards", info.position, back, s)
 	var third: int = floori((1.0 - model.fraction(id)) * 3.0)
