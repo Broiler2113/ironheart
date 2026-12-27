@@ -10,6 +10,8 @@ const BUSES: Dictionary = {"Music": "Master", "SFX": "Master", "Cockpit": "SFX",
 
 func after_each() -> void:
 	AudioManager.stop_all()
+	for p: AudioStreamPlayer3D in AudioManager._pool_3d:
+		p.stop()
 	AudioManager.set_glass_damage(0.0)
 	GameState.reset_fight()
 	WeatherManager.rain = 0.0
@@ -54,6 +56,47 @@ func test_every_event_plays() -> void:
 			assert_true(bool(p.get(&"playing")), "%s playing" % id)
 			assert_eq(p.get(&"stream"), s, "%s stream" % id)
 			assert_eq(p.get(&"bus"), ev.bus, "%s bus" % id)
+			p.call(&"stop")  # filler gets no player once all are taken
+
+
+func test_glass_and_rubble_never_cut_a_roar_off() -> void:
+	# User report: the roar was gone. In one fight 1,638 of 2,480 sounds were
+	# thrown out for the next pane or stone.
+	var flood := func() -> void:
+		for i: int in 200:
+			for id: StringName in [&"glass_burst", &"debris_impact", &"building_crack", &"hit_building", &"debris_small"]:
+				AudioManager._last.clear()
+				AudioManager.play_3d(id, Vector3(i, 0.0, -40.0))
+	flood.call()
+	for id: StringName in [&"roar", &"stomp", &"explosion", &"monster_footstep"]:
+		var p: AudioStreamPlayer3D = AudioManager.play_3d(id, Vector3(0.0, 0.0, -60.0))
+		assert_not_null(p, "%s finds a voice" % id)
+		flood.call()
+		assert_true(p.playing and StringName(p.get_meta(&"ev_id")) == id, "%s is still heard" % id)
+
+
+func test_every_arm_weapon_is_heard() -> void:
+	for f: String in DirAccess.get_files_at("res://data/mech"):
+		if not f.begins_with("weapon_stats_"):
+			continue
+		var w := load("res://data/mech/" + f) as WeaponStats
+		if w.projectile_speed > 0.0 and w.salvo_max == 0:
+			assert_true(AudioManager.has_event(StringName("weapon_%s" % w.id)) or w.spin_up > 0.0, "%s is silent" % w.id)
+
+
+func test_what_lands_or_goes_off_hits_at_once() -> void:
+	for id: StringName in [&"stomp", &"monster_footstep", &"monster_landed", &"explosion", &"hazard_explosion", &"weapon_siege_cannon", &"air_slam"]:
+		for s: AudioStreamWAV in _event(id).variants if not _event(id).variants.is_empty() else [AudioManager.stream(id)]:
+			var data: PackedByteArray = s.data
+			var step: int = roundi(s.mix_rate * 0.02) * (4 if s.stereo else 2)  # bytes in 20 ms
+			var loud: Array[float] = []
+			for at: int in range(0, data.size() - step, step):
+				var sum: float = 0.0
+				for i: int in range(at, at + step, 8):
+					sum += pow(float(data.decode_s16(i)), 2.0)
+				loud.append(sum)
+			var top: float = loud.max()
+			assert_lt(loud.find_custom(func(v: float) -> bool: return v > top * 0.4), 6, "%s hits within .12 s" % s.resource_path.get_file())
 
 
 func test_game_names_exist() -> void:

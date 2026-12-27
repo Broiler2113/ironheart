@@ -110,7 +110,6 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 | slide_drop | How far the body drops in a slide (m): the hitboxes and the cockpit go with it | 4 – 8 |
 | slam_dive_speed, slam_radius, slam_damage, slam_cooldown | Air slam (slide in the air): dive speed, landing shockwave radius and damage (Combat.explode falloff), cooldown | 40 – 70, 20 – 40, 150 – 400, 3 – 8 |
 | step_bob, step_roll_deg, breathing_amp, boost_fov_kick | Camera bob and roll per step, idle breathing, FOV kick on a dash in horizontal degrees (all scaled by the head-bob setting where it applies) | 0 – 0.15, 0 – 1.5, 0 – 0.02, 0 – 14 |
-| speed_lines_from, speed_lines_full | Ground speeds (m/s) where the windshield speed lines start and reach full strength (the speed lines setting turns them off) | 25 – 40, 60 – 100 |
 | shake_max_deg, shake_max_offset, trauma_decay | Screen shake at full trauma, trauma lost per second (step shake is the `footstep_mech` impact profile) | 2 – 7, 0.1 – 0.3, 0.8 – 2 |
 | preset_weapons, preset_shield, preset_mobility, preset_balanced | Weapons, shield, mobility shares per preset (normalised) | each share 0.15 – 0.6 |
 | preset_transition_time | Seconds to blend between presets (spec: 0.6) | 0.3 – 1 |
@@ -1029,6 +1028,8 @@ in four phases, with a set piece at each phase change (`ApexDirector`).
 Each event: `bus`, `volume_db`, `pitch_jitter` and `volume_jitter` (fraction
 and dB each way, rolled anew each time), `min_interval` (s before it
 may play again), `max_voices` (per-event concurrent voice cap; 0 unlimited),
+`filler` (glass, rubble, rumble: when every voice is taken these are cut off
+first, and they never cut anything else off),
 `loop`, 3D `unit_size` (m at full volume) and
 `max_distance`, and size scaling: `play(id, size)` scales the volume by
 size / `size_ref` and the pitch by (`size_ref` / size) ^ `size_pitch`;
@@ -1040,8 +1041,8 @@ recipes in `tools/derive_audio.py`.
 
 | Field | Value | Purpose |
 |---|---|---|
-| muffled_cutoff_hz | 1200 | External bus low-pass with the windshield intact |
-| open_cutoff_hz | 16000 | ... with it fully cracked (`GlassState.damage()` 1); exponential in between |
+| muffled_cutoff_hz | 4000 | External bus low-pass with the windshield intact |
+| open_cutoff_hz | 20000 | ... with it fully cracked (`GlassState.damage()` 1); exponential in between |
 | proximity_alarm_range | 90 m | A telegraph closer than this sounds `alarm_proximity` |
 | max_sfx_voices | 48 | Global concurrent 2D + 3D SFX voice cap (Medium 48, High 64) |
 | music_levels | calm (1, 0, 0); phase 1 (1, 0.7, 0); 2 (0.8, 1, 0.45); 3 (0.6, 1, 0.85); 4 (0.5, 1, 1) | Ambient, percussion and full layer levels |
@@ -1306,7 +1307,7 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 
 | Field | Purpose | Safe range |
 |---|---|---|
-| cockpits | Array of purchasable `CockpitDef` layouts (all 6 variants: `split_dual_pane`, `panoramic_canopy`, `wide_visor`, `quad_pane`, `dome`, `narrow_slit`) | 6 entries |
+| cockpits | Array of purchasable `CockpitDef` layouts (`panoramic_canopy`, `wide_visor`, `dome`, `narrow_slit`) | 4 entries |
 
 ### `CockpitDef` (`scripts/mech/cockpit_def.gd`)
 

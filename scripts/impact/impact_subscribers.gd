@@ -22,6 +22,9 @@ class CameraImpact extends ImpactSubscriber:
 			var local_dir: Vector3 = mech.rig.global_basis.inverse() * (event.position - mech.rig.global_position).normalized()
 			var dir_kick := Vector3(-local_dir.y * 2.5, -local_dir.x * 1.5, local_dir.x * 3.0) * profile.camera_directional * falloff * shake_scale
 			kick_deg += dir_kick
+		if event.kind == &"shot":  # recoil goes back, not up (user request)
+			mech.rig.shove_back(kick_deg.x * 0.35)
+			kick_deg.x = 0.0
 		var fov_punch: float = profile.camera_fov_punch * falloff * facing * shake_scale
 		mech.rig.apply_camera_impact(trauma_allowed, kick_deg, fov_punch)
 

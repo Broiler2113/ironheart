@@ -1,4 +1,4 @@
-"""Spec v2.4 R5: derives the six cockpits and the shared cockpit parts by
+"""Spec v2.4 R5: derives the cockpits and the shared cockpit parts by
 kitbashing real models: Quaternius's Modular SciFi MegaKit (walls, floor,
 columns, the floor window, props) and Poly Haven instruments and props
 (tools/fetch_cockpit.py).
@@ -63,7 +63,7 @@ for block in open(BANK).read().split("[sub_resource")[1:]:
         panel_rot=vec(re.search(r"panel_rot_deg = Vector3\(([^)]*)\)", block).group(1)),
         lights=[vec(x) for x in re.findall(r"Vector3\(([^)]*)\)", re.search(r"light_positions = (.*)", block).group(1))],
         style=re.search(r'cosmetic_style = &"(\w+)"', block).group(1))
-assert len(COCKPITS) == 6 and all(len(c["screens"]) == 7 and c["panes"] for c in COCKPITS.values()), COCKPITS.keys()
+assert len(COCKPITS) == 4 and all(len(c["screens"]) == 7 and c["panes"] for c in COCKPITS.values()), COCKPITS.keys()
 
 
 # --- sources ----------------------------------------------------------------------------------------

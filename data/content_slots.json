@@ -200,18 +200,6 @@
       ],
       "path": "res://assets/models/cockpit/cockpit_kit.glb",
       "priority": 2,
-      "slot_id": "cockpit.split_dual_pane.interior",
-      "status": "real",
-      "node": "cockpit_split_dual_pane"
-    },
-    {
-      "category": "cockpits",
-      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
-      "manifest_ids": [
-        "cockpit_kit"
-      ],
-      "path": "res://assets/models/cockpit/cockpit_kit.glb",
-      "priority": 2,
       "slot_id": "cockpit.panoramic_canopy.interior",
       "status": "real",
       "node": "cockpit_panoramic_canopy"
@@ -227,18 +215,6 @@
       "slot_id": "cockpit.wide_visor.interior",
       "status": "real",
       "node": "cockpit_wide_visor"
-    },
-    {
-      "category": "cockpits",
-      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
-      "manifest_ids": [
-        "cockpit_kit"
-      ],
-      "path": "res://assets/models/cockpit/cockpit_kit.glb",
-      "priority": 2,
-      "slot_id": "cockpit.quad_pane.interior",
-      "status": "real",
-      "node": "cockpit_quad_pane"
     },
     {
       "category": "cockpits",
@@ -4494,7 +4470,7 @@
       "manifest_ids": [
         "authored_sfx_monsters"
       ],
-      "path": "res://assets/audio/sfx/monsters/monster_roar.wav",
+      "path": "res://assets/audio/sfx/monsters/monster_roar_01.wav",
       "priority": 2,
       "slot_id": "sfx.monster_roar",
       "status": "real"
@@ -4736,7 +4712,7 @@
       "manifest_ids": [
         "authored_sfx_monsters"
       ],
-      "path": "res://assets/audio/sfx/monsters/roar.wav",
+      "path": "res://assets/audio/sfx/monsters/roar_01.wav",
       "priority": 2,
       "slot_id": "sfx.roar",
       "status": "real"
@@ -5212,6 +5188,127 @@
       "path": "res://assets/audio/sfx/weapons/weapon_ion_lance_01.wav",
       "priority": 2,
       "slot_id": "sfx.weapon_ion_lance",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_weapons"
+      ],
+      "path": "res://assets/audio/sfx/weapons/weapon_siege_cannon_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.weapon_siege_cannon",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_weapons"
+      ],
+      "path": "res://assets/audio/sfx/weapons/weapon_grenade_launcher_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.weapon_grenade_launcher",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_weapons"
+      ],
+      "path": "res://assets/audio/sfx/weapons/weapon_napalm_lobber_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.weapon_napalm_lobber",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_weapons"
+      ],
+      "path": "res://assets/audio/sfx/weapons/weapon_gauss_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.weapon_gauss",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_weapons"
+      ],
+      "path": "res://assets/audio/sfx/weapons/weapon_rail_driver_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.weapon_rail_driver",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_weapons"
+      ],
+      "path": "res://assets/audio/sfx/weapons/weapon_hand_cannon_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.weapon_hand_cannon",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_weapons"
+      ],
+      "path": "res://assets/audio/sfx/weapons/weapon_equalizer_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.weapon_equalizer",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_weapons"
+      ],
+      "path": "res://assets/audio/sfx/weapons/weapon_thunder_cannon_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.weapon_thunder_cannon",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_weapons"
+      ],
+      "path": "res://assets/audio/sfx/weapons/weapon_flamethrower.wav",
+      "priority": 2,
+      "slot_id": "sfx.weapon_flamethrower",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_weapons"
+      ],
+      "path": "res://assets/audio/sfx/weapons/weapon_chain_flamer.wav",
+      "priority": 2,
+      "slot_id": "sfx.weapon_chain_flamer",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_weapons"
+      ],
+      "path": "res://assets/audio/sfx/weapons/weapon_acid_sprayer.wav",
+      "priority": 2,
+      "slot_id": "sfx.weapon_acid_sprayer",
       "status": "real"
     },
     {

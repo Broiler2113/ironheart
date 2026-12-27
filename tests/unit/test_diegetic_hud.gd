@@ -42,7 +42,7 @@ func test_glass_projection_maps_uv_and_strut_occlusion() -> void:
 	assert_true(bool(res["visible"]), "straight-ahead point hits default visor pane")
 	assert_false(bool(res["occluded_by_strut"]))
 
-	# Point directly behind a physical strut is occluded (tested on default cockpit strut and split_dual_pane center pillar).
+	# Point directly behind a physical strut is occluded (tested on a strut of the default cockpit).
 	assert_gt(cp.strut_boxes.size(), 0, "default cockpit defines physical struts")
 	var strut_dir: Vector3 = (cp.strut_boxes[0].get_center() - cp.eye_position).normalized()
 	var occluded_world: Vector3 = cp.to_global(cp.eye_position + strut_dir * 40.0)
@@ -170,16 +170,30 @@ func test_a_name_plate_stays_over_the_head() -> void:
 	var compass := Rect2(730.0, 80.0, 460.0, 82.0)
 	var reticle := Rect2(900.0, 480.0, 120.0, 120.0)
 	var plate := Vector2(290.0, 22.0)
-	for tall: float in [40.0, 200.0, 600.0, 1800.0]:
-		for x: float in [300.0, 700.0, 960.0, 1300.0, 1640.0]:
-			for y: float in [-900.0, -300.0, 100.0, 300.0, 540.0, 700.0]:
-				var body := Rect2(x - tall * 0.36, y, tall * 0.72, tall)
-				var r := Rect2(HudCanvas.plate_at(body, plate, pane, compass, reticle), plate)
-				var at: String = "a body %.0f px high with its head at %.0f, %.0f" % [tall, x, y]
-				assert_true(pane.encloses(r), at + ": the plate is on the glass")
-				assert_false(r.intersects(compass) or r.intersects(reticle), at + ": and covers neither compass nor reticle")
-				if body.get_center().y > pane.position.y + 60.0:
-					assert_lt(r.end.y, body.get_center().y, at + ": and is over its waist")
+	for warned: Rect2 in [Rect2(), Rect2(270.0, 80.0, 170.0, 147.2), Rect2(580.0, 168.0, 760.0, 58.0)]:  # nothing, the stunned triangle, a banner
+		for tall: float in [40.0, 200.0, 600.0, 1800.0]:
+			for x: float in [300.0, 700.0, 960.0, 1300.0, 1640.0]:
+				for y: float in [-900.0, -300.0, 100.0, 300.0, 540.0, 700.0]:
+					var body := Rect2(x - tall * 0.36, y, tall * 0.72, tall)
+					var r := Rect2(HudCanvas.plate_at(body, plate, pane, [compass, warned], reticle), plate)
+					var at: String = "a body %.0f px high with its head at %.0f, %.0f beside a warning %s" % [tall, x, y, warned]
+					assert_true(pane.encloses(r), at + ": the plate is on the glass")
+					assert_false(r.intersects(compass) or r.intersects(warned) or r.intersects(reticle), at + ": and covers neither compass, warning nor reticle")
+					if body.get_center().y > pane.position.y + 60.0:
+						assert_lt(r.end.y, body.get_center().y, at + ": and is over its waist")
+
+
+func test_the_whole_alarm_band_goes_black_and_comes_back() -> void:
+	# User request: every triangle in its turn, not just the first ones.
+	var hud := HudCanvas.new()
+	autofree(hud)
+	var seen := {}
+	for t: int in 100:
+		hud._blink = float(t) * 0.01
+		var lit: Array = range(7).map(func(i: int) -> bool: return hud._flash(0.5, -0.5 * float(i) / 7.0))
+		seen[lit.count(true)] = true
+		assert_lte(range(6).filter(func(i: int) -> bool: return lit[i] != lit[i + 1]).size(), 1, "one front runs along the band")
+	assert_eq(seen.size(), 8, "all black, all amber and every step between")
 
 
 func test_slivers_draw_without_an_error() -> void:

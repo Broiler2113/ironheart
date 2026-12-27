@@ -39,7 +39,7 @@ MODELS = {
 }
 SHARED = ["ph_power_box_01", "ph_metal_plate_02"]
 KIT = "assets/models/cockpit/cockpit_kit.glb"
-IDS = ["split_dual_pane", "panoramic_canopy", "wide_visor", "quad_pane", "dome", "narrow_slit"]
+IDS = ["panoramic_canopy", "wide_visor", "dome", "narrow_slit"]
 # shared part slots -> kit node (Cockpit, PanelControl)
 PARTS = {"cockpit.part.dressing": "cockpit_dressing", "cockpit.part.bezel": "bezel", "cockpit.part.lamp": "lamp",
     "cockpit.part.hanger_mask": "hanger_mask",
@@ -95,7 +95,7 @@ def derived() -> None:
         "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
         "date_downloaded": entries.get("cockpit_kit", {}).get("date_downloaded", datetime.date.today().isoformat()),
         "sha256": sha([os.path.join(ROOT, f) for f in files]), "local_paths": files,
-        "modifications": "tools/derive_cockpit_kit.py: the six cockpits of data/mech/cockpit_bank.tres kitbashed "
+        "modifications": "tools/derive_cockpit_kit.py: the cockpits of data/mech/cockpit_bank.tres kitbashed "
             "from the MegaKit's wall, floor, column, window and prop pieces (walls, ceiling and floor cut away where "
             "the pilot looks out through a pane, window frames trimmed from the floor window, struts from the "
             "column) and Poly Haven instruments (the spacecraft instrument, the radio, the multimeter, the breaker "

@@ -2,12 +2,14 @@ class_name MechAudio
 extends Node
 ## The mech's continuous sounds, driven from its state every frame (spec
 ## 10.3): reactor hum (pitch with power and heat), servos (with walking and
-## torso turning), the rotary's spin-up and fire, the plasma charge whine,
+## torso turning), the rotary's spin-up and fire, the jets of flame and acid, the plasma charge whine,
 ## the vents, the jump jets, wind rising with ground speed (spec v2 7.1),
 ## and the heat, critical and lock-on alarms.
 
 const LOOPS: Array[StringName] = [&"reactor_hum", &"servo_whine", &"rotary_spin", &"rotary_fire", &"plasma_whine",
-	&"vent_hiss", &"jets_roar", &"speed_wind", &"alarm_heat", &"alarm_critical", &"lock_tone", &"lock_solid"]
+	&"vent_hiss", &"jets_roar", &"speed_wind", &"alarm_heat", &"alarm_critical", &"lock_tone", &"lock_solid",
+	&"weapon_flamethrower", &"weapon_chain_flamer", &"weapon_acid_sprayer"]
+const JETS: Array[StringName] = [&"flamethrower", &"chain_flamer", &"acid_sprayer"]
 
 var mech: Mech = null
 
@@ -35,6 +37,8 @@ func _probed_process(_delta: float) -> void:
 	var charge: float = w.charge()
 	AudioManager.loop(&"rotary_spin", spin, 0.5 + 0.9 * spin)
 	AudioManager.loop(&"rotary_fire", 1.0 if w.streaming() else 0.0)
+	for id: StringName in JETS:
+		AudioManager.loop(StringName("weapon_%s" % id), 1.0 if w.pouring(id) else 0.0)
 	AudioManager.loop(&"plasma_whine", 1.0 if charge > 0.0 else 0.0, 0.6 + 1.2 * charge)
 	AudioManager.loop(&"vent_hiss", 1.0 if mech.venting or overheated else 0.0)
 	AudioManager.loop(&"jets_roar", 1.0 if mech.jets.active else 0.0)

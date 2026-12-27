@@ -200,6 +200,20 @@ func test_body_rig_moves_the_fist_and_stake() -> void:
 	assert_almost_eq(body.to_local(body.fist(MechMelee.RIGHT).global_position), guard, Vector3.ONE * 0.01, "back to guard")
 
 
+func test_recoil_drives_the_gun_straight_back() -> void:
+	var body := MechBody.new()
+	add_child_autofree(body)
+	body.build()
+	var muzzle: Marker3D = body.mount_weapon(MechMelee.RIGHT, load("res://data/mech/weapon_stats_siege_cannon.tres") as WeaponStats).muzzle
+	var rest: Transform3D = muzzle.global_transform
+	body.kick_arm_recoil(MechMelee.RIGHT, 2.0)
+	body.pose_arms(0.0, 0.0, 0.0)
+	var moved: Vector3 = (muzzle.global_position - rest.origin) * rest.basis
+	assert_gt(moved.z, 1.5, "a big gun slides back along its barrel (%.1f m)" % moved.z)
+	assert_lt(Vector2(moved.x, moved.y).length(), 0.05, "and neither up nor aside")
+	assert_almost_eq(muzzle.global_basis.z, rest.basis.z, Vector3.ONE * 0.001, "the barrel does not tip")
+
+
 func test_bunker_on_the_right_arm() -> void:
 	var m := _melee()
 	m.bunker_arm = MechMelee.RIGHT

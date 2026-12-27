@@ -16,7 +16,7 @@ top of the v1 code one v2 milestone at a time (progress below);
   repair and wipers through panel mode in M8.
 - M1 fast mech: done. Cruise 28 / sprint 45 m/s, dash charges
   (`BoostSystem`), `JumpJets`, slide (drops the body, hitboxes and cockpit),
-  air slam, speed lines on the windshield, horizontal FOV 100, HUD speed
+  air slam, horizontal FOV 100, HUD speed
   readout, wind loop, F4 teleport, frame-time split in the overlay; flat
   greybox arena (`Arena.build_city = false`) for `mech_movement`.
 - M2 weapons: done. `ArmWeapon` (RefCounted: AUTO, BURST, SHOTGUN, CHARGE
@@ -480,7 +480,7 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   after a mech, weapon or kaiju model changes) and `HudDraw.icon` (icons
   named by content id, `tools/fetch_icons.py`; new content needs one,
   `test_assets` checks). `tests/capture/cockpit_capture.tscn` shoots the
-  cockpits and all seven screens (`-- --state=battle --cockpits=<id>
+  cockpits and all seven screens (`-- --state=battle,stunned --cockpits=<id>
   --capture-out=<dir>`, ~75 s).
 - User requests on the glass HUD (whole in split windows, nothing on metal,
   Evangelion's screen grammar without its names or marks, one amber hue,
@@ -488,7 +488,8 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   one canvas over the whole window (`CockpitDef.hud_rect`), laid over the
   finished picture by `PostFx` through `Cockpit.hud_projection`; each fixed
   widget draws inside a zone on one pane (`HudCanvas.lay_out`: `nav`,
-  `alerts`, `foot`, `side`), warnings through `_alert_slot`. What is not
+  `alerts`, `foot`, `side`, and `stun`, the stunned mech's triangle, which the
+  others keep off), warnings through `_alert_slot`. What is not
   wholly on one intact pane is not drawn (`_put`, `_shown`; the shader masks
   lines on the world with `panes`); where a pillar hides the reticle, wedges
   beside it point at the aim. A new widget goes in a zone, never at a fixed
@@ -531,7 +532,8 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `Cockpit.build`; a shader of its own needs `Z_CLIP_SCALE`), kaiju skin
   flattens on the outside of the window (`pressed` in `master_organic`,
   globals `pilot_at`, `pilot_ahead`), and the player's mech has a second
-  collision ball round its cabin.
+  collision ball round its cabin. Inside, what dangles hangs on a cord from
+  metal and swings back off the pane (`Cockpit.HANGERS`).
 - P7f R8 nature and biome kits: `Ground` (what maps stand on: slices of the
   `ground_*` texture arrays), `HorizonWorld` (real mountain rings,
   `tools/derive_terrain.py`), `TreeKit` (`tools/derive_nature.py`; whole
@@ -575,13 +577,19 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   speed: pass `spawn` its `carry` (`MechWeapons._speed_at`); attached puffs
   take it from the body they are on (a spec's `carry`, 1 by default); a moving
   body gets a `VfxManager.wake` that parts smoke and fire. A running ring
-  (stomp, roar, shock aura) is `shock_ring`: dust, not a mesh.
+  (stomp, roar, shock aura) is `shock_ring`: dust, not a mesh. No effect bends
+  the picture in a sphere. A layer's `drip` (a second) leaves `drips` behind
+  each of its particles: at most one per drawn frame. A gun recoils straight
+  back along its barrel (`MechBody.kick_arm_recoil`), never up.
 - P7e R2 audio: every sound is a recording. `tools/fetch_audio.py` lists the
   sources (Freesound CC0 / CC-BY, Kevin MacLeod's music; `assets/_source/`),
   `tools/derive_audio.py` holds a recipe per sound (cuts, speeds, layers),
   writes `assets/audio/` and the manifest entries (`derive_audio.py <name>`
   redoes one; then `--import`). A new sound is a recipe, a `SoundEvent` and
-  a slot. The synth is gone.
+  a slot. The synth is gone. What lands or goes off is listed in `HITS` (it
+  starts at its hardest moment); glass, rubble and rumble are `filler` events,
+  cut off first when the voices run out. Every arm weapon needs its
+  `weapon_<id>` event or a loop (`test_audio`).
 
 ## Run / test
 
@@ -780,7 +788,7 @@ script, scene and resource so they all get parsed.
 
 - **X1 Impact system core:** `ImpactDirector` autoload (`autoload/impact_director.gd`), `ImpactConfig`, `ImpactBank` (`data/impact/impact_bank.tres`, 66 profiles), 7 subscribers (`CameraImpact`, `CockpitImpact`, `AudioImpact`, `VfxImpact`, `PhysicsImpact`, `DestructionImpact`, `HapticsImpact`), trauma/flash/photosensitivity (<=3 flashes/s) budgets, accessibility sliders & Reduced Effects preset, `scenes/dev/impact_lab.tscn`.
 - **X2 Diegetic HUD:** Flat overlay HUD removed (`Hud` is a `Node`, F3 `DebugOverlay` gated to debug builds only); glass projection (`Cockpit.project_world_to_glass`), `HudCanvas` over the whole window, 7 screens S1..S7 (`CockpitScreen`), `ConditionEventBank` (12 events), strict zero-enemy-health audit (`HudWidgetRegistry`).
-- **X3 Cockpit variants:** `CockpitDef` / `CockpitBank` (`data/mech/cockpit_bank.tres`) with 6 layouts, `GlassRegion` hit exposure multiplier, Hangar/Shop slot integration, save v9.
+- **X3 Cockpit variants:** `CockpitDef` / `CockpitBank` (`data/mech/cockpit_bank.tres`) with 4 layouts (the two whose window was divided before the aim are gone by user request, save v11), `GlassRegion` hit exposure multiplier, Hangar/Shop slot integration, save v9.
 - **X4 Vision assist:** `SensorTierDef` / `SensorTierBank` (`data/mech/sensor_tiers.tres`), tiered target/part frames, exact attack-shape `DangerZone` overlays, structural analysis, smoke/fog wireframe vision, ECM/weather/sensor degradation, pooling & frame cap.
 - **X5 Alert language & gameplay hooks:** Priority banners with anti-spam cooldowns, phase title cards, sound-only comms (`Comms`), `SyncSystem` (0–100% sync ratio), `AnalysisScan` (tiered weak-point/structural reveal), `PatternReadout`, deterministic `BriefingConsensus` (3-node vote), live S7 pilot vitals.
 - **X6 Enemy mech core:** `EnemyMechDef`, `PilotProfile` (5 tiers, >=0.25 s reaction floor, accuracy caps, mandatory telegraphs), 7 archetypes, 9 chassis silhouettes, 12-state `EnemyMechAI`, `Mech.spawn_enemy` reusing player damage/heat/power/ammo rules on `ENEMY_MECH_HITBOX`, qualitative visual damage flags, zero enemy health display.
@@ -807,7 +815,7 @@ Attributions are generated into `CREDITS.md` and `data/art/credits.json`
 - **A5 Mech Modules:** 37 hard-surface GLBs (arm weapons, shoulder/back/torso/head/leg modules, 9 enemy chassis silhouettes) with muzzle/socket nodes and tessellated damage-mark armor plates.
 - **A6 City & Industrial Kit:** 27 modular grid-compliant (4 × 3.5 × 4 m) city/roof/industrial/vehicle/prop GLBs + PBR concrete/facade/rubble materials.
 - **A7 Monsters:** generated kaiju skin sets (`scaled`, `chitin`, `bone`; replaced by real CC0 sets in P5 Q2), 10 sculpted part GLBs + 5 body-plan showcase GLBs (`assets/models/monsters/`; all deleted in P5c, replaced by the kaiju models), `monster_skin.gdshader` (now `master_organic.gdshader`, P5 Q2), Gore-Off safe caps, and 3-size-class lineup (`scenes/lookdev/monster_lineup.tscn`).
-- **A8 VFX Assets:** 11 animated 8×8 flipbook sprite sheets (`assets/textures/vfx/fb_*.png`; the fire, smoke and dust ones are filmed `fx_*` sheets now), `shockwave_distort_normal.png`, `shockwave.gdshader` distortion, `EffectLibrary` integration.
+- **A8 VFX Assets:** 11 animated 8×8 flipbook sprite sheets (`assets/textures/vfx/fb_*.png`; the fire, smoke and dust ones are filmed `fx_*` sheets now), `shockwave_distort_normal.png` (the heat haze's), `EffectLibrary` integration.
 - **A9 Biome Kits & Weather:** 12 low-poly inland tree (with `LOD_Billboard`) and biome landmark GLBs (`assets/models/nature/`), `shaders/river_water.gdshader`, biome-keyed ground/edge/peak/vent PBR materials.
 - **A10 Music, Ambience & Comms:** 3 looping stereo OGG music pieces + 4 stingers (-18 LUFS), 5 weather/world ambience events (-24 LUFS, multi-variant `thunder`/`distant_boom`), 3 radio-squelch WAV variants (-3 dBFS, zero TTS); recordings since P7e.
 - **A11 Lighting, LOD & Budgets:** `GradingPreset` LUTs wired into `WeatherView`, `QualityPreset.texture_mipmap_bias` & `mesh_lod_threshold` applied per tier in `EnvironmentBuilder`, `Building.prewarm()` eliminating chunk-streaming PBR load hitches (`stream_traverse` 2.65 ms), VRAM 349.4 MB (Medium) / 732.7 MB (High), 4.36 s cold arena load, 30-min soak 0 warnings, 0 unreferenced assets.

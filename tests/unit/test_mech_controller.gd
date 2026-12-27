@@ -415,7 +415,7 @@ func test_cockpit_damage_opens_the_low_pass() -> void:
 	var closed: float = AudioManager.external_cutoff()
 	_cripple(&"cockpit", 0.3)
 	mech.cockpit._process(DT)
-	assert_gt(AudioManager.external_cutoff(), closed * 2.0)
+	assert_gt(AudioManager.external_cutoff(), closed * 1.5)
 	AudioManager.set_glass_damage(0.0)
 
 

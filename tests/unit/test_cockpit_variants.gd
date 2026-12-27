@@ -1,8 +1,8 @@
 extends GutTest
 ## Spec v2.1 X3 acceptance tests:
-## - All 6 cockpits (split_dual_pane, panoramic_canopy, wide_visor, quad_pane,
-##   dome, narrow_slit) build cleanly with required nodes Camera_Eye, GlassRegion_*,
-##   Strut_*, Screen_S1..S7, Panel_*, Light_*.
+## - All cockpits (panoramic_canopy, wide_visor, dome, narrow_slit) build cleanly
+##   with required nodes Camera_Eye, GlassRegion_*, Strut_*, Screen_S1..S7,
+##   Panel_*, Light_*.
 ## - Section 2.3 automated checks per cockpit:
 ##   1. All 7 screens S1..S7 exist and have a mesh and SubViewport texture binding.
 ##   2. Every screen meets minimum angular readability size from default eye.
@@ -11,13 +11,13 @@ extends GutTest
 ##      within head-turn reach).
 ##   4. All 12 v2 7.3 panel controls are reachable by the hand cursor in panel mode.
 ## - Exposure multiplier math (panoramic_canopy > 1, dome > 1, narrow_slit < 1).
-## - Cockpit component max HP is identical across all 6 cockpits.
+## - Cockpit component max HP is identical across all cockpits.
 ## - Shattering one glass pane removes HUD projection on that pane only.
 ## - Shop/Hangar cockpit buy, install swap, sell, and SaveManager v9 persistence
 ##   plus v8 -> v9 migration.
 
 const REQUIRED_COCKPITS: Array[StringName] = [
-	&"split_dual_pane", &"panoramic_canopy", &"wide_visor", &"quad_pane", &"dome", &"narrow_slit"
+	&"panoramic_canopy", &"wide_visor", &"dome", &"narrow_slit"
 ]
 const MIN_SCREEN_ANGULAR_DEG: float = 8.0
 
@@ -39,10 +39,10 @@ func after_each() -> void:
 	RunState.active = false
 
 
-func test_all_six_cockpits_pass_section_2_3_layout_and_reachability_checks() -> void:
+func test_all_cockpits_pass_section_2_3_layout_and_reachability_checks() -> void:
 	var bank: CockpitBank = CockpitBank.get_bank()
 	assert_not_null(bank)
-	assert_eq(bank.cockpits.size(), 6, "all 6 cockpits registered in CockpitBank")
+	assert_eq(bank.all_ids(), REQUIRED_COCKPITS, "these and no other, none with metal before the aim (user request)")
 	var base_stats: MechStats = load(Mech.STATS_PATH) as MechStats
 	var head_yaw_max: float = base_stats.head_yaw_limit_deg + 40.0
 	var head_pitch_max: float = base_stats.head_pitch_limit_deg + 35.0
@@ -154,12 +154,36 @@ func test_all_of_the_cabin_is_drawn_in_front_of_the_world() -> void:
 		assert_eq(", ".join(bad), "", "%s: all of the cabin is drawn in front" % cid)
 
 
+func test_what_dangles_hangs_from_metal_and_never_reaches_the_glass() -> void:
+	for d: CockpitDef in CockpitBank.get_bank().cockpits:
+		var cp := Cockpit.new()
+		add_child_autofree(cp)
+		cp.build(d)
+		var shell := cp.find_child("Shell", true, false) as MeshInstance3D
+		var metal: TriangleMesh = shell.mesh.generate_triangle_mesh()
+		for i: int in cp._hangers.size():
+			var hook: Vector3 = cp._hangers[i].global_position
+			var to_shell: Transform3D = shell.global_transform.affine_inverse()
+			var hit: Dictionary = metal.intersect_ray(to_shell * (hook + Vector3.DOWN * 0.06), to_shell.basis * Vector3.UP)
+			assert_true(not hit.is_empty() and (shell.global_transform * (hit["position"] as Vector3)).distance_to(hook) < 0.08,
+				"%s: hanger %d hangs from the ceiling or a frame" % [d.id, i])
+		var nearest: float = INF
+		for step: int in 600:
+			if step % 60 == 0:
+				cp._kick(Vector2(9.0, 7.0 if step % 120 == 0 else -7.0))
+			cp._update_hangers(1.0 / 60.0)
+			for i: int in cp._hangers.size():
+				var end: Vector3 = cp._hangers[i].transform * (Vector3.DOWN * cp._hang_reach[i])
+				for g: GlassRegion in cp.glass_regions:
+					nearest = minf(nearest, ((end - g.local_center) * g.local_basis).z)
+		assert_gt(nearest, 0.05, "%s: however hard it is shaken, nothing touches the glass" % d.id)
+
+
 func test_exposure_multiplier_math_and_identical_cockpit_component_hp() -> void:
 	var bank: CockpitBank = CockpitBank.get_bank()
 	var canopy: CockpitDef = bank.get_def(&"panoramic_canopy")
 	var dome: CockpitDef = bank.get_def(&"dome")
 	var slit: CockpitDef = bank.get_def(&"narrow_slit")
-	var split: CockpitDef = bank.get_def(&"split_dual_pane")
 	assert_gt(canopy.exposure_multiplier(), 1.2, "panoramic canopy has > 1.0 exposure")
 	assert_gt(dome.exposure_multiplier(), 1.1, "dome has > 1.0 exposure")
 	assert_lt(slit.exposure_multiplier(), 0.6, "narrow slit has < 1.0 exposure")
@@ -175,23 +199,20 @@ func test_exposure_multiplier_math_and_identical_cockpit_component_hp() -> void:
 		var resolved: MechStats = RunState.mech_stats()
 		var hp_val: float = MechIntegrity.new(resolved, 3).max_hp(&"cockpit")
 		assert_eq(hp_val, base_hp, "cockpit component max HP identical for %s" % cid)
-	assert_not_null(split)
 
 
-func test_split_cockpit_center_pillar_blind_spot_and_per_pane_shatter() -> void:
+func test_the_aim_is_never_behind_metal_and_panes_shatter_one_by_one() -> void:
 	var bank: CockpitBank = CockpitBank.get_bank()
 	var cp := Cockpit.new()
 	add_child_autofree(cp)
-	cp.build(bank.get_def(&"split_dual_pane"))
+	for cid: StringName in REQUIRED_COCKPITS:
+		cp.swap_cockpit(bank.get_def(cid))
+		var ahead: Vector3 = cp.to_global(cp.eye_position + Vector3(0.0, 0.0, -40.0))
+		assert_true(bool(cp.project_world_to_glass(ahead, cp.to_global(cp.eye_position))["visible"]), "%s: glass dead ahead" % cid)
+
+	# Two of the canopy's panes both project cleanly.
+	cp.swap_cockpit(bank.get_def(&"panoramic_canopy"))
 	var eye_w: Vector3 = cp.to_global(cp.eye_position)
-
-	# Dead-ahead ray hits the central pillar strut.
-	var dead_ahead: Vector3 = cp.to_global(cp.eye_position + Vector3(0.0, 0.05, -40.0))
-	var hit_pillar: Dictionary = cp.project_world_to_glass(dead_ahead, eye_w)
-	assert_false(bool(hit_pillar["visible"]))
-	assert_true(bool(hit_pillar["occluded_by_strut"]), "split dual-pane has a center pillar blind spot")
-
-	# Left and right panes both project cleanly.
 	var left_dir: Vector3 = (cp.glass_regions[0].local_center - cp.eye_position).normalized()
 	var right_dir: Vector3 = (cp.glass_regions[1].local_center - cp.eye_position).normalized()
 	var left_pt: Vector3 = cp.to_global(cp.eye_position + left_dir * 40.0)
@@ -199,10 +220,10 @@ func test_split_cockpit_center_pillar_blind_spot_and_per_pane_shatter() -> void:
 	assert_true(bool(cp.project_world_to_glass(left_pt, eye_w)["visible"]))
 	assert_true(bool(cp.project_world_to_glass(right_pt, eye_w)["visible"]))
 
-	# Shattering only the left pane removes HUD projection on left while right stays active.
+	# Shattering only the first removes HUD projection there while the other stays active.
 	cp.glass_regions[0].apply_damage(999.0)
-	assert_false(bool(cp.project_world_to_glass(left_pt, eye_w)["visible"]), "shattered left pane loses HUD projection")
-	assert_true(bool(cp.project_world_to_glass(right_pt, eye_w)["visible"]), "intact right pane keeps HUD projection")
+	assert_false(bool(cp.project_world_to_glass(left_pt, eye_w)["visible"]), "a shattered pane loses HUD projection")
+	assert_true(bool(cp.project_world_to_glass(right_pt, eye_w)["visible"]), "an intact one keeps it")
 
 
 func test_glass_hud_keeps_to_the_glass_in_every_cockpit() -> void:
@@ -265,10 +286,18 @@ func _on_quad(cp: Cockpit, q: MeshInstance3D, dir: Vector3) -> bool:
 func _check_zones(cp: Cockpit, what: String) -> void:
 	var hud: HudCanvas = cp.glass_hud
 	var open: Array[Rect2] = cp.hud_panes()
-	hud.lay_out(open, cp.hud_px(Vector2.ZERO))
 	if open.all(func(p: Rect2) -> bool: return p.size.x < 220.0):
 		return  # only slivers of side glass are left in view
-	var zones: Array[Rect2] = [hud.nav, hud.foot]
+	hud.lay_out(open, cp.hud_px(Vector2.ZERO), true)  # stunned: its triangle has a corner to itself
+	assert_almost_eq(hud.stun.size.x, minf(HudCanvas.STUN_W, hud.stun.size.y / 0.866), 0.1, "%s: a triangle" % what)
+	var zones: Array[Rect2] = [hud.stun, hud.nav, hud.foot]  # the repair menu stays away where it would cover it
+	zones.append_array(hud.alerts.filter(func(z: Rect2) -> bool: return z.has_area()))
+	for i: int in zones.size():
+		assert_true(i == 0 or not zones[i].intersects(hud.stun), "%s: zone %d keeps off the triangle" % [what, i])
+	assert_true(open.any(func(p: Rect2) -> bool: return p.encloses(hud.stun)), "%s: the triangle lies on one pane" % what)
+	hud.lay_out(open, cp.hud_px(Vector2.ZERO))
+	assert_false(hud.stun.has_area(), "%s: and is gone after" % what)
+	zones = [hud.nav, hud.foot]
 	zones.append_array(hud.alerts.filter(func(z: Rect2) -> bool: return z.has_area()))
 	for i: int in zones.size():
 		assert_true(open.any(func(p: Rect2) -> bool: return p.encloses(zones[i])), "%s: zone %d %s lies on one pane" % [what, i, zones[i]])
@@ -287,7 +316,7 @@ func test_glass_hud_shows_where_the_eye_looks() -> void:
 	# shader finds under that point's pixel are the same, head turned and shaken.
 	var cp := Cockpit.new()
 	add_child_autofree(cp)
-	cp.build(CockpitBank.get_bank().get_def(&"split_dual_pane"))
+	cp.build(CockpitBank.get_bank().get_def(&"dome"))
 	cp.rotation = Vector3(0.2, 1.1, 0.0)
 	var cam := Camera3D.new()
 	cp.add_child(cam)
@@ -361,3 +390,12 @@ func test_shop_hangar_swap_and_save_load_migration() -> void:
 	var md: Dictionary = migrated["data"] as Dictionary
 	assert_eq(str(md["cockpit_id"]), String(CockpitBank.DEFAULT_ID))
 	assert_true((md["owned_cockpits"] as Array).has(String(CockpitBank.DEFAULT_ID)))
+
+	# v10 -> v11: a run in a cockpit that is gone goes on in the default one, and the shop's offer of it with it.
+	var offers: Dictionary = {"stock": [{"kind": 4, "id": "quad_pane"}, {}, {"kind": 1, "id": "x"}]}
+	var v10: Dictionary = {"version": 10, "data": {"cockpit_id": "split_dual_pane", "owned_cockpits": ["split_dual_pane", "dome"],
+		"shop": offers, "market": {}}}
+	md = SaveManager.migrate(v10)["data"] as Dictionary
+	assert_eq(str(md["cockpit_id"]), String(CockpitBank.DEFAULT_ID))
+	assert_eq(md["owned_cockpits"], ["dome"])
+	assert_eq((md["shop"] as Dictionary)["stock"], [{}, {}, {"kind": 1, "id": "x"}])

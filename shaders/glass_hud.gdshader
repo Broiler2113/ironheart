@@ -12,9 +12,7 @@ render_mode blend_premul_alpha, unshaded;
 #include "res://shaders/console_quads.gdshaderinc"
 
 uniform sampler2D hud_tex : filter_linear, repeat_disable; // premultiplied
-uniform mat3 to_canvas; // screen UV to canvas UV (homogeneous)
 uniform vec2 px = vec2(0.0005); // one canvas pixel in canvas UV
-uniform vec4 panes[8]; // the clear glass, two boxes a pane: canvas UV corners (left, top, right, bottom)
 uniform vec4 pane_damage = vec4(0.0); // 0..1 per pane, 2 when shattered
 uniform float brightness = 1.0;
 uniform float contrast = 1.0;

@@ -59,6 +59,11 @@ func kick(pitch_rad: float, roll_rad: float) -> void:
 	_kick_vel += Vector3(pitch_rad, 0.0, roll_rad) * 10.0
 
 
+## A gun's recoil shoves the pilot back into the seat (m/s).
+func shove_back(speed: float) -> void:
+	_bob_vel.z += speed
+
+
 func fov_kick() -> void:
 	_fov_kick = stats.boost_fov_kick
 

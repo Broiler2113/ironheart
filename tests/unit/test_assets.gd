@@ -288,7 +288,7 @@ func _peak(data: PackedByteArray) -> int:
 func test_a4_cockpit_glbs_required_nodes_icons_and_hud() -> void:
 	var bank: CockpitBank = CockpitBank.get_bank()
 	assert_not_null(bank)
-	assert_eq(bank.cockpits.size(), 6, "all 6 cockpit definitions present")
+	assert_eq(bank.cockpits.size(), 4, "all cockpit definitions present")
 
 	for cdef: CockpitDef in bank.cockpits:
 		var slot_id: String = "cockpit.%s.interior" % String(cdef.id)
@@ -620,18 +620,14 @@ func test_a8_vfx_footage_shockwave_and_gore_off() -> void:
 		assert_lte(sz.x, 1024.0, "flipbook width <= 1024: %s" % k)
 		assert_lte(sz.y, 1024.0, "flipbook height <= 1024: %s" % k)
 
-	var wave_nrm: Texture2D = load(EffectLibrary.WAVE_NRM_PATH) as Texture2D
-	assert_not_null(wave_nrm, "shockwave_distort_normal.png loads")
-
-	# An explosion is lit smoke and fire from footage, and bends the view.
+	# An explosion is lit smoke and fire from footage, and nothing else.
 	var exp_node: Node3D = EffectLibrary.build(&"explosion", 1.0)
 	add_child_autofree(exp_node)
 	var first_p: GPUParticles3D = exp_node.get_child(0) as GPUParticles3D
 	assert_not_null(first_p)
 	var qm: QuadMesh = first_p.draw_pass_1 as QuadMesh
 	assert_eq((qm.material as ShaderMaterial).shader, EffectLibrary.PUFF_SHADER, "an explosion's dust wears the footage")
-	var wave_mi: MeshInstance3D = exp_node.get_meta(&"wave") as MeshInstance3D
-	assert_true((wave_mi.material_override as ShaderMaterial).get_shader_parameter(&"has_distort") == true, "shockwave shader binds distortion normal map")
+	assert_eq(exp_node.find_children("*", "MeshInstance3D", true, false).size(), 0, "no dome round an explosion (user request)")
 
 	# Gore Off still suppresses organic blood VFX & decals.
 	var saved_gore: int = Settings.gore

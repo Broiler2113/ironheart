@@ -73,7 +73,7 @@ spends one of three charges, each back in 4 s. Holding Space fires the jump
 jets up to 40 m (the tank refills on the ground). A slide keeps your speed
 and drops the cockpit; pressed in the air it dives into an air slam whose
 landing shockwave hits everything around it. Settings has the field of view
-(horizontal, 100 by default) and a speed lines switch.
+(horizontal, 100 by default).
 
 ## The fight
 
@@ -249,7 +249,7 @@ add bone shards and splats where the blood lands); severed limbs pump
 blood from both ends in surges that die away. When the monster dies its
 wounds burst, a limb tears off and the body topples onto the buildings
 beside it, crushing them. Explosions throw a fireball, smoke, sparks, a
-ring and a refraction shockwave. The mech vents coolant while venting or
+burning pieces that drag smoke after them. The mech vents coolant while venting or
 overheated, heavy hits make the view split into colours, and a red
 vignette closes in as structure drops below half. Gore can be set to Off
 (sparks instead of blood, no wounds or blood on the glass, capped stumps),
@@ -460,10 +460,10 @@ survival (also written to `user://balance_report.md`; the last report is in
 
 ## Spec v2.1 Features
 
-- **Diegetic Glass HUD & Six Cockpits:** All mission telemetry renders onto
+- **Diegetic Glass HUD & Four Cockpits:** All mission telemetry renders onto
   the cockpit window (laid out so that no pillar or crossbar cuts it) and seven
   interior CRT screens (`S1`–`S7`), with crack/EMP/ECM degradation, and
-  zero enemy health bars or floating damage numbers. Six purchasable cockpit
+  zero enemy health bars or floating damage numbers. Four purchasable cockpit
   variants trade field of view and HUD glass space against cockpit exposure.
 - **Vision Assist & Gameplay Hooks:** Three sensor tiers unlock target/part
   frames, exact attack-shape danger zones, structural integrity overlays, and

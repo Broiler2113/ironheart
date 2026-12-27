@@ -1,6 +1,6 @@
 extends Node
 ## Named effects -> pooled instances (round-robin), light flashes,
-## refraction waves, pulsing fountains and a capped decal pool
+## pulsing fountains and a capped decal pool
 ## (blood splats, streaks and growing pools, oil, cracks, scorch, acid).
 ## Respects the gore setting (spec v2.2 3.10: organic effects are swapped for
 ## non-organic ones when Off; Reduced halves them, drops gibs and leaves no
@@ -48,7 +48,6 @@ const BAKED_BLOCK: int = 512
 ## Baked quads sit this far off the surface (avoids z-fighting).
 const BAKED_LIFT: float = 0.04
 const REDUCED_RATIO: float = 0.5
-const WAVE_TIME: float = 0.5
 ## Particle collision (spec v2.2 3.4): a heightfield this big re-centred on
 ## the camera in steps (it re-renders when it moves).
 const HEIGHTFIELD_SIZE: Vector3 = Vector3(384.0, 400.0, 384.0)
@@ -76,7 +75,6 @@ var shot_lights: int = 0  ## lights the shots in flight carry (ProjectileManager
 ## v2.3 2.3; fires, the cockpit and the monster's core use the rest). A new
 ## flash takes over the oldest.
 var max_flashes: int = maxi(int(PerfBudgets.get_budgets().lights_shadowless / 3.0), 1)
-var _waves: Array[Dictionary] = []
 var gouts: BloodGouts = null  ## the strands of blood in the air, and where they land
 var _pulses: Array[Dictionary] = []  ## pulsing fountains: {p, t, dur, ratio}
 var _growing: Array[Dictionary] = []  ## spreading pools: {decal, t, dur, size}
@@ -230,8 +228,6 @@ func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: f
 				old.visible = false
 		_flashes.append({"light": light, "t": 0.0, "dur": float(fx.get_meta(&"light_time")),
 			"energy": float(fx.get_meta(&"light_energy")) * scale * fire_light(), "range": light.omni_range})
-	if fx.has_meta(&"wave"):
-		_waves.append({"wave": fx.get_meta(&"wave"), "t": 0.0, "radius": float(fx.get_meta(&"wave_radius")) * scale})
 	spawned[name_resolved] = int(spawned.get(name_resolved, 0)) + 1
 
 
@@ -638,7 +634,6 @@ func clear() -> void:
 	_riding.clear()
 	_flashes.clear()
 	_jets.clear()
-	_waves.clear()
 	budget.clear()
 	_growing.clear()
 	_wet.clear()
@@ -703,21 +698,6 @@ func _probed_process(delta: float) -> void:
 		else:
 			light.visible = true
 			light.light_energy = float(f["energy"]) * k * k
-		i -= 1
-	i = _waves.size() - 1
-	while i >= 0:
-		var w: Dictionary = _waves[i]
-		var wave: MeshInstance3D = w["wave"] as MeshInstance3D
-		w["t"] = float(w["t"]) + delta
-		var wt: float = float(w["t"]) / WAVE_TIME
-		if wt >= 1.0 or not is_instance_valid(wave):
-			if is_instance_valid(wave):
-				wave.visible = false
-			_waves.remove_at(i)
-		else:
-			wave.visible = true
-			wave.scale = Vector3.ONE * float(w["radius"]) * (0.1 + 0.9 * sqrt(wt))
-			wave.set_instance_shader_parameter(&"strength", (1.0 - wt) * (1.0 - wt))
 		i -= 1
 	i = _pulses.size() - 1
 	while i >= 0:
@@ -920,7 +900,7 @@ func heat_haze(parent: Node3D, radius: float) -> MeshInstance3D:
 	if _haze_mat == null:
 		_haze_mat = ShaderMaterial.new()
 		_haze_mat.shader = load("res://shaders/heat_haze.gdshader") as Shader
-		_haze_mat.set_shader_parameter(&"distort_tex", load(EffectLibrary.WAVE_NRM_PATH) as Texture2D)
+		_haze_mat.set_shader_parameter(&"distort_tex", load("res://assets/textures/vfx/shockwave_distort_normal.png") as Texture2D)
 		# The screen copy holds only opaque geometry: drawn first among the
 		# transparents, the haze bends the background and flames and smoke draw over it.
 		_haze_mat.render_priority = Material.RENDER_PRIORITY_MIN

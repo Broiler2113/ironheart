@@ -41,8 +41,6 @@ var hotkeys_only: bool = false
 ## Horizontal field of view (degrees) on a 16:9 screen; wider screens see
 ## more at the sides (see vertical_fov).
 var fov: float = 100.0
-## Windshield speed lines at high speed (spec v2 7.1).
-var speed_lines: bool = true
 ## A slight pixel filter over the 3D view (user art direction after P5c).
 var pixelate: bool = false
 var head_bob: float = 1.0
@@ -139,7 +137,6 @@ func save_settings() -> void:
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("video", "resolution", resolution)
 	cfg.set_value("video", "fov_h", fov)
-	cfg.set_value("video", "speed_lines", speed_lines)
 	cfg.set_value("video", "pixel_filter", pixelate)
 	cfg.set_value("video", "governor", governor)
 	cfg.set_value("video", "target_fps", target_fps)
@@ -182,7 +179,6 @@ func load_settings() -> void:
 	fullscreen = bool(cfg.get_value("video", "fullscreen", fullscreen))
 	resolution = cfg.get_value("video", "resolution", resolution) as Vector2i
 	fov = float(cfg.get_value("video", "fov_h", fov))  # v1 saved a vertical "fov"
-	speed_lines = bool(cfg.get_value("video", "speed_lines", speed_lines))
 	pixelate = bool(cfg.get_value("video", "pixel_filter", pixelate))  # once "pixelate", on by default
 	governor = bool(cfg.get_value("video", "governor", governor))
 	target_fps = int(cfg.get_value("video", "target_fps", target_fps))

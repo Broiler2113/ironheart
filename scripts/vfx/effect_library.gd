@@ -6,8 +6,7 @@ extends RefCounted
 ## Layer keys: amount, life, vel [min,max], spread (deg), gravity, scale
 ## [min,max], curve (grow|shrink|puff|swell), colors [..], blend (add|mix),
 ## sphere (emission radius), box, damping, collide, explosiveness, dir, fb (a
-## FLIPBOOKS sprite). Spec keys: pool, light, wave (refraction sphere radius);
-## continuous specs may set pulse (heartbeat surges, see pulse_pressure()).
+## FLIPBOOKS sprite). Spec keys: pool, light; continuous specs may set pulse (heartbeat surges, see pulse_pressure()).
 ## Blood, oil and gibs (spec v2.2 3.2) are lit sprites from the sourced blood
 ## set: `sprite` (a SPRITES key), `fluid` (a FluidProfile id: the colour ramp
 ## runs from its fresh to its venous colour, `alpha` [start, end]) and
@@ -67,7 +66,9 @@ const SPLASH: Dictionary = {"amount": 24, "life": 0.4, "vel": [0.5, 2.0], "sprea
 ## The blood a flying chunk drips behind it (sub-emitter at a constant rate).
 const DRIP: Dictionary = {"life": 0.6, "vel": [0.2, 1.5], "spread": 180.0, "gravity": 20.0, "scale": [0.12, 0.3],
 	"curve": "none", "sprite": &"strands", "fluid": &"blood", "alpha": [1.0, 0.7]}
-const WAVE_SHADER: Shader = preload("res://shaders/shockwave.gdshader")
+## The smoke a burning piece of an explosion draws after it.
+const SMOULDER: Dictionary = {"life": 2.2, "vel": [0.3, 1.8], "spread": 180.0, "drag": 0.4, "rise": 1.4, "scale": [2.4, 4.6], "curve": "trail", "puff": &"blast", "from": 0.55,
+	"colors": [Color(0.2, 0.19, 0.18, 1.0), Color(0.22, 0.21, 0.2, 0.9), Color(0.28, 0.27, 0.26, 0.5), Color(0.34, 0.33, 0.32, 0.0)]}
 const STREAK_SHADER: Shader = preload("res://shaders/particle_streak.gdshader")
 const GLOW_STREAK_SHADER: Shader = preload("res://shaders/particle_streak_glow.gdshader")
 const GIB_SHADER: Shader = preload("res://shaders/gib.gdshader")
@@ -175,14 +176,15 @@ const SPECS: Dictionary = {
 	&"rubble_puff": {"pool": 24, "layers": [
 		{"amount": 6, "life": 1.3, "vel": [4.0, 24.0], "spread": 26.0, "drag": 0.38, "rise": -0.6, "scale": [1.6, 3.8], "curve": "swell", "puff": &"billow", "from": 0.3, "colors": [Color(0.6, 0.56, 0.5, 0.9), Color(0.58, 0.54, 0.49, 0.75), Color(0.56, 0.53, 0.48, 0.35), Color(0.55, 0.52, 0.48, 0.0)]},
 		{"amount": 12, "life": 1.3, "vel": [8.0, 26.0], "spread": 48.0, "gravity": 25.0, "scale": [0.15, 0.5], "curve": "none", "colors": [Color(0.42, 0.4, 0.37), Color(0.36, 0.34, 0.32)], "collide": true, "fb": &"chips"}]},
-	&"explosion": {"pool": 16, "layers": [
-		{"amount": 12, "life": 3.0, "vel": [14.0, 34.0], "spread": 180.0, "flat": 1.0, "dir": Vector3(1, 0, 0), "drag": 0.12, "rise": 0.4, "scale": [5.0, 9.0], "curve": "swell", "puff": &"billow", "from": 0.35, "colors": [Color(0.52, 0.48, 0.43, 0.0), Color(0.52, 0.48, 0.43, 0.7), Color(0.5, 0.47, 0.42, 0.3), Color(0.5, 0.47, 0.43, 0.0)]},
-		{"amount": 8, "life": 6.0, "vel": [3.0, 14.0], "spread": 70.0, "drag": 0.12, "rise": 2.6, "scale": [8.0, 15.0], "curve": "swell", "puff": &"billow", "from": 0.4, "colors": [Color(0.13, 0.12, 0.115, 0.0), Color(0.13, 0.12, 0.115, 0.9), Color(0.18, 0.17, 0.165, 0.5), Color(0.24, 0.23, 0.22, 0.0)], "sphere": 2.5},
-		{"amount": 24, "life": 2.4, "vel": [12.0, 38.0], "spread": 65.0, "gravity": 28.0, "scale": [0.3, 1.0], "curve": "none", "colors": [Color(0.2, 0.19, 0.18), Color(0.16, 0.15, 0.14)], "collide": true, "bounce": 0.2, "fb": &"chips"},
-		{"amount": 5, "life": 2.0, "vel": [4.0, 16.0], "spread": 180.0, "drag": 0.14, "rise": 3.5, "scale": [8.0, 12.0], "curve": "swell", "puff": &"blast", "from": 0.1, "turn": 180.0, "heat": 4.0, "colors": [Color(0.17, 0.16, 0.15, 1.0), Color(0.17, 0.16, 0.15, 1.0), Color(0.2, 0.19, 0.18, 0.8), Color(0.25, 0.24, 0.23, 0.0)], "sphere": 1.5},
-		{"amount": 1, "life": 0.07, "vel": [0.0, 1.0], "scale": [11.0, 13.0], "puff": &"ball", "turn": 180.0, "heat": 8.0},
-		{"amount": 34, "life": 0.9, "vel": [24.0, 75.0], "spread": 180.0, "gravity": 22.0, "scale": [0.14, 0.34], "curve": "shrink", "colors": [Color(1.0, 0.75, 0.4), Color(1.0, 0.33, 0.07, 0.0)], "blend": "add", "energy": 6.0, "streak": true, "collide": true, "bounce": 0.35, "fb": &"sparks"}],
-		"light": {"color": Color(1.0, 0.56, 0.24), "energy": 16.0, "range": 150.0, "time": 0.7}, "wave": 16.0},
+	&"explosion": {"pool": 28, "layers": [
+		{"amount": 20, "life": 3.8, "vel": [12.0, 44.0], "spread": 180.0, "flat": 1.0, "dir": Vector3(1, 0, 0), "drag": 0.1, "rise": 0.6, "scale": [6.0, 12.0], "curve": "swell", "puff": &"wisp", "colors": [Color(0.52, 0.48, 0.43, 0.0), Color(0.52, 0.48, 0.43, 0.85), Color(0.5, 0.47, 0.42, 0.45), Color(0.5, 0.47, 0.43, 0.0)]},
+		{"amount": 13, "life": 7.5, "vel": [2.0, 14.0], "spread": 80.0, "drag": 0.1, "rise": 3.0, "scale": [10.0, 18.0], "curve": "swell", "puff": &"blast", "from": 0.45, "turn": 60.0, "colors": [Color(0.17, 0.16, 0.15, 0.0), Color(0.17, 0.16, 0.15, 0.92), Color(0.23, 0.22, 0.21, 0.6), Color(0.3, 0.29, 0.28, 0.0)], "sphere": 4.0},
+		{"amount": 24, "life": 2.4, "vel": [14.0, 44.0], "spread": 65.0, "gravity": 28.0, "scale": [0.3, 1.0], "curve": "none", "colors": [Color(0.2, 0.19, 0.18), Color(0.16, 0.15, 0.14)], "collide": true, "bounce": 0.2, "fb": &"chips"},
+		{"amount": 5, "life": 1.3, "vel": [20.0, 42.0], "spread": 80.0, "gravity": 22.0, "scale": [0.8, 1.5], "curve": "shrink", "fb": &"sparks", "colors": [Color(1.0, 0.62, 0.28), Color(1.0, 0.3, 0.06)], "blend": "add", "energy": 9.0, "drip": 60.0, "drips": SMOULDER},
+		{"amount": 9, "life": 1.7, "vel": [6.0, 70.0], "spread": 180.0, "drag": 0.13, "rise": 4.0, "scale": [8.0, 13.0], "curve": "burst", "puff": &"blast", "from": 0.1, "turn": 180.0, "heat": 4.5, "colors": [Color(0.17, 0.16, 0.15, 1.0), Color(0.17, 0.16, 0.15, 1.0), Color(0.2, 0.19, 0.18, 0.8), Color(0.25, 0.24, 0.23, 0.0)], "sphere": 1.8},
+		{"amount": 1, "life": 0.08, "vel": [0.0, 1.0], "scale": [14.0, 16.0], "puff": &"ball", "turn": 180.0, "heat": 9.0},
+		{"amount": 40, "life": 1.0, "vel": [28.0, 90.0], "spread": 180.0, "gravity": 22.0, "scale": [0.18, 0.44], "curve": "shrink", "colors": [Color(1.0, 0.75, 0.4), Color(1.0, 0.33, 0.07, 0.0)], "blend": "add", "energy": 6.0, "streak": true, "collide": true, "bounce": 0.35, "fb": &"sparks"}],
+		"light": {"color": Color(1.0, 0.56, 0.24), "energy": 16.0, "range": 170.0, "time": 0.8}},
 	&"explosion_large": {"pool": 8, "layers": [
 		{"amount": 24, "life": 6.0, "vel": [26.0, 62.0], "spread": 180.0, "flat": 1.0, "dir": Vector3(1, 0, 0), "drag": 0.05, "rise": 0.8, "scale": [13.0, 24.0], "curve": "swell", "puff": &"billow", "from": 0.35, "colors": [Color(0.52, 0.48, 0.43, 0.0), Color(0.52, 0.48, 0.43, 0.75), Color(0.5, 0.47, 0.42, 0.35), Color(0.5, 0.47, 0.43, 0.0)], "soft": 4.0},
 		{"amount": 18, "life": 13.0, "vel": [8.0, 36.0], "spread": 40.0, "drag": 0.045, "rise": 6.0, "scale": [22.0, 42.0], "curve": "swell", "puff": &"billow", "from": 0.4, "colors": [Color(0.11, 0.1, 0.1, 0.0), Color(0.11, 0.1, 0.1, 0.95), Color(0.16, 0.15, 0.15, 0.55), Color(0.23, 0.22, 0.21, 0.0)], "sphere": 8.0, "soft": 4.0},
@@ -191,13 +193,13 @@ const SPECS: Dictionary = {
 		{"amount": 1, "life": 0.09, "vel": [0.0, 1.0], "scale": [36.0, 40.0], "puff": &"ball", "turn": 180.0, "heat": 9.0},
 		{"amount": 60, "life": 1.5, "vel": [30.0, 100.0], "spread": 180.0, "gravity": 22.0, "scale": [0.3, 0.7], "curve": "shrink", "colors": [Color(1.0, 0.75, 0.4), Color(1.0, 0.33, 0.07, 0.0)], "blend": "add", "energy": 7.0, "streak": true, "collide": true, "bounce": 0.35, "fb": &"sparks"},
 		{"amount": 50, "life": 5.0, "vel": [4.0, 18.0], "spread": 180.0, "gravity": -1.0, "scale": [0.12, 0.3], "curve": "shrink", "colors": [Color(1.0, 0.6, 0.25), Color(1.0, 0.3, 0.05, 0.0)], "blend": "add", "energy": 6.0, "sphere": 8.0, "damping": 0.6}],
-		"light": {"color": Color(1.0, 0.53, 0.2), "energy": 30.0, "range": 280.0, "time": 1.2}, "wave": 55.0},
+		"light": {"color": Color(1.0, 0.53, 0.2), "energy": 30.0, "range": 280.0, "time": 1.2}},
 	&"plasma_burst": {"pool": 10, "layers": [
 		{"amount": 7, "life": 2.6, "vel": [3.0, 16.0], "spread": 70.0, "drag": 0.22, "rise": 2.2, "scale": [3.5, 7.5], "curve": "swell", "puff": &"billow", "from": 0.4, "colors": [Color(0.24, 0.24, 0.26, 0.0), Color(0.24, 0.24, 0.26, 0.8), Color(0.3, 0.3, 0.32, 0.4), Color(0.36, 0.36, 0.38, 0.0)], "sphere": 1.0},
 		{"amount": 3, "life": 1.1, "vel": [4.0, 12.0], "spread": 80.0, "drag": 0.2, "rise": 3.0, "scale": [3.5, 6.0], "curve": "swell", "puff": &"blast", "from": 0.18, "turn": 180.0, "heat": 3.0, "colors": [Color(0.18, 0.17, 0.17, 0.9), Color(0.2, 0.19, 0.19, 0.5), Color(0.25, 0.24, 0.24, 0.0)]},
 		{"amount": 5, "life": 0.34, "vel": [8.0, 26.0], "spread": 180.0, "drag": 0.2, "scale": [2.8, 5.5], "curve": "swell", "puff": &"gas", "turn": 180.0, "heat": 5.0, "cool": [0.2, 1.0], "gas": &"plasma", "colors": [Color(0.3, 0.3, 0.36, 0.6), Color(0.3, 0.3, 0.36, 0.0)]},
 		{"amount": 28, "life": 0.6, "vel": [18.0, 60.0], "spread": 180.0, "gravity": 14.0, "scale": [0.12, 0.3], "curve": "shrink", "colors": [Color(0.75, 0.88, 1.0), Color(0.3, 0.45, 1.0, 0.0)], "blend": "add", "energy": 6.0, "streak": true, "fb": &"sparks"}],
-		"light": {"color": Color(0.5, 0.68, 1.0), "energy": 13.0, "range": 120.0, "time": 0.4}, "wave": 10.0},
+		"light": {"color": Color(0.5, 0.68, 1.0), "energy": 13.0, "range": 120.0, "time": 0.4}},
 	&"flame_spit": {"pool": 8, "layers": [
 		{"amount": 2, "life": 0.07, "vel": [16.0, 40.0], "spread": 6.0, "scale": [1.0, 1.7], "puff": &"flame", "along": 2.0, "heat": 4.5}]},
 	&"flame_burst": {"pool": 16, "layers": [
@@ -251,8 +253,7 @@ const SPECS: Dictionary = {
 	&"shock_ring": {"pool": 4, "layers": [
 		{"amount": 64, "life": 1.6, "vel": [57.0, 63.0], "spread": 180.0, "flat": 1.0, "dir": Vector3(1, 0, 0), "scale": [8.0, 13.0], "curve": "swell", "puff": &"billow", "from": 0.3, "colors": [Color(0.56, 0.52, 0.47, 0.0), Color(0.56, 0.52, 0.47, 0.8), Color(0.54, 0.51, 0.46, 0.5), Color(0.53, 0.5, 0.46, 0.0)], "sphere": 3.0, "soft": 4.0},
 		{"amount": 26, "life": 5.0, "vel": [16.0, 56.0], "spread": 180.0, "flat": 1.0, "dir": Vector3(1, 0, 0), "drag": 0.035, "rise": 1.0, "scale": [10.0, 19.0], "curve": "swell", "puff": &"wisp", "colors": [Color(0.55, 0.51, 0.47, 0.0), Color(0.55, 0.51, 0.47, 0.45), Color(0.53, 0.5, 0.46, 0.25), Color(0.52, 0.49, 0.46, 0.0)], "sphere": 6.0, "soft": 5.0},
-		{"amount": 40, "life": 1.8, "vel": [18.0, 52.0], "spread": 180.0, "flat": 0.86, "dir": Vector3(1, 0, 0), "gravity": 26.0, "scale": [0.2, 0.8], "curve": "none", "colors": [Color(0.4, 0.38, 0.35), Color(0.34, 0.32, 0.3)], "sphere": 5.0, "collide": true, "bounce": 0.3, "fb": &"chips"}],
-		"wave": 80.0},
+		{"amount": 40, "life": 1.8, "vel": [18.0, 52.0], "spread": 180.0, "flat": 0.86, "dir": Vector3(1, 0, 0), "gravity": 26.0, "scale": [0.2, 0.8], "curve": "none", "colors": [Color(0.4, 0.38, 0.35), Color(0.34, 0.32, 0.3)], "sphere": 5.0, "collide": true, "bounce": 0.3, "fb": &"chips"}]},
 	&"dust_surge": {"pool": 16, "layers": [
 		{"amount": 16, "life": 7.0, "vel": [20.0, 52.0], "spread": 12.0, "drag": 0.04, "rise": 0.7, "scale": [9.0, 19.0], "curve": "swell", "puff": &"billow", "from": 0.35, "colors": [Color(0.53, 0.49, 0.44, 0.0), Color(0.53, 0.49, 0.44, 0.8), Color(0.5, 0.47, 0.43, 0.4), Color(0.49, 0.46, 0.43, 0.0)], "sphere": 4.0, "soft": 4.0}]},
 	&"bird_scatter": {"pool": 8, "layers": [
@@ -301,10 +302,8 @@ const FLIPBOOKS: Dictionary = {
 	&"chips": ["res://assets/textures/vfx/fb_chips.png", 3, 1],
 	&"soft": ["res://assets/textures/vfx/fb_soft.png", 1, 1],
 }
-const WAVE_NRM_PATH: String = "res://assets/textures/vfx/shockwave_distort_normal.png"
 
 static var _fb_cache: Dictionary = {}
-static var _wave_mat: ShaderMaterial = null
 static var _draw_cache: Dictionary = {}
 
 
@@ -341,7 +340,9 @@ static func build(effect: StringName, particle_mult: float) -> Node3D:
 		p.sorting_offset = li * 0.5
 		root.add_child(p)
 		life = maxf(life, float(layer["life"]))
-		total += p.amount + (p.get_node(^"Splash") as GPUParticles3D).amount if p.has_node(^"Splash") else p.amount
+		total += p.amount
+		for sub: Node in p.get_children():
+			total += (sub as GPUParticles3D).amount
 		if spec.has("shared"):  # one emitter throws every burst's particles (VfxManager._throw), wherever they are
 			p.amount = roundi(int(spec["shared"]) * particle_mult)
 			p.visibility_aabb = AABB(Vector3.ONE * -5000.0, Vector3.ONE * 10000.0)
@@ -352,28 +353,6 @@ static func build(effect: StringName, particle_mult: float) -> Node3D:
 		root.set_meta(&"light", light)
 		root.set_meta(&"light_energy", float(ls["energy"]))
 		root.set_meta(&"light_time", float(ls["time"]))
-	if spec.has("wave"):
-		var wave := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 1.0
-		sm.height = 2.0
-		sm.radial_segments = 24
-		sm.rings = 12
-		wave.mesh = sm
-		if _wave_mat == null:
-			_wave_mat = ShaderMaterial.new()
-			_wave_mat.shader = WAVE_SHADER
-			if ResourceLoader.exists(WAVE_NRM_PATH):
-				var dn: Texture2D = load(WAVE_NRM_PATH) as Texture2D
-				if dn != null:
-					_wave_mat.set_shader_parameter(&"distort_normal", dn)
-					_wave_mat.set_shader_parameter(&"has_distort", true)
-		wave.material_override = _wave_mat
-		wave.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		wave.visible = false
-		root.add_child(wave)
-		root.set_meta(&"wave", wave)
-		root.set_meta(&"wave_radius", float(spec["wave"]))
 	root.set_meta(&"life", life)
 	root.set_meta(&"particles", total)
 	return root
@@ -579,6 +558,10 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 				c.add_point(Vector2(0.0, 0.45))
 				c.add_point(Vector2(0.4, 0.85))
 				c.add_point(Vector2(1.0, 1.0))
+			"burst":  # a blast is there at full size
+				c.add_point(Vector2(0.0, 0.8))
+				c.add_point(Vector2(0.06, 1.0))
+				c.add_point(Vector2(1.0, 1.15))
 			"swell":  # a puff opens at once, then slower and slower
 				for at: Vector2 in [Vector2(0.0, 0.25), Vector2(0.12, 0.6), Vector2(0.4, 0.85), Vector2(1.0, 1.0)]:
 					c.add_point(at, 0.0, 0.0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
@@ -624,11 +607,11 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 		m.collision_mode = ParticleProcessMaterial.COLLISION_RIGID
 		m.collision_bounce = float(layer.get("bounce", 0.05))
 		m.collision_friction = 0.9
-	if float(layer.get("drip", 0.0)) > 0.0:  # chunks: a blood trail behind each
+	if float(layer.get("drip", 0.0)) > 0.0:  # chunks: a blood trail behind each, or what "drips" says
 		m.sub_emitter_mode = ParticleProcessMaterial.SUB_EMITTER_CONSTANT
 		m.sub_emitter_frequency = float(layer["drip"])
-		var dl: Dictionary = DRIP.duplicate()
-		dl["amount"] = maxi(8, int(float(layer["amount"]) * float(layer["drip"]) * 0.5))
+		var dl: Dictionary = (layer.get("drips", DRIP) as Dictionary).duplicate()
+		dl["amount"] = maxi(8, int(float(layer["amount"]) * float(layer["drip"]) * minf(float(dl["life"]), float(layer["life"]))))
 		var drip: GPUParticles3D = make_particles(dl, particle_mult, false)
 		drip.name = "Drip"
 		drip.visibility_aabb = p.visibility_aabb
@@ -779,6 +762,8 @@ static func blow(p: GPUParticles3D, wind: Vector2) -> void:
 	if m.has_meta(&"rise"):
 		var drift := Vector3(wind.x, float(m.get_meta(&"rise")), wind.y)
 		m.gravity = drift * drift.length() * m.damping_max * 0.05
+	if p.has_node(^"Drip"):
+		blow(p.get_node(^"Drip") as GPUParticles3D, wind)
 
 
 ## Fountain pressure: heartbeat surges that die away over `duration` (0 =
@@ -808,3 +793,6 @@ static func set_layer_scale(p: GPUParticles3D, s: float) -> void:
 	if m.particle_flag_damping_as_friction:  # a bigger one flies on for longer
 		m.damping_max = float(base[5]) / s
 		m.damping_min = m.damping_max
+	var drip := p.get_node_or_null(^"Drip") as GPUParticles3D
+	if drip and (drip.process_material as ParticleProcessMaterial).particle_flag_damping_as_friction:  # the smoke of a burning piece
+		set_layer_scale(drip, s)

@@ -44,7 +44,7 @@ Each entry: what the spec asked for, what was built instead, and why.
   16:9 screen (100 by default, 60 to 120); the camera keeps its height,
   so wider screens see more at the sides. It is saved under a new key, so
   v1's vertical value is not read as horizontal.
-- **v2.9 Motion blur.** Still none (v1 entry 46): the speed lines, the dash
+- **v2.9 Motion blur.** Still none (v1 entry 46): the dash
   FOV kick, the wind that rises with speed and camera sway carry the sense
   of speed instead.
 - **v2.10 Greybox arena.** M1's flat arena is the v1 arena without the city
@@ -738,9 +738,10 @@ Each entry: what the spec asked for, what was built instead, and why.
 - **v2.1.1 Default HUD density is Full Analysis.** Per spec v2.1 Section 8,
   `Settings.hud_density` defaults to `FULL_ANALYSIS`, with `STANDARD` and
   `MINIMAL` selectable in Settings.
-- **v2.1.2 Six purchasable cockpits (save v9).** All six window layouts
-  (`split_dual_pane`, `panoramic_canopy`, `wide_visor`, `quad_pane`, `dome`,
-  `narrow_slit`) share S1–S7 screens and panel hotspots and differ solely in
+- **v2.1.2 Four purchasable cockpits (save v9).** The window layouts
+  (`panoramic_canopy`, `wide_visor`, `dome`, `narrow_slit`; the spec's split
+  dual-pane and quad pane had metal before the aim and were removed by user
+  request, a saved run in one goes on in the wide visor, save v11) share S1–S7 screens and panel hotspots and differ solely in
   view coverage, HUD glass space, and `exposure_multiplier`.
 - **v2.1.3 Persistent Rival and enemy-mech drops (save v10).** `RivalState`
   is persisted per run (save v10 migrates older saves cleanly); monsters never
@@ -1556,7 +1557,7 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   air strike is a gunship run.
 - `tools/gen_mech_assets.py`, `tools/gen_modules.py` and the generated
   support heli, jet and tank, truck, car wreck and barrier are deleted.
-- The six cockpits are one kit, `assets/models/cockpit/cockpit_kit.glb`
+- The cockpits are one kit, `assets/models/cockpit/cockpit_kit.glb`
   (`tools/fetch_cockpit.py`, then `tools/derive_cockpit_kit.py`), from
   Quaternius' Modular Sci-Fi MegaKit (CC0, OpenGameArt) and Poly Haven
   props. Each `cockpit_<id>` is a closed room (megakit floor, ceiling and
@@ -2103,3 +2104,50 @@ water no longer shows its whole bed.
   window stays broken (`Building._shatter`), also over a chunk's reload.
 - The first hit on a building made Godot fetch its cells back from the graphics
   card and wait for it; they are kept on the CPU from the start.
+
+### User requests: the list of 2026-12-27
+
+- "Guns should recoil backwards not upwards": a shot threw the arm, the gun and
+  the pilot's view up. The gun runs straight back along its own barrel now and
+  the arm gives with it (`MechBody.GUN_SLIDE`, `ARM_GIVE`), and the head is
+  shoved back, not up (`CameraRig.shove_back`).
+- "Rockets should make an explosion with smoke wherever they land": a rocket's
+  burst was some 8 m wide beside a kaiju of 70 m. It is about three times as
+  large, with a skirt of dust, dark smoke that stays for seconds, and burning
+  pieces that drag smoke after them (a layer's `drip` and `drips`).
+- "Remove the semi spherical shockwave around the explosion": no effect has the
+  bent-light sphere any more (`shockwave.gdshader` is gone). A stomp and a roar
+  keep their front of dust.
+- "Remove the white effect on the screen when dashing": the speed lines of the
+  windshield are gone.
+- "When the right gun shoots a second time the fire and smoke don't appear": a
+  hot mech's windshield drew its shimmer over a copy of the picture the engine
+  takes before anything transparent is in it, so from 75 % heat on no fire,
+  smoke or flying blood was to be seen outside. The shimmer bends the finished
+  picture now (`post_fx.gdshader`), inside the panes only.
+- "Whenever the right gun shoots there's no sound": eleven guns had no sound of
+  their own. All have one now; the flamers and the acid sprayer, which pour,
+  have loops (`MechAudio.JETS`).
+- "The roar is not hearable", "the stomp sound is weird", "rocket explosions
+  should make sound": there were four reasons. Breaking glass and rubble took
+  every voice, and what had started first was cut off, mostly the roar
+  (`SoundEvent.filler`: such sounds go first and never cut anything else off).
+  Recordings reached their full force up to half a second late
+  (`tools/derive_audio.py` cuts those in `HITS` just before their hardest
+  moment). They were deep bass only, which small speakers do not play. And the
+  world outside was heard through a 1200 Hz filter; it is 4000 Hz now, and music
+  and the cabin give way when something loud happens outside.
+- "Instead of the first three, all triangles consecutively turn black": the
+  later ones' clock was below zero, where `fmod` never comes round. All of them
+  go black one after the other and back.
+- "Make the stunned // controls locked thing appear in a little amber triangle",
+  "smaller, text in it bigger, in the corner where it doesn't cover anything":
+  a solid triangle on its point (`HudCanvas.stun`), 170 px wide, in the upper
+  corner of the window where the compass is not. Names, marks and warnings keep
+  off it; the repair menu, which cannot be used then, makes way for it.
+- "The dangling thing is misplaced or can clip through the windshield": the gas
+  mask and the canister hung 10 cm from the glass from nothing at all. They
+  hang on cords from the ceiling (in the dome from its frame), and swing back
+  off the pane when they reach it (`Cockpit.HANGERS`).
+- "Remove the two cockpits where the center is blocked": the split dual-pane
+  and the quad pane are gone (v2.1.2).

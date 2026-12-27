@@ -7,7 +7,7 @@ extends Arena
 ##     res://tests/capture/cockpit_capture.tscn -- --capture-out=user://cockpits [--state=battle,alerts] [--cockpits=<id>,<id>] [--city] [--time=night]
 ## States (one or more, comma separated): calm; battle (hurt mech and monster, an attack winding up, a
 ## mission, an aircraft on call); repair (the menu); alerts (every warning at
-## once, the mech overheated); phase (the phase card, a shield hit and all that
+## once, the mech overheated); stunned; phase (the phase card, a shield hit and all that
 ## the best sensors draw on the world).
 
 var out: String = "user://cockpits"
@@ -133,6 +133,7 @@ func say(s: String) -> void:
 	mech.heat.heat = mech.heat.max_heat * 0.82
 	mech.heat.overheat_left = 60.0 if s == "alerts" else 0.0
 	mech.heat.overheat_duration = 60.0
+	mech.stun_left = 60.0 if s == "stunned" else 0.0
 	mech.stats.sensor_tier = SensorTierDef.Tier.ELITE if s == "phase" else SensorTierDef.Tier.BASIC
 	if s == "phase":
 		Events.phase_changed.emit(1, 2)

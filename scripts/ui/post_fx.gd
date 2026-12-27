@@ -2,7 +2,8 @@ class_name PostFx
 extends CanvasLayer
 ## Full-screen camera effects drawn over the 3D view and under the HUD:
 ## aberration pulses from heavy hits on the mech, a vignette that deepens as
-## structure drops below half, constant lens dirt (shader), and a slight
+## structure drops below half, constant lens dirt (shader), heat shimmer on the
+## glass as the mech runs hot, and a slight
 ## pixel filter (`Settings.pixelate`): blocks of 2 px up to 1080p, more above.
 ## The console screens are left out of the pixel filter: their corners go to
 ## the shader each frame (up to `MAX_SCREENS` quads) and stay sharp. The glass
@@ -52,23 +53,28 @@ func _probed_process(delta: float) -> void:
 	vignette = clampf(1.0 - s.structure / (s.stats.structure_max * 0.5), 0.0, 1.0) if s else 0.0
 	_mat.set_shader_parameter(&"aberration", aberration)
 	_mat.set_shader_parameter(&"vignette", vignette)
+	_mat.set_shader_parameter(&"heat", 0.0 if mech == null else (1.0 if mech.heat.is_overheated() else
+		clampf((mech.heat.fraction() - 0.75) * 2.0, 0.0, 0.5)))
 	_mat.set_shader_parameter(&"pixel", maxf(2.0, roundf(get_viewport().get_visible_rect().size.y / 540.0))
 		if Settings.pixelate else 1.0)
 	_send_screens()
 
 
 ## Sends both materials the console screens' place in the view (the pixel filter
-## leaves the screens alone, the glass HUD hides behind their frames), and the
-## glass HUD its projection.
+## leaves the screens alone, the glass HUD hides behind their frames) and the
+## window's.
 func _send_screens() -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	_glass.visible = cam != null and mech != null and mech.cockpit != null and mech.rig != null and cam == mech.rig.camera
 	if not _glass.visible:
 		_mat.set_shader_parameter(&"screen_count", 0)
+		_mat.set_shader_parameter(&"heat", 0.0)
 		return
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	_glass.material = mech.cockpit.hud_mat
 	mech.cockpit.hud_mat.set_shader_parameter(&"to_canvas", mech.cockpit.hud_projection(cam, view.x / view.y))
+	for k: StringName in [&"to_canvas", &"panes"]:
+		_mat.set_shader_parameter(k, mech.cockpit.hud_mat.get_shader_parameter(k))
 	_send_quads(_mat, cam, view, Vector2.ONE)
 	_send_quads(mech.cockpit.hud_mat, cam, view, Cockpit.BEZEL_OUTER / Cockpit.BEZEL)
 

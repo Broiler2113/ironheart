@@ -32,32 +32,22 @@ func run() -> void:
 	await wait(2.0)
 	var cruise: int = roundi(mech.stats.cruise_speed * 3.6)
 	check(absi(canvas.speed_kmh() - cruise) <= 3, "cruise: the readout shows %d km/h (target %d)" % [canvas.speed_kmh(), cruise])
-	check(is_zero_approx(mech.cockpit.speed_lines), "no speed lines at cruise")
 	c.sprint = true
 	await wait(2.5)
 	var sprint: int = roundi(mech.stats.sprint_speed * 3.6)
 	check(absi(canvas.speed_kmh() - sprint) <= 4, "sprint: the readout shows %d km/h (target %d)" % [canvas.speed_kmh(), sprint])
-	check(mech.cockpit.speed_lines > 0.1, "speed lines at a sprint (%.2f)" % mech.cockpit.speed_lines)
 	c.sprint = false
 	pilot.press(&"boost_pressed")
 	var peak: int = 0
 	var fov_peak: float = 0.0
-	var lines_peak: float = 0.0
 	for i: int in 24:
 		await get_tree().physics_frame
 		peak = maxi(peak, canvas.speed_kmh())
 		fov_peak = maxf(fov_peak, mech.rig.camera.fov)
-		lines_peak = maxf(lines_peak, mech.cockpit.speed_lines)
 	var dash: int = roundi(mech.stats.boost_speed * 3.6)
 	check(peak >= roundi(dash * 0.9), "dash: the readout peaks at %d km/h (target %d)" % [peak, dash])
 	check(mech.boost.charges == mech.stats.boost_charges - 1, "the dash spent one charge")
 	check(fov_peak > Settings.vertical_fov(Settings.fov) + 3.0, "FOV kick on the dash (%.1f°)" % fov_peak)
-	check(lines_peak > 0.9, "full speed lines in a dash (%.2f)" % lines_peak)
-	Settings.speed_lines = false
-	pilot.press(&"boost_pressed")
-	await wait(0.1)
-	check(is_zero_approx(mech.cockpit.speed_lines), "the speed lines setting turns them off")
-	Settings.speed_lines = true
 	c.move = 0.0
 	await wait(2.0)
 

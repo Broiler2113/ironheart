@@ -55,7 +55,6 @@ TECHNICAL = {
     ("scripts/util/mesh_util.gd", "StandardMaterial3D"): (1, "pbr_mat: a real texture set"),
     ("scripts/util/mesh_util.gd", "code_geometry"): (2, "merges the pieces of real models"),
     ("scripts/vfx/effect_library.gd", "GradientTexture1D"): (1, "particles' colour over their life (1.2)"),
-    ("scripts/vfx/effect_library.gd", "SphereMesh"): (1, "where a blast bends the light: no surface of its own"),
     ("scripts/vfx/effect_library.gd", "StandardMaterial3D"): (1, "puts sourced sprites on particle billboards"),
     ("scripts/world/ground.gd", "PlaneMesh"): (1, "the land's shape; its surface is the sourced ground arrays"),
     **{("data/art/grading/%s.tres" % t, "GradientTexture1D"): (1, RAMP)

@@ -8,7 +8,7 @@ extends Control
 ## It keeps to the glass (user requests): each fixed widget sits in a zone that
 ## lies on one pane (`lay_out`), and a mark on the world shows where all of it
 ## fits on glass, never on the metal between (the shader cuts lines there too).
-## Where a pillar stands before the aim, marks on the panes beside it point at it.
+## With the pane before the aim broken, marks on those beside it point at it.
 ##
 ## Its look (user requests): one amber, so form tells things apart and never
 ## hue: black slabs in heavy frames, solid blocks with black words, blinking,
@@ -34,6 +34,8 @@ const NAV := Vector2(460.0, 82.0)  ## compass and speed
 const PROMPT_H: float = 72.0
 const SUBTITLE_H: float = 46.0
 const BANNER_H: float = 50.0
+const STUN_W: float = 170.0  ## the "controls locked" triangle's side
+const NARROW: float = 0.82  ## how far its words are squeezed, to stand taller
 const MIN_FONT: int = 14
 const CAP: float = 0.76  ## the capitals' height, in font sizes
 const LINE: float = 1.32  ## and that of a solid block round them
@@ -78,12 +80,13 @@ var enemy_mechs: Array[Node3D] = []
 var panes: Array[Rect2] = []
 var window := Rect2()  ## all of `panes`, and the metal between them
 var glass: Array[Rect2] = []  ## the intact panes' whole openings: marks on the world keep to them
-var split: bool = false  ## no pane lies round the reticle: a pillar stands there
+var split: bool = false  ## no pane lies round the reticle: it is broken
 var dead: Vector2 = Vector2(VIEWPORT_SIZE) * 0.5
 var nav := Rect2()  ## compass and speed
 var alerts: Array[Rect2] = []  ## warnings run down these in turn
 var foot := Rect2()  ## prompts, over the mirrored subtitles
 var side := Rect2()  ## the repair menu
+var stun := Rect2()  ## the "controls locked" triangle, while it shows
 
 var _font: Font = null
 var _banner_font: Font = null
@@ -106,7 +109,7 @@ var _laid_for: Array = []
 var _tags: Array[Rect2] = []  ## the labels drawn this frame
 var _alert_zone: int = 0
 var _alert_y: float = 0.0
-var _warned := Rect2()  ## what the warnings under the compass covered last
+var _warned: Array[Rect2] = []  ## what the warnings covered last
 
 
 func _ready() -> void:
@@ -436,9 +439,10 @@ func _project(world_pos: Vector3) -> Dictionary:
 ## crossbar cuts it. On a pane that holds the aim point the compass goes over
 ## the reticle, alerts under the compass and prompts below the reticle, each
 ## where there is room. What has none there goes beside the reticle (compass and
-## repair menu left, alerts and prompts right), which is also how the panes on
-## either side of a pillar fill. With panes broken the rest take it all.
-func lay_out(p_panes: Array[Rect2], p_dead: Vector2) -> void:
+## repair menu left, alerts and prompts right). With panes broken the rest take
+## it all. The `stunned` triangle has an upper corner to itself: the left one, or
+## the right one when the compass is there.
+func lay_out(p_panes: Array[Rect2], p_dead: Vector2, stunned: bool = false) -> void:
 	dead = p_dead
 	panes.clear()
 	alerts.clear()
@@ -446,6 +450,7 @@ func lay_out(p_panes: Array[Rect2], p_dead: Vector2) -> void:
 	nav = Rect2()
 	foot = Rect2()
 	side = Rect2()
+	stun = Rect2()
 	var main := Rect2()
 	var left: Array[Rect2] = []
 	var right: Array[Rect2] = []
@@ -499,13 +504,19 @@ func lay_out(p_panes: Array[Rect2], p_dead: Vector2) -> void:
 		foot = Rect2(last.position.x, last.end.y - foot_h, last.size.x, foot_h)
 		if foot.intersects(nav):  # a pane as low as one row: beside the compass
 			foot = Rect2(nav.end.x + GAP, foot.position.y, foot.end.x - nav.end.x - GAP, foot_h)
+	if stunned:
+		var on: Rect2 = panes[0] if split else main
+		var wide: float = minf(STUN_W, on.size.y / 0.866)
+		stun = Rect2(on.position, Vector2(wide, wide * 0.866))
+		if stun.intersects(nav):
+			stun.position.x = on.end.x - wide
 	alerts.append_array(right)
 	alerts.append(left[-1])  # the overflow
-	var above: Array[Rect2] = [nav]
+	var above: Array[Rect2] = [nav, stun]
 	for i: int in alerts.size():
 		alerts[i] = _between(alerts[i], above)
 		above.append(alerts[i])
-	side = _between(left[-1], [nav])
+	side = _between(left[-1], [nav, stun])
 	if side.size.y < 208.0:  # too low for the menu: it covers the compass
 		side = left[-1]
 
@@ -525,11 +536,12 @@ func _refresh_zones() -> void:
 	if cockpit == null or not is_instance_valid(cockpit):
 		glass = [Rect2(Vector2.ZERO, size)]
 		return
-	var now: Array = [size, Settings.fov, Settings.mirror_subtitles_on_glass, cockpit.shattered_fraction()]
+	var stunned: bool = mech != null and mech.stun_left > 0.0 and mech.held_by == null
+	var now: Array = [size, Settings.fov, Settings.mirror_subtitles_on_glass, cockpit.shattered_fraction(), stunned]
 	if now != _laid_for:
 		_laid_for = now
 		glass = cockpit.hud_panes(true)
-		lay_out(cockpit.hud_panes(), cockpit.hud_px(Vector2.ZERO))
+		lay_out(cockpit.hud_panes(), cockpit.hud_px(Vector2.ZERO), stunned)
 
 
 ## `p`, or the nearest point just inside a pane when it is off them all.
@@ -568,8 +580,7 @@ func _alert_slot(s: Vector2) -> Rect2:
 		if _alert_y + s.y <= z.size.y:
 			var w: float = minf(s.x, z.size.x)
 			var r := Rect2(z.position.x + (z.size.x - w) * _lean(z), z.position.y + _alert_y, w, s.y)
-			if _alert_zone == 0 and not split:
-				_warned = _warned.merge(r) if _warned.has_area() else r
+			_warned.append(r)
 			_alert_y += s.y + GAP
 			return r
 		_alert_zone += 1
@@ -602,7 +613,7 @@ func _probed_draw() -> void:
 	var deg: Dictionary = vision_state()
 
 	_refresh_zones()
-	_tags.clear()
+	_tags.assign([stun])
 	if panes.is_empty() and cockpit != null:
 		return  # every pane is broken
 	if GameState.flow == GameState.Flow.INTRO:
@@ -629,7 +640,7 @@ func _probed_draw() -> void:
 		_draw_shield(pri, shield_ripple)
 	_draw_reticle(pri)
 	var it: MechIntegrity = mech.integrity
-	var menu: bool = not mech.destroyed and (it.menu_open or it.repairing != &"")
+	var menu: bool = not mech.destroyed and (it.menu_open or it.repairing != &"") and not (stun.has_area() and side.intersects(stun))
 	var jammed: bool = density >= Settings.HudDensity.STANDARD and bool(deg.get("hide_frames", false))
 	if density >= Settings.HudDensity.STANDARD:
 		if not (menu and side.intersects(nav)):
@@ -769,7 +780,7 @@ func _draw_targets(pri: Color, tier: SensorTierDef, deg: Dictionary) -> void:
 			if is_primary:
 				_edge_arrow(p, tr("%dm") % int(slot["dist"]), pri)
 			continue
-		if nav.grow(8.0).has_point(p):  # behind the compass
+		if nav.grow(8.0).has_point(p) or stun.grow(8.0).has_point(p):  # behind the compass or a warning
 			continue
 		var dist: float = maxf(float(slot["dist"]), 1.0)
 		var half: float = clampf(1500.0 / dist, 16.0, 56.0)
@@ -852,7 +863,7 @@ func _draw_body(top: Vector2, feet: Vector2, label: String, info: String, far: S
 	var keep: Rect2 = _reticle
 	if not threats.is_empty() or lock_warning_active:  # their arrows stand on the ring round it
 		keep = keep.expand(dead - Vector2(0.0, RING + 26.0))
-	var to: Vector2 = plate_at(frame, plate, pane, nav.merge(_warned) if _warned.has_area() else nav, keep)
+	var to: Vector2 = plate_at(frame, plate, pane, [nav, stun] + _warned, keep)
 	_tags.append(Rect2(to, plate))
 	_slab(Rect2(to, plate), col, 2.0)
 	if label != "":
@@ -862,23 +873,25 @@ func _draw_body(top: Vector2, feet: Vector2, label: String, info: String, far: S
 
 
 ## Where the name plate of a body goes (its top left corner): over the head,
-## or at the top of `pane` when that is above it; over the reticle and beside
-## the compass (and the warnings under it) where it would cover them. Never on
-## the body's lower half.
-static func plate_at(body: Rect2, plate: Vector2, pane: Rect2, compass: Rect2, reticle: Rect2) -> Vector2:
+## or at the top of `pane` when that is above it; over the reticle where it would
+## cover that, and beside what is `taken` (the compass, the warnings), or under
+## it where there is no room. Never on the body's lower half.
+static func plate_at(body: Rect2, plate: Vector2, pane: Rect2, taken: Array, reticle: Rect2) -> Vector2:
 	var at := Vector2(body.get_center().x - plate.x * 0.5, body.position.y - plate.y - 5.0)
 	if Rect2(at, plate).intersects(reticle):
 		at.y = reticle.position.y - plate.y - 4.0
 	at = at.clamp(pane.position, pane.end - plate)
-	if Rect2(at, plate).intersects(compass):
-		var left: float = compass.position.x - plate.x - GAP
-		var right: float = compass.end.x + GAP
-		if at.x + plate.x * 0.5 < compass.get_center().x and left >= pane.position.x or right + plate.x > pane.end.x:
-			at.x = left
-		else:
-			at.x = right
-		if at.x < pane.position.x:  # no room beside it: under it
-			at = Vector2(clampf(body.get_center().x - plate.x * 0.5, pane.position.x, pane.end.x - plate.x), compass.end.y + GAP)
+	for k: int in taken.size():
+		var row: Array = taken.filter(func(t: Rect2) -> bool: return t.position.y < at.y + plate.y and t.end.y > at.y)
+		var spots: Array[float] = [at.x]
+		for t: Rect2 in row:
+			spots.append_array([t.position.x - plate.x - GAP, t.end.x + GAP])
+		spots.sort_custom(func(a: float, b: float) -> bool: return absf(a - at.x) < absf(b - at.x))
+		for x: float in spots:
+			if x >= pane.position.x and x + plate.x <= pane.end.x and not row.any(func(t: Rect2) -> bool: return x < t.end.x and x + plate.x > t.position.x):
+				return Vector2(x, at.y)
+		for t: Rect2 in row:
+			at.y = maxf(at.y, minf(t.end.y + GAP, pane.end.y - plate.y))
 	return at
 
 
@@ -903,6 +916,8 @@ func _edge_arrow(p: Vector2, label: String, col: Color) -> void:
 	var compass: Rect2 = nav.grow(20.0)
 	if compass.has_point(at):  # beside it
 		at.x = compass.position.x if at.x < compass.get_center().x else compass.end.x
+	if stun.grow(20.0).has_point(at):  # under it
+		at.y = stun.end.y + 20.0
 	var dir: Vector2 = (p - at).normalized() if p.distance_squared_to(at) > 1.0 else (at - dead).normalized()
 	_wedge(at, dir, 13.0, col)
 	_tag(at - dir * 18.0 + Vector2(0.0, -10.0), label, col, 15, true, 0.5 + 0.5 * dir.x)
@@ -1166,12 +1181,14 @@ func _draw_shield(col: Color, strength: float) -> void:
 func _draw_alerts(pri: Color, jammed: bool) -> void:
 	_alert_zone = 0
 	_alert_y = 0.0
-	_warned = Rect2()
+	_warned.clear()
 	if mech.destroyed:
 		_alert(tr("MECH DESTROYED"), pri, 36)
 		_alarm_tiles(pri)
 		return
-	if mech.heat.is_overheated():  # nothing answers the controls: say so first
+	if stun.has_area():
+		_draw_stunned(pri)
+	if mech.heat.is_overheated():
 		_alert(tr("OVERHEAT // CONTROLS LOCKED  %.1f") % mech.heat.overheat_left, pri, 26)
 	var grave: bool = not active_phase_card.is_empty()
 	if grave:
@@ -1208,7 +1225,7 @@ func _draw_alerts(pri: Color, jammed: bool) -> void:
 
 ## On for `duty` of every second (always, with flicker reduced).
 func _flash(duty: float, phase: float = 0.0) -> bool:
-	return Settings.reduced_flicker or Settings.reduced_effects or fmod(_blink + phase, 1.0) < duty
+	return Settings.reduced_flicker or Settings.reduced_effects or fposmod(_blink + phase, 1.0) < duty
 
 
 ## A warning plate: a warning triangle on black, its words on a solid block (`lit`).
@@ -1224,6 +1241,21 @@ func _alert(s: String, col: Color, fs: int, lit: bool = true) -> void:
 		HudDraw.flat(self, words, col)
 	_tile(r.position + Vector2(h * 0.16, h * 0.1), 0, h * 0.92, col, true, "!")
 	_headline(Vector2(words.get_center().x, r.position.y + (h + float(fs) * CAP) * 0.5), s, INK if lit else col, fs, words.size.x - 8.0, _banner_font, false)
+
+
+## Stunned: a small solid triangle on its point (user request), where it is
+## widest at the top: the news in black, each word as tall as fits there.
+func _draw_stunned(col: Color) -> void:
+	var tip := Vector2(stun.get_center().x, stun.end.y)
+	var pts := PackedVector2Array([stun.position, Vector2(stun.end.x, stun.position.y), tip])
+	HudDraw.poly(self, pts, col)
+	HudDraw.path(self, pts, 3.0, Color(INK, 0.8), true)
+	draw_set_transform(Vector2(tip.x, stun.position.y), 0.0, Vector2(NARROW, 1.0))
+	for line: Array in [[tr("STUNNED"), 0.214, 0.217], [tr("CONTROLS"), 0.363, 0.153], [tr("LOCKED"), 0.505, 0.158]]:  # word, foot and size as shares of its height
+		var foot_y: float = float(line[1]) * stun.size.y
+		var fs: int = _fit(_banner_font, str(line[0]), roundi(float(line[2]) * stun.size.y), ((stun.size.y - foot_y) / 0.866 - 10.0) / NARROW)
+		draw_string(_banner_font, Vector2(-0.5 * _width(str(line[0]), fs, _banner_font), foot_y), str(line[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, INK)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## A condition banner between hazard stripes (spec v2.1 1.7); false when no
@@ -1286,7 +1318,8 @@ func _draw_phase_card(pri: Color) -> void:
 
 
 ## The alarm, a letter to a triangle, in what the warnings left of their zone:
-## in its corner away from the aim; they light in turn.
+## in its corner away from the aim; one after another they all go black, then
+## all come back (user request).
 func _alarm_tiles(col: Color) -> void:
 	if _alert_zone >= alerts.size():
 		return
@@ -1298,7 +1331,7 @@ func _alarm_tiles(col: Color) -> void:
 		return
 	var x: float = z.position.x if z.end.x < dead.x else z.end.x - side_px * 0.5 * float(n + 1)
 	for i: int in n:
-		_tile(Vector2(x, z.position.y + _alert_y), i, side_px, col, _flash(0.6, -float(i) / float(n)), word[i])
+		_tile(Vector2(x, z.position.y + _alert_y), i, side_px, col, _flash(0.5, -0.5 * float(i) / float(n)), word[i])
 
 
 ## Triangle `i` of a strip whose top left is `at`: `width` wide, every other
@@ -1338,8 +1371,6 @@ func _draw_prompts(pri: Color) -> void:
 	elif g.state == MechGrapple.State.FINISHER:
 		line = tr("LOCKING CORE") if g.lock_progress() < 1.0 else (tr("BUNKER CHARGING") if g.charge() < 1.0 else tr("IMPACT"))
 		bar = [tr("CORE"), g.charge(), ""]
-	elif mech.stunned():
-		line = tr("STUNNED // CONTROLS LOCKED")
 	elif not mech.prompt.is_empty():
 		line = "[%s] %s" % [Bindings.key(mech.prompt["action"] as StringName), tr(str(mech.prompt["text"]))]
 		col = Color(pri, 1.0 if _flash(0.5) else 0.6)

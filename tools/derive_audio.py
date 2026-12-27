@@ -32,6 +32,12 @@ OUT = os.path.join(ROOT, "assets", "audio")
 SPEEDS = (1.0, 0.94, 1.06, 0.97, 1.03, 0.91)  # per variant, on top of the layers' own
 MONO = ("destruction", "monsters")  # played in 3D; the rest are the cockpit's
 
+# What lands or goes off: every layer starts at its hardest moment, so that the sound hits with the picture
+HITS = ("stomp", "monster_footstep", "monster_landed", "explosion", "hazard_explosion", "weapon_siege_cannon", "weapon_grenade_launcher", "weapon_napalm_lobber",
+    "weapon_gauss", "weapon_rail_driver", "weapon_hand_cannon", "weapon_equalizer", "weapon_thunder_cannon",
+    "air_slam", "hit_weak", "shield_block", "emp_hit", "body_hit", "monster_sever")
+RASP = "tremolo=f=61:d=0.55"  # a throat that rattles
+
 # folder -> sound -> (variants, seconds, layers)
 SFX = {
     "weapons": {
@@ -46,6 +52,14 @@ SFX = {
         "weapon_plasma": (3, 1.2, [("plasma", 0.0, 0.9, 1.0), ("plasma_round", 0.4, 0.8, 0.7), (("deep_boom", "cannon_deep", "cannon_boom"), (0.06, 0.02, 0.02), (1.6, 1.1, 1.0), 0.5)]),
         "weapon_caustic_rifle": (6, 0.42, [("laser_x3", (0.31, 2.17, 4.49), 0.8, 1.0), (("squirt", "squish_stabs"), (0.0, 10.56), 0.8, 0.8)]),
         "weapon_ion_lance": (3, 1.5, [("railgun", (0.0, 2.95, 0.0), 0.9, 1.0), ("zap", 0.0, 0.8, 0.5), ("cannon2", 0.12, 1.0, 0.5)]),
+        "weapon_siege_cannon": (4, 2.8, [("tank", (3.4, 8.5, 0.0), 0.68, 1.0), (("cannon", "cannon2"), (0.1, 0.2), 0.72, 0.9), ("bomb", 0.0, 0.6, 0.7), ("explosion4", 0.0, 0.8, 0.5), ("clamp", 2.27, 0.8, 0.3, 1.2)]),
+        "weapon_grenade_launcher": (4, 0.9, [("cannon_short", 0.24, (1.2, 1.35), 1.0), ("rocket", 0.7, 1.3, 0.5), ("tube_hum", 6.0, 0.8, 0.2), ("ratchet", 0.65, 1.2, 0.2, 0.35)]),
+        "weapon_napalm_lobber": (4, 1.2, [("cannon_short", 0.24, (1.0, 1.1), 1.0), ("fire_whoosh", 0.03, 1.3, 0.8, 0.02), ("tube_hits", (38.3, 58.4), 0.6, 0.4), ("flamewind", 4.2, 1.2, 0.3, 0.1)]),
+        "weapon_gauss": (3, 2.2, [("railgun", (0.0, 2.95), 0.75, 1.0), ("tank", (3.4, 8.5, 0.0), 0.75, 0.9), ("cannon2", 0.2, 0.7, 0.5), ("mega_charge", 9.1, 0.7, 0.35, 0.02)]),
+        "weapon_rail_driver": (3, 1.7, [("railgun", (2.95, 0.0), 1.0, 1.0), ("cannon", (0.1, 6.37), 0.9, 0.9), ("zap", 1.38, 0.9, 0.3, 0.02)]),
+        "weapon_hand_cannon": (4, 1.1, [("gunshot", 0.0, (0.72, 0.78), 1.0), ("cannon_short", 0.24, 1.1, 0.7), ("shotgun", 0.0, 0.8, 0.6)]),
+        "weapon_equalizer": (4, 1.2, [("handgun", 0.0, 0.6, 0.8), ("cannon", (0.1, 6.37), (1.0, 1.08), 1.0), ("grenade", 0.0, 1.1, 0.5), ("metal_impact", 0.04, 0.9, 0.2, 0.06)]),
+        "weapon_thunder_cannon": (4, 1.4, [("cannon2", 0.2, 0.9, 1.0), ("zap", 1.38, 0.8, 0.7), ("electricity", (0.0, 1.6, 2.4), 0.9, 0.45, 0.02), ("tank", (3.4, 8.5), 0.9, 0.7)]),
         "weapon_missile": (6, 1.4, [("rocket", 0.7, 1.0, 1.0), (("grenade", "cannon_short", "cannon_boom"), (0.0, 0.24, 0.02), 1.3, 0.6), ("rocket_loop", (2.0, 1.2, 0.6, 2.4), 1.2, 0.3)]),
         "weapon_melee": (6, 0.9, [(("metal_hit", "sword_hits", "sword_hits"), (0.0, 8.0, 18.92), (0.8, 0.6, 0.65), 1.0), (("big_impact", "cannon_deep"), (0.0, 0.24), 1.0, 0.7), ("swoosh_low", 0.15, 1.0, 0.4)]),
         "weapon_punch": (6, 0.8, [(("pipe_hit", "tube_hits", "tube_hits"), (0.0, 38.36, 58.44), (0.8, 1.0, 0.9), 1.0), (("punch", "blunt_hits"), (0.0, 4.97), 0.7, 0.8), ("big_impact", 0.0, 1.1, 0.8)]),
@@ -73,7 +87,7 @@ SFX = {
         "repair_done": (1, 1.0, [("ui_done", 0.14, 0.9, 1.0), ("clamp", 2.27, 1.0, 0.8)]),
     },
     "impacts": {
-        "air_slam": (3, 2.0, [("big_impact", 0.0, 0.7, 1.0), (("dramatic_hit", "cannon_deep", "cannon_boom"), (0.0, 0.02, 0.02), (0.9, 0.7, 0.7), 0.9), ("quake_crack", (1.05, 2.27, 4.82), 1.0, 0.6)]),
+        "air_slam": (3, 2.0, [("big_impact", 0.0, 0.7, 1.0), ("falling_rock", (3.44, 1.27, 2.86), 0.6, 0.9), (("bomb", "cannon_boom", "cannon_deep"), 0.0, 0.6, 0.8), ("collapse_loud", 0.4, 0.9, 0.4, 0.05)]),
         "hit_armor": (6, 0.5, [(("metal_impact", "sword_hits", "tube_hits"), (0.04, 1.15, 58.01), (1.1, 0.8, 1.4), 1.0), (("sword_hit", "anvil"), (0.03, 0.0), 0.9, 0.6)]),
         "hit_flesh": (6, 0.5, [(("mud_splat", "blunt_hits", "juicy_meat"), (0.0, 7.22, 1.74), 0.9, 1.0), (("punch", "blunt_hits"), (0.0, 4.97), 0.7, 0.8), ("squirt", 0.0, 0.9, 0.4)]),
         "hit_weak": (6, 0.7, [("gore_splat", (0.0, 0.78, 0.93), 0.9, 1.0), ("bones", (2.76, 3.34, 1.11, 4.29, 5.14), 0.8, 0.6), (("punch", "blunt_hits"), (0.0, 4.33), 0.6, 0.7)]),
@@ -84,7 +98,7 @@ SFX = {
         "shield_block": (6, 0.7, [(("force_field", "force_field2"), 0.0, (1.2, 1.0), 1.0), (("sword_hit", "sword_hits", "tube_hits"), (0.03, 4.5, 43.42), (0.8, 0.8, 1.0), 0.6)]),
         "shield_perfect": (1, 0.9, [("bell", 0.0, 1.0, 1.0), ("force_field", 0.0, 1.5, 0.7)]),
         "shield_break": (1, 1.2, [("glass_shatter", 0.0, 0.8, 1.0), ("force_field2", 0.0, 0.7, 0.8), ("power_down", 0.08, 1.8, 0.5)]),
-        "emp_hit": (1, 1.8, [("zap", 0.0, 0.8, 1.0), ("emp", 0.0, 1.0, 0.8), ("electricity", 1.6, 0.8, 0.6)]),
+        "emp_hit": (1, 1.8, [("zap", 1.38, 0.8, 1.0), ("emp", 0.8, 1.0, 0.8), ("electricity", 1.6, 0.8, 0.6)]),
         "impact_rumble": (3, 2.0, [(("deep_boom", "cannon_deep", "boom_muffled"), (0.06, 0.02, 0.0), 0.8, 1.0, 0.0, "lowpass=f=140,lowpass=f=140")]),
         "concussion_ring": (1, 2.2, [("tinnitus", 1.0, 1.0, 1.0)]),
         "grapple_rip": (1, 1.1, [("carcass", 6.9, 0.8, 1.0), ("girders", 32.0, 0.8, 0.8), ("bones", 2.76, 0.7, 0.7, 0.15)]),
@@ -101,10 +115,10 @@ SFX = {
         "water_splash": (3, 2.4, [("water_splash", 0.0, 0.75, 1.0), ("big_splash", 0.12, 0.7, 0.8), ("depth_charges", (0.52, 5.78, 12.17), 1.0, 0.4)]),
         "water_hit": (6, 0.8, [("bullets_in_water", (0.92, 4.17, 8.57, 2.76, 6.87, 11.07), 0.85, 1.0)]),
         "debris_small": (6, 0.8, [("rocks", (1.23, 0.89, 1.93, 0.73, 2.17, 2.79), 1.0, 1.0), ("gravel", (0.62, 1.8, 2.17, 0.48, 1.14), 1.1, 0.7)]),
-        "explosion": (6, 2.6, [(("explosion1", "explosion2", "explosion3"), (0.35, 0.05, 0.0), 1.0, 1.0),
-            (("deep_boom", "cannon_deep"), (0.06, 0.02), 0.9, 0.6), ("debris_fall", 0.0, 0.8, 0.3, 0.5)]),
-        "hazard_explosion": (3, 2.8, [(("explosion2", "explosion4", "explosion3"), (0.05, 0.0, 0.0), 0.8, 1.0),
-            (("bomb", "grenade", "bomb"), 0.0, 0.8, 0.8), ("glass_shatter", 0.0, 0.9, 0.3, 0.12)]),
+        "explosion": (6, 3.2, [(("grenade", "bomb"), 0.0, 0.85, 1.0), (("explosion1", "explosion3", "explosion2"), (0.35, 0.0, 0.05), 0.9, 1.0),
+            (("cannon_boom", "cannon_deep", "tank"), (0.02, 0.02, 3.4), 0.7, 0.6), ("debris_fall", 0.0, 0.9, 0.35, 0.35), ("gravel", (0.0, 1.1), 0.8, 0.2, 0.7)]),
+        "hazard_explosion": (3, 3.4, [(("bomb", "grenade", "explosion4"), 0.0, 0.7, 1.0), (("explosion2", "explosion1", "explosion3"), (0.05, 0.35, 0.0), 0.75, 1.0),
+            (("cannon_boom", "cannon_deep"), 0.02, 0.6, 0.6), ("glass_shatter", 0.0, 0.9, 0.3, 0.12), ("debris_fall", 0.0, 0.8, 0.35, 0.4)]),
         "glass_burst": (3, 1.1, [("glass_shatter", 0.0, 1.0, 1.0), ("glass_break", 0.31, 1.0, 0.8), ("glass_jar", 0.0, 0.8, 0.5, 0.1)]),
         "power_down": (1, 2.6, [("power_down", 0.08, 0.8, 1.0), ("zap", 1.38, 0.8, 0.4)]),
         "car_crash": (3, 2.4, [(("car_crash_glass", "car_crash", "car_crash_debris"), (0.0, 0.3, 0.85), 1.0, 1.0)]),
@@ -112,14 +126,15 @@ SFX = {
         "body_hit": (3, 0.9, [(("limp_fall", "body_fall", "limp_fall"), (0.05, 1.05, 0.05), 1.0, 1.0), ("gore_splat", 0.78, 1.0, 0.35, 0.02)]),
     },
     "monsters": {
-        "monster_roar": (1, 3.2, [("lion", 0.58, 0.5, 1.0), ("elephant", 0.05, 0.45, 0.8), ("monster", 0.62, 0.7, 0.7)]),
+        "monster_roar": (2, 5.2, [(("cave_scream", "dragon_scream"), (0.5, 0.0), (0.68, 0.55), 1.0), ("dino_scream", 0.08, 0.42, 1.0), ("pig_squeal", (0.0, 0.5), 0.4, 1.0, 0.2, RASP), ("monster", 0.7, 0.66, 1.0, 1.6),
+            (("lion2", "tiger"), (11.3, 5.95), 0.5, 0.6), ("dragon_growls", 6.0, 0.8, 0.35, 0.8), ("dino_scream", 0.08, 0.36, 1.0, 2.3)]),
         "monster_growl": (3, 1.9, [(("growl", "beast_grunts", "monster4"), (0.08, 0.0, 0.36), 0.55, 1.0), ("deep_growl", 0.35, 0.65, 0.8), ("snarl", 0.0, 0.55, 0.5)]),
         "monster_pain": (3, 1.7, [("dino_scream", 0.08, 0.6, 1.0), ("dragon_scream", 0.0, 0.6, 0.7), ("angry_pig", (2.28, 0.0, 4.8), 0.45, 0.5)]),
         "monster_sever": (1, 1.8, [("carcass", 6.9, 0.7, 1.0), ("gore_splat", 0.78, 0.7, 0.9), ("bones", 2.76, 0.6, 0.8, 0.05), ("dragon_scream", 0.0, 0.6, 0.5, 0.1)]),
         "wound_burst": (6, 1.6, [("gore_splat", (0.0, 0.78, 0.93), 0.55, 1.0), (("carcass", "squish_stabs", "juicy_meat"), (6.9, 10.56, 1.74), 0.6, 0.7), (("splatter", "wet_splat", "splatter"), (2.6, 0.0, 13.77), 0.6, 0.8, 0.12), ("squirt", 0.0, 0.6, 0.5, 0.08)]),
         "monster_death": (1, 5.0, [("dying_breath", 1.45, 0.65, 1.0), ("cave_scream", 0.55, 0.55, 0.8), ("huge_steps", 2.55, 0.8, 0.8, 3.0)]),
-        "monster_landed": (1, 2.4, [("huge_steps", 2.55, 0.8, 1.0), ("dramatic_hit", 0.0, 0.8, 0.8), ("debris_fall", 0.0, 0.8, 0.4, 0.2)]),
-        "monster_footstep": (6, 1.3, [("huge_steps", (0.0, 2.55, 5.14, 7.72), 0.85, 1.0), ("monster_stomp", (2.07, 4.17, 0.0, 6.22), 0.8, 0.8), ("dino_steps", (0.8, 3.1, 4.91, 8.81, 11.83), 0.8, 0.5)]),
+        "monster_landed": (1, 3.0, [("huge_steps", 5.1, 0.65, 1.0), ("falling_rock", 3.44, 0.42, 1.0), ("bomb", 0.0, 0.42, 0.9), ("collapse_loud", 0.4, 0.65, 0.7, 0.05), ("debris_fall", 0.0, 0.7, 0.45, 0.25)]),
+        "monster_footstep": (6, 1.5, [("huge_steps", (5.1, 7.66), 0.9, 1.0), ("falling_rock", (1.27, 2.86, 3.44, 1.7, 2.2, 3.98), 0.6, 0.8), (("bomb", "cannon_boom"), 0.0, 0.6, 0.6), ("gravel", (0.0, 1.1, 2.4, 1.7), 0.8, 0.3, 0.05)]),
         "monster_adapt": (1, 1.8, [("crawl1", 0.7, 0.7, 1.0), ("flesh_loop", 2.0, 0.8, 0.8), ("deep_growl2", 1.2, 0.7, 0.7, 0.3)]),
         "acid_gurgle": (1, 1.1, [("acid_bubble", 0.1, 0.7, 1.0), ("crawl2", 0.3, 0.8, 0.8)]),
         "charge_snort": (1, 1.5, [("bison", 0.3, 0.6, 1.0, 0.0, "highpass=f=120"), ("pig_snorts", 0.67, 0.5, 0.8, 0.5)]),
@@ -133,11 +148,12 @@ SFX = {
         "rage_howl": (1, 1.7, [("lion2", 11.4, 0.6, 1.0), ("pig_squeal", 0.1, 0.45, 0.7)]),
         "acid_spit": (3, 1.1, [("dragon_spit", 1.0, 0.9, 1.0), (("squirt", "splatter", "squish_stabs"), (0.0, 2.6, 10.56), 0.7, 0.8), ("mud_splat", 0.0, 0.7, 0.5, 0.3)]),
         "charge": (1, 2.4, [("lion", 0.58, 0.65, 0.9), ("huge_steps", 0.0, 1.1, 1.0), ("huge_steps", 2.55, 1.1, 1.0, 0.7), ("huge_steps", 5.14, 1.1, 1.0, 1.4)]),
-        "claw_swipe": (3, 0.9, [(("semi_whoosh", "heavy_whoosh2", "heavy_whoosh"), (3.7, 12.2, 1.9), (0.9, 1.1, 1.2), 1.0), ("sword_flesh", 0.06, 0.7, 0.7, 0.12)]),
+        "claw_swipe": (3, 0.9, [(("semi_whoosh", "heavy_whoosh2", "heavy_whoosh"), (3.98, 12.5, 2.25), (0.9, 1.1, 1.2), 1.0), ("sword_flesh", 0.06, 0.7, 0.7, 0.12)]),
         "core_beam": (1, 3.4, [("energy_beam", 15.4, 0.8, 1.0), ("mega_charge", 4.82, 0.7, 0.8), ("fire_massive", 3.0, 0.8, 0.4)]),
         "grab": (1, 1.0, [("juicy_meat", 5.35, 0.7, 1.0), ("deep_growl2", 1.2, 0.9, 0.7), ("punch", 0.0, 0.5, 0.7)]),
-        "roar": (1, 3.2, [("lion", 0.58, 0.42, 1.0), ("tiger", 5.98, 0.5, 0.6), ("elephant", 0.05, 0.4, 0.8), ("cave_scream", 0.55, 0.6, 0.4)]),
-        "stomp": (3, 2.0, [("monster_stomp", (2.07, 4.17, 6.22), 0.7, 1.0), (("dramatic_hit", "cannon_deep", "cannon_boom"), (0.0, 0.02, 0.02), (0.8, 0.6, 0.6), 0.9), ("deep_boom", 0.06, 0.8, 0.8)]),
+        "roar": (3, 3.6, [(("cave_scream", "dragon_scream", "monster"), (0.5, 0.0, 1.9), (0.8, 0.7, 0.8), 1.0), ("dino_scream", 0.08, (0.6, 0.52, 0.56), 1.0),
+            ("pig_squeal", (0.0, 0.5, 0.0), (0.42, 0.38, 0.45), 1.0, 0.0, RASP), ("angry_beast", 8.4, (0.7, 0.8, 0.75), 0.5), ("dragon_growls", 6.0, 0.9, 0.3)]),
+        "stomp": (4, 2.4, [("huge_steps", (5.1, 7.66), 0.75, 1.0), ("falling_rock", (1.27, 2.86, 3.44, 1.7), 0.5, 1.0), (("bomb", "cannon_boom"), 0.0, 0.5, 0.9), ("collapse_loud", 0.4, 0.75, 0.5, 0.05), ("debris_fall", 0.0, 0.8, 0.4, 0.25)]),
         "tail_sweep": (1, 1.7, [("heavy_whoosh2", 12.2, 0.8, 1.0), ("heavy_whoosh", 1.9, 0.9, 0.6)]),
         "thrash": (1, 1.2, [("angry_beast", 8.4, 0.75, 1.0), ("squishes", 20.0, 0.8, 0.5)]),
         "wounded_rage": (1, 2.2, [("cave_scream", 0.55, 0.7, 1.0), ("pig_squeal", 0.1, 0.5, 0.7), ("lion", 0.58, 0.6, 0.6)]),
@@ -165,6 +181,9 @@ LOOPS = {
     "weapons": {
         "rotary_spin": (1.0, [("drill", 6.9, 0.7, 1.0)]),
         "rotary_fire": (3.0, [("minigun", 1.0, 0.9, 1.0)]),
+        "weapon_flamethrower": (4.0, [("flamewind", 3.9, 1.0, 1.0), ("rocket_loop", 0.3, 1.1, 0.45), ("fire_massive", 5.0, 1.2, 0.35)]),
+        "weapon_chain_flamer": (4.0, [("flamewind", 5.2, 0.8, 1.0), ("rocket_loop", 1.0, 0.8, 0.6), ("fire_massive", 9.5, 0.9, 0.5)]),
+        "weapon_acid_sprayer": (3.0, [("steam_hiss", 0.1, 0.7, 0.8), ("acid_bubble", 0.4, 0.9, 1.0), ("rain_car", 3.0, 0.9, 0.5)]),
         "plasma_whine": (4.0, [("tube_hum", 6.0, 1.5, 1.0), ("generator", 2.0, 1.4, 0.6)]),
     },
     "cockpit": {
@@ -223,14 +242,18 @@ def pick(value, variant: int):
     return value[variant % len(value)] if isinstance(value, tuple) else value
 
 
-def mix(layers: list, variant: int, frames: int, channels: int, speed: float, attack: bool = True) -> np.ndarray:
-    """The layers' sum; with `attack` each one starts right at its first sound."""
+def mix(layers: list, variant: int, frames: int, channels: int, speed: float, attack: bool = True, hit: bool = False) -> np.ndarray:
+    """The layers' sum; with `attack` each one starts right at its first sound, with `hit` at its hardest moment."""
     out = np.zeros((frames, channels))
     for key, start, own_speed, gain, *rest in layers:
         rate = round(pick(own_speed, variant) * speed, 3)
         x = decode(pick(key, variant), rate, rest[1] if len(rest) > 1 else "", channels)
         x = x[int(pick(start, variant) / rate * SR):]
-        if attack:
+        if hit:
+            edge = np.abs(np.diff(x[:int(0.6 * SR)], axis=0)).max(axis=1)
+            x = x[max(int(np.argmax(edge)) - int(0.008 * SR), 0):].copy()
+            x[:132] *= np.linspace(0.0, 1.0, 132)[:, None]
+        elif attack:
             level = np.abs(x[:int(0.15 * SR)]).max(axis=1)
             x = x[max(int(np.argmax(level > level.max() * 0.1)) - int(0.003 * SR), 0):]
         if len(rest) > 2:
@@ -318,7 +341,7 @@ def make(item: tuple) -> str:
     channels = 1 if folder in MONO else 2
     if table == "SFX":
         _n, seconds, layers = SFX[folder][name]
-        write_wav(full, faded(master(mix(layers, v, int(seconds * SR), channels, SPEEDS[v]), -9.5)))
+        write_wav(full, faded(master(mix(layers, v, int(seconds * SR), channels, SPEEDS[v], hit=name in HITS), -9.5)))
     elif table == "LOOPS":
         seconds, layers = LOOPS[folder][name]
         over = int(min(seconds * 0.3, 0.5) * SR)

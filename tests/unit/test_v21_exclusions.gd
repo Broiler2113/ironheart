@@ -6,7 +6,7 @@ extends GutTest
 ## - Zero enemy health widgets in release HUD; zero floating damage numbers in code.
 ## - Flat screen-space overlay removed; F3 DebugOverlay gated to debug builds only.
 ## - No time_scale / hit-stop; no collateral penalty; monsters never drop modules.
-## - Complete v2.1 roster: 6 cockpits, 5 pilot tiers, 7 enemy archetypes, 9 silhouettes,
+## - Complete v2.1 roster: 4 cockpits, 5 pilot tiers, 7 enemy archetypes, 9 silhouettes,
 ##   3 sensor tiers, >= 60 ImpactProfiles.
 
 
@@ -73,7 +73,7 @@ func test_hard_exclusions_and_complete_v21_roster() -> void:
 	mon.free()
 
 	# 5. Full v2.1 data roster sanity.
-	assert_eq(CockpitBank.get_bank().cockpits.size(), 6, "all 6 cockpit variants registered")
+	assert_eq(CockpitBank.get_bank().cockpits.size(), 4, "every cockpit variant registered")
 	assert_eq(SensorTierBank.get_bank().tiers.size(), 3, "all 3 sensor tiers registered")
 	var ebank: EnemyMechBank = EnemyMechBank.get_bank()
 	assert_eq(ebank.profiles.size(), 5, "all 5 pilot profiles registered")

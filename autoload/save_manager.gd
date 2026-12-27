@@ -3,7 +3,7 @@ extends Node
 ## at `run_path`, the meta save at `meta_path`. migrate() brings a save
 ## written by an older version up to VERSION before it is read.
 
-const VERSION: int = 10
+const VERSION: int = 11
 
 var run_path: String = "user://runs/current.json"
 var meta_path: String = "user://meta.json"
@@ -99,6 +99,19 @@ func migrate(save: Dictionary) -> Dictionary:
 		if not d.has("pilot_xp"):
 			d.merge({"rival": {}})
 		v = 10
+	if v < 11:  # the cockpits whose window was divided are gone (user request)
+		var d: Dictionary = save["data"]
+		if not d.has("pilot_xp"):
+			var gone: Array = ["split_dual_pane", "quad_pane"]
+			if d.get("cockpit_id") in gone:
+				d["cockpit_id"] = String(CockpitBank.DEFAULT_ID)
+			d["owned_cockpits"] = (d.get("owned_cockpits", []) as Array).filter(func(id: Variant) -> bool: return not id in gone)
+			for shop: String in ["shop", "market"]:
+				var stock: Array = (d.get(shop, {}) as Dictionary).get("stock", []) as Array
+				for i: int in stock.size():
+					if (stock[i] as Dictionary).get("id") in gone:
+						stock[i] = {}
+		v = 11
 	save["version"] = v
 	return save
 

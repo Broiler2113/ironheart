@@ -62,7 +62,13 @@ const PICK_RADIUS: float = 0.06
 ## The cabin's share of the depth range, counted from the eye (Z_CLIP_SCALE):
 ## all of it is drawn in front of whatever is 6 cm from the eye or farther.
 const IN_FRONT: float = 0.1
-const HANGERS: Array[Vector4] = [Vector4(1.25, 1.33, -2.0, 0.2), Vector4(-1.6, 1.33, -2.0, 0.28)]
+## What dangles in the cabin, by cockpit (&"" the common spots): its hook under the ceiling or a frame,
+## the cord's length (m), the piece on it and how far that reaches down (m).
+const HANGERS: Dictionary = {
+	&"": [[Vector3(1.0, 1.85, -1.6), 0.45, "cockpit.part.hanger_mask", 0.5], [Vector3(-1.25, 1.85, -1.6), 0.45, "cockpit.part.hanger_cable", 0.3]],
+	&"dome": [[Vector3(1.4, 1.33, -1.6), 0.1, "cockpit.part.hanger_mask", 0.5], [Vector3(-1.4, 1.33, -1.6), 0.15, "cockpit.part.hanger_cable", 0.3]],
+}
+const HANGER_CLEAR: float = 0.1  ## m its end keeps from the glass
 
 var mech: Mech = null
 var def: CockpitDef = null
@@ -89,7 +95,6 @@ var screen_map: Dictionary = {}  ## &"S1"..&"S7" -> CockpitScreen
 var screen_quad_map: Dictionary = {}  ## &"S1"..&"S7" -> MeshInstance3D
 var screen_sizes: Dictionary = {}  ## &"S1"..&"S7" -> Vector2
 var alert: int = MechIntegrity.Alert.NORMAL
-var speed_lines: float = 0.0
 var hud_glitch_pulse: float = 0.0
 var screen_jitter: float = 0.0
 var exposure_multiplier: float = 1.0
@@ -103,6 +108,7 @@ var _splat_count: int = 0
 var _cracks_hash: int = 0
 var _lamps: Array[BaseMaterial3D] = []
 var _hangers: Array[Node3D] = []
+var _hang_reach: Array[float] = []  ## m from the hook to the end of what hangs on it
 var _swing: Array[Vector2] = []
 var _swing_vel: Array[Vector2] = []
 var _prev_pos: Vector3 = Vector3.INF
@@ -204,12 +210,17 @@ func build(p_def: CockpitDef = null) -> void:
 		if m != null:
 			_lamps.append(m)
 
-	# Hanging items: the gas mask and a loose cable, swinging on their hooks.
-	for i: int in HANGERS.size():
-		var h: Vector4 = HANGERS[i]
-		var pivot := MeshUtil.pivot("Hanger%d" % i, self, Vector3(h.x, h.y, h.z))
-		pivot.add_child(ContentRegistry.instantiate_piece("cockpit.part.hanger_mask" if i == 0 else "cockpit.part.hanger_cable"))
+	# Hanging items: the gas mask and a loose cable, swinging on their cords.
+	for h: Array in HANGERS.get(def.id if def else &"", HANGERS[&""]):
+		var pivot := MeshUtil.pivot("Hanger%d" % _hangers.size(), self, h[0] as Vector3)
+		var cord: Node3D = ContentRegistry.instantiate_piece("cockpit.part.hanger_cable")
+		cord.scale.y = float(h[1]) / 0.3
+		pivot.add_child(cord)
+		var thing: Node3D = ContentRegistry.instantiate_piece(String(h[2]))
+		thing.position.y = -float(h[1])
+		pivot.add_child(thing)
 		_hangers.append(pivot)
+		_hang_reach.append(float(h[1]) + float(h[3]))
 		_swing.append(Vector2.ZERO)
 		_swing_vel.append(Vector2.ZERO)
 
@@ -288,6 +299,7 @@ func _clear_interior() -> void:
 	controls.clear()
 	_lamps.clear()
 	_hangers.clear()
+	_hang_reach.clear()
 	_swing.clear()
 	_swing_vel.clear()
 	glass = null
@@ -750,13 +762,8 @@ func _probed_process(delta: float) -> void:
 		_glass_mat.set_shader_parameter(&"wet", g.wet)
 		_glass_mat.set_shader_parameter(&"frost", g.frost)
 		_glass_mat.set_shader_parameter(&"wipe", g.wipe)
-		_glass_mat.set_shader_parameter(&"heat", 1.0 if mech.heat.is_overheated() else clampf((mech.heat.fraction() - 0.75) * 2.0, 0.0, 0.5))
 		_glass_mat.set_shader_parameter(&"light_color", interior_light.light_color)
 		_glass_mat.set_shader_parameter(&"light_energy", interior_light.light_energy * 0.2)
-		var st: MechStats = mech.stats
-		speed_lines = clampf((mech.ground_speed() - st.speed_lines_from) / maxf(st.speed_lines_full - st.speed_lines_from, 0.01), 0.0, 1.0) \
-			if Settings.speed_lines else 0.0
-		_glass_mat.set_shader_parameter(&"speed_lines", speed_lines)
 
 
 func _update_light(delta: float) -> void:
@@ -807,12 +814,16 @@ func _update_hangers(delta: float) -> void:
 	_prev_vel = vel
 	var a: Vector3 = global_basis.inverse() * acc
 	for i: int in _hangers.size():
-		var length: float = HANGERS[i].w
+		var length: float = _hang_reach[i]
 		var s: Vector2 = _swing[i]
 		var v: Vector2 = _swing_vel[i]
 		v.x += (-9.8 / length * s.x + a.z / length - 1.5 * v.x) * delta
 		v.y += (-9.8 / length * s.y - a.x / length - 1.5 * v.y) * delta
 		s = (s + v * delta).clamp(Vector2(-1.2, -1.2), Vector2(1.2, 1.2))
+		var end: Vector3 = _hangers[i].position + Basis.from_euler(Vector3(s.x, 0.0, s.y)) * (Vector3.DOWN * length)
+		if glass_regions.any(func(g: GlassRegion) -> bool: return ((end - g.local_center) * g.local_basis).z < HANGER_CLEAR):
+			s = _swing[i]  # it knocks against the window
+			v *= -0.3
 		_swing[i] = s
 		_swing_vel[i] = v
 		_hangers[i].rotation = Vector3(s.x, 0.0, s.y)

@@ -7,10 +7,8 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabl
 // star cracks, dirt / dust films, splats of blood, acid and mud (sourced
 // shapes drawn out the way they flew, that run down the glass; blood darkens
 // from fresh to dried along its FluidProfile), blood smeared by the wiper (a sourced smear in polar
-// coordinates around its pivot), the wiper blade while it sweeps, heat shimmer when overheated, a
-// reflection of the interior light and speed lines at high speed (spec v2
-// 7.1: streaks rushing out from the screen centre). UV (0,0) is the top left as seen
-// from the seat.
+// coordinates around its pivot), the wiper blade while it sweeps and a reflection
+// of the interior light. UV (0,0) is the top left as seen from the seat.
 
 uniform vec4 cracks[8];  // uv.x, uv.y, size, seed
 uniform int crack_count = 0;
@@ -22,8 +20,6 @@ uniform float wet = 0.0;
 uniform float frost = 0.0;
 uniform float residue = 0.35;
 uniform float wipe = -1.0;
-uniform float heat = 0.0;
-uniform float speed_lines = 0.0;
 uniform float daylight = 1.0;  // how lit what sticks to the glass is
 uniform vec3 light_color = vec3(0.75, 0.85, 1.0);
 uniform float light_energy = 0.6;
@@ -225,29 +221,10 @@ void fragment() {
 	}
 	over(c, vec3(0.9, 0.95, 1.0) * daylight, k * 0.75);
 	over(c, vec3(0.03, 0.03, 0.035), blade * 0.95);
-	if (speed_lines > 0.001) {
-		vec2 s = (SCREEN_UV - 0.5) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
-		float r = length(s);
-		float lanes = atan(s.y, s.x) / 6.28318 * 140.0;
-		float h = hash(vec2(floor(lanes), 3.7));
-		float thin = 1.0 - smoothstep(0.08, 0.3, abs(fract(lanes) - 0.5) * 2.0);
-		float run = fract(r * 1.3 - TIME * (1.6 + 1.6 * h) + h * 9.0);
-		float dash = smoothstep(0.0, 0.06, run) * (1.0 - smoothstep(0.18, 0.32, run));
-		float lit = step(1.0 - 0.15 - 0.5 * speed_lines, h);
-		over(c, vec3(0.92, 0.96, 1.0), thin * dash * lit * smoothstep(0.2, 0.6, r) * speed_lines * 0.4);
-	}
 	// Interior light reflected near the top of the glass.
 	float refl = exp(-dot((uv - vec2(0.5, 0.1)) * vec2(aspect * 0.6, 2.4), (uv - vec2(0.5, 0.1)) * vec2(aspect * 0.6, 2.4))) * light_energy * 0.16 * (1.0 - 0.7 * gore);
 	c.rgb += light_color * refl;
 	c.a = max(c.a, refl);
-	if (heat > 0.001) {
-		vec2 o = vec2(noise(p * 9.0 + vec2(0.0, TIME * 3.0)), noise(p * 9.0 + vec2(7.0, TIME * 2.5))) - 0.5;
-		vec3 behind = textureLod(screen, SCREEN_UV + o * 0.014 * heat, 0.0).rgb;
-		behind += vec3(0.1, 0.035, 0.0) * heat * smoothstep(0.3, 1.0, uv.y);
-		ALBEDO = mix(behind, c.rgb, c.a);
-		ALPHA = 1.0;
-	} else {
-		ALBEDO = c.rgb;
-		ALPHA = c.a;
-	}
+	ALBEDO = c.rgb;
+	ALPHA = c.a;
 }

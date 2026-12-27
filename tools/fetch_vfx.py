@@ -307,7 +307,7 @@ def main() -> None:
         "modifications": "tools/fetch_vfx.py: Unity Labs' simulated explosions, fire balls, flame and smoke and Keith333's flame "
             "photographs turned into data (the smoke's shade, the heat from the fire's colour, coverage), their empty margins cut; "
             "Kenney particle pack trace (sparks), spark (arcs) and dirt (chips) "
-            "sprites one per particle, its circle 05 the soft dot; the shockwave's distortion from ambientCG Ice 002's "
+            "sprites one per particle, its circle 05 the soft dot; the heat haze's distortion from ambientCG Ice 002's "
             "normal; glass cracks as the high-passed crack lines of Keith333's photos, scratches and smudges from "
             "ambientCG Surface Imperfections 013 / 003, frost from Ice 002's crystal edges, rain from the blood "
             "sheet's drops laid on a wrapping tile; decals from Kenney's scorches over Poly Haven Burned Ground 01, "

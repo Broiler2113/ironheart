@@ -304,6 +304,11 @@ func streaming() -> bool:
 	return (left.firing and left.stats.spin_up > 0.0) or (right.firing and right.stats.spin_up > 0.0)
 
 
+## One of the arms is pouring out `id` right now (flames, acid).
+func pouring(id: StringName) -> bool:
+	return (left.firing and left.stats.id == id) or (right.firing and right.stats.id == id)
+
+
 ## Field of view multiplier: a zoomed arm narrows the view.
 func zoom() -> float:
 	var z: float = 1.0

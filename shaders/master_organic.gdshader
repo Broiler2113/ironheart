@@ -121,6 +121,7 @@ varying float world_y;
 varying flat int part;
 varying mat3 skin_rot;  // current object space -> bind space
 varying float tumor_h;
+varying float squash;  // metres the pilot's window pushed this flesh back
 
 float hash(vec3 p) {
 	p = fract(p * 0.3183099 + 0.1);
@@ -273,7 +274,8 @@ void vertex() {
 		}
 		VERTEX += normalize(NORMAL) * (tumor_amount * tumor_h * (1.0 + 0.12 * bt) + pulse_swell * bt);
 	}
-	VERTEX += mat3(to_model) * pilot_ahead * pressed((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
+	squash = pressed((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
+	VERTEX += mat3(to_model) * pilot_ahead * squash;
 	obj_view = skin_rot * (cam - VERTEX);
 	world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
@@ -540,11 +542,14 @@ void fragment() {
 	// Wetness: wet folds, mucus, the edges and insides of wounds, rain on
 	// faces that look up. Wet hide darkens, gets glossy and specular.
 	vec3 world_n = normalize(MODEL_NORMAL_MATRIX * (transpose(skin_rot) * obj_n));
+	// Flesh flat on the window faces the pilot: with the folds' own normals it shone like wobbling chrome.
+	float flat_k = smoothstep(0.0, 1.5, squash);
+	world_n = normalize(mix(world_n, -pilot_ahead, flat_k));
 	float rain = weather_wetness * smoothstep(-0.2, 0.6, world_n.y);
 	float wet = clamp(wetness + cavity * cavity_wetness + mucus + (rim_w + soaked + open + fis_open + fis_rim * 0.5 + pust * 0.6) * 0.7 * gore + rain, 0.0, 1.0) * (1.0 - charred) * (1.0 - dirt * 0.6);
 	col *= mix(1.0, 0.62, wet * (1.0 - max(open, max(fis_open, pust))));
 	col = mix(col, col * vec3(0.95, 1.05, 0.8) + vec3(0.02, 0.025, 0.0), mucus * 0.5);
-	rough = mix(rough, mix(0.2, 0.42, max(open, fis_open)), wet);
+	rough = mix(mix(rough, mix(0.2, 0.42, max(open, fis_open)), wet), 0.7, flat_k);
 
 	emit *= life;
 
@@ -558,7 +563,7 @@ void fragment() {
 	ROUGHNESS = rough;
 	AO = ao;
 	AO_LIGHT_AFFECT = 0.4;
-	SPECULAR = mix(specular_level, 0.75, wet);
+	SPECULAR = mix(specular_level, 0.75, wet) * (1.0 - 0.6 * flat_k);
 	SSS_STRENGTH = sss_strength * (1.0 - charred) * (1.0 - dirt * 0.5) * (1.0 - 0.6 * open);
 	SSS_TRANSMITTANCE_COLOR = vec4(sss_color, 1.0);
 	SSS_TRANSMITTANCE_DEPTH = sss_depth;
@@ -567,7 +572,7 @@ void fragment() {
 	RIM_TINT = rim_tint;
 	EMISSION = emit + vec3(0.9, 0.38, 0.1) * thermal * (0.18 + 0.22 * detail)
 		+ rim_glow(normalize(shape * 1.5 + NORMAL), VIEW, INV_VIEW_MATRIX) * (0.6 + 0.8 * wet)
-			* min(rim_amount * 4.0, 1.0) * (1.0 - 0.8 * max(open, fis_open))  // ragged flesh is all outline: it would turn white
+			* min(rim_amount * 4.0, 1.0) * (1.0 - 0.8 * max(open, fis_open)) * (1.0 - flat_k)  // ragged flesh is all outline: it would turn white
 		+ col * street_glow(world_n, world_y)
 		+ col * caustic_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, world_n, TIME);
 }

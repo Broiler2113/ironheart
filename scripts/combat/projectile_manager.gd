@@ -396,7 +396,7 @@ func _impact_feedback(kind: int, pos: Vector3, normal: Vector3, hit_kind: int, i
 			elif hit_kind != DamageInfo.Hit.FLESH and hit_kind != DamageInfo.Hit.WEAK:
 				VfxManager.spawn(&"sparks", pos, normal, size)
 		Kind.MISSILE, Kind.SHELL:
-			VfxManager.spawn(&"explosion", pos, normal, clampf(info.radius / 11.0, 0.5, 1.6))
+			VfxManager.spawn(&"explosion", pos, normal, clampf(info.radius / (4.5 if kind == Kind.MISSILE else 8.0), 0.6, 3.0))
 		Kind.PLASMA:
 			VfxManager.spawn(&"flame_burst" if is_fuel(kind, info) else &"plasma_burst", pos, normal, size)
 		Kind.ACID:

@@ -129,7 +129,10 @@ func play(id: StringName, size: float = 0.0) -> AudioStreamPlayer:
 	var ev: SoundEvent = _playable(id, size)
 	if ev == null:
 		return null
-	var p: AudioStreamPlayer = _pool_2d[_pick(_pool_2d)]
+	var i: int = _pick(_pool_2d, ev.filler)
+	if i < 0:
+		return null
+	var p: AudioStreamPlayer = _pool_2d[i]
 	_start(p, ev, size)
 	return p
 
@@ -142,7 +145,10 @@ func play_3d(id: StringName, pos: Vector3, size: float = 0.0) -> AudioStreamPlay
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam and ev.max_distance > 0.0 and cam.global_position.distance_to(pos) > ev.max_distance:
 		return null
-	var p: AudioStreamPlayer3D = _pool_3d[_pick(_pool_3d)]
+	var i: int = _pick(_pool_3d, ev.filler)
+	if i < 0:
+		return null
+	var p: AudioStreamPlayer3D = _pool_3d[i]
 	p.global_position = pos
 	p.unit_size = ev.unit_size if ev.unit_size > 0.0 else 10.0
 	p.max_distance = ev.max_distance
@@ -234,17 +240,22 @@ func _playable(id: StringName, size: float) -> SoundEvent:
 	return ev
 
 
-## A free player, else the one that started longest ago (enforcing global voice cap).
-func _pick(pool: Array) -> int:
+## A free player, else the filler that started longest ago, else (unless this
+## is only filler too: -1) whatever did: glass must not cut a roar off.
+func _pick(pool: Array, filler: bool) -> int:
 	var cap: int = bank.max_sfx_voices if bank and bank.max_sfx_voices > 0 else POOL_2D + POOL_3D
 	var at_cap: bool = active_sfx_voices() >= cap
-	var oldest: int = 0
+	var oldest: int = -1
+	var oldest_filler: int = -1
 	for i: int in pool.size():
 		if not at_cap and not pool[i].playing:
 			return i
-		if int(pool[i].get_meta(&"t", 0)) < int(pool[oldest].get_meta(&"t", 0)):
+		var t: int = int(pool[i].get_meta(&"t", 0))
+		if oldest < 0 or t < int(pool[oldest].get_meta(&"t", 0)):
 			oldest = i
-	return oldest
+		if bool(pool[i].get_meta(&"filler", false)) and (oldest_filler < 0 or t < int(pool[oldest_filler].get_meta(&"t", 0))):
+			oldest_filler = i
+	return oldest_filler if oldest_filler >= 0 or filler else oldest
 
 
 func _start(p: Variant, ev: SoundEvent, size: float) -> void:
@@ -255,6 +266,7 @@ func _start(p: Variant, ev: SoundEvent, size: float) -> void:
 	p.pitch_scale = (1.0 + _rng.randf_range(-ev.pitch_jitter, ev.pitch_jitter)) * clampf(pow(1.0 / rel, ev.size_pitch), 0.5, 2.0)
 	p.set_meta(&"t", Time.get_ticks_msec())
 	p.set_meta(&"ev_id", ev.id)
+	p.set_meta(&"filler", ev.filler)
 	p.play()
 
 
@@ -525,7 +537,7 @@ func _connect_events() -> void:
 
 ## For events derived from a name (weapon_*, hit_*) that need not all exist.
 func _play_if(id: StringName, size: float = 0.0) -> void:
-	if _events.has(id):
+	if _events.has(id) and not (_events[id] as SoundEvent).loop:
 		play(id, size)
 
 

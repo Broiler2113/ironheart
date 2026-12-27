@@ -5,98 +5,6 @@
 
 [sub_resource type="Resource" id="Resource_xhco2"]
 script = ExtResource("1_kd13y")
-id = &"split_dual_pane"
-display_name = "Split Dual-Pane"
-description = "Two reinforced panes split by a central armored pillar. Balanced protection and forward view."
-price_tier = 1
-price = 450
-eye_position = Vector3(0, 0.45, -0.35)
-glass_panes = Array[Dictionary]([{
-"center": Vector3(-1.12, 0.5, -2.1),
-"hp": 110.0,
-"id": &"left",
-"more_glass": Rect2(-1.14, -0.38, 1.025, 0.83),
-"opening": Rect2(-0.99, -0.36, 0.85, 0.8),
-"rot_deg": Vector3(0, 0, 0),
-"seed": 11,
-"size": Vector2(1.9, 1.65)
-}, {
-"center": Vector3(1.12, 0.5, -2.1),
-"hp": 110.0,
-"id": &"right",
-"more_glass": Rect2(0.125, -0.38, 1.015, 0.83),
-"opening": Rect2(0.14, -0.36, 0.85, 0.8),
-"rot_deg": Vector3(0, 0, 0),
-"seed": 12,
-"size": Vector2(1.9, 1.65)
-}])
-hud_rect = Rect2(-1.14, -0.39, 2.28, 0.84)
-struts = Array[Dictionary]([{
-"center": Vector3(0, 0.5, -2.04),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector3(0.24, 1.75, 0.24)
-}, {
-"center": Vector3(-2.14, 0.5, -2.04),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector3(0.16, 1.75, 0.24)
-}, {
-"center": Vector3(2.14, 0.5, -2.04),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector3(0.16, 1.75, 0.24)
-}])
-screen_layout = {
-&"S1": {
-"look_at_eye": true,
-"pos": Vector3(-0.96, -0.34, -1.78),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector2(0.54, 0.34)
-},
-&"S2": {
-"look_at_eye": true,
-"pos": Vector3(-0.34, -0.34, -1.78),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector2(0.54, 0.34)
-},
-&"S3": {
-"look_at_eye": true,
-"pos": Vector3(0.96, -0.34, -1.78),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector2(0.54, 0.34)
-},
-&"S4": {
-"look_at_eye": true,
-"pos": Vector3(0.34, -0.34, -1.78),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector2(0.54, 0.34)
-},
-&"S5": {
-"look_at_eye": true,
-"pos": Vector3(-1.5, -0.06, -1.42),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector2(0.56, 0.35)
-},
-&"S6": {
-"look_at_eye": true,
-"pos": Vector3(1.5, -0.06, -1.42),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector2(0.56, 0.35)
-},
-&"S7": {
-"look_at_eye": true,
-"pos": Vector3(1.52, 0.44, -1.28),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector2(0.54, 0.34)
-}
-}
-panel_origin = Vector3(0, -0.55, -1.6)
-panel_rot_deg = Vector3(28, 0, 0)
-panel_spacing = 0.2
-light_positions = Array[Vector3]([Vector3(0, 1.5, 0.2), Vector3(0, 0.8, -1.6)])
-cosmetic_style = &"industrial_standard"
-reference_area = 6.5
-
-[sub_resource type="Resource" id="Resource_7augg"]
-script = ExtResource("1_kd13y")
 id = &"panoramic_canopy"
 display_name = "Panoramic Canopy"
 description = "Huge panoramic front and side canopy with minimal struts. Maximum glass HUD space, higher cockpit exposure."
@@ -189,7 +97,7 @@ light_positions = Array[Vector3]([Vector3(0, 1.5, 0.2), Vector3(0, 0.8, -1.6)])
 cosmetic_style = &"canopy_aero"
 reference_area = 6.5
 
-[sub_resource type="Resource" id="Resource_bs0vf"]
+[sub_resource type="Resource" id="Resource_7augg"]
 script = ExtResource("1_kd13y")
 id = &"wide_visor"
 display_name = "Wide Visor"
@@ -267,109 +175,7 @@ light_positions = Array[Vector3]([Vector3(0, 1.5, 0.2), Vector3(0, 0.8, -1.6)])
 cosmetic_style = &"visor_tac"
 reference_area = 6.5
 
-[sub_resource type="Resource" id="Resource_7rcib"]
-script = ExtResource("1_kd13y")
-id = &"quad_pane"
-display_name = "Quad-Pane"
-description = "Four armored panes in a reinforced 2x2 grid. Resilient modular glass segments with cross framing."
-price_tier = 2
-price = 680
-eye_position = Vector3(0, 0.45, -0.35)
-glass_panes = Array[Dictionary]([{
-"center": Vector3(-1.05, 0.96, -2.1),
-"hp": 115.0,
-"id": &"top_left",
-"opening": Rect2(-1.1, 0.1, 1, 0.38),
-"rot_deg": Vector3(0, 0, 0),
-"seed": 41,
-"size": Vector2(1.85, 0.78)
-}, {
-"center": Vector3(1.05, 0.96, -2.1),
-"hp": 115.0,
-"id": &"top_right",
-"opening": Rect2(0.1, 0.1, 1, 0.38),
-"rot_deg": Vector3(0, 0, 0),
-"seed": 42,
-"size": Vector2(1.85, 0.78)
-}, {
-"center": Vector3(-1.05, 0.06, -2.1),
-"hp": 115.0,
-"id": &"bot_left",
-"opening": Rect2(-1.06, -0.42, 0.95, 0.39),
-"rot_deg": Vector3(0, 0, 0),
-"seed": 43,
-"size": Vector2(1.85, 0.78)
-}, {
-"center": Vector3(1.05, 0.06, -2.1),
-"hp": 115.0,
-"id": &"bot_right",
-"opening": Rect2(0.11, -0.42, 0.95, 0.39),
-"rot_deg": Vector3(0, 0, 0),
-"seed": 44,
-"size": Vector2(1.85, 0.78)
-}])
-hud_rect = Rect2(-1.11, -0.42, 2.22, 0.91)
-struts = Array[Dictionary]([{
-"center": Vector3(0, 0.51, -2.04),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector3(0.2, 1.8, 0.24)
-}, {
-"center": Vector3(0, 0.51, -2.04),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector3(4.1, 0.14, 0.24)
-}])
-screen_layout = {
-&"S1": {
-"look_at_eye": true,
-"pos": Vector3(-0.96, -0.44, -1.74),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector2(0.54, 0.34)
-},
-&"S2": {
-"look_at_eye": true,
-"pos": Vector3(-0.34, -0.44, -1.74),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector2(0.54, 0.34)
-},
-&"S3": {
-"look_at_eye": true,
-"pos": Vector3(0.96, -0.44, -1.74),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector2(0.54, 0.34)
-},
-&"S4": {
-"look_at_eye": true,
-"pos": Vector3(0.34, -0.44, -1.74),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector2(0.54, 0.34)
-},
-&"S5": {
-"look_at_eye": true,
-"pos": Vector3(-1.52, -0.18, -1.36),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector2(0.56, 0.35)
-},
-&"S6": {
-"look_at_eye": true,
-"pos": Vector3(1.52, -0.18, -1.36),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector2(0.56, 0.35)
-},
-&"S7": {
-"look_at_eye": true,
-"pos": Vector3(1.54, 0.34, -1.26),
-"rot_deg": Vector3(0, 0, 0),
-"size": Vector2(0.54, 0.34)
-}
-}
-panel_origin = Vector3(0, -0.55, -1.6)
-panel_rot_deg = Vector3(28, 0, 0)
-panel_spacing = 0.2
-light_positions = Array[Vector3]([Vector3(0, 1.5, 0.2), Vector3(0, 0.8, -1.6)])
-cosmetic_style = &"industrial_heavy"
-reference_area = 6.5
-
-[sub_resource type="Resource" id="Resource_vtyyu"]
+[sub_resource type="Resource" id="Resource_bs0vf"]
 script = ExtResource("1_kd13y")
 id = &"dome"
 display_name = "Observation Dome"
@@ -473,7 +279,7 @@ light_positions = Array[Vector3]([Vector3(0, 1.5, 0.2), Vector3(0, 0.8, -1.6)])
 cosmetic_style = &"dome_recon"
 reference_area = 6.5
 
-[sub_resource type="Resource" id="Resource_7qlrj"]
+[sub_resource type="Resource" id="Resource_7rcib"]
 script = ExtResource("1_kd13y")
 id = &"narrow_slit"
 display_name = "Armored Slit"
@@ -553,4 +359,4 @@ reference_area = 6.5
 
 [resource]
 script = ExtResource("2_gajym")
-cockpits = Array[ExtResource("1_kd13y")]([SubResource("Resource_xhco2"), SubResource("Resource_7augg"), SubResource("Resource_bs0vf"), SubResource("Resource_7rcib"), SubResource("Resource_vtyyu"), SubResource("Resource_7qlrj")])
+cockpits = Array[ExtResource("1_kd13y")]([SubResource("Resource_xhco2"), SubResource("Resource_7augg"), SubResource("Resource_bs0vf"), SubResource("Resource_7rcib")])

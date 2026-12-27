@@ -1,6 +1,6 @@
 extends SceneTree
-## Generates data/mech/cockpit_bank.tres with all 6 spec v2.1 2.4 cockpits:
-## panoramic_canopy, wide_visor, split_dual_pane (starter), quad_pane, dome, narrow_slit.
+## Generates data/mech/cockpit_bank.tres: panoramic_canopy, wide_visor, dome and narrow_slit (spec v2.1 2.4; the user
+## had the two whose window is divided in the middle, split_dual_pane and quad_pane, taken out).
 ## Run: godot --headless --path . --script res://tools/gen_cockpit_bank.gd
 
 const OUT_PATH: String = "res://data/mech/cockpit_bank.tres"
@@ -15,10 +15,8 @@ const REF_AREA: float = 6.5
 
 func _initialize() -> void:
 	var bank := CockpitBank.new()
-	bank.cockpits.append(_make_split_dual_pane())
 	bank.cockpits.append(_make_panoramic_canopy())
 	bank.cockpits.append(_make_wide_visor())
-	bank.cockpits.append(_make_quad_pane())
 	bank.cockpits.append(_make_dome())
 	bank.cockpits.append(_make_narrow_slit())
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_PATH.get_base_dir()))
@@ -48,35 +46,7 @@ func _screen(pos: Vector3, sz: Vector2, look_at_eye: bool = true) -> Dictionary:
 	return {"pos": pos, "size": sz, "rot_deg": Vector3.ZERO, "look_at_eye": look_at_eye}
 
 
-## 1. Split dual-pane (starter): two armored panes separated by a central pillar
-## creating a genuine center blind spot; screens flank below and to the sides.
-func _make_split_dual_pane() -> CockpitDef:
-	var d := _base(&"split_dual_pane", "Split Dual-Pane",
-		"Two reinforced panes split by a central armored pillar. Balanced protection and forward view.",
-		1, 450, &"industrial_standard")
-	d.hud_rect = Rect2(-1.14, -0.39, 2.28, 0.84)
-	d.glass_panes = [
-		{"id": &"left", "center": Vector3(-1.12, 0.5, -2.1), "size": Vector2(1.9, 1.65), "rot_deg": Vector3.ZERO, "opening": Rect2(-0.99, -0.36, 0.85, 0.8), "hp": 110.0, "seed": 11},
-		{"id": &"right", "center": Vector3(1.12, 0.5, -2.1), "size": Vector2(1.9, 1.65), "rot_deg": Vector3.ZERO, "opening": Rect2(0.14, -0.36, 0.85, 0.8), "hp": 110.0, "seed": 12},
-	]
-	d.struts = [
-		{"center": Vector3(0.0, 0.5, -2.04), "size": Vector3(0.24, 1.75, 0.24), "rot_deg": Vector3.ZERO},
-		{"center": Vector3(-2.14, 0.5, -2.04), "size": Vector3(0.16, 1.75, 0.24), "rot_deg": Vector3.ZERO},
-		{"center": Vector3(2.14, 0.5, -2.04), "size": Vector3(0.16, 1.75, 0.24), "rot_deg": Vector3.ZERO},
-	]
-	d.screen_layout = {
-		&"S1": _screen(Vector3(-0.96, -0.34, -1.78), Vector2(0.54, 0.34)),
-		&"S2": _screen(Vector3(-0.34, -0.34, -1.78), Vector2(0.54, 0.34)),
-		&"S4": _screen(Vector3(0.34, -0.34, -1.78), Vector2(0.54, 0.34)),
-		&"S3": _screen(Vector3(0.96, -0.34, -1.78), Vector2(0.54, 0.34)),
-		&"S5": _screen(Vector3(-1.5, -0.06, -1.42), Vector2(0.56, 0.35)),
-		&"S6": _screen(Vector3(1.5, -0.06, -1.42), Vector2(0.56, 0.35)),
-		&"S7": _screen(Vector3(1.52, 0.44, -1.28), Vector2(0.54, 0.34)),
-	}
-	return d
-
-
-## 2. Panoramic canopy: one huge front pane + angled side panes with minimal thin
+## 1. Panoramic canopy: one huge front pane + angled side panes with minimal thin
 ## struts; widest view & highest HUD area; higher glass exposure multiplier.
 func _make_panoramic_canopy() -> CockpitDef:
 	var d := _base(&"panoramic_canopy", "Panoramic Canopy",
@@ -104,7 +74,7 @@ func _make_panoramic_canopy() -> CockpitDef:
 	return d
 
 
-## 3. Wide visor: wide, short horizontal visor; screens stacked cleanly below.
+## 2. Wide visor: wide, short horizontal visor; screens stacked cleanly below.
 func _make_wide_visor() -> CockpitDef:
 	var d := _base(&"wide_visor", "Wide Visor",
 		"Wide, low-profile horizontal viewport with unobstructed center horizon and stacked lower displays.",
@@ -129,35 +99,7 @@ func _make_wide_visor() -> CockpitDef:
 	return d
 
 
-## 4. Quad-pane: four windows in a 2x2 grid with heavy central cross framing.
-func _make_quad_pane() -> CockpitDef:
-	var d := _base(&"quad_pane", "Quad-Pane",
-		"Four armored panes in a reinforced 2x2 grid. Resilient modular glass segments with cross framing.",
-		2, 680, &"industrial_heavy")
-	d.hud_rect = Rect2(-1.11, -0.42, 2.22, 0.91)
-	d.glass_panes = [
-		{"id": &"top_left", "center": Vector3(-1.05, 0.96, -2.1), "size": Vector2(1.85, 0.78), "rot_deg": Vector3.ZERO, "opening": Rect2(-1.1, 0.1, 1.0, 0.38), "hp": 115.0, "seed": 41},
-		{"id": &"top_right", "center": Vector3(1.05, 0.96, -2.1), "size": Vector2(1.85, 0.78), "rot_deg": Vector3.ZERO, "opening": Rect2(0.1, 0.1, 1.0, 0.38), "hp": 115.0, "seed": 42},
-		{"id": &"bot_left", "center": Vector3(-1.05, 0.06, -2.1), "size": Vector2(1.85, 0.78), "rot_deg": Vector3.ZERO, "opening": Rect2(-1.06, -0.42, 0.95, 0.39), "hp": 115.0, "seed": 43},
-		{"id": &"bot_right", "center": Vector3(1.05, 0.06, -2.1), "size": Vector2(1.85, 0.78), "rot_deg": Vector3.ZERO, "opening": Rect2(0.11, -0.42, 0.95, 0.39), "hp": 115.0, "seed": 44},
-	]
-	d.struts = [
-		{"center": Vector3(0.0, 0.51, -2.04), "size": Vector3(0.2, 1.8, 0.24), "rot_deg": Vector3.ZERO},
-		{"center": Vector3(0.0, 0.51, -2.04), "size": Vector3(4.1, 0.14, 0.24), "rot_deg": Vector3.ZERO},
-	]
-	d.screen_layout = {
-		&"S1": _screen(Vector3(-0.96, -0.44, -1.74), Vector2(0.54, 0.34)),
-		&"S2": _screen(Vector3(-0.34, -0.44, -1.74), Vector2(0.54, 0.34)),
-		&"S4": _screen(Vector3(0.34, -0.44, -1.74), Vector2(0.54, 0.34)),
-		&"S3": _screen(Vector3(0.96, -0.44, -1.74), Vector2(0.54, 0.34)),
-		&"S5": _screen(Vector3(-1.52, -0.18, -1.36), Vector2(0.56, 0.35)),
-		&"S6": _screen(Vector3(1.52, -0.18, -1.36), Vector2(0.56, 0.35)),
-		&"S7": _screen(Vector3(1.54, 0.34, -1.26), Vector2(0.54, 0.34)),
-	}
-	return d
-
-
-## 5. Dome: raised observation bubble with side & upward panes; screens ring the base.
+## 3. Dome: raised observation bubble with side & upward panes; screens ring the base.
 func _make_dome() -> CockpitDef:
 	var d := _base(&"dome", "Observation Dome",
 		"Raised multi-facet bubble dome with superior upward and lateral sightlines for aerial kaiju.",
@@ -166,8 +108,8 @@ func _make_dome() -> CockpitDef:
 	d.glass_panes = [
 		{"id": &"front", "center": Vector3(0.0, 0.62, -2.05), "size": Vector2(2.6, 1.5), "rot_deg": Vector3.ZERO, "opening": Rect2(-0.73, -0.27, 1.46, 0.56), "hp": 80.0, "seed": 51},
 		{"id": &"upper", "center": Vector3(0.0, 1.48, -1.48), "size": Vector2(2.5, 1.15), "rot_deg": Vector3(42.0, 0.0, 0.0), "opening": Rect2(-0.76, 0.45, 1.52, 0.17), "hp": 75.0, "seed": 52},
-		{"id": &"dome_l", "center": Vector3(-1.78, 0.72, -1.48), "size": Vector2(1.45, 1.45), "rot_deg": Vector3(0.0, 48.0, 0.0), "opening": Rect2(-1.5, -0.06, 0.42, 0.66), "hp": 80.0, "seed": 53},
-		{"id": &"dome_r", "center": Vector3(1.78, 0.72, -1.48), "size": Vector2(1.45, 1.45), "rot_deg": Vector3(0.0, -48.0, 0.0), "opening": Rect2(1.1, -0.25, 0.63, 0.89), "hp": 80.0, "seed": 54},
+		{"id": &"dome_l", "center": Vector3(-1.78, 0.72, -1.48), "size": Vector2(1.45, 1.45), "rot_deg": Vector3(0.0, 48.0, 0.0), "opening": Rect2(-1.5, -0.06, 0.42, 0.66), "more_glass": Rect2(-1.5, -0.23, 0.63, 0.55), "hp": 80.0, "seed": 53},
+		{"id": &"dome_r", "center": Vector3(1.78, 0.72, -1.48), "size": Vector2(1.45, 1.45), "rot_deg": Vector3(0.0, -48.0, 0.0), "opening": Rect2(1.1, -0.25, 0.63, 0.89), "more_glass": Rect2(0.88, -0.24, 0.85, 0.56), "hp": 80.0, "seed": 54},
 	]
 	d.struts = [
 		{"center": Vector3(-1.34, 0.62, -1.98), "size": Vector3(0.08, 1.55, 0.14), "rot_deg": Vector3.ZERO},
@@ -185,7 +127,7 @@ func _make_dome() -> CockpitDef:
 	return d
 
 
-## 6. Narrow slit: heavily armored viewing slit with minimal glass exposure;
+## 4. Narrow slit: heavily armored viewing slit with minimal glass exposure;
 ## oversized front console dominated by all 7 screens.
 func _make_narrow_slit() -> CockpitDef:
 	var d := _base(&"narrow_slit", "Armored Slit",

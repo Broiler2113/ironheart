@@ -33,6 +33,8 @@ const ARMOR: Dictionary = {&"torso": ["TorsoArmor"], &"sensors": ["Sensors"],
 ## their smoke stand in the lower corners of the windshield.
 const ELBOW: Vector3 = Vector3(0.0, 0.6, -3.0)
 const GUN: Vector3 = Vector3(-2.4, 3.6, -2.0)  ## on the forearm; x is outboard
+const GUN_SLIDE: float = 1.0  ## m a gun slides back along its barrel per unit of recoil, and its forearm with it
+const ARM_GIVE: float = 0.4
 const TOE_IN: float = 0.06
 const FOREARM: float = 9.2
 const PUNCH_REACH: float = 6.2
@@ -326,16 +328,16 @@ func feet() -> PackedVector3Array:
 	return out
 
 
-## Kicks the firing arm backward visually (spec v2.1 4.2).
+## A shot drives the gun straight back (spec v2.1 4.2; user request: back, never up).
 func kick_arm_recoil(side: int, amount: float) -> void:
 	var i: int = 0 if side < 0 else 1
 	_arm_recoil[i] = minf(_arm_recoil[i] + clampf(amount, 0.0, 2.2), 2.5)
 
 
-## Decays weapon arm recoil back to guard pose.
+## The guns run out again, slower than they were driven back.
 func tick_arm_recoil(delta: float) -> void:
 	for i: int in 2:
-		_arm_recoil[i] = move_toward(_arm_recoil[i], 0.0, delta * 9.0)
+		_arm_recoil[i] *= exp(-6.0 * delta)
 
 
 ## Arm extension per arm (-1 drawn back, 0 guard, 1 punch thrown) and the
@@ -349,11 +351,13 @@ func pose_arms(ext_left: float, ext_right: float, spike: float, spike_side: int 
 		var out: float = maxf(e, 0.0)
 		var back: float = maxf(-e, 0.0)
 		var rec: float = _arm_recoil[i]
-		_shoulders[i].rotation = Vector3(_pitch + out * PUNCH_RISE - back * 0.3 + rec * 0.08, side * (TOE_IN + out * PUNCH_INWARD - back * 0.12), -side * out * PUNCH_ROLL)
-		_elbows[i].rotation.x = lerpf(GUARD_TILT, -0.12, out) + back * 0.6 + rec * 0.12
-		_elbows[i].position = ELBOW + Vector3(0.0, 0.0, back * 1.4 + rec * 0.7 - out * PUNCH_REACH)
+		_shoulders[i].rotation = Vector3(_pitch + out * PUNCH_RISE - back * 0.3, side * (TOE_IN + out * PUNCH_INWARD - back * 0.12), -side * out * PUNCH_ROLL)
+		_elbows[i].rotation.x = lerpf(GUARD_TILT, -0.12, out) + back * 0.6
+		_elbows[i].position = ELBOW + Vector3(0.0, 0.0, back * 1.4 - out * PUNCH_REACH) + _elbows[i].basis.z * rec * ARM_GIVE
 		_rods[i].visible = out > 0.0
 		var m: Mount = mounts[i]
+		if m:
+			m.root.position.z = GUN.z + rec * GUN_SLIDE
 		if m and m.spike:
 			var sp: float = spike if (i == 0) == (spike_side < 0) else 0.0
 			m.spike.position.z = SPIKE_REST_Z - sp * (7.0 if sp > 0.0 else 5.0)

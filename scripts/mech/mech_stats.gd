@@ -84,10 +84,6 @@ extends Resource
 @export var step_roll_deg: float
 @export var breathing_amp: float
 @export var boost_fov_kick: float
-## Speed lines on the windshield start at this ground speed (m/s) and are
-## full at speed_lines_full.
-@export var speed_lines_from: float
-@export var speed_lines_full: float
 @export var shake_max_deg: float
 @export var shake_max_offset: float
 @export var trauma_decay: float

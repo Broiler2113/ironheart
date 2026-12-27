@@ -11,6 +11,7 @@ extends Resource
 @export var volume_jitter: float = 0.0  ## random volume spread, dB each way
 @export var min_interval: float = 0.0  ## seconds before it may play again
 @export var max_voices: int = 0  ## 0 = unlimited up to bus/global cap
+@export var filler: bool = false  ## glass, rubble, rumble: cut off first when every voice is taken, and never cuts anything else off
 @export var loop: bool = false
 @export_group("3D")
 @export var unit_size: float = 0.0  ## distance (m) at which it plays at full volume
