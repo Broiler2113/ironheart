@@ -49,7 +49,7 @@ COCKPITS = {}
 for block in open(BANK).read().split("[sub_resource")[1:]:
     cid = re.search(r'\nid = &"(\w+)"', block).group(1)
     panes = [dict(id=m.group(2), c=vec(m.group(1)), rot=vec(m.group(3)), size=vec(m.group(4))) for m in re.finditer(
-        r'"center": Vector3\(([^)]*)\),\n"hp"[^\n]*\n"id": &"(\w+)",\n(?:"opening"[^\n]*\n)?"rot_deg": Vector3\(([^)]*)\),\n"seed"[^\n]*\n'
+        r'"center": Vector3\(([^)]*)\),\n"hp"[^\n]*\n"id": &"(\w+)",\n(?:"(?:more_glass|opening)"[^\n]*\n)*"rot_deg": Vector3\(([^)]*)\),\n"seed"[^\n]*\n'
         r'"size": Vector2\(([^)]*)\)', block)]
     st = block[block.index("struts"):block.index("screen_layout")]
     struts = [dict(c=vec(m.group(1)), rot=vec(m.group(2)), size=vec(m.group(3))) for m in re.finditer(
