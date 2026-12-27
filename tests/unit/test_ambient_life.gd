@@ -146,13 +146,17 @@ func test_near_the_monster_everybody_runs_for_it() -> void:
 	var ran_over: int = 0
 	var touching: int = 0
 	var left: Vector3i = Vector3i.ZERO
+	var printed: int = 0
 	for f: int in 300:
 		var stomp: Array[Vector4] = []
 		if f % 10 == 0:
 			stomp.append(Vector4(beast.x, beast.y, 9.0, 0.0))
 		s.step(0.1, stomp)
 		remains.take(s)
-		var now := Vector3i(remains.count(StreetRemains.Kind.WRECK), remains.count(StreetRemains.Kind.BODY), remains.count(StreetRemains.Kind.BLOOD))
+		printed += remains._printed.size()
+		remains.pour(s.clock)
+		VfxManager.gouts._probed_process(0.1)
+		var now := Vector3i(remains.count(StreetRemains.Kind.WRECK), remains.count(StreetRemains.Kind.BODY), VfxManager.blood.count())
 		if now.x < left.x or now.y < left.y or now.z < left.z:
 			fail_test("something that lay there went away")
 		left = now
@@ -184,18 +188,17 @@ func test_near_the_monster_everybody_runs_for_it() -> void:
 	assert_eq(left.x, s.wreck_at.size(), "every wreck stays")
 	assert_eq(left.y, s.killed, "everybody killed stays")
 	assert_gte(left.z, s.killed, "and has bled")
-	var trails: int = 0
-	for b: StreetRemains.Block in remains._blocks:
-		for k: int in b.count:
-			trails += 1 if b.kind == StreetRemains.Kind.BLOOD and b.data[k * 12 + 2] == 2.0 else 0
-	assert_gt(trails, 10, "tyres print the blood on (%d)" % trails)
+	assert_gt(printed, 10, "tyres print the blood on (%d)" % printed)
+	var g: BloodGouts = VfxManager.gouts
+	assert_gt(g.poured, s.killed * StreetRemains.HOLDS * 0.5, "with the kaiju's blood system")
+	assert_almost_eq(g.poured - g.airborne - g.on_mech - g.lost - VfxManager.flow.landed - VfxManager.flow.running - VfxManager.flow.pooled, 0.0, 0.01, "and none is lost")
 	s.dangers = []
 	s.centre = Vector2(300.0, 0.0)  # the player goes elsewhere
 	for f: int in 350:
 		s.step(0.1)
 		remains.take(s)
 	assert_eq(_living(s, true).filter(func(i: int) -> bool: return s.state[i] == AmbientSim.State.FLEEING).size(), 0, "calm again")
-	assert_gte(remains.count(StreetRemains.Kind.BLOOD), left.z, "the blood is still there")
+	assert_gte(VfxManager.blood.count(), left.z, "the blood is still there")
 	assert_gte(remains.count(StreetRemains.Kind.BODY), left.y)
 	assert_gte(remains.count(StreetRemains.Kind.WRECK), left.x)
 	assert_gt(_living(s, true).size(), cfg.cars * 0.45, "and there is traffic again")

@@ -12,6 +12,7 @@ restore_hold = 4.0
 cooldown = 1.0
 steps = 4
 render_scale_min = 0.6
+blood_flow_min = 0.25
 particles_min = 0.4
 effect_lod_min = 0.4
 shadow_min = 0.5

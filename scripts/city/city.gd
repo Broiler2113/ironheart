@@ -470,13 +470,13 @@ func debug_capture_setup(setup: String) -> void:
 			var b: Basis = mon.global_basis.orthonormalized()  # the body is scaled
 			var side: Vector3 = b.x
 			top -= b.z * (mon.stats.body_radius + 3.0)  # on the front of the body, not inside it
-			VfxManager.spray(&"arterial", top + side * 8.0, (side - b.z * 0.5 + Vector3.UP * 0.5).normalized(), k, mon)
+			mon.blood.open(&"core", mon, top + side * 8.0, side - b.z * 0.5 + Vector3.UP * 0.5, 5.0 * k)
 			VfxManager.spray(&"curtain", top, (Vector3.UP - b.z).normalized(), k)
 			VfxManager.spray(&"exit", top - side * 6.0, (-side - b.z * 0.5).normalized(), 2.0 * k)
 			VfxManager.spray(&"strands", top + Vector3.UP * 6.0, Vector3.UP, 2.0 * k)
 			VfxManager.spray(&"chunk_shower", top - side * 10.0, Vector3.UP, k)
 			VfxManager.spray(&"mist", top, Vector3.UP, 2.0 * k)
-			VfxManager.spray(&"blood_storm", mon.global_position + side * 60.0, Vector3.DOWN, k)
+			VfxManager.spray(&"blood_storm", top, Vector3.UP, k)
 			var cam := Camera3D.new()
 			cam.far = 3000.0
 			add_child(cam)

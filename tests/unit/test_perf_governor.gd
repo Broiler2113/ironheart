@@ -1,6 +1,6 @@
 extends GutTest
 ## Spec v2.3 2.4: the performance governor steps render scale first, then
-## particles, effect LOD, shadows, the mirror, ambient life; restores in reverse; ignores frames inside its dead band and short spikes; and
+## running blood, particles, effect LOD, shadows, the mirror, ambient life; restores in reverse; ignores frames inside its dead band and short spikes; and
 ## settles without oscillating on a load that reacts to it. Also
 ## WorkScheduler's per-frame budgets (2.6 rule 3).
 
@@ -32,7 +32,7 @@ func test_slow_frames_step_render_scale_first_then_the_rest_in_order() -> void:
 			for k: int in PerfGovernor.Knob.size():
 				if g.level[k] != before[k] and (order.is_empty() or order[-1] != k):
 					order.append(k)
-	assert_eq(order, [PerfGovernor.Knob.RENDER_SCALE, PerfGovernor.Knob.PARTICLES, PerfGovernor.Knob.EFFECT_LOD,
+	assert_eq(order, [PerfGovernor.Knob.RENDER_SCALE, PerfGovernor.Knob.BLOOD_FLOW, PerfGovernor.Knob.PARTICLES, PerfGovernor.Knob.EFFECT_LOD,
 		PerfGovernor.Knob.SHADOWS, PerfGovernor.Knob.MIRROR, PerfGovernor.Knob.AMBIENT] as Array[int])
 	assert_almost_eq(g.value(PerfGovernor.Knob.RENDER_SCALE), 0.6, 0.001, "render scale floor")
 	assert_almost_eq(g.value(PerfGovernor.Knob.PARTICLES), 0.4, 0.001, "particle floor")
@@ -49,7 +49,7 @@ func test_a_tier_without_an_effect_has_no_knob_for_it() -> void:
 
 func test_fast_frames_restore_in_reverse_order() -> void:
 	var g := PerfGovernor.new(null, _medium)
-	g.level = PackedInt32Array([4, 4, 0, 0, 0, 1])
+	g.level = PackedInt32Array([4, 4, 4, 0, 0, 0, 1])
 	var first: int = -1
 	for i: int in int(30.0 / DT):
 		var before: PackedInt32Array = g.level.duplicate()
@@ -59,7 +59,7 @@ func test_fast_frames_restore_in_reverse_order() -> void:
 					first = k
 	assert_eq(first, PerfGovernor.Knob.AMBIENT, "the last knob lowered comes back first")
 	_run(g, TARGET * 0.5, 120.0)
-	assert_eq(g.level, PackedInt32Array([0, 0, 0, 0, 0, 0]), "everything back to the tier")
+	assert_eq(g.level, PackedInt32Array([0, 0, 0, 0, 0, 0, 0]), "everything back to the tier")
 	assert_almost_eq(g.value(PerfGovernor.Knob.RENDER_SCALE), 0.75, 0.001, "never above the tier's render scale")
 
 
@@ -109,7 +109,7 @@ func test_switching_tier_resets_the_knobs() -> void:
 	assert_gt(g.level[0], 0)
 	var high: QualityPreset = load("res://data/settings/quality_high.tres") as QualityPreset
 	g.set_tier(high)
-	assert_eq(g.level, PackedInt32Array([0, 0, 0, 0, 0, 0]))
+	assert_eq(g.level, PackedInt32Array([0, 0, 0, 0, 0, 0, 0]))
 	assert_almost_eq(g.value(PerfGovernor.Knob.RENDER_SCALE), 1.0, 0.001)
 
 

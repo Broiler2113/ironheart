@@ -401,25 +401,30 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   (fires, an explosion, sparks) and "after:<frames>" (when the staged setup
   runs); pass `--fixed-fps 60` to `capture.sh` for one-shot effects, or a
   slow software frame skips their whole life.
-- P6f S8 blood sprays: `SprayProfile` (`data/vfx/sprays/<id>.tres`:
-  arterial, fan, exit, strands, curtain, mist, chunk_shower, blood_storm)
-  through `VfxManager.spray(id, pos, dir, scale, parent, shooter,
-  duration)`: layers Drops (lit stretched drops splashing on collision),
-  Mist, Chunks (dripping a blood trail through a constant sub-emitter); scale grows drops, speed by its square root;
-  wind pushes them through the process material's gravity; jets pulse
-  (`pulse_hz`, `decay`) on their parent; the blood share is 0.375 of the
-  effect budget. What lands are its `gouts` (`BloodGouts`, `VfxManager.gouts`:
-  strands flown on the CPU, one draw call, a share `aimed` at the mech):
-  splats, pools in the lowest ground nearby, streaks down walls,
-  `Mech.splash_blood` (a BLOOD damage mark that runs down the plate) and
-  `GlassState.land` where one crosses a pane. Nothing else may put blood on
-  the glass. All blood is one dark colour in one drawn style: cut new sprites
-  from PWL's drawings (`tools/fetch_blood.py`), never from photographs.
+- v2.9 physical blood: wound -> parcels -> what they land on. `VfxManager.spray(id,
+  pos, dir, scale, carry, shooter, volume)` lets off a `BloodEmissionProfile`
+  (`data/vfx/sprays/<id>.tres`), `squirt` one parcel. `BloodGouts`
+  (`VfxManager.gouts`) flies parcels on the CPU (drag, wind, gravity; none is
+  ever dropped, they wait) and draws each as 48 drops (`blood_drops.gdshader`);
+  `BloodFlow` (`.flow`) decides what a landing leaves, runs, drips and pools;
+  `BloodField` (`.blood`) keeps every mark (only ever added to) and paints
+  them on the GPU (`blood_field.glsl`) into 8 m tiles which one full-screen
+  overlay lays over the world (`blood_overlay.gdshader`): no surface shader
+  knows of blood. All shapes come from `blood_shapes.gdshaderinc` (the same
+  numbers on CPU and GPU, `BloodGouts.pattern`): never a drawn splat sprite.
+  Volumes are m3 and add up (`BloodLab.balance`, `test_blood`). `BloodModel`
+  is a monster's supply: `Monster._spray` draws bursts from it, `open` makes
+  a wound that bleeds until it clots or is empty. Kaiju and crowds bleed (the
+  user's word against the spec), machines never. All blood is one dark colour
+  (`blood_profile.tres`). Look at it in `scenes/dev/blood_lab.tscn`.
+  On the mech: `Mech.splash_blood` (a BLOOD damage mark that runs down the
+  plate) and `GlassState.land` where a parcel crosses a pane; nothing else
+  may put blood on the glass.
   `Monster.spray_scale()` (height / 40 m) sizes them; weak points spray
   exit wounds, heavy flesh hits fans, severings jets + curtain + chunks
   (Large: a storm too), deaths jets + curtain + mist (Large: a storm).
-  Gore Off: no sprays; Reduced: halved, no strands, curtains, storms or
-  chunks. `test_sprays`, `perf_blood_storm` (gates 15,000 / 60,000 blood
+  Gore Off: none; Reduced: halved, no strands, curtains, storms or
+  chunks. `test_blood`, `perf_blood_storm` (gates 15,000 / 60,000 blood
   particles), capture token "sprays".
 - P7a R1 asset policy: `tools/asset_policy.py` (small-gap caps and fields,
   forbidden categories; `--write` rebuilds `docs/ASSET_COMPROMISES.md` and

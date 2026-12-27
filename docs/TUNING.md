@@ -362,13 +362,12 @@ wound shader opens each part by `1 - hp fraction`.
 |---|---|
 | gore_ref_damage | Damage that gives a scale-1 blood puff |
 | gore_heavy_damage | From this damage a hit adds a spray, bone shards and a ground splat |
-| ooze_below, ooze_interval | Parts under this HP fraction drip from their wounds this often |
-| pool_interval, pool_size, pool_grow_time | While anything oozes, a pool spreads under the monster this often |
-| sever_pool_size | Pool under a severed limb's stump |
+| blood_share | Its blood as a share of its mass (`BloodModel`: a 71 m kaiju holds about 180 m3); no more ever comes out |
+| heart_hz | Heartbeats a second its wounds surge with |
+| clot_time | Seconds until a wound has closed to a third (big ones take longer) |
 | death_bursts, death_burst_interval | Death: wounds burst open one by one (the third tears a limb off) |
 | death_fall_start, death_fall_time | When the body starts to topple sideways, and how long the fall takes |
 | death_crush_damage, death_crush_radius | Damage to buildings and props at four points along the fall line on landing |
-| death_pool_size | The pool where the body lands |
 
 Effect pools, light flashes and particle layers are in
 `scripts/vfx/effect_library.gd` (`SPECS`, `CONTINUOUS`); the gore setting's
@@ -1533,6 +1532,7 @@ hysteresis.
 | cooldown | Seconds after any step before the next | 0.5 – 2 |
 | steps | Steps from a knob's tier value to its floor | 3 – 6 |
 | render_scale_min | Render scale floor (spec: 0.6) | 0.5 – 0.7 |
+| blood_flow_min | Share of the rivulets of blood followed, and how often (`BloodFlow.detail`); blood that is not followed lies still, none is lost | 0.2 – 0.6 |
 | particles_min | Particle spawn multiplier floor (spec: 0.4) | 0.3 – 0.6 |
 | effect_lod_min | Lowest effect LOD: the effect budget's distances (`lod_near`, `lod_far`, `flames_far`) are divided by it, so effects thin and drop out sooner | 0.3 – 0.7 |
 | shadow_min | Share of the tier's shadow distance | 0.4 – 0.8 |
@@ -1566,44 +1566,40 @@ take the `lights_shadowed` shadows.
 The blood share is 0.375: 15,000 sustained and 56,250 at peak on Medium
 (spec v2.3 8.3: 15,000 and up to 60,000).
 
-## Blood sprays — `data/vfx/sprays/<id>.tres` (`SprayProfile`)
+## Blood — `data/vfx/sprays/<id>.tres` (`BloodEmissionProfile`)
 
-Spec v2.3 8. `VfxManager.spray(id, pos, dir, scale, parent, shooter,
-duration)`: scale is the wound and the hit's energy (the monster passes
-its height over 40 m times the hit's); drops grow with it, launch speed
-with its square root, and a spray shows all its drops from scale 2. Jets
-and storms are built per use and pulse out; bursts are pooled. Gore Off
-removes every spray; Reduced halves them and drops strands, curtains,
-storms and chunks. Profiles: `arterial` (stump and core jets), `fan`
-(heavy flesh hits, broken jaw, head and legs), `exit` (weak points; a fan
-back at a shooter in range), `strands`, `curtain` (severings, death
-bursts, the finisher), `mist`, `chunk_shower`, `blood_storm` (Large deaths
-and severings).
+Spec v2.9 2 and 3. `VfxManager.spray(id, pos, dir, scale, carry, shooter,
+volume)` throws a burst: `scale` is the wound and the hit's energy (the
+monster passes its height over 40 m times the hit's); its volume grows with
+the square, its speed with the square root. What flies are parcels
+(`BloodGouts`), what lies are marks (`BloodField`), what runs, drips and
+pools is `BloodFlow`; the sum is always what was poured. `BloodModel` says
+how much a body has left and lets its wounds bleed by the `arterial` jet.
+Gore Off removes all of it; Reduced halves it, throws no `gush` or `slug`,
+no jet over 20 m, and lets nothing run. Try them in
+`scenes/dev/blood_lab.tscn`. Profiles: `arterial` (every open wound),
+`puff` (light hits), `fan` (heavy flesh hits, broken jaw, head and legs),
+`exit` (weak points; a fan back at a shooter in range), `strands`,
+`curtain` (severings, death bursts, the finisher), `mist`, `chunk_shower`,
+`blood_storm` (Large deaths and severings: thrown up, it rains down).
 
 | Field | Purpose | Safe range |
 |---|---|---|
-| kind | arc, fan, exit, strands, curtain, mist, chunks or storm (Reduced gore leaves out strands, curtain, storm) | — |
-| pool | Pooled copies of a burst; jets and storms are built per use (0) | 4 – 16 |
-| droplets | Drops per burst, or in the air at once for a jet or storm | 30 – 1500; storm 2000 – 8000 |
-| arc_length | m a drop carries on flat ground at 45 degrees (launch speed sqrt(arc_length * gravity)) | 3 – 24 |
-| gravity | m/s2 on the drops | 18 – 30 |
-| spread | Cone (deg) at scale 1; widens with sqrt(scale) up to 85 | 5 – 60 |
-| size_min, size_max | Drop sizes (m) at scale 1 | 0.15 – 1.2 |
-| drag | Per-drop slowing (m/s2) | 0 – 2 |
-| wind | Push per m/s of wind (m/s2); mist takes three times it | 0.1 – 0.8 |
-| duration | 0: one burst; else a jet or shower this many seconds long | 0; jets 10 – 20; storms 4 – 10 |
-| pulse_hz | Heartbeat surges per second (0: steady) | 1 – 2 |
-| decay | Pressure falls as (1 - t / duration) ^ decay; a jet's speed goes with its square root, so its reach with pressure | 0.5 – 2.5 |
-| sheet | Curtain width (m): drops leave along a line across the spray | 10 – 40 |
-| area | Storm radius (m) | 30 – 70 |
-| height | Storm: drop height above the spawn point (m) | 40 – 80 |
-| mist | Aerosol cards (a storm's sink through its area as a haze) | 0 – 30 |
-| chunks | Flesh and bone fragments, each dripping a blood trail | 0 – 40 |
+| kind | jet, burst, gush, slug or mist (Reduced gore leaves out gush and slug) | — |
+| pool | Pooled copies of its aerosol and torn flesh | 1 – 16 |
+| volume | m3 at scale 1 | 0.02 – 10 |
+| parcels | How many parts it leaves in; each breaks up into 48 drops | 3 – 80 |
+| arc_length | m it carries on flat ground at 45 degrees without the air (launch speed) | 6 – 44 |
+| spread | Cone (deg) at scale 1; widens with sqrt(scale) up to 85 | 5 – 70 |
+| stray | m/s with which a parcel's drops part from each other | 1 – 5 |
+| leave | Seconds it takes to leave the wound: longer ropes | 0.1 – 1.5 |
+| sheet | Curtain width (m): it leaves along a line across its way | 0 – 40 |
+| pulse_hz | A jet's heartbeats a second | 1 – 2 |
+| aimed | Share of it thrown at the mech from close by, less the farther it is (none from 110 m) | 0.2 – 0.5 |
+| mist | Aerosol cards | 0 – 20 |
+| chunks | Torn flesh | 0 – 40 |
 | back_splash | Exit sprays: scale of the fan thrown back at a shooter within back_range | 0.3 – 0.8 |
 | back_range | m | 30 – 100 |
-| gouts | Strands thrown per burst, or a second by a jet or storm at full pressure (`BloodGouts`): what is seen to fly is what lands, as splats (pools in low ground from 7 m), streaks, runs down walls, on the mech and its glass | 0 – 20 |
-| aimed | Share of them thrown at the mech from close by, less the farther it is (none from 110 m) | 0.2 – 0.5 |
-| splat_size | Landing size (m) at scale 1 | 2 – 6 |
 
 ## Work scheduler — `data/perf/work_scheduler.tres` (`WorkSchedulerConfig`)
 

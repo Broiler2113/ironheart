@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BloodEmissionProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/blood_emission_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = &"mist"
+pool = 16
+volume = 0.03
+parcels = 3.0
+arc_length = 7.0
+spread = 45.0
+stray = 2.5
+leave = 0.12
+mist = 3

@@ -151,14 +151,11 @@ extends Resource
 @export var gore_ref_damage: float
 ## Hits from this much damage add bone shards, a spray and a ground splat.
 @export var gore_heavy_damage: float
-## Parts below this HP fraction ooze from their wounds.
-@export var ooze_below: float
-@export var ooze_interval: float
-## While any part oozes, a ground pool spreads under the monster this often.
-@export var pool_interval: float
-@export var pool_size: float
-@export var pool_grow_time: float
-@export var sever_pool_size: float
+## Its blood (BloodModel): the share of its mass, its heartbeats a second and
+## how long (s) a wound takes to clot to a third.
+@export var blood_share: float
+@export var heart_hz: float
+@export var clot_time: float
 ## Death: wounds burst open one by one, then the body topples sideways.
 @export var death_bursts: int
 @export var death_burst_interval: float
@@ -167,7 +164,6 @@ extends Resource
 ## Crush damage to buildings and props along the fall line when it lands.
 @export var death_crush_damage: float
 @export var death_crush_radius: float
-@export var death_pool_size: float
 
 
 # Set by MonsterGenerator (spec v2 M17); the hand-made monster keeps these.

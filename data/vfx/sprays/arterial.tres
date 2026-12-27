@@ -1,22 +1,16 @@
-[gd_resource type="Resource" script_class="SprayProfile" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BloodEmissionProfile" load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/vfx/spray_profile.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/vfx/blood_emission_profile.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
-kind = &"arc"
-pool = 0
-droplets = 1100
-arc_length = 20.0
-gravity = 24.0
+kind = &"jet"
+pool = 1
+volume = 0.5
+parcels = 4.0
+arc_length = 24.0
 spread = 5.0
-size_min = 0.5
-size_max = 1.2
-drag = 0.4
-wind = 0.3
-duration = 14.0
-pulse_hz = 1.4
-decay = 1.5
-gouts = 12.0
+stray = 1.3
+leave = 0.35
+pulse_hz = 1.3
 aimed = 0.35
-splat_size = 3.5

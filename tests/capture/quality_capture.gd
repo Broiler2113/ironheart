@@ -76,14 +76,14 @@ func _gore() -> void:
 		await shot("gore_stump", p + front * 16.0 + m.global_basis.x * -10.0, p, 2)
 	var spray_at: Vector3 = box.get_center() + front * box.size.z * 0.3
 	for k: int in 3:
-		VfxManager.spawn(&"blood_spray", spray_at, (front + Vector3.UP * 0.4).normalized(), 3.0)
-		VfxManager.spawn(&"blood_fountain", spray_at, Vector3.UP, 2.0)
+		VfxManager.spray(&"fan", spray_at, (front + Vector3.UP * 0.4).normalized(), 3.0)
+		VfxManager.spray(&"curtain", spray_at, Vector3.UP, 2.0)
 	await shot("gore_blood_spray", spray_at + front * 45.0 + Vector3.UP * 8.0, spray_at, 30)
 	var ground: Vector3 = Vector3(spray_at.x, 0.0, spray_at.z) + front * 30.0
 	for k: int in 6:
 		var dir: Vector3 = front.rotated(Vector3.UP, (float(k) - 2.5) * 0.4)
-		VfxManager.blood_splat(ground + Vector3.UP * 20.0 + dir * float(k) * 3.0, dir, 6.0 + float(k) * 2.0)
-	VfxManager.blood_pool(ground, 14.0, 0.5)
+		VfxManager.squirt(ground + Vector3.UP * 20.0 + dir * float(k) * 3.0, dir * 10.0, 0.4, 2.0, 0.2)
+	VfxManager.squirt(ground + Vector3.UP * 5.0, Vector3.DOWN * 5.0, 2.0, 1.0, 0.3)
 	await shot("gore_blood_ground", ground + front * 40.0 + Vector3.UP * 30.0, ground, 60)
 	VfxManager._time += 120.0
 	VfxManager._dry()

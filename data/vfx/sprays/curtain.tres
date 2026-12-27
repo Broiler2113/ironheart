@@ -1,21 +1,17 @@
-[gd_resource type="Resource" script_class="SprayProfile" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BloodEmissionProfile" load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/vfx/spray_profile.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/vfx/blood_emission_profile.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
-kind = &"curtain"
+kind = &"gush"
 pool = 4
-droplets = 900
-arc_length = 14.0
-gravity = 24.0
-spread = 10.0
-size_min = 0.3
-size_max = 1.0
-drag = 0.5
-wind = 0.5
-sheet = 24.0
-mist = 14
-gouts = 18.0
+volume = 2.6
+parcels = 26.0
+arc_length = 16.0
+spread = 16.0
+stray = 2.8
+leave = 0.5
+sheet = 16.0
 aimed = 0.4
-splat_size = 4.5
+mist = 9

@@ -1,20 +1,16 @@
-[gd_resource type="Resource" script_class="SprayProfile" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BloodEmissionProfile" load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/vfx/spray_profile.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/vfx/blood_emission_profile.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
-kind = &"chunks"
+kind = &"burst"
 pool = 6
-droplets = 60
+volume = 0.7
+parcels = 12.0
 arc_length = 14.0
-gravity = 24.0
 spread = 50.0
-size_min = 0.3
-size_max = 0.8
-drag = 0.4
-wind = 0.2
-chunks = 30
-gouts = 8.0
+stray = 2.8
+leave = 0.3
 aimed = 0.3
-splat_size = 3.5
+chunks = 30

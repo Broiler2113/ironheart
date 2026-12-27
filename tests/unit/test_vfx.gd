@@ -3,7 +3,7 @@ extends GutTest
 ## and decal out when Off and thins them when Reduced; pools, the particle
 ## budget and the decal pool respect their caps; each quality tier carries
 ## the values documented in docs/TUNING.md into the renderer and the VFX
-## manager; fountain pressure pulses and dies away; blood decals dry along
+## manager; fountain pressure pulses and dies away; fluid decals dry along
 ## the FluidProfile, big splats leave a streak, oil is not gore; billboards
 ## keep their particle scale and drops stretch along their velocity.
 
@@ -68,10 +68,6 @@ func test_gore_off_removes_all_organic_gore() -> void:
 	for e: StringName in grew:
 		assert_false(EffectLibrary.is_organic(e), "%s was spawned with gore Off" % e)
 	assert_true(grew.has(&"pale_sparks"), "blood is replaced by sparks")
-	assert_false(grew.has(&"wound_ooze"), "ooze has no substitute")
-	assert_null(VfxManager.decal(&"blood", Vector3.ZERO, Vector3.UP, 4.0))
-	assert_null(VfxManager.blood_pool(Vector3.ZERO, 10.0, 1.0))
-	assert_null(VfxManager.blood_splat(Vector3(0.0, 10.0, 0.0), Vector3.DOWN, 4.0))
 	assert_not_null(VfxManager.decal(&"scorch", Vector3.ZERO, Vector3.UP, 4.0), "non-organic decals still place")
 
 
@@ -80,21 +76,15 @@ func test_full_and_reduced_gore() -> void:
 	assert_eq(VfxManager.gore_scale(), 1.0)
 	for e: StringName in EffectLibrary.ORGANIC:
 		assert_eq(VfxManager.resolve(e), e)
-	assert_not_null(VfxManager.blood_pool(Vector3.ZERO, 10.0, 1.0))
 	_apply(Settings.Gore.REDUCED)
 	assert_eq(VfxManager.gore_scale(), VfxManager.REDUCED_RATIO)
 	for e: StringName in EffectLibrary.ORGANIC:
 		assert_eq(VfxManager.resolve(e), &"" if e in EffectLibrary.GIBS else e, "Reduced keeps fluids, thinned, and drops gibs")
-	VfxManager.spawn(&"blood_spray", Vector3.ZERO)
-	var pool: Array = VfxManager._pools[&"blood_spray"]["nodes"]
-	var thinned: int = 0
-	for fx: Node3D in pool:
-		for c: Node in fx.get_children():
-			if c is GPUParticles3D and is_equal_approx((c as GPUParticles3D).amount_ratio, VfxManager.REDUCED_RATIO):
-				thinned += 1
-	assert_gt(thinned, 0, "spawned blood emits a fraction of its particles")
-	assert_null(VfxManager.decal(&"blood", Vector3.ZERO, Vector3.UP, 4.0), "no persistent decals on Reduced")
-	assert_eq(VfxManager.active_decals(), 0, "switching away from Full hides placed blood")
+	var fx: Node3D = VfxManager._spray_node(&"mist", BloodEmissionProfile.get_profile(&"mist"))
+	VfxManager.spray(&"mist", Vector3.ZERO, Vector3.UP, 2.0)
+	for f: Node3D in VfxManager._pools[&"spray_mist"]["nodes"]:
+		fx = f if (f.get_child(0) as GPUParticles3D).emitting else fx
+	assert_lte((fx.get_child(0) as GPUParticles3D).amount_ratio, VfxManager.REDUCED_RATIO + 0.001, "its aerosol is halved")
 
 
 func test_blood_dries_and_oil_is_not_gore() -> void:
@@ -104,18 +94,15 @@ func test_blood_dries_and_oil_is_not_gore() -> void:
 	assert_eq(blood.color_at(blood.venous_time), blood.venous, "spread blood darkens to venous")
 	assert_eq(blood.color_at(blood.venous_time + blood.dry_time), blood.dried)
 	assert_almost_eq(blood.roughness_at(999.0), blood.dry_roughness, 0.001, "dry blood is matte")
-	var d: Decal = VfxManager.decal(&"blood", Vector3.ZERO, Vector3.UP, 4.0)
-	assert_eq(d.modulate, blood.fresh, "fresh blood is bright arterial red")
+	var oil: FluidProfile = FluidProfile.get_profile(&"oil")
+	var d: Decal = VfxManager.decal(&"oil", Vector3.ZERO, Vector3.UP, 4.0, Vector3.RIGHT)
+	assert_eq(d.modulate, oil.fresh)
 	assert_not_null(d.texture_normal, "sourced splats carry their edge normal map")
-	var wet_orm: Texture2D = d.texture_orm
-	VfxManager._time += blood.venous_time + blood.dry_time + 1.0
+	assert_almost_eq(d.global_basis.x.normalized().dot(Vector3.RIGHT), 1.0, 0.001, "it runs along")
+	VfxManager._time += oil.venous_time + oil.dry_time + 1.0
 	VfxManager._dry()
-	assert_eq(d.modulate, blood.dried)
-	assert_ne(d.texture_orm, wet_orm, "drying swaps the gloss")
-	assert_false(d.get_meta(&"wet"), "dried blood stops ageing")
-	var streak: Decal = VfxManager.decal(&"streak", Vector3.ZERO, Vector3.UP, 8.0, Vector3.RIGHT)
-	assert_almost_eq(streak.global_basis.x.normalized().dot(Vector3.RIGHT), 1.0, 0.001, "a streak runs along the spray")
-	assert_gte(streak.size.x, streak.size.z)
+	assert_eq(d.modulate, oil.dried)
+	assert_false(d.get_meta(&"wet"), "dried fluid stops ageing")
 	_apply(Settings.Gore.REDUCED)
 	assert_not_null(VfxManager.decal(&"oil", Vector3.ZERO, Vector3.UP, 4.0), "hydraulic oil is not gore")
 	_apply(Settings.Gore.OFF)
@@ -162,7 +149,7 @@ func test_pools_and_budgets_respect_caps() -> void:
 	assert_eq(VfxManager.decal_capacity(), q.decal_cap)
 	var baked: int = VfxManager.baked_decals
 	for i: int in q.decal_cap + 20:
-		VfxManager.blood_pool(Vector3(float(i), 0.0, 0.0), 6.0, 1.0)
+		VfxManager.decal(&"scorch", Vector3(float(i), 0.0, 0.0), Vector3.UP, 6.0)
 	assert_eq(VfxManager.active_decals(), q.decal_cap, "decals recycle the oldest past the cap")
 	assert_eq(VfxManager.baked_decals - baked, 20, "the recycled ones stay on the map as baked quads")
 	_apply(Settings.Gore.FULL, Settings.Quality.ULTRA)
@@ -341,7 +328,7 @@ func test_what_a_moving_gun_lets_off_starts_with_its_speed() -> void:
 
 
 func test_particles_draw_at_their_scale() -> void:
-	for e: StringName in [&"explosion", &"blood_mist", &"blood_spray"]:
+	for e: StringName in [&"explosion", &"acid_splash", &"oil_spray"]:
 		var fx: Node3D = EffectLibrary.build(e, 1.0)
 		add_child_autofree(fx)
 		for c: Node in fx.get_children():
@@ -355,7 +342,7 @@ func test_particles_draw_at_their_scale() -> void:
 				assert_true(mat is ShaderMaterial, "%s: stretched drops pick their atlas frame in the streak shader" % e)
 			else:
 				assert_true((mat as StandardMaterial3D).billboard_keep_scale, "%s: billboards keep the particle's scale" % e)
-	var spray: Node3D = EffectLibrary.build(&"blood_spray", 1.0)
+	var spray: Node3D = EffectLibrary.build(&"oil_spray", 1.0)
 	add_child_autofree(spray)
 	assert_eq((spray.get_child(0) as GPUParticles3D).transform_align, GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY,
 		"drops stretch along their velocity")

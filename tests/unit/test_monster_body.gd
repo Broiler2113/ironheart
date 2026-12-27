@@ -228,7 +228,7 @@ func test_hits_scale_their_gore_with_damage() -> void:
 	var head: Node3D = monster.part_node(&"head")
 	var before: Dictionary = VfxManager.spawned.duplicate()
 	Combat.hit(head, DamageInfo.make(20.0, DamageInfo.Type.KINETIC, head.global_position, Vector3.FORWARD, null))
-	assert_eq(_grew(before, &"blood_puff"), 1)
+	assert_eq(_grew(before, &"spray_puff"), 1)
 	assert_eq(_grew(before, &"bone_shards"), 0, "light hits only puff")
 	Combat.hit(head, DamageInfo.make(600.0, DamageInfo.Type.KINETIC, head.global_position, Vector3.FORWARD, null))
 	assert_eq(_grew(before, &"bone_shards"), 1, "heavy hits break bone")
@@ -236,14 +236,14 @@ func test_hits_scale_their_gore_with_damage() -> void:
 	_gore(saved)
 
 
-func test_badly_hurt_parts_ooze_and_pool() -> void:
+func test_wounds_go_on_bleeding() -> void:
 	var saved: int = Settings.gore
 	_gore(Settings.Gore.FULL)
-	var before: Dictionary = VfxManager.spawned.duplicate()
-	monster.model.hp[&"left_arm"] = monster.model.max_hp[&"left_arm"] * 0.3
+	var poured: float = VfxManager.gouts.poured
+	var arm: Node3D = monster.body.aim_nodes[&"left_arm"]
+	monster.blood.open(&"left_arm", arm, arm.global_position, Vector3.UP, 3.0)
 	await wait_physics_frames(40)
-	assert_gt(_grew(before, &"wound_ooze"), 0, "the arm oozes")
-	assert_eq(_grew(before, &"decal_pool"), 1, "a pool spreads under the monster")
+	assert_gt(VfxManager.gouts.poured, poured, "the arm bleeds")
 	_gore(saved)
 
 

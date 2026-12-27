@@ -1,53 +1,67 @@
 class_name BloodGouts
 extends MultiMeshInstance3D
-## What bursts out of a kaiju and what lands is the same blood (user request):
-## a gout is a strand that flies here, on the CPU, and comes down exactly where
-## it is seen to: a splat or a pool on the ground, runs down a wall, on the
-## mech's armor, or on the very spot of the window it crosses. A wound within
-## reach throws part of its gouts at the mech. All are one draw call: an
-## instance's "transform" holds a flight and gout.gdshader bends the strand
-## along it.
+## Blood in the air (spec v2.9 2.3 to 2.6): what bursts out of a wound is what
+## lands. A parcel is so many cubic metres of it that left together: it flies
+## here, on the CPU, with drag, wind and gravity, and its way is looked at a
+## stretch ahead. blood_drops.gdshader draws the BLOOD_DROPS drops it breaks up
+## into along that very way, down to the plane it lands on, and where each of
+## them comes down BloodField paints it (all three take the drops from
+## blood_shapes.gdshaderinc). What does not stay on the surface goes on to
+## BloodFlow. A wound within reach throws part of it at the mech.
 
-const MAX: int = 192
+const MAX: int = 512
+const DROPS: int = 48  ## blood_shapes.gdshaderinc's
+const STRANDS: int = 6
+const SEEDS: int = 256  ## as many ways to break up are worked out, each once
 const GRAVITY: float = 24.0  ## m/s2
-const WIND: float = 0.3  ## m/s2 of push per m/s of wind
-const TAIL: float = 0.2  ## how long (s) a strand trails behind its head
-const TAIL_AIMED: float = 0.12
 const STEP: float = 0.15  ## its way through the world is looked at in stretches this long (s)
-const LONGEST: float = 8.0  ## s: whatever has met nothing by then is gone
-const LET_GO: float = 0.3  ## s a burst takes to leave the wound
-const BREAKS: int = 3  ## what a gout thrown at the mech sheds on the way, at most
+const LONGEST: float = 9.0  ## s: whatever has met nothing by then is over the map's edge
 ## A wound this near (m) throws at the mech, this fast (m/s), but so that it is
 ## still seen coming from close by (s).
 const REACH: float = 110.0
 const HASTE: float = 70.0
 const LEAST: float = 0.3
-const AROUND := Vector2(1.5, 0.8)  ## how far (m) around the middle of the window it is thrown
+const AROUND := Vector2(1.3, 0.7)  ## how far (m) around the middle of the window it is thrown
+const SPRAY: float = 0.03  ## m3 of a parcel that reaches it
 const NEAR: float = 30.0  ## m from the cabin within which it may land on the mech
 const BOUND: float = 12.0  ## m before the glass from which on it is past the hull
+const FILM: float = 0.004  ## m of blood a surface holds before the rest runs
 
+var flow: BloodFlow = null
+## Where all of it went (m3), for the mass balance: `poured` is the sum of the rest.
+var poured: float = 0.0
+var airborne: float = 0.0
+var on_mech: float = 0.0
+var lost: float = 0.0  ## off the map
 var _time: float = 0.0
 var _live: int = 0
 var _next: int = 0
-var _jets: Array[Dictionary] = []
-## Per gout: where, how fast and when it left, its size, the splat it makes on
-## the ground, how far (age) the world ahead is known, when it meets it and
-## what, when it landed and when it is gone.
+var _waiting: Array[Array] = []  ## parcels for which there was no place: they leave a moment later
+## Per parcel: where, how fast and when it left, its drops' size (m), how fast
+## they stray (m/s), its seed, how long it takes to leave the wound, its drag,
+## its volume; how far (age) the world ahead is known, when it meets it, what.
 var _from := PackedVector3Array()
 var _speed := PackedVector3Array()
 var _born := PackedFloat32Array()
 var _size := PackedFloat32Array()
-var _splat := PackedFloat32Array()
-var _tail := PackedFloat32Array()
+var _stray := PackedFloat32Array()
+var _seed := PackedInt32Array()
+var _leave := PackedFloat32Array()
+var _drag := PackedFloat32Array()
+var _volume := PackedFloat32Array()
 var _known := PackedFloat32Array()
 var _meets := PackedFloat32Array()
 var _hits: Array[Dictionary] = []
-var _landed := PackedFloat32Array()
 var _gone := PackedFloat32Array()
-var _buffer := PackedFloat32Array()
-var _fall := Vector3(0.0, -GRAVITY, 0.0)
+var _down := PackedByteArray()  ## it has landed: its last drops still come in
+var _rows := PackedFloat32Array()  ## what the shader reads, 16 floats each
+var _changed: bool = false
+var _table: Image = null
+var _table_tex: ImageTexture = null
+var _wind := Vector3.ZERO
 var _cabin_was := Transform3D.IDENTITY  ## the world seen from the cabin a frame ago
 var _mat := ShaderMaterial.new()
+static var _patterns: Array[PackedVector4Array] = []
 
 
 func _init() -> void:
@@ -56,23 +70,27 @@ func _init() -> void:
 	_speed.resize(MAX)
 	_born.resize(MAX)
 	_size.resize(MAX)
-	_splat.resize(MAX)
-	_tail.resize(MAX)
+	_stray.resize(MAX)
+	_seed.resize(MAX)
+	_leave.resize(MAX)
+	_drag.resize(MAX)
+	_volume.resize(MAX)
 	_known.resize(MAX)
 	_meets.resize(MAX)
 	_hits.resize(MAX)
-	_landed.resize(MAX)
 	_gone.resize(MAX)
-	_buffer.resize(MAX * 12)
-	var strip := QuadMesh.new()
-	strip.subdivide_depth = 12
-	_mat.shader = load("res://shaders/gout.gdshader") as Shader
-	_mat.set_shader_parameter(&"splat_tex", load(EffectLibrary.BLOOD_DIR + "splats.png"))
+	_down.resize(MAX)
+	_rows.resize(MAX * 16)
+	_patterns.resize(SEEDS)
+	_table = Image.create_empty(4, MAX, false, Image.FORMAT_RGBAF)
+	_table_tex = ImageTexture.create_from_image(_table)
+	_mat.shader = load("res://shaders/blood_drops.gdshader") as Shader
+	_mat.set_shader_parameter(&"flights", _table_tex)
+	_mat.set_shader_parameter(&"gravity", GRAVITY)
 	_mat.set_shader_parameter(&"blood", FluidProfile.get_profile(&"blood").fresh)
-	strip.material = _mat
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.mesh = strip
+	multimesh.mesh = _drops_mesh()
 	multimesh.instance_count = MAX
 	multimesh.custom_aabb = AABB(Vector3.ONE * -2.0e4, Vector3.ONE * 4.0e4)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -80,124 +98,219 @@ func _init() -> void:
 	visible = false
 
 
-## A spray's gouts: a burst's at once, a jet's or a shower's (`dur` > 0) as
-## long as it lasts, out of `fx` wherever that goes. `ratio`: the share of them
-## the gore setting and the effect budget leave.
-func pour(prof: SprayProfile, fx: Node3D, scale_by: float, dur: float, ratio: float) -> void:
-	if prof.gouts <= 0.0:
-		return
-	_blow()
-	if dur > 0.0:
-		_jets.append({"prof": prof, "fx": fx.get_instance_id(), "scale": scale_by, "dur": dur, "ratio": ratio, "t": 0.0, "owed": 0.0})
-		return
+func _drops_mesh() -> ArrayMesh:
+	var at := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var idx := PackedInt32Array()
+	at.resize(DROPS * 4)
+	for k: int in DROPS:
+		uv.append_array([Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)])
+		for c: int in [0, 1, 2, 0, 2, 3] as Array[int]:
+			idx.append(k * 4 + c)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = at
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	m.surface_set_material(0, _mat)
+	return m
+
+
+## blood_shapes.gdshaderinc's blood_drop for each drop of a parcel: which way
+## it strays, its radius over the parcel's.
+static func pattern(s: int) -> PackedVector4Array:
+	if _patterns.is_empty():
+		_patterns.resize(SEEDS)
+	if _patterns[s].is_empty():
+		for k: int in DROPS:
+			var a: int = BloodField.scramble(s * 64 + k)
+			var g: int = BloodField.scramble(s * 64 + 56 + k % STRANDS)
+			var size: float = minf(exp((_rand(a, 4) + _rand(a, 5) - 1.0) * 2.1), 2.4)
+			var own := Vector3(_rand(a, 1), _rand(a, 2), _rand(a, 3)) - Vector3.ONE * 0.5
+			var strand := Vector3(_rand(g, 1), _rand(g, 2), _rand(g, 3)) - Vector3.ONE * 0.5
+			var way: Vector3 = strand * 1.5 + own * 1.1 / maxf(size, 0.5)
+			_patterns[s].append(Vector4(way.x, way.y, way.z, size))
+	return _patterns[s]
+
+
+static func _rand(s: int, k: int) -> float:
+	return float(BloodField.scramble((s + k) & 0xFFFFFFFF) >> 8) / 16777216.0
+
+
+## The radius drops have so that all of a parcel's together hold `volume`.
+static func drop_size(s: int, volume: float) -> float:
+	var sum: float = 0.0
+	for d: Vector4 in pattern(s):
+		sum += d.w * d.w * d.w
+	return pow(volume / (4.18879 * sum), 1.0 / 3.0)
+
+
+static func reach(drag: float, t: float) -> float:
+	return (1.0 - exp(-drag * t)) / drag
+
+
+static func apart(drag: float, t: float) -> float:
+	return reach(drag, t) * lerpf(0.15, 1.0, smoothstep(0.0, 0.9, t))
+
+
+## A burst of `volume` m3 out of `from`, whose y axis is the way out:
+## `prof` says how many parcels, how fast, how wide. `carry`: how fast what it
+## comes out of moves.
+func burst(prof: BloodEmissionProfile, from: Transform3D, scale_by: float, volume: float, carry: Vector3) -> void:
 	var rng: RandomNumberGenerator = RunRng.stream(&"fx")
-	for i: int in ceili(prof.gouts * clampf(sqrt(scale_by), 0.6, 1.6) * ratio):
-		_throw(prof, fx, scale_by, rng.randf() * LET_GO)
+	var grown: float = sqrt(scale_by)
+	var n: int = maxi(ceili(prof.parcels * clampf(grown, 0.6, 1.6) * VfxManager.governor_particles), 1)
+	var parts := PackedFloat32Array()
+	var sum: float = 0.0
+	for i: int in n:  # log-normal: a few hold most of it
+		parts.append(exp(rng.randfn() * 0.8))
+		sum += parts[i]
+	var b: Basis = from.basis
+	for i: int in n:
+		var out: Vector3 = b * cone(rng, minf(prof.spread * grown, 85.0)) * prof.speed() * grown * rng.randf_range(0.6, 1.05)
+		var at: Vector3 = from.origin + b.x * prof.sheet * grown * (rng.randf() - 0.5)
+		throw(at, out + carry, volume * parts[i] / sum, prof.stray * grown, prof.leave * rng.randf_range(0.6, 1.2), rng.randf() * prof.leave, prof.aimed)
 
 
-func _blow() -> void:
-	var wind: Vector2 = WeatherManager.wind * WIND
-	_fall = Vector3(wind.x, -GRAVITY, wind.y)
-	_mat.set_shader_parameter(&"fall", _fall)
+## A random way within `deg` of straight up, evenly over the cone.
+static func cone(rng: RandomNumberGenerator, deg: float) -> Vector3:
+	var turn: float = rng.randf() * TAU
+	var tilt: float = sqrt(rng.randf()) * deg_to_rad(deg)
+	return Vector3(sin(tilt) * cos(turn), cos(tilt), sin(tilt) * sin(turn))
 
 
-func _throw(prof: SprayProfile, fx: Node3D, by: float, wait: float) -> void:
+## One parcel leaves `from` at `speed` in `wait` s; `aimed`: how likely it is
+## thrown at a mech close by instead. `poured` counts it unless it only drips
+## off what it lay on (BloodFlow).
+func throw(from: Vector3, speed: Vector3, volume: float, stray: float, leave: float, wait: float = 0.0, aimed: float = 0.0, drips: bool = false) -> void:
+	if volume <= 0.0:
+		return
+	if not drips:
+		poured += volume
+	airborne += volume
 	var rng: RandomNumberGenerator = RunRng.stream(&"fx")
-	var from: Vector3 = fx.global_position
-	var b: Basis = fx.global_basis.orthonormalized()
-	var grown: float = sqrt(by)
-	from += b.x * prof.sheet * grown * (rng.randf() - 0.5)
-	if prof.area > 0.0:  # a storm falls from a disc
-		var r: float = prof.area * grown * sqrt(rng.randf())
-		from += Vector3.RIGHT.rotated(Vector3.UP, rng.randf() * TAU) * r
+	var s: int = rng.randi() % SEEDS
 	var mech := GameState.mech as Mech
-	if is_instance_valid(mech) and mech.cockpit != null and rng.randf() < prof.aimed * _near(mech, from, prof):
+	if aimed > 0.0 and is_instance_valid(mech) and mech.cockpit != null and rng.randf() < aimed * _near(mech, from):
 		var cab: Cockpit = mech.cockpit
-		var to: Vector3 = cab.to_global(Vector3(rng.randfn() * AROUND.x, Cockpit.WINDOW_CENTER_Y + rng.randfn() * AROUND.y, Cockpit.WINDOW_Z))
-		var way: Vector3 = to - from
-		var there: bool = b.y.dot(way.normalized()) > -0.3
-		if prof.area > 0.0:  # over the mech: it drives into the window
-			there = true
-			from = cab.to_global(Vector3(rng.randfn() * 8.0, 40.0, -rng.randf_range(20.0, 40.0)))
-			way = to - from
-		if there:
+		var way: Vector3 = cab.to_global(Vector3(rng.randfn() * AROUND.x, Cockpit.WINDOW_CENTER_Y + rng.randfn() * AROUND.y, Cockpit.WINDOW_Z)) - from
+		if speed.normalized().dot(way.normalized()) > -0.3:
+			_blow()
+			# Only its spray gets that far, the rest falls short.
+			var fine: float = minf(volume, SPRAY * rng.randf_range(0.4, 1.6))
+			if volume > fine:
+				_add([from, speed, volume - fine, stray, leave, wait, s, drag_of(drop_size(s, volume - fine))])
+			s = rng.randi() % SEEDS
+			volume = fine
+			var drag: float = drag_of(drop_size(s, volume))
 			var t: float = maxf(way.length() / HASTE, LEAST) * rng.randf_range(0.85, 1.35)
-			var size: float = lerpf(0.1, 0.42, pow(rng.randf(), 2.0))
-			for k: int in 1 + rng.randi() % (BREAKS + 1):
-				_add(from, (way + mech.velocity * (t + wait)) / t - _fall * t * 0.5, size, prof.splat_size * 0.5, wait, TAIL_AIMED * (1.0 if k == 0 else 0.6))
-				size *= rng.randf_range(0.4, 0.8)
-				t *= rng.randf_range(1.02, 1.1)
-				way += Vector3(rng.randfn(), rng.randfn(), rng.randfn()) * 0.35
-			return
-	var out := Vector3.DOWN
-	if prof.area <= 0.0:
-		var turn: float = rng.randf() * TAU
-		var tilt: float = rng.randf() * deg_to_rad(minf(prof.spread * grown, 85.0))
-		out = b * Vector3(sin(tilt) * cos(turn), cos(tilt), sin(tilt) * sin(turn)) * prof.speed() * grown * rng.randf_range(0.7, 1.05)
-	_add(from, out, rng.randf_range(prof.size_min, prof.size_max) * clampf(by, 0.7, 1.6), prof.splat_size * by * rng.randf_range(0.7, 1.1), wait)
+			var last: Vector3 = _wind - Vector3(0.0, GRAVITY / drag, 0.0)
+			speed = last + (way + mech.velocity * (t + wait) - last * t) / reach(drag, t)
+			stray = 0.8 / t  # it arrives a window wide
+			leave *= 0.5
+	_add([from, speed, volume, stray, leave, wait, s, drag_of(drop_size(s, volume))])
+
+
+## Small drops are held up by the air far sooner than big ones.
+static func drag_of(size: float) -> float:
+	return clampf(0.025 / maxf(size, 0.001), 0.06, 2.5)
 
 
 ## How likely blood from `from` comes at the mech: less the farther it is, and
-## a storm's on a mech under it, and the bloodier its window already is.
-func _near(mech: Mech, from: Vector3, prof: SprayProfile) -> float:
+## the bloodier its window already is.
+func _near(mech: Mech, from: Vector3) -> float:
 	var room: float = 1.0 - float(mech.cockpit.glass_state.splats.size()) / GlassState.MAX_SPLATS
-	var way: Vector3 = mech.cockpit.global_position - from
-	if prof.area > 0.0:
-		return room if Vector2(way.x, way.z).length() < prof.area * 1.5 else 0.0
-	return room * maxf(1.0 - way.length() / REACH, 0.0)
+	return room * maxf(1.0 - mech.cockpit.global_position.distance_to(from) / REACH, 0.0)
 
 
-func _add(from: Vector3, speed: Vector3, size: float, splat: float, wait: float, tail: float = TAIL) -> void:
+func _add(p: Array) -> void:
 	var i: int = _next
-	while _gone[i] > _time:  # a free place, or none: the blood in the air is enough
+	while _gone[i] > _time:
 		i = (i + 1) % MAX
-		if i == _next:
+		if i == _next:  # no place: none of it is ever dropped, it waits
+			_waiting.append(p)
 			return
 	_next = (i + 1) % MAX
-	_from[i] = from
-	_speed[i] = speed
-	_born[i] = _time + wait
-	_size[i] = size
-	_splat[i] = splat
-	_tail[i] = tail
+	_from[i] = p[0]
+	_speed[i] = p[1]
+	_volume[i] = p[2]
+	_stray[i] = p[3]
+	_leave[i] = p[4]
+	_born[i] = _time + float(p[5])
+	_seed[i] = p[6]
+	_drag[i] = p[7]
+	_size[i] = drop_size(_seed[i], _volume[i])
 	_known[i] = 0.0
 	_meets[i] = INF
-	_landed[i] = INF
+	_down[i] = 0
 	_gone[i] = _born[i] + LONGEST
+	_row(i, Plane())
 	_live += 1
+
+
+func _row(i: int, land: Plane) -> void:
+	var o: int = i * 16
+	var row: Array[float] = [_from[i].x, _from[i].y, _from[i].z, _born[i], _speed[i].x, _speed[i].y, _speed[i].z, _drag[i],
+		land.normal.x, land.normal.y, land.normal.z, land.d, _size[i], _stray[i], float(_seed[i]), _leave[i]]
+	for k: int in 16:
+		_rows[o + k] = row[k]
+	_changed = true
 
 
 ## One in the air for a moment, so that its shader is compiled (VfxManager.prewarm).
 func warm(at: Vector3) -> void:
-	_add(at, Vector3.UP, 1.0, 0.0, 0.0)
+	_add([at, Vector3.UP, 0.05, 1.0, 0.1, 0.0, 0, 0.3])
 	var i: int = posmod(_next - 1, MAX)
 	_known[i] = INF
+	_volume[i] = 0.0
 	_gone[i] = _time + 0.5
 
 
-## The gouts in the air (some not yet let go).
+## The parcels in the air (some not yet let go).
 func alive() -> int:
-	return _live
+	return _live + _waiting.size()
 
 
 func clear() -> void:
 	_gone.fill(0.0)
-	_jets.clear()
+	_waiting.clear()
 	_live = 0
+	poured = 0.0
+	airborne = 0.0
+	on_mech = 0.0
+	lost = 0.0
 	visible = false
 
 
 ## The streaming world moved everything by -by.
 func shift(by: Vector3) -> void:
 	_cabin_was = _cabin_was.translated_local(by)
+	for p: Array in _waiting:
+		p[0] = (p[0] as Vector3) - by
 	for i: int in MAX:
 		_from[i] -= by
+		var land := Plane()
 		if not _hits[i].is_empty():
 			_hits[i]["position"] = (_hits[i]["position"] as Vector3) - by
+			land = Plane(_hits[i]["normal"] as Vector3, _hits[i]["position"] as Vector3)
+		if _gone[i] > _time:
+			_row(i, land if _meets[i] < INF else Plane())
 
 
 func _at(i: int, age: float) -> Vector3:
-	return _from[i] + _speed[i] * age + _fall * (age * age * 0.5)
+	var last: Vector3 = _wind - Vector3(0.0, GRAVITY / _drag[i], 0.0)
+	return _from[i] + last * age + (_speed[i] - last) * reach(_drag[i], age)
+
+
+func _speed_at(i: int, age: float) -> Vector3:
+	var last: Vector3 = _wind - Vector3(0.0, GRAVITY / _drag[i], 0.0)
+	return last + (_speed[i] - last) * exp(-_drag[i] * age)
+
+
+func _blow() -> void:
+	_wind = Vector3(WeatherManager.wind.x, 0.0, WeatherManager.wind.y)
 
 
 func _process(delta: float) -> void:
@@ -208,67 +321,51 @@ func _process(delta: float) -> void:
 
 func _probed_process(delta: float) -> void:
 	_time += delta
+	flow.tick(delta)
 	var mech := GameState.mech as Mech
 	var cab: Cockpit = mech.cockpit if is_instance_valid(mech) else null
 	var cabin: Transform3D = cab.global_transform.affine_inverse() if cab else Transform3D.IDENTITY
-	if _live == 0 and _jets.is_empty():
+	if _live == 0 and _waiting.is_empty():
 		_cabin_was = cabin
+		visible = false
 		return
 	_blow()
-	for k: int in range(_jets.size() - 1, -1, -1):
-		_feed(k, delta)
 	_live = 0
+	var top: int = 0
 	for i: int in MAX:
-		var o: int = i * 12
-		_buffer[o + 1] = 0.0
 		if _gone[i] <= _time:
+			if _down[i] == 0 and _volume[i] > 0.0:  # it never met anything
+				airborne -= _volume[i]
+				lost += _volume[i]
+				_volume[i] = 0.0
 			continue
 		_live += 1
+		top = i + 1
 		var age: float = _time - _born[i]
-		if age < 0.0:
+		if age < 0.0 or _down[i] == 1:
 			continue
-		var at: Vector3 = _at(i, age)
-		var speed: Vector3 = _speed[i] + _fall * age
-		if _landed[i] == INF:
-			_fly(i, age, speed)
-			if _landed[i] == INF and cab and cab.global_position.distance_squared_to(at) < NEAR * NEAR:
+		_fly(i, age)
+		if _down[i] == 0 and cab:
+			var at: Vector3 = _at(i, age)
+			if cab.global_position.distance_squared_to(at) < NEAR * NEAR:
 				_meet_mech(i, mech, _at(i, maxf(age - delta, 0.0)), at, cabin)
-		_buffer[o] = speed.x
-		_buffer[o + 4] = speed.y
-		_buffer[o + 8] = speed.z
-		_buffer[o + 1] = _size[i]
-		_buffer[o + 5] = maxf(_time - _landed[i], 0.0)  # its tail still comes in
-		_buffer[o + 9] = minf(age, _tail[i])
-		_buffer[o + 2] = fposmod(_born[i] * 7.31 + float(i) * 0.137, 1.0)
-		_buffer[o + 6] = age
-		_buffer[o + 3] = at.x
-		_buffer[o + 7] = at.y
-		_buffer[o + 11] = at.z
+	while _live < MAX and not _waiting.is_empty():
+		_add(_waiting.pop_front() as Array)
+		top = MAX
 	_cabin_was = cabin
 	visible = _live > 0
-	if visible:
-		multimesh.buffer = _buffer
-
-
-## A jet's surges, a storm's shower.
-func _feed(k: int, delta: float) -> void:
-	var j: Dictionary = _jets[k]
-	var fx: Node3D = instance_from_id(int(j["fx"])) as Node3D if is_instance_id_valid(int(j["fx"])) else null
-	var prof: SprayProfile = j["prof"]
-	j["t"] = float(j["t"]) + delta
-	if fx == null or float(j["t"]) >= float(j["dur"]):
-		_jets.remove_at(k)
-		return
-	j["owed"] = float(j["owed"]) + prof.gouts * float(j["ratio"]) * delta \
-		* EffectLibrary.pulse_pressure(float(j["t"]), float(j["dur"]), prof.pulse_hz, prof.decay)
-	while float(j["owed"]) >= 1.0:
-		j["owed"] = float(j["owed"]) - 1.0
-		_throw(prof, fx, float(j["scale"]), 0.0)
+	multimesh.visible_instance_count = top
+	_mat.set_shader_parameter(&"now", _time)
+	_mat.set_shader_parameter(&"wind", _wind)
+	if _changed:
+		_changed = false
+		_table.set_data(4, MAX, false, Image.FORMAT_RGBAF, _rows.to_byte_array())
+		_table_tex.update(_table)
 
 
 ## Looks at the next stretch of its way once it gets there, and comes down
 ## where that meets the world.
-func _fly(i: int, age: float, speed: Vector3) -> void:
+func _fly(i: int, age: float) -> void:
 	while age >= _known[i]:
 		var a: Vector3 = _at(i, _known[i])
 		var b: Vector3 = _at(i, _known[i] + STEP)
@@ -279,8 +376,11 @@ func _fly(i: int, age: float, speed: Vector3) -> void:
 		_meets[i] = _known[i] + STEP * a.distance_to(hit["position"] as Vector3) / maxf(a.distance_to(b), 0.01)
 		_hits[i] = hit
 		_known[i] = INF
-	if age >= _meets[i]:
-		VfxManager.blood_lands(_hits[i]["position"] as Vector3, _hits[i]["normal"] as Vector3, speed, _splat[i])
+		_row(i, Plane(hit["normal"] as Vector3, hit["position"] as Vector3))
+	if age >= _meets[i] + _leave[i] * 0.4:
+		var way: Vector3 = _speed_at(i, _meets[i])
+		flow.land(_hits[i]["position"] as Vector3, _hits[i]["normal"] as Vector3, way, _volume[i], _size[i],
+			_stray[i] * apart(_drag[i], _meets[i]), _seed[i])
 		_end(i)
 
 
@@ -294,17 +394,22 @@ func _meet_mech(i: int, mech: Mech, a: Vector3, b: Vector3, cabin: Transform3D) 
 		var at: Vector3 = pane.crossing(from, to)
 		if at.z <= 1.0:
 			if not pane.shattered:
-				mech.cockpit.splash(k, Vector2(at.x, at.y), (to - from) * pane.local_basis, _size[i])
+				mech.cockpit.splash(k, Vector2(at.x, at.y), (to - from) * pane.local_basis, _size[i] * 2.0)
+			on_mech += _volume[i]
+			_row(i, Plane(mech.cockpit.global_basis.z * -1.0, a))
 			_end(i)
 			return
 		if (at.z - 1.0) * from.distance_to(to) < BOUND:
 			return
 	var hit: Dictionary = VfxManager.ray(a, b, Layers.MECH_HITBOX)
 	if not hit.is_empty() and (hit["collider"] as Node).get_meta(&"damage_target", null) == mech:
-		mech.splash_blood(hit["position"] as Vector3, _size[i] * 2.2)
+		mech.splash_blood(hit["position"] as Vector3, _size[i] * 5.0)
+		on_mech += _volume[i]
+		_row(i, Plane(hit["normal"] as Vector3, hit["position"] as Vector3))
 		_end(i)
 
 
 func _end(i: int) -> void:
-	_landed[i] = _time
-	_gone[i] = _time + _tail[i]
+	airborne -= _volume[i]
+	_down[i] = 1
+	_gone[i] = _time + _leave[i] + 0.2

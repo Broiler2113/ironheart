@@ -1,26 +1,22 @@
 class_name StreetRemains
 extends Node3D
-## What stays on the streets for good (user request: nothing is deleted):
-## the traffic's wrecks, the people killed, and their blood: pools, splats,
-## the smears of bodies dragged by cars, bloody tyre tracks, and what is left
-## of the crushed. Each is one instance, 12 floats, of a Block, kept per TILE
-## of land and only ever added to. AmbientLife's worker writes them (take()),
-## the main thread sends the blocks that changed to the renderer (send()).
-## The shaders fling a body, bring a wreck to rest and spread, draw out and
-## dry the blood by its age, so what lies there costs nothing more. Blood is
-## shown at full gore only, as every other blood decal.
+## What stays on the streets for good (user request: nothing is deleted): the
+## traffic's wrecks and the people killed. Each is one instance, 12 floats, of
+## a Block, kept per TILE of land and only ever added to. AmbientLife's worker
+## writes them (take()), the main thread sends the blocks that changed to the
+## renderer (send()). The shaders fling a body and bring a wreck to rest, so
+## what lies there costs nothing more. People bleed as the kaiju does (user
+## request, spec v2.9): pour() throws their blood, which flies, lands and
+## pools like any other (VfxManager.gouts, flow, blood).
 
-enum Kind { WRECK, BODY, BLOOD }
-enum Mark { POOL, SPLAT, SMEAR, TYRES, BITS }
+enum Kind { WRECK, BODY }
 
 const TILE: float = 128.0
 const BLOCK: int = 128  ## instances per draw call
 const NEAR: float = 160.0  ## m: tiles nearer than this show the whole models, with shadows
-const FAR: Array[float] = [900.0, 420.0, 600.0]  ## m each kind is drawn out to
-## Each mark's first layer and number of variants in the sheet, which
-## tools/fetch_blood.py makes in this order.
-const LAYERS: Array[Vector2i] = [Vector2i(0, 4), Vector2i(4, 4), Vector2i(8, 3), Vector2i(11, 1), Vector2i(12, 2)]
-const SHEET: String = "res://assets/textures/blood/street.png"
+const FAR: Array[float] = [900.0, 420.0]  ## m each kind is drawn out to
+const HOLDS: float = 0.09  ## m3 of blood in somebody: far more than there is, to be seen from a mech
+const FLIES: float = 260.0  ## m from the eye beyond which it is not seen to fly
 
 
 class Block:
@@ -32,39 +28,20 @@ class Block:
 	var drawn: Array[MultiMesh] = []
 
 
-var meshes: Array[Mesh] = [null, null, null]  ## what each kind is drawn with near by
-var far_meshes: Array[Mesh] = [null, null, null]  ## and far off (null: the same)
+var meshes: Array[Mesh] = [null, null]  ## what each kind is drawn with near by
+var far_meshes: Array[Mesh] = [null, null]  ## and far off (null: the same)
 var _blocks: Array[Block] = []
 var _open: Dictionary[Vector3i, Block] = {}  ## (tile, kind) -> the one with room
 var _fresh: Array[Block] = []
 var _wrecks: Array[Block] = []  ## AmbientSim.wreck_at's
 var _slots := PackedInt32Array()
 var _rng := RandomNumberGenerator.new()
+var _bled: Array[PackedFloat32Array] = []  ## who was killed: at x, y, z, dragged x, z (m), when, 1 for crushed
+var _printed: Array[PackedFloat32Array] = []  ## bloody tyre tracks: from x, y, z, to x, z, when all of it is printed, m since they got bloody
 
 
 func _ready() -> void:
 	_rng.seed = RunRng.derive(&"fx")
-	var fluid: FluidProfile = FluidProfile.get_profile(&"blood")
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://shaders/street_blood.gdshader") as Shader
-	mat.set_shader_parameter(&"marks", load(SHEET))
-	for c: StringName in [&"fresh", &"venous", &"dried"]:
-		mat.set_shader_parameter(c, fluid.get(c))
-	mat.set_shader_parameter(&"times", Vector2(fluid.venous_time, fluid.dry_time))
-	mat.set_shader_parameter(&"gloss", Vector2(fluid.fresh_roughness, fluid.dry_roughness))
-	mat.set_shader_parameter(&"flesh", float(LAYERS[Mark.BITS].x))
-	mat.set_shader_parameter(&"trail", AmbientSim.TRAIL)
-	var quad := QuadMesh.new()
-	quad.orientation = PlaneMesh.FACE_Y
-	quad.material = mat
-	meshes[Kind.BLOOD] = quad
-	Settings.changed.connect(_on_settings_changed)
-
-
-func _on_settings_changed() -> void:
-	for c: Node in get_children():
-		if int(c.get_meta(&"kind")) == Kind.BLOOD:
-			(c as Node3D).visible = Settings.gore == Settings.Gore.FULL
 
 
 ## How many of a kind there are.
@@ -87,36 +64,9 @@ func take(sim: AmbientSim) -> void:
 		_touch(_wrecks[w])
 	for r: PackedFloat32Array in sim.new_dead:
 		_put(Kind.BODY, r)
-		_bleed(sim, Vector2(r[3], r[11]), Vector2(r[4], r[5]) * AmbientSim.FLUNG, r[6], r[8] > 0.0)
+		_bled.append(PackedFloat32Array([r[3], sim.floor_at(Vector2(r[3], r[11])), r[11], r[4] * AmbientSim.FLUNG, r[5] * AmbientSim.FLUNG, r[6], r[8]]))
 	for t: PackedFloat32Array in sim.trails:
-		var a := Vector2(t[0], t[1])
-		var way: Vector2 = Vector2(t[2], t[3]) - a
-		_mark(Mark.TYRES, sim, a + way * 0.5, Vector2(2.0, way.length()), way, t[4], t[5], t[6])
-
-
-## What someone killed at `at` and dragged by `push` (m) bleeds.
-func _bleed(sim: AmbientSim, at: Vector2, push: Vector2, born: float, crushed: bool) -> void:
-	var end: Vector2 = at + push
-	var wet: float = 1.0 + VfxManager.RAIN_SPREAD * clampf(WeatherManager.rain, 0.0, 1.0)
-	if push.length() > 0.5:
-		_mark(Mark.SMEAR, sim, at + push * 0.5, Vector2(_rng.randf_range(1.0, 1.8), push.length() + 2.0), push, born, AmbientSim.FLUNG)
-	if crushed:
-		_mark(Mark.SPLAT, sim, at, Vector2.ONE * _rng.randf_range(3.0, 5.5), _any(), born, 0.15)
-	if crushed or _rng.randf() < 0.35:
-		_mark(Mark.BITS, sim, end, Vector2.ONE * _rng.randf_range(2.0, 3.5), _any(), born, 0.1)
-	_mark(Mark.POOL, sim, end, Vector2.ONE * _rng.randf_range(1.6, 3.0) * wet, _any(), born + AmbientSim.FLUNG * 0.5, _rng.randf_range(4.0, 9.0))
-
-
-func _any() -> Vector2:
-	return Vector2.from_angle(_rng.randf() * TAU)
-
-
-## Leaves a mark `size` m (across, along) in the middle `p`, its length along
-## `way`, that takes `time` s from `born` on.
-func _mark(mark: Mark, sim: AmbientSim, p: Vector2, size: Vector2, way: Vector2, born: float, time: float, gone: float = 0.0) -> void:
-	var kind: float = 1.0 if mark == Mark.SMEAR else (2.0 if mark == Mark.TYRES else 0.0)
-	_put(Kind.BLOOD, PackedFloat32Array([atan2(way.x, way.y), float(LAYERS[mark].x + _rng.randi() % LAYERS[mark].y), kind, p.x,
-		size.x, size.y, born, sim.floor_at(p), maxf(time, 0.01), gone, 0.0, p.y]))
+		_printed.append(PackedFloat32Array([t[0], sim.floor_at(Vector2(t[0], t[1])), t[1], t[2], t[3], t[4] + t[5], t[6]]))
 
 
 func _put(kind: Kind, row: PackedFloat32Array) -> Block:
@@ -157,6 +107,48 @@ func send(most: int) -> void:
 			mm.visible_instance_count = b.count
 
 
+## Lets those bleed whose time has come by `now` (the crowds' clock).
+func pour(now: float) -> void:
+	var eye: Vector3 = VfxManager.blood._eye() - WorldOrigin.offset
+	for k: int in range(_bled.size() - 1, -1, -1):
+		if _bled[k][5] <= now:
+			_bleed(_bled[k], eye)
+			_bled.remove_at(k)
+	for k: int in range(_printed.size() - 1, -1, -1):
+		var t: PackedFloat32Array = _printed[k]
+		if t[5] <= now:
+			var way := Vector3(t[3] - t[0], 0.0, t[4] - t[2])
+			_smear(Vector3(t[0], t[1], t[2]), way, 1.0, 0.6, t[6])
+			_printed.remove_at(k)
+
+
+## One flung by a car is dragged along and sprays ahead; one crushed bursts.
+func _bleed(r: PackedFloat32Array, eye: Vector3) -> void:
+	var at := Vector3(r[0], r[1], r[2])
+	var push := Vector3(r[3], 0.0, r[4])
+	var crushed: bool = r[6] > 0.0
+	var rest: float = HOLDS * _rng.randf_range(0.7, 1.4)
+	var from: Vector3 = to_global(at + Vector3.UP * (0.4 if crushed else 1.1))
+	for i: int in 3 if crushed else 2:
+		var v: Vector3 = (Vector3.FORWARD.rotated(Vector3.UP, _rng.randf() * TAU) * _rng.randf_range(5.0, 11.0) if crushed
+			else push / AmbientSim.FLUNG * _rng.randf_range(0.5, 1.1) + Vector3(_rng.randfn(), 0.0, _rng.randfn()) * 1.5) + Vector3.UP * _rng.randf_range(2.0, 6.0)
+		var part: float = rest * _rng.randf_range(0.12, 0.25)
+		rest -= part
+		if from.distance_to(eye) < FLIES:
+			VfxManager.squirt(from, v, part, 1.6, 0.1)
+		else:
+			VfxManager.spill(to_global(at) + (v * 0.4) * Vector3(1.0, 0.0, 1.0), v * 0.6 + Vector3.DOWN * 9.0, part)
+	if push.length() > 1.0:
+		_smear(at + push * 0.15, push * 0.95, _rng.randf_range(0.35, 0.6), 1.0)
+	VfxManager.spill(to_global(at + push), Vector3.DOWN * 2.0, rest)
+
+
+func _smear(at: Vector3, way: Vector3, wide: float, wet: float, gone: float = -1.0) -> void:
+	if Settings.gore != Settings.Gore.OFF and way.length_squared() > 0.01:
+		VfxManager.blood.mark(BloodField.Kind.SMEAR, to_global(at), Vector3.UP, way, 1.0, wide, 0.0, _rng.randi() % 60000,
+			way.length(), wet, gone, 0.45, wide)
+
+
 func _draw_block(b: Block) -> void:
 	var box := AABB(Vector3(b.tile.x * TILE - 16.0, -1.0, b.tile.y * TILE - 16.0), Vector3(TILE + 32.0, 4.0, TILE + 32.0))
 	for far: bool in [false, true]:
@@ -165,8 +157,7 @@ func _draw_block(b: Block) -> void:
 		var mmi: MultiMeshInstance3D = instances(far_meshes[b.kind] if far else meshes[b.kind], BLOCK, box)
 		mmi.name = "%s%d%s" % [Kind.keys()[b.kind], _blocks.find(b), "Far" if far else ""]
 		mmi.set_meta(&"kind", b.kind)
-		mmi.visible = b.kind != Kind.BLOOD or Settings.gore == Settings.Gore.FULL
-		if b.kind == Kind.BLOOD or far:
+		if far:
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if far_meshes[b.kind]:
 			mmi.visibility_range_begin = NEAR if far else 0.0

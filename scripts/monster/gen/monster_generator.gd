@@ -197,7 +197,7 @@ static func _scale(s: MonsterStats, sc: SizeClass) -> void:
 	s.walk_crush_damage *= sc.building_damage_mult
 	s.charge_crush_damage *= sc.building_damage_mult
 	s.transition_smash_damage *= sc.building_damage_mult
-	for f: StringName in [&"pool_size", &"sever_pool_size", &"death_pool_size", &"death_crush_radius"]:
+	for f: StringName in [&"death_crush_radius"]:
 		s.set(f, float(s.get(f)) * b)
 	_mul(s, &"attack_interval", sc.attack_interval_mult)
 

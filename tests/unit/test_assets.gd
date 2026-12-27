@@ -228,14 +228,10 @@ func test_a2_materials_skies_decals_and_texture_budgets() -> void:
 			tex_checked += 1
 	assert_gte(tex_checked, 40, "verified >= 40 A2 textures (%d)" % tex_checked)
 
-	# Real decals load and Gore Off still blocks organic decals.
+	# Real decals load.
 	var scorch_tex: Texture2D = VfxManager._decal_texture(&"scorch")
 	assert_not_null(scorch_tex, "real scorch decal loads")
 	assert_eq(scorch_tex.get_size(), Vector2(512.0, 512.0), "scorch decal is 512x512 real texture")
-	var saved_gore: int = Settings.gore
-	Settings.gore = Settings.Gore.OFF
-	assert_null(VfxManager.decal(&"blood", Vector3.ZERO, Vector3.UP, 2.0), "Gore Off blocks blood decal")
-	Settings.gore = saved_gore
 
 
 func test_a3_audio_core_formats_peaks_and_variants() -> void:
@@ -629,12 +625,11 @@ func test_a8_vfx_footage_shockwave_and_gore_off() -> void:
 	assert_eq((qm.material as ShaderMaterial).shader, EffectLibrary.PUFF_SHADER, "an explosion's dust wears the footage")
 	assert_eq(exp_node.find_children("*", "MeshInstance3D", true, false).size(), 0, "no dome round an explosion (user request)")
 
-	# Gore Off still suppresses organic blood VFX & decals.
+	# Gore Off still suppresses blood.
 	var saved_gore: int = Settings.gore
 	Settings.gore = Settings.Gore.OFF
-	assert_eq(VfxManager.resolve(&"blood_puff"), &"pale_sparks", "Gore Off swaps blood_puff to pale_sparks")
-	assert_eq(VfxManager.resolve(&"blood_mist"), &"", "Gore Off suppresses blood_mist")
-	assert_eq(VfxManager.resolve(&"blood_fountain"), &"spark_fountain", "Gore Off swaps blood_fountain to spark_fountain")
+	assert_eq(VfxManager.resolve(&"puff"), &"pale_sparks", "Gore Off swaps puff to pale_sparks")
+	assert_eq(VfxManager.resolve(&"mist"), &"", "Gore Off suppresses mist")
 	Settings.gore = saved_gore
 
 

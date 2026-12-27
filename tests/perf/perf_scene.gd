@@ -119,11 +119,11 @@ func _load() -> void:
 					return
 				if f % 6 == 0:
 					VfxManager.spray(bursts[rng.randi() % bursts.size()], c + Vector3(rng.randf_range(-20.0, 20.0), rng.randf_range(-15.0, 15.0), rng.randf_range(-20.0, 20.0)),
-						Vector3(rng.randf_range(-1.0, 1.0), 1.0, rng.randf_range(-1.0, 1.0)).normalized(), rng.randf_range(1.0, 2.5), null, arena.mech.global_position)
+						Vector3(rng.randf_range(-1.0, 1.0), 1.0, rng.randf_range(-1.0, 1.0)).normalized(), rng.randf_range(1.0, 2.5), Vector3.ZERO, arena.mech.global_position)
 				if f % 240 == 0:
-					VfxManager.spray(&"arterial", c, Vector3(rng.randf_range(-1.0, 1.0), 0.4, rng.randf_range(-1.0, 1.0)).normalized(), mon.spray_scale(), mon)
+					mon.blood.open(&"core", mon, c, Vector3(rng.randf_range(-1.0, 1.0), 0.4, rng.randf_range(-1.0, 1.0)), 5.0 * mon.spray_scale())
 				if f % 480 == 0:
-					VfxManager.spray(&"blood_storm", mon.global_position, Vector3.DOWN, mon.spray_scale()))
+					VfxManager.spray(&"blood_storm", c, Vector3.UP, mon.spray_scale()))
 		&"fire_spread_forest":
 			var m: Vector3 = arena.mech.global_position
 			for i: int in 6:

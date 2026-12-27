@@ -72,7 +72,7 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 		Events.monster_part_broken.emit(id)
 	var kind: int = int((PARTS[id] as Array)[2])
 	if kind != DamageInfo.Hit.ARMOR:
-		VfxManager.spawn(&"blood_puff", info.position, -info.direction, clampf(sqrt(info.amount / 100.0), 0.3, 3.0))
+		VfxManager.spawn(&"puff", info.position, -info.direction, clampf(sqrt(info.amount / 100.0), 0.3, 3.0))
 	return kind
 
 

@@ -24,15 +24,14 @@ extends RefCounted
 ## is slowed by the air: `drag` (1/m: a jet of speed v halves it in v's own
 ## log 2 / drag metres), rises at `rise` m/s once spent and drifts with the wind.
 
-const ORGANIC: Array[StringName] = [&"blood_puff", &"blood_spray", &"gore_chunks", &"bone_shards", &"blood_fountain", &"wound_ooze", &"blood_mist"]
+const ORGANIC: Array[StringName] = [&"gore_chunks", &"bone_shards"]
 ## Gibs: none under gore Reduced (spec v2.2 3.10).
 const GIBS: Array[StringName] = [&"gore_chunks", &"bone_shards"]
 ## EffectBudget categories (spec v2.3 7.2); unlisted ones are dust.
 const CATEGORY: Dictionary = {
 	&"muzzle_flash": &"fire", &"muzzle_blast": &"fire", &"plasma_flash": &"fire", &"launch_blast": &"smoke", &"sparks": &"sparks", &"pale_sparks": &"sparks", &"shield_hit": &"sparks",
 	&"electric_arcs": &"sparks", &"cockpit_sparks": &"sparks", &"spark_fountain": &"sparks", &"oil_spray": &"sparks", &"car_crash": &"sparks",
-	&"blood_puff": &"blood", &"blood_spray": &"blood", &"blood_mist": &"blood", &"gore_chunks": &"blood",
-	&"bone_shards": &"blood", &"wound_ooze": &"blood", &"blood_fountain": &"blood", &"acid_splash": &"blood", &"acid_boil": &"blood",
+	&"gore_chunks": &"blood", &"bone_shards": &"blood", &"acid_splash": &"blood", &"acid_boil": &"blood",
 	&"explosion": &"fire", &"explosion_large": &"fire", &"plasma_burst": &"fire", &"flame_burst": &"fire", &"flame_spit": &"fire", &"flame_jet": &"fire", &"flame_roll": &"fire", &"fire_breath": &"fire", &"fire": &"fire",
 	&"dust_column": &"smoke", &"smoke_column": &"smoke", &"smoke_screen": &"smoke", &"fire_tongues": &"fire", &"fire_embers": &"sparks", &"steam": &"smoke", &"acid_fumes": &"smoke", &"coolant_spray": &"smoke",
 	&"missile_trail": &"trails", &"shell_trail": &"trails", &"plasma_trail": &"trails", &"acid_trail": &"trails", &"gun_smoke": &"smoke",
@@ -63,9 +62,6 @@ const STRETCH: Vector2 = Vector2(0.5, 1.5)
 const RING_SPEED: float = 60.0  ## how fast the front of a "shock_ring" runs at scale 1
 const SPLASH: Dictionary = {"amount": 24, "life": 0.4, "vel": [0.5, 2.0], "spread": 30.0, "gravity": 4.0,
 	"scale": [0.6, 1.4], "curve": "none", "sprite": &"splash", "alpha": [1.0, 0.8]}
-## The blood a flying chunk drips behind it (sub-emitter at a constant rate).
-const DRIP: Dictionary = {"life": 0.6, "vel": [0.2, 1.5], "spread": 180.0, "gravity": 20.0, "scale": [0.12, 0.3],
-	"curve": "none", "sprite": &"strands", "fluid": &"blood", "alpha": [1.0, 0.7]}
 ## The smoke a burning piece of an explosion draws after it.
 ## ponytail: a piece leaves one puff per drawn frame, so below some 24 frames a
 ## second gaps show; a particle shader that lays them by distance would not mind.
@@ -160,14 +156,6 @@ const SPECS: Dictionary = {
 		{"amount": 34, "life": 0.55, "vel": [12.0, 44.0], "spread": 58.0, "gravity": 25.0, "scale": [0.12, 0.28], "curve": "shrink", "colors": [Color(1.0, 0.8, 0.5), Color(1.0, 0.38, 0.08, 0.0)], "blend": "add", "energy": 6.0, "streak": true, "collide": true, "bounce": 0.4, "fb": &"sparks"}]},
 	&"pale_sparks": {"pool": 24, "layers": [
 		{"amount": 18, "life": 0.5, "vel": [8.0, 30.0], "spread": 55.0, "gravity": 20.0, "scale": [0.12, 0.28], "curve": "shrink", "colors": [Color(0.8, 0.9, 1.0), Color(0.4, 0.5, 0.9, 0.0)], "blend": "add", "energy": 6.0, "streak": true, "fb": &"sparks"}]},
-	&"blood_puff": {"pool": 24, "layers": [
-		{"amount": 16, "life": 0.9, "vel": [6.0, 20.0], "spread": 45.0, "gravity": 18.0, "scale": [0.25, 0.7], "curve": "none", "sprite": &"strands", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true},
-		{"amount": 4, "life": 0.45, "vel": [1.0, 5.0], "spread": 50.0, "gravity": 4.0, "scale": [1.5, 3.5], "curve": "puff", "sprite": &"star", "fluid": &"blood", "alpha": [0.9, 0.0]}]},
-	&"blood_spray": {"pool": 12, "layers": [
-		{"amount": 70, "life": 1.8, "vel": [14.0, 42.0], "spread": 35.0, "gravity": 26.0, "scale": [0.4, 1.2], "curve": "none", "sprite": &"strands", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true},
-		{"amount": 12, "life": 2.0, "vel": [2.0, 6.0], "spread": 90.0, "gravity": 1.5, "scale": [4.0, 9.0], "curve": "grow", "sprite": &"fine", "fluid": &"blood", "alpha": [0.9, 0.0], "sphere": 2.0}]},
-	&"blood_mist": {"pool": 8, "layers": [
-		{"amount": 20, "life": 2.5, "vel": [1.0, 5.0], "spread": 180.0, "gravity": 1.0, "scale": [6.0, 14.0], "curve": "grow", "sprite": &"fine", "fluid": &"blood", "alpha": [0.9, 0.0], "sphere": 4.0}]},
 	&"gore_chunks": {"pool": 8, "layers": [
 		{"amount": 24, "life": 2.5, "vel": [10.0, 30.0], "spread": 60.0, "gravity": 30.0, "scale": [0.8, 2.0], "curve": "none", "gib": &"flesh", "collide": true}]},
 	&"bone_shards": {"pool": 10, "layers": [
@@ -248,8 +236,6 @@ const SPECS: Dictionary = {
 	&"water_hit": {"pool": 24, "layers": [
 		{"amount": 8, "life": 0.8, "vel": [7.0, 20.0], "spread": 5.0, "gravity": 24.0, "scale": [0.7, 1.6], "curve": "puff", "sprite": &"sheet", "fluid": &"water", "alpha": [0.85, 0.0]},
 		{"amount": 14, "life": 1.0, "vel": [8.0, 21.0], "spread": 13.0, "gravity": 24.0, "scale": [0.08, 0.3], "curve": "none", "sprite": &"drops", "fluid": &"water", "alpha": [0.8, 0.8]}]},
-	&"wound_ooze": {"pool": 16, "layers": [
-		{"amount": 6, "life": 1.4, "vel": [1.0, 4.0], "spread": 40.0, "gravity": 14.0, "scale": [0.3, 0.8], "curve": "none", "sprite": &"strands", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true}]},
 	&"dust_column": {"pool": 8, "layers": [
 		{"amount": 34, "life": 15.0, "vel": [12.0, 46.0], "spread": 28.0, "drag": 0.03, "rise": 2.2, "scale": [22.0, 48.0], "curve": "swell", "puff": &"billow", "from": 0.35, "colors": [Color(0.52, 0.48, 0.43, 0.0), Color(0.52, 0.48, 0.43, 0.85), Color(0.5, 0.47, 0.43, 0.45), Color(0.49, 0.46, 0.43, 0.0)], "sphere": 12.0, "soft": 6.0}]},
 	&"smoke_screen": {"pool": 3, "layers": [
@@ -293,7 +279,6 @@ const CONTINUOUS: Dictionary = {
 	&"fire_tongues": {"amount": 11, "life": 1.0, "vel": [1.0, 4.0], "spread": 6.0, "drag": 0.2, "rise": 3.0, "scale": [2.0, 3.8], "curve": "puff", "puff": &"tongue", "tall": 2.0, "turn": 8.0, "heat": 3.5, "cool": [0.5, 1.0], "colors": [Color(0.1, 0.09, 0.09, 0.0), Color(0.1, 0.09, 0.09, 0.3), Color(0.12, 0.11, 0.11, 0.0)], "box": Vector3(2.0, 0.5, 2.0)},
 	&"fire_embers": {"amount": 30, "life": 4.0, "vel": [3.0, 9.0], "spread": 25.0, "gravity": -2.0, "scale": [0.06, 0.15], "curve": "shrink", "colors": [Color(1.0, 0.75, 0.3), Color(1.0, 0.35, 0.05, 0.0)], "blend": "add", "energy": 6.0, "sphere": 2.0, "damping": 0.3},
 	&"smoke_column": {"amount": 26, "life": 10.0, "vel": [6.0, 14.0], "spread": 12.0, "drag": 0.03, "rise": 6.0, "carry": 0.2, "scale": [11.0, 27.0], "curve": "swell", "puff": &"billow", "from": 0.4, "colors": [Color(0.09, 0.085, 0.08, 0.0), Color(0.09, 0.085, 0.08, 0.85), Color(0.15, 0.145, 0.14, 0.5), Color(0.22, 0.21, 0.2, 0.0)], "sphere": 5.0, "soft": 4.0},
-	&"blood_fountain": {"amount": 90, "life": 1.8, "vel": [12.0, 26.0], "spread": 18.0, "gravity": 24.0, "scale": [0.4, 1.1], "curve": "none", "sprite": &"strands", "fluid": &"blood", "alpha": [1.0, 1.0], "splash": true, "pulse": true},
 	&"spark_fountain": {"amount": 50, "life": 0.6, "vel": [10.0, 26.0], "spread": 25.0, "gravity": 18.0, "scale": [0.12, 0.3], "curve": "shrink", "colors": [Color(0.8, 0.9, 1.0), Color(0.3, 0.5, 1.0, 0.0)], "blend": "add", "energy": 6.0, "pulse": true, "streak": true, "fb": &"sparks"},
 	&"coolant_spray": {"amount": 46, "life": 1.0, "vel": [16.0, 34.0], "spread": 10.0, "drag": 0.16, "rise": -0.8, "scale": [0.8, 2.6], "curve": "swell", "puff": &"wisp", "colors": [Color(0.88, 0.94, 0.98, 0.8), Color(0.88, 0.92, 0.96, 0.4), Color(0.88, 0.92, 0.96, 0.0)]},
 	&"rain": {"amount": 2500, "life": 1.2, "vel": [55.0, 65.0], "spread": 3.0, "gravity": 0.0, "scale": [0.08, 0.12], "curve": "none", "colors": [Color(0.7, 0.75, 0.8, 0.45), Color(0.7, 0.75, 0.8, 0.45)], "blend": "mix", "dir": Vector3(0.1, -1, 0), "box": Vector3(90, 2, 90)},
@@ -602,9 +587,6 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 		m.sub_emitter_amount_at_collision = 1
 		var sl: Dictionary = SPLASH.duplicate()
 		sl["fluid"] = fluid_id
-		if fluid_id == &"blood":
-			sl["sprite"] = &"star"
-			sl["curve"] = "puff"
 		var sub: GPUParticles3D = make_particles(sl, particle_mult, false)
 		sub.name = "Splash"
 		sub.visibility_aabb = p.visibility_aabb
@@ -615,10 +597,10 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 		m.collision_mode = ParticleProcessMaterial.COLLISION_RIGID
 		m.collision_bounce = float(layer.get("bounce", 0.05))
 		m.collision_friction = 0.9
-	if float(layer.get("drip", 0.0)) > 0.0:  # chunks: a blood trail behind each, or what "drips" says
+	if float(layer.get("drip", 0.0)) > 0.0:  # what it leaves behind it
 		m.sub_emitter_mode = ParticleProcessMaterial.SUB_EMITTER_CONSTANT
 		m.sub_emitter_frequency = float(layer["drip"])
-		var dl: Dictionary = (layer.get("drips", DRIP) as Dictionary).duplicate()
+		var dl: Dictionary = (layer["drips"] as Dictionary).duplicate()
 		dl["amount"] = maxi(8, int(float(layer["amount"]) * float(layer["drip"]) * minf(float(dl["life"]), float(layer["life"]))))
 		var drip: GPUParticles3D = make_particles(dl, particle_mult, false)
 		drip.name = "Drip"

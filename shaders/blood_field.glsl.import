@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bo0mbttow5qng"
+path="res://.godot/imported/blood_field.glsl-48a7d0de968e3091d520b82d1e8bc1f2.res"
+
+[deps]
+
+source_file="res://shaders/blood_field.glsl"
+dest_files=["res://.godot/imported/blood_field.glsl-48a7d0de968e3091d520b82d1e8bc1f2.res"]
+
+[params]
+

@@ -1,0 +1,324 @@
+extends GutTest
+## Physical blood (spec v2.9 10): every cubic metre poured is somewhere (in
+## the air, dried on, running, in pools, on the mech, off the map); a parcel
+## flies by gravity, drag and wind and lands where that takes it; its mark
+## tells the angle and force it came with; it runs down walls, round their
+## edges and drips; pools spread; a body holds only so much of it and its
+## wounds beat, clot and run dry; Off removes it, Reduced halves it and stops
+## it flowing; nothing that lies there is ever deleted.
+
+var _gore: int
+var _wind: Vector2
+var _detail: float
+
+
+func before_each() -> void:
+	_gore = Settings.gore
+	_wind = WeatherManager.wind
+	_detail = VfxManager.flow.detail
+	WeatherManager.wind = Vector2.ZERO
+	_set_gore(Settings.Gore.FULL)
+	VfxManager.clear()
+	_block(Vector3(800.0, 2.0, 800.0), Vector3(0.0, -1.0, 0.0))
+
+
+func after_each() -> void:
+	WeatherManager.wind = _wind
+	_set_gore(_gore)
+	VfxManager.flow.detail = _detail
+	VfxManager.clear()
+
+
+func _block(size: Vector3, at: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = Layers.WORLD
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	cs.shape = box
+	body.add_child(cs)
+	body.position = at
+	add_child_autofree(body)
+
+
+func _set_gore(level: int) -> void:
+	Settings.gore = level
+	Settings.changed.emit()
+
+
+## m3 that is in none of the places it can be.
+func _missing() -> float:
+	var g: BloodGouts = VfxManager.gouts
+	var f: BloodFlow = VfxManager.flow
+	return g.poured - g.airborne - g.on_mech - g.lost - f.landed - f.running - f.pooled
+
+
+func _kinds(kind: BloodField.Kind) -> Array[int]:
+	var out: Array[int] = []
+	for id: int in VfxManager.blood.count():
+		if int(VfxManager.blood.marks[id * BloodField.FLOATS + 3]) == kind:
+			out.append(id)
+	return out
+
+
+func _mark(id: int, k: int) -> float:
+	return VfxManager.blood.marks[id * BloodField.FLOATS + k]
+
+
+func test_every_drop_poured_is_somewhere() -> void:
+	_block(Vector3(20.0, 12.0, 4.0), Vector3(0.0, 6.0, -10.0))
+	for id: StringName in [&"fan", &"curtain", &"exit"] as Array[StringName]:
+		VfxManager.spray(id, Vector3(0.0, 10.0, 0.0), Vector3(0.0, 0.5, -1.0).normalized(), 1.5)
+	var poured: float = VfxManager.gouts.poured
+	assert_gt(poured, 5.0)
+	for i: int in 6:
+		await wait_seconds(0.7)
+		assert_almost_eq(_missing(), 0.0, poured * 0.001, "after %.1f s" % ((i + 1) * 0.7))
+	assert_eq(VfxManager.gouts.poured, poured, "drips are not counted twice")
+	assert_gt(VfxManager.flow.pooled, 0.1, "it gathers in pools")
+	assert_false(_kinds(BloodField.Kind.RUN).is_empty(), "and runs down the wall")
+
+
+func test_a_parcel_flies_as_gravity_drag_and_wind_take_it() -> void:
+	WeatherManager.wind = Vector2(8.0, 0.0)
+	var g: BloodGouts = VfxManager.gouts
+	g._blow()
+	g.throw(Vector3(0.0, 20.0, 0.0), Vector3(0.0, 0.0, -20.0), 0.2, 1.0, 0.1)
+	var i: int = posmod(g._next - 1, BloodGouts.MAX)
+	# The same way, worked out step by step.
+	var at := Vector3(0.0, 20.0, 0.0)
+	var v := Vector3(0.0, 0.0, -20.0)
+	var k: float = g._drag[i]
+	for s: int in 1000:
+		v += (Vector3(8.0, 0.0, 0.0) - v) * k * 0.001 + Vector3.DOWN * BloodGouts.GRAVITY * 0.001
+		at += v * 0.001
+	assert_lt(g._at(i, 1.0).distance_to(at), 0.05, "after a second it is where the steps end")
+	assert_gt(g._at(i, 1.0).x, 0.1, "the wind takes it along")
+	assert_gt(BloodGouts.drag_of(0.02), BloodGouts.drag_of(0.2) * 4.0, "small drops are slowed far more than big ones")
+	await wait_seconds(2.0)
+	assert_eq(_kinds(BloodField.Kind.SPLAT).size(), 1, "and it lands")
+	assert_almost_eq(_mark(0, 1), 0.0, 0.05, "on the ground")
+
+
+func test_a_mark_tells_how_it_came() -> void:
+	var f: BloodFlow = VfxManager.flow
+	f.land(Vector3.ZERO, Vector3.UP, Vector3.DOWN * 20.0, 0.1, 0.05, 1.0, 3)
+	f.land(Vector3(20.0, 0.0, 0.0), Vector3.UP, Vector3(20.0, -5.0, 0.0), 0.1, 0.05, 1.0, 3)
+	f.land(Vector3(40.0, 0.0, 0.0), Vector3.UP, Vector3.DOWN * 2.0, 0.1, 0.05, 1.0, 3)
+	var s: Array[int] = _kinds(BloodField.Kind.SPLAT)
+	assert_almost_eq(_mark(s[0], 11), 1.0, 0.001, "straight down: round")
+	assert_almost_eq(_mark(s[1], 11), 1.0 / sin(atan(0.25)), 0.01, "at a slant: as long as the angle's sine says")
+	assert_almost_eq(_mark(s[1], 8), 1.0, 0.001, "and it points the way it went")
+	assert_gt(_mark(s[0], 16), _mark(s[2], 16) * 3.0, "what comes down hard bursts")
+	var seen: Dictionary = {}
+	for k: int in 200:
+		seen[BloodGouts.pattern(k)[0]] = true
+	assert_eq(seen.size(), 200, "no two seeds make the same splat")
+
+
+func test_drops_hold_what_the_parcel_holds() -> void:
+	for v: float in [0.01, 0.3, 2.0] as Array[float]:
+		var size: float = BloodGouts.drop_size(7, v)
+		var sum: float = 0.0
+		for d: Vector4 in BloodGouts.pattern(7):
+			sum += 4.18879 * pow(size * d.w, 3.0)
+		assert_almost_eq(sum, v, v * 0.001)
+
+
+func test_it_runs_down_a_wall_and_drips_off_a_ledge() -> void:
+	_block(Vector3(20.0, 10.0, 4.0), Vector3(0.0, 15.0, -10.0))  # a wall that ends 10 m up
+	VfxManager.flow.land(Vector3(0.0, 11.0, -8.0), Vector3.BACK, Vector3(0.0, -4.0, -20.0), 0.3, 0.06, 0.6, 9)
+	VfxManager.gouts.poured += 0.3
+	var runs: Array[int] = _kinds(BloodField.Kind.RUN)
+	assert_between(runs.size(), 1, 4, "its biggest drops run on")
+	await wait_seconds(3.0)
+	assert_gt(_mark(runs[0], 16), 0.5, "down the wall")
+	assert_almost_eq(_mark(runs[0], 9), -1.0, 0.001)
+	assert_gt(_kinds(BloodField.Kind.SPLAT).size(), 1, "and off its lower edge onto the ground")
+	assert_almost_eq(_missing(), 0.0, 0.001)
+
+
+func test_pools_join_and_spread() -> void:
+	var f: BloodFlow = VfxManager.flow
+	f._gather(Vector3.ZERO, Vector3.UP, 0.5)
+	f._gather(Vector3(0.6, 0.0, 0.0), Vector3.UP, 0.5)
+	assert_eq(_kinds(BloodField.Kind.POOL).size(), 1, "what comes down in a pool joins it")
+	await wait_seconds(1.0)
+	var soon: float = _mark(0, 16)
+	await wait_seconds(2.0)
+	assert_gt(_mark(0, 16), soon * 1.2, "it spreads")
+	assert_lte(_mark(0, 16), BloodFlow.pool_width(1.0) + 0.001, "as far as there is blood for it")
+
+
+func test_a_body_holds_only_so_much() -> void:
+	var stats := load("res://data/monster/monster_stats.tres") as MonsterStats
+	var b := BloodModel.new(stats)
+	var node := Node3D.new()
+	add_child_autofree(node)
+	b.open(&"core", node, Vector3.ZERO, Vector3.UP, 6.0)
+	var high: float = 0.0
+	var low: float = INF
+	for i: int in 60:
+		high = maxf(high, b.flow(b.wounds[0]))
+		low = minf(low, b.flow(b.wounds[0]))
+		b.tick(1.0 / 60.0)
+	assert_gt(high, low * 2.0, "it comes in heartbeats")
+	assert_lt(b.left, b.full, "and out of what the body has")
+	b.open(&"core", node, Vector3(1.0, 0.0, 0.0), Vector3.UP, 1.0)
+	assert_eq(b.wounds.size(), 1, "a hit in a wound opens it further")
+	var out: float = 0.0
+	for i: int in 60 * 120:
+		b._beat = 0.25  # at its height, so that only clotting and pressure tell
+		for e: Array in b.tick(1.0 / 60.0):
+			out += e[1]
+	assert_true(b.wounds.is_empty(), "it clots")
+	assert_lt(out, b.full, "a body never bleeds more than it has")
+	for i: int in 200:
+		b.draw(b.full)
+	assert_lt(b.pressure(), 0.1, "emptied, nothing drives it any more")
+
+
+func test_gore_settings() -> void:
+	_set_gore(Settings.Gore.OFF)
+	for id: StringName in BloodEmissionProfile.IDS:
+		assert_eq(VfxManager.spray(id, Vector3(0.0, 10.0, 0.0), Vector3.UP), 0.0, "%s: Off removes all" % id)
+	VfxManager.squirt(Vector3.UP * 5.0, Vector3.UP, 0.5, 1.0, 0.1)
+	assert_eq(VfxManager.gouts.alive(), 0)
+	_set_gore(Settings.Gore.REDUCED)
+	for id: StringName in BloodEmissionProfile.IDS:
+		var p: BloodEmissionProfile = BloodEmissionProfile.get_profile(id)
+		var got: float = VfxManager.spray(id, Vector3(0.0, 10.0, 0.0), Vector3.UP)
+		assert_almost_eq(got, 0.0 if p.kind in BloodEmissionProfile.FULL_ONLY else p.volume * 0.5, 0.001, "%s on Reduced" % id)
+	VfxManager.clear()
+	VfxManager.squirt(Vector3.UP * 5.0, Vector3(90.0, 0.0, 0.0), 0.5, 1.0, 0.1)
+	assert_lte(VfxManager.gouts._speed[posmod(VfxManager.gouts._next - 1, BloodGouts.MAX)].length() ** 2 / BloodGouts.GRAVITY, 20.01, "no jet carries over 20 m")
+	VfxManager.clear()
+	VfxManager.flow.land(Vector3(0.0, 6.0, 0.0), Vector3.BACK, Vector3(0.0, 0.0, -20.0), 0.3, 0.06, 0.6, 9)
+	assert_true(_kinds(BloodField.Kind.RUN).is_empty(), "stains, but they do not run")
+	assert_eq(VfxManager.blood.count(), 1, "and they stay")
+	_set_gore(Settings.Gore.FULL)
+	for id: StringName in BloodEmissionProfile.IDS:
+		assert_gt(VfxManager.spray(id, Vector3(0.0, 10.0, 0.0), Vector3.UP), 0.0, "%s on Full" % id)
+
+
+func test_none_is_dropped_when_too_much_flies_at_once() -> void:
+	for i: int in 20:
+		VfxManager.spray(&"curtain", Vector3(i * 5.0, 10.0, 0.0), Vector3.UP, 1.0)
+	assert_gt(VfxManager.gouts._waiting.size(), 0, "some of it waits")
+	await wait_seconds(5.0)
+	assert_eq(VfxManager.gouts._waiting.size(), 0, "and leaves a moment later")
+	assert_almost_eq(_missing(), 0.0, VfxManager.gouts.poured * 0.001)
+
+
+func test_blood_is_never_deleted() -> void:
+	VfxManager.spray(&"fan", Vector3(5.0, 15.0, 5.0), Vector3.UP, 1.0)
+	await wait_seconds(4.0)
+	var field: BloodField = VfxManager.blood
+	var was: int = hash(field.marks)
+	var n: int = field.count()
+	assert_gt(n, 3)
+	# Its tiles give way to nearer ones, and come back as they were.
+	var slots: int = field._slots.size()
+	field._make_room()
+	assert_eq(field._slots.size(), maxi(slots - 64, 0))
+	assert_eq(hash(field.marks), was, "what lies there stays known")
+	field._bring_back()
+	assert_eq(field._slots.size(), slots, "and is shown again")
+	for k: int in field._slots:
+		assert_eq(field._due[k], field._on[k], "painted from all its marks")
+		assert_eq(field._table.get_pixelv(field._place(k)).b, float(field._slots[k] + 1), "where the shader looks for it")
+
+
+func test_wounds_severings_and_deaths_bleed() -> void:
+	var debris := Node3D.new()
+	add_child_autofree(debris)
+	var m := Monster.new()
+	m.debris_parent = debris
+	add_child_autofree(m)
+	await wait_physics_frames(2)
+	m.ai.frozen = true
+	var eye: Area3D = null
+	for a: Area3D in m.body.hitboxes[&"head"]:
+		if int(a.get_meta(&"zone_kind", -1)) == DamageInfo.Hit.WEAK:
+			eye = a
+	var before: Dictionary = VfxManager.spawned.duplicate()
+	Combat.hit(eye, DamageInfo.make(100.0, DamageInfo.Type.KINETIC, eye.global_position, Vector3.FORWARD, null))
+	assert_eq(_grew(before, &"exit"), 1, "a weak-point hit sprays out the far side")
+	assert_eq(m.blood.wounds.size(), 1, "and leaves a wound that goes on bleeding")
+	before = VfxManager.spawned.duplicate()
+	for i: int in 30:
+		Combat.hit(eye, DamageInfo.make(7.0, DamageInfo.Type.KINETIC, eye.global_position, Vector3.FORWARD, null))
+	assert_between(_grew(before, &"exit"), 1, 5, "bullets add up to a spray")
+	before = VfxManager.spawned.duplicate()
+	var left: float = m.blood.left
+	m.kill_part(&"left_arm")
+	assert_eq(_grew(before, &"curtain"), 1)
+	assert_eq(_grew(before, &"chunk_shower"), 1)
+	assert_lt(m.blood.left, left, "all of it comes out of the body")
+	var own: int = 0
+	for w: Dictionary in m.blood.wounds:
+		own += int(float(w["own"]) >= 0.0)
+	assert_eq(own, 1, "the torn-off arm bleeds what it has itself, the stump the body's")
+	m.model.phase = 4
+	before = VfxManager.spawned.duplicate()
+	m.kill_part(&"core")
+	assert_true(m.dead)
+	assert_eq(_grew(before, &"curtain"), 1)
+	assert_eq(_grew(before, &"blood_storm"), 1 if m.stats.size_class == &"large" else 0, "a Large death rains blood")
+	left = m.blood.left
+	await wait_physics_frames(30)
+	assert_lt(m.blood.left, left, "a corpse goes on bleeding")
+
+
+func _grew(before: Dictionary, id: StringName) -> int:
+	var key := StringName("spray_" + String(id))
+	return int(VfxManager.spawned.get(key, 0)) - int(before.get(key, 0))
+
+
+func test_a_gout_lands_on_the_glass_where_it_crosses_it() -> void:
+	var mech := Mech.new()
+	add_child_autofree(mech)
+	await wait_seconds(0.5)  # it settles on its feet
+	var was: Node3D = GameState.mech
+	GameState.mech = mech
+	var cab: Cockpit = mech.cockpit
+	var pane: GlassRegion = cab.glass_regions[0]
+	var mark: Vector3 = pane.local_center + pane.local_basis * Vector3(0.6, -0.3, 0.0)
+	# From 30 m ahead and 10 m up, there in a second.
+	var from: Vector3 = cab.to_global(mark + Vector3(4.0, 10.0, -30.0))
+	var g: BloodGouts = VfxManager.gouts
+	var k: float = BloodGouts.drag_of(BloodGouts.drop_size(5, 0.3))
+	var last := Vector3(0.0, -BloodGouts.GRAVITY / k, 0.0)
+	g._add([from, last + (cab.to_global(mark) - from - last) / BloodGouts.reach(k, 1.0), 0.3, 0.8, 0.1, 0.0, 5, k])
+	assert_true(cab.glass_state.is_clean())
+	await wait_seconds(1.3)
+	GameState.mech = was
+	assert_false(cab.glass_state.splats.is_empty(), "it lands on the glass")
+	if not cab.glass_state.splats.is_empty():
+		var s: Vector4 = cab.glass_state.splats[0]
+		assert_almost_eq((s.x - 0.5) * pane.size.x, 0.6, 0.1, "right where it came in")
+		assert_almost_eq((0.5 - s.y) * pane.size.y, -0.3, 0.1)
+		assert_eq(cab.glass_state.splat_ways[0].w, 0.0, "on that pane")
+		assert_gt(cab.glass_state.splat_ways[0].y, 0.0, "drawn out downwards, the way it fell")
+	assert_almost_eq(g.on_mech, 0.3, 0.001)
+
+
+func test_every_profile_loads_and_builds() -> void:
+	for id: StringName in BloodEmissionProfile.IDS:
+		var p: BloodEmissionProfile = BloodEmissionProfile.get_profile(id)
+		assert_not_null(p, "%s.tres exists" % id)
+		assert_gt(p.volume, 0.0)
+		var fx: Node3D = autofree(p.build(1.0))
+		assert_eq(fx.get_child_count(), p.layers().size())
+	assert_between(BloodEmissionProfile.get_profile(&"arterial").pulse_hz, 1.0, 2.0, "heartbeats (1 to 2 a second)")
+
+
+## Spec v2.9 3.1: no splat is drawn by hand; every shape comes out of the
+## shaders' physics.
+func test_no_drawn_splats() -> void:
+	for f: String in ["scripts/vfx/blood_field.gd", "scripts/vfx/blood_flow.gd", "scripts/vfx/blood_gouts.gd", "scripts/vfx/blood_emission_profile.gd",
+			"shaders/blood_field.glsl", "shaders/blood_overlay.gdshader", "shaders/blood_drops.gdshader"]:
+		var src: String = FileAccess.get_file_as_string("res://" + f)
+		assert_false(src.is_empty(), f)
+		for art: String in ["res://assets", "\"splat", "\"streak", "\"pool\"", "&\"strands\", \"fluid", "&\"fine\""]:
+			assert_false(src.contains(art), "%s uses %s" % [f, art])

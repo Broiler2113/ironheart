@@ -10,29 +10,16 @@ extends Node
 ## heightfield that follows the camera.
 
 const GORE_SUBSTITUTE: Dictionary = {
-	&"blood_puff": &"pale_sparks",
-	&"blood_spray": &"pale_sparks",
-	&"blood_mist": &"",
+	&"puff": &"pale_sparks",
+	&"fan": &"pale_sparks",
 	&"gore_chunks": &"sparks",
 	&"bone_shards": &"sparks",
-	&"wound_ooze": &"",
-	&"blood_fountain": &"spark_fountain",
 }
-const ORGANIC_DECALS: Array[StringName] = [&"blood", &"pool", &"streak", &"run"]
 ## Fluid decals: kind -> [texture name in EffectLibrary.BLOOD_DIR, variants,
 ## FluidProfile id].
 const FLUID_DECALS: Dictionary = {
-	&"blood": ["splat", 14, &"blood"], &"streak": ["streak", 7, &"blood"], &"pool": ["pool", 4, &"blood"], &"run": ["run", 4, &"blood"],
 	&"oil": ["splat", 14, &"oil"], &"acid_pool": ["pool", 4, &"acid"],
 }
-## A spray landing at least this big also leaves a streak along its path.
-const STREAK_FROM: float = 8.0
-## A gout's landing at least this big (m) pools in the low ground instead of splatting.
-const POOL_FROM: float = 7.0
-## One that comes in flatter than this (the share of its speed along the ground) is drawn out into a streak.
-const GRAZING: float = 0.75
-## How much wider blood pools spread in full rain.
-const RAIN_SPREAD: float = 0.8
 ## Sourced decal sets (tools/fetch_vfx.py).
 const DECAL_PATHS: Dictionary = {
 	&"crack": "res://assets/textures/decals/decal_crack.png",
@@ -75,9 +62,11 @@ var shot_lights: int = 0  ## lights the shots in flight carry (ProjectileManager
 ## v2.3 2.3; fires, the cockpit and the monster's core use the rest). A new
 ## flash takes over the oldest.
 var max_flashes: int = maxi(int(PerfBudgets.get_budgets().lights_shadowless / 3.0), 1)
-var gouts: BloodGouts = null  ## the strands of blood in the air, and where they land
+## Blood (spec v2.9): in the air, running and pooling, and all that lies.
+var gouts: BloodGouts = null
+var flow := BloodFlow.new()
+var blood: BloodField = null
 var _pulses: Array[Dictionary] = []  ## pulsing fountains: {p, t, dur, ratio}
-var _growing: Array[Dictionary] = []  ## spreading pools: {decal, t, dur, size}
 var _decals: Array[Decal] = []
 var _decal_next: int = 0
 var _decal_textures: Dictionary = {}
@@ -97,6 +86,10 @@ var _particle_mult: float = 1.0
 ## PerfGovernor knobs (spec v2.3 2.4): share of each spawn's particles, and
 ## of the budget's LOD distances effects keep (1 = all of them).
 var governor_particles: float = 1.0
+var governor_flow: float = 1.0:  ## how closely blood is followed once it has landed (BloodFlow.detail)
+	set(v):
+		governor_flow = v
+		flow.detail = v if Settings.gore == Settings.Gore.FULL else 0.0
 var effect_lod: float = 1.0
 ## Spec v2.3 7.2: live particles by category (sustained and peak from
 ## PerfBudgets times the tier's particle_mult) and the pooled dynamic lights.
@@ -129,6 +122,11 @@ func _ready() -> void:
 	add_child(stains)
 	gouts = BloodGouts.new()
 	add_child(gouts)
+	blood = BloodField.new()
+	add_child(blood)
+	gouts.flow = flow
+	flow.gouts = gouts
+	flow.field = blood
 	Settings.changed.connect(_on_settings_changed)
 	Events.origin_shifted.connect(_on_origin_shifted)
 	_on_settings_changed()
@@ -142,22 +140,15 @@ func _on_settings_changed() -> void:
 	budget.sustained = PerfBudgets.get_budgets().particles_sustained * q.particle_mult
 	budget.peak = PerfBudgets.get_budgets().particles_peak * q.particle_mult
 	_resize_decals(q.decal_cap)
-	if Settings.gore != Settings.Gore.FULL:
-		for d: Decal in _decals:
-			if ORGANIC_DECALS.has(d.get_meta(&"kind", &"") as StringName):
-				d.visible = false
-	for blocks: Array in _baked.values():
-		for mmi: MultiMeshInstance3D in blocks:
-			if ORGANIC_DECALS.has(mmi.get_meta(&"kind", &"") as StringName):
-				mmi.visible = Settings.gore == Settings.Gore.FULL
-
+	flow.detail = governor_flow if Settings.gore == Settings.Gore.FULL else 0.0
 
 ## The streaming world moved everything by -by: marks move with it.
 func _on_origin_shifted(by: Vector3) -> void:
 	for c: Node in get_children():
-		if c is Node3D and c != gouts:
+		if c is Node3D and c != gouts and c != blood:
 			(c as Node3D).global_position -= by
 	gouts.shift(by)
+	flow.shift(by)
 
 
 ## How much organic gore shows: 0 Off, REDUCED_RATIO Reduced, 1 Full. The
@@ -169,7 +160,7 @@ func gore_scale() -> float:
 ## Resolves what will actually be spawned for `effect` under the gore setting.
 ## Returns &"" when nothing organic may be shown.
 func resolve(effect: StringName) -> StringName:
-	if Settings.gore == Settings.Gore.OFF and EffectLibrary.is_organic(effect):
+	if Settings.gore == Settings.Gore.OFF and (EffectLibrary.is_organic(effect) or BloodEmissionProfile.IDS.has(effect)):
 		return GORE_SUBSTITUTE.get(effect, &"") as StringName
 	if Settings.gore == Settings.Gore.REDUCED and effect in EffectLibrary.GIBS:
 		return &""
@@ -181,6 +172,9 @@ func resolve(effect: StringName) -> StringName:
 func spawn(effect: StringName, pos: Vector3, dir: Vector3 = Vector3.UP, scale: float = 1.0, carry: Vector3 = Vector3.ZERO) -> void:
 	var name_resolved: StringName = resolve(effect)
 	if name_resolved == &"":
+		return
+	if BloodEmissionProfile.IDS.has(name_resolved):
+		spray(name_resolved, pos, dir, scale, carry)
 		return
 	if not EffectLibrary.has_effect(name_resolved):
 		push_warning("VfxManager.spawn: '%s' is no burst (a continuous effect is attached)" % name_resolved)
@@ -243,90 +237,77 @@ func _throw(p: GPUParticles3D, n: int, pos: Vector3, dir: Vector3, scale: float)
 			Color.WHITE, Color.WHITE, GPUParticles3D.EMIT_FLAG_POSITION | GPUParticles3D.EMIT_FLAG_VELOCITY)
 
 
-## A blood spray (spec v2.3 8): SprayProfile `id` at `pos` along `dir`
-## (world). `scale` is the wound's size and the hit's energy (1: a standard
-## hit): drops grow with it, launch speed with its square root (so arcs grow
-## with it), and a spray shows its whole droplet count from
-## SprayProfile.FULL_SCALE. A jet or shower (`duration`, else the profile's)
-## is its own node on `parent` (a stump's jet follows the body) and pulses
-## out; a burst is pooled. Its gouts (BloodGouts) are what lands. `shooter`:
-## where the shot came from, for an exit spray's back-splash. Null when the
-## gore setting or the budget leaves it out.
-func spray(id: StringName, pos: Vector3, dir: Vector3, scale: float = 1.0, parent: Node3D = null,
-		shooter: Vector3 = Vector3.INF, duration: float = -1.0) -> Node3D:
-	var prof: SprayProfile = SprayProfile.get_profile(id)
+## A burst of blood (spec v2.9 2.3): BloodEmissionProfile `id` out of `pos`
+## along `dir` (world). `scale` is the wound's size and the hit's energy (1: a
+## standard hit): its volume grows with the square, its launch speed with the
+## square root. `carry`: how fast what it comes out of moves. `shooter`: where
+## the shot came from, for an exit spray's back-splash. `volume` (m3), when
+## the body it leaves has no more to give (BloodModel). How much was thrown:
+## the budget thins the aerosol and the torn flesh, never the blood.
+func spray(id: StringName, pos: Vector3, dir: Vector3, scale: float = 1.0, carry: Vector3 = Vector3.ZERO,
+		shooter: Vector3 = Vector3.INF, volume: float = INF) -> float:
+	var prof: BloodEmissionProfile = BloodEmissionProfile.get_profile(id)
 	var reduced: bool = Settings.gore == Settings.Gore.REDUCED
-	if prof == null or Settings.gore == Settings.Gore.OFF or (reduced and prof.kind in SprayProfile.FULL_ONLY):
-		return null
-	var dur: float = prof.duration if duration < 0.0 else duration
-	var fx: Node3D = _spray_node(id, prof, dur, parent)
-	var storm: bool = prof.kind == &"storm"
+	if prof == null or Settings.gore == Settings.Gore.OFF or (reduced and prof.kind in BloodEmissionProfile.FULL_ONLY):
+		return 0.0
+	volume = minf(volume, prof.volume * scale * scale) * gore_scale()
+	var from := Transform3D(_basis_from_dir(dir), pos)
+	gouts.burst(prof, from, scale, volume, carry)
+	var fx: Node3D = _spray_node(id, prof)
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	var pri: EffectBudget.Priority = EffectBudget.Priority.HIGH if scale >= 2.0 else \
 			(EffectBudget.Priority.LOW if cam and cam.is_position_behind(pos) else EffectBudget.Priority.NORMAL)
-	var ratio: float = clampf(scale / SprayProfile.FULL_SCALE, 0.25, 1.0) * governor_particles * (REDUCED_RATIO if reduced else 1.0)
-	var share: float = budget.grant(&"blood", float(fx.get_meta(&"particles")) * ratio, dur + float(fx.get_meta(&"life")), pri,
-		cam.global_position.distance_to(pos) / maxf(effect_lod, 0.05) if cam else 0.0, fx.get_child(0) if dur > 0.0 else null)
-	if share <= 0.0:
-		if dur > 0.0:
-			fx.queue_free()
-		return null
-	ratio *= share
-	fx.global_transform = Transform3D(_basis_from_dir(Vector3.DOWN if storm else dir), pos + Vector3.UP * prof.height)
-	var w: Vector2 = WeatherManager.wind
+	var ratio: float = clampf(scale / BloodEmissionProfile.FULL_SCALE, 0.25, 1.0) * governor_particles * gore_scale()
+	var share: float = budget.grant(&"blood", float(fx.get_meta(&"particles")) * ratio, float(fx.get_meta(&"life")), pri,
+		cam.global_position.distance_to(pos) / maxf(effect_lod, 0.05) if cam else 0.0)
+	fx.global_transform = from
 	for c: Node in fx.get_children():
 		var p := c as GPUParticles3D
-		if p == null:
+		if share <= 0.0 or (reduced and p.name == &"Chunks"):  # Reduced: no gibs
+			p.emitting = false
 			continue
-		var off: bool = reduced and p.name == &"Chunks"  # Reduced: no gibs
 		var m := p.process_material as ParticleProcessMaterial
 		EffectLibrary.set_layer_scale(p, scale)
 		EffectLibrary.set_layer_velocity(p, sqrt(scale))
-		m.spread = float(m.get_meta(&"spread")) if storm else minf(float(m.get_meta(&"spread")) * sqrt(scale), 85.0)
-		if m.emission_shape == ParticleProcessMaterial.EMISSION_SHAPE_BOX:
-			m.emission_box_extents = (m.get_meta(&"box") as Vector3) * sqrt(scale)
-		var k: float = float(m.get_meta(&"wind"))
-		m.gravity = Vector3(w.x * k, m.gravity.y, w.y * k)
-		p.amount_ratio = 0.0 if off else ratio
-		if dur > 0.0:
-			_pulses.append({"p": p, "t": 0.0, "dur": dur, "ratio": p.amount_ratio, "hz": prof.pulse_hz, "decay": prof.decay, "v": sqrt(scale)})
-		else:
-			p.restart()
-		p.emitting = not off
+		EffectLibrary.blow(p, WeatherManager.wind)
+		m.spread = minf(float(m.get_meta(&"spread")) * sqrt(scale), 90.0)
+		p.amount_ratio = ratio * share
+		p.restart()
+		p.emitting = true
 	if prof.back_splash > 0.0 and shooter != Vector3.INF and pos.distance_to(shooter) < prof.back_range:
-		spray(&"fan", pos, (shooter - pos).normalized(), scale * prof.back_splash)
-	gouts.pour(prof, fx, scale, dur, share * (REDUCED_RATIO if reduced else 1.0))
+		volume += spray(&"fan", pos, (shooter - pos).normalized(), scale * prof.back_splash, carry)
 	var key := StringName("spray_" + String(id))
 	spawned[key] = int(spawned.get(key, 0)) + 1
-	return fx
+	return volume
 
 
-## A pooled burst, or a new jet on `parent` (here when none) that stops
-## after `dur` and goes once its last drops land.
-func _spray_node(id: StringName, prof: SprayProfile, dur: float, parent: Node3D) -> Node3D:
-	if dur > 0.0:
-		var jet: Node3D = prof.build(_particle_mult, false)
-		if parent:
-			parent.add_child(jet)
-		else:
-			add_child(jet)
-		var jid: int = jet.get_instance_id()  # an id, not the node: its parent may free it first
-		get_tree().create_timer(dur, false).timeout.connect(func() -> void:
-			var j := instance_from_id(jid) as Node3D
-			if j:
-				for c: Node in j.get_children():
-					if c is GPUParticles3D:
-						(c as GPUParticles3D).emitting = false)
-		get_tree().create_timer(dur + float(jet.get_meta(&"life")) + 0.5, false).timeout.connect(func() -> void:
-			var j := instance_from_id(jid) as Node3D
-			if j:
-				j.queue_free())
-		return jet
+## One parcel of blood leaves `from` at `speed` (BloodModel's wounds, what the
+## street does to people). Reduced: half of it, and no farther than 20 m.
+func squirt(from: Vector3, speed: Vector3, volume: float, stray: float, leave: float, aimed: float = 0.0) -> void:
+	if Settings.gore == Settings.Gore.OFF:
+		return
+	if Settings.gore == Settings.Gore.REDUCED:
+		speed = speed.limit_length(sqrt(20.0 * BloodGouts.GRAVITY))
+	gouts.throw(from, speed, volume * gore_scale(), stray, leave, 0.0, aimed)
+
+
+## Blood that is on the ground `at` at once, with the speed `way`.
+func spill(at: Vector3, way: Vector3, volume: float) -> void:
+	if Settings.gore == Settings.Gore.OFF:
+		return
+	var hit: Dictionary = ray(at + Vector3.UP * 1.5, at + Vector3.DOWN * 4.0)
+	volume *= gore_scale()
+	gouts.poured += volume
+	var s: int = RunRng.stream(&"fx").randi() % BloodGouts.SEEDS
+	flow.land(hit.get("position", at) as Vector3, hit.get("normal", Vector3.UP) as Vector3, way, volume, BloodGouts.drop_size(s, volume * 0.3), 0.5, s)
+
+
+func _spray_node(id: StringName, prof: BloodEmissionProfile) -> Node3D:
 	var key := StringName("spray_" + String(id))
 	if not _pools.has(key):
 		var nodes: Array[Node3D] = []
 		for i: int in maxi(prof.pool, 1):
-			var n: Node3D = prof.build(_particle_mult, true)
+			var n: Node3D = prof.build(_particle_mult)
 			add_child(n)
 			nodes.append(n)
 		_pools[key] = {"nodes": nodes, "next": 0}
@@ -334,22 +315,6 @@ func _spray_node(id: StringName, prof: SprayProfile, dur: float, parent: Node3D)
 	var nodes_p: Array = pool["nodes"]
 	pool["next"] = (int(pool["next"]) + 1) % nodes_p.size()
 	return nodes_p[(int(pool["next"]) + nodes_p.size() - 1) % nodes_p.size()] as Node3D
-
-
-## A gout meets the world (spec v2.3 8.2): it runs down a wall, pools in the
-## lowest ground nearby when it is a big one, is drawn out along its way when
-## it comes in flat, else splats. All of it bakes into the stain layer when it
-## leaves the decal pool.
-func blood_lands(pos: Vector3, n: Vector3, way: Vector3, size: float) -> void:
-	var flat: Vector3 = way.slide(n)
-	if absf(n.y) < 0.5:
-		decal(&"run", pos, n, size, Vector3.DOWN)
-	elif size >= POOL_FROM:
-		blood_pool(_low_point(pos, size * 0.5), size, 3.0)
-	elif flat.length() > way.length() * GRAZING:
-		decal(&"streak", pos + flat.normalized() * size * 0.4, n, size * 1.5, flat)
-	else:
-		decal(&"blood", pos, n, size)
 
 
 ## The lowest ground within `r` of `pos`, rubble heightfields included:
@@ -493,22 +458,15 @@ func live_emitters() -> Array[GPUParticles3D]:
 
 
 ## Places a decal from the capped pool (the oldest is reused). kind:
-## &"blood", &"streak", &"pool", &"oil" (fluids: a random sourced shape),
-## &"crack", &"scorch", &"acid". A streak's length runs along `along`.
-## Organic kinds need gore Full (Reduced has no persistent decals). Null
+## &"oil" (a fluid: a random sourced shape), &"crack", &"scorch", &"acid".
+## Its length runs along `along`. Blood is none of these: BloodField. Null
 ## when refused.
 func decal(kind: StringName, pos: Vector3, normal: Vector3, size: float, along: Vector3 = Vector3.ZERO) -> Decal:
-	if ORGANIC_DECALS.has(kind) and Settings.gore != Settings.Gore.FULL:
-		return null
 	if _decals.is_empty():
 		return null
 	var d: Decal = _decals[_decal_next]
 	_decal_next = (_decal_next + 1) % _decals.size()
 	_bake(d)
-	for i: int in _growing.size():
-		if _growing[i]["decal"] == d:
-			_growing.remove_at(i)
-			break
 	var aspect: float = 1.0
 	if FLUID_DECALS.has(kind):
 		aspect = _wet_through(d, kind)
@@ -558,43 +516,10 @@ func puddle(kind: StringName, parent: Node3D) -> Decal:
 	return d
 
 
-## Where a spray from `from` along `dir` comes down: a splat on the ground or
-## a roof below, and a big one also leaves a streak along its path. Stands
-## in for per-droplet collision callbacks.
-func blood_splat(from: Vector3, dir: Vector3, size: float) -> Decal:
-	return _land(&"blood", from, dir, size)
-
-
 ## Hydraulic oil from a mech hit (spec v2.2 3.9), on the ground below.
 func oil_splat(from: Vector3, size: float) -> Decal:
-	return _land(&"oil", from, Vector3.ZERO, size)
-
-
-func _land(kind: StringName, from: Vector3, dir: Vector3, size: float) -> Decal:
-	if ORGANIC_DECALS.has(kind) and Settings.gore != Settings.Gore.FULL:
-		return null
-	var flat := Vector3(dir.x, 0.0, dir.z)
-	var at: Vector3 = from + flat.normalized() * minf(size * 2.0, 12.0) if flat.length_squared() > 0.01 else from
-	var hit: Dictionary = ray(at + Vector3.UP, at + Vector3.DOWN * 200.0)
-	if hit.is_empty():
-		return null
-	var pos: Vector3 = hit["position"]
-	var nrm: Vector3 = hit["normal"]
-	var d: Decal = decal(kind, pos, nrm, size)
-	if kind == &"blood" and size >= STREAK_FROM and flat.length_squared() > 0.01:
-		decal(&"streak", pos + flat.normalized() * size * 0.9, nrm, size * 2.0, flat)
-	return d
-
-
-## A ground pool that spreads from a fifth of `size` to `size` over
-## `grow_time` seconds.
-func blood_pool(pos: Vector3, size: float, grow_time: float) -> Decal:
-	size *= 1.0 + RAIN_SPREAD * clampf(WeatherManager.rain, 0.0, 1.0)  # on rain-wet ground it mixes and runs wider
-	var d: Decal = decal(&"pool", pos, Vector3.UP, size)
-	if d:
-		_growing.append({"decal": d, "t": 0.0, "dur": maxf(grow_time, 0.01), "size": size})
-		_grow(d, size * 0.2)
-	return d
+	var hit: Dictionary = ray(from + Vector3.UP, from + Vector3.DOWN * 200.0)
+	return null if hit.is_empty() else decal(&"oil", hit["position"] as Vector3, hit["normal"] as Vector3, size)
 
 
 func active_decals() -> int:
@@ -603,10 +528,6 @@ func active_decals() -> int:
 
 func decal_capacity() -> int:
 	return _decals.size()
-
-
-static func _grow(d: Decal, s: float) -> void:
-	d.size = Vector3(s, minf(s * 0.6, DECAL_DEPTH), s)
 
 
 ## What blood lands on between `a` and `b`: the world, or `mask` (hitboxes).
@@ -627,6 +548,8 @@ func fire_light() -> float:
 
 func clear() -> void:
 	gouts.clear()
+	flow.clear()
+	blood.clear()
 	for effect: StringName in _pools:
 		for n: Node3D in (_pools[effect]["nodes"] as Array):
 			n.queue_free()
@@ -635,7 +558,6 @@ func clear() -> void:
 	_flashes.clear()
 	_jets.clear()
 	budget.clear()
-	_growing.clear()
 	_wet.clear()
 	for d: Decal in _decals:
 		d.visible = false
@@ -711,16 +633,6 @@ func _probed_process(delta: float) -> void:
 			p.amount_ratio = float(f["ratio"]) * maxf(pressure, 0.05)
 			EffectLibrary.set_layer_velocity(p, float(f.get("v", 1.0)) * sqrt(maxf(pressure, 0.09)))  # speed by sqrt(pressure): reach goes with pressure
 		i -= 1
-	i = _growing.size() - 1
-	while i >= 0:
-		var g: Dictionary = _growing[i]
-		g["t"] = float(g["t"]) + delta
-		var gk: float = clampf(float(g["t"]) / float(g["dur"]), 0.0, 1.0)
-		_grow(g["decal"] as Decal, float(g["size"]) * (0.2 + 0.8 * (1.0 - (1.0 - gk) * (1.0 - gk))))
-		if gk >= 1.0:
-			_growing.remove_at(i)
-		i -= 1
-
 
 ## Fluid decals darken and lose their gloss as they age (spec v2.2 3.1); a
 ## dried one leaves the list.
@@ -764,14 +676,12 @@ func prewarm(pos: Vector3) -> void:
 			if p:
 				p.restart()
 				p.emitting = true
-	for id: StringName in SprayProfile.IDS:
-		var prof: SprayProfile = SprayProfile.get_profile(id)
-		var fx: Node3D = _spray_node(id, prof, 0.5 if prof.duration > 0.0 else 0.0, null)
+	for id: StringName in BloodEmissionProfile.IDS:
+		var fx: Node3D = _spray_node(id, BloodEmissionProfile.get_profile(id))
 		fx.global_position = pos
 		for c: Node in fx.get_children():
-			if c is GPUParticles3D:
-				(c as GPUParticles3D).restart()
-				(c as GPUParticles3D).emitting = true
+			(c as GPUParticles3D).restart()
+			(c as GPUParticles3D).emitting = true
 	gouts.warm(pos)
 	for effect: StringName in EffectLibrary.CONTINUOUS:
 		if resolve(effect) != effect:
@@ -796,8 +706,6 @@ func _pool(effect: StringName) -> Dictionary:
 
 
 func _resize_decals(cap: int) -> void:
-	if _decals.size() > cap:
-		_growing.clear()
 	while _decals.size() > cap:
 		var d: Decal = _decals.pop_back() as Decal
 		_bake(d)
@@ -841,7 +749,6 @@ func _bake(d: Decal) -> void:
 	mm.set_instance_transform(k, Transform3D(b * Basis.from_scale(Vector3(d.size.x, 1.0, d.size.z)), d.global_position + b.y * BAKED_LIFT))
 	mm.set_instance_color(k, d.modulate)
 	mm.visible_instance_count = k + 1
-	mmi.visible = not ORGANIC_DECALS.has(kind) or Settings.gore == Settings.Gore.FULL
 	baked_decals += 1
 	d.visible = false
 

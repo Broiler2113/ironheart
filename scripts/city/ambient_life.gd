@@ -245,6 +245,7 @@ func finish() -> void:
 	_task = -1
 	_send()
 	remains.send(8)
+	remains.pour(_clock)
 	_tell()
 
 
@@ -342,7 +343,8 @@ func _tell() -> void:
 		var p := Vector2(r[3], r[11])
 		if p.distance_to(sim.centre) < HEARD:
 			AudioManager.play_3d(&"body_hit", _global(p, 1.0))
-			VfxManager.spawn(&"blood_puff", _global(p, 1.0), Vector3(r[4], 4.0, r[5]).normalized(), 0.25)
+			if r[8] > 0.0:  # what is left of the crushed
+				VfxManager.spray(&"chunk_shower", _global(p, 0.5), Vector3.UP, 0.12)
 	if fleeing_near > 0:
 		AudioManager.loop(&"crowd_panic", clampf(fleeing_near / 120.0, 0.0, 1.0))
 

@@ -13,6 +13,7 @@ extends Resource
 
 @export_group("Knob floors")
 @export var render_scale_min: float = 0.0
+@export var blood_flow_min: float = 0.0  ## rivulets followed, and how often (BloodFlow.detail)
 @export var particles_min: float = 0.0  ## particle spawn multiplier
 @export var effect_lod_min: float = 0.0  ## share of the EffectBudget's LOD distances effects keep
 @export var shadow_min: float = 0.0  ## share of the tier's shadow distance
