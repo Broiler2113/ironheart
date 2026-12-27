@@ -25,7 +25,7 @@ void vertex() {
 	int which = int(VERTEX.z + 0.5);
 	float hand = which % 2 == 0 ? -1.0 : 1.0;
 	bool head = which < 2;
-	float strength = street_light.x * step(0.99, l.shape) * exp(-distance(CAMERA_POSITION_WORLD, car.xyz) * street_light.y);
+	float strength = street_light.x * step(0.99, l.shape) * step(l.shape, 1.5) * exp(-distance(CAMERA_POSITION_WORLD, car.xyz) * street_light.y);
 	vec3 p;
 	road = float(which == 4);
 	if (which == 4) {

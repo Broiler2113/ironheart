@@ -724,7 +724,7 @@ of sight.
 
 | Field | Purpose | Safe range |
 |---|---|---|
-| cars, people | Driving cars and walking people round the player at full density (spec: 25+ vehicles a km of road; these make about 65) | 400 – 1500, 1000 – 5000 |
+| cars, people | Driving cars and walking people round the player at full density (spec: 25+ vehicles a km of road; these make about 100) | 400 – 1800, 1000 – 6000 |
 | drivers | More people, kept back to step out of cars and run out of houses | 200 – 600 |
 | crowd | People walk in groups of 1 to this many, who take the same turns | 1 – 8 |
 | reach, unseen, behind | All of it is this near the player (m), and appears no nearer than `unseen` in front and `behind` at the back | 300 – 600, 250 – 450, 60 – 150 |
@@ -738,14 +738,14 @@ of sight.
 | flee_radius, mech_radius, blast_radius | How far off the monster frightens (m), a mech (m), and a blast (in times its own radius) | 200 – 600, 30 – 100, 4 – 12 |
 | flee_speed, flee_accel | A fleeing driver's (m/s, m/s²): any lane, any side, the sidewalk, no lights | 14 – 25, 4 – 9 |
 | nerve | How much faster or slower than that somebody may be (share) | 0 – 0.5 |
-| crash_chance | Two racing cars that cross each other's way crash; else they brake | 0.02 – 0.2 |
+| crash_chance | A racing driver does not look where the next leg takes the car, and hits what is there; else they brake or go round | 0.02 – 0.2 |
 | ruthless | Share of the fleeing drivers who stop for nobody | 0 – 0.2 |
 | dodge | Share of the people in such a car's way who leap aside in time (from the other drivers all do) | 0.3 – 0.9 |
 | patience | Seconds a driver sits in a jam before trying another way, and then before leaving the car | 4 – 20 |
 | abandon_radius, abandon_chance | Drivers this close to the danger (m) may leave the car at once | 60 – 150, 0 – 0.6 |
 | hide_chance, hide_reach | Chance to run into the nearest house, and how far off it may be (m) | 0 – 0.6, 4 – 15 |
 | stragglers | How many still come to where there is something to run from, of those who would when all is well | 0 – 0.5 |
-| evacuees | People a second who run out of the houses round the monster | 0 – 30 |
+| evacuees | People a second who run out of the houses round the monster | 0 – 50 |
 | calm_time | Seconds without a danger in reach until they mind the rules again | 6 – 30 |
 | walk_rate, run_rate | Animation cycles a second | 0.8 – 1.2, 1.2 – 2 |
 | car_models | Which of `prop_car.glb`'s nine cars drive about, each as often as it is listed | — |

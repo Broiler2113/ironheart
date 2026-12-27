@@ -30,7 +30,7 @@ const GIBS: Array[StringName] = [&"gore_chunks", &"bone_shards"]
 ## EffectBudget categories (spec v2.3 7.2); unlisted ones are dust.
 const CATEGORY: Dictionary = {
 	&"muzzle_flash": &"fire", &"muzzle_blast": &"fire", &"plasma_flash": &"fire", &"launch_blast": &"smoke", &"sparks": &"sparks", &"pale_sparks": &"sparks", &"shield_hit": &"sparks",
-	&"electric_arcs": &"sparks", &"cockpit_sparks": &"sparks", &"spark_fountain": &"sparks", &"oil_spray": &"sparks",
+	&"electric_arcs": &"sparks", &"cockpit_sparks": &"sparks", &"spark_fountain": &"sparks", &"oil_spray": &"sparks", &"car_crash": &"sparks",
 	&"blood_puff": &"blood", &"blood_spray": &"blood", &"blood_mist": &"blood", &"gore_chunks": &"blood",
 	&"bone_shards": &"blood", &"wound_ooze": &"blood", &"blood_fountain": &"blood", &"acid_splash": &"blood", &"acid_boil": &"blood",
 	&"explosion": &"fire", &"explosion_large": &"fire", &"plasma_burst": &"fire", &"flame_burst": &"fire", &"flame_spit": &"fire", &"flame_jet": &"fire", &"flame_roll": &"fire", &"fire_breath": &"fire", &"fire": &"fire",
@@ -67,7 +67,9 @@ const SPLASH: Dictionary = {"amount": 24, "life": 0.4, "vel": [0.5, 2.0], "sprea
 const DRIP: Dictionary = {"life": 0.6, "vel": [0.2, 1.5], "spread": 180.0, "gravity": 20.0, "scale": [0.12, 0.3],
 	"curve": "none", "sprite": &"strands", "fluid": &"blood", "alpha": [1.0, 0.7]}
 ## The smoke a burning piece of an explosion draws after it.
-const SMOULDER: Dictionary = {"life": 2.2, "vel": [0.3, 1.8], "spread": 180.0, "drag": 0.4, "rise": 1.4, "scale": [2.4, 4.6], "curve": "trail", "puff": &"blast", "from": 0.55,
+## ponytail: a piece leaves one puff per drawn frame, so below some 24 frames a
+## second gaps show; a particle shader that lays them by distance would not mind.
+const SMOULDER: Dictionary = {"life": 2.2, "vel": [0.3, 1.8], "spread": 180.0, "drag": 0.4, "rise": 1.4, "scale": [3.4, 6.0], "curve": "trail", "puff": &"blast", "from": 0.55,
 	"colors": [Color(0.2, 0.19, 0.18, 1.0), Color(0.22, 0.21, 0.2, 0.9), Color(0.28, 0.27, 0.26, 0.5), Color(0.34, 0.33, 0.32, 0.0)]}
 const STREAK_SHADER: Shader = preload("res://shaders/particle_streak.gdshader")
 const GLOW_STREAK_SHADER: Shader = preload("res://shaders/particle_streak_glow.gdshader")
@@ -180,7 +182,7 @@ const SPECS: Dictionary = {
 		{"amount": 20, "life": 3.8, "vel": [12.0, 44.0], "spread": 180.0, "flat": 1.0, "dir": Vector3(1, 0, 0), "drag": 0.1, "rise": 0.6, "scale": [6.0, 12.0], "curve": "swell", "puff": &"wisp", "colors": [Color(0.52, 0.48, 0.43, 0.0), Color(0.52, 0.48, 0.43, 0.85), Color(0.5, 0.47, 0.42, 0.45), Color(0.5, 0.47, 0.43, 0.0)]},
 		{"amount": 13, "life": 7.5, "vel": [2.0, 14.0], "spread": 80.0, "drag": 0.1, "rise": 3.0, "scale": [10.0, 18.0], "curve": "swell", "puff": &"blast", "from": 0.45, "turn": 60.0, "colors": [Color(0.17, 0.16, 0.15, 0.0), Color(0.17, 0.16, 0.15, 0.92), Color(0.23, 0.22, 0.21, 0.6), Color(0.3, 0.29, 0.28, 0.0)], "sphere": 4.0},
 		{"amount": 24, "life": 2.4, "vel": [14.0, 44.0], "spread": 65.0, "gravity": 28.0, "scale": [0.3, 1.0], "curve": "none", "colors": [Color(0.2, 0.19, 0.18), Color(0.16, 0.15, 0.14)], "collide": true, "bounce": 0.2, "fb": &"chips"},
-		{"amount": 5, "life": 1.3, "vel": [20.0, 42.0], "spread": 80.0, "gravity": 22.0, "scale": [0.8, 1.5], "curve": "shrink", "fb": &"sparks", "colors": [Color(1.0, 0.62, 0.28), Color(1.0, 0.3, 0.06)], "blend": "add", "energy": 9.0, "drip": 60.0, "drips": SMOULDER},
+		{"amount": 5, "life": 1.3, "vel": [14.0, 30.0], "spread": 80.0, "gravity": 22.0, "scale": [0.8, 1.5], "curve": "shrink", "fb": &"sparks", "colors": [Color(1.0, 0.62, 0.28), Color(1.0, 0.3, 0.06)], "blend": "add", "energy": 9.0, "drip": 60.0, "drips": SMOULDER},
 		{"amount": 9, "life": 1.7, "vel": [6.0, 70.0], "spread": 180.0, "drag": 0.13, "rise": 4.0, "scale": [8.0, 13.0], "curve": "burst", "puff": &"blast", "from": 0.1, "turn": 180.0, "heat": 4.5, "colors": [Color(0.17, 0.16, 0.15, 1.0), Color(0.17, 0.16, 0.15, 1.0), Color(0.2, 0.19, 0.18, 0.8), Color(0.25, 0.24, 0.23, 0.0)], "sphere": 1.8},
 		{"amount": 1, "life": 0.08, "vel": [0.0, 1.0], "scale": [14.0, 16.0], "puff": &"ball", "turn": 180.0, "heat": 9.0},
 		{"amount": 40, "life": 1.0, "vel": [28.0, 90.0], "spread": 180.0, "gravity": 22.0, "scale": [0.18, 0.44], "curve": "shrink", "colors": [Color(1.0, 0.75, 0.4), Color(1.0, 0.33, 0.07, 0.0)], "blend": "add", "energy": 6.0, "streak": true, "collide": true, "bounce": 0.35, "fb": &"sparks"}],
@@ -189,7 +191,8 @@ const SPECS: Dictionary = {
 		{"amount": 24, "life": 6.0, "vel": [26.0, 62.0], "spread": 180.0, "flat": 1.0, "dir": Vector3(1, 0, 0), "drag": 0.05, "rise": 0.8, "scale": [13.0, 24.0], "curve": "swell", "puff": &"billow", "from": 0.35, "colors": [Color(0.52, 0.48, 0.43, 0.0), Color(0.52, 0.48, 0.43, 0.75), Color(0.5, 0.47, 0.42, 0.35), Color(0.5, 0.47, 0.43, 0.0)], "soft": 4.0},
 		{"amount": 18, "life": 13.0, "vel": [8.0, 36.0], "spread": 40.0, "drag": 0.045, "rise": 6.0, "scale": [22.0, 42.0], "curve": "swell", "puff": &"billow", "from": 0.4, "colors": [Color(0.11, 0.1, 0.1, 0.0), Color(0.11, 0.1, 0.1, 0.95), Color(0.16, 0.15, 0.15, 0.55), Color(0.23, 0.22, 0.21, 0.0)], "sphere": 8.0, "soft": 4.0},
 		{"amount": 50, "life": 3.2, "vel": [20.0, 64.0], "spread": 65.0, "gravity": 28.0, "scale": [0.6, 2.2], "curve": "none", "colors": [Color(0.2, 0.19, 0.18), Color(0.16, 0.15, 0.14)], "collide": true, "bounce": 0.2, "fb": &"chips"},
-		{"amount": 9, "life": 3.6, "vel": [8.0, 34.0], "spread": 180.0, "drag": 0.05, "rise": 7.0, "scale": [22.0, 34.0], "curve": "swell", "puff": &"blast", "from": 0.1, "turn": 180.0, "heat": 4.5, "colors": [Color(0.16, 0.15, 0.14, 1.0), Color(0.16, 0.15, 0.14, 1.0), Color(0.19, 0.18, 0.17, 0.85), Color(0.25, 0.24, 0.23, 0.0)], "sphere": 5.0, "soft": 4.0},
+		{"amount": 7, "life": 2.0, "vel": [18.0, 34.0], "spread": 75.0, "gravity": 20.0, "scale": [1.2, 2.4], "curve": "shrink", "fb": &"sparks", "colors": [Color(1.0, 0.62, 0.28), Color(1.0, 0.3, 0.06)], "blend": "add", "energy": 9.0, "drip": 60.0, "drips": SMOULDER},
+		{"amount": 9, "life": 3.6, "vel": [8.0, 34.0], "spread": 180.0, "drag": 0.05, "rise": 7.0, "scale": [22.0, 34.0], "curve": "burst", "puff": &"blast", "from": 0.1, "turn": 180.0, "heat": 4.5, "colors": [Color(0.16, 0.15, 0.14, 1.0), Color(0.16, 0.15, 0.14, 1.0), Color(0.19, 0.18, 0.17, 0.85), Color(0.25, 0.24, 0.23, 0.0)], "sphere": 5.0, "soft": 4.0},
 		{"amount": 1, "life": 0.09, "vel": [0.0, 1.0], "scale": [36.0, 40.0], "puff": &"ball", "turn": 180.0, "heat": 9.0},
 		{"amount": 60, "life": 1.5, "vel": [30.0, 100.0], "spread": 180.0, "gravity": 22.0, "scale": [0.3, 0.7], "curve": "shrink", "colors": [Color(1.0, 0.75, 0.4), Color(1.0, 0.33, 0.07, 0.0)], "blend": "add", "energy": 7.0, "streak": true, "collide": true, "bounce": 0.35, "fb": &"sparks"},
 		{"amount": 50, "life": 5.0, "vel": [4.0, 18.0], "spread": 180.0, "gravity": -1.0, "scale": [0.12, 0.3], "curve": "shrink", "colors": [Color(1.0, 0.6, 0.25), Color(1.0, 0.3, 0.05, 0.0)], "blend": "add", "energy": 6.0, "sphere": 8.0, "damping": 0.6}],
@@ -223,6 +226,11 @@ const SPECS: Dictionary = {
 		{"amount": 9, "life": 0.16, "vel": [0.0, 4.0], "spread": 180.0, "gravity": 0.0, "scale": [2.5, 6.0], "curve": "none", "colors": [Color(0.8, 0.88, 1.0), Color(0.3, 0.45, 1.0, 0.0)], "blend": "add", "energy": 6.0, "sphere": 4.0, "fb": &"electric"},
 		{"amount": 30, "life": 0.4, "vel": [20.0, 60.0], "spread": 180.0, "gravity": 10.0, "scale": [0.12, 0.3], "curve": "shrink", "colors": [Color(0.85, 0.92, 1.0), Color(0.3, 0.5, 1.0, 0.0)], "blend": "add", "energy": 6.0, "streak": true, "sphere": 3.0, "fb": &"sparks"}],
 		"light": {"color": Color(0.5, 0.7, 1.0), "energy": 8.0, "range": 60.0, "time": 0.4}},
+	&"car_crash": {"pool": 16, "layers": [
+		{"amount": 8, "life": 5.5, "vel": [2.0, 6.0], "spread": 35.0, "drag": 0.2, "rise": 2.0, "scale": [1.8, 4.2], "curve": "swell", "puff": &"wisp", "colors": [Color(0.72, 0.73, 0.74, 0.0), Color(0.7, 0.71, 0.72, 0.6), Color(0.66, 0.67, 0.68, 0.3), Color(0.64, 0.65, 0.66, 0.0)], "sphere": 0.8},
+		{"amount": 6, "life": 1.5, "vel": [4.0, 14.0], "spread": 180.0, "flat": 1.0, "dir": Vector3(1, 0, 0), "drag": 0.3, "rise": 0.5, "scale": [1.6, 3.4], "curve": "swell", "puff": &"wisp", "colors": [Color(0.5, 0.47, 0.43, 0.0), Color(0.5, 0.47, 0.43, 0.7), Color(0.5, 0.47, 0.43, 0.3), Color(0.5, 0.47, 0.43, 0.0)]},
+		{"amount": 14, "life": 1.7, "vel": [5.0, 16.0], "spread": 70.0, "gravity": 22.0, "scale": [0.15, 0.5], "curve": "none", "colors": [Color(0.12, 0.12, 0.13), Color(0.1, 0.1, 0.11)], "collide": true, "bounce": 0.3, "fb": &"chips"},
+		{"amount": 28, "life": 0.7, "vel": [8.0, 30.0], "spread": 80.0, "gravity": 22.0, "scale": [0.1, 0.24], "curve": "shrink", "colors": [Color(1.0, 0.8, 0.5), Color(1.0, 0.38, 0.08, 0.0)], "blend": "add", "energy": 6.0, "streak": true, "collide": true, "bounce": 0.4, "fb": &"sparks"}]},
 	&"glass_shards": {"pool": 1, "shared": 3000, "layers": [
 		{"amount": 12, "life": 2.4, "vel": [4.0, 14.0], "spread": 70.0, "gravity": 25.0, "scale": [0.25, 1.3], "curve": "none", "gib": &"glass", "collide": true}]},
 	&"shell_casings": {"pool": 6, "layers": [
@@ -555,7 +563,7 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 				c.add_point(Vector2(0.0, 0.3))
 				c.add_point(Vector2(1.0, 1.0))
 			"trail":  # wide enough from the start to close the gaps
-				c.add_point(Vector2(0.0, 0.45))
+				c.add_point(Vector2(0.0, 0.55))
 				c.add_point(Vector2(0.4, 0.85))
 				c.add_point(Vector2(1.0, 1.0))
 			"burst":  # a blast is there at full size

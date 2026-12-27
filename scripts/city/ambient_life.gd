@@ -15,6 +15,7 @@ extends Node3D
 const CIVILIAN: String = "res://assets/models/ambient/civilian.glb"
 const POSES: PackedStringArray = ["walk_0", "walk_1", "walk_2", "walk_3", "run_0", "run_1", "run_2", "run_3", "down"]
 const SPATTER: String = "res://assets/textures/blood/splat_00.png"
+const CRACKS: String = "res://assets/textures/vfx/glass_cracks.png"
 const MAX_STEP: float = 0.1  ## a long frame (loading, a hitch) slows the streets, not teleports them
 const NEAR: float = 120.0  ## m: nearer than this they are drawn whole
 const NEAR_ROOM: Array[int] = [384, 1024]  ## cars and people that can be
@@ -28,6 +29,7 @@ const SWEEP: int = 24  ## steps in which everybody's distance is looked at again
 const RAYS: int = 6  ## doors looked for a frame
 const BLAST_TIME: float = 4.0  ## s a blast frightens
 const HEARD: float = 260.0  ## m
+const AHEAD: float = 0.1  ## s the streets are worked out before they are drawn: nobody is seen going on for a frame after they hit something
 
 
 ## A MultiMesh and whom it draws.
@@ -50,7 +52,8 @@ var fleeing_near: int = 0  ## people running within NEAR
 var herds: Array[Herd] = []  ## near cars, far cars, near people, far people
 
 var _plan: StreetPlan = null
-var _clock: float = 0.0  ## the drawn one, up to a frame ahead of the sim's
+var _clock: float = 0.0  ## the drawn one, AHEAD behind the sim's
+var _next: Array[Array] = []  ## legs to be drawn once they begin: [agent, row]
 var _task: int = -1
 var _net_task: int = -1
 var _net: AmbientSim.Net = null  ## made by _net_task
@@ -58,7 +61,6 @@ var _blows: Array[Vector4] = []  ## AmbientSim.crush calls to come
 var _blasts: Array[Vector4] = []  ## x, z, reach and until when (_clock)
 var _herd := PackedByteArray()  ## agent -> 1 + its herd, 0 when it is in none
 var _slot := PackedInt32Array()
-var _changed: Array[int] = []
 var _swept: int = 0
 var _running: int = 0
 var _evacuees: float = 0.0
@@ -96,7 +98,7 @@ func setup(plan: StreetPlan, cfg: AmbientConfig, p_seed: int, traffic: float = 1
 		for k: int in 2:
 			herds[k].mm.mesh = _with_lights(herds[k].mm.mesh as ArrayMesh)
 	for i: int in sim.count():
-		_pack(i)
+		_pack(i, sim.row(i))
 	_send()
 
 
@@ -153,13 +155,14 @@ func _probed_process(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"ambient_time", GameState.shader_time)
 	if _task < 0 or WorkerThreadPool.is_task_completed(_task):
 		finish()
-		_begin()
+		_begin(minf(delta, MAX_STEP))
 
 
 # --- the worker's step ------------------------------------------------------------------
 
-## Starts the next step, up to the drawn moment.
-func _begin() -> void:
+## Starts the next step, to AHEAD of the drawn moment. What it finds is drawn
+## in the next two frames, `frame` s each.
+func _begin(frame: float) -> void:
 	var eye: Camera3D = get_viewport().get_camera_3d()
 	var player: Node3D = eye if eye else GameState.mech
 	if is_instance_valid(player):
@@ -168,17 +171,24 @@ func _begin() -> void:
 		sim.view = Vector2(-player.global_basis.z.x, -player.global_basis.z.z).normalized()
 	sim.share = density
 	sim.dangers = _dangers()
-	_doors(_clock - sim.clock)
+	_doors(_clock + AHEAD - sim.clock)
 	_streets()
 	var blows: Array[Vector4] = _blows
 	_blows = []
-	_task = WorkerThreadPool.add_task(_step.bind(_clock - sim.clock, blows), true, "ambient life")
+	_task = WorkerThreadPool.add_task(_step.bind(_clock + AHEAD - sim.clock, blows, _clock + frame * 2.0), true, "ambient life")
 
 
-func _step(dt: float, blows: Array[Vector4]) -> void:
-	_changed = sim.step(dt, blows)
-	for i: int in _changed:
-		_pack(i)
+func _step(dt: float, blows: Array[Vector4], drawn: float) -> void:
+	for i: int in sim.step(dt, blows):
+		_next.append([i, sim.row(i)])
+	var early: Array[Array] = []
+	for n: Array in _next:
+		var row: PackedFloat32Array = n[1]
+		if row[6] <= drawn:
+			_pack(n[0], row)
+		else:
+			early.append(n)
+	_next = early
 	for n: int in ceili(sim.count() / float(SWEEP)):  # whom the player has come nearer to, or left behind
 		_swept += 1
 		if _swept >= sim.count():
@@ -186,7 +196,7 @@ func _step(dt: float, blows: Array[Vector4]) -> void:
 			fleeing_near = _running
 			_running = 0
 		if _herd[_swept] != _herd_of(_swept):
-			_pack(_swept)
+			_pack(_swept, sim.row(_swept))
 		if _herd[_swept] == 3 and sim.state[_swept] == AmbientSim.State.FLEEING:
 			_running += 1
 	remains.take(sim)
@@ -203,8 +213,8 @@ func _herd_of(i: int) -> int:
 	return kind + 2
 
 
-## Writes agent i where it is drawn from now on.
-func _pack(i: int) -> void:
+## Writes agent i, on the leg `row`, where it is drawn from now on.
+func _pack(i: int, row: PackedFloat32Array) -> void:
 	var to: int = _herd_of(i)
 	if to != _herd[i]:
 		if _herd[i] > 0:  # the last one takes its place
@@ -222,7 +232,7 @@ func _pack(i: int) -> void:
 			new.who[new.count] = i
 			new.count += 1
 	if to > 0:
-		herds[to - 1].put(_slot[i], sim.row(i))
+		herds[to - 1].put(_slot[i], row)
 
 
 # --- between two steps ------------------------------------------------------------------
@@ -322,10 +332,9 @@ func _streets() -> void:
 
 ## What is heard and seen of the last step near by.
 func _tell() -> void:
-	for p: Vector2 in sim.crashes:
-		if p.distance_to(sim.centre) < HEARD:
-			AudioManager.play_3d(&"car_crash", _global(p, 0.8))
-			VfxManager.spawn(&"sparks", _global(p, 0.8), Vector3.UP, 0.6)
+	for c: Vector3 in sim.crashes:
+		if Vector2(c.x, c.y).distance_to(sim.centre) < HEARD:
+			get_tree().create_timer(AHEAD, false).timeout.connect(_crash.bind(_global(Vector2(c.x, c.y), 0.8), c.z))
 	if not sim.jams.is_empty() and sim.jams[0].distance_to(sim.centre) < HEARD:
 		AudioManager.play_3d(&"car_horn", _global(sim.jams[0], 1.0))
 	for k: int in mini(sim.new_dead.size(), 6):
@@ -336,6 +345,12 @@ func _tell() -> void:
 			VfxManager.spawn(&"blood_puff", _global(p, 1.0), Vector3(r[4], 4.0, r[5]).normalized(), 0.25)
 	if fleeing_near > 0:
 		AudioManager.loop(&"crowd_panic", clampf(fleeing_near / 120.0, 0.0, 1.0))
+
+
+func _crash(at: Vector3, hard: float) -> void:
+	AudioManager.play_3d(&"car_crash", at, hard)
+	VfxManager.spawn(&"car_crash", at, Vector3.UP, clampf(hard / 14.0, 0.6, 1.5))
+	VfxManager.spawn(&"glass_shards", at, Vector3.UP, 0.4)
 
 
 func _global(p: Vector2, y: float) -> Vector3:
@@ -392,6 +407,7 @@ static func _car_meshes(cfg: AmbientConfig) -> Array[ArrayMesh]:
 		mat.set_shader_parameter(&"paints", cfg.car_colors)
 		mat.set_shader_parameter(&"gore", VfxManager.gore_scale())
 		mat.set_shader_parameter(&"blood_tex", load(SPATTER))
+		mat.set_shader_parameter(&"crack_tex", load(CRACKS))
 		mat.set_shader_parameter(&"blood", FluidProfile.get_profile(&"blood").venous)
 		mats.append(mat)
 		var arrays: Array = []

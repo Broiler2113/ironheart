@@ -1824,7 +1824,7 @@ into crowds, street lamps that light the streets.
   over the kerb, crash, or abandon the car and run; people run from what
   they fled, hide in doorways, or stand (`AmbientConfig`: `nerve`,
   `ruthless`, `dodge`, `patience`, `abandon_chance`, `hide_chance`). A few
-  drivers do not brake for a crowd. Everyone lives in 1,000 cars and 3,400
+  drivers do not brake for a crowd. Everyone lived in 1,000 cars and 3,400
   people within 450 m of the player, the first crowds thickest round them (265
   people in the window's view of the main crossing instead of 130, for the same
   cost); who falls behind is brought back ahead,
@@ -2149,5 +2149,16 @@ water no longer shows its whole bed.
   mask and the canister hung 10 cm from the glass from nothing at all. They
   hang on cords from the ceiling (in the dome from its frame), and swing back
   off the pane when they reach it (`Cockpit.HANGERS`).
+- "Two cars are seen clipping into each other, they should collide", "I think
+  a lot of crashes is okay", "add 1.5 times more cars and civilians": drivers
+  steered round each other, but nothing ever checked whether two bodies
+  touched (40 to 53 pairs of cars inside each other at any moment of a panic).
+  Every leg is now checked over its whole length against the real outlines of
+  the cars and wrecks on it. They hit, dent (`ambient_car.gdshader`), spin and
+  stay as wrecks, with glass, steam and a crash as loud as it was hard. 1,500
+  cars and 5,100 people.
+- An orange haze stood over the houses near a burning block: the lights of six
+  fires shone through the walls and added up in the fog. Only the fire with
+  the smoke column lights the air now (`Fire`).
 - "Remove the two cockpits where the center is blocked": the split dual-pane
   and the quad pane are gone (v2.1.2).

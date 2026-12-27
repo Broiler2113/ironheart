@@ -9,8 +9,8 @@ extends RefCounted
 ## (`dangers`: the monster, the mechs, blasts) sends whoever is in its reach
 ## off, and nobody minds the rules any more: cars turn round in the road and
 ## race down whatever track of it is free, the wrong side and the sidewalk
-## included, jump the lights and now and then crash; where one is stuck its
-## driver tries another way, and in the end leaves it and runs. People run down
+## included, and jump the lights; where one is stuck its driver tries another
+## way, and in the end leaves it and runs. People run down
 ## the road between them and leap aside, but a few drivers stop for nobody, and
 ## who is not quick enough then is run over. Others run into the nearest house,
 ## and out of the houses near the monster. All take the streets that lead best
@@ -20,16 +20,30 @@ extends RefCounted
 ## is only woken to decide on the next. A car takes up a leg's velocity and
 ## heading over EASE s (ambient_car.gdshader draws the same curve).
 ##
+## No car passes through another or through what lies in the road (user
+## request): whoever takes up a leg looks out for all the legs under way
+## (_look_out) and takes another when that one ends in something. What nobody
+## avoids is a collision (_crash): a bump, or a blow that dents both and sends
+## them sliding and spinning, into others too.
+##
 ## Wrecks, abandoned cars and the dead stay for good (user request): their
 ## rows go to StreetRemains and the wrecks are in the living ones' way. The
 ## agent itself comes back out of the player's sight as somebody else, so the
 ## streets never run empty.
 
-enum State { MOVING, FLEEING, GONE }
+enum State { MOVING, FLEEING, GONE, WRECKED }  ## the last: a car out of its driver's hands, until it stands
 enum Then { GO_ON, BOLT, HIDE, CRASH, HIT, LEAP }  ## what the end of its leg brings
 
 const LEG: float = 2.4
 const EASE: float = 0.9
+const SLIDE: float = 1.5  ## and one that crashed slides and spins as long
+const LONG: float = 2.3  ## m: half a car, whatever its model
+const SLACK: float = 0.08  ## m left between two that touch
+const BUMP: float = 5.0  ## m/s: below it a collision does no damage
+const BOUNCE: float = 0.15  ## how much of its speed a blow gives back,
+const GRIP: float = 0.4  ## how far bodywork takes along what scrapes it,
+const TWIST: float = 2.1  ## m2: and a car's moment of inertia over its mass
+const SHOCK: float = 0.2  ## s until a driver minds what suddenly brakes or slides into the way
 const BODY: float = 5.0  ## m from one car's middle to the next one's, bumper to bumper,
 const APART: float = 6.5  ## and standing in a queue
 const BESIDE: float = 2.2  ## m apart, two cars pass each other,
@@ -40,7 +54,8 @@ const TRACK: float = 2.7  ## m between the tracks a fleeing car weighs
 const BUMPER: float = 1.4  ## m from a car's middle line someone is caught by it
 const FLUNG: float = 0.55  ## s a body flies or is dragged
 const TRAIL: float = 30.0  ## m a car's tyres print the blood of whom it ran over
-const FLAT: float = 0.35  ## how high a crushed car still is, of a whole one
+const FLAT: float = 0.35  ## how high a crushed car still is, of a whole one,
+const STAMP: float = 20.0  ## m/s: and how hard a crash that sounds like
 const STYLES: int = 256  ## looks a person can have
 const PAINTS: int = 8  ## at most
 const CELL: float = 48.0  ## m of road looked up together
@@ -161,7 +176,7 @@ var view := Vector2.ZERO  ## which way the player looks: nobody appears there bu
 var share: float = 1.0  ## of the agents, how many may be about (the governor's)
 var dangers: Array[Vector3] = []  ## what there is to run from: x, z and how far off (m) it frightens
 # and what it finds after one:
-var crashes := PackedVector2Array()  ## where cars were wrecked in it
+var crashes := PackedVector3Array()  ## where cars were wrecked in it (x, z) and how hard (m/s)
 var jams := PackedVector2Array()  ## and where they were held up
 var new_wrecks: Array[PackedFloat32Array] = []  ## the rows of the cars that will not move again, as in `wreck_at`
 var flattened := PackedInt32Array()  ## wrecks (of `wreck_at`) stepped on
@@ -197,12 +212,16 @@ var bloody := PackedFloat32Array()  ## m its tyres still print
 var scared := PackedFloat32Array()  ## when danger was last in reach
 var state := PackedByteArray()
 var look := PackedFloat32Array()  ## cars: model * PAINTS + paint; people: style + 0.9 * cycle phase
+var dent := PackedFloat32Array()  ## a car's shape: 1 whole, FLAT, or from 2 on wrecked: 1 + how badly, and in its fraction on which side (of a turn, from its bows clockwise)
 var group := PackedInt32Array()  ## whose turns it takes (a crowd's first member; else itself)
 
 var _cell := PackedInt32Array()  ## the cell its leg began in
 var _on: Dictionary[int, Array] = {}  ## cell -> the cars
 var _by: Dictionary[int, Array] = {}  ## cell -> the people
-var _lying: Dictionary[int, Array] = {}  ## cell -> what is in the way for good: Vector3(m along, m right of its road's middle, wreck or -1)
+var _lying: Dictionary[int, Array] = {}  ## cell -> what is in the way for good: Vector4(m along, m right of its road's middle, m it reaches to each side of that, its number)
+var _still: Array[Vector3] = []  ## where that lies and its yaw; its number: count() on
+var _still_half: Array[Vector2] = []
+var _wreck_of: Dictionary[int, int] = {}  ## number -> which of `wreck_at` it is
 var _idle_cars: Array[int] = []  ## GONE ones to bring back
 var _idle_people: Array[int] = []
 var _due: Array[Array] = []  ## the calendar: whom to wake in each SLOT, round and round
@@ -213,6 +232,8 @@ var _coming := Vector2.ZERO  ## cars and people due to come back
 var _changed: Dictionary[int, bool] = {}
 var _rng := RandomNumberGenerator.new()
 var _seed: int = 0
+
+static var _wide := PackedFloat32Array()  ## half as wide as each model of car
 
 
 ## `at`: where the player is.
@@ -225,8 +246,11 @@ func setup(p_net: Net, p_cfg: AmbientConfig, p_seed: int, n_cars: int, n_people:
 	cars = n_cars
 	var n: int = n_cars + n_people + (cfg.drivers if n_cars > 0 else 0)
 	for a: Variant in [road, dir, lane, off, past, from, before, vel, speed, since, next, after, facing, turned, turn, turn_dir, turn_off, held, mad, foe, gory, bloody, scared, state,
-			look, group, _cell, _routed]:
+			look, dent, group, _cell, _routed]:
 		a.resize(n)  # by reference, unlike a packed array read out of an Array later
+	if _wide.is_empty():
+		for model: int in Prop.CAR_VARIANTS:
+			_wide.append(Prop._mesh(PropStats.Kind.CAR, model).get_aabb().size.x * 0.5)
 	state.fill(State.GONE)
 	next.fill(INF)
 	_cell.fill(-1)
@@ -266,13 +290,43 @@ func spot(i: int, at: float) -> Vector2:
 	var t: float = at - since[i]
 	if i >= cars:
 		return from[i] + vel[i] * t
-	var rest: float = 1.0 - clampf(t / EASE, 0.0, 1.0)
-	return from[i] + vel[i] * t + (before[i] - vel[i]) * (1.0 - rest * rest * rest) * EASE / 3.0
+	if t < 0.0:
+		return from[i] + before[i] * t
+	var rest: float = _rest(i, at)
+	return from[i] + vel[i] * t + (before[i] - vel[i]) * (1.0 - rest * rest * rest) * _easing(i) / 3.0
 
 
 func going(i: int, at: float) -> Vector2:
-	var rest: float = 1.0 - clampf((at - since[i]) / EASE, 0.0, 1.0)
+	var rest: float = _rest(i, at)
 	return vel[i] if i >= cars else vel[i] + (before[i] - vel[i]) * rest * rest
+
+
+## How long it takes agent i to take up its leg, and how much of that (1 to 0)
+## is left.
+func _easing(i: int) -> float:
+	return EASE if dent[i] < 2.0 else SLIDE
+
+
+func _rest(i: int, at: float) -> float:
+	return 1.0 - clampf((at - since[i]) / _easing(i), 0.0, 1.0)
+
+
+func _yaw(i: int, at: float) -> float:
+	var rest: float = _rest(i, at)
+	return facing[i] + turned[i] * (smoothstep(0.0, 1.0, rest) if dent[i] < 2.0 else rest * rest * rest)
+
+
+## Where car i is (x, z) and its yaw, or what lies in the road, from count() on.
+func pose(i: int, at: float) -> Vector3:
+	if i >= state.size():
+		return _still[i - state.size()]
+	var p: Vector2 = spot(i, at)
+	return Vector3(p.x, p.y, _yaw(i, at))
+
+
+## Half its width and length.
+func half(i: int) -> Vector2:
+	return _still_half[i - state.size()] if i >= state.size() else Vector2(_wide[floori(look[i] / PAINTS)], LONG)
 
 
 func position(i: int) -> Vector3:
@@ -303,7 +357,7 @@ func floor_at(p: Vector2) -> float:
 func row(i: int) -> PackedFloat32Array:
 	if i < cars:
 		return PackedFloat32Array([facing[i], turned[i], look[i] + 0.2 * gory[i], from[i].x,
-			vel[i].x, vel[i].y, since[i], height(i), before[i].x, before[i].y, 1.0, from[i].y])
+			vel[i].x, vel[i].y, since[i], height(i), before[i].x, before[i].y, dent[i], from[i].y])
 	return _person(i, from[i], vel[i], since[i], height(i), 3.0 if vel[i] == Vector2.ZERO else float(state[i]))
 
 
@@ -316,7 +370,8 @@ func _person(i: int, p: Vector2, v: Vector2, at: float, y: float, cycle: float) 
 # --- the clock ----------------------------------------------------------------------
 
 ## Advances the clock by dt and returns the agents whose leg changed, to
-## redraw. However the time is cut up, the same happens at the same moment.
+## redraw. However the time is cut up, the same happens at the same moment,
+## and what is due by then has happened: legs begin up to a SLOT after it.
 ## `blows`: crush() calls (x, z, radius, push) that came in since.
 func step(dt: float, blows: Array[Vector4] = []) -> Array[int]:
 	for a: Variant in [crashes, jams, new_wrecks, flattened, new_dead, trails]:
@@ -324,10 +379,11 @@ func step(dt: float, blows: Array[Vector4] = []) -> Array[int]:
 	for b: Vector4 in blows:
 		crush(Vector2(b.x, b.y), b.z, b.w)
 	clock += dt
-	while float(_slot + 1) * SLOT <= clock:
+	while float(_slot) * SLOT <= clock:
 		while not _due[_slot % SLOTS].is_empty():
 			var now: Array = _due[_slot % SLOTS]
 			_due[_slot % SLOTS] = []
+			now.sort_custom(func(a: int, b: int) -> bool: return next[a] < next[b])  # nobody looks out for what has not happened yet
 			for i: int in now:
 				if next[i] < float(_slot + 1) * SLOT:  # else it has been woken for another time since
 					_decide(i, next[i])
@@ -347,22 +403,28 @@ func _wake(i: int, at: float) -> void:
 		_due[maxi(floori(next[i] / SLOT), _slot) % SLOTS].append(i)
 
 
-## Agent i goes at `v` for `time` s from the time `at` on.
-func _leg(i: int, at: float, v: Vector2, time: float) -> void:
+## Agent i goes at `v` for `time` s from the time `at` on. False when that
+## brings a car up against something (_look_out): it can be given another leg at
+## the same moment, or it comes to that.
+func _leg(i: int, at: float, v: Vector2, time: float) -> bool:
 	var p: Vector2 = spot(i, at)
-	var rest: float = 1.0 - clampf((at - since[i]) / EASE, 0.0, 1.0)
-	var yaw: float = facing[i] + turned[i] * smoothstep(0.0, 1.0, rest)
-	before[i] = going(i, at)
+	var yaw: float = _yaw(i, at)
+	var go: Vector2 = going(i, at)
+	var stays: bool = v == Vector2.ZERO and vel[i] == Vector2.ZERO and go.length_squared() < 0.0001  # who comes to it has looked out for it
+	before[i] = go
 	from[i] = p
 	vel[i] = v
 	since[i] = at
 	after[i] = Then.GO_ON
 	if v.length_squared() > 0.2:
 		facing[i] = atan2(-v.x, -v.y) if i < cars else atan2(v.x, v.y)
+	elif i < cars:  # it does not turn on the spot
+		facing[i] = yaw
 	turned[i] = angle_difference(facing[i], yaw)
 	_file(i)
 	_wake(i, at + time)
 	_changed[i] = true
+	return i >= cars or stays or _look_out(i, at)
 
 
 ## Keeps agent i with the others of its cell (none when it is gone).
@@ -381,12 +443,14 @@ func _file(i: int) -> void:
 
 
 func _decide(i: int, at: float) -> void:
+	if after[i] == Then.CRASH and _crash(i, at):
+		return
+	if state[i] == State.WRECKED:  # it has come to rest
+		_bail(i, at)
+		return
 	var p: Vector2 = spot(i, at)
 	if after[i] == Then.HIDE or not net.roads.has(road[i]) or p.distance_squared_to(centre) > cfg.reach * cfg.reach:
 		_leave(i)
-		return
-	if after[i] == Then.CRASH:
-		_crash(i, at, p)
 		return
 	if after[i] == Then.HIT and state[foe[i]] == State.FLEEING and spot(foe[i], at).distance_to(p) < BUMPER * 2.0:
 		_run_over(foe[i], i, at)
@@ -438,13 +502,13 @@ func _calm(i: int, p: Vector2) -> void:
 ## (`anywhere`: the first ones). Few come where there is something to run from.
 func _come_in(anywhere: bool) -> void:
 	_coming = _coming.min(Vector2(_idle_cars.size() - roundi(cars * (1.0 - share)), _idle_people.size() - _kept() - roundi((count() - cars) * (1.0 - share)))).max(Vector2.ZERO)
-	var tries: int = 4000 if anywhere else 12
+	var tries: int = 20000 if anywhere else 18
 	while _coming.x >= 1.0 and tries > 0:
 		tries -= 1
 		if _enter(_idle_cars[-1], anywhere):
 			_idle_cars.pop_back()
 			_coming.x -= 1.0
-	tries = 4000 if anywhere else 6
+	tries = 6000 if anywhere else 9
 	while _coming.y >= 1.0 and tries > 0:
 		tries -= 1
 		if _enter(_idle_people[-1], anywhere):
@@ -557,6 +621,7 @@ func _put(i: int, k: int, p: Vector2, at: float) -> void:
 	mad[i] = 0
 	gory[i] = 0
 	bloody[i] = 0.0
+	dent[i] = 1.0
 	scared[i] = -INF
 	road[i] = k
 	from[i] = p
@@ -672,6 +737,7 @@ func _ahead(i: int, at: float, p: Vector2) -> Array[Vector4]:
 	var r: StreetPlan.Street = rd.street
 	var d: float = dir[i]
 	var m: float = p.dot(r.dir)
+	var wide: float = half(i).x + 0.2
 	for c: int in range(cell(r.id, m - (DRIFT if d > 0.0 else SIGHT + DRIFT)), cell(r.id, m + (SIGHT + DRIFT if d > 0.0 else DRIFT)) + 1):
 		for j: int in _on.get(c, []):
 			var q: Vector2 = spot(j, at)
@@ -681,10 +747,10 @@ func _ahead(i: int, at: float, p: Vector2) -> Array[Vector4]:
 			if j != i and ahead > -BODY * 3.0 and ahead < SIGHT:
 				var x: float = q.dot(r.side) - r.at
 				var to: float = _ends_at(j, r)
-				out.append(Vector4(ahead, (x + to) * 0.5, minf(going(j, at).dot(r.dir) * d, vel[j].dot(r.dir) * d), BESIDE + absf(to - x) * 0.5))
-		for v: Vector3 in _lying.get(c, []):
+				out.append(Vector4(ahead, (x + to) * 0.5, minf(going(j, at).dot(r.dir) * d, vel[j].dot(r.dir) * d), wide + half(j).x + absf(to - x) * 0.5))
+		for v: Vector4 in _lying.get(c, []):
 			if (v.x - m) * d > 0.0 and (v.x - m) * d < SIGHT:
-				out.append(Vector4((v.x - m) * d, v.y, 0.0, -BESIDE))
+				out.append(Vector4((v.x - m) * d, v.y, 0.0, -wide - v.z))
 	var pace: float = maxf(going(i, at).length(), 5.0)
 	for s: Stop in rd.stops:
 		var o: StreetPlan.Street = net.roads[s.road].street
@@ -723,8 +789,8 @@ func _room(i: int, r: StreetPlan.Street, p: Vector2, at: float, apart: float, qu
 			var ahead: float = by.dot(r.dir)
 			if absf(by.dot(r.side)) < BESIDE + 0.3 and (absf(ahead) < apart or (queue > 0.0 and ahead * turn_dir[i] > 0.0 and absf(ahead) < apart + queue and vel[j].length() < 2.0)):
 				return false
-		for v: Vector3 in _lying.get(c, []):
-			if absf(v.x - m) < apart and absf(v.y - across) < BESIDE:
+		for v: Vector4 in _lying.get(c, []):
+			if absf(v.x - m) < apart and absf(v.y - across) < v.z + 1.3:
 				return false
 		if state[i] == State.MOVING:
 			for j: int in _by.get(c, []):
@@ -793,12 +859,16 @@ func _drive(i: int, at: float, p: Vector2) -> void:
 		_warn(i, at, r, p, 0.7)  # off it goes, and then the one behind it
 	elif v < fast - 2.0:
 		_warn(i, at, r, p)
-	held[i] = 0.0
 	if absf(w - across) > 0.5:
 		time = clampf(absf(w - across) / (v * 0.3), EASE, time)
 	time = minf(minf(time, _till(near, across, w, v)), minf(to_turn - TURN.x, maxf(ask - v * EASE / 3.0, 1.0)) / v)
 	time = maxf(time, 0.3)
-	_leg(i, at, r.dir * d * v + r.side * clampf((w - across) / time, -v * 0.3, v * 0.3), time)
+	var go: Vector2 = r.dir * d * v + r.side * clampf((w - across) / time, -v * 0.3, v * 0.3)
+	var waited: float = held[i]
+	held[i] = 0.0
+	if not (_leg(i, at, go, time) or _leg(i, at, go * 0.5, time)):
+		held[i] = waited
+		_queue(i, at, p, 0.0)
 
 
 ## m right of road r's middle, where car j's leg ends.
@@ -822,7 +892,7 @@ func _warn(i: int, at: float, r: StreetPlan.Street, p: Vector2, after_it: float 
 			if j != i and dir[j] == d and behind > 0.0 and behind < best and absf(clampf(across, minf(x, _ends_at(j, r)), maxf(x, _ends_at(j, r))) - across) < BESIDE:
 				best = behind
 				who = j
-	if who >= 0 and state[who] == State.MOVING and after[who] == Then.GO_ON and next[who] > at + after_it:
+	if who >= 0 and state[who] != State.WRECKED and after[who] == Then.GO_ON and next[who] > at + after_it:
 		_wake(who, at + after_it)
 
 
@@ -846,13 +916,13 @@ func _round(i: int, at: float, p: Vector2) -> bool:
 	var across: float = p.dot(r.side) - r.at
 	var over: float = -5.0 if across * dir[i] > 0.5 or (across * dir[i] > -0.5 and dir[i] > 0.0) else 5.0
 	var to: Vector2 = p + (r.side * over - r.dir) * dir[i]
-	if absf(to.dot(r.side) - r.at) > r.width * 0.5 or not _room(i, r, to, at + EASE, BODY):
+	if absf(to.dot(r.side) - r.at) > r.width * 0.5 or not _room(i, r, to, at + EASE, BODY) \
+			or not _leg(i, at, (to - p - going(i, at) * EASE / 3.0) / (EASE * 2.0 / 3.0), EASE):
 		return false
 	held[i] = 0.0
 	dir[i] = -dir[i]
 	past[i] = p.dot(r.dir) - dir[i] * r.width * 0.5
 	_route(i, p)
-	_leg(i, at, (to - p - going(i, at) * EASE / 3.0) / (EASE * 2.0 / 3.0), EASE)
 	return true
 
 
@@ -896,7 +966,7 @@ static func _touches(q: Vector4, across: float, w: float, slope: float) -> bool:
 
 
 ## Round the corner onto its next road, or off the map; false when there is
-## no room for a fleeing one there (a calm one has made sure before).
+## no room for a fleeing one there (a calm one waits for it).
 func _corner(i: int, at: float, r: StreetPlan.Street, p: Vector2, pace: float) -> bool:
 	if turn[i] == null:
 		_leave(i)
@@ -913,10 +983,15 @@ func _corner(i: int, at: float, r: StreetPlan.Street, p: Vector2, pace: float) -
 	var corner: Vector2 = r.point(r.crosses(o, across, w), across)
 	var to: Vector2 = corner + o.dir * turn_dir[i] * TURN.y
 	var time: float = maxf(p.distance_to(to) / clampf(go.length(), 3.0, pace), EASE)
+	if not _leg(i, at, (to - p - go * EASE / 3.0) / (time - EASE / 3.0), time):
+		if state[i] == State.FLEEING:
+			return false
+		_queue(i, at, p, 0.0)
+		return true
 	_take(i)
+	_file(i)
 	held[i] = 0.0
 	lane[i] = 1 if absf(w) > o.width * 0.2 else 0
-	_leg(i, at, (to - p - go * EASE / 3.0) / (time - EASE / 3.0), time)
 	_print(i, at)
 	_route(i, corner)
 	_warn(i, at, o, to)
@@ -991,8 +1066,9 @@ func _bolt(i: int, at: float, p: Vector2) -> bool:
 	if i < cars:
 		mad[i] = 1 if _rng.randf() < cfg.ruthless else 0
 		var close: bool = dangers.any(func(g: Vector3) -> bool: return p.distance_to(Vector2(g.x, g.y)) < minf(cfg.abandon_radius, g.z * 0.4))
-		if first and close and _rng.randf() < cfg.abandon_chance:
-			_bail(i, at)
+		if first and close and _rng.randf() < cfg.abandon_chance:  # it rolls to a halt, and out they get
+			state[i] = State.WRECKED
+			_leg(i, at, Vector2.ZERO, EASE)
 			return true
 		if back and _round(i, at, p):
 			return true
@@ -1046,13 +1122,11 @@ func _race(i: int, at: float, p: Vector2) -> void:
 			if ahead > 2.0 and ahead < 8.0 + maxf(fast, 0.0) * 1.2:
 				before_it.append(Vector2(ahead, q.dot(r.side) - r.at))
 	var most: float = minf(speed[i], cfg.flee_speed * 0.7 + (to_turn - TURN.x))
-	var best: float = -INF
-	var pace: float = 0.0
-	var w: float = across
-	var half: float = r.width * 0.5
+	var ways: Array[Vector3] = []  # each track: how good it is, how fast it goes, and where
+	var kerb: float = r.width * 0.5
 	var slope: float = 0.45 if fast > 5.0 else 0.9  # m aside for each one on
 	for n: int in range(roundi(across / TRACK) - 2, roundi(across / TRACK) + 3):
-		var track: float = clampf(float(n) * TRACK, -half - 0.3, half + 0.3)
+		var track: float = clampf(float(n) * TRACK, -kerb - 0.3, kerb + 0.3)
 		var free: float = most
 		for q: Vector4 in near:
 			if q.x > (0.0 if absf(q.y - across) < BESIDE else -BODY) and _touches(q, across, track, slope):
@@ -1060,48 +1134,22 @@ func _race(i: int, at: float, p: Vector2) -> void:
 		for q: Vector2 in before_it:  # it brakes for them if it has to
 			if absf(q.y - track) < BUMPER + 0.4:
 				free = minf(free, maxf(q.x * 0.6, 4.0))
-		var good: float = free - absf(track - across) * 0.5 - (3.0 if absf(track) > half - 1.0 else 0.0) + _rng.randf() * 3.0
-		if good > best:
-			best = good
-			pace = free
-			w = track
-	if pace < -14.0 and fast > 6.0 and _rng.randf() < cfg.crash_chance:  # nowhere left to go
-		_crash(i, at, p)
-		return
-	var time: float = 1.0
-	var v: float = minf(pace, maxf(fast, 0.0) + cfg.flee_accel * time)
-	if v < 1.0:
-		_stuck(i, at, p)
-		return
-	var hit: float = _crossed(i, at, rd, m, v)
-	if hit < 0.0:
-		v = maxf(v * 0.6, 2.0)
-	held[i] = 0.0
-	time = clampf((to_turn - TURN.x) / v, 0.3, time)
-	_leg(i, at, r.dir * d * v + r.side * clampf((w - across) / time, -v * slope, v * slope), time)
-	if hit > 0.0 and hit < time:
-		_wake(i, at + hit)
-		after[i] = Then.CRASH
-	_print(i, at)
-	for j: int in folk:
-		_meet(i, j, at)
-
-
-## Nobody stops for the lights: s until car i, `m` m along road `rd` at `v`
-## m/s, crashes into one that crosses its way, -1 when it brakes in time and
-## 0 when there is none.
-func _crossed(i: int, at: float, rd: Road, m: float, v: float) -> float:
-	for s: Stop in rd.stops:
-		var here: float = (s.at - m) * dir[i]
-		if here < 4.0 or here > v + 4.0 or (s.way == 0.0 and s != turn[i]):
+		ways.append(Vector3(free - absf(track - across) * 0.5 - (3.0 if absf(track) > kerb - 1.0 else 0.0) + _rng.randf() * 3.0, free, track))
+	ways.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.x > b.x)
+	var blind: bool = _rng.randf() < cfg.crash_chance
+	for n: int in ways.size() * 2:  # sooner anywhere at speed than slowly
+		var q: Vector3 = ways[n % ways.size()]
+		var v: float = minf(most if blind else q.y, maxf(fast, 0.0) + cfg.flee_accel) * (1.0 if n < ways.size() else 0.5)
+		if v < 1.0:
 			continue
-		var o: StreetPlan.Street = net.roads[s.road].street
-		for c: int in range(cell(o.id, s.there - DRIFT * 2.0), cell(o.id, s.there + DRIFT * 2.0) + 1):
-			for j: int in _on.get(c, []):
-				var u: float = going(j, at).dot(o.dir)
-				if absf(u) > 4.0 and absf((s.there - spot(j, at).dot(o.dir)) / u - here / v) < 0.25:
-					return here / v if _rng.randf() < cfg.crash_chance else -1.0
-	return 0.0
+		var time: float = clampf((to_turn - TURN.x) / v, 0.3, 1.0)
+		if _leg(i, at, r.dir * d * v + r.side * clampf((q.z - across) / time, -v * slope, v * slope), time) or blind:
+			held[i] = 0.0
+			_print(i, at)
+			for j: int in folk:
+				_meet(i, j, at)
+			return
+	_stuck(i, at, p)
 
 
 ## Racing car c and someone on its road: when they are about to meet, before
@@ -1141,6 +1189,8 @@ func _stuck(i: int, at: float, p: Vector2) -> void:
 	held[i] += 1.0
 	jams.append(p)
 	var r: StreetPlan.Street = net.roads[road[i]].street
+	if vel[i] != Vector2.ZERO:
+		_warn(i, at, r, p)
 	for c: int in [] if dangers.is_empty() else range(cell(r.id, p.dot(r.dir) - SIGHT), cell(r.id, p.dot(r.dir) + SIGHT) + 1):
 		for j: int in _on.get(c, []):
 			if state[j] == State.MOVING and (spot(j, at) - p).dot(r.dir) * dir[i] > 0.0:
@@ -1178,21 +1228,10 @@ func _print(i: int, at: float) -> void:
 		bloody[i] -= a.distance_to(b)
 
 
-## It has hit something: it slews round and stands, and whoever is on the
-## spot does too.
-func _crash(i: int, at: float, p: Vector2) -> void:
-	crashes.append(p)
-	for c: int in net.near(p, BODY):
-		for j: int in (_on.get(c, []) as Array).duplicate():
-			if j != i and spot(j, at).distance_to(p) < BODY * 1.2:
-				_bail(j, at, true)
-	_bail(i, at, true)
-
-
 ## Its driver leaves car i where it stands and runs.
-func _bail(i: int, at: float, slewed: bool = false) -> void:
-	_wreck(i, at, (_rng.randf_range(0.3, 1.3) * (1.0 if _rng.randf() < 0.5 else -1.0)) if slewed else 0.0)
-	if _idle_people.is_empty():
+func _bail(i: int, at: float) -> void:
+	_wreck(i, at)
+	if _idle_people.is_empty() or not net.roads.has(road[i]):
 		return
 	var who: int = _idle_people.pop_back()
 	dir[who] = dir[i]
@@ -1218,18 +1257,18 @@ func _run(i: int, at: float, p: Vector2) -> void:
 	var m: float = p.dot(r.dir)
 	var across: float = p.dot(r.side) - r.at
 	var time: float = _rng.randf_range(0.8, 2.0)
-	var half: float = r.width * 0.5 + cfg.sidewalk
-	var w: float = clampf(across + _rng.randf_range(-4.0, 4.0), -half, half)
+	var most: float = r.width * 0.5 + cfg.sidewalk
+	var w: float = clampf(across + _rng.randf_range(-4.0, 4.0), -most, most)
 	var racing: Array[int] = []
 	for c: int in range(cell(r.id, m - DRIFT), cell(r.id, m + DRIFT) + 1):
 		for j: int in _on.get(c, []):
 			if state[j] == State.FLEEING:
 				racing.append(j)
-		for v: Vector3 in _lying.get(c, []):  # not through a wreck
+		for v: Vector4 in _lying.get(c, []):  # not through a wreck
 			var ahead: float = (v.x - m) * dir[i]
 			var beside: float = w - v.y
-			if ahead > 0.0 and ahead < speed[i] * time + 2.0 and absf(beside) < 1.6:
-				w += (2.0 if beside > 0.0 else -2.0) - beside
+			if ahead > 0.0 and ahead < speed[i] * time + 2.0 and absf(beside) < v.z + 0.6:
+				w += (v.z + 1.0 if beside > 0.0 else -v.z - 1.0) - beside
 	time = clampf(_to_turn(i, rd, m, w) / speed[i], 0.3, time)
 	_leg(i, at, (r.dir * dir[i] + r.side * clampf((w - across) / (speed[i] * time), -0.8, 0.8)).normalized() * speed[i], time)
 	for j: int in racing:
@@ -1249,69 +1288,316 @@ func crush(p: Vector2, radius: float, push: float = 0.0) -> void:
 			for i: int in list:
 				if spot(i, clock).distance_to(p) < radius + (2.0 if i < cars else 0.3):
 					hit.append(i)
-		for v: Vector3 in _lying.get(c, []):
-			var w: int = int(v.z)
+		for v: Vector4 in _lying.get(c, []):
+			var w: int = _wreck_of.get(int(v.w), -1)
 			if push <= 0.0 and w >= 0 and wreck_flat[w] == 0 and wreck_at[w].distance_to(p) < radius + 1.0:
 				wreck_flat[w] = 1
 				flattened.append(w)
-				crashes.append(wreck_at[w])
+				crashes.append(Vector3(wreck_at[w].x, wreck_at[w].y, STAMP))
 	for i: int in hit:
 		var off_it: Vector2 = spot(i, clock) - p
 		var fling: Vector2 = off_it.normalized() * maxf(push, 0.0) * maxf(1.0 - off_it.length() / (radius + 2.0), 0.3)
-		if i < cars:
-			crashes.append(spot(i, clock))
-			_wreck(i, clock, 0.0, fling, push <= 0.0)
+		if i < cars and push > 0.0:
+			_knock(i, clock, going(i, clock) + fling, _rng.randf_range(-1.5, 1.5), p, push)
+			_slide(i, clock)
+		elif i < cars:
+			var q: Vector2 = spot(i, clock)
+			crashes.append(Vector3(q.x, q.y, STAMP))
+			_wreck(i, clock, true)
 		else:
 			_die(i, clock, fling, push <= 0.0 or off_it.length() < radius * 0.4)
 	if push < 0.0:
 		for x: int in range(-floori(radius / 3.0), floori(radius / 3.0) + 1):
 			for z: int in range(-floori(radius / 3.0), floori(radius / 3.0) + 1):
 				if Vector2(x, z).length() * 3.0 <= radius:
-					_lay(p + Vector2(x, z) * 3.0, -1)
+					_lay(Vector3(p.x + float(x) * 3.0, p.y + float(z) * 3.0, 0.0), Vector2(1.5, 1.5))
 
 
-## Something that will not move again lies at `p`: every road there has it
-## in the way.
-func _lay(p: Vector2, wreck: int) -> void:
+## Something that will not move again lies at `q` (x, z and yaw), half as wide
+## and long as `size`: every road there has it in the way. Its number.
+func _lay(q: Vector3, size: Vector2) -> int:
+	var p := Vector2(q.x, q.y)
+	var k: int = state.size() + _still.size()
+	var ahead := Vector2(-sin(q.z), -cos(q.z))
+	_still.append(q)
+	_still_half.append(size)
 	for c: int in net.near(p, 0.0):
 		var r: StreetPlan.Street = net.roads[floori(c / 1024.0)].street
 		var across: float = p.dot(r.side) - r.at
-		if cell(r.id, p.dot(r.dir)) == c and absf(across) < r.width * 0.5 + 2.0:
+		if cell(r.id, p.dot(r.dir)) == c and absf(across) < r.width * 0.5 + 4.0:
 			if not _lying.has(c):
 				_lying[c] = []
-			_lying[c].append(Vector3(p.dot(r.dir), across, float(wreck)))
+			_lying[c].append(Vector4(p.dot(r.dir), across, absf(ahead.dot(r.side)) * size.y + absf(ahead.cross(r.side)) * size.x, float(k)))
+	return k
 
 
-## A car that is parked at `p`.
-func park(p: Vector2) -> void:
-	_lay(p, -1)
+## A car of the props' `model` is parked at `p`.
+func park(p: Vector2, yaw: float, model: int) -> void:
+	_lay(Vector3(p.x, p.y, yaw), Vector2(_wide[model], LONG))
 
 
-## Car i will not move again: it comes to rest `slew` radians round, or
-## `flat`, and is somebody else's from here on.
-func _wreck(i: int, at: float, slew: float = 0.0, push := Vector2.ZERO, flat: bool = false) -> void:
-	_leg(i, at, Vector2.ZERO, INF)
-	before[i] += push
-	facing[i] += slew
-	turned[i] -= slew
-	var r: PackedFloat32Array = row(i)
-	r[10] = FLAT if flat else 1.0
-	new_wrecks.append(r)
+## Car i will not move again: it stays as it is, or `flat`, and is somebody
+## else's from here on.
+func _wreck(i: int, at: float, flat: bool = false) -> void:
+	_place(i, at, pose(i, at), Vector2.ZERO, 0.0)
+	if flat:
+		dent[i] = FLAT
+	new_wrecks.append(row(i))
 	wreck_flat.append(1 if flat else 0)
-	wreck_at.append(from[i] + before[i] * EASE / 3.0)
-	_lay(wreck_at[-1], wreck_at.size() - 1)
+	wreck_at.append(from[i])
+	_wreck_of[_lay(Vector3(from[i].x, from[i].y, facing[i]), half(i))] = wreck_at.size() - 1
 	_leave(i)
+
+
+# --- collisions ----------------------------------------------------------------------------------
+
+## Whether car i gets through its leg, from the time `at` on, and could stop
+## after it, without touching another car or what lies in the road. Else its leg
+## ends where they meet (Then.CRASH), if none of them does something else before.
+## One that stops is seen by whoever was going to come that way later on.
+func _look_out(i: int, at: float) -> bool:
+	var rd: Road = net.roads.get(road[i])
+	if rd == null:
+		return true
+	var r: StreetPlan.Street = rd.street
+	var races: bool = state[i] == State.FLEEING  # nobody keeps to any rules: the others go on, it may have to brake
+	var stops: bool = vel[i] == Vector2.ZERO
+	var until: float = next[i] + (SLOT * SLOTS if stops else (EASE if races else EASE / 3.0))
+	var a: float = from[i].dot(r.dir)
+	var end: Vector2 = spot(i, next[i]) + going(i, next[i]) * (0.0 if stops else EASE / 3.0)
+	var b: float = end.dot(r.dir)
+	var middle: Vector2 = (from[i] + end) * 0.5
+	var far: float = from[i].distance_to(end) * 0.5 + before[i].length() * EASE / 3.0 + BODY + DRIFT
+	far *= far
+	var lo: float = minf(a, b) - BODY
+	var hi: float = maxf(a, b) + BODY
+	var places: Array[Vector3] = [Vector3(r.id, lo, hi)]
+	for s: Stop in rd.stops:  # and those on the streets it crosses
+		var reach: float = net.roads[s.road].street.width * 0.5 + BODY
+		if s.at > lo - reach and s.at < hi + reach:
+			reach = r.width * 0.5 + BODY * 2.4
+			places.append(Vector3(s.road, s.there - reach, s.there + reach))
+	var what: int = -1
+	for q: Vector3 in places:
+		for c: int in range(cell(int(q.x), q.y - DRIFT), cell(int(q.x), q.z + DRIFT) + 1):
+			for j: int in _on.get(c, []):
+				if j != i and from[j].distance_squared_to(middle) < far:
+					var t: float = _meets(i, j, at, until if vel[j] == Vector2.ZERO or (races and not stops and state[j] == State.FLEEING) else minf(until, next[j]))
+					if t < until:
+						until = t
+						what = j
+			for v: Vector4 in _lying.get(c, []):
+				if v.x < q.y or v.x > q.z:
+					continue
+				var t: float = _meets(i, int(v.w), at, until)
+				if t < until:
+					until = t
+					what = int(v.w)
+	if what >= 0 and until < next[i]:
+		after[i] = Then.CRASH
+		foe[i] = what
+		_wake(i, maxf(until, at + 0.01))
+	if stops and what >= 0 and what < cars and vel[what] != Vector2.ZERO and next[what] > at + SHOCK:
+		_wake(what, at + SHOCK)
+	return what < 0
+
+
+## Where car i is at the time t if it brakes at the end of its leg.
+func _braking(i: int, t: float) -> Vector3:
+	if t <= next[i]:
+		return pose(i, t)
+	var q: Vector3 = pose(i, next[i])
+	var rest: float = maxf(1.0 - (t - next[i]) / EASE, 0.0)
+	var p: Vector2 = going(i, next[i]) * (1.0 - rest * rest * rest) * EASE / 3.0
+	return Vector3(q.x + p.x, q.y + p.y, q.z)
+
+
+## When car i, on the leg it takes up at the time `at`, gets within SLACK of
+## `j`, a car on its own leg or what lies in the road; INF when not before
+## `until`. It looks as far ahead at a time as they surely need for the gap on
+## the side where they are furthest apart. Two that touch already may part, not
+## come closer still.
+func _meets(i: int, j: int, at: float, until: float) -> float:
+	var drives: bool = j < cars
+	var t: float = maxf(at, since[j]) if drives else at
+	var vi: Vector2 = vel[i]
+	var vj: Vector2 = vel[j] if drives else Vector2.ZERO
+	var other: Vector3 = Vector3.ZERO if drives else pose(j, t)
+	var d: Vector2 = (spot(j, t) if drives else Vector2(other.x, other.y)) - spot(i, t)
+	var go: Vector2 = vj - vi
+	var by: Vector2 = d + go * clampf(-d.dot(go) / maxf(go.length_squared(), 0.0001), 0.0, maxf(until - t, 0.0))
+	var roll: float = (before[i] - vi).length() * _easing(i) / 3.0 + ((before[j] - vj).length() * _easing(j) / 3.0 if drives else 0.0)
+	if by.length() > 5.4 + roll:  # nowhere near
+		return INF
+	var hi: Vector2 = half(i)
+	var hj: Vector2 = half(j)
+	var least: float = SLACK
+	var was: float = t
+	var races: bool = state[i] == State.FLEEING
+	for n: int in 60:
+		var gap: Vector3 = between(_braking(i, t) if races else pose(i, t), hi, pose(j, t) if drives else other, hj)
+		if n == 0:
+			least = minf(SLACK, gap.z - 0.001)
+		if gap.z < least:
+			break
+		var way := Vector2(gap.x, gap.y)
+		var stops: bool = races and t >= next[i]
+		var closing: float = maxf(going(i, minf(t, next[i])).dot(way), 0.0 if stops else vi.dot(way)) + _swing(i, t)
+		if drives:
+			closing += _swing(j, t) - minf(going(j, t).dot(way), vj.dot(way))
+		if closing < 0.03 and (stops or not races):
+			return INF
+		was = t
+		t += maxf((gap.z - least) / maxf(closing, 0.001), 0.004)
+		if races and not stops:
+			t = minf(t, next[i])  # from there on it brakes
+		if t >= until:
+			return INF
+	return was
+
+
+## How fast (m/s, at most) car i's corners swing round from the time t on.
+func _swing(i: int, t: float) -> float:
+	if t >= since[i] + _easing(i):
+		return 0.0
+	return absf(turned[i]) * (1.5 if dent[i] < 2.0 else 3.0) / _easing(i) * 2.6
+
+
+## The side on which two boxes (middle and yaw, half width and length) are
+## furthest apart: the way there from a to b, and how far that is (z), below 0
+## when they overlap.
+static func between(a: Vector3, ha: Vector2, b: Vector3, hb: Vector2) -> Vector3:
+	var d := Vector2(b.x - a.x, b.y - a.y)
+	var fa := Vector2(-sin(a.z), -cos(a.z))
+	var fb := Vector2(-sin(b.z), -cos(b.z))
+	var c: float = absf(fa.dot(fb))
+	var s: float = absf(fa.cross(fb))
+	var ahead: float = absf(d.dot(fa)) - ha.y - hb.y * c - hb.x * s
+	var beside: float = absf(d.cross(fa)) - ha.x - hb.y * s - hb.x * c
+	var before_b: float = absf(d.dot(fb)) - hb.y - ha.y * c - ha.x * s
+	var beside_b: float = absf(d.cross(fb)) - hb.x - ha.y * s - ha.x * c
+	var gap: float = maxf(maxf(ahead, beside), maxf(before_b, beside_b))
+	var way: Vector2 = fa if gap == ahead else (fa.orthogonal() if gap == beside else (fb if gap == before_b else fb.orthogonal()))
+	way *= -1.0 if d.dot(way) < 0.0 else 1.0
+	return Vector3(way.x, way.y, gap)
+
+
+## Car i has come up against its `foe`, if that is still there. A bump takes
+## away the speed that brought them together; a harder blow wrecks both, dents
+## them where they meet and sends them off spinning. True when car i has no
+## driver to go on.
+## ponytail: all cars weigh the same, and what stands there for good does not budge.
+func _crash(i: int, at: float) -> bool:
+	var j: int = foe[i]
+	var drives: bool = j < cars
+	var a: Vector3 = pose(i, at)
+	var b: Vector3 = pose(j, at)
+	var gap: Vector3 = between(a, half(i), b, half(j))
+	var way := Vector2(gap.x, gap.y)
+	var p: Vector2 = (_nearest(b, a, half(i)) + _nearest(a, b, half(j))) * 0.5
+	var ri: Vector2 = p - Vector2(a.x, a.y)
+	var rj: Vector2 = p - Vector2(b.x, b.y)
+	var vi: Vector2 = going(i, at)
+	var vj: Vector2 = going(j, at) if drives else Vector2.ZERO
+	var spin := Vector2(_turning(i, at), _turning(j, at) if drives else 0.0)
+	var past_it: Vector2 = vi - ri.orthogonal() * -spin.x - vj + rj.orthogonal() * -spin.y  # where they touch
+	var hard: float = past_it.dot(way)
+	var wild: bool = state[i] == State.WRECKED
+	if hard < 0.03 or gap.z > SLACK + 0.2 or (drives and state[j] == State.GONE):  # it has got out of the way
+		if wild:
+			_place(i, at, a, vi, spin.x)
+			_slide(i, at)
+		return wild
+	if hard < BUMP or (state[i] == State.MOVING and (not drives or state[j] == State.MOVING)):
+		var both: float = clampf(0.0, minf(vj.dot(way), vi.dot(way)), vi.dot(way))
+		_place(i, at, a, vi + way * (both - vi.dot(way)), 0.0)
+		if drives:
+			_place(j, at, b, vj + way * maxf(both - vj.dot(way), 0.0), 0.0)
+			if state[j] == State.WRECKED:
+				_slide(j, at)
+			else:
+				after[j] = Then.GO_ON
+				_wake(j, at)
+		if wild:
+			_slide(i, at)
+		return wild
+	var give: float = 1.0 + ri.cross(way) ** 2 / TWIST + (1.0 + rj.cross(way) ** 2 / TWIST if drives else 0.0)
+	var blow: float = (1.0 + BOUNCE) * hard / give
+	var scrape: Vector2 = past_it - way * hard
+	var push: Vector2 = way * blow + scrape.normalized() * minf(GRIP * blow, scrape.length() / give)
+	crashes.append(Vector3(p.x, p.y, hard))
+	_knock(i, at, vi - push, spin.x + ri.cross(push) / TWIST, p, hard)
+	if drives:
+		_knock(j, at, vj + push, spin.y - rj.cross(push) / TWIST, p, hard)
+		_slide(j, at)
+	_slide(i, at)
+	return true
+
+
+## The point of box a (half `h`) nearest to the middle of `q`.
+static func _nearest(q: Vector3, a: Vector3, h: Vector2) -> Vector2:
+	var d := Vector2(q.x - a.x, q.y - a.y)
+	var ahead := Vector2(-sin(a.z), -cos(a.z))
+	return Vector2(a.x, a.y) + ahead * clampf(d.dot(ahead), -h.y, h.y) + ahead.orthogonal() * clampf(d.dot(ahead.orthogonal()), -h.x, h.x)
+
+
+## A blow of `hard` m/s at `p` wrecks car i and sends it off at `v`, turning at
+## `spin` radians a second: see _slide.
+func _knock(i: int, at: float, v: Vector2, spin: float, p: Vector2, hard: float) -> void:
+	var q: Vector3 = pose(i, at)
+	var ahead := Vector2(-sin(q.z), -cos(q.z))
+	var d: Vector2 = p - Vector2(q.x, q.y)
+	var badly: float = clampf(roundf(hard / 4.0), 1.0, 6.0)
+	if badly >= floorf(dent[i]) - 1.0:  # it shows the worst it had
+		dent[i] = 1.0 + badly + minf(fposmod(atan2(d.dot(-ahead.orthogonal()), d.dot(ahead)) / TAU, 1.0), 0.999)
+	state[i] = State.WRECKED
+	_place(i, at, q, v, spin)
+
+
+## Car i slides on until it stands, or hits something else.
+func _slide(i: int, at: float) -> void:
+	before[i] = _between_houses(i, from[i], before[i], SLIDE / 3.0)
+	if (before[i].length() < 0.3 and absf(turned[i]) < 0.1) or not net.roads.has(road[i]):
+		_bail(i, at)
+		return
+	after[i] = Then.GO_ON
+	_file(i)
+	_wake(i, at + SLIDE)
+	_changed[i] = true
+	_look_out(i, at)
+
+
+## Car i is at `q` at the time `at`, rolling at `v` to a halt and turning at `spin`.
+func _place(i: int, at: float, q: Vector3, v: Vector2, spin: float) -> void:
+	from[i] = Vector2(q.x, q.y)
+	before[i] = v
+	vel[i] = Vector2.ZERO
+	since[i] = at
+	turned[i] = -spin * _easing(i) / 3.0
+	facing[i] = q.z - turned[i]
+
+
+## Radians a second car i turns at.
+func _turning(i: int, at: float) -> float:
+	var rest: float = _rest(i, at)
+	return -turned[i] * (6.0 * rest * (1.0 - rest) / EASE if dent[i] < 2.0 else 3.0 * rest * rest / SLIDE)
+
+
+## `v`, less what would take someone at `p` on road i through the houses in `time` s.
+func _between_houses(i: int, p: Vector2, v: Vector2, time: float) -> Vector2:
+	var rd: Road = net.roads.get(road[i])
+	if rd == null:
+		return v
+	var across: float = (p + v * time).dot(rd.street.side) - rd.street.at
+	var most: float = maxf(rd.street.width * 0.5 + cfg.sidewalk, absf(p.dot(rd.street.side) - rd.street.at))
+	return v - rd.street.side * (across - clampf(across, -most, most)) / time
 
 
 ## Person i is killed and flung at `push` m/s for FLUNG s, but not through
 ## the houses. The body stays; the agent comes back as somebody else.
 func _die(i: int, at: float, push: Vector2, crushed: bool) -> void:
 	var p: Vector2 = spot(i, at)
-	var rd: Road = net.roads.get(road[i])
-	if rd:
-		var across: float = (p + push * FLUNG).dot(rd.street.side) - rd.street.at
-		var most: float = maxf(rd.street.width * 0.5 + cfg.sidewalk, absf(p.dot(rd.street.side) - rd.street.at))
-		push -= rd.street.side * (across - clampf(across, -most, most)) / FLUNG
+	push = _between_houses(i, p, push, FLUNG)
 	facing[i] = atan2(push.x, push.y) if push.length() > 1.0 else _rng.randf() * TAU
 	turned[i] = 0.0
 	var r: PackedFloat32Array = _person(i, p, push, at, floor_at(p + push * FLUNG), 2.0)

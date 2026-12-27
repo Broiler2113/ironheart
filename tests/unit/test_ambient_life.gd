@@ -35,24 +35,20 @@ func _across(s: AmbientSim, i: int) -> float:
 	return s.spot(i, s.clock).dot(r.side) - r.at
 
 
-## Pairs of cars whose outlines overlap.
+## Pairs of cars, and cars and what lies in the road, that are inside each other.
 func _touching(s: AmbientSim) -> int:
 	var out: int = 0
 	var grid: Dictionary[Vector2i, Array] = {}
-	for i: int in _living(s, true):
-		var p: Vector2 = s.spot(i, s.clock)
-		var way: Vector2 = Vector2.UP.rotated(-s.facing[i])
-		var box := PackedVector2Array()
-		for c: Vector2 in [Vector2(0.8, 2.1), Vector2(0.8, -2.1), Vector2(-0.8, -2.1), Vector2(-0.8, 2.1)]:
-			box.append(p + way * c.y + way.orthogonal() * c.x)
-		var at := Vector2i((p / 6.0).floor())
-		for x: int in 3:
-			for y: int in 3:
-				for o: PackedVector2Array in grid.get(at + Vector2i(x - 1, y - 1), []):
-					out += 1 if not Geometry2D.intersect_polygons(box, o).is_empty() else 0
+	for i: int in range(s.count(), s.count() + s._still.size()) + _living(s, true):
+		var q: Vector3 = s.pose(i, s.clock)
+		var at := Vector2i((Vector2(q.x, q.y) / 6.0).floor())
+		if i < s.cars:
+			for n: int in 9:
+				for j: int in grid.get(at + Vector2i(n % 3 - 1, floori(n / 3.0) - 1), []):
+					out += 1 if AmbientSim.between(q, s.half(i), s.pose(j, s.clock), s.half(j)).z < -0.05 else 0
 		if not grid.has(at):
 			grid[at] = []
-		grid[at].append(box)
+		grid[at].append(i)
 	return out
 
 
@@ -89,7 +85,7 @@ func test_calm_traffic_keeps_to_the_rules() -> void:
 	assert_eq(wrong, 0, "on the right side of the road")
 	assert_eq(off, 0, "and on the road")
 	assert_lt(ran_red, driving / 200.0, "red lights are kept (%d of %d)" % [ran_red, driving])
-	assert_lt(touching / 17.0, 15.0, "hardly any of a thousand cars touch at a time")
+	assert_lt(touching, 17, "no car is inside another: less than one pair of them at a time (%d in 17 looks)" % touching)
 	assert_eq(s.killed + s.wreck_at.size(), 0, "nobody gets hurt")
 
 
@@ -148,6 +144,7 @@ func test_near_the_monster_everybody_runs_for_it() -> void:
 	var wrong_side: Dictionary[int, bool] = {}
 	var on_foot_in_the_road: Dictionary[int, bool] = {}
 	var ran_over: int = 0
+	var touching: int = 0
 	var left: Vector3i = Vector3i.ZERO
 	for f: int in 300:
 		var stomp: Array[Vector4] = []
@@ -170,6 +167,7 @@ func test_near_the_monster_everybody_runs_for_it() -> void:
 			assert_gt(fled, far_before.size() * 0.95, "within 4 s nearly all of %d have noticed (%d)" % [far_before.size(), fled])
 			assert_gt(further, far_before.size() * 0.75, "and most got away from it (%d)" % further)
 		if f % 10 == 0:
+			touching += _touching(s)
 			for i: int in s.count():
 				if s.state[i] == AmbientSim.State.FLEEING:
 					var x: float = _across(s, i)
@@ -182,6 +180,7 @@ func test_near_the_monster_everybody_runs_for_it() -> void:
 	assert_gt(ran_over, 10, "some drivers plough through them")
 	assert_lt(ran_over, 400, "but not through everybody")
 	assert_gt(s.wreck_at.size(), 10, "cars crash and are left standing")
+	assert_lt(touching, 45, "and do not drive through each other (%d in 30 looks)" % touching)
 	assert_eq(left.x, s.wreck_at.size(), "every wreck stays")
 	assert_eq(left.y, s.killed, "everybody killed stays")
 	assert_gte(left.z, s.killed, "and has bled")
@@ -200,6 +199,31 @@ func test_near_the_monster_everybody_runs_for_it() -> void:
 	assert_gte(remains.count(StreetRemains.Kind.BODY), left.y)
 	assert_gte(remains.count(StreetRemains.Kind.WRECK), left.x)
 	assert_gt(_living(s, true).size(), cfg.cars * 0.45, "and there is traffic again")
+
+
+func test_two_that_meet_head_on_crash() -> void:
+	var s := AmbientSim.new()
+	s.setup(net, cfg, 5, 2, 0)
+	var r: StreetPlan.Street = net.roads[s.road[0]].street
+	for i: int in 2:
+		s.dir[i] = 1.0 - 2.0 * i
+		s._put(i, r.id, r.point(s.from[0].dot(r.dir) + 40.0 * i, 0.4 * i), s.clock)
+	for i: int in 2:
+		s.state[i] = AmbientSim.State.FLEEING
+		s._leg(i, s.clock, r.dir * s.dir[i] * 14.0, 3.0)
+	assert_eq(s.after[1], AmbientSim.Then.CRASH, "it sees that coming")
+	var closest: float = INF
+	var hard: float = 0.0
+	for f: int in 250:
+		s.step(0.02)
+		var a: int = 0 if s.state[0] != AmbientSim.State.GONE else s.count()
+		var b: int = 1 if s.state[1] != AmbientSim.State.GONE else s.count() + s._still.size() - 1
+		closest = minf(closest, AmbientSim.between(s.pose(a, s.clock), s.half(a), s.pose(b, s.clock), s.half(b)).z)
+		for c: Vector3 in s.crashes:
+			hard = maxf(hard, c.z)
+	assert_between(closest, -0.1, 0.2, "they touch, and no more than that")
+	assert_gt(hard, 20.0, "at the speed of both")
+	assert_eq(s.wreck_at.size(), 2, "and both are wrecks")
 
 
 func test_the_crushed_stay_where_they_were() -> void:

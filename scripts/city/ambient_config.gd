@@ -32,7 +32,7 @@ extends Resource
 @export var flee_accel: float
 @export var run_speed: float
 @export var nerve: float  ## how much faster or slower than that someone may be (share)
-@export var crash_chance: float  ## of two racing cars that cross each other's way: the others brake
+@export var crash_chance: float  ## of a racing driver not looking where a leg takes the car: the others brake or go round
 @export var ruthless: float  ## share of the fleeing drivers who stop for nobody
 @export var dodge: float  ## share of those in such a car's way who leap aside in time; from the others all do
 @export var patience: float  ## s a driver sits in a jam before trying the other way, and then before leaving the car

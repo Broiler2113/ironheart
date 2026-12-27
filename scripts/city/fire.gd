@@ -34,6 +34,8 @@ func _ready() -> void:
 		VfxManager.attach(&"smoke_column", self, Vector3(0.0, 3.0, 0.0), Vector3.UP, life)
 	VfxManager.heat_haze(self, radius)
 	_light = EffectLibrary.lamp(Color(1.0, 0.55, 0.2), radius * 4.0 + 12.0)
+	if not smoke:  # one glow in the air for each column: these lights go through walls, and six of them made a wall of orange haze
+		_light.light_volumetric_fog_energy = 0.0
 	_light.position = Vector3(0.0, 3.0, 0.0)
 	add_child(_light)
 	VfxManager.lights.add(_light, 1.0, true)  # the nearest fires cast shadows, within the budget

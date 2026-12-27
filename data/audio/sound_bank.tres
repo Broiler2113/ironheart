@@ -1585,13 +1585,14 @@ filler = true
 [sub_resource type="Resource" id="car_crash"]
 script = ExtResource("2")
 id = &"car_crash"
-pitch_jitter = 0.05
 volume_jitter = 1.5
 stream = ExtResource("st_car_crash_1")
 variants = Array[AudioStream]([ExtResource("st_car_crash_1"), ExtResource("st_car_crash_2"), ExtResource("st_car_crash_3")])
 bus = &"External"
 volume_db = -4.0
 pitch_jitter = 0.1
+size_ref = 14.0
+size_pitch = 0.15
 min_interval = 0.08
 max_voices = 6
 unit_size = 18.0

@@ -9,6 +9,7 @@ global uniform float ambient_now;
 global uniform float ambient_time;
 
 const float EASE = 0.9;
+const float SLIDE = 1.5;
 const float FLUNG = 0.55;
 
 struct Leg {
@@ -48,9 +49,11 @@ vec3 ambient_turn(vec3 v, float yaw) {
 }
 
 // Where a car is on its leg and (w) its yaw: it takes up its velocity and
-// heading over EASE s (AmbientSim.spot).
+// heading over EASE s, or slides and spins SLIDE s once it is wrecked (shape
+// from 2 on; AmbientSim.spot and _yaw). A leg may be drawn just before it begins.
 vec4 ambient_car(Leg l) {
-	float rest = 1.0 - clamp(l.t / EASE, 0.0, 1.0);
-	vec2 go = l.vel * l.t + (l.before - l.vel) * (1.0 - rest * rest * rest) * EASE / 3.0;
-	return vec4(l.at + vec3(go.x, 0.0, go.y), l.yaw + l.off * smoothstep(0.0, 1.0, rest));
+	float ease = l.shape < 2.0 ? EASE : SLIDE;
+	float rest = 1.0 - clamp(l.t / ease, 0.0, 1.0);
+	vec2 go = l.t < 0.0 ? l.before * l.t : l.vel * l.t + (l.before - l.vel) * (1.0 - rest * rest * rest) * ease / 3.0;
+	return vec4(l.at + vec3(go.x, 0.0, go.y), l.yaw + l.off * (l.shape < 2.0 ? smoothstep(0.0, 1.0, rest) : rest * rest * rest));
 }

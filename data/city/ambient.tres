@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1")
-cars = 1000
-people = 3400
-drivers = 400
+cars = 1500
+people = 5100
+drivers = 600
 crowd = 6
 reach = 450.0
 unseen = 360.0
@@ -37,7 +37,7 @@ abandon_chance = 0.4
 hide_chance = 0.3
 hide_reach = 8.0
 stragglers = 0.25
-evacuees = 20.0
+evacuees = 30.0
 calm_time = 12.0
 walk_rate = 1.0
 run_rate = 1.6

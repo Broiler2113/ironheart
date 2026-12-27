@@ -144,7 +144,7 @@ func _build_ambient() -> void:
 		gen.zone_at(Vector2.ZERO).pad >= 0)
 	for p: Prop in props:
 		if p.stats.kind == PropStats.Kind.CAR:
-			ambient.sim.park(_xz(p.position))
+			ambient.sim.park(_xz(p.position), p.rotation_y, p.variant)
 
 
 func _build_props() -> void:

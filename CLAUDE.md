@@ -521,7 +521,11 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `derive_city_kit.py`. Street life: traffic keeps lanes, lights and
   headways until a danger alarms it (`AmbientSim._alarmed`), then drivers
   race and crash (`_race`, `_crash`, `_bail`) and people run, hide or
-  freeze; `StreetRemains` keeps every wreck, body and blood mark for good (only
+  freeze. No car goes through another: `_leg` looks out along the whole leg
+  (`_look_out`, `_meets`) and ends it where they touch (`Then.CRASH`), a hard
+  hit wrecks and dents both (`State.WRECKED`, `dent`); the sim runs
+  `AmbientLife.AHEAD` before the picture so that nobody is seen past the
+  impact. `StreetRemains` keeps every wreck, body and blood mark for good (only
   added to: never pool or remove them). `StreetLamps` (the city's `lamps`):
   a real shadowless light per lamp post near the player, by
   `TimeOfDayDef.street_light` and `QualityPreset.lamp_reach`, dark once its
