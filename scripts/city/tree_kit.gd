@@ -14,6 +14,8 @@ const TREES: Dictionary[StringName, String] = {
 ## The ones whose leaves turn with the season.
 const DECIDUOUS: Array[String] = ["tree_broadleaf", "tree_swamp"]
 
+const NEEDLES := Vector3(0.24, 0.34, 0.36)  ## a fir wood is darker and bluer than the scanned young tree
+
 static var _meshes: Dictionary = {}  ## tree name -> [the tree, its far cards]
 
 
@@ -51,8 +53,8 @@ static func mesh(biome: StringName, stand_in: bool = false) -> Mesh:
 		_meshes[id] = pair
 	var m: Mesh = (_meshes[id] as Array[Mesh])[1 if stand_in else 0]
 	var worn := m.surface_get_material(0) as ShaderMaterial
-	worn.set_shader_parameter(&"season", season_tint() if id in DECIDUOUS else Vector3.ONE)
-	worn.set_shader_parameter(&"snow", WeatherManager.season_def().snow_cover)
+	worn.set_shader_parameter(&"season", season_tint() if id in DECIDUOUS else (NEEDLES if id == "tree_fir" else Vector3.ONE))
+	worn.set_shader_parameter(&"snow", maxf(WeatherManager.season_def().snow_cover, 0.75 if biome == &"tundra" else 0.0))
 	return m
 
 

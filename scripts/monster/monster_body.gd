@@ -181,6 +181,7 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 	_osteoderm.set_shader_parameter(&"vein_color", Color.BLACK)  # nothing glows in horn
 	_wound = _organic(&"wound")
 	_core_mat = _organic(&"core")
+	_core_mat.set_shader_parameter(&"burns", true)
 	_eye_mat = _organic(&"eye")
 	model = load(MODELS[_plan]) as KaijuModel
 	motion = MotionProfile.for_plan(_plan)
@@ -291,6 +292,7 @@ func _build_model(stats: MonsterStats) -> void:
 	_eye_mat.set_shader_parameter(&"pupils", [Vector4(sk[&"eye_l"].x, sk[&"eye_l"].y, sk[&"eye_l"].z, model.height * 0.008),
 		Vector4(sk[&"eye_r"].x, sk[&"eye_r"].y, sk[&"eye_r"].z, model.height * 0.008)])
 	_eye_mat.set_shader_parameter(&"has_pupils", true)
+	_eye_mat.set_shader_parameter(&"facets", 1.3 if model.id == &"fly" else 0.0)
 	var piece_root: Dictionary = {&"LeftArm": shoulders[0], &"RightArm": shoulders[1], &"TailEnd": tail[SEVER_TAIL_AT],
 		&"Plate1": plates[&"plate_1"], &"Plate2": plates[&"plate_2"], &"Plate3": plates[&"plate_3"], &"Plate4": plates[&"plate_4"]}
 	var stump_of: Dictionary = {&"Stump_LeftArm": &"left_arm", &"Stump_RightArm": &"right_arm", &"Stump_TailEnd": &"tail"}
@@ -320,6 +322,7 @@ func _build_model(stats: MonsterStats) -> void:
 	torn_mats["Hide"].set_shader_parameter(&"skinned", false)
 	torn_mats["Hide"].set_shader_parameter(&"damage", 0.8)
 	_skin_mats.append_array([torn_mats["Flesh"], torn_mats["Hide"]])
+	var loins := Vector4(_rest_pos[pelvis].x, _rest_pos[pelvis].y, _rest_pos[pelvis].z, model.height * 0.13)
 	for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
 		var nm := StringName(mi.name)
 		var mat: ShaderMaterial
@@ -328,6 +331,7 @@ func _build_model(stats: MonsterStats) -> void:
 			&"skin", &"plate", &"membrane":
 				mat = ({&"plate": _osteoderm, &"membrane": _belly}.get(slot, _hide) as ShaderMaterial).duplicate() as ShaderMaterial
 				mat.set_shader_parameter(&"has_shell", true)
+				mat.set_shader_parameter(&"loins", loins)
 				mat.set_shader_parameter(&"shell_state", shell.texture)
 				_skin_mats.append(mat)
 			&"eye":

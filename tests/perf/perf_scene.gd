@@ -223,6 +223,8 @@ func _sample() -> void:
 			var l := n as Light3D
 			if l is DirectionalLight3D or not l.is_visible_in_tree() or l.light_energy <= 0.0:
 				continue
+			if l.light_cull_mask & Layers.RENDER_WORLD == 0:  # the cabin's own lamps light nothing else
+				continue
 			lights += 1
 			shadowed += 1 if l.shadow_enabled else 0
 		_counts["emitters"] = emitters
@@ -310,15 +312,17 @@ func _report() -> void:
 		if kind == &"interior_reveal":
 			var rooms: int = 0
 			var triangles: int = 0
+			var most: int = 0
 			for b: Building in arena.city.buildings:
 				for i: int in b._rooms:
 					if b.wreck != null and b.wreck.stands(i + 2 * b.grid.size()):
 						rooms += 1
 						var piece: FractureSet.Piece = (b.wreck._standing[i + 2 * b.grid.size()] as Wreckage.Standing).piece
 						triangles += roundi((piece.mesh as ArrayMesh).surface_get_array_index_len(0) / 3.0)
-				check(b._rooms.size() <= Building.MOST_ROOMS, "%d rooms of a building laid open" % b._rooms.size())
+				most = maxi(most, b._rooms.size())
 			print("perf interior_reveal: %d rooms stand open (%d triangles before their LODs), %d people climbed out" % [rooms, triangles, arena.city.occupants.jumped])
 			check(rooms > 40, "the breaches show rooms")
+			check(most <= Building.MOST_ROOMS, "at most %d rooms of one building laid open (%d)" % [Building.MOST_ROOMS, most])
 		if kind == &"persistent_rubble_1m":
 			check(reg.records() + reg.active >= 1000000, "a million records kept (%d)" % reg.records())
 

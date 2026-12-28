@@ -46,13 +46,13 @@ void fragment() {
 		NORMAL = -NORMAL;  // crown normals point out of the crown on both sides of a card
 	}
 	float up = dot(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
-	vec3 c = t.rgb * mix(vec3(1.0), season, COLOR.a);
+	vec3 c = t.rgb * mix(vec3(1.0), season, COLOR.a) * mix(1.0, COLOR.g, COLOR.a * 0.7);  // deep in the crown it is dark
 	float white = snow * smoothstep(0.3, 0.62, up * 0.55 + dot(t.rgb, vec3(0.7)) + 0.1);
 	ALBEDO = mix(c, vec3(0.78, 0.82, 0.88), white) * COLOR.rgb;
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	ROUGHNESS = mix(0.9, 0.5, weather_wetness);
 	SPECULAR = 0.3;
-	BACKLIGHT = ALBEDO * 0.5 * COLOR.a;
+	BACKLIGHT = c * COLOR.rgb * 0.5 * COLOR.a;  // none through snow
 	float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	ALPHA = (stand_in ? 1.0 - grain : grain) < v_keep ? t.a : 0.0;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;

@@ -52,7 +52,8 @@ float lamp_of(float seed) {
 }
 
 vec3 lamp_colour(float t) {
-	return mix(vec3(1.0, 0.72, 0.42), vec3(0.86, 0.93, 1.0), step(0.55, fract(t * 7.0))) * (0.75 + 0.5 * fract(t * 13.0));
+	float b = fract(t * 13.0);
+	return mix(vec3(1.0, 0.72, 0.42), vec3(0.86, 0.93, 1.0), step(0.55, fract(t * 7.0))) * (0.25 + b * b);
 }
 
 // For vertex(), before anything moves.
@@ -113,7 +114,7 @@ vec4 room(float far) {
 	vec2 wx = dFdx(way);
 	vec2 wy = dFdy(way);
 	if (from.y < -0.5) {
-		return vec4(vec3(0.03), 0.1);  // the floor's edge
+		return vec4(vec3(0.0), 0.1);  // the floor's edge: no lamp reaches it
 	}
 	from = clamp(from, vec2(-0.488, -0.499), vec2(0.488, 0.499));
 	vec2 wall = (vec2(0.488, 0.5) * sign(way) - from) / (way + vec2(1.0e-5) * sign(way + 1.0e-6));
@@ -188,5 +189,5 @@ vec4 room(float far) {
 // A room by the light that falls in through its window, and by its own lamp.
 void light_room(vec4 c, float lamp, out vec3 albedo, out vec3 glow) {
 	albedo = c.rgb * mix(0.34, 0.06, smoothstep(0.0, 3.6, c.a));
-	glow = c.rgb * lamp * lamp_colour(lamp_of(inside.w));
+	glow = c.rgb * lamp * lamp_colour(lamp_of(inside.w)) * (1.15 - 0.11 * (c.a - 2.3) * (c.a - 2.3));  // the lamp hangs in the middle
 }

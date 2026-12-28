@@ -1,0 +1,7 @@
+# A small eye pushing out of a kaiju's hide, modelled in Sculta
+# (tools/derive_kaiju.py runs this and sets it on the flyer's face): the ball,
+# 1 across, and the swollen lid it splits, both looking along +z.
+#   npx -y sculta-3d@0.5.1 eval --scene --no-strict --out eyelet.glb --render eyelet.png tools/kaiju/eyelet.sculta
+ball = icosphere(0.5, subdiv=3) | scale(1.0, 0.92, 0.86) | mat("eye", color=(0.05, 0.02, 0.02), roughness=0.1)
+_lid = torus(0.47, 0.17, segs=40, rings=14) | scale(1.0, 0.95, 1.25) | deform("noise", amount=0.075, scale=3.4, octaves=4, seed=9) | move(0, 0, 0.04)
+lid = _lid | mat("lid", color=(0.3, 0.05, 0.05), roughness=0.5)

@@ -88,6 +88,10 @@ func touch(delta: float, velocity: Vector3) -> int:
 	if _wait <= 0.0:
 		_wait = LOOK
 		_look(city, stand)
+	var close := PackedInt32Array()  # those within its limbs' reach now
+	for b: int in _near.size():
+		if is_instance_valid(_near[b]) and _near[b].reaches(stand, reach + 13.0):
+			close.append(b)
 	var n: int = 0
 	for l: Limb in limbs:
 		if not is_instance_valid(l.node) or not l.node.is_inside_tree():
@@ -115,7 +119,7 @@ func touch(delta: float, velocity: Vector3) -> int:
 			way = way.limit_length(12.0)
 			var r: float = size + SKIN + way.length() * 0.5
 			var mid: Vector3 = p + way * 0.5
-			for b: int in _near.size():
+			for b: int in close:
 				var s: Vector4 = _spans[b]
 				var dx: float = s.x - mid.x
 				var dz: float = s.y - mid.z

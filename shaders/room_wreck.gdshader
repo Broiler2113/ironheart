@@ -35,7 +35,7 @@ void vertex() {
 	float flicker = 1.0 - fits * step(0.5, wreck_hash(floor(TIME * 13.0) + h * 90.0));
 	float on = stands && h >= 1.0 - lit_chance * window_light.y ? flicker * max(window_light.x, 0.25) : 0.0;
 	lamp = (1.0 - c.a) * on;
-	bulb = on * mix(vec3(1.0, 0.72, 0.42), vec3(0.86, 0.93, 1.0), step(0.55, fract(h * 7.0))) * (0.75 + 0.5 * fract(h * 13.0));
+	bulb = on * mix(vec3(1.0, 0.72, 0.42), vec3(0.86, 0.93, 1.0), step(0.55, fract(h * 7.0))) * (0.25 + fract(h * 13.0) * fract(h * 13.0));
 	at = VERTEX;
 	facing = NORMAL;
 	shade = stands ? smoothstep(-2.2, 2.3, VERTEX.z) : 0.0;

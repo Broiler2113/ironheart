@@ -31,7 +31,8 @@ void fragment() {
 	ALBEDO = mix(vec3(dot(c.rgb, vec3(0.2126, 0.7152, 0.0722))), c.rgb, COLOR.a * 4.0) * COLOR.rgb * (4.0 + (own - 0.5) * (1.0 - c.a));
 	ALBEDO *= 0.72 + 0.5 * mottle(vec2(UV.x * 1.3 + UV2.x * 19.0, UV.y * 0.2));  // as grimy as the near ones
 	NORMAL = normalize(NORMAL + (vec3(own, hash(floor(UV) + 1.5), hash(floor(UV) + 2.5)) - 0.5) * 0.08 * (1.0 - c.a));
-	float lit = step(1.0 - 0.3 * window_light.y, hash(floor(UV)));
+	float busy = hash(vec2(floor(UV.x / 40.0), floor(UV.y)) + 3.5);  // whole storeys work late (Building._own)
+	float lit = step(1.0 - (busy < 0.12 ? 0.8 : busy < 0.3 ? 0.35 : 0.08) * window_light.y, hash(floor(UV)));
 	// A tower's rooms: dimmer than a drawn curtain, and in colder light too.
 	vec3 room = UV2.x < 1.5 || UV2.x > 4.5 ? vec3(1.0, 0.57, 0.17) : mix(vec3(0.3, 0.2, 0.09), vec3(0.2, 0.22, 0.24), own);
 	EMISSION = room * window_light.x * lit * (1.0 - c.a);

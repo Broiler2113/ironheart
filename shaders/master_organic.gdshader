@@ -77,6 +77,7 @@ uniform float rim_amount = 0.25;
 uniform float rim_tint = 0.5;
 uniform vec3 emission_color : source_color = vec3(0.0);
 uniform float emission_energy = 0.0;
+uniform bool burns = false;  // a heart: its light comes through in the middle, dies towards its edges
 uniform float life = 1.0;  // 0: dead, its heart still, its light out
 uniform vec3 vein_color : source_color = vec3(1.0, 0.3, 0.05);
 // Thermal vision (module): the body glows hot.
@@ -97,6 +98,7 @@ uniform vec3 vessel_color : source_color = vec3(0.1, 0.02, 0.06);
 uniform float bruise_amount = 0.0;
 uniform vec3 bruise_color : source_color = vec3(0.32, 0.14, 0.2);
 uniform float pustule_amount = 0.0;
+uniform vec4 loins = vec4(0.0, -1000.0, 0.0, 1.0);  // bind space and how wide: none grow there
 uniform vec3 pustule_color : source_color = vec3(0.78, 0.66, 0.35);
 group_uniforms;
 
@@ -121,6 +123,7 @@ instance uniform vec4 cap = vec4(0.0);
 // centre (bind space, w = pupil radius); emission_energy drives the glow.
 uniform vec4 pupils[2];
 uniform bool has_pupils = false;
+uniform float facets = 0.0;  // a compound eye's, across a metre
 uniform int mark_count = 0;
 uniform vec4 marks[32];      // xyz position, w radius
 uniform vec2 mark_info[32];  // x depth, y type
@@ -400,7 +403,22 @@ void fragment() {
 			pupil = max(pupil, 1.0 - smoothstep(pupils[i].w * 0.6, pupils[i].w, distance(obj_pos, pupils[i].xyz)));
 		}
 		emit *= pupil;
+		if (facets > 0.0) {
+			vec3 to_f;
+			float cf;
+			vec2 vf = voronoi(obj_pos * facets, to_f, cf);
+			float seam = 1.0 - smoothstep(0.02, 0.2, vf.y - vf.x);
+			float facing = clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
+			obj_n = normalize(obj_n - to_f * 0.7);  // each a lens of its own
+			col = mix(mix(vec3(0.05, 0.004, 0.003), vec3(0.012, 0.03, 0.02), smoothstep(0.3, 0.9, facing + (cf - 0.5) * 0.5)), vec3(0.003), seam);
+			rough = mix(0.22 + 0.2 * cf, 0.8, seam);
+		}
 		col = mix(col, emission_color, pupil * 0.5);
+	}
+	if (burns) {
+		float facing = clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
+		emit *= mix(vec3(0.05, 0.015, 0.01), vec3(1.5, 1.7, 1.9), facing * facing * facing);
+		col *= 0.3 + 0.7 * facing;
 	}
 	float by_night = mix(0.06, 1.0, street_light.x);  // by day its glow hardly shows
 	vec3 side = normalize(vec3(nrm.z, 0.0, -nrm.x) + vec3(0.001));  // round the body
@@ -411,6 +429,7 @@ void fragment() {
 		float v2 = 1.0 - smoothstep(0.0, 0.025, abs(noise(p * 4.3 + 43.0) - 0.5));
 		float ves = max(v1, v2 * 0.7) * smoothstep(0.3, 0.55, noise(p * 0.7 + 47.0) + tumor_h * 0.3) * vessel_amount;
 		col = mix(col, vessel_color, ves);
+		emit *= 1.0 - 0.9 * ves;
 	}
 	// Raw flesh: the hide splits along cell borders (fissures) and peels
 	// off in ragged flayed patches on wet, fibrous muscle, which glows deep
@@ -458,13 +477,13 @@ void fragment() {
 	// few are eyes: a slit in an iris that glows in the dark.
 	float pust = 0.0;
 	if (pustule_amount > 0.0) {
-		float cluster = smoothstep(0.64, 0.72, noise(p * 0.6 + 61.0) + pustule_amount * 0.2 + tumor_h * 0.25) * (1.0 - fis_open);
+		float cluster = smoothstep(0.64, 0.72, noise(p * 0.6 + 61.0) + pustule_amount * 0.2 + tumor_h * 0.25) * (1.0 - fis_open) * smoothstep(loins.w, loins.w * 1.4, distance(obj_pos, loins.xyz));
 		if (cluster > 0.0) {
 			vec3 to_c;
 			float ch;
-			vec2 near = voronoi(obj_pos * fissure_scale * 0.9 + vec3(71.0), to_c, ch);
-			float r = (0.22 + 0.25 * ch) * step(0.3, ch);
-			float rr = length(to_c) / max(r, 0.001);
+			vec2 near = voronoi(obj_pos * fissure_scale * 1.5 + vec3(71.0), to_c, ch);
+			float r = (0.1 + 0.42 * ch * ch * ch) * step(0.25, ch);  // many small ones, a few big
+			float rr = length(to_c) / max(r, 0.001) * (0.75 + 0.5 * noise(p * 5.0 + 17.0));
 			pust = (1.0 - smoothstep(0.8, 1.0, rr)) * smoothstep(0.0, 0.14, near.y - near.x) * cluster * gore;  // neighbours meet in a crease
 			vec3 out_d = -to_c / max(r, 0.001);
 			obj_n = normalize(obj_n + (out_d - nrm * dot(out_d, nrm)) * pust * 1.4);
@@ -478,7 +497,8 @@ void fragment() {
 				col = mix(col, lit, iris);
 				emit += lit * 2.0 * by_night;
 			} else {
-				col = mix(col, mix(inflamed, pustule_color, smoothstep(0.85, 0.25, rr)), pust);
+				float pus = smoothstep(0.7, 0.2, rr) * (0.35 + 0.65 * smoothstep(0.3, 0.6, noise(p * 4.0 + 29.0)));
+				col = mix(col, mix(inflamed, pustule_color * (0.5 + 0.5 * detail), pus) * (1.0 - 0.7 * smoothstep(0.35, 0.0, abs(rr - 0.72))), pust);
 			}
 		}
 	}

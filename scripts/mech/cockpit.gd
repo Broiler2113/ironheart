@@ -298,6 +298,7 @@ func _light(p_name: String, at: Vector3, reach: float, color: Color) -> OmniLigh
 	l.omni_range = reach
 	l.light_color = color
 	l.light_energy = 0.0
+	l.light_cull_mask = Layers.RENDER_CABIN
 	add_child(l)
 	return l
 
@@ -779,6 +780,7 @@ func _update_light(delta: float) -> void:
 	day_light.light_energy = DAY_ENERGY * sky
 	if _glass_mat:
 		_glass_mat.set_shader_parameter(&"daylight", clampf(sky / CLEAR_DAY, 0.25, 1.0))
+		_glass_mat.set_shader_parameter(&"marks", clampf(pow(sky / CLEAR_DAY, 2.5), 0.02, 1.0))
 	_update_sun(delta)
 	screen_glow.light_energy = GLOW_ENERGY * _hud_power_dim * (1.0 - _hud_emp)
 	var steady: bool = Settings.reduced_flicker or Settings.reduced_effects

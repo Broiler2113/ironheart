@@ -11,15 +11,16 @@ const DEF_PATH: String = "res://data/world/horizon.tres"
 const HALF: float = 1500.0  ## m: the half map the ranges are made for
 ## The range round each biome, the sets it wears and how: `tint` colours its
 ## flatter ground, `tall` scales its heights, snow lies above `snow` m,
-## `woods` trees stand on its slopes.
+## `woods` trees stand on its slopes. `turn` quarter turns bring its best side
+## before the drop's window; its `crater` (where, and how wide) burns.
 const RANGES: Dictionary[StringName, Dictionary] = {
 	&"city": {"range": "hills", "flat": "far_grass", "steep": "far_rocks", "tall": 1.0, "woods": 9000},
-	&"forest": {"range": "hills", "flat": "far_grass", "steep": "far_rocks", "tall": 1.3, "woods": 14000},
+	&"forest": {"range": "hills", "flat": "far_grass", "steep": "far_rocks", "tint": Color(0.52, 0.62, 0.45), "tall": 1.3, "woods": 14000},
 	&"swamp": {"range": "hills", "flat": "far_grass", "steep": "far_moor", "tall": 0.5, "woods": 10000},
 	&"dam": {"range": "alps", "flat": "far_moor", "steep": "far_cliff", "tall": 0.7, "snow": 430.0, "woods": 8000},
 	&"mountains": {"range": "alps", "flat": "far_moor", "steep": "far_cliff", "tall": 1.0, "snow": 380.0, "woods": 7000},
 	&"tundra": {"range": "alps", "flat": "far_moor", "steep": "far_cliff", "tall": 0.7, "snow": 20.0, "woods": 3000},
-	&"volcanic": {"range": "volcano", "flat": "burnt_ground", "steep": "basalt", "tint": Color(0.62, 0.6, 0.58), "tall": 1.2, "woods": 1500},
+	&"volcanic": {"range": "volcano", "flat": "burnt_ground", "steep": "basalt", "tint": Color(0.62, 0.6, 0.58), "tall": 1.2, "woods": 1500, "turn": 1, "crater": Vector4(-3148.0, 701.0, -1126.0, 95.0)},
 	&"desert": {"range": "mesa", "flat": "far_sand", "steep": "far_mesa", "tint": Color(0.92, 0.84, 0.7), "tall": 1.0, "woods": 0},
 }
 
@@ -85,7 +86,26 @@ func _mountains(half: float, id: StringName, rng: RandomNumberGenerator) -> Node
 		if int(how["woods"]) > 0:
 			ring.add_child(_woods(part.mesh, half, id, float(how["tall"]), roundi(int(how["woods"]) / 8.0), rng))
 	made.free()
+	ring.rotation.y = -PI * 0.5 * float(how.get("turn", 0))
+	if how.has("crater"):
+		var at: Vector4 = how["crater"]
+		mat.set_shader_parameter(&"crater", at)
+		var out := Vector2(at.x, at.z).normalized()
+		out *= (half - HALF) / maxf(absf(out.x), absf(out.y))
+		ring.add_child(_plume(Vector3(at.x + out.x, at.y * float(how["tall"]), at.z + out.y), at.w))
 	return ring
+
+
+## The smoke over a burning crater, slow for its size and there from the start.
+func _plume(at: Vector3, wide: float) -> GPUParticles3D:
+	var p: GPUParticles3D = EffectLibrary.continuous(&"smoke_column")
+	EffectLibrary.set_layer_scale(p, wide / 6.0)
+	p.position = at
+	p.speed_scale = 0.12
+	p.preprocess = p.lifetime
+	p.visibility_aabb = AABB(Vector3(-2000.0, -200.0, -2000.0), Vector3(4000.0, 4000.0, 4000.0))
+	p.emitting = true
+	return p
 
 
 ## Trees (their far cards) on a sector's gentler lower slopes.

@@ -123,7 +123,7 @@ func _apply() -> void:
 		# Thin air takes the sky's colour with distance; thick weather hides the sky.
 		var thick: float = clampf(_haze / 0.015, 0.0, 1.0)
 		_env.fog_aerial_perspective = 0.7 * (1.0 - thick)
-		_env.fog_sky_affect = lerpf(0.15, 1.0, thick)
+		_env.fog_sky_affect = lerpf(0.15, 1.0, smoothstep(0.0025, 0.006, _haze))  # else mountains stand before it paler than it
 		# Thick weather fog is gameplay (it hides the monster), so it shows on
 		# every quality tier.
 		_env.fog_enabled = Settings.quality_preset().fog or _haze > 0.002

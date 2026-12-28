@@ -1368,10 +1368,9 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   dense scenes gate them and triangles when run under a display
   (`xvfb-run`), headless they read 0. `perf_dense_downtown` on Medium
   peaked at 871 main-view draw calls and 2.8 M triangles (budget 2,000 and
-  6 M). `perf_dense_forest` does not finish loading within 20 minutes on
-  this machine's software renderer; its trees are still the asset pass's
-  120-triangle models (about 1 M triangles a km² of forest), so it gets
-  measured on hardware when P7 brings the real trees.
+  6 M). With the real trees a forest seen from the cockpit's height takes 244
+  draws and 1.04 M triangles, a swamp 269 and 1.10 M (1280x720, Medium): near
+  trees are whole, far ones four-triangle cards, which cast every tree's shadow.
 - P6.33 Effect density (spec v2.3 7.1, S7): the literal multiples are not
   met. Against the S0 baseline on Medium, particles reach 2.2x to 10x on
   average and 1.2x to 7.3x at peak (table in `PERF_REPORT.md` "After S7"),

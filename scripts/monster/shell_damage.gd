@@ -192,7 +192,7 @@ func bare(at: Vector3) -> int:
 	var l: int = 0
 	for c: int in shell.around(at, 1.5):
 		var d2: float = at.distance_squared_to(shell.at[c])
-		if d2 < best:
+		if d2 < best and shell.layers(c) > 0:  # what is too thin to lose any says nothing
 			best = d2
 			l = layer[c]
 	return l

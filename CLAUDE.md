@@ -256,7 +256,9 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   proboscis as jaw, wings and middle legs as `rigid` raw pieces on the
   Wing0/Wing1 and Torso bones; the quadruped the upright Tortoise, bent onto
   all fours by the spec's `pose` (baked in as its rest), with Antlion `barbs`
-  as tusks and horns; the serpentine a naga: the Antlion's upper body on the
+  as tusks and horns (the biped's horns, claws and shoulder spines and the flyer's
+  mandibles and fangs are `barbs` too; `gash` tears the hide round one; the flyer's
+  `eyelets` are `tools/kaiju/eyelet.sculta`, its big eyes `facets` in MasterOrganic); the serpentine a naga: the Antlion's upper body on the
   Scorpion's abdomen and tail, laid along an S by the spec's `kit` / `bend`,
   its leg and tail bones a `chain` down that body, which MonsterBody keeps on
   the ground and waves as it moves (`_coiled`)). Every plan has one: the old
@@ -407,7 +409,8 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   pos, dir, scale, carry, shooter)` lets off a `BloodEmissionProfile`
   (`data/vfx/sprays/<id>.tres`), `squirt` one parcel. `BloodGouts`
   (`VfxManager.gouts`) flies parcels on the CPU (drag, wind, gravity; none is
-  ever dropped, they wait) and draws each as 48 drops (`blood_drops.gdshader`);
+  ever dropped, they wait, but `KEPT` places are a kaiju's own: a dying crowd took
+  them all) and draws each as 48 drops (`blood_drops.gdshader`);
   `BloodFlow` (`.flow`) decides what a landing leaves, runs, drips and pools;
   `BloodField` (`.blood`) keeps every mark (only ever added to) and paints
   them on the GPU (`blood_field.glsl`) into 8 m tiles which one full-screen
@@ -584,7 +587,8 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   one per mech and kaiju, `touch` once a tick after the pose) turns hitboxes,
   arms, guns and the mech's own capsule into rows of balls and breaks at once
   what they reach by the next tick: cells, stumps and falling sections
-  (`Building.touch`), props, scatter, traffic. The wreckage flies ahead of who
+  (`Building.touch`), props, scatter, traffic. It asks each building once whether it
+  is in reach (`reaches`), then only those ball by ball. The wreckage flies ahead of who
   pushes. Whatever moves a limb must do so before `touch`; whatever stands in the
   world must break in it. `walk_through` (scenario) looks after every frame.
   See it: `destruction_lab -- kaiju=13 film=...` or `mech=1`.
@@ -611,7 +615,7 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   (`room.gdshaderinc`, the code in `INSTANCE_CUSTOM.a`), a breach stands the same
   room there for real (`_lay_open`, `_furnish`; slot `i + 2 * grid.size()` of the
   building's `Wreckage`, kit "rooms"). Lit or dark is `Building._lamp(i)`, in the
-  shader `lamp_of(seed)`: change both. Furniture: `tools/city/furniture.sculta`,
+  shader `lamp_of(seed)`: change both (`Building._own` lights offices storey by storey). Furniture: `tools/city/furniture.sculta`,
   table and pictures `tools/furnish.py` (a new or changed room needs `rooms`,
   `pictures` and `sheet`, or the window shows another room than the breach).
 - User request, people in buildings: `Occupants` (one per City) moves whoever has
@@ -630,7 +634,8 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   (`cottage`) drops the hit wall outwards and leaves `stubs`. A new kind of
   building needs its way to fall in `test_low_buildings_each_fall_in_their_own_way`.
 - P7f R8 nature and biome kits: `Ground` (what maps stand on: slices of the
-  `ground_*` texture arrays), `HorizonWorld` (real mountain rings,
+  `ground_*` texture arrays), `HorizonWorld` (real mountain rings, on volcanic maps turned so that a burning
+  `crater` with its plume stands ahead,
   `tools/derive_terrain.py`), `TreeKit` (`tools/derive_nature.py`; whole
   near, cards far), photo skies (`sky_panorama.gdshader`, picked by
   `WeatherView`), the rock kit `terrain_kit.glb` with `crag`, `ice_lake`,

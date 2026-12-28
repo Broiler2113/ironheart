@@ -542,7 +542,7 @@ for name, img in orms.items():  # paint, not polished metal: rough, rougher stil
     a[..., 2] *= 0.35
     store(img, a)
 
-for paint, (level, rough) in {"dark": (0.012, 0.75), "hull": (0.05, 0.6), "pipe": (0.09, 0.45)}.items():
+for paint, (level, rough) in {"dark": (0.012, 0.75), "hull": (0.05, 0.6), "pipe": (0.03, 0.6)}.items():
     m = FITTING[paint]
     m.use_nodes = True
     skin = bpy.data.images.new("fitting_" + paint, grime.shape[1], grime.shape[0])
@@ -555,7 +555,7 @@ for paint, (level, rough) in {"dark": (0.012, 0.75), "hull": (0.05, 0.6), "pipe"
     face = m.node_tree.nodes["Principled BSDF"]
     m.node_tree.links.new(tex.outputs["Color"], face.inputs["Base Color"])
     face.inputs["Roughness"].default_value = rough
-    face.inputs["Metallic"].default_value = 0.4 if paint == "pipe" else 0.0
+    face.inputs["Metallic"].default_value = 0.0
 
 for m in bpy.data.materials:
     if m.use_nodes:

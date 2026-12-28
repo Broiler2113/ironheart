@@ -46,6 +46,16 @@ func run() -> void:
 	check(block.failed_columns > 0, "columns failed under the moved load (%d)" % block.failed_columns)
 	check(passes.size() >= 2, "the failure spread over several passes %s" % [passes])
 	check(block.toppled > 0, "upper floors toppled about what still stood (%d)" % block.toppled)
+	var torn: Building = _pick(city, &"reinforced_concrete", 5)
+	if torn == null:
+		torn = block
+	for i: int in range(torn.grid.size() - 1, -1, -1):  # the rebar holds one in three: until it does
+		if city.debris.hanging_count() + city.debris.rebar_snaps > 0:
+			break
+		if torn.grid.is_alive(i):
+			_shoot(torn, i)
+			await wait(0.1)
+	await wait(torn.layout.rebar_hold_max + 0.5)
 	check(city.debris.rebar_snaps > 0, "chunks hung from rebar, then snapped (%d)" % city.debris.rebar_snaps)
 	var broke: int = city.debris.fractured
 	city.debris.spawn(block.global_position + Vector3.UP * 40.0, Vector3(3.0, 2.0, 2.5), Vector3.DOWN * 10.0, Color.WHITE)

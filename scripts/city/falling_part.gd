@@ -51,6 +51,8 @@ var stands: bool = false  ## its foot is still where it stood: the ground is no 
 var floors: int = 1
 var _whole: float = 0.0  ## s of `delay` at first
 var _long: float = 1.0  ## m from the hinge to its far end
+var _round: float = INF  ## m from its middle within which all of it is
+var _of: int = -1  ## bands that was measured with
 var _tops: PackedInt32Array = PackedInt32Array()  ## per column of the grid: the highest floor that may stand
 var _crushed: int = 0  ## cells, since the last dust
 var _puffs: int = 0
@@ -91,6 +93,11 @@ func gone() -> bool:
 
 
 func step(delta: float) -> void:
+	if _of != bands.size() or racks != Vector3.ZERO:
+		_of = bands.size()
+		_round = 0.0
+		for band: Band in bands:
+			_round = maxf(_round, (band.node.transform * band.box.get_center()).length() + band.box.size.length() * 0.5)
 	if delay > 0.0:
 		delay -= delta
 		var b: Building = building
@@ -363,6 +370,8 @@ func _take(band: Band, k: int, h: Array) -> void:
 ## goes to bits. How many cells.
 func touch(p: Vector3, r: float) -> int:
 	var n: int = 0
+	if not reaches(p, r):
+		return n
 	r += vel.length() * 0.02 + spin * _long * 0.02
 	for band: Band in bands:
 		if band.left == 0:
@@ -375,6 +384,11 @@ func touch(p: Vector3, r: float) -> int:
 			if not band.held[k].is_empty() and ((q - band.at[k]).abs() - building.grid.cell * 0.5).max(Vector3.ZERO).length_squared() < r * r:
 				n += _shatter(band, k, xf)
 	return n
+
+
+## Whether that ball may.
+func reaches(p: Vector3, r: float) -> bool:
+	return p.distance_to(position) < _round + r + (vel.length() + spin * _long) * 0.02
 
 
 ## The buildings it can reach.

@@ -617,17 +617,6 @@ pieces = {}  # object name -> (object, material slot name)
 reg = SPEC["regions"]
 H = SPEC["height"]
 
-for k in ("eye_l", "eye_r"):
-    c, en = sockets[k]
-    c = c - en * reg.get("eye_in", 0.0) * H  # a big eye's region is centred inside it
-    o = copy_faces(body, faces_where(body, lambda me, p: (p.center - c).length < reg["eye_r"] * H), "Eye_" + k[-1].upper())
-    thicken(o, 0.004 * H, 0.0)
-    rigid(o, "Head")
-    pieces[o.name] = (o, "eye")
-
-core_c, core_n = sockets["core"]
-
-
 def put(me, frame, bone):
     """A Sculta part placed on the body, bound to `bone`."""
     me = me.copy()
@@ -648,6 +637,29 @@ def join(parts, name):
     o = bpy.context.view_layer.objects.active
     o.name = o.data.name = name
     return o
+
+
+for k in ("eye_l", "eye_r"):
+    c, en = sockets[k]
+    c = c - en * reg.get("eye_in", 0.0) * H  # a big eye's region is centred inside it
+    o = copy_faces(body, faces_where(body, lambda me, p: (p.center - c).length < reg["eye_r"] * H), "Eye_" + k[-1].upper())
+    thicken(o, 0.004 * H, 0.0)
+    rigid(o, "Head")
+    pieces[o.name] = (o, "eye")
+
+# Small ones between them, swelling out of the hide (`eyelets`: [near, radius]).
+if reg.get("eyelets"):
+    kit = sculta.parts(os.path.join(ROOT, "tools", "kaiju", "eyelet.sculta"))
+    balls, lids = [], []
+    for k, (at, r) in enumerate(reg["eyelets"]):
+        at, up = bvh.find_nearest(N @ Vector(at))[:2]
+        on = Matrix.Translation(at) @ up.to_track_quat("Z", "Y").to_matrix().to_4x4() @ Matrix.Rotation(k * 2.1, 4, "Z") @ Matrix.Scale(r * H * 2.0, 4)
+        balls.append(put(kit["ball"], on, "Head"))
+        lids.append(put(kit["lid"], on, "Head"))
+    pieces["Eyelets"] = (join(balls, "Eyelets"), "eye")
+    pieces["Lids"] = (join(lids, "Lids"), "wound")
+
+core_c, core_n = sockets["core"]
 
 
 def maw(mw):
@@ -956,7 +968,12 @@ for k, b in enumerate(SPEC.get("barbs", [])):
         want = -(M.to_3x3() @ nd(b["hook"]))
         want = (want - d * want.dot(d)).normalized()
         q = Quaternion(d, math.atan2(d.dot(w.cross(want)), w.dot(want))) @ q
-    o.data.transform(Matrix.Translation(at - d * L * g["sink"]) @ q.to_matrix().to_4x4() @ Matrix.Scale(L, 4))
+    o.data.transform(Matrix.Translation(at - d * L * b.get("sink", g["sink"])) @ q.to_matrix().to_4x4() @ Matrix.Scale(L, 4))
+    if b.get("gash"):  # it tore its way out
+        gash = copy_faces(body, faces_where(body, lambda me, p: (p.center - at).length < L * b["gash"] * (1.0 + 0.5 * noise.noise(p.center * (30.0 / H)))), "GashB%d" % k)
+        thicken(gash, 0.0015 * H, 0.0)
+        rigid(gash, b["bone"])
+        pieces[gash.name] = (gash, "wound")
     barbs.setdefault(b["bone"], []).append(o)
 for bone, parts in barbs.items():
     bpy.ops.object.select_all(action="DESELECT")

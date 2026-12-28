@@ -16,6 +16,7 @@ uniform float wet = 0.0;
 uniform float frost = 0.0;
 uniform float wipe = -1.0;
 uniform float daylight = 1.0;  // how lit what sticks to the glass is
+uniform float marks = 1.0;  // and its scratches, which only the day shows
 uniform vec3 light_color = vec3(0.75, 0.85, 1.0);
 uniform float light_energy = 0.6;
 instance uniform float aspect = 2.5;  // the pane's width over its height
@@ -214,7 +215,7 @@ void fragment() {
 	}
 	if (has_glass_maps) {
 		float sc = texture(scratch_tex, uv).r;
-		over(c, vec3(0.84, 0.88, 0.92) * daylight, sc * (0.05 + light_energy * 0.12) * (1.0 - 0.8 * gore));
+		over(c, vec3(0.84, 0.88, 0.92) * marks, sc * (0.05 + light_energy * 0.12) * (1.0 - 0.8 * gore));
 	}
 	// Cracks.
 	float k = 0.0;

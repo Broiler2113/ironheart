@@ -847,7 +847,8 @@ func _draw_body(top: Vector2, feet: Vector2, label: String, info: String, far: S
 		return
 	var frame: Rect2 = box.grow(maxf(16.0 - box.size.x * 0.5, 0.0) + (1.0 - snap) * box.size.x * 0.22)
 	if weak:
-		var ring := PackedVector2Array([frame.position, Vector2(frame.end.x, frame.position.y), frame.end, Vector2(frame.position.x, frame.end.y)])
+		var near: Rect2 = frame.intersection(Rect2(Vector2.ZERO, size).grow(30.0))  # close up it is kilometres wide
+		var ring := PackedVector2Array([near.position, Vector2(near.end.x, near.position.y), near.end, Vector2(near.position.x, near.end.y)])
 		for i: int in 4:
 			HudDraw.dashed(self, ring[i], ring[(i + 1) % 4], 2.0, col)
 	else:

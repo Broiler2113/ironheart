@@ -341,10 +341,14 @@ func test_a_flood_waits_and_none_is_lost() -> void:
 	assert_true(g.alive() <= BloodGouts.MAX + BloodGouts.QUEUE, "%d" % g.alive())
 	var there: float = 0.0
 	for i: int in BloodGouts.MAX:
-		there += g._volume[i]
+		if g._gone[i] > g._time:
+			there += g._volume[i]
 	for p: Array in g._waiting:
 		there += float(p[2])
 	assert_almost_eq(there, 20.0, 0.01)
+	var waits: int = g._waiting.size()
+	VfxManager.spray(&"fan", Vector3(0.0, 30.0, 0.0), Vector3.UP, 1.0)
+	assert_eq(g._waiting.size(), waits, "a kaiju's burst does not wait behind a dying crowd")
 	g.clear()
 
 

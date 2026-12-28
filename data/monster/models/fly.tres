@@ -52,8 +52,8 @@ tips = {
 &"RibR": Vector3(2.6673, 8.2007, -16.5119)
 }
 sockets = {
-&"eye_l": Vector3(-12.1100, 20.0131, -34.2940),
-&"eye_r": Vector3(12.0985, 20.0131, -34.2940),
+&"eye_l": Vector3(-10.9239, 21.1160, -38.1499),
+&"eye_r": Vector3(10.9122, 21.1142, -38.1389),
 &"core": Vector3(0.0000, 8.2641, -11.4313),
 &"plate_1": Vector3(0.1619, 28.9196, -19.4907),
 &"plate_2": Vector3(-0.3177, 32.0165, -11.2725),
@@ -67,6 +67,8 @@ sockets = {
 materials = {
 &"Eye_L": &"eye",
 &"Eye_R": &"eye",
+&"Eyelets": &"eye",
+&"Lids": &"wound",
 &"RibL": &"bone",
 &"RibR": &"bone",
 &"Maw": &"wound",
@@ -87,6 +89,9 @@ materials = {
 &"Gash4_0": &"wound",
 &"Gash4_1": &"wound",
 &"Plate4": &"plate",
+&"GashB0": &"wound",
+&"GashB1": &"wound",
+&"Barbs_Head": &"plate",
 &"Cap_LeftArm": &"wound",
 &"Stump_LeftArm": &"wound",
 &"LeftArm": &"skin",

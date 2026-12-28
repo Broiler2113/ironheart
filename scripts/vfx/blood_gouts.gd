@@ -25,6 +25,7 @@ const AROUND := Vector2(1.3, 0.7)  ## how far (m) around the middle of the windo
 const SPRAY: float = 0.0035  ## m3 of a parcel that reaches it
 const NEAR: float = 30.0  ## m from the cabin within which it may land on the mech
 const BOUND: float = 12.0  ## m before the glass from which on it is past the hull
+const KEPT: int = 80  ## places only what bursts out of a kaiju gets: a crowd dying took them all, and none reached the window
 const QUEUE: int = 128  ## parcels that may wait; past it one joins the waiting one nearest to it
 const FILM: float = 0.004  ## m of blood a surface holds before the rest runs
 
@@ -175,7 +176,7 @@ func burst(prof: BloodEmissionProfile, from: Transform3D, scale_by: float, volum
 	for i: int in n:
 		var out: Vector3 = b * cone(rng, minf(prof.spread * grown, 85.0)) * prof.speed() * grown * rng.randf_range(0.6, 1.05)
 		var at: Vector3 = from.origin + b.x * prof.sheet * grown * (rng.randf() - 0.5)
-		throw(at, out + carry, volume * parts[i] / sum, prof.stray * grown, prof.leave * rng.randf_range(0.6, 1.2), wait + rng.randf() * prof.leave, aimed, false, true)
+		throw(at, out + carry, volume * parts[i] / sum, prof.stray * grown, prof.leave * rng.randf_range(0.6, 1.2), wait + rng.randf() * prof.leave, aimed, false, scale_by > 0.2)
 
 
 ## A random way within `deg` of straight up, evenly over the cone.
@@ -232,25 +233,33 @@ func _near(mech: Mech, from: Vector3) -> float:
 	return room * maxf(1.0 - mech.cockpit.global_position.distance_to(from) / REACH, 0.0)
 
 
+func _room(first: bool) -> bool:
+	return _live < (MAX if first else MAX - KEPT)
+
+
 ## `first`: before all that wait (what flies at the window can only meet it now).
 func _add(p: Array, first: bool = false) -> void:
+	if p.size() < 9:
+		p.append(first)
 	var i: int = _next
-	while _gone[i] > _time:
+	var full: bool = not _room(first)
+	while not full and _gone[i] > _time:
 		i = (i + 1) % MAX
-		if i == _next:  # no place: none of it is ever dropped, it waits
-			if first and _waiting.size() < QUEUE * 3:
-				_waiting.push_front(p)
-				return
-			if _waiting.size() < QUEUE:
-				_waiting.append(p)
-				return
-			var at: Vector3 = p[0]
-			var best: Array = _waiting[0]
-			for q: Array in _waiting:
-				if at.distance_squared_to(q[0] as Vector3) < at.distance_squared_to(best[0] as Vector3):
-					best = q
-			best[2] = float(best[2]) + float(p[2])
+		full = i == _next
+	if full:  # none of it is ever dropped, it waits
+		if first and _waiting.size() < QUEUE * 3:
+			_waiting.push_front(p)
 			return
+		if _waiting.size() < QUEUE:
+			_waiting.append(p)
+			return
+		var at: Vector3 = p[0]
+		var best: Array = _waiting[0]
+		for q: Array in _waiting:
+			if at.distance_squared_to(q[0] as Vector3) < at.distance_squared_to(best[0] as Vector3):
+				best = q
+		best[2] = float(best[2]) + float(p[2])
+		return
 	_next = (i + 1) % MAX
 	_from[i] = p[0]
 	_speed[i] = p[1]
@@ -371,8 +380,9 @@ func _probed_process(delta: float) -> void:
 			var at: Vector3 = _at(i, age)
 			if cab.global_position.distance_squared_to(at) < NEAR * NEAR:
 				_meet_mech(i, mech, _at(i, maxf(age - delta, 0.0)), at, cabin, delta)
-	while _live < MAX and not _waiting.is_empty():
-		_add(_waiting.pop_front() as Array)
+	while not _waiting.is_empty() and _room(_waiting[0][8]):
+		var p: Array = _waiting.pop_front()
+		_add(p, p[8])
 		top = MAX
 	_cabin_was = cabin
 	visible = _live > 0

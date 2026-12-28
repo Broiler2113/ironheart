@@ -1806,7 +1806,7 @@
         "oga_lizardman",
         "oga_antlion_demon"
       ],
-      "sha256": "e87be987dcd45136b8380e12aa0f292d423a273feb9c98ef826976e216f618ed"
+      "sha256": "ed61a9689b1c01d185ff5df672e9ff40acfa80c81581cb11e0924ef2540b7f91"
     },
     {
       "id": "oga_spyfly",
@@ -1853,7 +1853,7 @@
         "oga_spyfly",
         "oga_antlion_demon"
       ],
-      "sha256": "757da1f5316b0a68f0a01dd35eed003aea29e461d0eb11c27f06f9384ff4896a"
+      "sha256": "20293f7fb87dac7a86bb2671aa02273a86c64eae6e79caa8e53fc9d5ce2e7338"
     },
     {
       "id": "oga_tortoise",
@@ -4344,7 +4344,7 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "d7899f5daa976d5810cf1ad0ddfd6501406b6fee2850c552d1726a2373614120",
+      "sha256": "6730e065fe42c5f571fc0e1f6639404f1874293b239ed6ae376a72faf4835b38",
       "local_paths": [
         "assets/models/cockpit/cockpit_kit.glb",
         "assets/models/cockpit/cockpit_kit_BarberShopChair_01_arm_1k.jpg",

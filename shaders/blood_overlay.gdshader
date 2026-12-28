@@ -103,9 +103,9 @@ void fragment() {
 	float deep = 1.0 - exp(-thick * 2.6);
 	float film = smoothstep(0.5, 1.0, v.x);
 	float edge = (1.0 - smoothstep(0.55, 0.95, v.x)) * dry;  // it dries from its edge in, which stays darkest
-	vec3 thin = blood * mix(vec3(0.72, 0.75, 0.78), vec3(0.6, 1.4, 1.2), veil * 2.5);  // the user: "make all blood dark"; watered down it pales
+	vec3 thin = blood * mix(vec3(0.55, 0.56, 0.58), vec3(0.6, 1.4, 1.2), veil * 2.5);  // the user: "make all blood dark"; watered down it pales
 	ALBEDO = mix(thin, blood * 0.42, max(deep, edge * 0.7)) * (0.85 + 0.3 * blotch(q * 2.3));
-	ALPHA = covers * mix(mix(0.8, 0.94, film), 0.985, deep) * (1.0 - 0.25 * weather_wetness * (1.0 - deep));
+	ALPHA = covers * mix(mix(0.92, 0.96, film), 0.985, deep) * (1.0 - 0.25 * weather_wetness * (1.0 - deep));
 	n = normalize(mix(n, face == 0 ? vec3(0.0, 1.0, 0.0) : n, deep * 0.8) - lean * (0.35 + deep));
 	NORMAL = normalize(mat3(VIEW_MATRIX) * n);
 	ROUGHNESS = mix(mix(0.45, 0.2, deep), 0.72 + 0.2 * grain, dry * (1.0 - 0.6 * weather_wetness));

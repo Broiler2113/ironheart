@@ -340,6 +340,18 @@ func plow(at: Vector3, dir: Vector3, radius: float, top: float) -> int:
 	return killed.size()
 
 
+## Whether a ball (its space) reaches the room it stands or stood in.
+func _within(p: Vector3, r: float) -> bool:
+	var half := Vector3(footprint_size().x, height(), footprint_size().y) * 0.5
+	return ((p - Vector3(0.0, half.y, 0.0)).abs() - half).max(Vector3.ZERO).length_squared() < r * r
+
+
+## Whether a ball (world) may touch anything of it, standing or falling.
+func reaches(at: Vector3, r: float) -> bool:
+	var p: Vector3 = to_local(at)
+	return _within(p, r) or falling.any(func(part: FallingPart) -> bool: return part.reaches(p, r))
+
+
 ## A limb pushes into it at `push` m/s (Contact): every cell its ball (world)
 ## reaches is gone, every stump there falls, what falls bursts on it. Rows that
 ## end below `floor_y` (world) hold.
@@ -348,6 +360,8 @@ func touch(at: Vector3, r: float, floor_y: float, push: Vector3) -> int:
 	var n: int = 0
 	for part: FallingPart in falling:
 		n += part.touch(p, r)
+	if not _within(p, r):
+		return n
 	var row: int = maxi(grid.cell_of(Vector3(0.0, floor_y - global_position.y, 0.0)).y, 0) if floor_y > global_position.y else 0
 	var killed: PackedInt32Array = grid.damage(p, r, 1.0e9, INF, row)
 	if wreck != null and wreck.standing_count() > 0:
@@ -1456,6 +1470,10 @@ func _rebuild_collision() -> void:
 	_collision_wait = layout.collision_interval
 	var list: Array[AABB] = _boxes if not _boxes.is_empty() else grid.boxes()
 	_boxes = []
+	# In its space a body builds its whole shape anew with every box added, moved
+	# or removed (Jolt): out of it for that, once at the end.
+	var space: RID = PhysicsServer3D.body_get_space(get_rid())
+	PhysicsServer3D.body_set_space(get_rid(), RID())
 	# Only the boxes that changed: damage usually splits a few of them.
 	var keep: Dictionary = {}
 	for box: AABB in list:
@@ -1473,6 +1491,7 @@ func _rebuild_collision() -> void:
 		shape_owner_add_shape(owner_id, shape)
 		shape_owner_set_transform(owner_id, Transform3D(Basis.IDENTITY, box.get_center()))
 		_owners[box] = owner_id
+	PhysicsServer3D.body_set_space(get_rid(), space)
 	var frame: int = Engine.get_physics_frames()
 	if frame != _rebuild_frame:
 		_rebuild_frame = frame
@@ -1656,8 +1675,16 @@ func who_in(i: int) -> int:
 
 
 ## Cell `i`'s number of its own, 0 to 1, whatever else is gone (a record's).
+## What the shaders read its lamp from (lamp_of) goes by storey where people
+## work: one in eight is lit throughout, one in six here and there, the rest are
+## all but dark. At home everyone has his own evening.
 func _own(i: int) -> float:
-	return float(hash(Vector2i(_rng.seed, i)) % 65536) / 65536.0
+	var own: int = hash(Vector2i(_rng.seed, i))
+	var lamp: float = float(own % 4096) / 4096.0
+	if BuildingArchetype.SHEETS.has(archetype.kit) or archetype.kit == "factory":
+		var busy: int = hash(Vector3i(_rng.seed, grid.coords(i).y, 11)) % 24
+		lamp = lerpf(0.6, 1.0, lamp) if busy < 3 else (lamp if busy < 7 else lamp * 0.68)
+	return (float((own >> 12) % 97) + lamp) / 97.0
 
 
 ## Its lamp's, by which it is lit or not and how: behind the pane (room.gdshaderinc: lamp_of) as in the room laid open.
