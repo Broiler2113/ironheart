@@ -47,7 +47,7 @@ CURTAIN = {"glass": 0.12}
 RAGGED = {"concrete": (0.13, 1.1, 0.4), "brick": (0.16, 0.9, 0.3), "wood": (0.07, 0.5, 0.2), "metal": (0.05, 0.6, 0.15)}
 STUFF = {"apartments": ("brick", "concrete"), "factory": ("brick", "concrete"), "glass": ("concrete", "concrete"), "stone": ("concrete", "concrete"),
     "fins": ("concrete", "concrete"), "house": ("wood", "wood"), "dam": ("concrete", "concrete"),
-    "highway": ("concrete", "concrete"), "shed": ("metal", "metal"), "stack": ("brick", "concrete")}  # walls, slabs
+    "highway": ("concrete", "concrete"), "shed": ("metal", "metal"), "stack": ("brick", "concrete"), "tank": ("metal", "metal")}  # walls, slabs
 # The loose lumps: what of a building each was, as boxes (m): a corner of wall and slab, two slabs
 # with the wall between them, a column with its slab, a lump of footing.
 LUMPS = [[((-1.2, -1.2, -1.2), (1.2, 1.2, -0.6)), ((-1.2, 0.5, -0.7), (1.2, 1.2, 1.2))],
@@ -55,6 +55,7 @@ LUMPS = [[((-1.2, -1.2, -1.2), (1.2, 1.2, -0.6)), ((-1.2, 0.5, -0.7), (1.2, 1.2,
     [((-0.55, -0.55, -1.2), (0.55, 0.55, 1.2)), ((-1.2, -1.2, -0.1), (1.2, 1.2, 0.5))],
     [((-1.2, -1.2, -1.2), (1.2, 1.2, 1.2))]]
 # A modelled kit's solid parts, by piece.
+THIN = ("shed", "tank")  # nothing but sheet metal
 SOLID = {"highway": {"block": "cast", "pillar": "cast"}, "stack": {"block": "brick", "plate": "rim"}}
 CORE = {"concrete": 0.0, "brick": 1.0, "wood": 2.0, "metal": 3.0, "timber": 2.0, "plaster": 0.0}  # UV2.x of `core`
 FRAME = ("timber", "plaster")  # what one can look into: all of it is seen, not its broken faces only
@@ -170,6 +171,10 @@ def body(kit, piece, o):
         bm.from_mesh(sculta.parts(os.path.join(ROOT, "tools", "city", "kits.sculta"))[name])
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)  # glTF splits what has a hard edge
         return [("brick" if kit == "stack" and piece == "block" else "concrete", bm)], [(lo, hi, 26 if piece == "block" else 14)]
+    if kit == "tank":  # a quarter of a round shell, of its roof
+        if piece == "plate":
+            return [], [((-2.5, -2.5, -1.47), (1.6, 1.6, -1.41), 14)]
+        return [], [((0.9, -2.5, -H / 2), (2.4, 0.9, H / 2), 10), ((-2.5, 0.9, -H / 2), (0.9, 2.4, H / 2), 10)]
     if kit == "shed":  # thin all through
         if piece in ("plate", "pillar"):
             return [], [(lo, hi, 14 if piece == "plate" else 5)]
@@ -533,7 +538,7 @@ def shatter(kit, o, piece, variant, near=None):
             continue
         off = max(math.degrees(math.acos(min(1.0, max(abs(float(x)) for x in row)))) for row in axes)
         listed.append({"at": [round(v, 3) for v in (mid.x, mid.z, -mid.y)], "half": sorted((round(float(v), 3) for v in half), reverse=True), "volume": round(solid, 4),
-            "fill": round(solid / vol if vol > 0 else 0.0, 3), "tilt": round(off, 1), "bars": bars, "of": solids[0][0] .replace("timber", "wood") if solids else "metal" if kit == "shed" else "wood",
+            "fill": round(solid / vol if vol > 0 else 0.0, 3), "tilt": round(off, 1), "bars": bars, "of": solids[0][0] .replace("timber", "wood") if solids else "metal" if kit in THIN else "wood",
             "hull": [[round(v, 3) for v in (q.x - mid.x, q.z - mid.z, mid.y - q.y)] for q in ps]})
     for _, s in solids:
         s.free()

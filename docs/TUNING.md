@@ -562,6 +562,7 @@ highway and dam concrete throughout.
 | weakness | Damage multiplier for its cells |
 | column_hp, wall_hp, slab_hp | Cell HP (±15% seeded jitter) |
 | hero_shards | Spec v2.3 6.3 hero set piece: a landed section shatters at runtime into up to this many Voronoi shards (0 = baked patterns; the landmark 60) |
+| contents | A storage tank's: the `PropStats` of what goes off `blast_delay` after its shell is breached (`storage_tank.tres`; null: nothing) |
 
 | Archetype | Footprint | Floors × height | Columns / span | Cell HP (column/wall/slab) | Weakness |
 |---|---|---|---|---|---|
@@ -630,6 +631,7 @@ the monster, buildings and other props, so fuel tanks and pumps chain.
 | lamp_post | 60 | topple (light out) | – | – |
 | tree | 80 | topple | – | – |
 | fuel_tank | 300 | explode | 900 / 28 / 250 explosive | fire 45 s |
+| storage_tank (a building's `contents`) | – | – | 1000 / 32 / 250 explosive | fire 60 s |
 | fuel_pump | 100 | explode | 220 / 9 / 40 explosive | fire 20 s |
 | canopy, shop | 300, 500 | flatten | – | – |
 | transformer | 250 | explode | 350 / 20 / 120 shock | blackout 160 m, fire 20 s |

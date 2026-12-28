@@ -1,5 +1,5 @@
 # The cells (5 x 5 x 3 m, the front +y) of what no facade kit builds: an
-# elevated highway, a sheet metal shed, a brick smokestack. A part's name:
+# elevated highway, a sheet metal shed, a brick smokestack, a storage tank. A part's name:
 # kit, piece (Building.KIT_PIECES), what it wears (tools/derive_city_kit.py
 # WEAR).
 #   npx -y sculta-3d@0.5.1 eval --scene --no-strict --out kits.glb --render kits.png --view quad tools/city/kits.sculta
@@ -50,3 +50,12 @@ shed__plate__frame = union([slab(-2.5, 2.5, 1.2*i - 2.44, 1.2*i - 2.36, -1.06, -
 stack__block__brick = pipe(2.05, 1.6, 3.0, segs=28)
 stack__block__hoop = union([pipe(2.1, 2.0, 0.14, segs=28) | move(0, 0, -1.43), pipe(2.1, 2.0, 0.1, segs=28)])
 stack__plate__rim = pipe(2.2, 1.5, 0.6, segs=28) | move(0, 0, -1.2)
+
+# Storage tank: a quarter of its shell round the cell's inner corner, and of its roof.
+def arc(r, a, z) = (r*cos(a) - 2.5, r*sin(a) - 2.5, z)
+def band(r0, r1, z0, z1, n) = extrude2d([(r1*cos(i*pi/2/n) - 2.5, r1*sin(i*pi/2/n) - 2.5) for i in range(n+1)] + [(r0*cos((n-i)*pi/2/n) - 2.5, r0*sin((n-i)*pi/2/n) - 2.5) for i in range(n+1)], z0, z1)
+def post(a, r) = cyl(0.03, 1.1, segs=6) | move(r*cos(a) - 2.5, r*sin(a) - 2.5, -0.92)
+tank__block__shell = band(4.8, 4.86, -1.5, 1.5, 16)
+tank__block__steel = union([band(4.84, 4.97, 1.4, 1.5, 16), band(4.84, 4.89, -0.03, 0.03, 16), tube([arc(5.04, 0.72, -1.5), arc(5.04, 0.72, 1.5)], r=0.1, segs=10), box(0.34, 0.12, 0.08, at=(4.93*cos(0.72) - 2.5, 4.93*sin(0.72) - 2.5, -0.8), rot=(0, 0, 41)), box(0.34, 0.12, 0.08, at=(4.93*cos(0.72) - 2.5, 4.93*sin(0.72) - 2.5, 0.7), rot=(0, 0, 41))])
+tank__plate__shell = extrude2d([(0, 0)] + [(4.92*cos(i*pi/32), 4.92*sin(i*pi/32)) for i in range(17)], -0.03, 0.03) | move(-2.5, -2.5, -1.44)
+tank__plate__steel = union([tube([arc(4.8, i*pi/18, h) for i in range(10)], r=0.03, segs=6) for h in [-0.4, -0.9]] + [post(i*pi/10 + 0.16, 4.8) for i in range(5)] + [tube([arc(0.3, k*pi/6 + pi/12, -1.38), arc(4.7, k*pi/6 + pi/12, -1.38)], r=0.05, segs=6) for k in range(3)])

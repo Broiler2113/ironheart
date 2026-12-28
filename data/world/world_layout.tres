@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/city/building_archetype_warehouse.tres" id="warehouse"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_shed.tres" id="shed"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_stack.tres" id="stack"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_tank.tres" id="tank"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_house.tres" id="house"]
 [ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="s_scatter"]
 [ext_resource type="Resource" path="res://data/world/scatter/ind_barrier.tres" id="sc_ind_barrier"]
@@ -89,7 +90,7 @@ scatter = Array[ExtResource("s_scatter")]([ExtResource("sc_sub_trash_can"), ExtR
 [sub_resource type="Resource" id="industrial"]
 script = ExtResource("2")
 id = &"industrial"
-archetypes = Array[ExtResource("3")]([ExtResource("warehouse"), ExtResource("shed"), ExtResource("stack")])
+archetypes = Array[ExtResource("3")]([ExtResource("warehouse"), ExtResource("shed"), ExtResource("stack"), ExtResource("tank")])
 park_chance = 0.1
 fill_chance = 0.75
 gap = Vector2(4, 14)

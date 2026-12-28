@@ -198,6 +198,29 @@ func test_a_tower_falls_to_the_side_it_was_cut_on_and_onto_its_neighbour() -> vo
 	assert_lt(low.grid.alive_count, floori(there * 0.8), "and took a good part of the other with it")
 
 
+func test_a_breached_storage_tank_goes_off_and_sets_off_the_next() -> void:
+	var city: City = _city()
+	var tanks: Array[Building] = []
+	for x: float in [900.0, 914.0]:
+		var b := Building.new()
+		city.add_child(b)
+		b.setup({"archetype": load("res://data/city/building_archetype_tank.tres"), "pos": Vector3(x, 0.0, 0.0), "nx": 2, "nz": 2, "ny": 3, "seed": 3, "rot": 0.0},
+			city.layout, city)
+		city.join(b)
+		tanks.append(b)
+	await wait_physics_frames(3)
+	var side: Vector3 = tanks[0].to_global(tanks[0].grid.center(0))
+	tanks[0].take_hit(DamageInfo.make(5.0, DamageInfo.Type.KINETIC, side, Vector3.RIGHT, null), tanks[0])
+	await wait_physics_frames(40)
+	assert_eq(tanks[0].grid.alive_count, 12, "a scratch leaves it whole")
+	tanks[0].take_hit(DamageInfo.make(400.0, DamageInfo.Type.KINETIC, side, Vector3.RIGHT, null), tanks[0])
+	assert_eq(tanks[0].grid.alive_count, 11, "a hole")
+	await wait_physics_frames(40)
+	assert_between(tanks[0].grid.alive_count, 1, 3, "then it bursts, down to its foot")
+	await wait_physics_frames(40)
+	assert_lt(tanks[1].grid.alive_count, 4, "and so does its neighbour")
+
+
 func test_distance_delay() -> void:
 	assert_almost_eq(ImpactDirector.compute_distance_delay(0.0), 0.0, 0.0001)
 	assert_almost_eq(ImpactDirector.compute_distance_delay(1000.0), 1000.0 / (343.0 * 4.0), 0.005)

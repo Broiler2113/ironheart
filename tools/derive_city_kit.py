@@ -119,13 +119,16 @@ WEAR = {
     "stack_brick": (PAINTED, [("ph_factory_brick/factory_brick", 1, 0.6)]),
     "stack_hoop": (OWN, [("ph_rust_coarse_01/rust_coarse_01", 1, 0.0)]),
     "stack_rim": (OWN, [("ph_concrete_layers_02/concrete_layers_02", 1, 0.8)]),
+    "tank_shell": (PAINTED, [("ph_blue_metal_plate/blue_metal_plate", 1, 0.55)]),
+    "tank_steel": (OWN, [("ph_metal_plate_02/metal_plate_02", 1, 0.8)]),
     "dam_wall": (CAST, [("ph_concrete_layers_02/concrete_layers_02", 1, leak) for leak in (0.0, 0.45, 0.8)]),
 }
 WALL_TONE = 0.17  # the mean brightness (linear) of a house's walls, which its paints multiply
+TONE = {"tank_shell": 0.3}  # and of other painted things whose texture is too dark for theirs
 # Joinery and trim of the apartments kit as a house wears them: painted white, grey stone.
 REPAINT = {APARTMENTS + "_objects": (0.62, 0.6, 0.54), APARTMENTS + "_trim_01": (0.36, 0.34, 0.31), FACTORY + "_garage": (0.11, 0.1, 0.085)}
 # hlod_facades.png's cells: BuildingArchetype.KIT_ALBEDO's kits, then a house's roofs.
-HLOD = ["apartments", "factory", "glass", "stone", "fins", "house", "dam", "highway", "shed", "stack", "roof0", "roof1", "roof2"]
+HLOD = ["apartments", "factory", "glass", "stone", "fins", "house", "dam", "highway", "shed", "stack", "tank", "roof0", "roof1", "roof2"]
 
 
 def tris(o):
@@ -394,7 +397,7 @@ def layers(out, style):
         if m.name in WEAR:
             for s in WEAR[m.name][1]:
                 for k in maps:
-                    maps[k].append(worn(s, k, WALL_TONE if own[-1] == WALL else None))
+                    maps[k].append(worn(s, k, WALL_TONE if own[-1] == WALL else TONE.get(m.name)))
                 if own[-1] == PAINTED:
                     maps["orm"][-1][..., 2] = 0.0  # paint is no metal
             print("%-12s layer %d %-45s %d of its own" % (style, first[-1], m.name, len(maps["albedo"]) - first[-1]))
@@ -727,9 +730,9 @@ def dam():
     finish(out, "dam")
 
 
-def modelled(style, front, round=False):
+def modelled(style, front, round=None):
     """A kit whose cells are modelled (tools/city/kits.sculta); its textures lie on from the sides, 3 m a
-    slice, or go round it."""
+    slice, or go round it (`round`: the axis' x and y, and how many metres of texture)."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     pieces = {}
     for name, me in sculta.parts(os.path.join(ROOT, "tools", "city", "kits.sculta")).items():
@@ -742,18 +745,19 @@ def modelled(style, front, round=False):
         me.materials.append(bpy.data.materials.get(wear) or (tex_mat(wear, None) if stuff != "glass" else bpy.data.materials.get("glass") or bpy.data.materials.new("glass")))
         if stuff != "glass" and wear in WEAR:
             node = me.materials[0].node_tree.nodes["Image Texture"]
-            node.image = node.image or image(wear, worn(WEAR[wear][1][0], "albedo"))
+            node.image = node.image or image(wear, worn(WEAR[wear][1][0], "albedo", TONE.get(wear)))
         for layer in list(me.uv_layers):
             me.uv_layers.remove(layer)
         uv = me.uv_layers.new(name="UVMap").data
         for p in me.polygons:
             n = p.normal
-            a = math.atan2(p.center.y, p.center.x)
+            cx, cy, once = round or (0.0, 0.0, 0.0)
+            a = math.atan2(p.center.y - cy, p.center.x - cx)
             for li, vi in zip(p.loop_indices, p.vertices):
                 c = me.vertices[vi].co
                 if round and abs(n.z) < 0.5:
-                    b = math.atan2(c.y, c.x)
-                    uv[li].uv = ((b + 2 * math.pi * float(np.round((a - b) / (2 * math.pi)))) * 9 / (2 * math.pi) / H, c.z / H)
+                    b = math.atan2(c.y - cy, c.x - cx)
+                    uv[li].uv = ((b + 2 * math.pi * float(np.round((a - b) / (2 * math.pi)))) * once / (2 * math.pi) / H, c.z / H)
                 elif abs(n.z) > max(abs(n.x), abs(n.y)):
                     uv[li].uv = (c.x / H, c.y / H)
                 else:
@@ -1187,7 +1191,8 @@ def rubble():
 
 
 BIOMES = {"house": house, "dam": dam, "highway": lambda: modelled("highway", "block"),
-    "shed": lambda: modelled("shed", "wall"), "stack": lambda: modelled("stack", "block", True)}
+    "shed": lambda: modelled("shed", "wall"), "stack": lambda: modelled("stack", "block", (0.0, 0.0, 9)),
+    "tank": lambda: modelled("tank", "block", (-W / 2, -W / 2, 36))}
 os.makedirs(OUT, exist_ok=True)
 only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 cells = {}

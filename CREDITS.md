@@ -457,6 +457,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Aerial Rocks 04** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/aerial_rocks_04).
 - **Aerial Sand** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/aerial_sand).
 - **Aerial Wood Snips** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/aerial_wood_snips).
+- **Blue Metal Plate** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/blue_metal_plate).
 - **Brown Leather** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/brown_leather).
 - **Brown Mud 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/brown_mud_02).
 - **Burned Ground 01** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/burned_ground_01).

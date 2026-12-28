@@ -76,6 +76,8 @@ var _collision_wait: int = 0
 var _rubble: StaticBody3D = null
 var _rubble_volume: float = 0.0
 var _initial: int = 0
+var _fuse: float = INF  ## s until what a breached tank holds goes off (BuildingArchetype.contents)
+var _spent: bool = false  ## it did
 var _rng := RandomNumberGenerator.new()
 var _bufs: Array[PackedFloat32Array] = []  ## per Part: instance data from prepare(), until drawn
 var _boxes: Array[AABB] = []  ## first collision boxes from prepare()
@@ -182,6 +184,7 @@ func prepare(spec: Dictionary, width: float) -> void:
 	_build_stress()  # design loads from the intact grid, before any saved damage
 	if spec.has("record"):
 		grid.restore(spec["record"] as Dictionary)
+		_spent = grid.alive_count < _initial
 		for i: int in grid.size():
 			if grid.is_alive(i) and grid.hp[i] < grid.max_hp[i]:
 				_hurt.append(i)
@@ -250,7 +253,7 @@ func is_busy() -> bool:
 ## Damage entry point (Combat.hit / Combat.explode). Area hits carry their
 ## radius and falloff is applied per cell.
 func take_hit(info: DamageInfo, _collider: Object) -> int:
-	if grid.alive_count == 0:
+	if grid.alive_count == 0 or info.source == self:
 		return DamageInfo.Hit.BUILDING
 	var p: Vector3 = to_local(info.position)
 	if info.radius <= 0.0 and info.direction.length_squared() > 0.0:
@@ -379,9 +382,31 @@ func _sized(size: Vector3) -> Vector3:
 	return (size * (0.4 + 2.0 * pow(_rng.randf(), 3.0))).min(Vector3.ONE * 4.0)
 
 
+## What a storage tank holds goes off (spec v2.8 5): the shell tears open and
+## flies in sheets; most of its foot is left standing.
+func _burst() -> void:
+	_fuse = INF
+	var mid: Vector3 = to_global(Vector3.UP * height() * 0.4)
+	var torn := PackedInt32Array()
+	var mouth: int = -1
+	for i: int in grid.nx * grid.nz:  # the foot tears where it was hit
+		if grid.is_alive(i) and (mouth < 0 or grid.center(i).distance_squared_to(_struck) < grid.center(mouth).distance_squared_to(_struck)):
+			mouth = i
+	for i: int in grid.size():
+		if grid.is_alive(i) and (i == mouth or grid.coords(i).y > 0):
+			grid.kill(i)
+			torn.append(i)
+	city.blow_up(archetype.contents, global_position, self)
+	_on_cells_destroyed(torn, mid, maxf(footprint_size().x, height()))
+
+
 func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3, radius: float = 0.0, push: Vector3 = Vector3.ZERO) -> void:
 	_drop_occluder()
 	_drop_roof_dressing(killed)
+	if archetype.contents != null and not _spent:
+		_spent = true
+		_fuse = archetype.contents.blast_delay
+		set_physics_process(true)
 	var blow: Vector3 = to_local(from)
 	var fx: int = 0
 	var gas: bool = false
@@ -964,6 +989,9 @@ func _physics_process(delta: float) -> void:
 
 func _probed_physics_process(delta: float) -> void:
 	_step_timeline(delta)
+	_fuse -= delta
+	if _fuse <= 0.0:
+		_burst()
 	if not _cascade.is_empty():
 		_step_cascade(delta)
 	if _restress > 0.0:
@@ -992,7 +1020,7 @@ func _probed_physics_process(delta: float) -> void:
 			_rebuild_collision()
 	if _queue.is_empty() and falling.is_empty():
 		_settle()
-		if not _collision_dirty and _cascade.is_empty() and _restress <= 0.0 and _bites.is_empty():
+		if not _collision_dirty and _cascade.is_empty() and _restress <= 0.0 and _bites.is_empty() and _fuse == INF:
 			set_physics_process(false)
 
 
@@ -1363,15 +1391,18 @@ func _needs_roof(i: int) -> bool:
 
 ## A corner's windows are in its -Z and +X walls: it is turned until they face out.
 func _part_transform(i: int, p: int) -> Transform3D:
-	var side: int = 0
+	return Transform3D(Basis(Vector3.UP, TURNS[_side(i, p)]), grid.center(i))
+
+
+## Which way (of BuildingGrid.DIRS) cell i's part p faces.
+func _side(i: int, p: int) -> int:
+	var c: Vector3i = grid.coords(i)
 	if archetype.kind == BuildingArchetype.Kind.ELEVATED:
-		side = 0 if grid.coords(i).z * 2 < grid.nz else 2  # the barrier outside
-	elif p in LIT:
-		side = maxi(_outward(i).x, 0)
-		var c: Vector3i = grid.coords(i)
-		if p == Part.BLOCK and side == 0 and grid.type_at(c.x + 1, c.y, c.z) != BuildingGrid.Cell.EMPTY:
-			side = 3
-	return Transform3D(Basis(Vector3.UP, TURNS[side]), grid.center(i))
+		return 0 if c.z * 2 < grid.nz else 2  # the barrier outside
+	if p not in LIT:
+		return 0
+	var side: int = maxi(_outward(i).x, 0)
+	return 3 if p == Part.BLOCK and side == 0 and grid.type_at(c.x + 1, c.y, c.z) != BuildingGrid.Cell.EMPTY else side
 
 
 ## What covers cell i, a roof or its part of one: which Part, and the side
@@ -1379,7 +1410,7 @@ func _part_transform(i: int, p: int) -> Transform3D:
 ## ponytail: at most four cells across, and no collider (feet go through a pitched roof).
 func _roof_on(i: int) -> Vector2i:
 	if archetype.roof != BuildingArchetype.Roof.PITCHED:
-		return Vector2i(Part.PLATE, 0)
+		return Vector2i(Part.PLATE, _side(i, Part.BLOCK) if archetype.kit == "tank" else 0)  # a quarter of a round one
 	var c: Vector3i = grid.coords(i)
 	var along_x: bool = grid.nx >= grid.nz
 	var across: int = grid.nz if along_x else grid.nx
@@ -1493,7 +1524,7 @@ static func prewarm() -> void:
 			var kinds: Array = range(PART_COUNT if arch.roof == BuildingArchetype.Roof.PITCHED else Part.EAVE)
 			if arch.kind == BuildingArchetype.Kind.ELEVATED:
 				kinds = [Part.BLOCK, Part.PILLAR]
-			elif arch.footprint_max == 1:
+			elif arch.footprint_max <= 2:
 				kinds = [Part.BLOCK, Part.PLATE]
 			for p: int in kinds:
 				_mesh(p, Vector3(size, arch.floor_height, size), arch.kit, arch.windows_per_cell > 0)

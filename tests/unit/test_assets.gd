@@ -500,7 +500,7 @@ func test_r7_city_kit_fits_the_grid_and_props() -> void:
 	for kit: String in BuildingArchetype.KIT_ALBEDO:
 		var inst: Node = (load(Building.KIT_PATH % kit) as PackedScene).instantiate()
 		add_child_autofree(inst)
-		var few: Array = {"highway": ["block", "pillar"], "stack": ["block", "plate"]}.get(kit, [])  # a road on piers, a chimney
+		var few: Array = {"highway": ["block", "pillar"], "stack": ["block", "plate"], "tank": ["block", "plate"]}.get(kit, [])  # a road on piers, a chimney
 		for piece: String in Building.KIT_PIECES + ["wall"]:
 			var mi := inst.find_child(piece, true, false) as MeshInstance3D
 			var pitched: bool = piece in ["eave", "slope", "ridge"]
@@ -511,7 +511,7 @@ func test_r7_city_kit_fits_the_grid_and_props() -> void:
 			var over: float = 0.81 if pitched else (0.66 if kit == "dam" else 0.21)  # eaves, a dam's piers, cornices
 			assert_lte(maxf(box.size.x, box.size.z), Building.KIT_CELL.x + over, "%s %s fits the cell (%s)" % [kit, piece, box.size])
 			assert_lte(box.size.y, Building.KIT_CELL.y + (3.2 if pitched else (1.1 if kit == "highway" else 0.7)), "%s %s height (%s)" % [kit, piece, box.size])
-			var most: int = 4800 if kit == "shed" else (1400 if kit == "house" and piece == "block" else 700)  # a shed's sheets have their ribs
+			var most: int = 4800 if kit == "shed" else (1400 if kit == "house" and piece == "block" else 900 if kit == "tank" else 700)  # a shed's sheets have their ribs, a tank its railing
 			assert_lte(_collect_nodes_and_tris(mi, {}), most, "%s %s tris" % [kit, piece])
 			# What kit_facade paints each corner as: 0 painted, 1 its own colour, 2 a house's wall, 3 a roof, 4 cast concrete.
 			var kinds: Dictionary = {}

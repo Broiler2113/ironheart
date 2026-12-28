@@ -265,38 +265,14 @@ func step(delta: float) -> bool:
 
 
 func _explode() -> void:
-	var at: Vector3 = global_position + Vector3(0.0, stats.size.y * 0.5, 0.0)
-	var big: bool = stats.blast_radius >= 15.0
-	var src: Node3D = field.blast_source(at)
-	if stats.blast_type == DamageInfo.Type.SHOCK:
-		VfxManager.spawn(&"electric_arcs", at, Vector3.UP, 3.0)
-		VfxManager.spawn(&"explosion", at, Vector3.UP, 1.2)
-	else:
-		VfxManager.spawn(&"explosion_large" if big else &"explosion", at, Vector3.UP, clampf(stats.blast_radius / 12.0, 0.6, 2.5))
-	VfxManager.decal(&"scorch", global_position, Vector3.UP, stats.blast_radius * 0.7)
-	if ImpactDirector:
-		ImpactDirector.trigger(&"explosion", &"gas_blast" if big else &"explosion_medium", at, Vector3.UP,
-			maxf(stats.blast_damage, 400.0), &"building", src)
-	Events.hazard_triggered.emit(StringName((PropStats.Kind.keys()[stats.kind] as String).to_lower()), at)
-	AudioManager.play_world_delayed(&"hazard_explosion", at)
-	if stats.break_mode == PropStats.Break.EXPLODE:
-		_hidden = true
+	_tint = color.darkened(0.75)
+	if stats.break_mode == PropStats.Break.EXPLODE:  # its burst, burnt shell stays
+		_squash = Vector3(_rng.randf_range(1.1, 1.25), 0.3, _rng.randf_range(1.0, 1.2))
 		for i: int in 2:
 			var out := Vector3(_rng.randf_range(-1.0, 1.0), 0.0, _rng.randf_range(-1.0, 1.0)).normalized()
-			city.debris.spawn(at, stats.size * 0.4, out * 10.0 + Vector3.UP * 12.0, color.darkened(0.4))
-	else:
-		_tint = color.darkened(0.75)
+			city.debris.spawn(global_position + Vector3.UP * stats.size.y, stats.size * 0.4, out * 10.0 + Vector3.UP * 12.0, _tint, null, DebrisPool.Of.STEEL)
 	draw()
-	var info := DamageInfo.make(stats.blast_damage, stats.blast_type, at, Vector3.UP, src)
-	info.poise = stats.blast_poise
-	Combat.explode(field.get_world_3d().direct_space_state, at, stats.blast_radius, info,
-		Layers.MECH_HITBOX | Layers.MONSTER_HITBOX | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.PROPS)
-	if stats.fire_time > 0.0:
-		city.start_fire(global_position, stats.fire_radius, stats.fire_time)
-		# Spec 6.1 tanks: what was inside spills and burns where it runs.
-		VfxManager.ground_stain(&"scorch", global_position, stats.fire_radius * 2.2, Color(0.06, 0.05, 0.05, 0.75))
-	if stats.blackout_radius > 0.0:
-		Events.power_failure.emit(at, stats.blackout_radius)
+	city.blow_up(stats, global_position, field.blast_source(global_position))
 
 
 # --- shared meshes ------------------------------------------------------------------

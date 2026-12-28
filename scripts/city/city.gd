@@ -268,6 +268,34 @@ func add_smoke(pos: Vector3, amount: float) -> void:
 	_smoke_live = true
 
 
+## What a prop or a storage tank holds goes off (spec v2 9.4), standing on `on`;
+## `src` is who the blast is not meant for.
+func blow_up(stats: PropStats, on: Vector3, src: Node3D) -> void:
+	var at: Vector3 = on + Vector3.UP * stats.size.y * 0.5
+	var big: bool = stats.blast_radius >= 15.0
+	if stats.blast_type == DamageInfo.Type.SHOCK:
+		VfxManager.spawn(&"electric_arcs", at, Vector3.UP, 3.0)
+		VfxManager.spawn(&"explosion", at, Vector3.UP, 1.2)
+	else:
+		VfxManager.spawn(&"explosion_large" if big else &"explosion", at, Vector3.UP, clampf(stats.blast_radius / 12.0, 0.6, 2.5))
+	VfxManager.decal(&"scorch", on, Vector3.UP, stats.blast_radius * 0.7)
+	if ImpactDirector:
+		ImpactDirector.trigger(&"explosion", &"gas_blast" if big else &"explosion_medium", at, Vector3.UP,
+			maxf(stats.blast_damage, 400.0), &"building", src)
+	Events.hazard_triggered.emit(StringName((PropStats.Kind.keys()[stats.kind] as String).to_lower()), at)
+	AudioManager.play_world_delayed(&"hazard_explosion", at)
+	var info := DamageInfo.make(stats.blast_damage, stats.blast_type, at, Vector3.UP, src)
+	info.poise = stats.blast_poise
+	Combat.explode(get_world_3d().direct_space_state, at, stats.blast_radius, info,
+		Layers.MECH_HITBOX | Layers.MONSTER_HITBOX | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.PROPS)
+	if stats.fire_time > 0.0:
+		start_fire(on, stats.fire_radius, stats.fire_time)
+		# Spec 6.1 tanks: what was inside spills and burns where it runs.
+		VfxManager.ground_stain(&"scorch", on, stats.fire_radius * 2.2, Color(0.06, 0.05, 0.05, 0.75))
+	if stats.blackout_radius > 0.0:
+		Events.power_failure.emit(at, stats.blackout_radius)
+
+
 ## Starts a fire (the oldest goes out when max_fires burn already); the
 ## ground under it catches in the fire automaton, which spreads it on.
 func start_fire(pos: Vector3, radius: float, time: float) -> void:

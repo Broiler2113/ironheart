@@ -592,6 +592,10 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   up to 2 x 2 rooms that fly as one (`Wreckage.burst`, `off`). See it:
   `destruction_lab -- kind=residential floors=16 cells=5:5
   next=residential:-34:0:9:5:5 do=0.3:base:0.6 film=...`.
+- Modelled kits (`tools/city/kits.sculta`: highway, shed, stack, tank): a storage
+  tank is 2 x 2 cells, each a quarter of its round shell; what an archetype has
+  as `contents` goes off once its shell is breached (`Building._burst`), and
+  `City.blow_up` is every hazard's blast, a prop's too.
 - P7f R8 nature and biome kits: `Ground` (what maps stand on: slices of the
   `ground_*` texture arrays), `HorizonWorld` (real mountain rings,
   `tools/derive_terrain.py`), `TreeKit` (`tools/derive_nature.py`; whole

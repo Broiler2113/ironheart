@@ -3460,7 +3460,7 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "aaaa5f1118085430fc30a67340e683f35bc3382f393a2203a0955758e220947b",
+      "sha256": "221b7792f5cc01746820f73cfbe29c85887504fce88e0ca0f7520c578f5f76cd",
       "local_paths": [
         "assets/models/city/beacon.glb",
         "assets/models/city/broken_apartments.glb",
@@ -3484,6 +3484,8 @@
         "assets/models/city/broken_stack.json",
         "assets/models/city/broken_stone.glb",
         "assets/models/city/broken_stone.json",
+        "assets/models/city/broken_tank.glb",
+        "assets/models/city/broken_tank.json",
         "assets/models/city/glass_shards.glb",
         "assets/models/city/hlod_facades.png",
         "assets/models/city/kit_apartments.glb",
@@ -3517,6 +3519,10 @@
         "assets/models/city/kit_stack_normal.jpg",
         "assets/models/city/kit_stack_orm.jpg",
         "assets/models/city/kit_stone.glb",
+        "assets/models/city/kit_tank.glb",
+        "assets/models/city/kit_tank_albedo.jpg",
+        "assets/models/city/kit_tank_normal.jpg",
+        "assets/models/city/kit_tank_orm.jpg",
         "assets/models/city/prop_canopy.glb",
         "assets/models/city/prop_canopy_modular_electricity_poles_arm_1k.jpg",
         "assets/models/city/prop_canopy_modular_electricity_poles_diff_1k.jpg",
@@ -3596,7 +3602,7 @@
         "assets/models/city/wreck_normal.jpg",
         "assets/models/city/wreck_orm.jpg"
       ],
-      "modifications": "tools/derive_city_kit.py: the facade kits' window, door and plain wall modules cut into 5 x 3 m cell pieces (side strips cut from the wall, Solidify thickness, the wall laid flat as the slab); roof dressing from the air conditioner, a utility pole preset and the wooden bucket on four poles; street props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels placed; the rubble chunk is a scanned rock cut flat and dressed in poured and broken concrete. Decimated to budgets. Towers: cell pieces cut in relief after the facade sheets' depth maps, backed with the kit's walls. tools/fracture_bake.py: broken_<kit>, every piece in four ways of breaking (seed 28; rebar in the concrete), wreck_* its insides. The elevated highway, the sheet metal hall, the smokestack and the loose timbers and girders are modelled for the game in Sculta (tools/city/kits.sculta, wreck.sculta) and wear the listed texture sets.",
+      "modifications": "tools/derive_city_kit.py: the facade kits' window, door and plain wall modules cut into 5 x 3 m cell pieces (side strips cut from the wall, Solidify thickness, the wall laid flat as the slab); roof dressing from the air conditioner, a utility pole preset and the wooden bucket on four poles; street props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels placed; the rubble chunk is a scanned rock cut flat and dressed in poured and broken concrete. Decimated to budgets. Towers: cell pieces cut in relief after the facade sheets' depth maps, backed with the kit's walls. tools/fracture_bake.py: broken_<kit>, every piece in four ways of breaking (seed 28; rebar in the concrete), wreck_* its insides. The elevated highway, the sheet metal hall, the smokestack, the storage tank and the loose timbers and girders are modelled for the game in Sculta (tools/city/kits.sculta, wreck.sculta) and wear the listed texture sets.",
       "used_in_slots": [
         "city.building.dam",
         "city.building.highway",
@@ -3606,6 +3612,7 @@
         "city.building.residential",
         "city.building.shed",
         "city.building.stack",
+        "city.building.tank",
         "city.building.tower_fins",
         "city.building.tower_glass",
         "city.building.tower_stone",
@@ -3642,6 +3649,7 @@
         "ph_roof_tiles_14",
         "ph_concrete_layers_02",
         "ph_rust_coarse_01",
+        "ph_blue_metal_plate",
         "ph_Barrel_01",
         "ac_leaking001",
         "ph_rock_07",
@@ -8666,7 +8674,7 @@
       "author": "Dimitrios Savva",
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
-      "date_downloaded": "2026-12-24",
+      "date_downloaded": "2026-12-28",
       "sha256": "54395bfb9183cc43eb287ff5435ea0efc46791ef691d441661abb09143287ede",
       "local_paths": [
         "assets/_source/ph_weathered_plank_siding/weathered_plank_siding_diff_1k.jpg",
@@ -8690,7 +8698,7 @@
       "author": "Charlotte Baglioni",
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
-      "date_downloaded": "2026-12-24",
+      "date_downloaded": "2026-12-28",
       "sha256": "dba6df8f80d83f3bee5e68c8e6b7fcc151e4a2392841639e5f350a90ed7514ab",
       "local_paths": [
         "assets/_source/ph_old_stone_wall/old_stone_wall_diff_1k.jpg",
@@ -8714,7 +8722,7 @@
       "author": "Amal Kumar",
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
-      "date_downloaded": "2026-12-24",
+      "date_downloaded": "2026-12-28",
       "sha256": "57c69ff594d0b7aef01385361747d2c972a3afab5c9370bc3c17bd901f6159f0",
       "local_paths": [
         "assets/_source/ph_clay_roof_tiles_03/clay_roof_tiles_03_diff_1k.jpg",
@@ -8738,7 +8746,7 @@
       "author": "Rob Tuytel",
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
-      "date_downloaded": "2026-12-24",
+      "date_downloaded": "2026-12-28",
       "sha256": "331f65480a7e1e7b3fe2d4dae795b60a25607bdde6774c317edf618f3db4a431",
       "local_paths": [
         "assets/_source/ph_grey_roof_tiles/grey_roof_tiles_diff_1k.jpg",
@@ -8762,7 +8770,7 @@
       "author": "Rob Tuytel",
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
-      "date_downloaded": "2026-12-24",
+      "date_downloaded": "2026-12-28",
       "sha256": "bb896d0f983dfc89d1b65e5ff0167b7ee50db4fecc7ea8a3f997a50f5cc40e2d",
       "local_paths": [
         "assets/_source/ph_roof_tiles_14/roof_tiles_14_diff_1k.jpg",
@@ -8786,7 +8794,7 @@
       "author": "Rob Tuytel",
       "license": "CC0-1.0",
       "license_url": "https://polyhaven.com/license",
-      "date_downloaded": "2026-12-24",
+      "date_downloaded": "2026-12-28",
       "sha256": "e397dbcbc3db0e74d033f969b782c40b1e58c2d0e380d2c29ba0f915303b1328",
       "local_paths": [
         "assets/_source/ph_concrete_layers_02/concrete_layers_02_diff_1k.jpg",
@@ -9447,9 +9455,33 @@
         "assets/_source/ph_rust_coarse_01/rust_coarse_01_nor_gl_1k.jpg",
         "assets/_source/ph_rust_coarse_01/rust_coarse_01_arm_1k.jpg"
       ],
-      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; the metal slice of wreck_*.jpg by tools/fracture_bake.py.",
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of kit_wreck_*.jpg by tools/derive_city_kit.py.",
       "used_in_slots": [
         "city.fracture.patterns"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_blue_metal_plate",
+      "name": "Blue Metal Plate",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/blue_metal_plate",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-28",
+      "sha256": "98d773138ee61cd11691d070b4c66c5b166784c52d2c2919c64368870863625e",
+      "local_paths": [
+        "assets/_source/ph_blue_metal_plate/blue_metal_plate_diff_1k.jpg",
+        "assets/_source/ph_blue_metal_plate/blue_metal_plate_nor_gl_1k.jpg",
+        "assets/_source/ph_blue_metal_plate/blue_metal_plate_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of kit_tank_*.jpg by tools/derive_city_kit.py.",
+      "used_in_slots": [
+        "city.building.tank"
       ],
       "approval": "approved",
       "provenance": "sourced",

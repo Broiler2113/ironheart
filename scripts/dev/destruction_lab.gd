@@ -13,7 +13,7 @@ extends Node3D
 ## [walk=<x>:<z>:<to x>:<to z>] sends one through it, the mech seen from its seat.
 ## `next=<kind>:<x>:<z>:<floors>:<nx>:<nz>[,…]` puts up others round it.
 
-const KINDS: Array[String] = ["residential", "tower_glass", "tower_stone", "tower_fins", "house", "office", "warehouse", "highway", "shed", "stack", "landmark"]
+const KINDS: Array[String] = ["residential", "tower_glass", "tower_stone", "tower_fins", "house", "office", "warehouse", "highway", "shed", "stack", "tank", "landmark"]
 const TIERS: Dictionary = {
 	"t0": ["hit:70:6:-0.3:0.4", "hit:70:6:0.2:0.45", "hit:70:6:0.5:0.3"],
 	"t1": ["hit:108:9.8:-0.25:0.45", "hit:108:9.8:0.35:0.35"],
