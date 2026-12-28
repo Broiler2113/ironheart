@@ -15,7 +15,9 @@ const EARLY: float = 9.0  ## m above the crush at which a wall may already burst
 const BROKEN: float = 0.35  ## share of what strikes that goes to bits; the rest comes off in stretches of up to 2 x 2 cells
 const DEPTH: float = 6.0  ## cells whose weight pushes behind each that strikes a building, at most
 const RACKED: float = 0.75  ## rad a frame leans before its joints tear
-const STEP: float = 2.0  ## m it may move before all its cells are looked at again
+const SLICE: int = 2500  ## µs a band may break for in one tick: the rest of it goes on in the next
+const FAR: float = 8.0  ## m it may move before all its cells are looked at again
+const STEP: float = 2.0  ## and may sink in for want of time
 
 
 ## A few floors of it.
@@ -35,6 +37,7 @@ class Band:
 var building: Building = null
 var bands: Array[Band] = []  ## lowest first
 var others: Array[Building] = []  ## others it can fall on
+var _into: Array[Transform3D] = []  ## from this one's space into theirs: they stand still
 var middle: Vector3 = Vector3.ZERO  ## its own, in the building
 var waiting: int = 0  ## bands still to be taken from the building
 var delay: float = 0.0  ## s until it lets go
@@ -199,7 +202,7 @@ func _strike(moved: float) -> void:
 		var t0: int = Time.get_ticks_usec()
 		var xf: Transform3D = transform * band.node.transform
 		var reach: float = absf(xf.basis.x.y) * high.x + absf(xf.basis.y.y) * high.y + absf(xf.basis.z.y) * high.z
-		band.slack = STEP
+		band.slack = FAR
 		var near: Array[Array] = _beside(band, xf)
 		var blows: Dictionary[Building, PackedVector3Array] = {}
 		var pivot: Vector3 = hinge["hinge"] if not hinge.is_empty() else position
@@ -244,6 +247,9 @@ func _strike(moved: float) -> void:
 					last = p
 					while _tops[c] >= 0 and not g.is_alive(g.idx(x, _tops[c], z)):
 						_tops[c] -= 1
+			if WorkScheduler.enabled and Time.get_ticks_usec() - t0 > SLICE:
+				band.slack = 0.0
+				break
 		for met: Building in blows:
 			var all: float = bands.reduce(func(sum: float, b: Band) -> float: return sum + b.left, float(blows[met].size()))
 			var v: Vector3 = vel + (axis * spin).cross(xf * band.box.get_center() - pivot)
@@ -397,22 +403,24 @@ func _look_round() -> void:
 	for b: Building in building.city.buildings:
 		if b != building and is_instance_valid(b) and b.global_position.distance_to(building.global_position) < far + b.footprint_size().length() * 0.5:
 			others.append(b)
+			_into.append(b.global_transform.affine_inverse() * building.global_transform)
 
 
 ## Those of them a band is at: [building, from this one's space into its].
 ## The band's slack ends where the next one begins.
 func _beside(band: Band, xf: Transform3D) -> Array[Array]:
 	var out: Array[Array] = []
-	var mid: Vector3 = xf * band.box.get_center()
-	var r: float = band.box.size.length() * 0.5
-	for b: Building in others:
-		if not is_instance_valid(b) or b.grid.alive_count == 0:
+	var cell: Vector3 = building.grid.cell * 0.5
+	var mine := AABB(band.box.position - cell, band.box.size + cell * 2.0)
+	for k: int in others.size():
+		var b: Building = others[k] if is_instance_valid(others[k]) else null
+		if b == null or b.grid.alive_count == 0:
 			continue
-		var into: Transform3D = b.global_transform.affine_inverse() * building.global_transform
-		var half := Vector3(b.footprint_size().x, b.height(), b.footprint_size().y) * 0.5
-		var d: float = ((into * mid - Vector3(0.0, half.y, 0.0)).abs() - half).max(Vector3.ZERO).length() - r
+		var at: AABB = (_into[k] * xf) * mine
+		var foot: Vector2 = b.footprint_size() * 0.5
+		var d: float = (at.position - Vector3(foot.x, b.height(), foot.y)).max(Vector3(-foot.x, 0.0, -foot.y) - at.end).max(Vector3.ZERO).length()
 		if d <= 0.0:
-			out.append([b, into])
+			out.append([b, _into[k]])
 		band.slack = minf(band.slack, maxf(d, 0.7))
 	return out
 
@@ -446,6 +454,7 @@ func _split() -> void:
 	upper._long = _long * 0.5
 	upper._columns()
 	upper.others = others
+	upper._into = _into
 	building.add_child(upper)
 	building.falling.append(upper)
 	var mine: Array[Band] = bands.slice(0, cut)

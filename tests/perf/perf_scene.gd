@@ -250,6 +250,9 @@ func _sample() -> void:
 			_counts["lights"], _counts["shadowed"], _counts["bodies"], _counts["fires"], _counts["nodes"], _counts["ram_mb"],
 			_counts["draw_calls"], _counts["primitives"]])
 		_second.clear()
+	if kind == &"streaming_sprint" and not frame_ms.is_empty():
+		# 100 m/s of real time: headless frames run as fast as they can, and the loading threads would get a quarter of theirs.
+		OS.delay_usec(maxi(16667 - int(frame_ms[-1] * 1000.0) - (Time.get_ticks_usec() - now), 0))
 	_own_usec = Time.get_ticks_usec() - now
 
 

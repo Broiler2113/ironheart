@@ -47,6 +47,11 @@ var _pending: Array[Building] = []
 var _sim_clock: float = 0.0
 var _smoke_clock: float = 0.0
 var _smoke_live: bool = false
+var _lit := PackedInt32Array()  ## fire cells that caught, not shown yet
+var _to_heat: Array = []  ## buildings the fire has yet to be looked for under
+var _hot := Rect2()  ## what burns
+var _heat_dt: float = 0.0  ## s since the last round began
+var _heat_for: float = 0.0  ## and how long this one heats
 var _node_prop: Dictionary = {}  ## utility node -> Prop
 var _districts := PackedInt64Array()  ## the blocks (ids) in the order of their nodes
 var _dark: Dictionary = {}  ## block id -> true once its power is out
@@ -254,6 +259,15 @@ func _probed_process(delta: float) -> void:
 		_smoke_live = not fire.burning.is_empty() or smoke.active_count() > 0
 	elif not _smoke_live:
 		_smoke_clock = 0.0  # no catch-up step when smoke comes back
+	if not _to_heat.is_empty():
+		_heat()
+	while not _lit.is_empty():  # one new fire a frame
+		var i: int = _lit[-1]
+		_lit.resize(_lit.size() - 1)
+		var at: Vector2 = fire.center(i)
+		if fire.fuel[i] > 0.0 and not _fire_near(at, layout.fire_cell * 2.5):
+			_add_fire(at, layout.fire_cell * 2.0, fire.fuel[i] / maxf(layout.fire_burn_rate, 0.001))
+			break
 
 
 func _fire_step(dt: float) -> void:
@@ -262,28 +276,39 @@ func _fire_step(dt: float) -> void:
 	var probe_t0: int = PerfProbe.start()
 	var lit: PackedInt32Array = fire.step(dt)
 	PerfProbe.stop(&"city.fire_grid", probe_t0)
-	for i: int in lit:
-		var at: Vector2 = fire.center(i)
-		if not _fire_near(at, layout.fire_cell * 2.5):
-			_add_fire(at, layout.fire_cell * 2.0, fire.fuel[i] / maxf(layout.fire_burn_rate, 0.001))
+	_lit.append_array(lit)
 	for i: int in fire.burning:
 		smoke.add(fire.center(i), layout.smoke_per_fire)
 		_smoke_live = true
-	if not fire.burning.is_empty():
-		var hot := Rect2(fire.center(fire.burning[0]), Vector2.ZERO)
+	_heat_dt += dt
+	if not fire.burning.is_empty() and _to_heat.is_empty():
+		_hot = Rect2(fire.center(fire.burning[0]), Vector2.ZERO)
 		for i: int in fire.burning:
-			hot = hot.expand(fire.center(i))
-		probe_t0 = PerfProbe.start()
-		for b: Building in buildings:  # spec v2.3 6.2: fire-weakened steel
-			var fp: Vector2 = b.footprint_size()
-			if hot.grow(layout.fire_cell + maxf(fp.x, fp.y) * 0.75).has_point(_xz(b.global_position)):
-				b.burn_from(fire, dt)
-		PerfProbe.stop(&"city.burn", probe_t0)
+			_hot = _hot.expand(fire.center(i))
+		_to_heat.assign(buildings)
+		_heat_for = _heat_dt
+		_heat_dt = 0.0
+	elif fire.burning.is_empty():
+		_heat_dt = 0.0
+
+
+## Spec v2.3 6.2: fire weakens the steel of what stands in it, some buildings
+## a frame until all have been looked at.
+func _heat() -> void:
+	var probe_t0: int = PerfProbe.start()
+	for k: int in mini(ceili(buildings.size() / 12.0), _to_heat.size()):
+		var b: Variant = _to_heat.pop_back()  # untyped: it may have been streamed out
+		if not is_instance_valid(b):
+			continue
+		var fp: Vector2 = (b as Building).footprint_size()
+		if _hot.grow(layout.fire_cell + maxf(fp.x, fp.y) * 0.75).has_point(_xz((b as Building).global_position)):
+			(b as Building).burn_from(fire, _heat_for)
+	PerfProbe.stop(&"city.burn", probe_t0)
 
 
 func _fire_near(at: Vector2, reach: float) -> bool:
-	for f: Fire in fires():
-		if _xz(f.global_position).distance_to(at) < reach:
+	for f: Variant in _fires:
+		if _alive(f) and _xz((f as Fire).global_position).distance_to(at) < reach:
 			return true
 	return false
 
