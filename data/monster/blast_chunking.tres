@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BlastChunkingConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/monster/blast_chunking_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+tier_damage = PackedFloat32Array(130, 700)
+tier_cells = PackedInt32Array(12, 60, 250)
+chip_min_energy = 400.0
+chip_cells = 3
+part_per_second = 90
+skin_share = 0.7
+flesh_share = 0.6
+skin_toughness = 24.0
+horn_toughness = 60.0
+wing_toughness = 18.0
+flesh_toughness = 48.0
+loosened = 0.12
+shreds_per_cell = 3.5
+shreds_most = 160
+shred_size = 0.42
+chunk_speed = 27.0
+skinless_armor = 0.4
+fleshless_armor = 0.15
+bare_damage = 1.15
+tell_share = 0.2

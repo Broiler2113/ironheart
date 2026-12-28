@@ -1618,6 +1618,28 @@ test checks).
 | default_ms | Budget of a queue not listed | 0.5 |
 
 
+## Blast chunking — `data/monster/blast_chunking.tres` (`BlastChunkingConfig`)
+
+How blasts strip a kaiju's hide and flesh (spec v2.9 chapter 6; `ShellDamage`).
+Its cells come from `tools/shell_cells.py` (about 5,000 a kaiju).
+
+| Field | Value | What it does | Safe range |
+|---|---|---|---|
+| `tier_damage` | 130, 700 | damage from which a blast is T2, T3 | rising |
+| `tier_cells` | 12, 60, 250 | most cells one blast of T1, T2, T3 takes off | the spec's caps |
+| `chip_min_energy` | 400 | what is no explosion strips hide only from this damage on | 200-1000 |
+| `chip_cells` | 3 | and at most this many cells (heavy melee: T1's) | 1-6 |
+| `part_per_second` | 90 | most cells a part loses in a second | 30-200 |
+| `skin_share`, `flesh_share` | .7, .6 | most of a part's hide and flesh that blasts ever take | the spec's floors |
+| `skin_toughness`, `horn_toughness`, `wing_toughness`, `flesh_toughness` | 24, 60, 18, 48 | blast damage a cell stands (each its own .6 to 1.5 of it; it adds up) | 10-300 |
+| `loosened` | .12 | share of its toughness a cell loses with each neighbour gone (at most .6) | 0-.2 |
+| `shreds_per_cell`, `shreds_most` | 3.5, 160 | shreds that fly per cell torn off, and at most from one blast | 1-6, 50-300: each stays on the map |
+| `shred_size` | .42 | m, a middling shred (.4 to 3 times that) | .2-.8: bigger ones look like plates |
+| `chunk_speed` | 27 | m/s they fly at from T1; half as much again from T3 | 10-40: slower ones never leave the smoke |
+| `skinless_armor`, `fleshless_armor` | .4, .15 | share of a part's armor left where hide, flesh is gone | 0-1 |
+| `bare_damage` | 1.15 | what bare flesh takes of a hit | 1-1.5 |
+| `tell_share` | .2 | share of a part's hide gone when ARMOR STRIPPED shows (half of it for flesh) | .1-.5 |
+
 ## Rubble — `data/city/rubble.tres` (`RubbleConfig`)
 
 Spec v2.3 5.2-5.4. Debris pieces are Active bodies until they rest, then

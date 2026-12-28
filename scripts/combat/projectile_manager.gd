@@ -364,6 +364,7 @@ func _impact(i: int, pos: Vector3, normal: Vector3, collider: Object, space: Phy
 	var blast: float = info.radius if kind != Kind.BULLET else 0.0
 	if not on_shield and collider != null and not (blast > 0.0 and collider.has_meta(&"is_building")):
 		hit_kind = Combat.hit(collider, info)
+		pos = info.position
 	if info.ignite > 0.0 and info.type == DamageInfo.Type.FIRE and not on_shield and GameState.city \
 			and RunRng.stream(&"combat").randf() < info.ignite:
 		(GameState.city as City).start_fire(pos, 6.0, 25.0)

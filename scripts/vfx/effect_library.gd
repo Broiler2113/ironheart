@@ -154,9 +154,9 @@ const SPECS: Dictionary = {
 	&"pale_sparks": {"pool": 24, "layers": [
 		{"amount": 18, "life": 0.5, "vel": [8.0, 30.0], "spread": 55.0, "gravity": 20.0, "scale": [0.12, 0.28], "curve": "shrink", "colors": [Color(0.8, 0.9, 1.0), Color(0.4, 0.5, 0.9, 0.0)], "blend": "add", "energy": 6.0, "streak": true, "fb": &"sparks"}]},
 	&"gore_chunks": {"pool": 8, "layers": [
-		{"amount": 24, "life": 2.5, "vel": [10.0, 30.0], "spread": 60.0, "gravity": 30.0, "scale": [0.8, 2.0], "curve": "none", "gib": &"flesh", "collide": true}]},
+		{"amount": 24, "life": 2.5, "vel": [10.0, 30.0], "spread": 60.0, "gravity": 30.0, "scale": [0.3, 0.9], "curve": "none", "gib": &"flesh", "collide": true}]},
 	&"bone_shards": {"pool": 10, "layers": [
-		{"amount": 18, "life": 1.8, "vel": [12.0, 30.0], "spread": 55.0, "gravity": 30.0, "scale": [0.4, 1.1], "curve": "none", "gib": &"bone", "collide": true}]},
+		{"amount": 18, "life": 1.8, "vel": [12.0, 30.0], "spread": 55.0, "gravity": 30.0, "scale": [0.15, 0.5], "curve": "none", "gib": &"bone", "collide": true}]},
 	&"oil_spray": {"pool": 12, "layers": [
 		{"amount": 30, "life": 1.2, "vel": [8.0, 22.0], "spread": 30.0, "gravity": 22.0, "scale": [0.2, 0.6], "curve": "none", "sprite": &"drops", "fluid": &"oil", "alpha": [1.0, 1.0], "splash": true},
 		{"amount": 6, "life": 1.4, "vel": [1.0, 4.0], "spread": 60.0, "gravity": 0.5, "scale": [2.0, 5.0], "curve": "grow", "sprite": &"mist", "fluid": &"oil", "alpha": [0.6, 0.0]}]},
@@ -696,7 +696,6 @@ static func _gib(kind: StringName) -> Mesh:
 		m.shader = SHARD_SHADER if glass else GIB_SHADER
 		if not glass:
 			m.set_shader_parameter(&"shapes", 5.0 if kind == &"flesh" else 4.0)
-			m.set_shader_parameter(&"blood", FluidProfile.get_profile(&"blood").venous)
 			m.set_shader_parameter(&"grain_h", load("res://assets/textures/materials/flesh_hide_height.jpg"))
 			m.set_shader_parameter(&"grain_n", load("res://assets/textures/materials/lava_crust_normal.jpg"))
 		mesh.surface_set_material(0, m)

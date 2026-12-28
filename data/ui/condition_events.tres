@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ConditionEventBank" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="ConditionEventBank" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/condition_event_bank.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/condition_event.gd" id="2"]
@@ -123,6 +123,26 @@ priority = 7
 cooldown = 10.0
 duration = 3.4
 
+[sub_resource type="Resource" id="ev_armor_stripped"]
+script = ExtResource("2")
+id = &"ARMOR_STRIPPED"
+banner_text = "ARMOR STRIPPED"
+secondary_label = "HIDE BLOWN OFF"
+audio_cue = &"hit_armor"
+priority = 2
+cooldown = 6.0
+duration = 2.4
+
+[sub_resource type="Resource" id="ev_flesh_exposed"]
+script = ExtResource("2")
+id = &"FLESH_EXPOSED"
+banner_text = "FLESH EXPOSED"
+secondary_label = "TISSUE LAID BARE"
+audio_cue = &"hit_weak"
+priority = 3
+cooldown = 6.0
+duration = 2.6
+
 [resource]
 script = ExtResource("1")
-events = Array[ExtResource("2")]([SubResource("ev_armor_breach"), SubResource("ev_plate_lost"), SubResource("ev_part_severed"), SubResource("ev_weapon_disabled"), SubResource("ev_leg_disabled"), SubResource("ev_core_exposed"), SubResource("ev_staggered"), SubResource("ev_collapsed"), SubResource("ev_regenerating"), SubResource("ev_enraged"), SubResource("ev_phase_shift"), SubResource("ev_ambush_inbound")])
+events = Array[ExtResource("2")]([SubResource("ev_armor_breach"), SubResource("ev_plate_lost"), SubResource("ev_part_severed"), SubResource("ev_weapon_disabled"), SubResource("ev_leg_disabled"), SubResource("ev_core_exposed"), SubResource("ev_staggered"), SubResource("ev_collapsed"), SubResource("ev_regenerating"), SubResource("ev_enraged"), SubResource("ev_phase_shift"), SubResource("ev_ambush_inbound"), SubResource("ev_armor_stripped"), SubResource("ev_flesh_exposed")])

@@ -80,6 +80,7 @@ func run() -> void:
 	check(mon.model.finishable() and not mon.dead, "the phase 4 core hit knocks it down for the finisher")
 	await wait(2.0)
 	check(str(mech.prompt.get("text", "")) == "FINISHER", "the finisher prompt shows (%s)" % [mech.prompt])
+	mech.cockpit.glass_state.wash()  # the hit before has covered it
 	var on_glass: float = mech.cockpit.glass_state.blood
 	var stood: Vector3 = mech.global_position
 	pilot.press(&"alt_left_pressed")
@@ -96,7 +97,7 @@ func run() -> void:
 	for i: int in 90:
 		await get_tree().physics_frame
 		shake = maxf(shake, mech.rig.trauma)
-	check(mech.cockpit.glass_state.blood > on_glass + 0.02, "the burst core's blood lands on the glass (%.2f)" % mech.cockpit.glass_state.blood)
+	check(mech.cockpit.glass_state.blood > on_glass + 0.02, "the burst core's blood lands on the glass (%.2f -> %.2f)" % [on_glass, mech.cockpit.glass_state.blood])
 	check(mech.global_position.distance_to(stood) > 15.0, "the thrust throws the mech clear of the body (%.0f m)" % mech.global_position.distance_to(stood))
 	check(shake >= 0.9 and is_equal_approx(Engine.time_scale, 1.0), "the thrust shakes the cockpit, time keeps its speed (%.2f)" % shake)
 	check(grapples.has([&"core", true]), "the finisher reports success")

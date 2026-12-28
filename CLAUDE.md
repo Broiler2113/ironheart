@@ -426,12 +426,32 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   dry; the wiper smears what is fresh, a second press during the sweep washes.
   A change of `blood_shapes.gdshaderinc` does not reimport the two `.glsl`
   files that include it: delete their `.godot/imported/*.glsl-*` first.
+  Rain thins and streaks blood outdoors as it is drawn, without changing a mark;
+  what lies on the hull dries like the rest.
   `Monster.spray_scale()` (height / 40 m) sizes them; weak points spray
   exit wounds, heavy flesh hits fans, severings jets + curtain + chunks
   (Large: a storm too), deaths jets + curtain + mist (Large: a storm).
   Gore Off: none; Reduced: halved, no strands, curtains, storms or
   chunks. `test_blood`; `perf_blood_storm`, `perf_corpse_pool` and
   `perf_glass_blood` gate 15,000 / 60,000 drops in the air (`BloodGouts.MAX`), capture token "sprays".
+- v2.9 blast chunking: explosions strip a kaiju's hide, then its flesh, cell by
+  cell (about 5,000 cells of ~1 m2, two layers), never down to bone and never a
+  limb. `tools/shell_cells.py` (Blender; run it again after every
+  `derive_kaiju.py`) writes each vertex's cell and room into the GLB
+  (`CUSTOM1`) and the cells into `data/monster/shells/<model>.tres`
+  (`SurfaceShell`; `tools/validate_shell.py`). `MonsterBody.shell`
+  (`ShellDamage`) keeps what is gone; `master_organic` sinks those cells, so
+  one closed mesh shows hide, flesh and the pit's walls. `Monster.take_hit` first
+  moves a hit from its hitbox onto the skin (`MonsterBody.skin_at`; a blast
+  near by, `DamageInfo.splash`, stays where it is), `_strip` queues it, `_shed`
+  works the queue off in `WorkScheduler`'s share &"shell", `_tear_off` opens the
+  wounds and throws the shreds. By the user's word they are small and soaked in
+  blood, not plates: `torn.glb` (`tools/derive_gibs.py`, from the shapes in
+  `tools/kaiju/gibs.sculta`) with `torn_piece.gdshader`. `ShredFlight` flies them
+  on the GPU without bodies (a ray every few frames), then they are records of
+  `DebrisRegistry` like any rubble (`Look`, one `Lot` a look and cell) and stay.
+  Tuning: `data/monster/blast_chunking.tres`. `test_blast_chunking`,
+  `perf_blast_chunking`.
 - P7a R1 asset policy: `tools/asset_policy.py` (small-gap caps and fields,
   forbidden categories; `--write` rebuilds `docs/ASSET_COMPROMISES.md` and
   `docs/GENERATED_ASSETS.md` from the manifest's `compromise` and generated

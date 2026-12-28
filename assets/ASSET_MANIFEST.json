@@ -1684,7 +1684,7 @@
       "local_paths": [
         "assets/models/monsters/kaiju_lizard.glb"
       ],
-      "modifications": "tools/derive_kaiju.py with tools/kaiju/lizard.json: Lizardman joined, voxel-remeshed, decimated, scaled to 60 m, rigged and weighted to MonsterBody's bones, arms and tail end cut with caps, eyes as copies of its own faces; back growths are the barbed leg tips of the Antlion Demon sculpt, set on the back plate sockets. The mouth is cut open to the cheeks and the chest sunk into a raw cavity; the fangs, gums, tongue, spit, ribs, heart and vessels in them are modelled for the game in Sculta (tools/kaiju/lizard_mouth.sculta, maw.sculta).",
+      "modifications": "tools/derive_kaiju.py with tools/kaiju/lizard.json: Lizardman joined, voxel-remeshed, decimated, scaled to 60 m, rigged and weighted to MonsterBody's bones, arms and tail end cut with caps, eyes as copies of its own faces; back growths are the barbed leg tips of the Antlion Demon sculpt, set on the back plate sockets. The mouth is cut open to the cheeks and the chest sunk into a raw cavity; the fangs, gums, tongue, spit, ribs, heart and vessels in them are modelled for the game in Sculta (tools/kaiju/lizard_mouth.sculta, maw.sculta). tools/shell_cells.py wrote into each vertex which cell of hide it belongs to and how deep the flesh under it goes (spec v2.9 6.1); the shape is unchanged.",
       "used_in_slots": [
         "monster.plan.biped"
       ],
@@ -1694,7 +1694,7 @@
         "oga_lizardman",
         "oga_antlion_demon"
       ],
-      "sha256": "659c0beac76acffcc2fed6cbe590ec56a63dc00f784fdcf1a793a1cd87017df5"
+      "sha256": "df576c1a333712c28c05c1c5a5c1fd531127153054c74d97c337bcfdf805269c"
     },
     {
       "id": "oga_spyfly",
@@ -1731,7 +1731,7 @@
       "local_paths": [
         "assets/models/monsters/kaiju_fly.glb"
       ],
-      "modifications": "tools/derive_kaiju.py with tools/kaiju/fly.json: Spy Fly body, head and front and hind legs joined, voxel-remeshed, decimated, scaled to 30 m, rigged and weighted to MonsterBody's bones (the abdomen as the tail, the proboscis as the jaw), forelegs and abdomen end cut with caps, eyes and core as copies of its own faces; the wings and middle legs kept as decimated rigid pieces; the camera rig left out; back growths are the barbed leg tips of the Antlion Demon sculpt.",
+      "modifications": "tools/derive_kaiju.py with tools/kaiju/fly.json: Spy Fly body, head and front and hind legs joined, voxel-remeshed, decimated, scaled to 30 m, rigged and weighted to MonsterBody's bones (the abdomen as the tail, the proboscis as the jaw), forelegs and abdomen end cut with caps, eyes and core as copies of its own faces; the wings and middle legs kept as decimated rigid pieces; the camera rig left out; back growths are the barbed leg tips of the Antlion Demon sculpt. tools/shell_cells.py wrote into each vertex which cell of hide it belongs to and how deep the flesh under it goes (spec v2.9 6.1); the shape is unchanged.",
       "used_in_slots": [
         "monster.plan.flyer"
       ],
@@ -1741,7 +1741,7 @@
         "oga_spyfly",
         "oga_antlion_demon"
       ],
-      "sha256": "6b1e02210c020dd4029be65454eb463a566d031159d7851aa139d12b75254257"
+      "sha256": "244a2392a81d8fe953cce635a455ac524f8e01ec359b825816f19b2aab5f9ba6"
     },
     {
       "id": "oga_tortoise",
@@ -1778,7 +1778,7 @@
       "local_paths": [
         "assets/models/monsters/kaiju_tortoise.glb"
       ],
-      "modifications": "tools/derive_kaiju.py with tools/kaiju/tortoise.json: the upright Tortoise sculpt voxel-remeshed, decimated, rigged and weighted to MonsterBody's bones, then posed onto all fours (torso tipped forward, arms as forelegs, hind legs crouched, head shrunk and lowered) and that pose baked in as its rest, scaled to 30 m; forelegs and tail end cut with caps, eyes and core as copies of its own faces; back growths, tusks and brow horns are the barbed leg tips of the Antlion Demon sculpt.",
+      "modifications": "tools/derive_kaiju.py with tools/kaiju/tortoise.json: the upright Tortoise sculpt voxel-remeshed, decimated, rigged and weighted to MonsterBody's bones, then posed onto all fours (torso tipped forward, arms as forelegs, hind legs crouched, head shrunk and lowered) and that pose baked in as its rest, scaled to 30 m; forelegs and tail end cut with caps, eyes and core as copies of its own faces; back growths, tusks and brow horns are the barbed leg tips of the Antlion Demon sculpt. tools/shell_cells.py wrote into each vertex which cell of hide it belongs to and how deep the flesh under it goes (spec v2.9 6.1); the shape is unchanged.",
       "used_in_slots": [
         "monster.plan.quadruped"
       ],
@@ -1788,7 +1788,7 @@
         "oga_tortoise",
         "oga_antlion_demon"
       ],
-      "sha256": "022a24d1159804986add56c1310ee5126700b596ce539dbbbe3ac54d98730fea"
+      "sha256": "26df9b87eb9db6ab442de6f3e444ac5a75dfd1b6206ce9d0d5358ca50e029fe9"
     },
     {
       "id": "oga_scorpion",
@@ -1825,7 +1825,7 @@
       "local_paths": [
         "assets/models/monsters/kaiju_naga.glb"
       ],
-      "modifications": "tools/derive_kaiju.py with tools/kaiju/naga.json: the Antlion Demon's upper body cut at the waist (capped); the Scorpion's plated abdomen and segmented tail cut from its body and laid along an S-shaped path on the ground as the serpent body (tapering width, stinger raised at its end); fused by a voxel remesh, decimated, rigged and weighted to MonsterBody's bones with the body and tail as one chain, posed (torso hunched, arms reaching) and scaled to 47 m; arms and body end cut with caps, eyes and core as copies of its own faces; back growths, tusks, horns, talons, dorsal spines and side claws are the barbed leg tips of the Antlion Demon.",
+      "modifications": "tools/derive_kaiju.py with tools/kaiju/naga.json: the Antlion Demon's upper body cut at the waist (capped); the Scorpion's plated abdomen and segmented tail cut from its body and laid along an S-shaped path on the ground as the serpent body (tapering width, stinger raised at its end); fused by a voxel remesh, decimated, rigged and weighted to MonsterBody's bones with the body and tail as one chain, posed (torso hunched, arms reaching) and scaled to 47 m; arms and body end cut with caps, eyes and core as copies of its own faces; back growths, tusks, horns, talons, dorsal spines and side claws are the barbed leg tips of the Antlion Demon. tools/shell_cells.py wrote into each vertex which cell of hide it belongs to and how deep the flesh under it goes (spec v2.9 6.1); the shape is unchanged.",
       "used_in_slots": [
         "monster.plan.serpentine"
       ],
@@ -1835,7 +1835,7 @@
         "oga_antlion_demon",
         "oga_scorpion"
       ],
-      "sha256": "1973d8760bf6a6020c3c4422fa5e15cf2e396a8191d15db7be32653d891e7744"
+      "sha256": "c68ffe1c8e2bc743f66f3c138a323989088ff6db2fa20a2f4dec6ad63018e4ff"
     },
     {
       "id": "oga_blood_exilegl",
@@ -8831,18 +8831,20 @@
       "license_url": "https://github.com/Broiler2113/ironheart",
       "date_downloaded": "2026-12-25",
       "local_paths": [
-        "assets/models/monsters/gibs.glb"
+        "assets/models/monsters/gibs.glb",
+        "assets/models/monsters/torn.glb"
       ],
-      "modifications": "Modelled for the game: tools/kaiju/gibs.sculta, packed into one mesh a kind by tools/derive_gibs.py.",
+      "modifications": "Modelled for the game: tools/kaiju/gibs.sculta, packed into one mesh a kind (gibs.glb) and decimated to one small mesh a shape (torn.glb) by tools/derive_gibs.py.",
       "used_in_slots": [
         "vfx.gore_chunks",
-        "vfx.bone_shards"
+        "vfx.bone_shards",
+        "monster.torn"
       ],
       "approval": "approved",
       "provenance": "modelled",
       "derived_from": [],
       "generator": "tools/kaiju/gibs.sculta",
-      "sha256": "45ed12fbf7b9b4ef2a9cf72857c245645acc8224dcdebd075b9628eeb9bfbff5"
+      "sha256": "83d91ff35222d192267226a349cf1cbf5f9e293f79766b93e52c5794092e7af0"
     },
     {
       "id": "kaiju_stump",

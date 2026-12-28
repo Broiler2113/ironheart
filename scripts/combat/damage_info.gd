@@ -15,6 +15,7 @@ var source: Node = null
 var poise: float = 0.0
 var sever_mult: float = 1.0
 var radius: float = 0.0  ## area of effect for buildings; 0 = point
+var splash: bool = false  ## it did not hit the target, it went off near it (Combat.explode)
 var building_mult: float = 1.0
 var is_melee: bool = false
 ## Multiplier when the target is staggered or collapsed (pile bunker).
@@ -47,6 +48,7 @@ func copy() -> DamageInfo:
 	d.poise = poise
 	d.sever_mult = sever_mult
 	d.radius = radius
+	d.splash = splash
 	d.building_mult = building_mult
 	d.is_melee = is_melee
 	d.vs_staggered_mult = vs_staggered_mult

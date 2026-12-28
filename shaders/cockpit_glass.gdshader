@@ -165,7 +165,7 @@ void fragment() {
 		deep += run * (1.0 - gone) * 1.6 * smoothstep(0.5, 0.95, f.x);  // a run is as thick as it is wide
 		deep = mix(deep, 1.1 + 1.6 * exp(-pow((f.x - 0.75) * 5.0, 2.0)), dry * dry) * lies;  // it dries to a crust, thickest at its rim
 		float smear = f.z * (0.6 + 0.4 * noise(vec2(length(q) * 190.0, ang * 4.0)));
-		vec3 takes = kind < 0.5 ? vec3(2.0, 7.0, 8.0) : (kind < 1.5 ? vec3(1.9, 1.5, 7.0) : vec3(6.0, 6.5, 7.5));  // of each colour, per unit of depth
+		vec3 takes = kind < 0.5 ? vec3(3.7, 7.8, 8.4) : (kind < 1.5 ? vec3(1.9, 1.5, 7.0) : vec3(6.0, 6.5, 7.5));  // of each colour, per unit of depth
 		vec3 own_color = kind < 0.5 ? blood_at(age) : (kind < 1.5 ? vec3(0.17, 0.2, 0.012) : vec3(0.07, 0.05, 0.03) * (0.5 + noise(m * 32.0)));
 		vec3 through = exp(-(takes * deep + vec3(1.7, 2.6, 2.8) * smear));
 		vec3 behind = textureLod(screen, SCREEN_UV - slope * 0.045 * (1.0 - dry), 0.0).rgb;
@@ -173,7 +173,7 @@ void fragment() {
 		vec3 col = own_color * daylight * (1.0 - through.r) * 0.6 + behind * (through - least);
 		float a = 1.0 - least;
 		// A lens turns the sky over: its lower edge is lit, its upper one dark.
-		col += behind * mix(0.3, 0.07, smoothstep(0.6, 2.5, deep)) * clamp(slope.y, 0.0, 1.0) * lies * (1.0 - dry) * vec3(1.0, 0.16, 0.1);
+		col += behind * mix(0.16, 0.05, smoothstep(0.6, 2.5, deep)) * clamp(slope.y, 0.0, 1.0) * lies * (1.0 - dry) * vec3(1.0, 0.24, 0.2);
 		// And where it stands up it catches the sky: a wet edge of light.
 		col += daylight * light_color * smoothstep(0.35, 0.95, slope.y) * smoothstep(0.55, 0.9, deep) * lies * (1.0 - dry) * 0.09;
 		over(c, col / max(a, 0.001), a);

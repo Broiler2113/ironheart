@@ -257,7 +257,7 @@ func test_debris_pool_queues_past_the_cap_and_keeps_every_piece() -> void:
 	pool.flush()
 	assert_gt(pool.colliders, 12, "boxes plus heightfields near the focus")
 	for k: Vector2i in reg.cells:
-		for i: int in DebrisRegistry.count((reg.cells[k] as DebrisRegistry.Cell).big):
-			var xf: Transform3D = DebrisRegistry.record_xf((reg.cells[k] as DebrisRegistry.Cell).big, i)
+		for i: int in DebrisRegistry.count((reg.cells[k] as DebrisRegistry.Cell).lot(0).big):
+			var xf: Transform3D = DebrisRegistry.record_xf((reg.cells[k] as DebrisRegistry.Cell).lot(0).big, i)
 			assert_lt(xf.origin.y, 2.0, "resting on the ground, not left in the air")
 

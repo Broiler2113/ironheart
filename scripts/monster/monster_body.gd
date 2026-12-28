@@ -29,6 +29,9 @@ const VEIN_COLORS: Dictionary = {DamageInfo.Type.ACID: Color(0.45, 1.0, 0.1), Da
 const FIRE_GLOW := Color(1.0, 0.42, 0.12)
 const SEVER_TAIL_AT: int = 1
 const PLATE_IDS: Array[StringName] = [&"plate_1", &"plate_2", &"plate_3", &"plate_4"]
+const TORN_SHADER: Shader = preload("res://shaders/torn_piece.gdshader")
+const SKIN_NEAR: float = 1.6  ## m from a cell of the hide a shot has met it
+const SKIN_STEPS: int = 12  ## so many times as far it looks for it
 const ARM_IDS: Array[StringName] = [&"left_arm", &"right_arm"]
 const LEG_IDS: Array[StringName] = [&"left_leg", &"right_leg"]
 
@@ -118,6 +121,7 @@ var life: float = 1.0:
 		for m: ShaderMaterial in _skin_mats + [_core_mat, _eye_mat, _wound]:
 			m.set_shader_parameter(&"life", v)
 var _torn: Dictionary[MeshInstance3D, Node3D] = {}  ## a cut face -> the torn flesh over it
+var shell: ShellDamage  ## what blasts took off its surface
 ## Spec v2.2 4.6 motion: the plan's MotionProfile, the gait cycle (0..1, two
 ## steps; walk() runs it by distance), whether the monster stands idle (the
 ## head wanders; the AI sets it), how enraged its stance is by phase (0..1)
@@ -309,6 +313,7 @@ func _build_model(stats: MonsterStats) -> void:
 		if not legs:
 			_crook[i] = Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * 0.09
 	var body_mesh: MeshInstance3D = null
+	shell = ShellDamage.new(load(SurfaceShell.PATH % model.id) as SurfaceShell, rng.randi())
 	var torn_mats: Dictionary[String, ShaderMaterial] = {"Flesh": _organic(&"torn"), "Bone": _organic(&"bone"), "Hide": _hide.duplicate()}
 	torn_mats["Hide"].set_shader_parameter(&"skinned", false)
 	torn_mats["Hide"].set_shader_parameter(&"damage", 0.8)
@@ -320,6 +325,8 @@ func _build_model(stats: MonsterStats) -> void:
 		match slot:
 			&"skin", &"plate", &"membrane":
 				mat = ({&"plate": _osteoderm, &"membrane": _belly}.get(slot, _hide) as ShaderMaterial).duplicate() as ShaderMaterial
+				mat.set_shader_parameter(&"has_shell", true)
+				mat.set_shader_parameter(&"shell_state", shell.texture)
 				_skin_mats.append(mat)
 			&"eye":
 				mat = _eye_mat
@@ -463,10 +470,7 @@ func _variants(stats: MonsterStats, mats: Array[ShaderMaterial]) -> void:
 ## A damage mark where a hit lands, in the space of the hitbox's joint, on
 ## every skin mesh of that joint.
 func add_mark(hitbox: Node3D, world: Vector3, radius: float, depth: float, kind: int) -> void:
-	var joint: Node3D = hitbox.get_parent() as Node3D
-	# In bind space: the joint's rest position plus the hit in its frame
-	# (pivot frames line up with the model's at rest).
-	_skin_marks.add(_rest_pos.get(joint, Vector3.ZERO) + joint.to_local(world), radius, depth, kind)
+	_skin_marks.add(to_rest(hitbox, world), radius, depth, kind)
 	var part: StringName = hitbox.get_meta(&"part_id")
 	_part_marks[part] = int(_part_marks.get(part, 0)) + 1
 	var bu: Array = _skin_marks.uniforms(Transform3D.IDENTITY)
@@ -474,6 +478,58 @@ func add_mark(hitbox: Node3D, world: Vector3, radius: float, depth: float, kind:
 		mat.set_shader_parameter(&"mark_count", _skin_marks.size())
 		mat.set_shader_parameter(&"marks", bu[0])
 		mat.set_shader_parameter(&"mark_info", bu[1])
+
+
+## A point (global) near `hitbox` in bind space: its joint's rest position
+## plus the point in its frame (pivot frames line up with the model's at rest).
+func to_rest(hitbox: Node3D, world: Vector3) -> Vector3:
+	var joint: Node3D = hitbox.get_parent() as Node3D
+	return _rest_pos.get(joint, Vector3.ZERO) + joint.to_local(world)
+
+
+## Where a shot that met `hitbox` at `world` on its way along `dir` meets the
+## skin: a hitbox may stand metres off it. One that would pass the body by
+## lands on what is nearest.
+func skin_at(hitbox: Node3D, world: Vector3, dir: Vector3) -> Vector3:
+	var joint: Node3D = hitbox.get_parent() as Node3D
+	if shell == null or not _rest_pos.has(joint):
+		return world
+	var from: Vector3 = to_rest(hitbox, world)
+	var step: Vector3 = (to_rest(hitbox, world + dir.normalized()) - from) * SKIN_NEAR
+	var cells: SurfaceShell = shell.shell
+	for k: int in SKIN_STEPS:
+		var p: Vector3 = from + step * k
+		for c: int in cells.around(p, 0.1):
+			if cells.at[c].distance_squared_to(p) < SKIN_NEAR * SKIN_NEAR:
+				return from_rest(joint, p)
+	var best: float = INF
+	var nearest: Vector3 = from
+	for c: int in cells.around(from + step * 3.0, 9.0):
+		var d: float = cells.at[c].distance_squared_to(from)
+		if d < best:
+			best = d
+			nearest = cells.at[c]
+	return from_rest(joint, nearest)
+
+
+## The pivot that the shell's cell `c` moves with.
+func cell_joint(c: int) -> Node3D:
+	return _pivots[shell.shell.joints[shell.shell.joint[c]]]
+
+
+## Where a bind-space point that moves with `joint` is now (global).
+func from_rest(joint: Node3D, at: Vector3) -> Vector3:
+	return joint.to_global(at - (_rest_pos[joint] as Vector3))
+
+
+## The material the shreds of such cells wear (torn.glb).
+func torn_material(kind: SurfaceShell.Kind) -> ShaderMaterial:
+	var of: ShaderMaterial = [_hide, _osteoderm, _belly][kind]
+	var m := ShaderMaterial.new()
+	m.shader = TORN_SHADER
+	for u: StringName in [&"base_color", &"skin_albedo_tex", &"flesh_albedo_tex", &"flesh_normal_tex"]:
+		m.set_shader_parameter(u, of.get_shader_parameter(u))
+	return m
 
 
 ## Marks on a part, over all its joints.
@@ -1035,7 +1091,8 @@ func _posed(mi: MeshInstance3D) -> ArrayMesh:
 		a[Mesh.ARRAY_NORMAL] = n
 		a[Mesh.ARRAY_BONES] = null
 		a[Mesh.ARRAY_WEIGHTS] = null
-		var custom: int = mi.mesh.surface_get_format(s) & (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+		var custom: int = mi.mesh.surface_get_format(s) & ((Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+				| (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, custom)
 	out.set_meta(&"centre", centre)
 	out.set_meta(&"hull", hull)

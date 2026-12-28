@@ -174,7 +174,7 @@ func _pool(cap: int) -> DebrisPool:
 func _volume(pool: DebrisPool) -> float:
 	var v: float = 0.0
 	for c: DebrisRegistry.Cell in pool.registry.cells.values():
-		for a: PackedFloat32Array in [c.small, c.big]:
+		for a: PackedFloat32Array in c.arrays():
 			for i: int in DebrisRegistry.count(a):
 				var b: Basis = DebrisRegistry.record_xf(a, i).basis
 				v += b.x.length() * b.y.length() * b.z.length()
@@ -302,7 +302,7 @@ func _highest(pool: DebrisPool) -> float:
 func _heights_of(pool: DebrisPool) -> Array:
 	var out: Array = []
 	for c: DebrisRegistry.Cell in pool.registry.cells.values():
-		for a: PackedFloat32Array in [c.small, c.big]:
+		for a: PackedFloat32Array in c.arrays():
 			for i: int in DebrisRegistry.count(a):
 				out.append(DebrisRegistry.record_xf(a, i).origin.y)
 	return out

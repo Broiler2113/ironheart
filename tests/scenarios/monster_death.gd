@@ -21,7 +21,7 @@ func run() -> void:
 	var left: Building = _add(city, Vector3(monster.global_position.x, 0.0, monster.global_position.z) - side_x * 28.0)
 	var right: Building = _add(city, Vector3(monster.global_position.x, 0.0, monster.global_position.z) + side_x * 28.0)
 	var cells_before: Array[int] = [_alive(left), _alive(right)]
-	var pools_before: int = int(VfxManager.spawned.get(&"decal_pool", 0))
+	var pools_before: float = VfxManager.flow.pooled
 	Events.monster_died.connect(func() -> void: died_at = _now())
 	Events.monster_landed.connect(func(p: Vector3) -> void:
 		landed = p
@@ -54,7 +54,7 @@ func run() -> void:
 	var lost: Array[int] = [cells_before[0] - _alive(left), cells_before[1] - _alive(right)]
 	check(lost[fall_side] >= 6, "the building it falls on is crushed (%d cells)" % lost[fall_side])
 	check(lost[1 - fall_side] == 0, "the other side is untouched")
-	check(int(VfxManager.spawned.get(&"decal_pool", 0)) > pools_before, "a pool spreads where it lands")
+	check(VfxManager.flow.pooled > pools_before, "a pool spreads where it lands (%.1f m3)" % (VfxManager.flow.pooled - pools_before))
 
 
 ## Game time: --fixed-fps runs faster than the wall clock.

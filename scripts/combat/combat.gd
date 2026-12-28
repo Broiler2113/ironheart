@@ -18,6 +18,7 @@ static func hit(collider: Object, info: DamageInfo) -> int:
 	var d: DamageInfo = weathered(info)
 	var kind: int = int(target.call(&"take_hit", d, collider))
 	info.proxy = info.proxy or d.proxy  # a weathered copy took a redirected hit
+	info.position = d.position  # and may have gone on to the target's skin
 	return kind
 
 
@@ -34,8 +35,8 @@ static func weathered(info: DamageInfo) -> DamageInfo:
 ## Area damage: every damage target within radius gets one hit through its
 ## nearest collider, with linear falloff (buildings get the full info with a
 ## radius and apply their own per-cell falloff). Emits Events.explosion
-## unless `announce` is false (blows that are not explosions).
-static func explode(space: PhysicsDirectSpaceState3D, pos: Vector3, radius: float, info: DamageInfo, mask: int, announce: bool = true) -> void:
+## unless `announce` is false (blows that are not explosions). What it hit.
+static func explode(space: PhysicsDirectSpaceState3D, pos: Vector3, radius: float, info: DamageInfo, mask: int, announce: bool = true) -> Array:
 	_sphere.radius = radius
 	_params.shape = _sphere
 	_params.transform = Transform3D(Basis.IDENTITY, pos)
@@ -61,6 +62,7 @@ static func explode(space: PhysicsDirectSpaceState3D, pos: Vector3, radius: floa
 		inf.amount *= WeatherManager.damage_mult(info.type)
 		inf.position = pos
 		inf.radius = radius
+		inf.splash = true
 		if not target.has_meta(&"is_building"):
 			inf.amount *= clampf(1.0 - maxf(float(entry[1]) - 6.0, 0.0) / radius, 0.25, 1.0)
 			inf.poise *= clampf(1.0 - float(entry[1]) / (radius * 2.0), 0.3, 1.0)
@@ -69,3 +71,4 @@ static func explode(space: PhysicsDirectSpaceState3D, pos: Vector3, radius: floa
 		Events.explosion.emit(pos, radius, info.amount)
 		var exp_id: StringName = &"explosion_massive" if radius >= 40.0 else (&"explosion_heavy" if radius >= 22.0 else (&"explosion_medium" if radius >= 10.0 else &"explosion_small"))
 		ImpactDirector.trigger(&"explosion", exp_id, pos, Vector3.UP, info.amount, &"ground", info.source)
+	return best.keys()

@@ -21,7 +21,7 @@ func _fill(reg: DebrisRegistry, n: int, seed_i: int) -> float:
 func _volume(reg: DebrisRegistry) -> float:
 	var v: float = 0.0
 	for c: DebrisRegistry.Cell in reg.cells.values():
-		for a: PackedFloat32Array in [c.small, c.big]:
+		for a: PackedFloat32Array in c.arrays():
 			for i: int in DebrisRegistry.count(a):
 				v += absf(DebrisRegistry.record_xf(a, i).basis.determinant())
 	return v
@@ -145,7 +145,7 @@ func test_a_piece_under_the_world_is_put_back_on_it() -> void:
 			break
 	assert_eq(pool.registry.records(), 1, "kept, not deleted")
 	var c: DebrisRegistry.Cell = pool.registry.cells.values()[0]
-	assert_almost_eq(DebrisRegistry.record_xf(c.small, 0).origin.y, 0.5, 0.3, "on the ground")
+	assert_almost_eq(DebrisRegistry.record_xf(c.lot(0).small, 0).origin.y, 0.5, 0.3, "on the ground")
 
 
 func test_stain_maps_round_trip_and_halve_over_budget() -> void:

@@ -147,5 +147,5 @@ func test_work_scheduler_spends_each_queue_budget_once_per_frame() -> void:
 	var total: float = 0.0
 	var cfg: WorkSchedulerConfig = load("res://data/perf/work_scheduler.tres")
 	for q: StringName in cfg.budgets_ms:
-		total += WorkScheduler.budget_ms(q)
+		total += WorkScheduler.budget_ms(q) if q != &"shell" else 0.0  # blast damage has 0.5 ms of its own (spec v2.9 7.1)
 	assert_almost_eq(total, (PerfBudgets.get_budgets()).simulation_ms, 0.001, "the queues share the spec's simulation budget")

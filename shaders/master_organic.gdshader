@@ -100,6 +100,17 @@ uniform float pustule_amount = 0.0;
 uniform vec3 pustule_color : source_color = vec3(0.78, 0.66, 0.35);
 group_uniforms;
 
+// What blasts took off (ShellDamage, spec v2.9 6): a texel per cell of the
+// surface; CUSTOM1.x is the cell a vertex belongs to, .y how far (m) it may
+// sink there, below 0: a wing. What lost its hide sinks into the flesh, what
+// lost its flesh too to the floor under it, which nothing takes away; the
+// triangles between a cell that is gone and one that stands are the torn wall.
+uniform bool has_shell = false;
+uniform sampler2D shell_state : filter_nearest, hint_default_black;
+const int SHELL_WIDE = 128;
+const float HIDE_DEEP = 0.65;
+const float FLESH_DEEP = 1.7;
+
 instance uniform float damage : hint_range(0.0, 1.0) = 0.0;
 uniform bool skinned = false;
 uniform float part_damage[12];
@@ -122,6 +133,8 @@ varying flat int part;
 varying mat3 skin_rot;  // current object space -> bind space
 varying float tumor_h;
 varying float squash;  // metres the pilot's window pushed this flesh back
+varying vec3 shell;  // layers gone here, blood on it, how battered it is
+varying float wing;
 
 float hash(vec3 p) {
 	p = fract(p * 0.3183099 + 0.1);
@@ -274,6 +287,17 @@ void vertex() {
 		}
 		VERTEX += normalize(NORMAL) * (tumor_amount * tumor_h * (1.0 + 0.12 * bt) + pulse_swell * bt);
 	}
+	shell = vec3(0.0);
+	wing = 0.0;
+	if (has_shell) {
+		int cell = int(CUSTOM1.x + 0.5);
+		shell = texelFetch(shell_state, ivec2(cell % SHELL_WIDE, cell / SHELL_WIDE), 0).rgb * vec3(2.0, 1.0, 1.0);
+		wing = step(CUSTOM1.y, -0.5);
+		if (shell.x > 0.25 && wing < 0.5) {
+			float deep = (shell.x > 1.5 ? FLESH_DEEP : HIDE_DEEP) * (0.7 + 0.6 * noise(obj_pos * 0.9 + 5.0));
+			VERTEX -= normalize(NORMAL) * min(deep, CUSTOM1.y);
+		}
+	}
 	squash = pressed((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	VERTEX += mat3(to_model) * pilot_ahead * squash;
 	obj_view = skin_rot * (cam - VERTEX);
@@ -295,6 +319,10 @@ vec3 muscle(vec3 q) {
 void fragment() {
 	if (pressed((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz) > 0.2)
 		discard;  // skin that runs on behind the pilot is stretched right through the cabin
+	float ragged = shell.x + (noise(obj_pos * 2.1 + 61.0) - 0.5) * 0.55 * step(0.02, shell.x);
+	if (wing > 0.5 && ragged > 0.5)
+		discard;  // a hole in the membrane
+	float torn = has_shell && wing < 0.5 ? ragged : ragged * 0.5;
 	vec3 p = obj_pos * pattern_scale + vec3(seed * 7.31, seed * 3.17, seed * 5.53);
 	float n = fbm(p);
 	float detail = noise(p * 6.0);
@@ -413,7 +441,7 @@ void fragment() {
 			vec2 fx; vec2 fy; vec2 fz;
 			tri_uv(obj_pos, s, skin_uv_scale * 1.5, fx, fy, fz);
 			raw = TRI(flesh_albedo_tex, fx, fy, fz, b).rgb / max(dot(textureLod(flesh_albedo_tex, vec2(0.5), 14.0).rgb, vec3(0.3333)), 0.02)
-				* FLESH * 0.8 * fl.x;
+				* FLESH * 0.45 * fl.x;
 		}
 		obj_n = normalize(obj_n + (side * fl.y + vec3(0.0, fl.z, 0.0)) * flay);
 		col = mix(col, mix(vec3(0.05, 0.035, 0.03), raw, gore), fis_open);
@@ -474,6 +502,7 @@ void fragment() {
 			mark_open = max(mark_open, f * mark_info[i].x);
 		}
 	}
+	charred = max(charred, smoothstep(0.15, 0.9, shell.z + (noise(obj_pos * 1.7 + 77.0) - 0.5) * 0.7) * (1.0 - smoothstep(0.1, 0.4, torn)) * 0.8);
 	col = mix(col, vec3(0.03, 0.025, 0.02) * (0.7 + 0.6 * detail), charred * 0.85);
 	rough = mix(rough, 0.95, charred);
 
@@ -482,14 +511,19 @@ void fragment() {
 	// threshold opens about 2% of the hide at 25% damage, 12% at half and
 	// 45% at full.
 	float hp_depth = (0.18 + 0.28 * d) - n;
-	float depth = hp_depth + mark_open;
-	float has = max(step(0.03, d), step(0.01, mark_open));
+	float depth = max(hp_depth + mark_open, (torn - 0.22) * 0.105);  // the flesh from 0.08, the floor under it from 0.19
+	float has = max(max(step(0.03, d), step(0.01, mark_open)), step(0.05, torn));
 	float ridge = abs(noise(p * 2.7 + 4.0) - 0.5);
 	float crack = (1.0 - smoothstep(0.0, 0.03, ridge)) * smoothstep(-0.12, -0.02, depth) * max(step(0.08, d), step(0.01, mark_open));
 	col = mix(col, vec3(0.03, 0.025, 0.02), crack * 0.85);
 
 	float open = smoothstep(0.0, 0.025, depth) * has;
 	float rim_w = smoothstep(-0.05, 0.0, depth) * (1.0 - open) * has;
+	// Blood seeps down over the hide from where it was torn off, in lanes.
+	if (has_shell && shell.y > 0.02) {
+		float run = noise(vec3(obj_pos.x * 1.9, obj_pos.y * 0.16, obj_pos.z * 1.9) + 23.0) * 0.7 + noise(obj_pos * 3.1) * 0.3;
+		runs = max(runs, smoothstep(0.86, 1.0, shell.y * 0.72 + run));
+	}
 	float soaked = max(runs, smoothstep(-0.2, 0.0, depth) * smoothstep(0.35, 0.6, noise(p * 2.3 + 5.0)) * has) * (1.0 - open) * gore;
 	col = mix(col, FLESH * 0.55, soaked * 0.9);
 	col = mix(col, vec3(0.04, 0.008, 0.007) * mix(0.6, 1.0, gore), rim_w * 0.8);
@@ -500,7 +534,7 @@ void fragment() {
 			vec2 fx; vec2 fy; vec2 fz;
 			tri_uv(obj_pos, s, skin_uv_scale * 2.5, fx, fy, fz);
 			flesh = TRI(flesh_albedo_tex, fx, fy, fz, b).rgb / max(dot(textureLod(flesh_albedo_tex, vec2(0.5), 14.0).rgb, vec3(0.3333)), 0.02)
-				* FLESH;
+				* FLESH * 0.6;
 			obj_n = normalize(mix(obj_n, tri_normal(flesh_normal_tex, fx, fy, fz, b, nrm, s, 1.0), open));
 		}
 		// Layers by depth (spec v2.2 3.4): scraps of yellow fat just under the
@@ -542,6 +576,15 @@ void fragment() {
 	// Wetness: wet folds, mucus, the edges and insides of wounds, rain on
 	// faces that look up. Wet hide darkens, gets glossy and specular.
 	vec3 world_n = normalize(MODEL_NORMAL_MATRIX * (transpose(skin_rot) * obj_n));
+	if (torn > 0.02 && wing < 0.5) {
+		// The torn walls stand across the hide the normals were made for.
+		vec3 facet = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
+		facet = mat3(INV_VIEW_MATRIX) * (dot(facet, VIEW) < 0.0 ? -facet : facet);
+		vec3 smooth_n = normalize(MODEL_NORMAL_MATRIX * (transpose(skin_rot) * nrm));
+		float wall = smoothstep(0.05, 0.45, 1.0 - dot(facet, smooth_n));
+		world_n = normalize(world_n + (facet - smooth_n) * wall);
+		ao *= mix(1.0, 0.45, smoothstep(0.6, 2.0, torn));
+	}
 	// Flesh flat on the window faces the pilot: with the folds' own normals it shone like wobbling chrome.
 	float flat_k = smoothstep(0.0, 1.5, squash);
 	world_n = normalize(mix(world_n, -pilot_ahead, flat_k));
@@ -563,12 +606,13 @@ void fragment() {
 	ROUGHNESS = rough;
 	AO = ao;
 	AO_LIGHT_AFFECT = 0.4;
-	SPECULAR = mix(specular_level, 0.75, wet) * (1.0 - 0.6 * flat_k);
+	// Wet hide shines; ragged wet flesh would only mirror the sky and turn pink.
+	SPECULAR = mix(specular_level, mix(0.75, 0.22, max(open, max(fis_open, soaked))), wet) * (1.0 - 0.6 * flat_k) * (1.0 - 0.8 * charred);
 	SSS_STRENGTH = sss_strength * (1.0 - charred) * (1.0 - dirt * 0.5) * (1.0 - 0.6 * open);
 	SSS_TRANSMITTANCE_COLOR = vec4(sss_color, 1.0);
 	SSS_TRANSMITTANCE_DEPTH = sss_depth;
 	SSS_TRANSMITTANCE_BOOST = 0.15;
-	RIM = rim_amount;
+	RIM = rim_amount * (1.0 - 0.8 * max(max(open, fis_open), max(soaked, charred)));
 	RIM_TINT = rim_tint;
 	EMISSION = emit + vec3(0.9, 0.38, 0.1) * thermal * (0.18 + 0.22 * detail)
 		+ rim_glow(normalize(shape * 1.5 + NORMAL), VIEW, INV_VIEW_MATRIX) * (0.6 + 0.8 * wet)

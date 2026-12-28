@@ -2194,5 +2194,15 @@ What the audit (B0) found, and what became of it:
   loose rubble (the ray mask leaves them out).
 - A mark's time of birth is a half float: after hours of play its age is off by
   seconds. It only ages the colour.
+- **One closed mesh instead of three shells** (6.1): the kaiju's own mesh carries
+  the cells, and the skin shader sinks the ones that are gone. The floor of a
+  pit is the same surface, so it can never open, and nothing is drawn twice.
+- **Small bloody shreds instead of pieces of 1 to 6 cells** (6.3), by the user's
+  word ("make them much smaller too, I doubt they'd fall off like this irl from a
+  rocket explosion"): what a blast tears off flies as up to 160 shreds of 0.2 to
+  1.2 m, soaked on every side. They fly in light arcs without rigid bodies and
+  then lie as debris records for good.
+- **No Seraph and no biomechanical monster** exists in this game, so chapter 6's
+  rules for them have nothing to act on; enemy mechs keep losing plates.
 - Specs v2.5, v2.6 and v2.7, which v2.8 and v2.9 refer to, were never handed
   over; what they are said to rule is taken from the two that were.

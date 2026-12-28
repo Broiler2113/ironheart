@@ -62,7 +62,7 @@ func run() -> void:
 	var packed: bool = true
 	for k: Vector2i in pool.registry.cells:
 		var c: DebrisRegistry.Cell = pool.registry.cells[k]
-		if area.has_point(Vector2(k) * DebrisRegistry.CELL) and (c.small.size() + c.big.size()) > 0:
+		if area.has_point(Vector2(k) * DebrisRegistry.CELL) and not c.arrays().all(func(a: PackedFloat32Array) -> bool: return a.is_empty()):
 			packed = false
 	check(packed, "its rubble is packed while away")
 	check(pool.registry.hash_area(area) == debris_hash, "packed records hash the same")

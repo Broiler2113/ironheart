@@ -56,7 +56,7 @@ func layers() -> Dictionary:
 			"colors": [Color(0.3, 0.02, 0.022, 0.0), Color(0.3, 0.02, 0.022, 0.42), Color(0.3, 0.025, 0.025, 0.16), Color(0.3, 0.03, 0.03, 0.0)]}
 	if chunks > 0:
 		out[&"Chunks"] = {"amount": chunks, "life": 2.6, "vel": [v * 0.4, v * 0.8], "spread": minf(spread + 25.0, 90.0), "gravity": 30.0,
-			"scale": [0.8, 2.0], "curve": "none", "gib": &"flesh", "collide": true, "bounce": 0.15}
+			"scale": [0.3, 0.9], "curve": "none", "gib": &"flesh", "collide": true, "bounce": 0.15}
 	return out
 
 

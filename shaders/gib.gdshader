@@ -9,7 +9,7 @@ render_mode cull_disabled;
 // as it ages. All of it is soaked in the blood it flies with.
 
 uniform float shapes = 5.0;
-uniform vec3 blood : source_color;
+const vec3 blood = vec3(0.05, 0.007, 0.009);  // as on torn_piece: how it looks where it lies thick
 uniform vec3 bone : source_color = vec3(0.6, 0.52, 0.39);
 uniform vec3 hide : source_color = vec3(0.16, 0.18, 0.18);
 uniform sampler2D grain_h : filter_linear_mipmap, repeat_enable;
@@ -34,7 +34,7 @@ void fragment() {
 	float h = smoothstep(0.35, 0.77, texture(grain_h, p).r);
 	float soaked = smoothstep(-0.25, 0.1, at.x + (texture(grain_h, p * 0.15 + 0.3).r - 0.59) * 2.0);  // a broken end
 	vec3 raw = matter < 0.3 ? blood * mix(0.45, 1.25, h) : (matter < 0.7 ? hide * mix(0.5, 1.2, h) : bone * mix(0.8, 1.0, h));
-	ALBEDO = mix(raw, blood * mix(0.45, 0.9, h), matter < 0.3 ? 0.0 : max(soaked, 0.6) * 0.97);
+	ALBEDO = mix(raw, blood * mix(0.45, 0.9, h), matter < 0.3 ? 0.0 : max(soaked, 0.95) * 0.99);
 	ROUGHNESS = mix(0.42, 0.24, soaked);
 	SPECULAR = 0.1;  // like the blood on it: more and the sky turns it to grey bark
 	NORMAL_MAP = texture(grain_n, p).rgb;

@@ -31,11 +31,21 @@ var _fall_side: float = 1.0  ## +1 topples toward local +X
 var blood: BloodModel = null
 var _burst: Dictionary = {}  ## part -> thirds of its flesh at whose loss it has burst
 var _bled: float = 0.0  ## damage to weak points since the last spray out of one
+var _looks: Dictionary = {}  ## kind of cell -> [[what DebrisPool calls such a shred, its size], ...]
+var _torn: Array[Array] = []  ## what blasts have torn off and still has to fly (`_fling`)
+var _told: Dictionary = {}  ## banners about its stripped surface that were shown
+var _clock: float = 0.0
 var _rng := RandomNumberGenerator.new()
 var _shape: CollisionShape3D = null
 var _proxy_local: Array = []  ## HitProxy.local_capsule, measured on first use
 
 const DEATH_LEAN: float = 1.25  ## rad the body tips over when it falls
+const TORN_PATH: String = "res://assets/models/monsters/torn.glb"
+const TORN_FLESH: PackedStringArray = ["flesh_0", "flesh_1", "flesh_2", "flesh_4"]  ## its shapes (tools/derive_gibs.py)
+const TORN_HORN: PackedStringArray = ["bone_0", "bone_3"]
+const TORN_BLOOD: float = 0.03  ## m3 of blood that flies with the shreds per m2 torn off
+const TORN_PARCELS: int = 5  ## and with how many of a blast's it does
+const WOUND_PER_AREA: Array[float] = [0.008, 0.06]  ## how much of a wound a m2 of lost hide is, of lost flesh
 
 
 func _ready() -> void:
@@ -60,6 +70,8 @@ func _ready() -> void:
 	body.build(self, stats)
 	blood = BloodModel.new(stats)
 	_update_core_visual()
+	if is_instance_valid(GameState.city) and (GameState.city as City).debris:
+		_make_looks((GameState.city as City).debris)  # while loading, not in the first blast
 	ai = MonsterAI.new()
 	ai.name = "AI"
 	add_child(ai)
@@ -73,7 +85,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _probed_physics_process(delta: float) -> void:
+	_clock += delta
 	_bleed(delta)
+	_shed(delta)
 	if dead:
 		_death_time += delta
 		_collapse_blend = move_toward(_collapse_blend, 1.0, delta * 0.6)
@@ -114,8 +128,14 @@ func _probed_physics_process(delta: float) -> void:
 # --- damage ----------------------------------------------------------------
 
 func take_hit(info: DamageInfo, collider: Object) -> int:
-	if dead or collider == null:
+	if collider == null:
 		return DamageInfo.Hit.NONE
+	if not info.splash:
+		info.position = body.skin_at(collider as Node3D, info.position, info.direction)
+	if dead:  # meat: it still tears
+		_strip(collider as Node3D, info)
+		_mark(collider as Node3D, info, info.amount)
+		return DamageInfo.Hit.FLESH
 	var id: StringName = collider.get_meta(&"part_id", &"core") as StringName
 	if not model.alive(id):
 		# A broken part keeps its hitbox (it is still body): the hit goes to
@@ -130,6 +150,15 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	var kind: int = int(collider.get_meta(&"zone_kind", -1))
 	if kind < 0:
 		kind = part_hit_kind(id)
+	_strip(collider as Node3D, info)
+	var bare: int = body.shell.bare(body.to_rest(collider as Node3D, info.position))
+	if bare > 0:  # its armor went with its hide (spec v2.9 6.4)
+		var cfg: BlastChunkingConfig = body.shell.cfg
+		info = info.copy()
+		info.pierce = 1.0 - (1.0 - clampf(info.pierce, 0.0, 1.0)) * (cfg.skinless_armor if bare == 1 else cfg.fleshless_armor)
+		info.amount *= cfg.bare_damage
+		if kind == DamageInfo.Hit.ARMOR and id != &"core":
+			kind = DamageInfo.Hit.FLESH
 	var zone: float = float(collider.get_meta(&"zone_mult", 1.0)) * (info.weak_mult if kind == DamageInfo.Hit.WEAK else 1.0)
 	var r: Dictionary = model.apply_hit(id, info, zone)
 	if info.source == GameState.mech and RunState.active:
@@ -140,6 +169,135 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	ImpactDirector.trigger(&"hit", StringName("hit_" + String(t_kind)), info.position, info.direction, float(r["damage"]), t_kind, info.source, {"part_id": id})
 	_resolve(id, r, info.direction)
 	return kind
+
+
+## What goes off on it, or hits as hard as a blast, strips its surface there
+## (spec v2.9 6.3; worked out in `_shed`).
+func _strip(hitbox: Node3D, info: DamageInfo) -> void:
+	var cfg: BlastChunkingConfig = body.shell.cfg
+	var blown: bool = info.type == DamageInfo.Type.EXPLOSIVE and info.radius > 0.0
+	if not blown and info.amount < cfg.chip_min_energy:
+		return
+	var tier: int = 0
+	for from: float in cfg.tier_damage:
+		tier += int(blown and info.amount >= from)
+	body.shell.waiting.append({"at": body.to_rest(hitbox, info.position), "damage": info.amount, "tier": tier,
+		"radius": (info.radius if blown else clampf(info.radius, 2.0, 5.0)) / stats.body_scale,
+		"most": cfg.tier_cells[tier] if blown or info.is_melee else cfg.chip_cells})
+
+
+## It charges through a building: what breaks there at `at` scrapes hide off it.
+func graze(at: Vector3) -> void:
+	var hitbox: Area3D = proxy_hitbox(at)
+	if hitbox:
+		var info := DamageInfo.make(body.shell.cfg.chip_min_energy, DamageInfo.Type.KINETIC, at, -velocity.normalized(), self)
+		info.radius = 5.0
+		_strip(hitbox, info)
+
+
+## The blasts that wait, one after another within their share of the frame:
+## what they tear off flies, what they lay bare bleeds.
+func _shed(delta: float) -> void:
+	var shell: ShellDamage = body.shell
+	while not (_torn.is_empty() and shell.waiting.is_empty()) and WorkScheduler.allow(&"shell"):
+		var t0: int = Time.get_ticks_usec()
+		if _torn.is_empty():
+			var w: Dictionary = shell.waiting.pop_front()
+			_tear_off(shell.blast(w["at"] as Vector3, float(w["radius"]), float(w["damage"]), int(w["most"]), _clock), int(w["tier"]))
+		else:
+			_fling(_torn.pop_back() as Array)
+		WorkScheduler.charge(&"shell", Time.get_ticks_usec() - t0)
+	shell.tick(delta)
+
+
+func _tear_off(pieces: Array[ShellDamage.Piece], tier: int) -> void:
+	if pieces.is_empty():
+		return
+	var shell: ShellDamage = body.shell
+	var mid := Vector3.ZERO
+	var out := Vector3.ZERO
+	var cells: int = 0
+	for p: ShellDamage.Piece in pieces:
+		cells += p.cells.size()
+	# A blast does not lift plates off, it tears what was there to shreds.
+	var each: float = minf(shell.cfg.shreds_per_cell, float(shell.cfg.shreds_most) / cells) * VfxManager.gore_scale()
+	var rest: float = 0.0
+	var wet: int = TORN_PARCELS
+	for p: ShellDamage.Piece in pieces:
+		var joint: Node3D = body.cell_joint(p.cells[0])
+		mid += body.from_rest(joint, p.at) / pieces.size()
+		out += (joint.global_basis * p.out).normalized()
+		rest += p.cells.size() * each
+		_torn.append([p, tier, int(rest), clampi(int(rest), 0, wet)])
+		wet -= int(rest)
+		rest = fmod(rest, 1.0)
+	if cells >= 6:
+		_spray(&"fan", mid, out.normalized() if out.length_squared() > 0.01 else Vector3.UP, clampf(sqrt(cells / 25.0), 0.5, 1.8) * spray_scale())
+	if pieces.any(func(p: ShellDamage.Piece) -> bool: return p.raw):
+		AudioManager.play_3d(&"wound_burst", mid, clampf(sqrt(cells / 30.0), 0.4, 2.0))
+
+
+## One of the pieces a blast made, a few a frame: [piece, tier, shreds, how many
+## of them take blood along]. Its wound opens, its shreds fly.
+func _fling(t: Array) -> void:
+	var p: ShellDamage.Piece = t[0]
+	var c: int = p.cells[0]
+	var part: int = body.shell.shell.part[c]
+	var joint: Node3D = body.cell_joint(c)
+	var at: Vector3 = body.from_rest(joint, p.at)
+	var way: Vector3 = (joint.global_basis * p.out).normalized()
+	var area: float = p.area * stats.body_scale * stats.body_scale
+	blood.open(MonsterBody.PARTS[part], joint, at, way, area * WOUND_PER_AREA[int(p.raw)])
+	for i: int in int(t[2]):
+		_shred(body.shell.shell.kind[c], at, way, area, int(t[1]), i < int(t[3]))
+	_tell(part)
+
+
+## A shred of what was torn off `area` m2 round `at` flies: it stays for good
+## where it lands, and `wet`, blood flies with it.
+func _shred(kind: SurfaceShell.Kind, at: Vector3, way: Vector3, area: float, tier: int, wet: bool) -> void:
+	var city := GameState.city as City
+	if city == null or not is_instance_valid(city) or city.debris == null:
+		return
+	var cfg: BlastChunkingConfig = body.shell.cfg
+	if _looks.is_empty():
+		_make_looks(city.debris)
+	var looks: Array = _looks[kind]
+	var look: Array = looks[_rng.randi() % looks.size()]  # [look, its size]
+	var shape: Vector3 = look[1]
+	# Most are scraps, a few hang together.
+	var long: float = clampf(cfg.shred_size * exp(_rng.randfn() * 0.5), cfg.shred_size * 0.4, cfg.shred_size * 3.0)
+	var size: Vector3 = shape / shape[shape.max_axis_index()] * long * Vector3(1.0, _rng.randf_range(0.7, 1.2), _rng.randf_range(0.7, 1.3))
+	var side: Vector3 = way.cross(Vector3.UP if absf(way.y) < 0.9 else Vector3.RIGHT).normalized().rotated(way, _rng.randf() * TAU)
+	var from: Vector3 = at + side * sqrt(area) * 0.5 * _rng.randf()
+	var astray := Vector3(_rng.randfn(), _rng.randfn(), _rng.randfn()) * 0.4
+	var speed: float = cfg.chunk_speed * (1.0 + 0.25 * tier) * _rng.randf_range(0.25, 1.4)
+	var vel: Vector3 = (way + Vector3.UP * 0.3 + astray) * speed + velocity
+	city.debris.launch(Transform3D(Basis.IDENTITY, from), size, vel, Color.WHITE, self, int(look[0]))
+	if wet:
+		VfxManager.squirt(from, vel, blood.draw(area * TORN_BLOOD * VfxManager.gore_scale()), 0.12, 0.1)
+
+
+## The shapes of torn.glb in the kaiju's own skin, for each kind of cell.
+func _make_looks(debris: DebrisPool) -> void:
+	for kind: SurfaceShell.Kind in SurfaceShell.Kind.values():
+		var mat: ShaderMaterial = body.torn_material(kind)
+		_looks[kind] = []
+		for shape: String in TORN_HORN if kind == SurfaceShell.Kind.HORN else TORN_FLESH:
+			var box: AABB = MeshUtil.from_scene(TORN_PATH, shape).get_aabb()
+			var fitted: ArrayMesh = MeshUtil.from_scene(TORN_PATH, shape, Transform3D(Basis.from_scale(Vector3.ONE / box.size), -box.get_center() / box.size))
+			(_looks[kind] as Array).append([debris.add_look(fitted, mat, true), box.size])
+
+
+## Banners for a part whose hide has gone, whose flesh lies open: once each, no numbers.
+func _tell(part: int) -> void:
+	var shell: ShellDamage = body.shell
+	for l: int in 2:
+		var id: StringName = [&"ARMOR_STRIPPED", &"FLESH_EXPOSED"][l]
+		var key := Vector2i(l, part)
+		if not _told.has(key) and shell.had[l][part] >= 20 and shell.share(l, part) >= shell.cfg.tell_share * (1.0 - 0.5 * l):
+			_told[key] = true
+			Events.condition_event.emit(id, stats.part_name(MonsterBody.PARTS[part]))
 
 
 ## A damage mark on the hide where the hit landed (spec v2 14): wounds
@@ -320,8 +478,8 @@ func _die() -> void:
 	dead = true
 	velocity = Vector3.ZERO
 	ai.stop()
-	for id: StringName in model.ids:
-		body.set_part_enabled(id, false)
+	for id: StringName in MonsterDamageModel.LEGS:  # what is left of it can still be shot to pieces
+		body.set_part_enabled(id, true)
 	var core: Node3D = body.aim_nodes[&"core"] as Node3D
 	VfxManager.spawn(&"explosion_large", core.global_position, Vector3.UP, 1.5)
 	_spray(&"mist", core.global_position, Vector3.UP, 2.0 * spray_scale())

@@ -115,6 +115,9 @@ PY
 echo "--- [assets] no procedural art (spec v2.4 R0) ---"
 python3 tools/lint_procedural.py || FAIL=1
 
+echo "--- [assets] the kaiju's cells of hide (spec v2.9 6.1) ---"
+python3 tools/validate_shell.py || FAIL=1
+
 echo "--- [assets] model textures are compressed in video memory ---"
 python3 tools/compress_textures.py --check || FAIL=1
 

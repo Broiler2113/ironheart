@@ -853,22 +853,26 @@ func _crush(delta: float, move: Vector3) -> void:
 	var amount: float = s.charge_crush_damage if charging else s.walk_crush_damage
 	var ahead: Vector3 = monster.global_position + flat.normalized() * s.crush_ahead
 	for h: float in s.crush_heights:
-		_smash(ahead + Vector3(0.0, h, 0.0), s.crush_radius, DamageInfo.Type.KINETIC, amount)
+		var at: Vector3 = ahead + Vector3(0.0, h, 0.0)
+		var hit: Array = _smash(at, s.crush_radius, DamageInfo.Type.KINETIC, amount)
+		if charging and hit.any(func(o: Object) -> bool: return is_instance_valid(o) and o.has_meta(&"is_building")):
+			monster.graze(at)
 
 
 ## Damage to buildings and props around `pos` (buildings apply their own
-## falloff).
-func _smash(pos: Vector3, radius: float, type: int, amount: float) -> void:
+## falloff); what it hit.
+func _smash(pos: Vector3, radius: float, type: int, amount: float) -> Array:
 	if amount <= 0.0:
-		return
+		return []
 	var info := DamageInfo.make(amount, type, pos, _forward(), monster)
 	info.radius = radius
-	Combat.explode(monster.get_world_3d().direct_space_state, pos, radius, info,
+	var hit: Array = Combat.explode(monster.get_world_3d().direct_space_state, pos, radius, info,
 		Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.PROPS, false)
 	var city := GameState.city as City
 	if city and is_instance_valid(city):  # and it digs through the rubble there
 		var rubble: RubbleConfig = city.debris.cfg
 		city.debris.wake(pos, radius, minf(amount * rubble.blast_wake, rubble.blast_wake_max), rubble.wake_per_frame)
+	return hit
 
 
 func _cast(from: Vector3, to: Vector3, mask: int, areas: bool = false) -> Dictionary:

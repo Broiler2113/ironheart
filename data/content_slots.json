@@ -5697,6 +5697,17 @@
       "status": "real"
     },
     {
+      "category": "monsters",
+      "fallback_path": "res://scripts/monster/monster.gd",
+      "manifest_ids": [
+        "kaiju_gibs"
+      ],
+      "path": "res://assets/models/monsters/torn.glb",
+      "priority": 4,
+      "slot_id": "monster.torn",
+      "status": "real"
+    },
+    {
       "category": "vfx",
       "fallback_path": "res://scripts/vfx/effect_library.gd",
       "manifest_ids": [

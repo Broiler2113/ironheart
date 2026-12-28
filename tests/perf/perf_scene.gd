@@ -130,6 +130,21 @@ func _load() -> void:
 			for id: StringName in [&"head", &"left_arm", &"core"]:
 				dead.blood.open(id, dead, heart, Vector3(0.0, 0.3, 1.0), 5.0 * dead.spray_scale())
 			dead._die()
+		&"blast_chunking":  # spec v2.9 6: a salvo a third of a second, a big shell every two, all over it
+			var worn: Monster = arena.monster
+			worn.ai.frozen = true
+			var parts: Array[StringName] = [&"core", &"head", &"left_arm", &"right_arm", &"tail"]
+			get_tree().physics_frame.connect(func() -> void:
+				var f: int = Engine.get_physics_frames()
+				if not _sampling or f % 20 != 0:
+					return
+				@warning_ignore("integer_division")
+				var hb: Area3D = worn.body.hitboxes[parts[f / 20 % parts.size()]][0]
+				var bang := DamageInfo.make(1600.0 if f % 120 == 0 else 150.0, DamageInfo.Type.EXPLOSIVE, hb.global_position + worn.global_basis.z * 6.0, -worn.global_basis.z, null)
+				bang.radius = 18.0 if f % 120 == 0 else 10.0
+				worn.model.hp[hb.get_meta(&"part_id")] = 1e6
+				Combat.hit(hb, bang)
+				VfxManager.spawn(&"explosion", bang.position, worn.global_basis.z, bang.radius / 8.0))
 		&"glass_blood":  # spec v2.9 5: the window takes blood all the time, and is wiped
 			arena.monster.ai.frozen = true
 			var hit_me: Mech = arena.mech
@@ -270,6 +285,12 @@ func _report() -> void:
 		var reg: DebrisRegistry = pool.registry
 		check(reg.created == reg.active + reg.frozen + reg.baked, "no debris deleted (%d made = %d + %d + %d)" % [reg.created, reg.active, reg.frozen, reg.baked])
 		check(pool.colliders <= budgets.static_colliders, "rubble colliders within budget (%d / %d)" % [pool.colliders, budgets.static_colliders])
+		if kind == &"blast_chunking":
+			var shell: ShellDamage = arena.monster.body.shell
+			var off := func(l: int) -> int: return Array(shell.lost[l]).reduce(func(a: int, b: int) -> int: return a + b, 0)
+			check(shell.waiting.size() <= 6, "the blasts are worked off as they come (%d wait)" % shell.waiting.size())
+			print("perf blast_chunking: %d cells of hide and %d of flesh off, %d pieces" % [off.call(0), off.call(1), reg.created])
+			check(int(off.call(0)) > 300, "and strip it")
 		if kind == &"persistent_rubble_1m":
 			check(reg.records() + reg.active >= 1000000, "a million records kept (%d)" % reg.records())
 
@@ -295,7 +316,7 @@ func _effect_report() -> void:
 	if BASELINE.has(kind):
 		var b: Array = BASELINE[kind]
 		line += "; x baseline: particles %.1f avg / %.1f peak, emitters %.1f avg / %.1f peak" % [p.x / float(b[0]), p.y / float(b[1]), e.x / float(b[2]), e.y / float(b[3])]
-	if kind in [&"blood_storm", &"corpse_pool", &"glass_blood"]:  # spec v2.9 7.1: 15,000 drops sustained, 60,000 at peak (Medium)
+	if kind in [&"blood_storm", &"corpse_pool", &"glass_blood", &"blast_chunking"]:  # spec v2.9 7.1: 15,000 drops sustained, 60,000 at peak (Medium)
 		var bl: Vector2 = stat.call("blood")
 		var cap: float = budgets.particles_sustained * float(VfxManager.budget.cfg.shares[&"blood"])
 		line += "; blood avg %.0f peak %.0f" % [bl.x, bl.y]

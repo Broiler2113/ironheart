@@ -9,7 +9,7 @@ extends MultiMeshInstance3D
 ## blood_shapes.gdshaderinc). What does not stay on the surface goes on to
 ## BloodFlow. A wound within reach throws part of it at the mech.
 
-const MAX: int = 384  ## parcels at once: 15,000 drops in the air in a storm that never ends (spec v2.9 7.1)
+const MAX: int = 320  ## parcels at once: 15,000 drops in the air in a storm that never ends (spec v2.9 7.1)
 const DROPS: int = 48  ## blood_shapes.gdshaderinc's
 const STRANDS: int = 6
 const SEEDS: int = 256  ## as many ways to break up are worked out, each once
@@ -212,6 +212,8 @@ func throw(from: Vector3, speed: Vector3, volume: float, stray: float, leave: fl
 			speed = last + (way + mech.velocity * (t + wait) - last * t) / reach(drag, t)
 			stray = 0.8 / t  # it arrives a window wide
 			leave *= 0.5
+			_add([from, speed, volume, stray, leave, wait, s, drag_of(drop_size(s, volume))], true)
+			return
 	_add([from, speed, volume, stray, leave, wait, s, drag_of(drop_size(s, volume))])
 
 
@@ -227,11 +229,15 @@ func _near(mech: Mech, from: Vector3) -> float:
 	return room * maxf(1.0 - mech.cockpit.global_position.distance_to(from) / REACH, 0.0)
 
 
-func _add(p: Array) -> void:
+## `first`: before all that wait, for what flies at the window can only meet it now.
+func _add(p: Array, first: bool = false) -> void:
 	var i: int = _next
 	while _gone[i] > _time:
 		i = (i + 1) % MAX
 		if i == _next:  # no place: none of it is ever dropped, it waits
+			if first:
+				_waiting.push_front(p)
+				return
 			if _waiting.size() < QUEUE:
 				_waiting.append(p)
 				return

@@ -163,7 +163,9 @@ func test_core_dies_only_in_phase_four() -> void:
 	monster.kill_part(&"core")
 	assert_true(monster.dead)
 	assert_signal_emitted(Events, "monster_died")
-	assert_eq(Combat.hit(monster.part_node(&"head"), _hit(100.0)), DamageInfo.Hit.NONE, "no hits after death")
+	var hp: float = monster.model.hp[&"head"]
+	assert_eq(Combat.hit(monster.part_node(&"head"), _hit(100.0)), DamageInfo.Hit.FLESH, "a corpse is still meat")
+	assert_eq(monster.model.hp[&"head"], hp, "with no life left to lose")
 
 
 # --- gore (M9) ---------------------------------------------------------------
@@ -203,7 +205,6 @@ func test_gore_setting_reaches_skin_and_stumps() -> void:
 	assert_lt((stump.get_shader_parameter(&"base_color") as Color).r, 0.2)
 	for e: StringName in EffectLibrary.ORGANIC:
 		assert_eq(_grew(before, e), 0, "no %s when severing with gore Off" % e)
-	assert_eq(_grew(before, &"decal_pool"), 0)
 	assert_false(monster.body._torn[monster.body.stump_mesh(&"left_arm")].visible, "and no torn flesh")
 	_gore(saved)
 
@@ -264,5 +265,5 @@ func test_hits_mark_the_hide() -> void:
 		var info: PackedVector2Array = mat.get_shader_parameter(&"mark_info")
 		assert_eq([int(info[0].y), int(info[1].y)], [DamageMarks.Type.WOUND, DamageMarks.Type.SCORCH])
 		var v: Vector4 = (mat.get_shader_parameter(&"marks") as PackedVector4Array)[0]
-		assert_almost_eq(Vector3(v.x, v.y, v.z), monster.body.to_local(at), Vector3.ONE * 3.0,
+		assert_almost_eq(Vector3(v.x, v.y, v.z), monster.body.to_local(monster.body.skin_at(box, at, Vector3.FORWARD)), Vector3.ONE * 3.0,
 			"in bind space (the body stands near its bind pose)")

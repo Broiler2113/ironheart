@@ -14,7 +14,8 @@ extends Node3D
 ## and come back as they were. A piece that falls out of the world is put
 ## back on the surface. A piece on a building falls once the floor under it is
 ## gone (`undermine`), and none freezes in mid-air. Big fast chunks hurt the
-## mech or monster they hit.
+## mech or monster they hit. What a piece is and looks like is its Look: 0 is
+## rubble, others (a kaiju's torn flesh) are added with `add_look`.
 
 const CONFIG_PATH: String = "res://data/city/rubble.tres"
 ## Rigid bodies the monster can shed outside the pool (two arms, the tail,
@@ -26,6 +27,14 @@ const BLOCK: int = 4
 const BODY_WAIT: int = 20  ## physics frames a cell's collider waits for more pieces to settle
 const LOOKS: int = 60  ## pieces a job looks at when a floor has gone
 const ALL: int = 1 << 30
+
+## What pieces of one kind look like: a mesh fitted to the unit cube, which
+## each piece's box scales.
+class Look:
+	var mesh: Mesh = null
+	var mat: Material = null  ## null: rubble, tinted by its colour
+	var soft: bool = false  ## flesh: flies without a body (ShredFlight), never breaks, hurts nobody
+
 
 var cap: int = 0
 var layout: CityLayout = null
@@ -45,6 +54,8 @@ var _life := PackedFloat32Array()  ## seconds left; <= 0 = free
 var _slow := PackedFloat32Array()  ## seconds under the settle thresholds
 var _size := PackedFloat32Array()
 var _color: Array[Color] = []
+var looks: Array[Look] = []
+var shreds := ShredFlight.new()  ## the soft pieces in the air
 var _vel: Array[Vector3] = []  ## last frame's velocity (for impact damage)
 var _hurt: Dictionary = {}  ## mech -> when (s) a chunk or section last hurt it
 var _shed: Array[Node] = []  ## what shed each chunk (it does not hurt them)
@@ -60,7 +71,7 @@ const BOLT_ALBEDO := Color(0.47, 0.45, 0.42)
 var _mesh: Mesh = null
 var _rubble_mat: StandardMaterial3D = null
 var _cell_mmi: Dictionary = {}  ## cell -> MultiMeshInstance3D (small pieces)
-var _block_mmi: Dictionary = {}  ## block -> MultiMeshInstance3D (big pieces)
+var _block_mmi: Dictionary = {}  ## block -> {what: MultiMeshInstance3D}: twice the look, and one more for big pieces
 var _cell_body: Dictionary = {}  ## cell -> body RID
 var _body_due: Dictionary = {}  ## cell -> physics frame its collider rebuilds at (pieces settling meanwhile share it)
 var _cell_shapes: Dictionary = {}  ## cell -> Array of shape RIDs
@@ -97,6 +108,9 @@ func setup(p_cap: int, p_layout: CityLayout) -> void:
 	set_meta(&"rubble", true)  # what the mech's slide collisions read
 	set_notify_transform(true)
 	_mesh = MeshUtil.from_scene(RUBBLE_PATH, "chunk")
+	add_look(_mesh, null, false)
+	shreds.landed = _shred_landed
+	add_child(shreds)
 	_life.resize(cap)
 	_life.fill(0.0)
 	_slow.resize(cap)
@@ -146,6 +160,18 @@ func _exit_tree() -> void:
 		_drop_body(k)
 
 
+## A new kind of piece; its number.
+func add_look(mesh: Mesh, mat: Material, soft: bool) -> int:
+	var l := Look.new()
+	l.mesh = mesh
+	l.mat = mat
+	l.soft = soft
+	looks.append(l)
+	if soft:
+		shreds.add_look(looks.size() - 1, mesh, mat as ShaderMaterial)
+	return looks.size() - 1
+
+
 ## Throws a chunk of `size` (m) from `pos` (global). With every body busy
 ## the resting piece that has rested longest is frozen to make room; with
 ## none resting the spawn waits in the queue. A chunk never hurts `shed_by`
@@ -153,11 +179,16 @@ func _exit_tree() -> void:
 func spawn(pos: Vector3, size: Vector3, vel: Vector3, color: Color = Color(0.5, 0.48, 0.45), shed_by: Node = null) -> int:
 	var r: RandomNumberGenerator = RunRng.stream(&"fx")  # the debris count depends on the quality tier
 	var rot := Basis.from_euler(Vector3(r.randf() * TAU, r.randf() * TAU, r.randf() * TAU))
-	return _spawn_xf(Transform3D(rot, pos), size, vel, color, shed_by)
+	return launch(Transform3D(rot, pos), size, vel, color, shed_by)
 
 
-## A chunk at a global pose; its body, or -1 when it had to queue.
-func _spawn_xf(xf: Transform3D, size: Vector3, vel: Vector3, color: Color, shed_by: Node) -> int:
+## A piece of kind `look` at a global pose; its body, or -1 when it had to
+## queue or needs none.
+func launch(xf: Transform3D, size: Vector3, vel: Vector3, color: Color, shed_by: Node = null, look: int = 0) -> int:
+	if looks[look].soft:
+		registry.spawned()
+		_toss(xf, size, vel, look)
+		return -1
 	var i: int = _free_body()
 	if i < 0:
 		_queue.append({"xf": xf, "size": size, "vel": vel, "color": color, "shed": shed_by, "t": 0.0})
@@ -166,6 +197,19 @@ func _spawn_xf(xf: Transform3D, size: Vector3, vel: Vector3, color: Color, shed_
 	registry.spawned()
 	_start(i, xf, size, vel, color, shed_by)
 	return i
+
+
+## A soft piece takes to the air. It comes down flat, whichever way it faces.
+func _toss(xf: Transform3D, size: Vector3, vel: Vector3, look: int) -> void:
+	shreds.throw(look, to_local(xf.origin), Basis(Vector3.UP, RunRng.stream(&"fx").randf() * TAU) * Basis.from_scale(size), global_basis.inverse() * vel)
+
+
+## It lies; `held`: on something, else it is put on what is below.
+func _shred_landed(look: int, xf: Transform3D, held: bool) -> void:
+	if not held:
+		xf = _on_surface(xf)
+	var up: bool = xf.origin.y - DebrisRegistry.half_height(xf.basis) > 0.5  # as `_noted` finds out for what comes to rest by itself
+	_mark(registry.add(xf, Color(1.0, 1.0, 1.0, float(not up)), look))
 
 
 ## Spec 6.1 rebar: body `i` hangs from `anchor` (global) on a pin for
@@ -219,7 +263,7 @@ func fracture(i: int) -> void:
 		var at: Vector3 = xf * a.get_center()
 		if l0:
 			var out: Vector3 = (xf.basis * a.get_center()).normalized() * cfg.fracture_spread
-			_spawn_xf(Transform3D(xf.basis, at), a.size, v + out, color, null)
+			launch(Transform3D(xf.basis, at), a.size, v + out, color)
 		else:
 			var local := Transform3D((global_basis.inverse() * xf.basis) * Basis.from_scale(a.size), to_local(at))
 			_lay(local, color)
@@ -266,7 +310,11 @@ func _wake(center: Vector3, radius: float, speed: float, n: int, small_only: boo
 		var fall: float = clampf(1.0 - away.length() / maxf(radius, 0.01), 0.2, 1.0)
 		var dir: Vector3 = (Vector3(away.x, 0.0, away.z).normalized() + Vector3.UP).normalized()
 		var v: Vector3 = dir * speed * fall / maxf(sqrt(maxf(size.x, maxf(size.y, size.z))), 1.0)
-		_start(_free_body(), Transform3D(global_basis * xf.basis.orthonormalized(), to_global(xf.origin)), size, v, rec["color"] as Color, null)
+		var g := Transform3D(global_basis * xf.basis.orthonormalized(), to_global(xf.origin))
+		if looks[int(rec["look"])].soft:
+			_toss(g, size, v, int(rec["look"]))
+		else:
+			_start(_free_body(), g, size, v, rec["color"] as Color, null)
 	_woken += recs.size()
 	return recs.size()
 
@@ -530,9 +578,9 @@ func _drop_from(k: Vector2i) -> void:
 	for rec: Dictionary in recs:
 		var xf: Transform3D = rec["xf"]
 		_mark(DebrisRegistry.key_of(xf.origin))
-		registry.replaced()  # _spawn_xf counts it again
-		_spawn_xf(Transform3D(global_basis * xf.basis.orthonormalized(), to_global(xf.origin)),
-			Vector3(xf.basis.x.length(), xf.basis.y.length(), xf.basis.z.length()), Vector3.DOWN, rec["color"] as Color, null)
+		registry.replaced()  # launch counts it again
+		launch(Transform3D(global_basis * xf.basis.orthonormalized(), to_global(xf.origin)),
+			Vector3(xf.basis.x.length(), xf.basis.y.length(), xf.basis.z.length()), Vector3.DOWN, rec["color"] as Color, null, int(rec["look"]))
 		var r: Vector3 = Vector3(0.5, 0.0, 0.5) * xf.basis.get_scale().length()
 		for n: Vector2i in _cells(xf.origin - r, xf.origin + r):
 			if n != k:
@@ -733,7 +781,8 @@ func _build_cell(k: Vector2i) -> void:
 	if c == null or _away(k):
 		_clear_cell(k)
 		return
-	var n: int = DebrisRegistry.count(c.small)
+	var small: PackedFloat32Array = c.lot(0).small
+	var n: int = DebrisRegistry.count(small)
 	var mmi: MultiMeshInstance3D = _cell_mmi.get(k) as MultiMeshInstance3D
 	if n == 0:
 		if mmi:
@@ -744,35 +793,46 @@ func _build_cell(k: Vector2i) -> void:
 			mmi = _new_mmi("Cell_%d_%d" % [k.x, k.y], cfg.small_range)
 			_cell_mmi[k] = mmi
 		mmi.multimesh.instance_count = n
-		mmi.multimesh.buffer = c.small
+		mmi.multimesh.buffer = small
 	if not _in_ring(k):
 		_drop_body(k)
 	elif not _body_due.has(k):
 		_body_due[k] = Engine.get_physics_frames() + BODY_WAIT
 
 
+## The big rubble of a block, and all there is of every other look.
 func _build_block(bk: Vector2i) -> void:
-	var buf := PackedFloat32Array()
+	var bufs: Dictionary = {}  # what (_block_mmi) -> records
 	for x: int in BLOCK:
 		for z: int in BLOCK:
 			var k := Vector2i(bk.x * BLOCK + x, bk.y * BLOCK + z)
 			var c: DebrisRegistry.Cell = registry.cells.get(k) as DebrisRegistry.Cell
-			if c != null and c.packed.is_empty() and not _away(k):
-				buf.append_array(c.big)
-	var mmi: MultiMeshInstance3D = _block_mmi.get(bk) as MultiMeshInstance3D
-	if buf.is_empty():
-		if mmi:
-			mmi.queue_free()
-			_block_mmi.erase(bk)
-		return
-	if mmi == null:
-		mmi = _new_mmi("Block_%d_%d" % [bk.x, bk.y], cfg.big_range)
-		_block_mmi[bk] = mmi
-	mmi.multimesh.instance_count = DebrisRegistry.count(buf)
-	mmi.multimesh.buffer = buf
+			if c == null or not c.packed.is_empty() or _away(k):
+				continue
+			for l: DebrisRegistry.Lot in c.lots:
+				for big: int in 2:
+					var from: PackedFloat32Array = l.big if big == 1 else l.small
+					if from.is_empty() or (l.look == 0 and big == 0):
+						continue
+					var buf: PackedFloat32Array = bufs.get(l.look * 2 + big, PackedFloat32Array())
+					buf.append_array(from)
+					bufs[l.look * 2 + big] = buf
+	var shown: Dictionary = _block_mmi.get_or_add(bk, {})
+	for what: int in shown.keys():
+		if not bufs.has(what):
+			(shown[what] as Node).queue_free()
+			shown.erase(what)
+	for what: int in bufs:
+		if not shown.has(what):
+			# A block's middle may lie 90 m off a piece at one's feet.
+			@warning_ignore("integer_division")
+			shown[what] = _new_mmi("Block_%d_%d_%d" % [bk.x, bk.y, what], cfg.big_range if what % 2 == 1 else cfg.small_range, what / 2)
+		var mm: MultiMesh = (shown[what] as MultiMeshInstance3D).multimesh
+		mm.instance_count = DebrisRegistry.count(bufs[what] as PackedFloat32Array)
+		mm.buffer = bufs[what]
 
 
-func _new_mmi(label: String, range_end: float) -> MultiMeshInstance3D:
+func _new_mmi(label: String, range_end: float, look: int = 0) -> MultiMeshInstance3D:
 	if _rubble_mat == null:
 		_rubble_mat = _mat_for(Color.WHITE)  # the bodies' darkened tint
 		_rubble_mat.vertex_color_use_as_albedo = true
@@ -780,11 +840,11 @@ func _new_mmi(label: String, range_end: float) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = _mesh
+	mm.mesh = looks[look].mesh
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = label
 	mmi.multimesh = mm
-	mmi.material_override = _rubble_mat
+	mmi.material_override = looks[look].mat if looks[look].mat else _rubble_mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.visibility_range_end = range_end  # spec 5.3: distance hides, the records stay
 	mmi.visibility_range_end_margin = 30.0
@@ -826,7 +886,10 @@ func _update_ring() -> void:
 func _build_body(k: Vector2i, c: DebrisRegistry.Cell) -> void:
 	_drop_body(k)
 	var h: PackedFloat32Array = registry.heights(c)
-	if h.is_empty() and c.big.is_empty():
+	var big := PackedFloat32Array()
+	for l: DebrisRegistry.Lot in c.lots:
+		big.append_array(l.big)
+	if h.is_empty() and big.is_empty():
 		return
 	var body: RID = PhysicsServer3D.body_create()
 	PhysicsServer3D.body_set_mode(body, PhysicsServer3D.BODY_MODE_STATIC)
@@ -845,8 +908,8 @@ func _build_body(k: Vector2i, c: DebrisRegistry.Cell) -> void:
 		var half: float = float(DebrisRegistry.HF - 1) * 0.5
 		PhysicsServer3D.body_add_shape(body, hs, Transform3D(Basis.IDENTITY, Vector3(float(k.x) * DebrisRegistry.CELL + half, 0.0, float(k.y) * DebrisRegistry.CELL + half)))
 		shapes.append(hs)
-	for i: int in DebrisRegistry.count(c.big):
-		var xf: Transform3D = DebrisRegistry.record_xf(c.big, i)
+	for i: int in DebrisRegistry.count(big):
+		var xf: Transform3D = DebrisRegistry.record_xf(big, i)
 		var bs: RID = PhysicsServer3D.box_shape_create()
 		PhysicsServer3D.shape_set_data(bs, Vector3(xf.basis.x.length(), xf.basis.y.length(), xf.basis.z.length()) * 0.5)
 		PhysicsServer3D.body_add_shape(body, bs, Transform3D(xf.basis.orthonormalized(), xf.origin))
