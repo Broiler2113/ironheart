@@ -51,8 +51,12 @@ void vertex() {
 	// A rope first, as thick where one stretch of it ends as where the next begins, drops later.
 	float rope = 1.3 + 1.3 * blood_rand(uint(what.z), uint(k) + 200u);
 	float rope2 = 1.3 + 1.3 * blood_rand(uint(what.z), uint(k + BLOOD_STRANDS) + 200u);
-	head = max(what.x * mix(rope, g.w, smoothstep(0.05, 0.75, t)), px * 0.7);
-	neck = max(what.x * mix(rope2, g2.w, smoothstep(0.05, 0.75, t2)), px * 0.7) * (1.0 - apart);
+	float least = px * 0.7;
+	head = what.x * mix(rope, g.w, smoothstep(0.05, 0.75, t));
+	// Drops too fine for a pixel: fewer are drawn, as big as one, to cover as much.
+	gone = gone || blood_rand(uint(what.z), uint(k) + 300u) > max(1.0 - apart, head * head / (least * least));
+	head = max(head, least);
+	neck = max(what.x * mix(rope2, g2.w, smoothstep(0.05, 0.75, t2)), least) * (1.0 - apart);
 	// What comes by close to the eye is what the air has already torn small.
 	float most = distance(CAMERA_POSITION_WORLD, at) * 0.012;
 	head = min(head, most);
@@ -86,18 +90,17 @@ void fragment() {
 	float s = on.y / len;
 	float wide = on.y < 0.0 ? sqrt(max(head * head - on.y * on.y, 0.0))
 		: mix(head, neck, smoothstep(0.0, mix(0.85, 1.0, tied), s)) * (1.0 - smoothstep(0.8, 1.15, s) * step(neck, head * 0.02));
-	float x = on.x + 0.25 * head * sin(on.y / head * 1.7 + odd * 40.0) * sin(clamp(s, 0.0, 1.0) * PI);
+	float x = on.x + 0.22 * head * sin(on.y / head * 0.9 + odd * 40.0) * sin(clamp(s, 0.0, 1.0) * PI);
 	if (abs(x) > wide) {
 		discard;
 	}
 	float side = x / wide;
 	float back = on.y < 0.0 ? on.y / head * (1.0 - tied) : 0.0;
-	float wave = sin(on.y / head * 2.3 + odd * 50.0) * 0.35 + sin(on.y / head * 5.1 + side * 3.0 + odd * 90.0) * 0.25;
-	NORMAL = normalize(across * (side + wave * 0.5) + ahead * (back + wave) + vec3(0.0, 0.0, sqrt(max(1.0 - side * side - back * back, 0.02))));
-	ALBEDO = blood * mix(0.3, 1.1, side * side);  // the light gets through its thin edges
-	BACKLIGHT = blood * 0.5;
-	ROUGHNESS = 0.24;
-	SPECULAR = 0.25;
-	EMISSION = rim_glow(NORMAL, VIEW, INV_VIEW_MATRIX) * 0.06
-		+ blood * street_glow((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).y);
+	float wave = sin(on.y / head * 1.4 + odd * 50.0) * 0.12;  // smooth: its skin pulls it round
+	NORMAL = normalize(across * side + ahead * (back + wave) + vec3(0.0, 0.0, sqrt(max(1.0 - side * side - back * back, 0.02))));
+	ALBEDO = blood * mix(0.4, 1.0, side * side);  // the light gets through its thin edges
+	BACKLIGHT = blood * 1.2;
+	ROUGHNESS = 0.18;
+	SPECULAR = 0.08;  // the sun glints on it; more and the sky turns it grey
+	EMISSION = blood * street_glow((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).y);
 }

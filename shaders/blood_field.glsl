@@ -126,8 +126,9 @@ vec2 pool(Mark m, vec3 r) {
 		return vec2(0.0);
 	}
 	// It creeps ahead where the ground lets it.
-	float lobes = ripple(d * 0.6 + 40.0, seed) * 0.6 + ripple(d * 1.7 + 40.0, seed + 5u) * 0.4 - 0.5;
-	float inside = wide * (1.0 + 0.75 * lobes * smoothstep(0.0, 0.6, l / wide)) - l;
+	vec2 q = d / clamp(wide, 0.3, 3.0);
+	float lobes = ripple(q * 1.3 + 40.0, seed) * 0.6 + ripple(q * 3.4 + 40.0, seed + 5u) * 0.4 - 0.5;
+	float inside = wide * (1.0 + 1.1 * lobes * smoothstep(0.0, 0.6, l / wide)) - l;
 	return vec2(edge(inside), m.b.y * smoothstep(0.0, 0.35 + 0.08 * wide, inside));
 }
 

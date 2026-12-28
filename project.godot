@@ -1346,6 +1346,10 @@ ambient_time={
 "type": "float",
 "value": 0.0
 }
+blood_now={
+"type": "float",
+"value": 0.0
+}
 ambient_now={
 "type": "float",
 "value": 0.0

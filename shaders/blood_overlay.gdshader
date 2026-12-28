@@ -23,6 +23,7 @@ uniform vec2 times = vec2(4.0, 60.0);  // s until it is venous, and from then un
 global uniform float weather_wetness;
 
 const float BRICK = 8.0;  // BloodField's
+const vec3 LIFT = vec3(0.0, 4.0, 0.0);
 const float TEXELS = 64.0;
 const float INNER = 62.0;
 const float SIDE = 64.0;
@@ -61,12 +62,12 @@ void fragment() {
 	vec3 n = normalize(mat3(INV_VIEW_MATRIX) * (texture(normal_tex, SCREEN_UV).xyz * 2.0 - 1.0));
 	vec3 big = abs(n);
 	int face = n.y > 0.0 && big.y >= max(big.x, big.z) ? 0 : (big.x > big.z ? (n.x > 0.0 ? 1 : 2) : (n.z > 0.0 ? 3 : 4));
-	ivec3 brick = ivec3(floor(at / BRICK));
+	ivec3 brick = ivec3(floor((at + LIFT) / BRICK));
 	float tile = tile_of(brick, face);
 	if (tile < 0.0) {
 		discard;
 	}
-	vec3 in_it = at - vec3(brick) * BRICK;
+	vec3 in_it = at + LIFT - vec3(brick) * BRICK;
 	vec2 on = face == 0 ? in_it.xz : (face < 3 ? in_it.zy : in_it.xy);
 	float along = face == 0 ? in_it.y : (face < 3 ? in_it.x : in_it.z);
 	vec2 uv = (vec2(mod(tile, SIDE), floor(tile / SIDE)) * TEXELS + 1.0 + on * INNER / BRICK) / (TEXELS * SIDE);
@@ -81,6 +82,11 @@ void fragment() {
 	float grain = (blotch(q * 5.0) * 0.5 + blotch(q * 13.0 + 7.0) * 0.5 - 0.5) * clamp(1.6 - px * 6.0, 0.0, 1.0);
 	float soft = clamp(px * 1.6, 0.05, 0.4);
 	float covers = smoothstep(0.5 - soft, 0.5 + soft, v.x + grain * mix(0.95, 0.3, smoothstep(0.4, 0.6, v.x)) * (1.0 - smoothstep(0.75, 1.0, v.x)));
+	// Rain takes the finest of it along: a thin veil that runs, in threads down
+	// a wall. What lies there stays.
+	float thread = face == 0 ? blotch(q * 0.9) : blotch(vec2(q.x * 3.0, q.y * 0.25));
+	float veil = weather_wetness * smoothstep(0.03, 0.3, v.x) * smoothstep(0.3, 0.75, thread) * 0.4 * (1.0 - covers);
+	covers = max(covers, veil);
 	covers *= 1.0 - smoothstep(v.w * 0.7, v.w, off);
 	if (covers < 0.01) {
 		discard;
@@ -97,7 +103,7 @@ void fragment() {
 	float deep = 1.0 - exp(-thick * 2.6);
 	float film = smoothstep(0.5, 1.0, v.x);
 	float edge = (1.0 - smoothstep(0.55, 0.95, v.x)) * dry;  // it dries from its edge in, which stays darkest
-	vec3 thin = blood * vec3(0.72, 0.75, 0.78);  // the user: "make all blood dark"
+	vec3 thin = blood * mix(vec3(0.72, 0.75, 0.78), vec3(0.6, 1.4, 1.2), veil * 2.5);  // the user: "make all blood dark"; watered down it pales
 	ALBEDO = mix(thin, blood * 0.42, max(deep, edge * 0.7)) * (0.85 + 0.3 * blotch(q * 2.3));
 	ALPHA = covers * mix(mix(0.8, 0.94, film), 0.985, deep) * (1.0 - 0.25 * weather_wetness * (1.0 - deep));
 	n = normalize(mix(n, face == 0 ? vec3(0.0, 1.0, 0.0) : n, deep * 0.8) - lean * (0.35 + deep));

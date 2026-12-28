@@ -23,6 +23,7 @@ instance uniform float tall = 1.9;  // its height (m)
 instance uniform float pane = 0.0;  // which one it is
 uniform float in_front = 1.0;  // Cockpit.IN_FRONT
 uniform sampler2D screen : hint_screen_texture, filter_linear;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 uniform sampler2D scratch_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
 uniform sampler2D frost_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
 uniform sampler2D rain_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
@@ -120,7 +121,7 @@ void fragment() {
 		keep = wipe < 0.5 ? step(theta, ang) : 0.0;
 		vec2 dir = vec2(cos(theta), sin(theta));
 		float along = dot(q, dir);
-		blade = (1.0 - smoothstep(0.008, 0.016, abs(q.x * dir.y - q.y * dir.x))) * step(0.1, along) * step(along, 1.7);
+		blade = (1.0 - smoothstep(0.008, 0.016, abs(q.x * dir.y - q.y * dir.x))) * step(0.1, along) * step(along, max(1.7, length(vec2(aspect * 0.5, 1.08))));  // glass_film.glsl
 	}
 	vec4 c = vec4(0.6, 0.72, 0.78, 0.012);  // more of it milks the blacks outside
 	float edge = max(abs(uv.x - 0.5) * 2.0, abs(uv.y - 0.5) * 2.0);
@@ -140,7 +141,9 @@ void fragment() {
 	c.rgb *= daylight;
 	vec3 at = vec3(uv, pane);
 	vec4 f = texture(film, at);
-	if (max(f.x, f.z) > 0.01) {
+	// Only on glass one can see out through, not where it lies on the frame.
+	vec4 out_there = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_tex, SCREEN_UV).r, 1.0);
+	if (max(f.x, f.z) > 0.01 && (out_there.w <= 0.0 || -out_there.z / out_there.w > 3.2)) {
 		vec2 texel = 1.0 / vec2(textureSize(film, 0).xy);
 		vec4 own = texelFetch(film, ivec3(ivec2(uv / texel), int(pane)), 0);
 		vec2 m = uv * vec2(aspect, 1.0) * tall;  // m
@@ -158,7 +161,7 @@ void fragment() {
 		float soft = clamp(length(rises) * length(dFdx(uv / texel)), 0.03, 0.4);  // a pixel's worth
 		float lies = smoothstep(0.5 - soft, 0.5 + soft, f.x - narrow);
 		float dry = clamp((age - venous_time) / dry_time, 0.0, 1.0);
-		float deep = 0.1 + 0.45 * smoothstep(0.5, 0.9, f.x - narrow) + max(f.x - 1.0, 0.0) * mix(1.5, 0.35, max(gone, 1.0 - exp(-age * 0.5)));
+		float deep = 0.1 + 0.45 * smoothstep(0.5, 0.9, f.x - narrow) + max(f.x - 1.0, 0.0) * mix(0.8, 0.3, max(gone, 1.0 - exp(-age * 0.5)));
 		deep += run * (1.0 - gone) * 1.6 * smoothstep(0.5, 0.95, f.x);  // a run is as thick as it is wide
 		deep = mix(deep, 1.1 + 1.6 * exp(-pow((f.x - 0.75) * 5.0, 2.0)), dry * dry) * lies;  // it dries to a crust, thickest at its rim
 		float smear = f.z * (0.6 + 0.4 * noise(vec2(length(q) * 190.0, ang * 4.0)));
@@ -171,6 +174,8 @@ void fragment() {
 		float a = 1.0 - least;
 		// A lens turns the sky over: its lower edge is lit, its upper one dark.
 		col += behind * mix(0.3, 0.07, smoothstep(0.6, 2.5, deep)) * clamp(slope.y, 0.0, 1.0) * lies * (1.0 - dry) * vec3(1.0, 0.16, 0.1);
+		// And where it stands up it catches the sky: a wet edge of light.
+		col += daylight * light_color * smoothstep(0.35, 0.95, slope.y) * smoothstep(0.55, 0.9, deep) * lies * (1.0 - dry) * 0.09;
 		over(c, col / max(a, 0.001), a);
 		gore = lies;
 	}

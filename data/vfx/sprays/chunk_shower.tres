@@ -13,4 +13,5 @@ spread = 50.0
 stray = 2.8
 leave = 0.3
 aimed = 0.3
+mist = 12
 chunks = 30

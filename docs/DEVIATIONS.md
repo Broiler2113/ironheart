@@ -2186,7 +2186,12 @@ What the audit (B0) found, and what became of it:
   wiper key does both: once is a dry stroke, again during the sweep turns the
   washer on and sweeps once more. Drops that land while 65 % of a pane is
   covered shrink and run off (`GlassFilm.MOST`). Mud and acid go through the same
-  film. Rain does not dilute it.
+  film. Rain does not dilute it. The film lies only where the world is seen
+  through the pane, never on the window's frame.
+- **Rain** thins and streaks the blood on streets and walls as it is drawn
+  (`blood_overlay`); no mark is changed or lost, so it is back when the rain ends.
+- **Known limits:** blood in the air flies through the kaiju, parked cars and
+  loose rubble (the ray mask leaves them out).
 - A mark's time of birth is a half float: after hours of play its age is off by
   seconds. It only ages the colour.
 - Specs v2.5, v2.6 and v2.7, which v2.8 and v2.9 refer to, were never handed

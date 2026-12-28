@@ -351,3 +351,48 @@ func test_a_flood_waits_and_none_is_lost() -> void:
 		there += float(p[2])
 	assert_almost_eq(there, 20.0, 0.01)
 	g.clear()
+
+
+func test_a_valley_fills() -> void:
+	# Two slopes that face each other, 12 degrees each: what runs down one
+	# gathers where they meet, it does not climb back and forth.
+	for side: float in [-1.0, 1.0]:
+		var b := StaticBody3D.new()
+		b.collision_layer = Layers.WORLD
+		var c := CollisionShape3D.new()
+		c.shape = BoxShape3D.new()
+		(c.shape as BoxShape3D).size = Vector3(40.0, 1.0, 40.0)
+		b.add_child(c)
+		add_child_autofree(b)
+		b.global_transform = Transform3D(Basis(Vector3.BACK, deg_to_rad(12.0) * side), Vector3(20.0 * side * cos(deg_to_rad(12.0)), 20.0 * sin(deg_to_rad(12.0)) + 50.0, 0.0))
+	await wait_physics_frames(3)
+	VfxManager.clear()
+	var was: int = VfxManager.blood.count()
+	VfxManager.flow.land(Vector3(4.0, 51.36, 0.0), Vector3(-sin(deg_to_rad(12.0)), cos(deg_to_rad(12.0)), 0.0), Vector3.DOWN * 10.0, 0.4, 0.1, 0.5, 7)
+	for i: int in 400:
+		VfxManager.flow.tick(0.05)
+	assert_eq(VfxManager.flow.rivulets(), 0, "all of it has come to rest")
+	assert_gt(VfxManager.flow.pooled, 0.05, "in a pool")
+	assert_lt(VfxManager.blood.count() - was, 40, "without a trail of marks to and fro")
+	VfxManager.clear()
+
+
+func test_the_nearest_tiles_come_back() -> void:
+	var f := BloodField.new()
+	add_child_autofree(f)
+	var cam := Camera3D.new()
+	add_child_autofree(cam)
+	cam.make_current()
+	var stain := func(from: Vector3, long: int) -> void:
+		for x: int in long:
+			for z: int in 60:
+				f.mark(BloodField.Kind.SPLAT, from + Vector3(x * 8.0 + 4.0, 0.0, z * 8.0 + 4.0) - WorldOrigin.offset, Vector3.UP, Vector3.DOWN, 1.0, 0.1, 0.2, 3, 0.2, 1.0, 48.0, 0.45, 0.5)
+	stain.call(Vector3.ZERO, 30)
+	cam.global_position = Vector3(1600.0, 0.0, 0.0)
+	stain.call(Vector3(1600.0, 0.0, 0.0), 60)
+	var here: int = BloodField.key(Vector3i.ZERO, 0)
+	assert_false(f._slots.has(here), "the street it left gave its tiles up")
+	cam.global_position = Vector3.ZERO
+	f._bring_back()
+	assert_true(f._slots.has(here), "and has them back first thing on its return")
+	assert_almost_eq(BloodField.middle(here).y, 0.0, 0.01, "the ground runs through the middle of a brick")

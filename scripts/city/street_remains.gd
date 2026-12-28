@@ -140,7 +140,7 @@ func _bleed(r: PackedFloat32Array, eye: Vector3) -> void:
 			VfxManager.spill(to_global(at) + (v * 0.4) * Vector3(1.0, 0.0, 1.0), v * 0.6 + Vector3.DOWN * 9.0, part)
 	if push.length() > 1.0:
 		_smear(at + push * 0.15, push * 0.95, _rng.randf_range(0.35, 0.6), 1.0)
-	VfxManager.spill(to_global(at + push), Vector3.DOWN * 2.0, rest)
+	VfxManager.spill(to_global(at + push + push.limit_length(0.8)), Vector3.DOWN * 2.0, rest)  # out of the chest, not the feet
 
 
 func _smear(at: Vector3, way: Vector3, wide: float, wet: float, gone: float = -1.0) -> void:

@@ -11,6 +11,7 @@ shader_type spatial;
 #include "res://shaders/blood_shapes.gdshaderinc"
 
 global uniform float weather_wetness;
+global uniform float blood_now;
 
 uniform sampler2D albedo_tex : source_color, hint_default_white, filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic;
@@ -22,7 +23,7 @@ uniform vec3 blood : source_color;
 instance uniform float heat = 0.0;  // how hot the piece is, 1 at most, where its second UV set says; below 0 a plasma coil's blue
 uniform int mark_count = 0;
 uniform vec4 marks[32];      // xyz position, w radius
-uniform vec2 mark_info[32];  // x depth (m; blood: how big its drops are), y type: 0 dent, 1 scorch, 2 crack, 3 chip, 5 blood
+uniform vec2 mark_info[32];  // x depth (m; blood: how big its drops are), y type: 0 dent, 1 scorch, 2 crack, 3 chip, from 5 on blood: 5 + when it came (blood_now)
 
 varying vec3 obj_pos;
 varying vec3 obj_n;
@@ -62,11 +63,12 @@ void fragment() {
 	rough = clamp(rough + (0.5 - worn) * 0.35, 0.06, 1.0) * (1.0 - 0.4 * weather_wetness);
 	vec3 bend = vec3(0.0);
 	float texel = length(fwidth(obj_pos)) * 0.6;
+	float shine = 0.5;
 	for (int i = 0; i < mark_count; i++) {
 		vec3 o = obj_pos - marks[i].xyz;
 		float d = length(o);
 		float r = marks[i].w;
-		int t = int(mark_info[i].y + 0.5);
+		int t = min(int(mark_info[i].y + 0.5), 5);
 		if (d > (t == 5 ? r * 1.6 + 2.5 : r * 1.5)) {
 			continue;
 		}
@@ -98,9 +100,12 @@ void fragment() {
 				thick = max(thick, c.y);
 			}
 			float fb = smoothstep(-texel, texel, inside);
-			col = mix(col, blood * mix(1.0, 0.45, smoothstep(0.0, 0.08, inside) * (0.5 + 0.5 * thick)), fb * 0.97);
-			rough = mix(rough, 0.22, fb);
+			float dry = smoothstep(6.0, 70.0, blood_now - (mark_info[i].y - 5.0));
+			float deep = smoothstep(0.0, 0.08, inside) * (0.5 + 0.5 * thick);
+			col = mix(col, blood * mix(0.8, 0.4, deep) * mix(vec3(1.0), vec3(0.55, 1.3, 0.9), dry), fb * 0.97);
+			rough = mix(rough, mix(0.2, 0.75, dry), fb);
 			metal = mix(metal, 0.0, fb);
+			shine = mix(shine, 0.14, fb);
 		} else if (t == 1) {
 			col = mix(col, vec3(0.035, 0.03, 0.028), f * 0.9);
 			rough = mix(rough, 0.95, f);
@@ -121,6 +126,7 @@ void fragment() {
 			}
 		}
 	}
+	SPECULAR = shine;
 	NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * bend);
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	ALBEDO = col;

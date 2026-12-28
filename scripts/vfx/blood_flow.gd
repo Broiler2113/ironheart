@@ -29,12 +29,14 @@ var pooled: float = 0.0
 var _runs: Array[Dictionary] = []
 ## A pool: id, at (scene), volume, wide, up.
 var _pools: Array[Dictionary] = []
+var _growing: Array[Dictionary] = []  ## those that still spread
 var _clock: float = 0.0
 
 
 func clear() -> void:
 	_runs.clear()
 	_pools.clear()
+	_growing.clear()
 	landed = 0.0
 	running = 0.0
 	pooled = 0.0
@@ -120,7 +122,7 @@ func _begin(r: Dictionary) -> void:
 
 
 func tick(delta: float) -> void:
-	if _runs.is_empty() and _pools.is_empty():
+	if _runs.is_empty() and _growing.is_empty():
 		return
 	_clock += delta
 	var every: float = TICK / maxf(detail, 0.2)
@@ -131,8 +133,9 @@ func tick(delta: float) -> void:
 	for k: int in range(_runs.size() - 1, -1, -1):
 		if _down(_runs[k], dt):
 			_runs.remove_at(k)
-	for k: int in range(_pools.size() - 1, -1, -1):
-		_spread(_pools[k], dt)
+	for k: int in range(_growing.size() - 1, -1, -1):
+		if _spread(_growing[k], dt):
+			_growing.remove_at(k)
 
 
 ## Moves one on; true when it has come to its end.
@@ -154,7 +157,8 @@ func _down(r: Dictionary, dt: float) -> bool:
 			r["at"] = hit["position"]
 			r["up"] = hit["normal"]
 			field.grow(int(r["id"]), float(r["known"]) + 0.3, false, wide * 5.0)
-			if (hit["normal"] as Vector3).y >= FLAT:
+			var on: Vector3 = Vector3.DOWN.slide(hit["normal"] as Vector3)
+			if (hit["normal"] as Vector3).y >= FLAT or Vector2(on.x, on.z).dot(Vector2(way.x, way.z)) < -0.02:  # or a valley
 				running -= have
 				_gather(hit["position"] as Vector3, hit["normal"] as Vector3, have)
 				return true
@@ -163,6 +167,12 @@ func _down(r: Dictionary, dt: float) -> bool:
 			_begin(r)
 			return false
 		r["known"] = float(r["known"]) + 0.6
+		for o: Dictionary in _runs:  # it runs into another
+			if not is_same(o, r) and (o["at"] as Vector3).distance_squared_to(r["at"] as Vector3) < pow(wide + float(o["wide"]) + 0.1, 2.0):
+				o["volume"] = float(o["volume"]) + have
+				o["wide"] = minf(sqrt(pow(float(o["wide"]), 2.0) + wide * wide), 0.5)
+				field.grow(int(r["id"]), maxf(float(r["long"]), 0.05), true, wide * 5.0)
+				return true
 	var left: float = minf(step * 2.0 * wide * LAYER, have)
 	r["volume"] = have - left
 	running -= left
@@ -187,6 +197,9 @@ func _gather(at: Vector3, up: Vector3, volume: float) -> void:
 	for p: Dictionary in _pools:
 		if (p["at"] as Vector3).distance_to(at) < float(p["wide"]) + 1.2:
 			p["volume"] = float(p["volume"]) + volume
+			if not bool(p["grows"]):
+				p["grows"] = true
+				_growing.append(p)
 			pooled += volume
 			return
 	if volume < POOLED:
@@ -194,10 +207,11 @@ func _gather(at: Vector3, up: Vector3, volume: float) -> void:
 		return
 	pooled += volume
 	var low: Vector3 = VfxManager._low_point(at, 1.5)
-	var pool: Dictionary = {"at": low, "volume": volume, "wide": 0.2}
+	var pool: Dictionary = {"at": low, "volume": volume, "wide": 0.2, "grows": true}
 	pool["id"] = field.mark(BloodField.Kind.POOL, low, up, Vector3.RIGHT, 1.0, 0.0, 0.0, RunRng.stream(&"fx").randi() % 60000,
 		0.2, 1.2, 0.0, 0.45, 1.0)
 	_pools.append(pool)
+	_growing.append(pool)
 	if detail <= 0.0:
 		_spread(pool, 60.0)
 
@@ -207,12 +221,14 @@ static func pool_width(volume: float) -> float:
 	return sqrt(volume / (PI * DEEP)) * (1.0 + 0.8 * clampf(WeatherManager.rain, 0.0, 1.0))
 
 
-func _spread(p: Dictionary, dt: float) -> void:
+## True once it lies still.
+func _spread(p: Dictionary, dt: float) -> bool:
 	var to: float = pool_width(float(p["volume"]))
 	var wide: float = p["wide"]
 	wide = maxf(lerpf(to, wide, exp(-dt * 0.5)), wide)
 	p["wide"] = wide
-	if wide < float(p.get("shown", 0.0)) * 1.03:  # a repaint for every few centimetres will do
-		return
-	p["shown"] = wide
-	field.grow(int(p["id"]), wide, false, wide * 1.5)
+	p["grows"] = wide < to * 0.99
+	if wide >= float(p.get("shown", 0.0)) * 1.03:  # a repaint for every few centimetres will do
+		p["shown"] = wide
+		field.grow(int(p["id"]), wide, false, wide * 1.7)
+	return not bool(p["grows"])

@@ -12,6 +12,7 @@ extends MeshInstance3D
 enum Kind { SPLAT, RUN, POOL, SMEAR }
 
 const BRICK: float = 8.0  ## m; also in the overlay
+const LIFT := Vector3(0.0, 4.0, 0.0)  ## m the bricks stand lower than the ground, which else lay on the border of two; also there
 const TEXELS: int = 64  ## a tile's side, one of them on each edge shared with the next
 const INNER: int = 62
 const SIDE: int = 64  ## tiles along the atlas
@@ -26,7 +27,7 @@ const RIGHTS: Array[Vector3] = [Vector3.RIGHT, Vector3.BACK, Vector3.BACK, Vecto
 const DOWNS: Array[Vector3] = [Vector3.BACK, Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]
 
 var marks := PackedFloat32Array()
-var time: float = 0.0
+var time: float = 100.0  ## (what came at 0 is dry)
 var _on: Dictionary[int, PackedInt32Array] = {}  ## a brick's face -> its marks
 var _slots: Dictionary[int, int] = {}  ## -> its tile, while it has one
 var _due: Dictionary[int, PackedInt32Array] = {}  ## -> marks still to be painted
@@ -138,7 +139,7 @@ func grow(id: int, a: float, done: bool, wide: float) -> void:
 ## their border.
 func _cover(id: int, wide: float) -> void:
 	var o: int = id * FLOATS
-	var at := Vector3(marks[o], marks[o + 1], marks[o + 2])
+	var at := Vector3(marks[o], marks[o + 1], marks[o + 2]) + LIFT
 	var up := Vector3(marks[o + 4], marks[o + 5], marks[o + 6])
 	var way := Vector3(marks[o + 8], marks[o + 9], marks[o + 10])
 	var reach: float = minf(marks[o + 7], 1.5)
@@ -191,8 +192,8 @@ func _take_tile(k: int) -> bool:
 	return true
 
 
-## The farthest tiles give way, a few at a time.
-func _make_room() -> void:
+## The farthest tiles give way, a few at a time, none nearer than `beyond` (m, squared).
+func _make_room(beyond: float = 0.0) -> void:
 	var eye: Vector3 = _eye()
 	var far: Array[Vector2] = []  # how far, which
 	var keys: Array[int] = _slots.keys()
@@ -200,6 +201,8 @@ func _make_room() -> void:
 		far.append(Vector2(middle(keys[i]).distance_squared_to(eye), i))
 	far.sort()
 	for i: int in range(maxi(far.size() - 64, 0), far.size()):
+		if far[i].x <= beyond:
+			continue
 		var k: int = keys[int(far[i].y)]
 		_free.append(_slots[k])
 		_slots.erase(k)
@@ -209,16 +212,26 @@ func _make_room() -> void:
 		_write(k, -2)
 
 
-## Tiles that had to give way come back once the eye is near them again.
+## Tiles that had to give way come back once the eye is near them again, the
+## nearest first, in place of others at least half as far again.
 func _bring_back() -> void:
 	var eye: Vector3 = _eye()
-	for k: int in _away.keys():
+	var near: Array[Vector2] = []  # how far, which
+	var keys: Array[int] = _away.keys()
+	for i: int in keys.size():
+		var d: float = middle(keys[i]).distance_squared_to(eye)
+		if d < NEAR * NEAR:
+			near.append(Vector2(d, i))
+	near.sort()
+	for e: Vector2 in near.slice(0, 64):
+		if _free.is_empty():
+			_make_room(maxf(e.x * 2.25, BRICK * BRICK * 9.0))
 		if _free.is_empty():
 			return
-		if middle(k).distance_to(eye) < NEAR:
-			_away.erase(k)
-			if _take_tile(k):
-				_due[k] = _on[k].duplicate()
+		var k: int = keys[int(e.y)]
+		_away.erase(k)
+		if _take_tile(k):
+			_due[k] = _on[k].duplicate()
 
 
 func _eye() -> Vector3:
@@ -231,7 +244,7 @@ static func middle(k: int) -> Vector3:
 	var ground: int = k >> 12
 	var high: int = k & 4095
 	@warning_ignore("integer_division")
-	return (Vector3(ground % 1024 - 512, (high >> 3) - 16, ground / 1024 - 512) + Vector3.ONE * 0.5) * BRICK
+	return (Vector3(ground % 1024 - 512, (high >> 3) - 16, ground / 1024 - 512) + Vector3.ONE * 0.5) * BRICK - LIFT
 
 
 ## The hash both the shaders and BloodGouts use (blood_shapes.gdshaderinc).
@@ -274,6 +287,7 @@ func _process(delta: float) -> void:
 
 func _probed_process(delta: float) -> void:
 	time += delta
+	RenderingServer.global_shader_parameter_set(&"blood_now", time)
 	visible = not _slots.is_empty() and Settings.gore != Settings.Gore.OFF
 	_look -= delta
 	if _look <= 0.0 and not _away.is_empty():

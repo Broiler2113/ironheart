@@ -28,7 +28,6 @@ layout(push_constant, std430) uniform Job {
 	vec4 blade;  // from this angle to that; the pane's width over its height, its height (m)
 } job;
 
-const float WIPER = 1.7;  // the blade's length, in pane heights (cockpit_glass)
 const float PIVOT = 1.08;
 const vec2 DRIES = vec2(18.0, 40.0);  // s after which the dry blade no longer gets it off: GlassFilm.DRIES
 
@@ -51,7 +50,7 @@ void wipe(ivec2 at, ivec2 size) {
 	float r = length(q);
 	float from = job.blade.x;
 	float to = job.blade.y;
-	if (a < min(from, to) || a > max(from, to) || r > WIPER || r < 0.1) {
+	if (a < min(from, to) || a > max(from, to) || r > max(1.7, length(vec2(job.blade.z * 0.5, PIVOT))) || r < 0.1) {
 		return;
 	}
 	ivec3 here = ivec3(at, job.place.z);
@@ -79,7 +78,7 @@ void wipe(ivec2 at, ivec2 size) {
 		v.x = 0.0;
 		v.y = now;
 	}
-	v.z = job.texel.w > 0.5 ? 0.0 : min(carried * (0.25 + 0.75 * ripple(a * 5.0 + ripple(m * 6.0, 23u) * 4.0, 29u)) + 0.02 * hair, 0.09 + 0.75 * hair);
+	v.z = job.texel.w > 0.5 ? 0.0 : min(carried * (0.25 + 0.75 * ripple(a * 5.0 + ripple(m * 6.0, 23u) * 4.0, 29u)) + 0.02 * hair, 0.24 + 0.6 * hair);  // much of it at once is only spread out: the next stroke gets that
 	imageStore(film, here, v);
 }
 

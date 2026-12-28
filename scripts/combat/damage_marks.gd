@@ -15,6 +15,7 @@ var pos := PackedVector3Array()
 var radius := PackedFloat32Array()
 var depth := PackedFloat32Array()
 var type := PackedInt32Array()
+var born := PackedFloat32Array()  ## when blood came (BloodField.time): it dries
 ## A merged mark grows to cover both, up to this radius (m).
 var max_radius: float = 2.5
 
@@ -48,22 +49,27 @@ func add(p: Vector3, r: float, d: float, t: int) -> void:
 		radius.append(minf(r, max_radius))
 		depth.append(d)
 		type.append(t)
+		born.append(VfxManager.blood.time if t == Type.BLOOD else 0.0)
 		return
-	var i: int = nearest(p)
+	var i: int = nearest(p, t == Type.BLOOD)
 	var gap: float = pos[i].distance_to(p)
 	var big: float = maxf(radius[i], r)
-	pos[i] = pos[i].lerp(p, r / (r + radius[i]))
+	if t == Type.BLOOD and type[i] == t:
+		born[i] = VfxManager.blood.time
+	else:  # (blood lies in the shape its place gives it: it stays)
+		pos[i] = pos[i].lerp(p, r / (r + radius[i]))
 	radius[i] = minf(big + gap * 0.5, max_radius)
 	depth[i] = pow(pow(depth[i], 3.0) + pow(d, 3.0), 1.0 / 3.0) if t == Type.BLOOD and type[i] == t else maxf(depth[i], d)
 	if t != Type.BLOOD:  # damage shows through blood merged over it
 		type[i] = t if type[i] == Type.BLOOD else maxi(type[i], t)
 
 
-func nearest(p: Vector3) -> int:
+## The mark nearest `p`: of its own sort (blood or not) if there is one.
+func nearest(p: Vector3, wet: bool = false) -> int:
 	var best: int = -1
 	var best_d: float = INF
 	for i: int in pos.size():
-		var dd: float = pos[i].distance_squared_to(p)
+		var dd: float = pos[i].distance_squared_to(p) + (0.0 if (type[i] == Type.BLOOD) == wet else 1.0e6)
 		if dd < best_d:
 			best_d = dd
 			best = i
@@ -80,6 +86,7 @@ func repair(share: float) -> void:
 	radius = radius.slice(n)
 	depth = depth.slice(n)
 	type = type.slice(n)
+	born = born.slice(n)
 
 
 func clear() -> void:
@@ -100,6 +107,7 @@ func from_array(a: Array) -> void:
 	clear()
 	for k: int in range(0, a.size() - 5, 6):
 		add(Vector3(float(a[k]), float(a[k + 1]), float(a[k + 2])), float(a[k + 3]), float(a[k + 4]), int(a[k + 5]))
+	born.fill(0.0)  # it is long dry
 
 
 ## Uniforms for a shader working in the space `xf` maps part space into
@@ -112,5 +120,5 @@ func uniforms(xf: Transform3D = Transform3D.IDENTITY) -> Array:
 	for i: int in pos.size():
 		var p: Vector3 = xf * pos[i]
 		a[i] = Vector4(p.x, p.y, p.z, radius[i])
-		b[i] = Vector2(depth[i], float(type[i]))
+		b[i] = Vector2(depth[i], float(type[i]) + born[i])
 	return [a, b]
