@@ -1,5 +1,7 @@
 # Destruction audit (spec v2.8, milestone D0)
 
+Causes 1 to 5 below are gone since D2, D4 and D5; 6 and 7 stay as they are by the user's word (`DEVIATIONS.md`).
+
 What the building destruction was before v2.8, measured in the destruction lab, and why it looks the way the
 owner says it does: "buildings break into huge cubic chunks and everything breaks the same way".
 
@@ -8,7 +10,8 @@ flat field, hit with the four damage tiers; it films what happens and reports pi
 
     godot --headless --path . res://scenes/dev/destruction_lab.tscn -- kind=tower_glass do=0.2:t1,1.6:t3
 
-Args: `kind` (residential, tower_glass, tower_stone, tower_fins, house, office, warehouse, highway, landmark),
+Args: `kind` (residential, tower_glass, tower_stone, tower_fins, house, cottage, office, warehouse,
+shed, tank, stack, highway, landmark),
 `do=<s>:<what>,…` (`t0`–`t3`, `hit:<damage>:<radius>:<across -1..1>:<height 0..1>`, `base:<share>`), `film=<from>:<step>:<to>`,
 `cam`, `seed`, `floors`, `cells`, `time`.
 

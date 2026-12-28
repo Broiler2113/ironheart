@@ -604,13 +604,10 @@ Each entry: what the spec asked for, what was built instead, and why.
     wall cell carries its strip of floor, so it conducts span but never
     holds anything up. Columns run from the ground to the corners of a
     setback.
-22. **Collapse as sections.** Cells that lose support leave the structure
-    at once (collision, support and damage) and fall as visual sections of
-    `section_floors` floors, one band detached per frame and bands starting
-    `section_stagger` apart. Each section turns into debris chunks, dust, a
-    fog burst, damage around its footprint and more rubble when it lands, so
-    a falling building is not hundreds of rigid bodies. When the pool is at
-    its cap the oldest chunk is recycled at once rather than fading.
+22. **Collapse in one body.** (v1 text, replaced by spec v2.8.) Cells that
+    lose support leave the structure at once and fall as one `FallingPart`
+    of the kit's own fragments, which crushes, leans or racks by what it is
+    built of. Nothing that fell is recycled or faded.
     A building counts as destroyed once `destroyed_ratio` of it is left.
 23. **Breakables.** Billboards and fences (9.4) are not built: cars, lamp
     posts and trees cover the simple breakables. Thrown cars become plain
@@ -2211,6 +2208,10 @@ What the audit (B0) found, and what became of it:
   over; what they are said to rule is taken from the two that were.
 
 ### Left out of the destruction spec (user, 2026-12-28)
+
+"Don't add that, skip" (D3): no bullet holes, crack textures or stains that
+stay in the walls, no cover that wears through and lets shots pass. Bullets
+raise dust, bigger hits break pieces out, walls stop every shot until then.
 
 "In the destruction spec ignore D7, D8, D9": no toppling buildings as weapons
 with warnings and a prediction overlay, no ruin profiles, no policy and perf

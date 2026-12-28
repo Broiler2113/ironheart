@@ -327,3 +327,50 @@ func test_x8_sound_events_and_rumble_layer() -> void:
 	var large_p: ImpactProfile = ImpactDirector.get_profile(&"collapse_large")
 	assert_not_null(large_p)
 	assert_eq(large_p.audio_rumble, &"impact_rumble", "collapse_large uses LF impact_rumble layer")
+
+
+## Spec v2.8 2: the cells are only the building's arithmetic. Whatever is drawn
+## of a kit has its fragments, or a cell-sized box would vanish in one frame.
+func test_no_kit_piece_breaks_as_a_whole() -> void:
+	var kits: Dictionary[String, bool] = {}
+	for f: String in DirAccess.get_files_at("res://data/city"):
+		if f.begins_with("building_archetype_"):
+			var arch := load("res://data/city/" + f.trim_suffix(".remap")) as BuildingArchetype
+			var b: Building = autofree(Building.new())
+			b.prepare({"archetype": arch, "nx": 5, "ny": 6, "nz": 5, "seed": 2}, 5.0)
+			for p: int in Building.PART_COUNT:
+				if b._bufs[p].is_empty():
+					continue
+				for v: int in FractureSet.VARIANTS:
+					var piece: FractureSet.Piece = FractureSet.piece(arch.kit, b._piece_name(p), v)
+					assert_gte(piece.at.size(), 5, "%s %s %d" % [arch.kit, b._piece_name(p), v])
+			kits[arch.kit] = true
+	assert_gte(kits.size(), 12, "every kit was looked at")
+
+
+## And a ruin that was unloaded comes back fragment by fragment.
+func test_a_ruin_comes_back_as_it_was() -> void:
+	var city: City = _city()
+	var b: Building = _block(city, 900.0, 6)
+	WorkScheduler.enabled = false
+	b.take_hit(DamageInfo.make(600.0, DamageInfo.Type.EXPLOSIVE, b.to_global(Vector3(0.0, 9.0, b.footprint_size().y * 0.5)), Vector3.FORWARD, null), null)
+	var info: DamageInfo = DamageInfo.make(900.0, DamageInfo.Type.EXPLOSIVE, b.to_global(Vector3(4.0, 7.0, b.footprint_size().y * 0.5)), Vector3.FORWARD, null)
+	info.radius = 9.0
+	b.take_hit(info, null)
+	for _f: int in 900:
+		b._physics_process(1.0 / 60.0)
+		if not b.is_busy():
+			break
+	WorkScheduler.enabled = true
+	var was: Dictionary = b.record()
+	var wreck: Dictionary = was["wreck"]
+	assert_gt((wreck["stands"] as Dictionary).size(), 0, "some of it stands broken")
+	assert_gt((wreck["batches"] as Dictionary).size(), 0, "and some lies about")
+	var again := Building.new()
+	city.add_child(again)
+	again.setup({"archetype": b.archetype, "pos": b.position, "nx": 4, "nz": 4, "ny": 6, "seed": 3, "rot": 0.0, "record": was}, city.layout, city)
+	var now: Dictionary = again.record()
+	assert_eq(now["alive"], was["alive"], "the same rooms")
+	assert_eq(now["heap"], was["heap"], "the same heap")
+	assert_eq(now["wreck"]["stands"], wreck["stands"], "the same fragments stand")
+	assert_eq(now["wreck"]["batches"], wreck["batches"], "the same lie where they fell")
