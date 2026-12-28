@@ -289,7 +289,6 @@ charge_stun_time = 4.0
 broken_head_tracking_mult = 0.5
 gore_ref_damage = 100.0
 gore_heavy_damage = 250.0
-blood_share = 0.04
 heart_hz = 1.2
 clot_time = 9.0
 death_bursts = 6

@@ -156,6 +156,12 @@ func play_3d(id: StringName, pos: Vector3, size: float = 0.0) -> AudioStreamPlay
 	return p
 
 
+## A foot comes down in a pool of blood.
+func _squelch(at: Vector3, size: float) -> void:
+	if VfxManager.flow and VfxManager.flow.stands_at(at):
+		play_3d(&"blood_step", at, size)
+
+
 ## Keeps a looping event playing at `level` (0..1) and `pitch`; level 0
 ## fades it out and stops it. Call every frame or on change.
 func loop(id: StringName, level: float, pitch: float = 1.0) -> void:
@@ -502,7 +508,9 @@ func _monster_sound(id: StringName, size: float = 0.0) -> void:
 # --- what the game sounds like ----------------------------------------------------
 
 func _connect_events() -> void:
-	Events.mech_footstep.connect(func(_p: Vector3, _s: int) -> void: play(&"mech_footstep"))
+	Events.mech_footstep.connect(func(p: Vector3, _s: int) -> void:
+		play(&"mech_footstep")
+		_squelch(p, 1.0))
 	Events.weapon_fired.connect(func(w: StringName) -> void: _play_if(StringName("weapon_%s" % w)))
 	Events.hit_confirmed.connect(func(kind: StringName, _p: Vector3, dmg: float) -> void: _play_if(StringName("hit_%s" % kind), dmg))
 	Events.explosion.connect(func(p: Vector3, r: float, _d: float) -> void: play_3d(&"explosion", p, r))
@@ -521,7 +529,9 @@ func _connect_events() -> void:
 	Events.monster_part_broken.connect(func(_id: StringName) -> void: _monster_sound(&"monster_pain", 1000.0))
 	Events.monster_part_severed.connect(func(_id: StringName, p: Vector3) -> void: play_3d(&"monster_sever", p); _monster_sound(&"monster_pain", 2000.0))
 	Events.monster_staggered.connect(func(collapsed: bool) -> void: _monster_sound(&"monster_pain" if collapsed else &"monster_growl", 1000.0))
-	Events.monster_footstep.connect(func(p: Vector3, s: float) -> void: play_3d(&"monster_footstep", p, s))
+	Events.monster_footstep.connect(func(p: Vector3, s: float) -> void:
+		play_3d(&"monster_footstep", p, s)
+		_squelch(p, 1.6))
 	Events.monster_died.connect(func() -> void: _monster_sound(&"monster_death"))
 	Events.monster_adapted.connect(func(_c: int, _l: float) -> void: _monster_sound(&"monster_adapt", 1000.0))
 	Events.monster_landed.connect(func(p: Vector3) -> void: play_3d(&"monster_landed", p))

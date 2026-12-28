@@ -178,6 +178,7 @@ func build(damage_target: Node, stats: MonsterStats) -> void:
 		Color.from_hsv(fposmod(hue + 0.08, 1.0), 0.17, 0.23) if hue > 0.0 else Color.TRANSPARENT)
 	_variants(stats, [_hide, _belly])
 	_osteoderm = _organic(&"plate")
+	_osteoderm.set_shader_parameter(&"vein_color", Color.BLACK)  # nothing glows in horn
 	_wound = _organic(&"wound")
 	_core_mat = _organic(&"core")
 	_eye_mat = _organic(&"eye")
@@ -721,7 +722,7 @@ func _springs(delta: float) -> void:
 	var w: float = TAU * motion.tail_hz
 	_tail_vel += (w * w * (clampf(-turn * motion.tail_lag, -0.6, 0.6) - _tail_off) - 0.7 * w * _tail_vel) * delta
 	_tail_off = clampf(_tail_off + _tail_vel * delta, -0.7, 0.7)
-	var jaw_to: float = 0.9 if _jaw_broken else jaw_open * 0.65
+	var jaw_to: float = (0.9 if _jaw_broken else jaw_open * 0.65) * model.gape
 	_jaw_vel += (144.0 * (jaw_to - _jaw) - 9.6 * _jaw_vel) * delta
 	_jaw = clampf(_jaw + _jaw_vel * delta, -0.05, 1.0)
 

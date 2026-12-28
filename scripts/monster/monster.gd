@@ -233,8 +233,10 @@ func _tear_off(pieces: Array[ShellDamage.Piece], tier: int) -> void:
 		rest = fmod(rest, 1.0)
 	if cells >= 6:
 		_spray(&"fan", mid, out.normalized() if out.length_squared() > 0.01 else Vector3.UP, clampf(sqrt(cells / 25.0), 0.5, 1.8) * spray_scale())
+	var loud: float = clampf(sqrt(cells / 30.0), 0.4, 2.0)
+	AudioManager.play_3d(&"hide_tear", mid, loud)
 	if pieces.any(func(p: ShellDamage.Piece) -> bool: return p.raw):
-		AudioManager.play_3d(&"wound_burst", mid, clampf(sqrt(cells / 30.0), 0.4, 2.0))
+		AudioManager.play_3d(&"wound_burst", mid, loud)
 
 
 ## One of the pieces a blast made, a few a frame: [piece, tier, shreds, how many
@@ -275,7 +277,7 @@ func _shred(kind: SurfaceShell.Kind, at: Vector3, way: Vector3, area: float, tie
 	var vel: Vector3 = (way + Vector3.UP * 0.3 + astray) * speed + velocity
 	city.debris.launch(Transform3D(Basis.IDENTITY, from), size, vel, Color.WHITE, self, int(look[0]))
 	if wet:
-		VfxManager.squirt(from, vel, blood.draw(area * TORN_BLOOD * VfxManager.gore_scale()), 0.12, 0.1)
+		VfxManager.squirt(from, vel, area * TORN_BLOOD * VfxManager.gore_scale(), 0.12, 0.1)
 
 
 ## The shapes of torn.glb in the kaiju's own skin, for each kind of cell.
@@ -357,11 +359,9 @@ func _erupt(id: StringName, at: Vector3, out: Vector3) -> void:
 	blood.open(id, body.aim_nodes[id] as Node3D, at, (out + Vector3.UP * 0.5).normalized(), 1.6 * spray_scale())
 
 
-## A burst of blood, as much of it as the body still has to give.
 func _spray(id: StringName, at: Vector3, dir: Vector3, s: float, shooter: Vector3 = Vector3.INF) -> void:
 	if Settings.gore != Settings.Gore.OFF:
-		var want: float = BloodEmissionProfile.get_profile(id).volume * s * s
-		VfxManager.spray(id, at, dir, s, velocity, shooter, blood.draw(want))
+		VfxManager.spray(id, at, dir, s, velocity, shooter)
 
 
 ## Sprays grow with the monster (spec v2.3 8.2): 1 at 40 m tall.
@@ -436,14 +436,14 @@ func _on_part_broken(id: StringName, severed: bool, dir: Vector3) -> void:
 		Events.condition_event.emit(&"LEG_DISABLED", part_label)
 
 
-## The stump and the cut end of the falling part gush in time with the heart,
-## the part until it has run dry.
+## The stump and the cut end of the falling part gush in time with the heart
+## until they clot.
 func _sever_gore(id: StringName, limb: RigidBody3D) -> void:
 	var stump: Node3D = body.stumps[id]
 	var out_dir := Vector3(0.0, 0.4, 1.0) if id == &"tail" else Vector3(signf(stump.position.x), 0.4, -0.2)
 	var wide: float = 5.0 * spray_scale()
 	blood.open(id, stump, stump.global_position, stump.global_basis * out_dir, wide)
-	blood.open(id, limb, limb.global_position, limb.global_basis * (Vector3.FORWARD if id == &"tail" else Vector3.UP), wide * 0.6, 0.04)
+	blood.open(id, limb, limb.global_position, limb.global_basis * (Vector3.FORWARD if id == &"tail" else Vector3.UP), wide * 0.6)
 
 
 ## What its wounds let out (BloodModel): thrown in jets while the heart drives

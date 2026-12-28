@@ -362,7 +362,6 @@ wound shader opens each part by `1 - hp fraction`.
 |---|---|
 | gore_ref_damage | Damage that gives a scale-1 blood puff |
 | gore_heavy_damage | From this damage a hit adds a spray, bone shards and a ground splat |
-| blood_share | Its blood as a share of its mass (`BloodModel`: a 71 m kaiju holds about 180 m3); no more ever comes out |
 | heart_hz | Heartbeats a second its wounds surge with |
 | clot_time | Seconds until a wound has closed to a third (big ones take longer) |
 | death_bursts, death_burst_interval | Death: wounds burst open one by one (the third tears a limb off) |
@@ -1568,13 +1567,13 @@ The blood share is 0.375: 15,000 sustained and 56,250 at peak on Medium
 
 ## Blood — `data/vfx/sprays/<id>.tres` (`BloodEmissionProfile`)
 
-Spec v2.9 2 and 3. `VfxManager.spray(id, pos, dir, scale, carry, shooter,
-volume)` throws a burst: `scale` is the wound and the hit's energy (the
-monster passes its height over 40 m times the hit's); its volume grows with
+Spec v2.9 2 and 3. `VfxManager.spray(id, pos, dir, scale, carry, shooter)` throws a
+burst: `scale` is the wound and the hit's energy (the monster passes its height over 40 m times the hit's); its volume grows with
 the square, its speed with the square root. What flies are parcels
 (`BloodGouts`), what lies are marks (`BloodField`), what runs, drips and
-pools is `BloodFlow`; the sum is always what was poured. `BloodModel` says
-how much a body has left and lets its wounds bleed by the `arterial` jet.
+pools is `BloodFlow`; the sum is always what was poured. `BloodModel` keeps
+a body's wounds, which bleed by the `arterial` jet until they clot; the body
+itself never runs dry.
 Gore Off removes all of it; Reduced halves it, throws no `gush` or `slug`,
 no jet over 20 m, and lets nothing run. Try them in
 `scenes/dev/blood_lab.tscn`. Profiles: `arterial` (every open wound),

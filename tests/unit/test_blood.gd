@@ -150,7 +150,7 @@ func test_pools_join_and_spread() -> void:
 	assert_lte(_mark(0, 16), BloodFlow.pool_width(1.0) + 0.001, "as far as there is blood for it")
 
 
-func test_a_body_holds_only_so_much() -> void:
+func test_wounds_pulse_and_clot_but_a_body_never_runs_dry() -> void:
 	var stats := load("res://data/monster/monster_stats.tres") as MonsterStats
 	var b := BloodModel.new(stats)
 	var node := Node3D.new()
@@ -163,19 +163,17 @@ func test_a_body_holds_only_so_much() -> void:
 		low = minf(low, b.flow(b.wounds[0]))
 		b.tick(1.0 / 60.0)
 	assert_gt(high, low * 2.0, "it comes in heartbeats")
-	assert_lt(b.left, b.full, "and out of what the body has")
 	b.open(&"core", node, Vector3(1.0, 0.0, 0.0), Vector3.UP, 1.0)
 	assert_eq(b.wounds.size(), 1, "a hit in a wound opens it further")
-	var out: float = 0.0
-	for i: int in 60 * 120:
-		b._beat = 0.25  # at its height, so that only clotting and pressure tell
-		for e: Array in b.tick(1.0 / 60.0):
-			out += e[1]
-	assert_true(b.wounds.is_empty(), "it clots")
-	assert_lt(out, b.full, "a body never bleeds more than it has")
-	for i: int in 200:
-		b.draw(b.full)
-	assert_lt(b.pressure(), 0.1, "emptied, nothing drives it any more")
+	var outs: Array[float] = [0.0, 0.0]
+	for n: int in 2:  # the second time as much as the first
+		for i: int in 60 * 120:
+			b._beat = 0.25  # at its height, so that only clotting tells
+			for e: Array in b.tick(1.0 / 60.0):
+				outs[n] += e[1]
+		assert_true(b.wounds.is_empty(), "it clots")
+		b.open(&"core", node, Vector3(1.0, 0.0, 0.0), Vector3.UP, 7.0)
+	assert_gt(outs[1], outs[0] * 0.8)
 
 
 func test_gore_settings() -> void:
@@ -250,24 +248,21 @@ func test_wounds_severings_and_deaths_bleed() -> void:
 		Combat.hit(eye, DamageInfo.make(7.0, DamageInfo.Type.KINETIC, eye.global_position, Vector3.FORWARD, null))
 	assert_between(_grew(before, &"exit"), 1, 5, "bullets add up to a spray")
 	before = VfxManager.spawned.duplicate()
-	var left: float = m.blood.left
+	var poured: float = VfxManager.gouts.poured
 	m.kill_part(&"left_arm")
 	assert_eq(_grew(before, &"curtain"), 1)
 	assert_eq(_grew(before, &"chunk_shower"), 1)
-	assert_lt(m.blood.left, left, "all of it comes out of the body")
-	var own: int = 0
-	for w: Dictionary in m.blood.wounds:
-		own += int(float(w["own"]) >= 0.0)
-	assert_eq(own, 1, "the torn-off arm bleeds what it has itself, the stump the body's")
+	assert_gt(VfxManager.gouts.poured, poured)
+	assert_true(m.blood.wounds.any(func(w: Dictionary) -> bool: return w["node"] is RigidBody3D), "the torn-off arm bleeds too")
 	m.model.phase = 4
 	before = VfxManager.spawned.duplicate()
 	m.kill_part(&"core")
 	assert_true(m.dead)
 	assert_eq(_grew(before, &"curtain"), 1)
 	assert_eq(_grew(before, &"blood_storm"), 1 if m.stats.size_class == &"large" else 0, "a Large death rains blood")
-	left = m.blood.left
+	poured = VfxManager.gouts.poured
 	await wait_physics_frames(30)
-	assert_lt(m.blood.left, left, "a corpse goes on bleeding")
+	assert_gt(VfxManager.gouts.poured, poured, "a corpse goes on bleeding")
 
 
 func _grew(before: Dictionary, id: StringName) -> int:

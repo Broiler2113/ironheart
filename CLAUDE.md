@@ -402,7 +402,7 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   runs); pass `--fixed-fps 60` to `capture.sh` for one-shot effects, or a
   slow software frame skips their whole life.
 - v2.9 physical blood: wound -> parcels -> what they land on. `VfxManager.spray(id,
-  pos, dir, scale, carry, shooter, volume)` lets off a `BloodEmissionProfile`
+  pos, dir, scale, carry, shooter)` lets off a `BloodEmissionProfile`
   (`data/vfx/sprays/<id>.tres`), `squirt` one parcel. `BloodGouts`
   (`VfxManager.gouts`) flies parcels on the CPU (drag, wind, gravity; none is
   ever dropped, they wait) and draws each as 48 drops (`blood_drops.gdshader`);
@@ -413,8 +413,8 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   knows of blood. All shapes come from `blood_shapes.gdshaderinc` (the same
   numbers on CPU and GPU, `BloodGouts.pattern`): never a drawn splat sprite.
   Volumes are m3 and add up (`BloodLab.balance`, `test_blood`). `BloodModel`
-  is a monster's supply: `Monster._spray` draws bursts from it, `open` makes
-  a wound that bleeds until it clots or is empty. Kaiju and crowds bleed (the
+  keeps a monster's wounds: `open` makes one that bleeds until it clots. A body
+  never runs dry (the user's word against the spec). Kaiju and crowds bleed (the
   user's word against the spec), machines never. All blood is one dark colour
   (`blood_profile.tres`). Look at it in `scenes/dev/blood_lab.tscn`.
   On the mech: `Mech.splash_blood` (a BLOOD damage mark, drawn by

@@ -88,3 +88,4 @@ materials = {
 &"TailEnd": &"skin",
 &"Body": &"skin"
 }
+gape = 0.25

@@ -18,3 +18,6 @@ extends Resource
 @export var sockets: Dictionary[StringName, Vector3] = {}
 ## Mesh name -> material slot (skin, plate, eye, core, bone, wound).
 @export var materials: Dictionary[StringName, StringName] = {}
+## How far the jaw may swing: 1 with a mouth that was cut open; without one the
+## skin between snout and jaw would stretch into a sheet.
+@export var gape: float = 1.0

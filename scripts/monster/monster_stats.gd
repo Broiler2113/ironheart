@@ -151,9 +151,8 @@ extends Resource
 @export var gore_ref_damage: float
 ## Hits from this much damage add bone shards, a spray and a ground splat.
 @export var gore_heavy_damage: float
-## Its blood (BloodModel): the share of its mass, its heartbeats a second and
-## how long (s) a wound takes to clot to a third.
-@export var blood_share: float
+## Its blood (BloodModel): its heartbeats a second and how long (s) a wound
+## takes to clot to a third.
 @export var heart_hz: float
 @export var clot_time: float
 ## Death: wounds burst open one by one, then the body topples sideways.

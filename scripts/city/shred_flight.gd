@@ -125,6 +125,7 @@ func _look(s: Shred) -> bool:
 		return true
 	var up: Vector3 = n if n.y >= 0.5 else Vector3.UP
 	s.lies = Basis(Quaternion(Vector3.UP, up)) * s.lies
+	AudioManager.play_3d(&"flesh_land", where, s.lies.get_scale().x)
 	var rest: Vector3 = to_local(where) + up * DebrisRegistry.half_height(s.lies) * 0.7
 	var over: Vector3 = rest - at(s, t)
 	var f: Flock = _flocks[s.look]

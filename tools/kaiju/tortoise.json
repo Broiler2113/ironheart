@@ -6,7 +6,7 @@
   "tortoise4"
  ],
  "voxel": 0.004,
- "tris": 120000,
+ "tris": 120000, "gape": 0.25,
  "height": 30.0,
  "joints": {
   "Pelvis": [

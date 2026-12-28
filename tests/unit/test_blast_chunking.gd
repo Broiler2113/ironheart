@@ -203,7 +203,7 @@ func test_small_shreds_fly_off_bleed_and_stay() -> void:
 	var m: Monster = _monster()
 	await wait_physics_frames(2)
 	var pool: DebrisPool = (GameState.city as City).debris
-	var held: float = m.blood.left
+	var poured: float = VfxManager.gouts.poured
 	_block(Vector3(600.0, 400.0, 4.0), m.global_basis.z * 60.0 + Vector3.UP * 200.0)  # a wall they fly against
 	_bomb(m, &"core", 900.0, 14.0)
 	await wait_physics_frames(3)
@@ -213,7 +213,7 @@ func test_small_shreds_fly_off_bleed_and_stay() -> void:
 	assert_eq(pool.registry.active, made)
 	assert_eq(pool.shreds.flying(), made)
 	assert_eq(pool.active_count(), 0, "none needs a body")
-	assert_lt(m.blood.left, held, "the blood that flies with them is the kaiju's own")
+	assert_gt(VfxManager.gouts.poured, poured, "blood flies with them")
 	await wait_until(func() -> bool: return pool.registry.active == 0, 25.0)
 	assert_eq(pool.registry.baked, made, "every one lies there for good")
 	var longest: float = 0.0

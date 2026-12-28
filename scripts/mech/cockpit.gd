@@ -690,8 +690,9 @@ func break_random() -> void:
 
 
 func wipe() -> void:
+	var smears: bool = glass_state.blood > 0.04
 	if glass_state.start_wipe():
-		AudioManager.play(&"wiper")
+		AudioManager.play(&"wiper_wet" if smears else &"wiper")
 
 
 func _exit_tree() -> void:

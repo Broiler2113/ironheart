@@ -569,7 +569,7 @@ void fragment() {
 	}
 	// Glowing fluid: thin veins in the open flesh of badly hurt parts.
 	float vein = 1.0 - smoothstep(0.0, 0.035, abs(noise(p * 3.1 + 7.0) - 0.5));
-	float glow = vein * smoothstep(0.45, 0.9, d) * open * gore;
+	float glow = vein * smoothstep(0.45, 0.9, d) * open * gore * (1.0 - smoothstep(0.02, 0.2, torn));  // what a blast lays bare is only meat
 	emit += vein_color * glow * by_night * (0.8 + 0.6 * detail);
 	col = mix(col, vein_color * 0.8, glow * 0.4 * by_night * life);
 

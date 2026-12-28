@@ -1158,8 +1158,9 @@ radii = %s
 tips = %s
 sockets = %s
 materials = %s
+gape = %.2f
 """ % (ID, ID, SPEC["plan"], H, gdict({b: "%.4f" % r for b, r in radii.items()}), gdict(tip_out), gdict(sock_out),
-       gdict(mats))
+       gdict(mats), SPEC.get("gape", 1.0))
 open(os.path.join(ROOT, "data/monster/models/%s.tres" % ID), "w").write(tres)
 print("DERIVED", ID, "tris", sum(len(o.data.polygons) for o, _ in pieces.values()), "pieces",
       {n: len(o.data.polygons) for n, (o, _) in pieces.items()})

@@ -64,6 +64,7 @@ func land(at: Vector3, up: Vector3, way: Vector3, volume: float, size: float, sp
 	var wall: bool = up.y < 0.7
 	var held: float = minf(volume, PI * pow(spread * 0.5 + size * 2.0, 2.0) / down * (SOAK[&"wall"] if wall else SOAK[&"ground"]))
 	landed += held
+	AudioManager.play_3d(&"blood_splash", at, pow(volume, 1.0 / 3.0))
 	volume -= held
 	if up.y >= FLAT:
 		_gather(at, up, volume)
@@ -87,6 +88,11 @@ func land(at: Vector3, up: Vector3, way: Vector3, volume: float, size: float, sp
 		var o: Vector3 = Vector3(d.x, d.y, d.z) * spread
 		o -= flight * (o.dot(up) / minf(flight.dot(up), -0.12))
 		_run(at + o, up, volume / many, size * d.w * 0.55)
+
+
+## Whether a foot set down `at` steps into a pool.
+func stands_at(at: Vector3) -> bool:
+	return _pools.any(func(a: Dictionary) -> bool: return (a["at"] as Vector3).distance_to(at) < float(a["wide"]) + 1.0)
 
 
 func _near(at: Vector3) -> bool:

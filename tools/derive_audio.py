@@ -35,7 +35,8 @@ MONO = ("destruction", "monsters")  # played in 3D; the rest are the cockpit's
 # What lands or goes off: every layer starts at its hardest moment, so that the sound hits with the picture
 HITS = ("stomp", "monster_footstep", "monster_landed", "explosion", "hazard_explosion", "weapon_siege_cannon", "weapon_grenade_launcher", "weapon_napalm_lobber",
     "weapon_gauss", "weapon_rail_driver", "weapon_hand_cannon", "weapon_equalizer", "weapon_thunder_cannon",
-    "air_slam", "hit_weak", "shield_block", "emp_hit", "body_hit", "monster_sever")
+    "air_slam", "hit_weak", "shield_block", "emp_hit", "body_hit", "monster_sever",
+    "blood_splash", "hide_tear", "flesh_land", "blood_step")
 RASP = "tremolo=f=61:d=0.55"  # a throat that rattles
 
 # folder -> sound -> (variants, seconds, layers)
@@ -83,6 +84,7 @@ SFX = {
         "glass_crack": (6, 0.6, [("crack_crunch", (0.98, 0.76, 1.44, 2.1, 2.99), 1.1, 0.8), ("ice_break", (4.06, 5.68, 1.02, 6.25, 10.48, 6.52), 1.0, 1.0)]),
         "glass_splat": (6, 0.7, [(("wet_splat", "splatter", "splatter"), (0.0, 2.6, 13.77), (0.8, 0.6, 0.5), 1.0), (("squish_stabs", "gore_splat"), (10.56, 0.21), 0.8, 0.6)]),
         "wiper": (1, 1.6, [("wipers", 0.3, 1.0, 1.0)]),
+        "wiper_wet": (2, 1.6, [("wipers", 0.3, 1.0, 1.0), ("crawl1", (1.05, 8.5), 0.7, 0.45), ("crawl2", (0.3, 2.0), 0.7, 0.35, 0.7)]),
         "repair_start": (1, 0.9, [("ratchet", 0.65, 0.9, 1.0), ("clamp", 2.27, 1.1, 0.5)]),
         "repair_done": (1, 1.0, [("ui_done", 0.14, 0.9, 1.0), ("clamp", 2.27, 1.0, 0.8)]),
     },
@@ -132,6 +134,10 @@ SFX = {
         "monster_pain": (3, 1.7, [("dino_scream", 0.08, 0.6, 1.0), ("dragon_scream", 0.0, 0.6, 0.7), ("angry_pig", (2.28, 0.0, 4.8), 0.45, 0.5)]),
         "monster_sever": (1, 1.8, [("carcass", 6.9, 0.7, 1.0), ("gore_splat", 0.78, 0.7, 0.9), ("bones", 2.76, 0.6, 0.8, 0.05), ("dragon_scream", 0.0, 0.6, 0.5, 0.1)]),
         "wound_burst": (6, 1.6, [("gore_splat", (0.0, 0.78, 0.93), 0.55, 1.0), (("carcass", "squish_stabs", "juicy_meat"), (6.9, 10.56, 1.74), 0.6, 0.7), (("splatter", "wet_splat", "splatter"), (2.6, 0.0, 13.77), 0.6, 0.8, 0.12), ("squirt", 0.0, 0.6, 0.5, 0.08)]),
+        "blood_splash": (6, 1.0, [("splatter", (0.0, 2.57, 5.08, 13.75, 17.02, 21.82), 0.62, 1.0), (("wet_splat", "mud_splat", "gore_splat"), (0.0, 0.0, 0.95), 0.6, 0.8)]),
+        "blood_step": (4, 0.9, [("squishes", (63.55, 46.8, 28.1, 69.0), 0.6, 0.8), (("mud_splat", "wet_splat"), 0.0, 0.5, 1.0), ("splatter", (2.57, 13.75, 0.0, 17.02), 0.6, 0.4)]),
+        "hide_tear": (6, 1.1, [("carcass", (6.92, 7.62, 2.2, 53.3, 51.5, 12.3), 0.6, 1.0), (("crack_crunch", "bones", "crack_crunch", "bones"), (0.98, 3.34, 2.98, 5.2), 0.6, 0.6), (("gore_splat", "juicy_meat"), (0.0, 1.78), 0.6, 0.7)]),
+        "flesh_land": (6, 0.6, [(("mud_splat", "juicy_meat", "wet_splat"), (0.0, 1.78, 0.0), (0.7, 0.8, 0.8), 1.0), ("squish_stabs", (4.96, 17.0, 23.86, 33.98), 0.8, 0.6)]),
         "monster_death": (1, 5.0, [("dying_breath", 1.45, 0.65, 1.0), ("cave_scream", 0.55, 0.55, 0.8), ("huge_steps", 2.55, 0.8, 0.8, 3.0)]),
         "monster_landed": (1, 3.0, [("huge_steps", 5.1, 0.65, 1.0), ("falling_rock", 3.44, 0.42, 1.0), ("bomb", 0.0, 0.42, 0.9), ("collapse_loud", 0.4, 0.65, 0.7, 0.05), ("debris_fall", 0.0, 0.7, 0.45, 0.25)]),
         "monster_footstep": (6, 1.5, [("huge_steps", (5.1, 7.66), 0.9, 1.0), ("falling_rock", (1.27, 2.86, 3.44, 1.7, 2.2, 3.98), 0.6, 0.8), (("bomb", "cannon_boom"), 0.0, 0.6, 0.6), ("gravel", (0.0, 1.1, 2.4, 1.7), 0.8, 0.3, 0.05)]),

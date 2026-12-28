@@ -2167,8 +2167,9 @@ What the audit (B0) found, and what became of it:
   sheet of street marks. None of it knew how much blood there was, and each
   surface had its own look. All of that art is deleted. `test_blood` fails when a
   shader samples a blood picture again.
-- **A kaiju holds 4 % of its mass in blood, not 1.2 %** (`BloodModel`): at the
-  spec's share a 71 m body ran dry after two wounds.
+- **A kaiju's blood is endless** (`BloodModel`), by the user's word against the
+  spec's finite supply ("Make blood infinite then, don't reserve it"): in bot
+  fights a 71 m body was empty after 20 s. Wounds still pulse and clot.
 - **Crowds bleed too**, by the user's word against the spec ("No I want crowds
   with the new physical system"), with 0.09 m3 a person: with a real 5 litres
   nothing would be seen from a cockpit 26 m up. Far from the eye

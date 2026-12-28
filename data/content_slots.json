@@ -4523,6 +4523,61 @@
       "category": "audio",
       "fallback_path": "res://data/audio/sound_bank.tres",
       "manifest_ids": [
+        "authored_sfx_cockpit"
+      ],
+      "path": "res://assets/audio/sfx/cockpit/wiper_wet_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.wiper_wet",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_monsters"
+      ],
+      "path": "res://assets/audio/sfx/monsters/flesh_land_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.flesh_land",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_monsters"
+      ],
+      "path": "res://assets/audio/sfx/monsters/hide_tear_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.hide_tear",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_monsters"
+      ],
+      "path": "res://assets/audio/sfx/monsters/blood_step_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.blood_step",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_monsters"
+      ],
+      "path": "res://assets/audio/sfx/monsters/blood_splash_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.blood_splash",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
         "authored_sfx_monsters"
       ],
       "path": "res://assets/audio/sfx/monsters/monster_death.wav",
