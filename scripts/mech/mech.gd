@@ -618,6 +618,7 @@ func _break_through(delta: float) -> void:
 			if body.mounts[i]:
 				contact.add(body.mounts[i].root, Vector3.ZERO, body.mounts[i].muzzle.position, 0.8)
 	_wading -= delta
+	contact.rams = velocity.length() >= stats.plow_min_speed
 	if contact.touch(delta, velocity) == 0:
 		return
 	if _wading <= 0.0:

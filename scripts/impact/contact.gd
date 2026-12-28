@@ -29,6 +29,7 @@ var reach: float  ## m from the body's foot to its furthest limb
 var limbs: Array[Limb] = []
 var broke: int = 0  ## cells so far
 var at := Vector3.ZERO  ## where the last one was
+var rams: bool = false  ## its hull itself runs into walls (a dash: PlowRule)
 var _near: Array[Building] = []
 var _spans: PackedVector4Array = []  ## around each of them: x, z, radius, top
 var _wait: float = 0.0
@@ -93,6 +94,8 @@ func touch(delta: float, velocity: Vector3) -> int:
 			continue
 		var part := l.node.get_parent() as Area3D
 		if part and part.collision_layer == 0:  # torn off
+			continue
+		if rams and l.node.get_parent() == body:
 			continue
 		var xf: Transform3D = l.node.global_transform
 		var size: float = l.radius * xf.basis.x.length()
