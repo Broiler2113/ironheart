@@ -1,0 +1,102 @@
+class_name FractureSet
+extends RefCounted
+## Spec v2.8 3: how a kit's pieces break (tools/fracture_bake.py): per piece
+## and variant the drawn fragments and, for the CPU, where each one is and how
+## much of the piece it holds.
+
+const VARIANTS: int = 4
+const PATH: String = "res://assets/models/city/broken_%s.%s"
+const FAR: float = 0.14  ## m: the error at which the plainly cut version stands in (Viewport.mesh_lod_threshold)
+
+static var _pieces: Dictionary[String, Piece] = {}
+static var _kits: Dictionary[String, bool] = {}
+static var _mats: Dictionary[String, ShaderMaterial] = {}
+
+
+## One way one piece breaks.
+class Piece:
+	var mesh: ArrayMesh = null
+	var at: PackedVector3Array = PackedVector3Array()  ## the fragments' middles, in kit cells (Building.KIT_CELL)
+	var share: PackedFloat32Array = PackedFloat32Array()  ## of the piece's volume
+	var size: PackedFloat32Array = PackedFloat32Array()  ## longest side (m)
+	var low: int = 0  ## all fragments, as bits: the first 24
+	var high: int = 0  ## the rest
+
+
+## A piece of a kit ("panel", …). The towers' floors and pillars are the apartments' own.
+static func piece(kit: String, piece_name: String, variant: int) -> Piece:
+	prewarm(kit)
+	var key: String = "%s:%s_%d" % [kit, piece_name, variant]
+	return _pieces[key] if _pieces.has(key) else piece("apartments", piece_name, variant)
+
+
+## All pieces of a kit at once (behind the loading screen: Building.prewarm).
+static func prewarm(kit: String) -> void:
+	if _kits.has(kit):
+		return
+	_kits[kit] = true
+	var data: Dictionary = (load(PATH % [kit, "json"]) as JSON).data
+	var root: Node = (load(PATH % [kit, "glb"]) as PackedScene).instantiate()
+	var meshes: Dictionary[String, ArrayMesh] = {}
+	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
+		meshes[String(n.name)] = (n as MeshInstance3D).mesh as ArrayMesh
+	for node: String in data:
+		var p := Piece.new()
+		var total: float = 0.0
+		for s: Dictionary in data[node] as Array:
+			var a: Array = s["at"]
+			var h: Array = s["half"]
+			var v: float = maxf(float(s["volume"]), float(h[0]) * float(h[1]) * float(h[2]) * 2.0)
+			p.at.append(Vector3(float(a[0]), float(a[1]), float(a[2])))
+			p.share.append(v)
+			p.size.append(float(h[0]) * 2.0)
+			total += v
+		for i: int in p.share.size():
+			p.share[i] /= total
+			if i < 24:
+				p.low |= 1 << i
+			else:
+				p.high |= 1 << (i - 24)
+		p.mesh = _mesh(meshes[node], meshes[node + "_far"])
+		_pieces["%s:%s" % [kit, node]] = p
+	root.free()
+
+
+## The piece with its plainly cut version as its level of detail.
+static func _mesh(near: ArrayMesh, far: ArrayMesh) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for si: int in near.get_surface_count():
+		var mat: String = near.surface_get_material(si).resource_name
+		var a: Array = near.surface_get_arrays(si)
+		var lods: Dictionary = {}
+		for fi: int in far.get_surface_count():
+			if far.surface_get_material(fi).resource_name != mat:
+				continue
+			var b: Array = far.surface_get_arrays(fi)
+			var first: int = (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+			var idx: PackedInt32Array = b[Mesh.ARRAY_INDEX]
+			for k: int in idx.size():
+				idx[k] += first
+			for k: int in Mesh.ARRAY_MAX:
+				if k != Mesh.ARRAY_INDEX and a[k] != null and b[k] != null:
+					a[k].append_array(b[k])
+			lods[FAR] = idx
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], lods, near.surface_get_format(si) & (0xFFF << Mesh.ARRAY_FORMAT_CUSTOM_BASE))  # what the four custom arrays hold
+		out.surface_set_material(si, _material(mat))
+	return out
+
+
+static func _material(name: String) -> ShaderMaterial:
+	if not _mats.has(name):
+		var sm := ShaderMaterial.new()
+		if name == "core":
+			sm.shader = load("res://shaders/core_wreck.gdshader") as Shader
+			for map: String in ["albedo", "normal", "orm"]:
+				sm.set_shader_parameter(map + "_tex", load("res://assets/models/city/wreck_%s.jpg" % map))
+		else:
+			var own: ShaderMaterial = Building.kit_shader(name.trim_prefix("kit_"))
+			sm.shader = load(own.shader.resource_path.replace("_facade", "_wreck")) as Shader
+			for u: Dictionary in own.shader.get_shader_uniform_list():
+				sm.set_shader_parameter(u["name"] as String, own.get_shader_parameter(u["name"] as String))
+		_mats[name] = sm
+	return _mats[name]

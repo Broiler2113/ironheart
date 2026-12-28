@@ -3460,8 +3460,25 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "e2de1473f9ff6a3a087b9c896bd0eaa43cd92e439e0db11e8eb423597d08f30d",
+      "sha256": "889c47b6aba47a1638cbea376e8e079e2009b2920ec81b42733bee63b8591e00",
       "local_paths": [
+        "assets/models/city/beacon.glb",
+        "assets/models/city/broken_apartments.glb",
+        "assets/models/city/broken_apartments.json",
+        "assets/models/city/broken_dam.glb",
+        "assets/models/city/broken_dam.json",
+        "assets/models/city/broken_factory.glb",
+        "assets/models/city/broken_factory.json",
+        "assets/models/city/broken_fins.glb",
+        "assets/models/city/broken_fins.json",
+        "assets/models/city/broken_glass.glb",
+        "assets/models/city/broken_glass.json",
+        "assets/models/city/broken_house.glb",
+        "assets/models/city/broken_house.json",
+        "assets/models/city/broken_rubble.glb",
+        "assets/models/city/broken_stone.glb",
+        "assets/models/city/broken_stone.json",
+        "assets/models/city/glass_shards.glb",
         "assets/models/city/hlod_facades.png",
         "assets/models/city/kit_apartments.glb",
         "assets/models/city/kit_apartments_albedo.jpg",
@@ -3556,9 +3573,12 @@
         "assets/models/city/rubble_concrete_orm.jpg",
         "assets/models/city/rubble_modular_electricity_poles_pieces_arm_1k.jpg",
         "assets/models/city/rubble_modular_electricity_poles_pieces_diff_1k.jpg",
-        "assets/models/city/rubble_modular_electricity_poles_pieces_nor_gl_1k.jpg"
+        "assets/models/city/rubble_modular_electricity_poles_pieces_nor_gl_1k.jpg",
+        "assets/models/city/wreck_albedo.jpg",
+        "assets/models/city/wreck_normal.jpg",
+        "assets/models/city/wreck_orm.jpg"
       ],
-      "modifications": "tools/derive_city_kit.py: the facade kits' window, door and plain wall modules cut into 5 x 3 m cell pieces (side strips cut from the wall, Solidify thickness, the wall laid flat as the slab); roof dressing from the air conditioner, a utility pole preset and the wooden bucket on four poles; street props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels placed; the rubble chunk is a scanned rock cut flat and dressed in poured and broken concrete. Decimated to budgets. Towers: cell pieces cut in relief after the facade sheets' depth maps, backed with the kit's walls.",
+      "modifications": "tools/derive_city_kit.py: the facade kits' window, door and plain wall modules cut into 5 x 3 m cell pieces (side strips cut from the wall, Solidify thickness, the wall laid flat as the slab); roof dressing from the air conditioner, a utility pole preset and the wooden bucket on four poles; street props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels placed; the rubble chunk is a scanned rock cut flat and dressed in poured and broken concrete. Decimated to budgets. Towers: cell pieces cut in relief after the facade sheets' depth maps, backed with the kit's walls. tools/fracture_bake.py: broken_<kit>, every piece in four ways of breaking (seed 28; rebar in the concrete), wreck_* its insides.",
       "used_in_slots": [
         "city.building.dam",
         "city.building.highway",
@@ -3601,10 +3621,12 @@
         "ph_grey_roof_tiles",
         "ph_roof_tiles_14",
         "ph_concrete_layers_02",
+        "ph_rust_coarse_01",
         "ph_Barrel_01",
         "ac_leaking001",
         "ph_rock_07",
-        "ph_rubble"
+        "ph_rubble",
+        "ph_factory_brick"
       ]
     },
     {
@@ -9385,6 +9407,30 @@
       "provenance": "sourced",
       "derived_from": [],
       "sha256": "e12d0c6c54c3fb96a46bb9ff37cb0b4c0092924c2a3f366946ca0bc26140ba15"
+    },
+    {
+      "id": "ph_rust_coarse_01",
+      "name": "Rust Coarse 01",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/rust_coarse_01",
+      "author": "Dimitrios Savva, Rico Cilliers",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-28",
+      "sha256": "6237d6432917bb82177b2ad6a990e7c897a093af5ce11c79f6692808361bba98",
+      "local_paths": [
+        "assets/_source/ph_rust_coarse_01/rust_coarse_01_diff_1k.jpg",
+        "assets/_source/ph_rust_coarse_01/rust_coarse_01_nor_gl_1k.jpg",
+        "assets/_source/ph_rust_coarse_01/rust_coarse_01_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; the metal slice of wreck_*.jpg by tools/fracture_bake.py.",
+      "used_in_slots": [
+        "city.fracture.patterns"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     }
   ]
 }

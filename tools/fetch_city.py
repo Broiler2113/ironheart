@@ -43,9 +43,9 @@ OGA_MODELS = [
 TOWERS = {"glass": "Facade023B", "stone": "Facade025B", "fins": "Facade021B"}
 # Poly Haven texture set -> the kit whose walls or roofs it is (tools/derive_city_kit.py WEAR).
 SETS = {"weathered_plank_siding": "house", "old_stone_wall": "house", "clay_roof_tiles_03": "house", "grey_roof_tiles": "house",
-    "roof_tiles_14": "house", "concrete_layers_02": "dam"}
+    "roof_tiles_14": "house", "concrete_layers_02": "dam", "rust_coarse_01": "wreck"}
 SOURCES = (["ph_" + p for p in MODELS] + [m[0] for m in OGA_MODELS] + ["ac_" + a.lower() for a in TOWERS.values()]
-    + ["ph_" + p for p in SETS] + ["ph_Barrel_01", "ac_leaking001", "ph_rock_07", "ph_rubble"])
+    + ["ph_" + p for p in SETS] + ["ph_Barrel_01", "ac_leaking001", "ph_rock_07", "ph_rubble", "ph_factory_brick"])
 OUT = os.path.join("assets", "models", "city")
 # Slot -> the derived file it binds (all of them city_kit).
 BIND = {
@@ -89,11 +89,39 @@ def main() -> None:
         urls = [files[m]["1k"]["jpg"]["url"] for m in ("Diffuse", "nor_gl", "arm")]
         paths = [keep(u, os.path.join(SRC, "ph_" + pid, os.path.basename(u))) for u in urls]
         entries["ph_" + pid] = entry("ph_" + pid, pid, "texture", paths, paths, "1K diffuse, nor_gl and arm maps, unmodified; slices of "
-            "kit_%s_*.jpg by tools/derive_city_kit.py." % style, ["city.building." + style])
+            "kit_%s_*.jpg by tools/derive_city_kit.py." % style, ["city.building." + style] if style != "wreck" else ["city.fracture.patterns"])
         print("set", pid)
+    wreck()
     manifest["entries"] = list(entries.values())
     json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=2)
     open(MANIFEST, "a").write("\n")
+
+
+# What shows where a piece broke (tools/fracture_bake.py CORE): the set's files up to the map's name, its mean brightness (linear).
+INSIDE = [("ph_rubble/rubble", 0.3), ("ph_factory_brick/factory_brick", 0.16), ("ph_weathered_plank_siding/weathered_plank_siding", 0.17),
+    ("ph_rust_coarse_01/rust_coarse_01", 0.05)]
+
+
+def wreck() -> None:
+    """wreck_<map>.jpg, slices of 512 px: concrete, brick, wood and steel as they are inside."""
+    n = 512
+    for k in ("albedo", "normal", "orm"):
+        strip = Image.new("RGB", (n, n * len(INSIDE)))
+        for i, (stem, tone) in enumerate(INSIDE):
+            read = lambda m: Image.open(os.path.join(SRC, stem + "_%s_1k.jpg" % m)).convert("RGB").resize((n, n), Image.BOX)
+            if k == "orm" and not os.path.exists(os.path.join(SRC, stem + "_arm_1k.jpg")):
+                a = Image.merge("RGB", (read("ao").getchannel(0), read("rough").getchannel(0), Image.new("L", (n, n))))
+            else:
+                a = read({"albedo": "diff", "normal": "nor_gl", "orm": "arm"}[k])
+            if k == "albedo":  # to its tone (gamma 2.2 is close enough for a mean)
+                mean = sum(((v / 255.0) ** 2.2) * w for v, w in zip(a.resize((1, 1), Image.BOX).getpixel((0, 0)), (0.2126, 0.7152, 0.0722)))
+                a = a.point(lambda v, g=(tone / mean) ** (1 / 2.2): min(255, round(v * g)))
+            strip.paste(a, (0, n * i))
+        path = os.path.join(ROOT, OUT, "wreck_%s.jpg" % k)
+        strip.save(path, quality=90)
+        if not os.path.exists(path + ".import"):
+            open(path + ".import", "w").write("[remap]\n\nimporter=\"2d_array_texture\"\ntype=\"CompressedTexture2DArray\"\n\n[params]\n\n"
+                "compress/mode=2\nmipmaps/generate=true\nmipmaps/limit=-1\nslices/horizontal=1\nslices/vertical=%d\n" % len(INSIDE))
 
 
 def facade(style: str, asset: str) -> list:
@@ -136,7 +164,8 @@ def derived() -> None:
             "props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a "
             "canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels "
             "placed; the rubble chunk is a scanned rock cut flat and dressed in poured and broken concrete. Decimated to budgets. Towers: cell pieces cut in relief after the "
-            "facade sheets' depth maps, backed with the kit's walls.",
+            "facade sheets' depth maps, backed with the kit's walls. tools/fracture_bake.py: broken_<kit>, every piece in "
+            "four ways of breaking (seed 28; rebar in the concrete), wreck_* its insides.",
         "used_in_slots": sorted(BIND), "approval": "approved", "provenance": "derived", "derived_from": SOURCES,
     }
     slots = json.load(open(SLOTS, encoding="utf-8"))

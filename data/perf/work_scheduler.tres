@@ -9,6 +9,7 @@ budgets_ms = {
 &"detach": 0.35,
 &"integrity": 1.0,
 &"rubble": 0.3,
-&"shell": 0.5
+&"shell": 0.5,
+&"wreck": 0.8
 }
 default_ms = 0.5

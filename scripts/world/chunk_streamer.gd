@@ -386,8 +386,8 @@ func _prepare(c: Chunk) -> void:
 	var specs: Array = []
 	c.prepared.resize(c.buildings.size())
 	for i: int in range(c.built, c.buildings.size()):
-		if c.records.has(i) and float(c.tops.get(i, 1.0)) <= 0.0:
-			continue  # nothing left standing
+		if c.records.has(i) and float(c.tops.get(i, 1.0)) <= 0.0 and not (c.records[i] as Dictionary).has("wreck"):
+			continue  # nothing left of it
 		var spec: Dictionary = c.data["buildings"][i]
 		if c.records.has(i):
 			spec = spec.duplicate()

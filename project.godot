@@ -1354,3 +1354,7 @@ ambient_now={
 "type": "float",
 "value": 0.0
 }
+wreck_now={
+"type": "float",
+"value": 0.0
+}

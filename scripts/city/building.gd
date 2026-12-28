@@ -26,8 +26,7 @@ const FLAT_LOD: float = 0.15  ## m: the error at which a tower's relief goes (Vi
 const CONCRETE := Color(0.62, 0.6, 0.57)
 const TURNS: Array[float] = [0.0, -PI * 0.5, PI, PI * 0.5]  ## to face each of BuildingGrid.DIRS
 const VERGE: float = 1.1  ## a pitched roof's end cells are this much longer (derive_city_kit.py)
-## Instance colour multipliers per damage stage: intact, cracked, rebar.
-const STAGE_TINT: Array[Color] = [Color(1.0, 1.0, 1.0), Color(0.72, 0.7, 0.68), Color(0.5, 0.38, 0.32)]
+const BUCKLED := Color(0.5, 0.38, 0.32)  ## the colour of a column that gives way
 ## Effects spawned per hit at most (a big blast kills many cells at once).
 const FX_PER_HIT: int = 4
 ## Ordered staged collapse timeline (spec v2.1 4.5).
@@ -98,6 +97,8 @@ var _dust_pulsed: bool = false
 var structure: MaterialDef = null
 var facade: MaterialDef = null
 var stress: StressGraph = null
+var wreck: Wreckage = null  ## what is broken of it (made at the first blow)
+var _bites: Array[Array] = []  ## [cell, the blow's place, its radius]: fragments still to come off
 ## Columns that failed under load, sections that toppled (tests, F3).
 var failed_columns: int = 0
 var toppled: int = 0
@@ -128,6 +129,8 @@ func setup(spec: Dictionary, p_layout: CityLayout, p_city: City) -> void:
 		_hurt = PackedInt32Array()
 	for i: int in _burst_windows:  # a restored record's
 		_shatter(i)
+	if (spec.get("record", {}) as Dictionary).has("wreck"):
+		_restore_wreck(spec["record"] as Dictionary)
 	_build_props()
 	_rebuild_collision()
 	_add_occluder()
@@ -236,7 +239,7 @@ func outline() -> PackedVector2Array:
 
 ## Sections still waiting or falling, or collision still to rebuild.
 func is_busy() -> bool:
-	return not _queue.is_empty() or not _sections.is_empty() or _collision_dirty
+	return not _queue.is_empty() or not _sections.is_empty() or _collision_dirty or not _bites.is_empty()
 
 
 # --- damage -----------------------------------------------------------------------
@@ -251,8 +254,13 @@ func take_hit(info: DamageInfo, _collider: Object) -> int:
 		p += (global_basis.inverse() * info.direction).normalized() * 0.3
 	var killed: PackedInt32Array = grid.damage(p, info.radius, info.amount * info.building_mult * archetype.weakness, layout.blast_core)
 	_show_stages(grid.hurt)
+	for i: int in grid.hurt:
+		if _stage[i] > 0:
+			_bites.append([i, p, info.radius])
+	if not grid.hurt.is_empty():
+		set_physics_process(true)
 	if not killed.is_empty():
-		_on_cells_destroyed(killed, info.position)
+		_on_cells_destroyed(killed, info.position, info.radius)
 	if not grid.torn.is_empty():  # the rim of a big blast comes down in one piece per few floors
 		VfxManager.spawn(&"debris_dust", info.position, Vector3.UP, info.radius / 10.0)
 		collapse(grid.torn)
@@ -260,15 +268,14 @@ func take_hit(info: DamageInfo, _collider: Object) -> int:
 	return DamageInfo.Hit.BUILDING
 
 
-## Damage stages: cracked cells darken, exposed rebar turns rust-dark, with
-## a puff of dust as a cell gets worse.
+## Damage stages: a cracked cell loses its panes, then fragments (_bite),
+## with a puff of dust as it gets worse.
 func _show_stages(cells: PackedInt32Array, puff: bool = true) -> void:
 	for i: int in cells:
 		var s: int = grid.stage(i, layout.stage_cracked_below, layout.stage_rebar_below)
 		if s <= _stage[i] or _main[i] < 0 or _mmi[_part[i]] == null:
 			continue
 		_stage[i] = s
-		_mmi[_part[i]].multimesh.set_instance_color(_main[i], _cell_color(i) * STAGE_TINT[s])
 		if grid.type[i] == BuildingGrid.Cell.WALL and not _burst_windows.has(i):
 			_shatter(i)
 		if s == 2 and puff:
@@ -297,13 +304,14 @@ func plow(at: Vector3, dir: Vector3, radius: float, top: float) -> int:
 	return killed.size()
 
 
-func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3) -> void:
+func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3, radius: float = 0.0) -> void:
 	_drop_occluder()
 	_drop_roof_dressing(killed)
+	var blow: Vector3 = to_local(from)
 	var fx: int = 0
 	var gas: bool = false
 	for i: int in killed:
-		_hide_cell(i)
+		_bites.append([i, blow, radius])
 		var at: Vector3 = to_global(grid.center(i))
 		var m: MaterialDef = _material_of(i)
 		if fx < FX_PER_HIT and m != null:
@@ -331,10 +339,138 @@ func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3) -> void:
 		if not gas and grid.coords(i).y == 0 and _rng.randf() < layout.gas_line_chance:
 			gas = true
 			city.start_fire(at, grid.cell.x, layout.gas_line_fire_time)
+	_let_go(killed)
 	Events.building_damaged.emit(self, killed.size())
 	_collision_dirty = true
 	city.queue_integrity(self)
 	set_physics_process(true)
+
+
+# --- what is broken of it (spec v2.8 2-4) ------------------------------------------
+
+func _wreckage() -> Wreckage:
+	if wreck == null:
+		wreck = Wreckage.new()
+		wreck.name = "Wreckage"
+		var fp: Vector2 = footprint_size()
+		wreck.setup(archetype.kit, grid.cell, AABB(Vector3(-fp.x * 0.5, 0.0, -fp.y * 0.5), Vector3(fp.x, height() + grid.cell.y * 2.0, fp.y)), {
+			&"look": Vector4(worn.x, worn.y, 0.0, 0.0), &"paint": Vector4(base_color.r, base_color.g, base_color.b, base_color.a),
+			&"heap": _heap(), &"lit_chance": 0.0} as Dictionary[StringName, Variant])
+		add_child(wreck)
+	return wreck
+
+
+## The rubble heap as the wreckage's shaders know it.
+func _heap() -> Vector4:
+	var f: Vector2 = footprint_size() * 0.5
+	return Vector4(f.x + RUBBLE_MARGIN, f.y + RUBBLE_MARGIN, rubble_height, global_rotation.y)
+
+
+## The kit's piece that part `p` is drawn with.
+func _piece_name(p: int) -> String:
+	return KIT_PIECES[p] if p != Part.PANEL or archetype.windows_per_cell > 0 else "wall"
+
+
+## A cell's piece (slot: the cell; + the grid's size: its roof) changes over
+## to its fragments, all of them still there. False: there is none.
+func _stand(slot: int) -> bool:
+	if _wreckage().stands(slot):
+		return true
+	var n: int = grid.size()
+	var i: int = slot % n
+	var p: int = _roof_on(i).x if slot >= n else _part[i]
+	var k: int = _roof[i] if slot >= n else _main[i]
+	if k < 0 or _mmi[p] == null:
+		return false
+	var mm: MultiMesh = _mmi[p].multimesh
+	var xf: Transform3D = mm.get_instance_transform(k)
+	if xf.basis.x == Vector3.ZERO:
+		return false  # gone before
+	var custom: Color = mm.get_instance_custom_data(k)
+	mm.set_instance_transform(k, _hidden)
+	wreck.stand(slot, _piece_name(p), xf, fposmod(custom.r, 1.0), custom.a > 0.5)
+	return true
+
+
+## What a blow at `at` takes off cell `i`: as much as it lost of its strength,
+## the nearest fragments first. Of a cell that is gone, stumps still hang on
+## to its neighbours.
+func _bite(i: int, at: Vector3, r: float) -> void:
+	var n: int = grid.size()
+	var dead: bool = not grid.is_alive(i)
+	var share: float = 2.0 if dead else clampf(0.95 - grid.hp[i] / grid.max_hp[i], 0.0, 0.7)
+	var c: Vector3 = grid.center(i)
+	var holds: Array[Vector3] = []
+	if dead:
+		holds = _live_sides(i)
+	var stump := func(p: Vector3) -> bool:
+		if p.distance_to(at) < r * 0.5:
+			return false
+		for d: Vector3 in holds:
+			if absf(d.dot(grid.cell)) * 0.5 - (p - c).dot(d) < 0.7 + 0.6 * sin(p.x * 3.1 + p.y * 2.3 + p.z * 4.7):
+				return true
+		return false
+	var vel: Vector3 = _blown(i, at, r)
+	if _stand(i):
+		wreck.strip(i, at, share, vel, 0.0, stump if not holds.is_empty() else Callable())
+	if (dead or share > 0.5) and _stand(i + n):
+		wreck.strip(i + n, at, share, vel, 0.0)
+
+
+## The sides on which cell `i` has a neighbour that stands.
+func _live_sides(i: int) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var c: Vector3i = grid.coords(i)
+	for d: Vector3i in [Vector3i.UP, Vector3i.DOWN, Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]:
+		var q: Vector3i = c + d
+		if grid.inside(q.x, q.y, q.z) and grid.is_alive(grid.idx(q.x, q.y, q.z)):
+			out.append(Vector3(d))
+	return out
+
+
+## Stumps that hung on to one of `cells` come down once nothing holds them.
+func _let_go(cells: PackedInt32Array) -> void:
+	if wreck == null:
+		return
+	for i: int in cells:
+		var c: Vector3i = grid.coords(i)
+		for d: Vector3i in [Vector3i.UP, Vector3i.DOWN, Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK]:
+			var q: Vector3i = c + d
+			if not grid.inside(q.x, q.y, q.z):
+				continue
+			var j: int = grid.idx(q.x, q.y, q.z)
+			if wreck.stands(j) and not grid.is_alive(j) and _live_sides(j).is_empty():
+				wreck.fell(j, _loose(j), 0.0)
+
+
+## How fragments fly from a blow at `at` (building space): out of the wall
+## they were in, away from it, up. World axes.
+func _blown(i: int, at: Vector3, r: float) -> Vector3:
+	var hard: float = 0.6 + r / 14.0
+	var v: Vector3 = (grid.center(i) - at).normalized() * _rng.randf_range(0.0, 5.0) + Vector3.UP * _rng.randf_range(0.5, 5.0)
+	var side: int = _outward(i).x
+	if side >= 0:
+		var d: Vector2i = BuildingGrid.DIRS[side]
+		v += Vector3(d.x, 0.0, d.y) * _rng.randf_range(2.0, 9.0)
+	return global_basis * v * hard
+
+
+## And those that only lost their hold.
+func _loose(i: int) -> Vector3:
+	var v := Vector3(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-0.5, 0.5), _rng.randf_range(-1.0, 1.0))
+	var side: int = _outward(i).x
+	if side >= 0:
+		v += Vector3(BuildingGrid.DIRS[side].x, 0.0, BuildingGrid.DIRS[side].y) * _rng.randf_range(0.3, 2.5)
+	return global_basis * v
+
+
+func _restore_wreck(from: Dictionary) -> void:
+	_rubble_volume = float(from["rubble"])
+	rubble_height = float(from["heap"])
+	_wreckage().restore(from["wreck"] as Dictionary)
+	_rebuild_rubble()
+	for slot: int in wreck._standing:
+		_hide_slot(slot)
 
 
 func _material_of(i: int) -> MaterialDef:
@@ -420,6 +556,10 @@ func burst_count() -> int:
 func record() -> Dictionary:
 	var r: Dictionary = grid.record()
 	r["windows"] = _burst_windows.keys()
+	if wreck != null:
+		r["wreck"] = wreck.record()
+		r["rubble"] = _rubble_volume
+		r["heap"] = rubble_height
 	return r
 
 
@@ -500,7 +640,7 @@ func _show_buckling() -> void:
 			continue
 		_buckled[i] = true
 		if _main[i] >= 0 and _mmi[_part[i]] != null:
-			_mmi[_part[i]].multimesh.set_instance_color(_main[i], _cell_color(i) * STAGE_TINT[2])
+			_mmi[_part[i]].multimesh.set_instance_color(_main[i], _cell_color(i) * BUCKLED)
 		if not fx:  # one puff a pass, after the slice: effects cost more than the solve
 			fx = true
 			VfxManager.spawn.call_deferred(structure.break_effect, to_global(grid.center(i)), Vector3.UP, structure.break_scale * 0.6)
@@ -709,6 +849,11 @@ func _probed_physics_process(delta: float) -> void:
 		_queued_bands += 1
 		WorkScheduler.charge(&"detach", Time.get_ticks_usec() - t0)
 	_update_sections(delta)
+	while not _bites.is_empty() and WorkScheduler.allow(&"wreck"):
+		var t1: int = Time.get_ticks_usec()
+		var b: Array = _bites.pop_back()
+		_bite(b[0] as int, b[1] as Vector3, b[2] as float)
+		WorkScheduler.charge(&"wreck", Time.get_ticks_usec() - t1)
 	if _collision_dirty:
 		_collision_wait -= 1
 		if _collision_wait <= 0 and WorkScheduler.allow(&"colliders"):
@@ -716,7 +861,7 @@ func _probed_physics_process(delta: float) -> void:
 	if _queue.is_empty() and _sections.is_empty():
 		_queued_bands = 0
 		_settle()
-		if not _collision_dirty and _cascade.is_empty() and _restress <= 0.0:
+		if not _collision_dirty and _cascade.is_empty() and _restress <= 0.0 and _bites.is_empty():
 			set_physics_process(false)
 
 
@@ -741,11 +886,18 @@ func _detach(cells: PackedInt32Array, order: int) -> void:
 	var lists: Array = []
 	for p: int in PART_COUNT:
 		lists.append([])
+	var held: Array[Array] = []  # [part, transform in the section, look]: what goes to bits when it lands
 	for i: int in cells:
-		if _main[i] >= 0:
-			(lists[_part[i]] as Array).append(_main[i])
-		if _roof[i] >= 0:
-			(lists[_roof_on(i).x] as Array).append(_roof[i])
+		for slot: int in [i, i + grid.size()]:
+			var p: int = _part[i] if slot == i else _roof_on(i).x
+			var k: int = _main[i] if slot == i else _roof[i]
+			if wreck != null and wreck.stands(slot):  # what was broken before comes down by itself
+				wreck.fell(slot, _loose(i), 0.0)
+			elif k >= 0 and _mmi[p] != null:
+				var xf: Transform3D = _mmi[p].multimesh.get_instance_transform(k)
+				if xf.basis.x != Vector3.ZERO:
+					(lists[p] as Array).append(k)
+					held.append([p, off * xf, fposmod(_mmi[p].multimesh.get_instance_custom_data(k).r, 1.0), _outward(i).x >= 0 or slot != i])
 		var prop: Node3D = _props.get(i) as Node3D
 		if prop:
 			_props.erase(i)
@@ -765,6 +917,7 @@ func _detach(cells: PackedInt32Array, order: int) -> void:
 		mmi.multimesh = mm
 		_style(mmi, p)
 		node.add_child(mmi)
+	_let_go(cells)
 	var ang: float = _rng.randf_range(0.0, TAU)
 	var pre_left: float = maxf(_pre_fall_duration() - _timeline_t, 0.0)
 	_sections.append({
@@ -773,6 +926,7 @@ func _detach(cells: PackedInt32Array, order: int) -> void:
 		"delay": pre_left + float(order) * layout.section_stagger,
 		"start_y": lowest,
 		"cells": cells.size(),
+		"held": held,
 		"axis": Vector3(cos(ang), 0.0, sin(ang)),
 		"spin": _rng.randf_range(0.04, 0.22),
 		"half": Vector2(hi.x - lo.x + grid.cell.x, hi.y - lo.y + grid.cell.z) * 0.5,
@@ -809,6 +963,7 @@ func _update_sections(delta: float) -> void:
 		node.rotate(s["axis"] as Vector3, float(s["spin"]) * delta)
 		if node.position.y <= rubble_height:
 			_land(s)
+			_burst(s)
 			node.queue_free()
 			_sections.remove_at(k)
 
@@ -901,6 +1056,22 @@ func _land(s: Dictionary) -> void:
 	_rebuild_rubble()
 
 
+## A section goes to bits where it struck: its walls and roofs fly and lie
+## about, of its floors every third (the others are the heap).
+func _burst(s: Dictionary) -> void:
+	var node: Node3D = s["node"]
+	var hard: float = clampf(sqrt(maxf(float(s["start_y"]), 1.0)) * 0.2, 0.4, 2.0)
+	var n: int = 0
+	for h: Array in s["held"] as Array:
+		n += 1
+		if not bool(h[3]) and n % 3 != 0:
+			continue
+		var xf: Transform3D = node.transform * (h[1] as Transform3D)
+		var out := Vector3(xf.origin.x - node.position.x, 0.0, xf.origin.z - node.position.z).normalized()
+		var vel: Vector3 = (out * _rng.randf_range(1.5, 9.0) + Vector3.UP * _rng.randf_range(0.0, 4.0)) * hard
+		_wreckage().burst(_piece_name(h[0] as int), xf, h[2] as float, global_basis * vel, 0.0)
+
+
 ## Once nothing is falling: enter settle stage, mark destroyed at
 ## destroyed_ratio, free visuals when nothing is left. (Aftershocks come
 ## from the collapse profile through the ImpactDirector.)
@@ -978,6 +1149,7 @@ func _rebuild_rubble() -> void:
 	shape.points = pts
 	(_rubble.get_child(0) as CollisionShape3D).shape = shape
 	(_rubble.get_child(1) as MeshInstance3D).scale = Vector3((f.x + RUBBLE_MARGIN) * 2.0, rubble_height, (f.y + RUBBLE_MARGIN) * 2.0)
+	_wreckage().set_look(&"heap", _heap())
 
 
 ## Corners of a frustum: base half-extents, top half-extents, height.
@@ -1188,11 +1360,13 @@ func _debris_color() -> Color:
 	return CONCRETE.lerp(wall, 0.3).darkened(0.14 * float(_rng.randi() % 3))
 
 
-func _hide_cell(i: int) -> void:
-	if _main[i] >= 0 and _mmi[_part[i]]:
-		_mmi[_part[i]].multimesh.set_instance_transform(_main[i], _hidden)
-	if _roof[i] >= 0 and _mmi[_roof_on(i).x]:
-		_mmi[_roof_on(i).x].multimesh.set_instance_transform(_roof[i], _hidden)
+## The whole piece of a slot (see _stand) is no longer drawn.
+func _hide_slot(slot: int) -> void:
+	var i: int = slot % grid.size()
+	var p: int = _part[i] if slot < grid.size() else _roof_on(i).x
+	var k: int = _main[i] if slot < grid.size() else _roof[i]
+	if k >= 0 and _mmi[p]:
+		_mmi[p].multimesh.set_instance_transform(k, _hidden)
 
 
 # --- roof props -------------------------------------------------------------------
@@ -1234,7 +1408,8 @@ static func prewarm() -> void:
 	_rubble_material()
 	for kit: String in BuildingArchetype.KIT_ALBEDO:
 		load(KIT_PATH % kit)
-		_kit_shader(kit)
+		kit_shader(kit)
+		FractureSet.prewarm(kit)
 	# Every archetype's pieces at the grid's size (merging a piece and its LODs
 	# takes a millisecond or two: too long for the streamer's main-thread steps).
 	var size: float = (load("res://data/city/city_layout.tres") as CityLayout).cell_size
@@ -1338,10 +1513,10 @@ static func _with_flat_lod(from: ArrayMesh, c: Vector3) -> ArrayMesh:
 ## shader.
 static func _kit_material(m: Material) -> Material:
 	var n: String = m.resource_name if m != null else ""
-	return _kit_shader(n.trim_prefix("kit_")) if n.begins_with("kit_") else _facade()
+	return kit_shader(n.trim_prefix("kit_")) if n.begins_with("kit_") else _facade()
 
 
-static func _kit_shader(kit: String) -> ShaderMaterial:
+static func kit_shader(kit: String) -> ShaderMaterial:
 	if not _kit_mats.has(kit):
 		var sm := ShaderMaterial.new()
 		var sheet: bool = BuildingArchetype.SHEETS.has(kit)

@@ -1,0 +1,291 @@
+class_name Wreckage
+extends Node3D
+## Spec v2.8: what is broken of a building, in its own fragments
+## (FractureSet): what still stands of a damaged cell, and what came off, on
+## its way or lying for good where it fell. A fragment's whole flight follows
+## from the numbers its cell's instance keeps (shaders/wreck.gdshaderinc), so
+## a lying ruin costs nothing but its drawing. Nothing here is ever deleted.
+
+const FLOATS: int = 20  ## an instance: transform, COLOR, INSTANCE_CUSTOM
+const STANDS: float = 1.0e9  ## INSTANCE_CUSTOM.w of what still stands
+const LIES: float = -1.0e6  ## and of what a saved record holds: down long ago
+const PULL: float = 14.0  ## m/s² on all rubble, as in the shader: a little over nature's, or it seems to float at this size
+
+static var now: float = 0.0  ## s of play (global wreck_now)
+static var _ticked: int = -1
+
+
+## A cell's piece with fragments missing.
+class Standing:
+	var piece: FractureSet.Piece = null
+	var batch: Batch = null
+	var index: int = 0
+	var xf: Transform3D = Transform3D.IDENTITY
+	var look: float = 0.0
+	var low: int = 0
+	var high: int = 0
+	var gone: float = 0.0  ## share of its volume
+
+
+## The instances of one variant of one piece.
+class Batch:
+	var node: MultiMeshInstance3D = null
+	var data: PackedFloat32Array = PackedFloat32Array()
+	var count: int = 0
+	var spare: PackedInt32Array = PackedInt32Array()
+	var dirty: bool = false
+
+
+var kit: String = ""
+var fit: Vector3 = Vector3.ONE  ## the grid's cell in kit cells
+var flown: int = 0  ## cells' worth of fragments let go so far (tests)
+var _looks: Dictionary[StringName, Variant] = {}  ## instance uniforms of every batch
+var _batches: Dictionary[String, Batch] = {}
+var _standing: Dictionary[int, Standing] = {}
+var _box: AABB = AABB()  ## everything drawn lies in it
+
+
+## `box`: the building's own room.
+func setup(p_kit: String, cell: Vector3, box: AABB, looks: Dictionary[StringName, Variant]) -> void:
+	kit = p_kit
+	fit = Vector3(cell.x / Building.KIT_CELL.x, cell.y / Building.KIT_CELL.y, cell.x / Building.KIT_CELL.x)
+	_box = box.grow(6.0)
+	_looks = looks
+	_looks[&"fit"] = Vector4(fit.x, fit.y, fit.z, 1.0 if kit == "dam" else 0.0)
+
+
+func _process(_delta: float) -> void:
+	var probe_t0: int = PerfProbe.start()
+	tick()
+	for b: Batch in _batches.values():
+		if b.dirty:
+			b.dirty = false
+			b.node.multimesh.buffer = b.data
+			b.node.multimesh.visible_instance_count = b.count
+	PerfProbe.stop(&"wreckage.process", probe_t0)
+
+
+## The clock of all wreckage, once a frame.
+static func tick() -> void:
+	var f: int = Engine.get_process_frames()
+	if f == _ticked:
+		return
+	_ticked = f
+	now += (Engine.get_main_loop() as SceneTree).root.get_process_delta_time()
+	RenderingServer.global_shader_parameter_set(&"wreck_now", now)
+	RenderingServer.global_shader_parameter_set(&"ambient_time", GameState.shader_time)
+
+
+func set_look(id: StringName, value: Variant) -> void:
+	_looks[id] = value
+	for b: Batch in _batches.values():
+		b.node.set_instance_shader_parameter(id, value)
+
+
+func stands(slot: int) -> bool:
+	return _standing.has(slot)
+
+
+func standing_count() -> int:
+	return _standing.size()
+
+
+## A cell's piece, whole until `strip` takes from it. `sky`: it lies under the sky.
+func stand(slot: int, piece_name: String, xf: Transform3D, look: float, sky: bool) -> void:
+	var s := Standing.new()
+	var variant: int = absi(hash(Vector2(look, slot))) % FractureSet.VARIANTS
+	s.piece = FractureSet.piece(kit, piece_name, variant)
+	s.batch = _batch(piece_name, variant, s.piece)
+	s.index = _new_instance(s.batch)
+	s.xf = xf
+	s.look = clampf(look, 0.0, 0.999) + (2.0 if sky else 0.0)
+	s.low = s.piece.low
+	s.high = s.piece.high
+	_standing[slot] = s
+	_write(s.batch, s.index, xf, Color(0.0, 0.0, 0.0, 0.0), Color(s.low, s.high, s.look, STANDS))
+
+
+## The fragments of `slot` nearest to `p` (building space) come off until
+## `share` of its volume is gone; those `keep` says yes to (their places in
+## building space) stay. Returns the share that came off now.
+func strip(slot: int, p: Vector3, share: float, vel: Vector3, ground: float, keep: Callable = Callable()) -> float:
+	var s: Standing = _standing.get(slot)
+	if s == null or s.gone >= share:
+		return 0.0
+	var order: Array[Vector2] = []
+	for i: int in s.piece.at.size():
+		if (s.low >> i & 1) if i < 24 else (s.high >> (i - 24) & 1):
+			var at: Vector3 = s.xf * (s.piece.at[i] * fit)
+			if not keep.is_valid() or not keep.call(at):
+				order.append(Vector2(at.distance_squared_to(p), i))
+	order.sort()
+	var low: int = 0
+	var high: int = 0
+	var off: float = 0.0
+	for o: Vector2 in order:
+		if s.gone + off >= share:
+			break
+		var i: int = int(o.y)
+		off += s.piece.share[i]
+		if i < 24:
+			low |= 1 << i
+		else:
+			high |= 1 << (i - 24)
+	if off <= 0.0:
+		return 0.0
+	s.gone += off
+	s.low &= ~low
+	s.high &= ~high
+	_launch(s.batch, s.xf, s.look, low, high, vel, ground)
+	if s.low == 0 and s.high == 0:
+		_drop(slot, s)
+	else:
+		var wound: Vector3 = s.xf.affine_inverse() * p
+		_write(s.batch, s.index, s.xf, Color(wound.x, wound.y, wound.z, minf(s.gone * 1.6, 1.0)) if kit != "dam" else Color(s.xf.origin.x, s.xf.origin.y, 0.0, 0.0),
+			Color(s.low, s.high, s.look, STANDS))
+	return off
+
+
+## All that is left of `slot` comes down.
+func fell(slot: int, vel: Vector3, ground: float) -> void:
+	var s: Standing = _standing.get(slot)
+	if s != null:
+		_launch(s.batch, s.xf, s.look, s.low, s.high, vel, ground)
+		_drop(slot, s)
+
+
+## A whole piece goes to bits at `xf` (building space).
+func burst(piece_name: String, xf: Transform3D, look: float, vel: Vector3, ground: float) -> void:
+	var variant: int = absi(hash(Vector2(look, xf.origin.x + xf.origin.z * 3.0))) % FractureSet.VARIANTS
+	var p: FractureSet.Piece = FractureSet.piece(kit, piece_name, variant)
+	_launch(_batch(piece_name, variant, p), xf, clampf(look, 0.0, 0.999), p.low, p.high, vel, ground)
+
+
+func _launch(b: Batch, xf: Transform3D, look: float, low: int, high: int, vel: Vector3, ground: float) -> void:
+	flown += 1
+	var up: float = maxf(xf.origin.y - ground, 0.0)
+	var t: float = (absf(vel.y) + sqrt(vel.y * vel.y + 2.0 * PULL * up)) / PULL
+	var far: float = Vector2(vel.x, vel.z).length() * t * 1.7 + 8.0
+	var to := AABB(Vector3(xf.origin.x - far, minf(xf.origin.y, 0.0) - 4.0, xf.origin.z - far), Vector3(far * 2.0, absf(xf.origin.y) + 16.0, far * 2.0))
+	if not _box.encloses(to):
+		_box = _box.merge(to)
+		for o: Batch in _batches.values():
+			o.node.multimesh.custom_aabb = _box
+	_write(b, _new_instance(b), xf, Color(_pair(vel.x / 64.0, vel.z / 64.0), vel.y, _pair(xf.origin.x / 256.0, xf.origin.z / 256.0), ground - xf.origin.y),
+		Color(low, high, look, now))
+
+
+## Two numbers of -1 to 1 in one float (apart() in the shader).
+static func _pair(a: float, b: float) -> float:
+	return roundf((clampf(a, -1.0, 1.0) + 1.0) * 2047.5) * 4096.0 + roundf((clampf(b, -1.0, 1.0) + 1.0) * 2047.5)
+
+
+func _drop(slot: int, s: Standing) -> void:
+	_standing.erase(slot)
+	s.batch.spare.append(s.index)
+	_write(s.batch, s.index, s.xf, Color(0.0, 0.0, 0.0, 0.0), Color(0.0, 0.0, 0.0, STANDS))
+
+
+func _batch(piece_name: String, variant: int, p: FractureSet.Piece) -> Batch:
+	var key: String = "%s:%d" % [piece_name, variant]
+	var b: Batch = _batches.get(key)
+	if b != null:
+		return b
+	b = Batch.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = p.mesh
+	mm.custom_aabb = _box
+	b.node = MultiMeshInstance3D.new()
+	b.node.name = "Broken_%s_%d" % [piece_name, variant]
+	b.node.multimesh = mm
+	for id: StringName in _looks:
+		b.node.set_instance_shader_parameter(id, _looks[id])
+	add_child(b.node)
+	_batches[key] = b
+	return b
+
+
+func _new_instance(b: Batch) -> int:
+	if not b.spare.is_empty():
+		var i: int = b.spare[-1]
+		b.spare.resize(b.spare.size() - 1)
+		return i
+	if b.count == b.node.multimesh.instance_count:
+		var room: int = maxi(b.count * 2, 16)
+		b.data.resize(room * FLOATS)
+		b.node.multimesh.instance_count = room
+	b.count += 1
+	return b.count - 1
+
+
+func _write(b: Batch, i: int, t: Transform3D, color: Color, custom: Color) -> void:
+	var o: int = i * FLOATS
+	var d: PackedFloat32Array = b.data
+	d[o] = t.basis.x.x
+	d[o + 1] = t.basis.y.x
+	d[o + 2] = t.basis.z.x
+	d[o + 3] = t.origin.x
+	d[o + 4] = t.basis.x.y
+	d[o + 5] = t.basis.y.y
+	d[o + 6] = t.basis.z.y
+	d[o + 7] = t.origin.y
+	d[o + 8] = t.basis.x.z
+	d[o + 9] = t.basis.y.z
+	d[o + 10] = t.basis.z.z
+	d[o + 11] = t.origin.z
+	d[o + 12] = color.r
+	d[o + 13] = color.g
+	d[o + 14] = color.b
+	d[o + 15] = color.a
+	d[o + 16] = custom.r
+	d[o + 17] = custom.g
+	d[o + 18] = custom.b
+	d[o + 19] = custom.a
+	b.data = d
+	b.dirty = true
+
+
+# --- saved with the building's chunk ---------------------------------------------------
+
+func record() -> Dictionary:
+	var out: Dictionary = {"box": _box, "stands": {}, "batches": {}}
+	for slot: int in _standing:
+		var s: Standing = _standing[slot]
+		out["stands"][slot] = [s.batch.node.name, s.index, s.low, s.high, s.gone]
+	for key: String in _batches:
+		var b: Batch = _batches[key]
+		var d: PackedFloat32Array = b.data.slice(0, b.count * FLOATS)
+		for i: int in b.count:
+			if d[i * FLOATS + 19] < STANDS * 0.5:
+				d[i * FLOATS + 19] = LIES
+		out["batches"][key] = d
+	return out
+
+
+func restore(from: Dictionary) -> void:
+	_box = from["box"]
+	for key: String in from["batches"]:
+		var part: PackedStringArray = key.split(":")
+		var b: Batch = _batch(part[0], int(part[1]), FractureSet.piece(kit, part[0], int(part[1])))
+		b.data = (from["batches"][key] as PackedFloat32Array).duplicate()
+		b.count = floori(b.data.size() / float(FLOATS))
+		b.node.multimesh.instance_count = b.count
+		b.dirty = true
+	for slot: int in from["stands"]:
+		var a: Array = from["stands"][slot]
+		var part: PackedStringArray = (a[0] as String).trim_prefix("Broken_").rsplit("_", true, 1)
+		var s := Standing.new()
+		s.piece = FractureSet.piece(kit, part[0], int(part[1]))
+		s.batch = _batches["%s:%s" % [part[0], part[1]]]
+		s.index = a[1]
+		s.low = a[2]
+		s.high = a[3]
+		s.gone = a[4]
+		var o: int = s.index * FLOATS
+		var d: PackedFloat32Array = s.batch.data
+		s.xf = Transform3D(Basis(Vector3(d[o], d[o + 4], d[o + 8]), Vector3(d[o + 1], d[o + 5], d[o + 9]), Vector3(d[o + 2], d[o + 6], d[o + 10])), Vector3(d[o + 3], d[o + 7], d[o + 11]))
+		s.look = d[o + 18]
+		_standing[slot] = s

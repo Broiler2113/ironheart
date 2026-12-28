@@ -32,7 +32,7 @@ const ALL: int = 1 << 30
 ## each piece's box scales.
 class Look:
 	var mesh: Mesh = null
-	var mat: Material = null  ## null: rubble, tinted by its colour
+	var mat: Material = null
 	var soft: bool = false  ## flesh: flies without a body (ShredFlight), never breaks, hurts nobody
 
 
@@ -61,15 +61,15 @@ var _hurt: Dictionary = {}  ## mech -> when (s) a chunk or section last hurt it
 var _shed: Array[Node] = []  ## what shed each chunk (it does not hurt them)
 var _order: Array[int] = []  ## active bodies, oldest first
 var _queue: Array[Dictionary] = []  ## spawns waiting for a body
-var _mats: Dictionary = {}  ## rgba32 -> material (a handful of facade tints)
-## The pieces' and the rebar's real meshes (tools/derive_city_kit.py: broken
-## concrete and a threaded bolt fitted to the unit cube, scaled to each box).
+## Broken concrete (tools/fracture_bake.py: several lumps in one mesh, of which
+## shaders/chunk.gdshader draws one) and a threaded bolt as the rebar
+## (tools/derive_city_kit.py), fitted to the unit cube, scaled to each box.
+const CHUNK_PATH: String = "res://assets/models/city/broken_rubble.glb"
 const RUBBLE_PATH: String = "res://assets/models/city/rubble.glb"
-## The concrete's and the bolt's texture mean albedo: tints divide by them.
-const CHUNK_ALBEDO := Color(0.61, 0.57, 0.54)
+## The bolt's texture mean albedo: its tint divides by it.
 const BOLT_ALBEDO := Color(0.47, 0.45, 0.42)
 var _mesh: Mesh = null
-var _rubble_mat: StandardMaterial3D = null
+var _rubble_mat: ShaderMaterial = null
 var _cell_mmi: Dictionary = {}  ## cell -> MultiMeshInstance3D (small pieces)
 var _block_mmi: Dictionary = {}  ## block -> {what: MultiMeshInstance3D}: twice the look, and one more for big pieces
 var _cell_body: Dictionary = {}  ## cell -> body RID
@@ -107,8 +107,12 @@ func setup(p_cap: int, p_layout: CityLayout) -> void:
 	registry.slope = cfg.heap_slope
 	set_meta(&"rubble", true)  # what the mech's slide collisions read
 	set_notify_transform(true)
-	_mesh = MeshUtil.from_scene(RUBBLE_PATH, "chunk")
-	add_look(_mesh, null, false)
+	_mesh = MeshUtil.from_scene(CHUNK_PATH, "chunk")
+	_rubble_mat = ShaderMaterial.new()
+	_rubble_mat.shader = load("res://shaders/chunk.gdshader") as Shader
+	for map: String in ["albedo", "normal", "orm"]:
+		_rubble_mat.set_shader_parameter(map + "_tex", load("res://assets/models/city/wreck_%s.jpg" % map))
+	add_look(_mesh, _rubble_mat, false)
 	shreds.landed = _shred_landed
 	add_child(shreds)
 	_life.resize(cap)
@@ -126,6 +130,7 @@ func setup(p_cap: int, p_layout: CityLayout) -> void:
 		b.collision_mask = Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.MECH_BODY | Layers.MONSTER_BODY | Layers.DEBRIS | Layers.RUBBLE
 		b.contact_monitor = true
 		b.max_contacts_reported = 2
+		b.gravity_scale = Wreckage.PULL / 9.8
 		b.continuous_cd = true  # spec 5.9: fast chunks do not tunnel
 		b.body_entered.connect(_on_body_entered.bind(i))
 		var cs := CollisionShape3D.new()
@@ -133,6 +138,7 @@ func setup(p_cap: int, p_layout: CityLayout) -> void:
 		b.add_child(cs)
 		var mi := MeshInstance3D.new()
 		mi.mesh = _mesh
+		mi.material_override = _rubble_mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # up to debris_cap casters per cascade
 		b.add_child(mi)
 		add_child(b)
@@ -493,7 +499,7 @@ func _start(i: int, xf: Transform3D, size: Vector3, vel: Vector3, color: Color, 
 	((b.get_child(0) as CollisionShape3D).shape as BoxShape3D).size = size
 	var mi: MeshInstance3D = b.get_child(1) as MeshInstance3D
 	mi.scale = size
-	mi.material_override = _mat_for(color)
+	mi.set_instance_shader_parameter(&"tint", color)
 	b.process_mode = Node.PROCESS_MODE_INHERIT
 	b.freeze = false
 	b.sleeping = false
@@ -833,10 +839,6 @@ func _build_block(bk: Vector2i) -> void:
 
 
 func _new_mmi(label: String, range_end: float, look: int = 0) -> MultiMeshInstance3D:
-	if _rubble_mat == null:
-		_rubble_mat = _mat_for(Color.WHITE)  # the bodies' darkened tint
-		_rubble_mat.vertex_color_use_as_albedo = true
-		_rubble_mat.vertex_color_is_srgb = true
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -844,7 +846,7 @@ func _new_mmi(label: String, range_end: float, look: int = 0) -> MultiMeshInstan
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = label
 	mmi.multimesh = mm
-	mmi.material_override = looks[look].mat if looks[look].mat else _rubble_mat
+	mmi.material_override = looks[look].mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.visibility_range_end = range_end  # spec 5.3: distance hides, the records stay
 	mmi.visibility_range_end_margin = 30.0
@@ -1003,13 +1005,6 @@ func _hit_building(b: Building, i: int) -> void:
 	var at: Vector3 = _bodies[i].global_position
 	Combat.hit(b, DamageInfo.make(energy / b.structure.energy_per_hp, DamageInfo.Type.KINETIC, at, _vel[i].normalized(), self))
 	_vel[i] = Vector3.ZERO  # one hit per impact
-
-
-func _mat_for(color: Color) -> StandardMaterial3D:
-	var key: int = color.to_rgba32()
-	if not _mats.has(key):
-		_mats[key] = _tinted(_mesh, color.darkened(0.15), CHUNK_ALBEDO)
-	return _mats[key] as StandardMaterial3D
 
 
 ## The mesh's own material, its texture tinted to average `color`.

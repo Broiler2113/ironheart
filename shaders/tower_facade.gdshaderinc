@@ -1,0 +1,80 @@
+// A tower's facade (tools/derive_city_kit.py TOWERS): a sheet of window bays
+// with lit rooms behind the glass. A piece's UV is one cell of the sheet; each
+// instance shows another one, by its seed. COLOR as in kit_facade.gdshader,
+// the lights as in building_facade.gdshader.
+
+#include "res://shaders/noise.gdshaderinc"
+
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D orm_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D glow_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec2 cells;  // the sheet's, across and up
+instance uniform float lit_chance = 0.3;
+global uniform vec2 window_light;
+global uniform float weather_wetness;
+
+varying flat vec2 cell;
+varying flat float lit;
+varying flat float broken;
+varying vec2 wall;  // m along it and up
+#ifdef WRECK
+varying float dusty;
+#endif
+
+float hash(float p) {
+	return fract(sin(p * 127.1) * 43758.5453);
+}
+
+void vertex() {
+#ifdef WRECK
+	float seed = fract(INSTANCE_CUSTOM.z);
+	broken = 1.0;
+#else
+	float seed = fract(INSTANCE_CUSTOM.r);
+	broken = step(1.0, INSTANCE_CUSTOM.r);  // Building._shatter
+#endif
+	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 out_of = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	wall = vec2(dot(at.xz, vec2(-out_of.z, out_of.x)), at.y);
+	// No two bays hang quite true: each mirrors its own piece of the sky.
+	NORMAL = normalize(NORMAL + (vec3(hash(seed + 0.17), hash(seed + 0.57), hash(seed + 0.91)) - 0.5) * 0.05);
+	cell = floor(vec2(hash(seed + 0.31), hash(seed + 0.73)) * cells) / cells;
+	lit = step(1.0 - lit_chance * window_light.y, hash(seed)) * window_light.x;
+#ifdef WRECK
+	dusty = wreck(VERTEX, NORMAL, TANGENT, MODEL_MATRIX, CUSTOM0, CUSTOM1, INSTANCE_CUSTOM, COLOR, TIME);
+	COLOR = paint;
+#endif
+}
+
+void fragment() {
+	vec2 at = UV + cell;
+	vec3 c = texture(albedo_tex, at).rgb;
+	ALBEDO = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, COLOR.a) * COLOR.rgb;
+	vec3 orm = texture(orm_tex, at).rgb;
+	float grime = mottle(wall * vec2(0.7, 0.06));
+	ALBEDO *= (0.76 + 0.44 * grime) * (1.0 - 0.2 * weather_wetness);
+	orm.g = clamp(orm.g + smoothstep(0.55, 0.85, grime) * 0.12, 0.03, 1.0) * (1.0 - 0.3 * weather_wetness);
+	AO = orm.r;
+	AO_LIGHT_AFFECT = 0.65;
+	ROUGHNESS = orm.g;
+	METALLIC = orm.b;
+	SPECULAR = mix(1.0, 0.5, smoothstep(0.05, 0.25, orm.g));  // coated glass mirrors the sky
+	NORMAL_MAP = texture(normal_tex, at).rgb;
+	EMISSION = texture(glow_tex, at).rgb * lit;
+	if (broken > 0.0) {
+		vec2 left = shattered(wall * 1.4);
+		float gone = (1.0 - left.x) * (1.0 - smoothstep(0.2, 0.3, texture(orm_tex, at).g));  // only the glass breaks, not its frame
+		ALBEDO = mix(ALBEDO + left.y * left.x * 0.2, vec3(0.012), gone);
+		ROUGHNESS = mix(ROUGHNESS, 1.0, gone);
+		METALLIC *= 1.0 - gone;
+		SPECULAR *= 1.0 - gone;
+		EMISSION *= 1.0 - gone;
+		NORMAL_MAP = mix(NORMAL_MAP, vec3(0.5, 0.5, 1.0), gone);
+	}
+#ifdef WRECK
+	ALBEDO = mix(ALBEDO, WRECK_DUST, dusty * (0.2 + 0.5 * grime) * (1.0 - 0.6 * weather_wetness));
+	ROUGHNESS = mix(ROUGHNESS, 0.95, dusty * 0.6);
+	METALLIC *= 1.0 - dusty * 0.6;
+#endif
+}

@@ -3887,6 +3887,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_rust_coarse_01",
+      "name": "Rust Coarse 01",
+      "type": "texture",
+      "author": "Dimitrios Savva, Rico Cilliers",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/rust_coarse_01",
+      "approval": "approved"
+    },
+    {
       "id": "ph_sand_01",
       "name": "Sand 01",
       "type": "texture",

@@ -478,6 +478,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Roof Tiles 14** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/roof_tiles_14).
 - **Rubber Tiles** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rubber_tiles).
 - **Rubble** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rubble).
+- **Rust Coarse 01** (`texture`) — by Dimitrios Savva, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rust_coarse_01).
 - **Sand 01** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/sand_01).
 - **Snow 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/snow_02).
 - **Snow Field Aerial** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/snow_field_aerial).

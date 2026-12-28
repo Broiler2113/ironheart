@@ -550,11 +550,8 @@ func test_r7_city_kit_fits_the_grid_and_props() -> void:
 				"%s size %s vs %s" % [PropStats.Kind.keys()[st.kind], box.size, st.size])
 	for v: int in Prop.CAR_VARIANTS:
 		assert_gt(Prop._mesh(PropStats.Kind.CAR, v).get_surface_count(), 0, "car_%d" % v)
-	var rubble: Node = (load(DebrisPool.RUBBLE_PATH) as PackedScene).instantiate()
-	add_child_autofree(rubble)
-	for n: String in ["chunk", "rebar"]:
-		var box: AABB = (rubble.find_child(n, true, false) as MeshInstance3D).mesh.get_aabb()
-		assert_almost_eq(box.size.length(), sqrt(3.0), 0.02, "%s fits the unit cube" % n)
+	assert_almost_eq(MeshUtil.from_scene(DebrisPool.RUBBLE_PATH, "rebar").get_aabb().size.length(), sqrt(3.0), 0.02, "rebar fits the unit cube")
+	assert_between(MeshUtil.from_scene(DebrisPool.CHUNK_PATH, "chunk").get_aabb().size.length(), sqrt(3.0), 4.0, "chunks fit the unit cube, but for their steel")
 
 
 func _merged_aabb(n: Node, parent_xf: Transform3D) -> AABB:
