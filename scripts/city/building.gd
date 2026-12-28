@@ -372,7 +372,7 @@ func rammed(at: PackedVector3Array, push: Vector3, mass: float) -> float:
 	_show_stages(hurt)
 	if not killed.is_empty():
 		_on_cells_destroyed(killed, mid, grid.cell.x, push)
-		AudioManager.play_world_delayed(&"building_crack", mid, 60.0)
+		AudioManager.play_world_delayed(structure.break_sound, mid, 60.0)
 	return spent
 
 
@@ -939,7 +939,7 @@ func collapse(cells: PackedInt32Array, side: Vector3 = Vector3.ZERO) -> void:
 		_dust_pulsed = false
 		_enter_collapse_stage(&"crack")
 	Events.building_collapse_started.emit(self, origin, mass)
-	AudioManager.play_world_delayed(&"building_collapse", origin, mass)
+	AudioManager.play_world_delayed(structure.fall_sound, origin, mass)
 	_collision_dirty = true
 	set_physics_process(true)
 
@@ -1003,9 +1003,9 @@ func _enter_collapse_stage(stage: StringName) -> void:
 	match stage:
 		&"crack":
 			VfxManager.spawn(&"rubble_puff", _collapse_origin, Vector3.UP, 1.4)
-			AudioManager.play_world_delayed(&"building_crack", _collapse_origin, _collapse_mass)
+			AudioManager.play_world_delayed(structure.break_sound, _collapse_origin, _collapse_mass)
 		&"groan":
-			AudioManager.play_world_delayed(&"building_groan", _collapse_origin, _collapse_mass)
+			AudioManager.play_world_delayed(structure.break_sound if grid.ny <= LOW else &"building_groan", _collapse_origin, _collapse_mass)
 		&"shed":
 			var fp: Vector2 = footprint_size() * 0.5
 			VfxManager.spawn(&"glass_shards", _collapse_origin + Vector3(fp.x, 4.0, 0.0), Vector3.RIGHT, 1.4)
@@ -1193,7 +1193,7 @@ func _land(place: Vector3, half: Vector2, cells: int, speed: float) -> void:
 	var prof_id: StringName = &"collapse_large" if (cells >= 16 or impact_energy >= 1400.0) else &"collapse_small"
 	if ImpactDirector:
 		ImpactDirector.trigger(&"collapse", prof_id, at, Vector3.DOWN, impact_energy, &"building", self)
-	AudioManager.play_world_delayed(&"debris_impact", at, float(cells))
+	AudioManager.play_world_delayed(structure.land_sound, at, float(cells))
 	# Debris shower near player mech: hull ping + tremor + local dust (spec v2.1 4.5).
 	var mech: Node3D = GameState.mech
 	if mech != null and is_instance_valid(mech) and mech.global_position.distance_to(at) < size + 50.0:

@@ -37,6 +37,9 @@ enum Burn { NONE, BURNS, WEAKENS, EXPLODES }
 @export var dust_color: Color
 ## Sound a breaking cell makes.
 @export var break_sound: StringName = &""
+## Of what is built of it: coming down, and each part of it that lands.
+@export var fall_sound: StringName = &""
+@export var land_sound: StringName = &""
 @export var fire: Burn
 ## Strength lost per second in a burning cell (WEAKENS), up to fire_loss_max.
 @export var fire_weaken_rate: float

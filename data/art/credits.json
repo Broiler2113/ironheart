@@ -366,7 +366,7 @@
     },
     {
       "id": "authored_sfx_destruction",
-      "name": "IRONHEART sfx destruction (54 files)",
+      "name": "IRONHEART sfx destruction (81 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC-BY-4.0",
@@ -1154,6 +1154,17 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/Vilkas_Sound/sounds/753178/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_77086",
+      "name": "Bricks Falling 2.wav",
+      "type": "sfx",
+      "author": "Benboncan",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Benboncan/sounds/77086/",
       "approval": "approved"
     },
     {
@@ -2699,6 +2710,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_438343",
+      "name": "G26-24-Tree Crashes.wav",
+      "type": "sfx",
+      "author": "craigsmith",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/438343/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_438617",
       "name": "G37-12-Assorted Car Horns.wav",
       "type": "sfx",
@@ -2820,6 +2842,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_475283",
+      "name": "Brick_tumble_on_concrete.wav",
+      "type": "sfx",
+      "author": "Kragnour",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Kragnour/sounds/475283/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_47646",
       "name": "End radio transmission",
       "type": "sfx",
@@ -2850,6 +2883,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/craigsmith/sounds/481962/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_487142",
+      "name": "R29-04-Crashing Collapse of Wood Building.wav",
+      "type": "sfx",
+      "author": "craigsmith",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/487142/",
       "approval": "approved"
     },
     {
@@ -2971,6 +3015,39 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/twentysevensouls/sounds/572995/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_587442",
+      "name": "Dropping sheet metal",
+      "type": "sfx",
+      "author": "SamsterBirdies",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/SamsterBirdies/sounds/587442/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_587443",
+      "name": "Scrap metal dropping / crashing",
+      "type": "sfx",
+      "author": "SamsterBirdies",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/SamsterBirdies/sounds/587443/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_589866",
+      "name": "Wooden Planks Dropping on Concrete, Breaking Wood",
+      "type": "sfx",
+      "author": "TheLittleCrow",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/TheLittleCrow/sounds/589866/",
       "approval": "approved"
     },
     {
@@ -3279,6 +3356,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/TheKingOfGeeks360/sounds/867549/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_869103",
+      "name": "Tall dead tree splintering then falling to ground with crashing Impact",
+      "type": "sfx",
+      "author": "ozymandias37",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/ozymandias37/sounds/869103/",
       "approval": "approved"
     },
     {

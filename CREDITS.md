@@ -71,7 +71,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
 - **IRONHEART sfx cockpit (55 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
-- **IRONHEART sfx destruction (54 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
+- **IRONHEART sfx destruction (81 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
 - **IRONHEART sfx impacts (58 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
@@ -214,6 +214,8 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Limp Mass Hit Floor** (`sfx`) — by BewareOfTheElmo. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/BewareOfTheElmo/sounds/739009/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
 - **Monster Stomp Footsteps Sequence** (`sfx`) — by Vilkas_Sound. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/Vilkas_Sound/sounds/753178/).
+  - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
+- **Bricks Falling 2.wav** (`sfx`) — by Benboncan. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/Benboncan/sounds/77086/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
 - **TF_prime_inspired_bulkhead_or_breakdown_footstep_sounds_02252025** (`sfx`) — by Artninja. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/Artninja/sounds/789961/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
@@ -370,6 +372,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Bleep** (`sfx`) — by Posontic. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Posontic/sounds/429677/).
 - **Big impact.wav** (`sfx`) — by AudioPapkin. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/AudioPapkin/sounds/430977/).
 - **squishy_flesh_thingy_seamless.wav** (`sfx`) — by 1urker. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/1urker/sounds/435896/).
+- **G26-24-Tree Crashes.wav** (`sfx`) — by craigsmith. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/craigsmith/sounds/438343/).
 - **G37-12-Assorted Car Horns.wav** (`sfx`) — by craigsmith. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/craigsmith/sounds/438617/).
 - **SciFi Gun - Mega Charge Cannon** (`sfx`) — by dpren. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/dpren/sounds/440147/).
 - **Mud Splat** (`sfx`) — by Breviceps. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Breviceps/sounds/445109/).
@@ -381,9 +384,11 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **falling water drops in the metal sink** (`sfx`) — by dzontra015. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/dzontra015/sounds/467709/).
 - **Watersplash** (`sfx`) — by Sheyvan. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Sheyvan/sounds/469608/).
 - **FX - Swoosh - Low Pitch** (`sfx`) — by bolkmar. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/bolkmar/sounds/475135/).
+- **Brick_tumble_on_concrete.wav** (`sfx`) — by Kragnour. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Kragnour/sounds/475283/).
 - **End radio transmission** (`sfx`) — by ReadeOnly. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/ReadeOnly/sounds/47646/).
 - **Metallic groan long.wav** (`sfx`) — by Crinkem. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Crinkem/sounds/481787/).
 - **R28-04-Sword Hits ans Slides.wav** (`sfx`) — by craigsmith. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/craigsmith/sounds/481962/).
+- **R29-04-Crashing Collapse of Wood Building.wav** (`sfx`) — by craigsmith. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/craigsmith/sounds/487142/).
 - **Crowd in panic** (`sfx`) — by IENBA. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/IENBA/sounds/491405/).
 - **Wet Splat 2.mp3** (`sfx`) — by nebulasnails. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/nebulasnails/sounds/495117/).
 - **Falling Bomb.wav** (`sfx`) — by Daleonfire. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Daleonfire/sounds/506313/).
@@ -395,6 +400,9 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **LION ROAR** (`sfx`) — by Podcapocalipsis. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Podcapocalipsis/sounds/559600/).
 - **Bricks/Stones/Rocks/Gravel Falling** (`sfx`) — by iwanPlays. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/iwanPlays/sounds/567249/).
 - **Hail on window 1.wav** (`sfx`) — by twentysevensouls. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/twentysevensouls/sounds/572995/).
+- **Dropping sheet metal** (`sfx`) — by SamsterBirdies. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/SamsterBirdies/sounds/587442/).
+- **Scrap metal dropping / crashing** (`sfx`) — by SamsterBirdies. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/SamsterBirdies/sounds/587443/).
+- **Wooden Planks Dropping on Concrete, Breaking Wood** (`sfx`) — by TheLittleCrow. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/TheLittleCrow/sounds/589866/).
 - **Ratchet Wrench Fast Multiple** (`sfx`) — by Rudmer_Rotteveel. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Rudmer_Rotteveel/sounds/591529/).
 - **Car Crash (with Glass)** (`sfx`) — by magnuswaker. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/magnuswaker/sounds/592388/).
 - **Grenade Explosion SFX (medium-sized, meaty, realistic)** (`sfx`) — by unfa. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/unfa/sounds/609587/).
@@ -423,6 +431,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Slimy Squish Stabs** (`sfx`) — by MattSum03. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/MattSum03/sounds/851648/).
 - **Deep Boom Heavy Cannon Fire - Game SFX (2 of 2)** (`sfx`) — by el_boss. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/el_boss/sounds/853281/).
 - **Bovines - American Bison; Nasal Huffs, Close Perspective** (`sfx`) — by TheKingOfGeeks360. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/TheKingOfGeeks360/sounds/867549/).
+- **Tall dead tree splintering then falling to ground with crashing Impact** (`sfx`) — by ozymandias37. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/ozymandias37/sounds/869103/).
 - **Small Metal Drop on Portable Grill Surface** (`sfx`) — by loganzsound. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/loganzsound/sounds/872962/).
 - **Asphalt Damage Set 002** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [ambientCG](https://ambientcg.com/view?id=AsphaltDamageSet002).
 - **Facade021B** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://docs.ambientcg.com/license/). Source: [ambientCG](https://ambientcg.com/view?id=Facade021B).

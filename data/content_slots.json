@@ -4921,6 +4921,72 @@
       "manifest_ids": [
         "authored_sfx_destruction"
       ],
+      "path": "res://assets/audio/sfx/destruction/steel_land_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.steel_land",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_destruction"
+      ],
+      "path": "res://assets/audio/sfx/destruction/steel_fall_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.steel_fall",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_destruction"
+      ],
+      "path": "res://assets/audio/sfx/destruction/brick_fall_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.brick_fall",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_destruction"
+      ],
+      "path": "res://assets/audio/sfx/destruction/brick_break_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.brick_break",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_destruction"
+      ],
+      "path": "res://assets/audio/sfx/destruction/wood_fall_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.wood_fall",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_destruction"
+      ],
+      "path": "res://assets/audio/sfx/destruction/wood_break_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.wood_break",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_destruction"
+      ],
       "path": "res://assets/audio/sfx/destruction/building_collapse_01.wav",
       "priority": 2,
       "slot_id": "sfx.building_collapse",

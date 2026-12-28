@@ -394,6 +394,33 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/flesh_slap_04.wav" id="v_flesh_slap_04"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/flesh_slap_05.wav" id="v_flesh_slap_05"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/flesh_slap_06.wav" id="v_flesh_slap_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/wood_break_01.wav" id="v_wood_break_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/wood_break_02.wav" id="v_wood_break_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/wood_break_03.wav" id="v_wood_break_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/wood_break_04.wav" id="v_wood_break_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/wood_break_05.wav" id="v_wood_break_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/wood_break_06.wav" id="v_wood_break_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/wood_fall_01.wav" id="v_wood_fall_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/wood_fall_02.wav" id="v_wood_fall_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/wood_fall_03.wav" id="v_wood_fall_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/brick_break_01.wav" id="v_brick_break_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/brick_break_02.wav" id="v_brick_break_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/brick_break_03.wav" id="v_brick_break_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/brick_break_04.wav" id="v_brick_break_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/brick_break_05.wav" id="v_brick_break_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/brick_break_06.wav" id="v_brick_break_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/brick_fall_01.wav" id="v_brick_fall_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/brick_fall_02.wav" id="v_brick_fall_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/brick_fall_03.wav" id="v_brick_fall_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/steel_fall_01.wav" id="v_steel_fall_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/steel_fall_02.wav" id="v_steel_fall_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/steel_fall_03.wav" id="v_steel_fall_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/steel_land_01.wav" id="v_steel_land_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/steel_land_02.wav" id="v_steel_land_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/steel_land_03.wav" id="v_steel_land_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/steel_land_04.wav" id="v_steel_land_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/steel_land_05.wav" id="v_steel_land_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/steel_land_06.wav" id="v_steel_land_06"]
 
 [sub_resource type="Resource" id="monster_adapt"]
 script = ExtResource("2")
@@ -1203,6 +1230,48 @@ bus = &"External"
 unit_size = 80.0
 max_distance = 1200.0
 
+[sub_resource type="Resource" id="wood_fall"]
+script = ExtResource("2")
+id = &"wood_fall"
+pitch_jitter = 0.05
+volume_jitter = 1.5
+stream = ExtResource("v_wood_fall_01")
+variants = Array[AudioStream]([ExtResource("v_wood_fall_01"), ExtResource("v_wood_fall_02"), ExtResource("v_wood_fall_03")])
+bus = &"External"
+unit_size = 60.0
+max_distance = 1200.0
+size_ref = 3000.0
+size_pitch = 0.15
+max_voices = 3
+
+[sub_resource type="Resource" id="brick_fall"]
+script = ExtResource("2")
+id = &"brick_fall"
+pitch_jitter = 0.05
+volume_jitter = 1.5
+stream = ExtResource("v_brick_fall_01")
+variants = Array[AudioStream]([ExtResource("v_brick_fall_01"), ExtResource("v_brick_fall_02"), ExtResource("v_brick_fall_03")])
+bus = &"External"
+unit_size = 60.0
+max_distance = 1200.0
+size_ref = 3000.0
+size_pitch = 0.15
+max_voices = 3
+
+[sub_resource type="Resource" id="steel_fall"]
+script = ExtResource("2")
+id = &"steel_fall"
+pitch_jitter = 0.05
+volume_jitter = 1.5
+stream = ExtResource("v_steel_fall_01")
+variants = Array[AudioStream]([ExtResource("v_steel_fall_01"), ExtResource("v_steel_fall_02"), ExtResource("v_steel_fall_03")])
+bus = &"External"
+unit_size = 60.0
+max_distance = 1200.0
+size_ref = 3000.0
+size_pitch = 0.15
+max_voices = 3
+
 [sub_resource type="Resource" id="building_collapse"]
 script = ExtResource("2")
 id = &"building_collapse"
@@ -1247,6 +1316,54 @@ unit_size = 40.0
 max_distance = 600.0
 filler = true
 max_voices = 2
+
+[sub_resource type="Resource" id="wood_break"]
+script = ExtResource("2")
+id = &"wood_break"
+pitch_jitter = 0.05
+volume_jitter = 1.5
+stream = ExtResource("v_wood_break_01")
+variants = Array[AudioStream]([ExtResource("v_wood_break_01"), ExtResource("v_wood_break_02"), ExtResource("v_wood_break_03"), ExtResource("v_wood_break_04"), ExtResource("v_wood_break_05"), ExtResource("v_wood_break_06")])
+bus = &"External"
+pitch_jitter = 0.08
+unit_size = 45.0
+max_distance = 900.0
+size_ref = 40.0
+size_pitch = 0.25
+filler = true
+max_voices = 6
+
+[sub_resource type="Resource" id="brick_break"]
+script = ExtResource("2")
+id = &"brick_break"
+pitch_jitter = 0.05
+volume_jitter = 1.5
+stream = ExtResource("v_brick_break_01")
+variants = Array[AudioStream]([ExtResource("v_brick_break_01"), ExtResource("v_brick_break_02"), ExtResource("v_brick_break_03"), ExtResource("v_brick_break_04"), ExtResource("v_brick_break_05"), ExtResource("v_brick_break_06")])
+bus = &"External"
+pitch_jitter = 0.08
+unit_size = 45.0
+max_distance = 900.0
+size_ref = 40.0
+size_pitch = 0.25
+filler = true
+max_voices = 6
+
+[sub_resource type="Resource" id="steel_land"]
+script = ExtResource("2")
+id = &"steel_land"
+pitch_jitter = 0.05
+volume_jitter = 1.5
+stream = ExtResource("v_steel_land_01")
+variants = Array[AudioStream]([ExtResource("v_steel_land_01"), ExtResource("v_steel_land_02"), ExtResource("v_steel_land_03"), ExtResource("v_steel_land_04"), ExtResource("v_steel_land_05"), ExtResource("v_steel_land_06")])
+bus = &"External"
+pitch_jitter = 0.08
+unit_size = 45.0
+max_distance = 900.0
+size_ref = 40.0
+size_pitch = 0.25
+filler = true
+max_voices = 6
 
 [sub_resource type="Resource" id="debris_impact"]
 script = ExtResource("2")
@@ -1954,7 +2071,7 @@ unit_size = 6.0
 
 [resource]
 script = ExtResource("1")
-events = Array[ExtResource("2")]([SubResource("flesh_slap"), SubResource("hull_splat"), SubResource("glass_drip"), SubResource("glass_grit"), SubResource("glass_patter"), SubResource("monster_adapt"), SubResource("weapon_burst_rifle"), SubResource("weapon_marksman"), SubResource("weapon_autocannon"), SubResource("weapon_shotgun"), SubResource("overdrive"), SubResource("meltdown"), SubResource("mech_footstep"), SubResource("servo_whine"), SubResource("reactor_hum"), SubResource("rotary_spin"), SubResource("rotary_fire"), SubResource("plasma_whine"), SubResource("weapon_plasma"), SubResource("weapon_missile"), SubResource("weapon_melee"), SubResource("weapon_punch"), SubResource("boost"), SubResource("jets_roar"), SubResource("speed_wind"), SubResource("mech_slide"), SubResource("air_slam"), SubResource("vent_hiss"), SubResource("overheat"), SubResource("alarm_heat"), SubResource("alarm_critical"), SubResource("alarm_damage"), SubResource("alarm_proximity"), SubResource("lock_tone"), SubResource("lock_solid"), SubResource("hit_armor"), SubResource("hit_flesh"), SubResource("hit_weak"), SubResource("hit_building"), SubResource("mech_hit"), SubResource("acid_sizzle"), SubResource("shock_zap"), SubResource("component_destroyed"), SubResource("shield_block"), SubResource("shield_perfect"), SubResource("shield_break"), SubResource("repair_start"), SubResource("repair_done"), SubResource("emp_hit"), SubResource("glass_crack"), SubResource("glass_splat"), SubResource("wiper"), SubResource("mech_destroyed"), SubResource("monster_footstep"), SubResource("monster_roar"), SubResource("monster_growl"), SubResource("monster_pain"), SubResource("monster_sever"), SubResource("wound_burst"), SubResource("monster_death"), SubResource("monster_landed"), SubResource("acid_gurgle"), SubResource("charge_snort"), SubResource("claw_windup"), SubResource("beam_charge"), SubResource("grab_windup"), SubResource("roar_inhale"), SubResource("stomp_windup"), SubResource("tail_windup"), SubResource("thrash_snarl"), SubResource("rage_howl"), SubResource("acid_spit"), SubResource("charge"), SubResource("claw_swipe"), SubResource("core_beam"), SubResource("grab"), SubResource("roar"), SubResource("stomp"), SubResource("tail_sweep"), SubResource("thrash"), SubResource("wounded_rage"), SubResource("breath_inhale"), SubResource("aura_hum"), SubResource("fire_breath"), SubResource("shock_aura"), SubResource("building_collapse"), SubResource("building_crack"), SubResource("debris_whistle"), SubResource("debris_impact"), SubResource("debris_small"), SubResource("water_splash"), SubResource("water_hit"), SubResource("hazard_explosion"), SubResource("explosion"), SubResource("power_down"), SubResource("siren"), SubResource("distant_boom"), SubResource("wind_loop"), SubResource("rain_hull"), SubResource("thunder"), SubResource("radio_static"), SubResource("music_ambient"), SubResource("music_percussion"), SubResource("music_full"), SubResource("stinger_start"), SubResource("stinger_phase"), SubResource("stinger_victory"), SubResource("stinger_defeat"), SubResource("grapple_strain"), SubResource("grapple_rip"), SubResource("finisher_charge"), SubResource("finisher_thrust"), SubResource("boot_up"), SubResource("ui_click"), SubResource("weapon_repeater"), SubResource("weapon_longbow"), SubResource("weapon_scattergun"), SubResource("weapon_caustic_rifle"), SubResource("weapon_heavy_autocannon"), SubResource("weapon_ion_lance"), SubResource("concussion_ring"), SubResource("impact_rumble"), SubResource("building_groan"), SubResource("glass_burst"), SubResource("debris_ping"), SubResource("car_crash"), SubResource("car_horn"), SubResource("body_hit"), SubResource("crowd_panic"), SubResource("weapon_siege_cannon"), SubResource("weapon_grenade_launcher"), SubResource("weapon_napalm_lobber"), SubResource("weapon_gauss"), SubResource("weapon_rail_driver"), SubResource("weapon_hand_cannon"), SubResource("weapon_equalizer"), SubResource("weapon_thunder_cannon"), SubResource("weapon_flamethrower"), SubResource("weapon_chain_flamer"), SubResource("weapon_acid_sprayer"), SubResource("blood_splash"), SubResource("blood_step"), SubResource("hide_tear"), SubResource("flesh_land"), SubResource("wiper_wet")])
+events = Array[ExtResource("2")]([SubResource("steel_land"), SubResource("steel_fall"), SubResource("brick_fall"), SubResource("brick_break"), SubResource("wood_fall"), SubResource("wood_break"), SubResource("flesh_slap"), SubResource("hull_splat"), SubResource("glass_drip"), SubResource("glass_grit"), SubResource("glass_patter"), SubResource("monster_adapt"), SubResource("weapon_burst_rifle"), SubResource("weapon_marksman"), SubResource("weapon_autocannon"), SubResource("weapon_shotgun"), SubResource("overdrive"), SubResource("meltdown"), SubResource("mech_footstep"), SubResource("servo_whine"), SubResource("reactor_hum"), SubResource("rotary_spin"), SubResource("rotary_fire"), SubResource("plasma_whine"), SubResource("weapon_plasma"), SubResource("weapon_missile"), SubResource("weapon_melee"), SubResource("weapon_punch"), SubResource("boost"), SubResource("jets_roar"), SubResource("speed_wind"), SubResource("mech_slide"), SubResource("air_slam"), SubResource("vent_hiss"), SubResource("overheat"), SubResource("alarm_heat"), SubResource("alarm_critical"), SubResource("alarm_damage"), SubResource("alarm_proximity"), SubResource("lock_tone"), SubResource("lock_solid"), SubResource("hit_armor"), SubResource("hit_flesh"), SubResource("hit_weak"), SubResource("hit_building"), SubResource("mech_hit"), SubResource("acid_sizzle"), SubResource("shock_zap"), SubResource("component_destroyed"), SubResource("shield_block"), SubResource("shield_perfect"), SubResource("shield_break"), SubResource("repair_start"), SubResource("repair_done"), SubResource("emp_hit"), SubResource("glass_crack"), SubResource("glass_splat"), SubResource("wiper"), SubResource("mech_destroyed"), SubResource("monster_footstep"), SubResource("monster_roar"), SubResource("monster_growl"), SubResource("monster_pain"), SubResource("monster_sever"), SubResource("wound_burst"), SubResource("monster_death"), SubResource("monster_landed"), SubResource("acid_gurgle"), SubResource("charge_snort"), SubResource("claw_windup"), SubResource("beam_charge"), SubResource("grab_windup"), SubResource("roar_inhale"), SubResource("stomp_windup"), SubResource("tail_windup"), SubResource("thrash_snarl"), SubResource("rage_howl"), SubResource("acid_spit"), SubResource("charge"), SubResource("claw_swipe"), SubResource("core_beam"), SubResource("grab"), SubResource("roar"), SubResource("stomp"), SubResource("tail_sweep"), SubResource("thrash"), SubResource("wounded_rage"), SubResource("breath_inhale"), SubResource("aura_hum"), SubResource("fire_breath"), SubResource("shock_aura"), SubResource("building_collapse"), SubResource("building_crack"), SubResource("debris_whistle"), SubResource("debris_impact"), SubResource("debris_small"), SubResource("water_splash"), SubResource("water_hit"), SubResource("hazard_explosion"), SubResource("explosion"), SubResource("power_down"), SubResource("siren"), SubResource("distant_boom"), SubResource("wind_loop"), SubResource("rain_hull"), SubResource("thunder"), SubResource("radio_static"), SubResource("music_ambient"), SubResource("music_percussion"), SubResource("music_full"), SubResource("stinger_start"), SubResource("stinger_phase"), SubResource("stinger_victory"), SubResource("stinger_defeat"), SubResource("grapple_strain"), SubResource("grapple_rip"), SubResource("finisher_charge"), SubResource("finisher_thrust"), SubResource("boot_up"), SubResource("ui_click"), SubResource("weapon_repeater"), SubResource("weapon_longbow"), SubResource("weapon_scattergun"), SubResource("weapon_caustic_rifle"), SubResource("weapon_heavy_autocannon"), SubResource("weapon_ion_lance"), SubResource("concussion_ring"), SubResource("impact_rumble"), SubResource("building_groan"), SubResource("glass_burst"), SubResource("debris_ping"), SubResource("car_crash"), SubResource("car_horn"), SubResource("body_hit"), SubResource("crowd_panic"), SubResource("weapon_siege_cannon"), SubResource("weapon_grenade_launcher"), SubResource("weapon_napalm_lobber"), SubResource("weapon_gauss"), SubResource("weapon_rail_driver"), SubResource("weapon_hand_cannon"), SubResource("weapon_equalizer"), SubResource("weapon_thunder_cannon"), SubResource("weapon_flamethrower"), SubResource("weapon_chain_flamer"), SubResource("weapon_acid_sprayer"), SubResource("blood_splash"), SubResource("blood_step"), SubResource("hide_tear"), SubResource("flesh_land"), SubResource("wiper_wet")])
 muffled_cutoff_hz = 4000.0
 open_cutoff_hz = 20000.0
 proximity_alarm_range = 90.0

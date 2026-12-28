@@ -2287,3 +2287,7 @@ through at any point for any time."
 - **What flies off is dirty** (user request, same day): `dirt.gdshaderinc` lays
   real caked mud, soot and a film of dust on every fragment, loose lump and the
   rim round a wound, from the moment it comes off.
+- **Each material falls with its own sound** (v2.8 5.1): timber, brick and sheet
+  steel have recordings of their own for cracking, coming down and landing
+  (`MaterialDef.break_sound`, `fall_sound`, `land_sound`); before, every
+  building came down as concrete.

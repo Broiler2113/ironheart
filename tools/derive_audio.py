@@ -37,7 +37,7 @@ HITS = ("stomp", "monster_footstep", "monster_landed", "explosion", "hazard_expl
     "weapon_gauss", "weapon_rail_driver", "weapon_hand_cannon", "weapon_equalizer", "weapon_thunder_cannon",
     "air_slam", "hit_weak", "shield_block", "emp_hit", "body_hit", "monster_sever",
     "blood_splash", "hide_tear", "flesh_land", "blood_step",
-    "glass_splat", "glass_drip", "hull_splat", "flesh_slap")
+    "glass_splat", "glass_drip", "hull_splat", "flesh_slap", "wood_break", "brick_break", "steel_land")
 RASP = "tremolo=f=61:d=0.55"  # a throat that rattles
 
 # folder -> sound -> (variants, seconds, layers)
@@ -119,6 +119,12 @@ SFX = {
             ("quake_crack", (2.2, 4.5, 6.0), 0.8, 0.7), ("debris_big", 0.01, 0.7, 0.6, 0.9)]),
         "building_crack": (6, 1.0, [("quake_crack", (1.05, 1.39, 0.64, 2.27, 2.81, 4.82), 1.0, 1.0), ("falling_rock", (1.78, 3.08, 1.27, 3.65, 2.15), 0.9, 0.6)]),
         "building_groan": (1, 3.0, [("groan", 0.0, 0.55, 1.0), ("girders", 18.6, 0.5, 0.5, 0.5)]),
+        "wood_break": (6, 1.4, [(("dead_tree", "tree_crashes", "dead_tree"), (2.64, 0.05, 3.48, 0.7, 4.25, 1.4), 0.75, 1.0), ("planks", (0.67, 2.9, 5.37, 8.46, 10.76), 0.7, 0.6)]),
+        "wood_fall": (3, 4.0, [("wood_house", (0.2, 1.9, 3.3), 0.9, 1.0, 0.0, "highpass=f=90"), (("dead_tree", "tree_crashes", "dead_tree"), (2.64, 0.05, 3.48), 0.8, 0.9, 0.05), ("planks", (0.67, 5.37, 8.46), 0.75, 0.8, 0.7), ("planks", (2.9, 10.76, 0.67), 0.65, 0.7, 1.3), ("dead_tree", 6.9, 0.8, 0.35, 1.5)]),
+        "brick_break": (6, 1.3, [("bricks_tumble", (5.33, 10.76, 12.09, 7.36, 8.86, 2.81), 0.65, 1.0), ("falling_rock", (1.78, 3.08, 1.27, 3.65, 2.15), 0.8, 0.7)]),
+        "brick_fall": (3, 3.8, [("bricks_fall", 0.05, 0.6, 1.0), (("collapse_close", "collapse_far", "collapse_loud"), (0.0, 0.75, 0.13), 0.8, 0.8), ("bricks_tumble", (5.33, 7.36, 10.76), 0.6, 0.6, 0.8), ("debris_big", 0.01, 0.7, 0.5, 0.9)]),
+        "steel_fall": (3, 4.0, [("scrap", (4.76, 10.81, 12.6), 0.55, 1.0), ("sheet_metal", (5.08, 3.08, 0.0), 0.5, 0.7, 0.4), ("girders", 32.0, 0.55, 0.6), ("collapse_loud", 0.13, 0.7, 0.6, 0.2)]),
+        "steel_land": (6, 1.8, [("scrap", (4.76, 8.08, 10.81, 11.68, 15.28, 5.24), 0.6, 1.0), ("sheet_metal", (5.08, 0.0, 3.08), 0.6, 0.5, 0.05), (("big_impact", "cannon_deep"), (0.0, 0.24), 0.7, 0.6)]),
         "debris_whistle": (1, 1.4, [("falling_bomb", 0.2, 1.3, 1.0)]),
         "debris_impact": (6, 1.3, [("debris_big", 0.01, 0.9, 1.0), ("falling_rock", (1.27, 1.78, 3.08, 2.15, 2.82, 3.65), 0.7, 0.9), (("big_impact", "cannon_deep"), (0.0, 0.24), 0.7, 0.6)]),
         "water_splash": (3, 2.4, [("water_splash", 0.0, 0.75, 1.0), ("big_splash", 0.12, 0.7, 0.8), ("depth_charges", (0.52, 5.78, 12.17), 1.0, 0.4)]),

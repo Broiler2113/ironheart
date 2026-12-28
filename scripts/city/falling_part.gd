@@ -418,7 +418,7 @@ func _split() -> void:
 		if torn.at[k].y < torn.box.position.y + building.grid.cell.y and building._rng.randf() < 0.6:
 			upper._shatter(torn, k, xf)
 	VfxManager.spawn(&"dust_cloud", building.global_transform * (xf * torn.box.get_center()), Vector3.UP, 1.4)
-	AudioManager.play_world_delayed(&"building_crack", global_position, 60.0)
+	AudioManager.play_world_delayed(building.structure.break_sound, global_position, 60.0)
 
 
 func _middle(of: Array[Band]) -> Vector3:

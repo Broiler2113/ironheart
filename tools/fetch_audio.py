@@ -79,7 +79,8 @@ SOUNDS = {
     # destruction
     "collapse_close": 197772, "collapse_loud": 197775, "collapse_far": 197773,
     "quake_crack": 222521, "falling_bomb": 506313, "debris_big": 703247,
-    "debris_fall": 703248, "falling_rock": 202098, "gravel": 567249,
+    "debris_fall": 703248, "wood_house": 487142, "planks": 589866, "tree_crashes": 438343, "dead_tree": 869103,
+    "bricks_fall": 77086, "bricks_tumble": 475283, "scrap": 587443, "sheet_metal": 587442, "falling_rock": 202098, "gravel": 567249,
     "rocks": 336023, "explosion1": 235968, "explosion2": 156031,
     "explosion3": 93741, "explosion4": 80401, "bomb": 35643,
     "glass_break": 221528, "glass_shatter": 41348, "glass_jar": 260434,

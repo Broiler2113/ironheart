@@ -1705,6 +1705,7 @@ load times safety_factor, scaled by its HP and fire weakening).
 | dust_amount | rubble puff scale too (0 none) | 0 – 2 |
 | dust_color | its dust | |
 | break_sound | AudioManager event when columns fail | |
+| fall_sound, land_sound | The same for a building of it coming down, and for each part of it that lands | |
 | fire | NONE, BURNS, WEAKENS (heat takes strength), EXPLODES | |
 | fire_weaken_rate | strength lost per second of fire under it | 0.001 – 0.02 |
 | fire_loss_max | most strength fire takes | 0.3 – 0.8 |
