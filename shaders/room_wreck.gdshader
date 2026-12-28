@@ -25,15 +25,17 @@ varying float soiled;
 varying float shade;  // how far in, 0 to 1
 
 void vertex() {
-	float own = fract(INSTANCE_CUSTOM.z);
-	vec4 c = texelFetch(palette, ivec2(int(UV2.y + 0.5), int(own * 8.0)), 0);
+	float own = fract(INSTANCE_CUSTOM.z) * 8.0;  // the look, and the lamp as behind the pane (room.gdshaderinc: lamp_of)
+	vec4 c = texelFetch(palette, ivec2(int(UV2.y + 0.5), int(own)), 0);
 	made = vec4(floor(UV2.x + 0.5), c.rgb);
-	float h = wreck_hash(own * 31.0 + floor(MODEL_MATRIX[3].y) * 0.7 + floor(MODEL_MATRIX[3].x) * 0.3);
+	float h = fract(own);
 	bool stands = INSTANCE_CUSTOM.w > STANDS;
-	float flicker = h < 0.45 ? step(0.35, fract(sin(floor(TIME * 13.0) * 12.9 + h * 90.0) * 437.6)) : 1.0;
-	float on = stands && h < lit_chance * 1.6 ? flicker * max(window_light.x, 0.25) : 0.0;
+	// Some have a loose contact now: they stutter for a moment, then hold again.
+	float fits = step(0.72, wreck_hash(floor(TIME * 0.9 + h * 31.0) + h * 57.0)) * step(fract(h * 23.0), 0.4);
+	float flicker = 1.0 - fits * step(0.5, wreck_hash(floor(TIME * 13.0) + h * 90.0));
+	float on = stands && h >= 1.0 - lit_chance * window_light.y ? flicker * max(window_light.x, 0.25) : 0.0;
 	lamp = (1.0 - c.a) * on;
-	bulb = on * mix(vec3(1.0, 0.72, 0.42), vec3(0.86, 0.93, 1.0), step(0.5, fract(h * 7.0)));
+	bulb = on * mix(vec3(1.0, 0.72, 0.42), vec3(0.86, 0.93, 1.0), step(0.55, fract(h * 7.0))) * (0.75 + 0.5 * fract(h * 13.0));
 	at = VERTEX;
 	facing = NORMAL;
 	shade = stands ? smoothstep(-2.2, 2.3, VERTEX.z) : 0.0;

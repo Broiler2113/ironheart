@@ -45,11 +45,14 @@ class Herd:
 			data[slot * 12 + k] = row[k]
 
 
+static var _styles: ImageTexture = null
+
 var sim := AmbientSim.new()
 var remains := StreetRemains.new()
 var density: float = 1.0  ## the governor's share of them (0 to 1)
 var fleeing_near: int = 0  ## people running within NEAR
 var houses: Array[Vector3] = []  ## those whose people run out (Occupants): x, z, how far round them
+var hurt: Array[PackedFloat32Array] = []  ## the rows of those maimed by a blast: Occupants has them from here on
 var newcomers: Array[Array] = []  ## who jumped out of one and runs on: [place, look]
 var herds: Array[Herd] = []  ## near cars, far cars, near people, far people
 
@@ -96,6 +99,7 @@ func setup(plan: StreetPlan, cfg: AmbientConfig, p_seed: int, traffic: float = 1
 	for kind: int in 2:  # StreetRemains.Kind.WRECK and BODY
 		remains.meshes[kind] = herds[kind * 2].mm.mesh
 		remains.far_meshes[kind] = herds[kind * 2 + 1].mm.mesh
+	remains.meshes[StreetRemains.Kind.LIMB] = remains.meshes[StreetRemains.Kind.BODY]
 	if WeatherManager.time_def().street_light > 0.0:  # the living drive with their lights on
 		for k: int in 2:
 			herds[k].mm.mesh = _with_lights(herds[k].mm.mesh as ArrayMesh)
@@ -341,6 +345,7 @@ func _streets() -> void:
 
 ## What is heard and seen of the last step near by.
 func _tell() -> void:
+	hurt.append_array(sim.maimed)
 	for c: Vector3 in sim.crashes:
 		if Vector2(c.x, c.y).distance_to(sim.centre) < HEARD:
 			get_tree().create_timer(AHEAD, false).timeout.connect(_crash.bind(_global(Vector2(c.x, c.y), 0.8), c.z))
@@ -481,7 +486,8 @@ static func _people_mesh(cfg: AmbientConfig, far: String) -> ArrayMesh:
 	var verts: int = 0
 	for v: Vector2 in base.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2] as PackedVector2Array:
 		verts = maxi(verts, floori(v.x) + 1)
-	var img := Image.create_empty(verts, POSES.size(), false, Image.FORMAT_RGBF)
+	# Beside the vertices, for what a blast tears off: where each of the ten parts of the body joins on, and its middle.
+	var img := Image.create_empty(verts + 20, POSES.size(), false, Image.FORMAT_RGBF)
 	for r: int in POSES.size():
 		var a: Array = (meshes[far + POSES[r]] as Mesh).surface_get_arrays(0)
 		var uv2: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
@@ -489,12 +495,33 @@ static func _people_mesh(cfg: AmbientConfig, far: String) -> ArrayMesh:
 		for k: int in pos.size():
 			var p: Vector3 = pos[k]
 			img.set_pixel(floori(uv2[k].x), r, Color(p.x, p.y, p.z))
+		var sums := PackedVector3Array()
+		var counts := PackedInt32Array()
+		sums.resize(20)
+		counts.resize(20)
+		var tris: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		for t: int in range(0, tris.size(), 3):
+			var low: int = 9
+			var high: int = 0
+			for k: int in 3:
+				var part: int = floori(1.0 - uv2[tris[t + k]].y)
+				low = mini(low, part)
+				high = maxi(high, part)
+				for whole: int in [part, part & ~1] if part > 1 and part % 2 == 1 else [part]:  # an arm's middle is its hand's too
+					sums[10 + whole] += pos[tris[t + k]]
+					counts[10 + whole] += 1
+			if high > low:
+				sums[high] += pos[tris[t]] + pos[tris[t + 1]] + pos[tris[t + 2]]
+				counts[high] += 3
+		for k: int in 20:
+			var p: Vector3 = sums[k] / maxi(counts[k], 1) if counts[k] > 0 else sums[10 + k % 10] / maxi(counts[10 + k % 10], 1)
+			img.set_pixel(verts + k, r, Color(p.x, p.y, p.z))
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/crowd.gdshader") as Shader
 	mat.set_shader_parameter(&"poses", ImageTexture.create_from_image(img))
 	mat.set_shader_parameter(&"walk_rate", cfg.walk_rate)
 	mat.set_shader_parameter(&"run_rate", cfg.run_rate)
-	mat.set_shader_parameter(&"styles", _styles(cfg))
+	mat.set_shader_parameter(&"styles", styles())
 	mat.set_shader_parameter(&"gore", VfxManager.gore_scale())
 	mat.set_shader_parameter(&"blood", FluidProfile.get_profile(&"blood").venous)
 	var mesh := base.duplicate() as ArrayMesh
@@ -503,7 +530,10 @@ static func _people_mesh(cfg: AmbientConfig, far: String) -> ArrayMesh:
 
 
 ## A row per look: the colours of skin, shoes, hair, top and trousers.
-static func _styles(cfg: AmbientConfig) -> ImageTexture:
+static func styles() -> ImageTexture:
+	if _styles:
+		return _styles
+	var cfg := load("res://data/city/ambient.tres") as AmbientConfig
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	var img := Image.create_empty(5, AmbientSim.STYLES, false, Image.FORMAT_RGB8)
@@ -511,7 +541,8 @@ static func _styles(cfg: AmbientConfig) -> ImageTexture:
 		var parts: Array[PackedColorArray] = [cfg.skin_tones, PackedColorArray([Color(0.09, 0.08, 0.08)]), cfg.hair_colors, cfg.tops, cfg.trousers]
 		for x: int in parts.size():
 			img.set_pixel(x, y, parts[x][rng.randi() % parts[x].size()])
-	return ImageTexture.create_from_image(img)
+	_styles = ImageTexture.create_from_image(img)
+	return _styles
 
 
 ## `mesh` in about `triangles` triangles at most: every surface's first level

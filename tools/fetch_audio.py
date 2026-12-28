@@ -88,6 +88,7 @@ SOUNDS = {
     "car_horns": 438617, "horn_nissan": 331540, "horn_volvo": 636503,
     "car_crash_glass": 592388, "car_crash": 237375, "car_crash_debris": 847085,
     "crowd_panic": 491405, "crowd_screams": 459101, "body_fall": 673424, "limp_fall": 739009,
+    "scream_woman": 609973, "scream_woman2": 261419, "scream_woman3": 767888, "scream_man": 278177, "scream_man2": 172776, "scream_man3": 881520,
     # monsters
     "lion": 212764, "lion2": 559600, "tiger": 149190,
     "elephant": 527845, "monster": 48662, "monster4": 48688,

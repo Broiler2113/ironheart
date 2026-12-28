@@ -9,7 +9,8 @@ off: the same nodes named far_*), then posed (POSES: the source's animations,
 and three set by hand from its Idle), each a node of
 assets/models/ambient/civilian.glb with the same vertices in the same order, 1.75 m tall, origin between the feet, facing +Z
 in Godot. UV2.x holds each vertex's index (+ 0.5), so
-AmbientLife bakes the poses into a texture the crowd shader animates from.
+AmbientLife bakes the poses into a texture the crowd shader animates from;
+UV2.y which PART of the body it is (+ 0.5), so a blast can tear that off.
 people_look.png beside it: the same people as flat pictures, one above the
 other (LOOK), for the rooms behind the windows (shaders/room.gdshaderinc):
 red how light the skin is, green the top, blue the trousers.
@@ -31,8 +32,15 @@ POSES = [("walk_%d" % i, "Walk", 1 + i * 6) for i in range(4)] + \
 # By hand, over the animation: bone, about which axis (x: the shoulders' line, y: the way they look), degrees.
 BENT = {"wave_0": [("LeftArm", "Y", -150), ("RightArm", "Y", 140), ("LeftForeArm", "Y", -25)], "wave_1": [("LeftArm", "Y", -125), ("RightArm", "Y", 165), ("RightForeArm", "Y", 30)],
 	"sit": [("LeftUpLeg", "X", -80), ("RightUpLeg", "X", -84), ("LeftLeg", "X", 82), ("RightLeg", "X", 85), ("LeftForeArm", "X", -55), ("RightForeArm", "X", -50)]}
+# 0 the trunk; the same numbers as StreetRemains.torn.
+PARTS = [("Neck", 1), ("Head", 1)] + [(side + bone, k + n) for n, side in ((0, "Left"), (2, "Right"))
+	for bone, k in (("Arm", 2), ("ForeArm", 3), ("Hand", 3), ("UpLeg", 6), ("Leg", 7), ("Foot", 7), ("ToeBase", 7))]
 LOOK = [("stand", 0), ("sit", 90), ("wave_0", 0), ("wave_1", 0)] + [("walk_%d" % i, 90) for i in range(4)] + [("run_%d" % i, 90) for i in range(4)]
 TALL, WIDE, PIXELS = 2.4, 1.8, (96, 128)  # m and size of such a picture
+
+
+def part_of(bone):
+	return next((k for name, k in PARTS if bone.startswith(name)), 0)
 
 
 def tris(me):
@@ -64,7 +72,7 @@ for name, act, frame in [(far + n, a, f) for far in BUDGETS for n, a, f in POSES
 		pb.matrix = Matrix.Translation(pb.head) @ turn @ Matrix.Translation(-pb.head) @ pb.matrix
 	bpy.context.view_layer.update()
 	dg = bpy.context.evaluated_depsgraph_get()
-	me = bpy.data.meshes.new_from_object(body.evaluated_get(dg), depsgraph=dg)
+	me = bpy.data.meshes.new_from_object(body.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
 	me.transform(body.matrix_world)
 	if frame_of is None:  # the first pose sets the scale and origin for all
 		xs, ys, zs = ([v.co[k] for v in me.vertices] for k in range(3))
@@ -82,15 +90,16 @@ for name, act, frame in [(far + n, a, f) for far in BUDGETS for n, a, f in POSES
 		for v in me.vertices:
 			v.co.z += lift if pose != "sit" else -min(w.co.z for w in me.vertices)
 	index = me.uv_layers.new(name="index")
+	part = [part_of(body.vertex_groups[max(v.groups, key=lambda g: g.weight).group].name) for v in me.vertices]
 	for loop in me.loops:
-		index.data[loop.index].uv = (loop.vertex_index + 0.5, 0.5)
+		index.data[loop.index].uv = (loop.vertex_index + 0.5, part[loop.vertex_index] + 0.5)
 	me.materials.clear()
 	me.materials.append(mat)
 	o = bpy.data.objects.new(name, me)
 	bpy.context.collection.objects.link(o)
 	made.append(o)
 	zs = [v.co.z for v in me.vertices]
-	print("%-7s %4d tris, %d vertices, %.2f m tall" % (name, tris(me), count, max(zs) - min(zs)))
+	print("%-7s %4d tris, %d vertices, %.2f m tall, parts %s" % (name, tris(me), count, max(zs) - min(zs), [part.count(k) for k in range(10)]))
 for o in list(bpy.data.objects):
 	o.select_set(o in made)
 	if o not in made:

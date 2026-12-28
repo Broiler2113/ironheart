@@ -2360,20 +2360,29 @@ from them".
   room, bedroom, kitchen, shop, workshop, plant room, stairs), four ways of
   furnishing each in two sets of colours, 72 in all, modelled in Sculta
   (`tools/city/furniture.sculta`) and set out by the table in `tools/furnish.py`.
-  A closed window shows it as a picture with depth (`room.gdshaderinc`), for no
-  geometry at all; a breach puts the same room there for real (`Building._furnish`),
-  its lamp flickering, and its furniture falls out, lies in the rubble and stays.
+  A closed window shows it by two pictures with depth, from the front and from
+  above, and one of the empty room (`room.gdshaderinc`), for no geometry at all: what
+  is behind the one and below the other is solid, so a desk has a top and one looks
+  past a chair. A breach puts the same room there for real (`Building._furnish`),
+  with the same lamp lit or dark, and its furniture falls out, lies in the rubble and stays.
 - **Not in the spec's way**: at most 72 rooms a building stand open rather than six
   floors; no bathrooms and no parking levels; no lift shafts that draw like
   chimneys; the fires, sparks and jets of a torn room are a picture that hurts nobody.
 - **People** are at home behind three windows in five: they sit, stand and walk
   about, come to the window and wave when something hits the building or a monster
-  comes near, push the sash up (offices and towers: break the pane), climb on the
-  sill and jump, the sooner the worse the building stands. The others leave by the
-  doors. A fall hurts by the speed it ends with: from a storey they limp, from
+  comes near. All leave by the doors within 80 s; only where part of the building
+  is gone or burns do they push the sash up (offices and towers: break the pane), climb
+  on the sill and jump, the sooner the worse the building stands. A fall hurts by the speed it ends with: from a storey they limp, from
   three most are maimed, from 12 m they die where they land. Who is in a room a
   blast destroys is thrown out of it dead; who is in a falling building leaps or is
-  buried. Nobody counts them (no casualty display or mention).
+  buried. Who falls screams (`scream`, six real recordings). Nobody counts them (no casualty display or mention).
 - **Pictures behind the glass, bodies outside**: a person at the window is drawn
   flat, 5 m away at most from the pane; on the sill they become one of the crowd's
-  figures.
+  figures, in the same clothes.
+- **Limbs** ("People should also get limbs torn off if they die in an explosion and
+  bleed"): a blast tears heads, arms and legs off whom it kills, the nearer the more
+  (`StreetRemains.torn`), so do long falls. A limb is the figure itself with all the
+  rest folded away, so it costs one more instance; it flies, bleeds on its way,
+  lands and stays, and the stump pumps blood for four heartbeats. Three in ten of
+  those at a blast's edge live on without an arm or a leg, drag themselves on and
+  bleed to death. Gore Off shows everybody whole.

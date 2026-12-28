@@ -5,7 +5,7 @@ cockpit, against kaiju of 30 to 90 m and other mechs, in cities and wilds that
 the fight tears apart.
 
 Built with **Godot 4.8** (`godot --version` → `4.8.stable.official.6b1d9928d`),
-GDScript only, no external runtime dependencies. Version 0.11.0. All 554
+GDScript only, no external runtime dependencies. Version 0.11.0. All 555
 content slots hold real assets (scans, sculpts, photographs, film footage and
 recordings under CC0, CC-BY and OFL, or cut from those, and a few models of our
 own made in Sculta), listed in
@@ -243,18 +243,19 @@ ones blank the radar. An EMP drops the screens to static.
 
 ## Gore and effects
 
-The monster's hide splits where it is hurt: cracks first, then raw flesh,
-then glowing fluid as a part nears breaking, and badly hurt parts ooze and
-leave spreading pools. Every hit also leaves a mark where it landed: a
-wound, or a charred patch from fire, plasma and shock. Hits throw blood scaled to the damage (heavy ones
-add bone shards and splats where the blood lands); severed limbs pump
-blood from both ends in surges that die away. When the monster dies its
-wounds burst, a limb tears off and the body topples onto the buildings
-beside it, crushing them. Explosions throw a fireball, smoke, sparks, a
-burning pieces that drag smoke after them. The mech vents coolant while venting or
+Blasts tear a kaiju's hide and flesh off bit by bit, in small bloody shreds
+that fly and stay where they fall. Its blood is simulated: wounds pump it out
+with the heart, it lands where it really comes down, runs down walls and hide,
+pools, dries and is never deleted, and what bursts out close by lands on the
+window, where the wiper smears it. Severed limbs bleed from both ends. When the
+monster dies its wounds burst and the body topples onto the buildings beside
+it, crushing them. People bleed by the same rules, and a blast tears arms, legs
+and heads off those it kills; some at its edge live on, maimed, and bleed to
+death. Explosions throw a fireball, smoke, sparks and burning pieces that drag
+smoke after them, and leave craters. The mech vents coolant while venting or
 overheated, heavy hits make the view split into colours, and a red
 vignette closes in as structure drops below half. Gore can be set to Off
-(sparks instead of blood, no wounds or blood on the glass, capped stumps),
+(sparks instead of blood, no wounds or blood on the glass, nobody torn apart),
 Reduced (thinner sprays, no blood decals) or Full. Quality tiers set the
 lighting features, shadows, particle counts and the debris and decal caps
 (table in `docs/TUNING.md`). The weather setting adds falling ash.
@@ -273,9 +274,9 @@ takes too long, and raises them again.
 
 ## Audio
 
-Every sound is a real recording: 147 from Freesound and seven pieces by Kevin
-MacLeod (credits in `CREDITS.md`), cut, layered and mastered into 189 files by
-`tools/derive_audio.py`; frequent sounds have three variants. Inside the cockpit
+Every sound is a real recording: 193 from Freesound and seven pieces by Kevin
+MacLeod (credits in `CREDITS.md`), cut, layered and mastered into 425 files by
+`tools/derive_audio.py`; frequent sounds have up to six takes. Inside the cockpit
 you hear the mech:
 footfalls with a sub-bass thump, servos that whine with speed and turning, a
 reactor hum that rises with heat, the rotary's spin-up and fire, the plasma
@@ -322,10 +323,18 @@ street lamps light the streets until their post falls or their district loses
 power. No two fights share a city: every quick fight and every mission of a run
 builds its own.
 
-Buildings are grids of columns, window walls and floor slabs. Shots and
-blows knock out cells; floors that lose their columns break off and fall in
-sections, raising dust, throwing debris and leaving rubble the mech can
-climb (slowly). Falling sections and big fast debris hurt the mech and the
+Buildings are columns, walls and floors that carry each other. Shots and blows
+break jagged pieces out of them, with bare brick, bent steel or rebar at the
+edges; what loses its support falls as one body, onto the next house if that is
+in the way, and the rubble stays (the mech can climb it, slowly). A concrete
+block pancakes, a steel tower tips over, a timber house shears sideways, a tank
+bursts. Whatever a kaiju or a mech walks into breaks.
+
+Every window has a furnished room behind it, lit at night, with people who sit,
+stand and walk about in it; a torn wall lays the very same room open, and its
+furniture falls out. A building that is hit empties through its doors. Once parts
+of it are gone or burn, people climb out of the windows and jump: a storey
+hurts, a few maim, more kill, and who can still walk runs on with the crowd. Falling sections and big fast debris hurt the mech and the
 monster. The city is a weapon: drop a building on the monster to stagger it,
 or shoot a fuel tank or transformer near it. Gas stations blow up in a chain
 and leave fires; a blown substation blacks out the lights around it. Cars

@@ -164,7 +164,7 @@ static func apart(drag: float, t: float) -> float:
 func burst(prof: BloodEmissionProfile, from: Transform3D, scale_by: float, volume: float, carry: Vector3, wait: float = 0.0) -> void:
 	var rng: RandomNumberGenerator = RunRng.stream(&"fx")
 	var grown: float = sqrt(scale_by)
-	var aimed: float = prof.aimed if scale_by > 0.2 else 0.0
+	var aimed: float = prof.aimed / VfxManager.governor_particles if scale_by > 0.2 else 0.0  # as much on the glass, however few there are
 	var n: int = maxi(ceili(prof.parcels * clampf(grown, 0.6, 1.6) * VfxManager.governor_particles), 1)
 	var parts := PackedFloat32Array()
 	var sum: float = 0.0

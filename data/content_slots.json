@@ -5579,6 +5579,17 @@
       "category": "audio",
       "fallback_path": "res://data/audio/sound_bank.tres",
       "manifest_ids": [
+        "authored_sfx_destruction"
+      ],
+      "path": "res://assets/audio/sfx/destruction/scream_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.scream",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
         "authored_ambience_beds"
       ],
       "path": "res://assets/audio/ambience/crowd_panic.ogg",

@@ -18,6 +18,7 @@ instance uniform float fell_at : instance_index(2) = 1.0e9;  // when it came loo
 uniform sampler2DArray albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray orm_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float plaster = 0.0;  // 1: people live in it, its walls are plastered inside
 uniform float dust = 1.0;  // how much of what falls with it is dust
 uniform sampler2D snow_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 global uniform float snow_cover;
@@ -31,18 +32,20 @@ varying vec2 on_face;  // m along and up a dam
 varying float sky;
 varying vec3 at;
 varying vec3 facing;
+varying vec3 own;  // the piece's own space
+varying vec3 own_facing;
+varying flat float in_room;
 #ifdef WRECK
 varying float dusty;
 varying float soiled;
-varying vec3 own;  // the piece's own space
-varying vec3 own_facing;
 #endif
 
 void vertex() {
-#ifdef WRECK
-	soiled = wreck_soil(VERTEX, CUSTOM0, INSTANCE_CUSTOM, COLOR);
 	own = VERTEX;
 	own_facing = NORMAL;
+	in_room = plaster * step(abs(NORMAL.y), 0.5) * step(dot(NORMAL.xz, VERTEX.xz), -1.7);
+#ifdef WRECK
+	soiled = wreck_soil(VERTEX, CUSTOM0, INSTANCE_CUSTOM, COLOR);
 	float lies = wreck(VERTEX, NORMAL, TANGENT, MODEL_MATRIX, CUSTOM0, CUSTOM1, INSTANCE_CUSTOM, COLOR, TIME);
 	bool stands = INSTANCE_CUSTOM.w > STANDS;
 	vec4 of = vec4(fract(INSTANCE_CUSTOM.z), stands && fit.w > 0.5 ? COLOR.xy : look.xy, stands ? step(2.0, INSTANCE_CUSTOM.z) : lies);
@@ -63,7 +66,11 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 on = vec3(UV, slice);
+	// A slab's edge has the floor's UV, seen from above: there none to speak of.
+	vec2 u = dFdx(UV);
+	vec2 v = dFdy(UV);
+	bool edge = abs(u.x * v.y - u.y * v.x) < 0.012 * length(cross(dFdx(VERTEX), dFdy(VERTEX)));
+	vec3 on = vec3(edge ? vec2(own.x + own.z, own.y) / 3.0 : UV, slice);
 	vec3 c = texture(albedo_tex, on).rgb;
 	ALBEDO = mix(c, mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, COLOR.a) * COLOR.rgb, painted);
 	if (cast >= 0.0) {
@@ -77,6 +84,10 @@ void fragment() {
 	ALBEDO = mix(ALBEDO, WRECK_DUST, dusty * dust * (0.1 + 0.4 * grime) * (1.0 - 0.6 * weather_wetness));
 #endif
 	vec3 orm = texture(orm_tex, on).rgb;
+	if (in_room > 0.5) {
+		ALBEDO = vec3(0.5, 0.465, 0.41) * (0.8 + 0.3 * grime);
+		orm = vec3(1.0, 0.92, 0.0);
+	}
 	orm.g = clamp(orm.g + (0.5 - grime) * 0.3, 0.05, 1.0) * (1.0 - 0.45 * weather_wetness);
 	vec3 snow = texture(snow_albedo, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz / 11.0).rgb;
 	float lies = smoothstep(0.95 - snow_cover * 0.75, 1.1 - snow_cover * 0.75, sky + (snow.g - 0.38) * 0.3) * step(0.01, snow_cover);
@@ -95,6 +106,6 @@ void fragment() {
 	ROUGHNESS = mix(ROUGHNESS, 0.9, char);
 #endif
 	NORMAL_MAP = texture(normal_tex, on).rgb;
-	NORMAL_MAP_DEPTH = 1.0 - 0.7 * lies;
+	NORMAL_MAP_DEPTH = edge || in_room > 0.5 ? 0.0 : 1.0 - 0.7 * lies;
 	EMISSION = ALBEDO * caustic_light(at, facing, TIME);
 }

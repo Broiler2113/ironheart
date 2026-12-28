@@ -34,10 +34,10 @@ func run() -> void:
 	var dist: float = Vector2(mon.global_position.x - mech.global_position.x, mon.global_position.z - mech.global_position.z).length()
 	check(absf((s2.data["monster"] as Vector2).length() - dist) < 1.0, "S2 tactical: monster at %.0f m" % dist)
 	var yaw: float = mech.torso_world_yaw()
-	mon.global_position = mech.global_position + Vector3(cos(yaw), 0.0, -sin(yaw)) * 100.0
+	mon.global_position = mech.global_position + Vector3(cos(yaw), 0.0, -sin(yaw)) * 160.0  # too far off for its own blood to get here
 	await wait(0.1)
 	var blip: Vector2 = s2.data["monster"]
-	check(blip.x > 90.0 and absf(blip.y) < 10.0, "S2 tactical: blip tracks monster right (%s)" % blip)
+	check(blip.x > 150.0 and absf(blip.y) < 10.0, "S2 tactical: blip tracks monster right (%s)" % blip)
 	var standing: int = arena.city.buildings.filter(func(b: Building) -> bool: return not b.destroyed).size()
 	check((s2.data["map"] as CityMap).size() == standing, "S2 tactical: the %d standing buildings (%d)" % [standing, (s2.data["map"] as CityMap).size()])
 	check((s2.data["hazards"] as Array).size() == 10, "S2 tactical: 10 hazards (%d)" % (s2.data["hazards"] as Array).size())

@@ -388,7 +388,7 @@
     },
     {
       "id": "authored_sfx_destruction",
-      "name": "IRONHEART sfx destruction (81 files)",
+      "name": "IRONHEART sfx destruction (87 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC-BY-4.0",
@@ -560,6 +560,17 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/DrMinky/sounds/167073/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_172776",
+      "name": "Young Male Screams",
+      "type": "sfx",
+      "author": "qubodup",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/qubodup/sounds/172776/",
       "approval": "approved"
     },
     {
@@ -1179,6 +1190,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_767888",
+      "name": "Scream- woman- pain 2",
+      "type": "sfx",
+      "author": "Valerie-Vivegnis",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Valerie-Vivegnis/sounds/767888/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_77086",
       "name": "Bricks Falling 2.wav",
       "type": "sfx",
@@ -1220,6 +1242,17 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/Artninja/sounds/847085/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_881520",
+      "name": "1 minute of male screaming",
+      "type": "sfx",
+      "author": "ExcelRandom2",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/ExcelRandom2/sounds/881520/",
       "approval": "approved"
     },
     {
@@ -2490,6 +2523,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_261419",
+      "name": "WomanScream.wav",
+      "type": "sfx",
+      "author": "Archeos",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Archeos/sounds/261419/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_276577",
       "name": "Dragons Dying Breath",
       "type": "sfx",
@@ -2498,6 +2542,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/MickBoere/sounds/276577/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_278177",
+      "name": "man scream",
+      "type": "sfx",
+      "author": "alexaxy",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/alexaxy/sounds/278177/",
       "approval": "approved"
     },
     {
@@ -3103,6 +3158,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/unfa/sounds/609587/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_609973",
+      "name": "woman scream.wav",
+      "type": "sfx",
+      "author": "starnezio",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/starnezio/sounds/609973/",
       "approval": "approved"
     },
     {

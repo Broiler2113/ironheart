@@ -185,17 +185,29 @@ func unseat(slot: int, floors: int, hung: bool, vel: Vector3, ground: float, non
 	for i: int in s.piece.at.size():
 		if hung != (s.piece.at[i].y > 0.9):
 			continue
-		var p: Vector3 = s.xf * s.piece.at[i]
-		var under: int = -1
-		var near: float = INF
-		for k: int in f.piece.at.size() if f != null else 0:
-			var d: Vector3 = f.xf * f.piece.at[k] - p
-			if absf(d.y) < 2.0 and Vector2(d.x, d.z).length_squared() < near:
-				near = Vector2(d.x, d.z).length_squared()
-				under = k
+		var under: int = -1 if f == null else _under(f, s.xf * s.piece.at[i])
 		if under < 0 or not left >> under & 1:
 			loose |= 1 << i
 	_shed(slot, s, loose & (s.low | s.high << 24), vel, ground)
+
+
+## Which fragment of the floor `f` is under (or over) `p`, -1: none.
+func _under(f: Standing, p: Vector3) -> int:
+	var under: int = -1
+	var near: float = INF
+	for k: int in f.piece.at.size():
+		var d: Vector3 = f.xf * f.piece.at[k] - p
+		if absf(d.y) < 2.0 and Vector2(d.x, d.z).length_squared() < near:
+			near = Vector2(d.x, d.z).length_squared()
+			under = k
+	return under
+
+
+## Whether the floor `slot` is not gone at `p` (building space).
+func floor_holds(slot: int, p: Vector3) -> bool:
+	var f: Standing = _standing.get(slot)
+	var under: int = -1 if f == null else _under(f, p)
+	return under < 0 or bool((f.low | f.high << 24) >> under & 1)
 
 
 ## The partition of the room `slot` on the side `way` (building space) falls, with what hangs on it; `quiet`: there never was one.

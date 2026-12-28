@@ -75,7 +75,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
 - **IRONHEART sfx cockpit (55 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
-- **IRONHEART sfx destruction (81 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
+- **IRONHEART sfx destruction (87 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
 - **IRONHEART sfx impacts (58 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
@@ -106,6 +106,8 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Explosion** (`sfx`) — by Iwiploppenisse. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/Iwiploppenisse/sounds/156031/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
 - **Squelchy squirt** (`sfx`) — by DrMinky. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/DrMinky/sounds/167073/).
+  - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
+- **Young Male Screams** (`sfx`) — by qubodup. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/qubodup/sounds/172776/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
 - **Raging Semi-Whoosh** (`sfx`) — by Tomlija. License: [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/). Source: [Freesound](https://freesound.org/people/Tomlija/sounds/175677/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
@@ -219,6 +221,8 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
 - **Monster Stomp Footsteps Sequence** (`sfx`) — by Vilkas_Sound. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/Vilkas_Sound/sounds/753178/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
+- **Scream- woman- pain 2** (`sfx`) — by Valerie-Vivegnis. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/Valerie-Vivegnis/sounds/767888/).
+  - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
 - **Bricks Falling 2.wav** (`sfx`) — by Benboncan. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/Benboncan/sounds/77086/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
 - **TF_prime_inspired_bulkhead_or_breakdown_footstep_sounds_02252025** (`sfx`) — by Artninja. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/Artninja/sounds/789961/).
@@ -226,6 +230,8 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Explosion2.wav** (`sfx`) — by steveygos93. License: [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/). Source: [Freesound](https://freesound.org/people/steveygos93/sounds/80401/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
 - **custom_metal_crash_with_glass_debris_03022026** (`sfx`) — by Artninja. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/Artninja/sounds/847085/).
+  - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
+- **1 minute of male screaming** (`sfx`) — by ExcelRandom2. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/ExcelRandom2/sounds/881520/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
 - **Explosion.mp3** (`sfx`) — by WaveAdventurer. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/WaveAdventurer/sounds/93741/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
@@ -354,7 +360,9 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Tank Shots** (`sfx`) — by qubodup. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/qubodup/sounds/239135/).
 - **ANI Big Pipe Hit** (`sfx`) — by ani_music. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/ani_music/sounds/244983/).
 - **Basic Fire Whoosh 2** (`sfx`) — by LookIMadeAThing. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/LookIMadeAThing/sounds/260555/).
+- **WomanScream.wav** (`sfx`) — by Archeos. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Archeos/sounds/261419/).
 - **Dragons Dying Breath** (`sfx`) — by MickBoere. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/MickBoere/sounds/276577/).
+- **man scream** (`sfx`) — by alexaxy. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/alexaxy/sounds/278177/).
 - **Dino Hiss Dragon Roar** (`sfx`) — by 999999990. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/999999990/sounds/320345/).
 - **Ice break** (`sfx`) — by humanoide9000. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/humanoide9000/sounds/329744/).
 - **2000 Nissan Maxima Car Horn.wav** (`sfx`) — by jmpeeples. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/jmpeeples/sounds/331540/).
@@ -410,6 +418,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Ratchet Wrench Fast Multiple** (`sfx`) — by Rudmer_Rotteveel. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Rudmer_Rotteveel/sounds/591529/).
 - **Car Crash (with Glass)** (`sfx`) — by magnuswaker. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/magnuswaker/sounds/592388/).
 - **Grenade Explosion SFX (medium-sized, meaty, realistic)** (`sfx`) — by unfa. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/unfa/sounds/609587/).
+- **woman scream.wav** (`sfx`) — by starnezio. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/starnezio/sounds/609973/).
 - **Charge up** (`sfx`) — by BrickDeveloper171. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/BrickDeveloper171/sounds/610361/).
 - **220729_Helium_tube_hits.wav** (`sfx`) — by CasualSoundExplorer. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/CasualSoundExplorer/sounds/648403/).
 - **Falling body hits the floor** (`sfx`) — by courtneyeck. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/courtneyeck/sounds/673424/).

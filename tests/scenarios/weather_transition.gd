@@ -27,7 +27,8 @@ func run() -> void:
 	check(WeatherManager.blend > 0.0 and WeatherManager.blend < 1.0, "blending at 45 s (%.2f)" % WeatherManager.blend)
 	await wait(12.0)
 	check(WeatherManager.weather == &"storm", "storm at 57 s")
-	check(is_equal_approx(env.fog_density, WeatherManager.def().fog_density), "storm fog applied")
+	var air: float = env.volumetric_fog_density if env.volumetric_fog_enabled else 0.0  # part of it hangs in the lit air
+	check(is_equal_approx(env.fog_density + air * EnvironmentBuilder.AIR / WeatherView.AIR_EVEN, WeatherManager.def().fog_density), "storm fog applied (%.4f)" % env.fog_density)
 	check(view._particle_kind == &"rain", "rain falls around the mech")
 	await wait(40.0)
 	var g: GlassState = arena.mech.cockpit.glass_state

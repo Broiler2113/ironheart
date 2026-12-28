@@ -53,6 +53,7 @@ const TURN := Vector2(6.0, 7.0)  ## m before and after its corner a turning car 
 const TRACK: float = 2.7  ## m between the tracks a fleeing car weighs
 const BUMPER: float = 1.4  ## m from a car's middle line someone is caught by it
 const FLUNG: float = 0.55  ## s a body flies or is dragged
+const MAIMED: float = 0.3  ## of those at a blast's edge live on without an arm or a leg, for a while
 const TRAIL: float = 30.0  ## m a car's tyres print the blood of whom it ran over
 const FLAT: float = 0.35  ## how high a crushed car still is, of a whole one,
 const STAMP: float = 20.0  ## m/s: and how hard a crash that sounds like
@@ -180,7 +181,8 @@ var crashes := PackedVector3Array()  ## where cars were wrecked in it (x, z) and
 var jams := PackedVector2Array()  ## and where they were held up
 var new_wrecks: Array[PackedFloat32Array] = []  ## the rows of the cars that will not move again, as in `wreck_at`
 var flattened := PackedInt32Array()  ## wrecks (of `wreck_at`) stepped on
-var new_dead: Array[PackedFloat32Array] = []  ## the rows of those killed (8: 1 for one crushed by something huge)
+var new_dead: Array[PackedFloat32Array] = []  ## the rows of those killed (8: 1 for one crushed by something huge; 9: how near a blast was, up to 1)
+var maimed: Array[PackedFloat32Array] = []  ## the rows of those a blast tore something off who live, for now
 var trails: Array[PackedFloat32Array] = []  ## bloody tyre tracks: from x, y, to x, y, when, for how long (s), m since they got bloody
 var wants: Array[int] = []  ## people who would rather hide: see hide()
 var killed: int = 0
@@ -374,7 +376,7 @@ func _person(i: int, p: Vector2, v: Vector2, at: float, y: float, cycle: float) 
 ## and what is due by then has happened: legs begin up to a SLOT after it.
 ## `blows`: crush() calls (x, z, radius, push) that came in since.
 func step(dt: float, blows: Array[Vector4] = []) -> Array[int]:
-	for a: Variant in [crashes, jams, new_wrecks, flattened, new_dead, trails]:
+	for a: Variant in [crashes, jams, new_wrecks, flattened, new_dead, maimed, trails]:
 		a.clear()
 	for b: Vector4 in blows:
 		crush(Vector2(b.x, b.y), b.z, b.w)
@@ -1318,7 +1320,12 @@ func crush(p: Vector2, radius: float, push: float = 0.0) -> void:
 			crashes.append(Vector3(q.x, q.y, STAMP))
 			_wreck(i, clock, true)
 		else:
-			_die(i, clock, fling, push <= 0.0 or off_it.length() < radius * 0.4)
+			var near: float = clampf(1.0 - off_it.length() / radius, 0.0, 1.0) if push > 0.0 else 0.0
+			if push > 0.0 and near < 0.3 and _rng.randf() < MAIMED:
+				maimed.append(_person(i, spot(i, clock), fling, clock, floor_at(spot(i, clock)), 2.0))
+				_leave(i)
+			else:
+				_die(i, clock, fling, push <= 0.0 or near > 0.6, near)
 	if push < 0.0:
 		for x: int in range(-floori(radius / 3.0), floori(radius / 3.0) + 1):
 			for z: int in range(-floori(radius / 3.0), floori(radius / 3.0) + 1):
@@ -1608,13 +1615,14 @@ func _between_houses(i: int, p: Vector2, v: Vector2, time: float) -> Vector2:
 
 ## Person i is killed and flung at `push` m/s for FLUNG s, but not through
 ## the houses. The body stays; the agent comes back as somebody else.
-func _die(i: int, at: float, push: Vector2, crushed: bool) -> void:
+func _die(i: int, at: float, push: Vector2, crushed: bool, torn: float = 0.0) -> void:
 	var p: Vector2 = spot(i, at)
 	push = _between_houses(i, p, push, FLUNG)
 	facing[i] = atan2(push.x, push.y) if push.length() > 1.0 else _rng.randf() * TAU
 	turned[i] = 0.0
 	var r: PackedFloat32Array = _person(i, p, push, at, floor_at(p + push * FLUNG), 2.0)
 	r[8] = 1.0 if crushed else 0.0
+	r[9] = torn
 	new_dead.append(r)
 	killed += 1
 	_leave(i)

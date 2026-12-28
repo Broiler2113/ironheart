@@ -23,6 +23,7 @@ varying flat vec2 cell;
 varying flat float lit;
 varying flat float broken;
 varying vec2 wall;  // m along it and up
+varying flat float back;  // its inside: glass, but no room
 #ifdef WRECK
 varying float dusty;
 varying float soiled;
@@ -51,8 +52,11 @@ void vertex() {
 	// No two bays hang quite true: each mirrors its own piece of the sky.
 	NORMAL = normalize(NORMAL + (vec3(hash(seed + 0.17), hash(seed + 0.57), hash(seed + 0.91)) - 0.5) * 0.05);
 	cell = floor(vec2(hash(seed + 0.31), hash(seed + 0.73)) * cells) / cells;
-	lit = step(1.0 - lit_chance * window_light.y, hash(seed)) * max(window_light.x, 0.2);
-#ifdef WRECK
+	back = step(dot(NORMAL.xz, VERTEX.xz), 0.0);
+#ifndef WRECK
+	lit = step(1.0 - lit_chance * window_light.y, lamp_of(seed)) * max(window_light.x, 0.2) * (1.0 - back);
+#else
+	lit = 0.0;
 	soiled = wreck_soil(VERTEX, CUSTOM0, INSTANCE_CUSTOM, COLOR);
 	own = VERTEX;
 	own_facing = NORMAL;
@@ -86,7 +90,7 @@ void fragment() {
 	if (glass > 0.01) {
 		vec3 there;
 		vec3 glow;
-		light_room(room(length(VERTEX)), lit, there, glow);
+		light_room(back > 0.5 ? vec4(0.05, 0.05, 0.055, 0.0) : room(length(VERTEX)), lit, there, glow);
 		glow *= 0.85;
 		ALBEDO = mix(ALBEDO, there * 0.8 + left.y * left.x * 0.2, glass);
 		EMISSION = glow * glass;

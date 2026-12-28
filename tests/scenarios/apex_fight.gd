@@ -32,7 +32,7 @@ func run() -> void:
 	while GameState.flow != GameState.Flow.WON and GameState.fight_time < 1200.0:
 		await wait(1.0)
 		if director.fired.size() == 1 and down.size() == 1:
-			await wait(5.5)
+			await wait(16.0)  # a tower takes its time
 			down.append(int(GameState.stats["buildings_destroyed"]))
 			check(down[1] > down[0], "the quake brings buildings down (%d -> %d)" % down)
 	var t: int = int(GameState.fight_time)

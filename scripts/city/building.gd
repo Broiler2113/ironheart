@@ -19,6 +19,7 @@ const DETACH_CELLS: int = 48  ## that break off in one job
 const LANE_SLOPE: float = 0.4  ## rise to run of the heap beside it (wreck.gdshaderinc has it too)
 const FLOOR_HOLDS: float = 0.65  ## share of a tall building's floor that must stand, or all above it comes down
 const MOST_ROOMS: int = 72  ## of a building that are laid open with all that stands in them
+const EMPTY: float = 80.0  ## s after the alarm the last have left by the stairs (room.gdshaderinc)
 const MOST_LEAKS: int = 4  ## of its torn cables, pipes and gas lines at work at once
 const LOW: int = 4  ## floors: no taller, a frame racks and a brick house loses wall after wall
 const RUBBLE_MARGIN: float = 4.0
@@ -569,7 +570,7 @@ func _lay_open(i: int, at: Vector3, share: float, vel: Vector3) -> void:
 		if not _rooms.has(i) and _part[i] != Part.PILLAR_FLOOR and _rooms.size() < MOST_ROOMS and _rng.randf() < 0.5:
 			var room: int = room_of(i) & 127
 			_rooms[i] = true
-			wreck.burst(BuildingArchetype.ROOMS[floori(room / 8.0)], Transform3D(Basis(Vector3.UP, TURNS[maxi(_outward(i).x, 0)]), grid.center(i)), (room % 8 + 0.5) / 8.0, vel, 0.0,
+			wreck.burst(BuildingArchetype.ROOMS[floori(room / 8.0)], Transform3D(Basis(Vector3.UP, TURNS[maxi(_outward(i).x, 0)]), grid.center(i)), (room % 8 + _lamp(i)) / 8.0, vel, 0.0,
 				Wreckage.ALONE, room % FractureSet.VARIANTS)
 		wreck.fell(i + n, vel, 0.0)
 		_seal(i)
@@ -598,7 +599,7 @@ func _furnish(i: int, side: int) -> void:
 	var out: int = _outward(i).x
 	side = out if out >= 0 else side
 	wreck.stand(i + 2 * grid.size(), BuildingArchetype.ROOMS[floori(room / 8.0)], Transform3D(Basis(Vector3.UP, TURNS[side]), grid.center(i)),
-		(room % 8 + 0.5) / 8.0, false, room % FractureSet.VARIANTS)
+		(room % 8 + _lamp(i)) / 8.0, false, room % FractureSet.VARIANTS)
 	var c: Vector3i = grid.coords(i)
 	for d: Vector2i in BuildingGrid.DIRS:  # a corner's other window
 		if d != BuildingGrid.DIRS[side] and grid.type_at(c.x + d.x, c.y, c.z + d.y) == BuildingGrid.Cell.EMPTY:
@@ -1580,7 +1581,7 @@ func _visual_data() -> void:
 	for i: int in n:
 		if not grid.is_alive(i):
 			continue
-		var own: float = float(hash(Vector2i(_rng.seed, i)) % 65536) / 65536.0  # its own, whatever else is gone (a record's)
+		var own: float = _own(i)
 		var p: int = _part_for(i)
 		_part[i] = p
 		_main[i] = (xf[p] as Array).size()
@@ -1646,7 +1647,26 @@ func room_of(i: int) -> int:
 
 ## Who is in cell `i` (room.gdshaderinc): 0 nobody, from 4 on somebody who comes to the window.
 func who_in(i: int) -> int:
-	return 0 if _left.has(i) or archetype.rooms.is_empty() else room_of(i) >> 7
+	var since: float = GameState.shader_time - alarmed_at
+	if _left.has(i) or archetype.rooms.is_empty() or since > EMPTY:
+		return 0
+	var who: int = room_of(i) >> 7
+	return 0 if who < 4 and since > 14.0 else who  # out of the door (room.gdshaderinc)
+
+
+## Cell `i`'s number of its own, 0 to 1, whatever else is gone (a record's).
+func _own(i: int) -> float:
+	return float(hash(Vector2i(_rng.seed, i)) % 65536) / 65536.0
+
+
+## Its lamp's, by which it is lit or not and how: behind the pane (room.gdshaderinc: lamp_of) as in the room laid open.
+func _lamp(i: int) -> float:
+	return clampf(fposmod(_own(i) * 97.0, 1.0), 0.01, 0.99)
+
+
+## What whoever is in cell `i` looks like: a row of AmbientLife.styles.
+func wears(i: int) -> int:
+	return hash(Vector3i(_rng.seed, i, 5)) & 255
 
 
 ## Whoever is in cell `i` is there no more, but on his way out or dead. Who it was.
@@ -1672,12 +1692,12 @@ func open_window(i: int, eighths: int) -> void:
 
 ## What room.gdshaderinc is told of cell `i`'s room, people and window.
 func _behind(i: int, eighths: int) -> float:
-	return -1.0 - ((room_of(i) & 127) + 128 * who_in(i) + 1024 * eighths)
+	return -1.0 - ((room_of(i) & 127) + 128 * who_in(i) + 1024 * eighths + 16384 * wears(i))
 
 
 ## It is hit, or about to be: its people know from now on.
 func alarm() -> void:
-	if alarmed_at < GameState.shader_time or city.occupants == null:
+	if alarmed_at < 1.0e9 or city.occupants == null:
 		return
 	alarmed_at = GameState.shader_time
 	for p: int in LIT:
@@ -2035,6 +2055,7 @@ static func kit_shader(kit: String) -> ShaderMaterial:
 		sm.shader = load("res://shaders/%s_facade.gdshader" % ("tower" if sheet else "kit")) as Shader
 		for map: String in ["albedo", "normal", "orm"]:
 			sm.set_shader_parameter(map + "_tex", load("res://assets/models/city/kit_%s_%s.jpg" % [kit, map]))
+		sm.set_shader_parameter(&"plaster", float(kit not in ["shed", "tank", "dam", "stack", "highway"]))
 		if kit in ["house", "cottage"]:
 			sm.set_shader_parameter(&"dust", 0.3)
 		sm.set_shader_parameter(&"snow_albedo", load("res://assets/textures/materials/snow_02_albedo.jpg"))
@@ -2055,6 +2076,9 @@ static func _facade() -> ShaderMaterial:
 
 static func _look_in(sm: ShaderMaterial) -> void:
 	sm.set_shader_parameter(&"rooms_look", load("res://assets/models/city/rooms_look.png"))
+	sm.set_shader_parameter(&"rooms_bare", load("res://assets/models/city/rooms_bare.png"))
+	sm.set_shader_parameter(&"rooms_plan", load("res://assets/models/city/rooms_plan.png"))
+	sm.set_shader_parameter(&"styles", AmbientLife.styles())
 	sm.set_shader_parameter(&"people_look", load("res://assets/models/ambient/people_look.png"))
 
 

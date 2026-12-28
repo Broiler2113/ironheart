@@ -33,6 +33,8 @@ FLOOR, CLEAR = -0.9, 2.4  # of a kit cell: where its floor lies, and from there 
 EYE = 4.6  # m the pictures' camera stands before the window
 DEEP = 4.6  # m: alpha 1
 PICTURE = (512, 320)
+PLAN = (256, 232)  # from above: 5 m wide, as deep to scale
+TRAIL = 0.16  # m: thinner things reach so far back in it, for room.gdshaderinc steps no finer
 
 # Slices of rooms_albedo.jpg (tools/fetch_city.py ROOMS): grey, a mean of 0.5.
 PLAIN, VENEER, BOARDS, WEAVE, LINEN, WTILES, FTILES, SHEET, CONCRETE = range(9)
@@ -344,7 +346,9 @@ def rooms():
 
 
 def pictures(only, folder):
-    """A room's looks as pictures <room>_<look>.png and <room>_<look>_z.png in `folder`."""
+    """A room's looks as pictures <room>_<look>.png and <room>_<look>_z.png in
+    `folder`; <room>_<look>_bare.png is what the furniture hides: walls, door and lamps;
+    _plan.png and _tall.png are colours and heights from above. PARTS (look bare plan): only those."""
     import bpy
     bpy.ops.wm.read_factory_settings(use_empty=True)
     items = catalogue()
@@ -382,6 +386,19 @@ def pictures(only, folder):
     q.inputs[1].default_value = DEEP
     e = t.nodes.new("ShaderNodeEmission")
     o = t.nodes.new("ShaderNodeOutputMaterial")
+    parts = os.environ.get("PARTS", "look bare plan").split()
+    height = bpy.data.materials.new("height")
+    height.use_nodes = True
+    h = height.node_tree
+    h.nodes.clear()
+    up = h.nodes.new("ShaderNodeSeparateXYZ")
+    storey = h.nodes.new("ShaderNodeMath")
+    storey.operation = "DIVIDE"
+    h.links.new(h.nodes.new("ShaderNodeNewGeometry").outputs["Position"], up.inputs[0])
+    h.links.new(up.outputs[2], storey.inputs[0])
+    shine = h.nodes.new("ShaderNodeEmission")
+    h.links.new(storey.outputs[0], shine.inputs[0])
+    h.links.new(shine.outputs[0], h.nodes.new("ShaderNodeOutputMaterial").inputs[0])
     t.links.new(d.outputs["View Z Depth"], m.inputs[0])
     t.links.new(m.outputs[0], q.inputs[0])
     t.links.new(q.outputs[0], e.inputs[0])
@@ -429,7 +446,12 @@ def pictures(only, folder):
         for look in range(int(os.environ.get("LOOK", 0)), LOOKS, int(os.environ.get("STEP", 1))):  # several at once
             for o in [o for o in bpy.data.objects if o != cam]:
                 bpy.data.objects.remove(o, do_unlink=True)
-            for frag in bits(room, look % VARIANTS, items):
+            hides = []
+            high = []  # what hangs from the ceiling
+            placed = layout(room, look % VARIANTS)
+            frags = bits(room, look % VARIANTS, items)
+            for k, frag in enumerate(frags):
+                item = k - (len(frags) - len(placed))
                 for stuff, bm in frag:
                     me = bpy.data.meshes.new("p")
                     uv = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
@@ -444,6 +466,10 @@ def pictures(only, folder):
                     bm.free()
                     me.materials.append(dress(stuff, look))
                     sc.collection.objects.link(bpy.data.objects.new("p", me))
+                    if item >= 0 and placed[item][0] != "door" and not placed[item][5]:
+                        hides.append(sc.collection.objects[-1])
+                    elif item >= 0 and placed[item][5]:
+                        high.append(sc.collection.objects[-1])
             for x, y, z, sx, sy, watts, turn in ((0.0, 0.0, tall - 0.12 if room not in ("works", "plant") else tall - 0.6, 3.0, 3.0, 46.0, 0), (0.0, FRONT + 0.3, tall * 0.62, 4.6, tall * 0.7, 34.0, 1)):
                 li = bpy.data.lights.new("l", "AREA")
                 li.shape = "RECTANGLE"
@@ -458,36 +484,74 @@ def pictures(only, folder):
             sc.render.resolution_x = PICTURE[0]
             sc.render.resolution_y = round(PICTURE[0] * tall / 5.0)
             path = os.path.join(folder, "%s_%d" % (room, look))
-            sc.cycles.samples = 110
-            sc.view_layers[0].material_override = None
-            sc.render.filepath = path + ".png"
-            sc.render.image_settings.color_depth = "8"
-            bpy.ops.render.render(write_still=True)
-            sc.cycles.samples = 1
-            sc.view_layers[0].material_override = depth
-            sc.view_settings.view_transform = "Raw"
-            sc.render.filepath = path + "_z.png"
-            sc.render.image_settings.color_depth = "16"
-            bpy.ops.render.render(write_still=True)
-            sc.view_settings.view_transform = "Standard"
+
+            def shot(suffix, samples, material=None):
+                sc.cycles.samples = samples
+                sc.view_layers[0].material_override = material
+                sc.view_settings.view_transform = "Raw" if material else "Standard"
+                sc.render.filepath = path + suffix
+                sc.render.image_settings.color_depth = "16" if material else "8"
+                bpy.ops.render.render(write_still=True)
+
+            cam.data.type = "PERSP"
+            cam.data.clip_start = EYE - 0.02
+            cam.rotation_euler = (math.radians(90), 0, math.radians(180))
+            if "look" in parts:
+                shot(".png", 110)
+                shot("_z.png", 1, depth)
+            if "bare" in parts:  # their shadows stay
+                sc.render.resolution_percentage = 50
+                for o in hides:
+                    o.visible_camera = False
+                shot("_bare.png", 64)
+                sc.render.resolution_percentage = 100
+                for o in hides:
+                    o.visible_camera = True
+            if "plan" in parts:
+                for o in high:
+                    o.visible_camera = False
+                cam.data.type = "ORTHO"
+                cam.data.ortho_scale = 5.0
+                cam.data.clip_start = 0.001
+                cam.rotation_euler = (0, 0, 0)
+                cam.location = (0.0, FRONT - 2.5 * PLAN[1] / PLAN[0], tall - 0.03)
+                sc.render.resolution_x, sc.render.resolution_y = PLAN
+                storey.inputs[1].default_value = tall
+                shot("_plan.png", 48)
+                shot("_tall.png", 1, height)
             print("PICTURE", path, flush=True)
 
 
 def sheet(folder):
-    """rooms_look.png: all pictures, a row of looks for every room, alpha how deep."""
+    """rooms_look.png: all pictures, a row of looks for every room, alpha how
+    deep; rooms_bare.png: the same without the furniture, half as wide and high;
+    rooms_plan.png: from above, the window at the top, alpha how high of the storey."""
     import numpy as np
     from PIL import Image
     out = Image.new("RGBA", (PICTURE[0] * LOOKS, PICTURE[1] * len(ROOMS)))
+    small = (PICTURE[0] // 2, PICTURE[1] // 2)
+    bare = Image.new("RGB", (small[0] * LOOKS, small[1] * len(ROOMS)))
+    plan = Image.new("RGBA", (PLAN[0] * LOOKS, PLAN[1] * len(ROOMS)))
+
+    def raw(path):
+        z = np.asarray(Image.open(path)).astype(np.float32)
+        z = z[..., 0] if z.ndim == 3 else z
+        return np.clip(z / (65535.0 if z.max() > 255 else 255.0), 0, 1)
     for i, room in enumerate(ROOMS):
         for look in range(LOOKS):
             path = os.path.join(folder, "%s_%d" % (room, look))
             c = Image.open(path + ".png").convert("RGB").resize(PICTURE, Image.BOX)
-            z = np.asarray(Image.open(path + "_z.png")).astype(np.float32)
-            z = z[..., 0] if z.ndim == 3 else z
-            z = Image.fromarray(np.clip(z / (65535.0 if z.max() > 255 else 255.0), 0, 1)).resize(PICTURE, Image.NEAREST)
+            z = Image.fromarray(raw(path + "_z.png")).resize(PICTURE, Image.NEAREST)
             c.putalpha(Image.fromarray(np.round(np.asarray(z) * 255).astype(np.uint8)))
             out.paste(c, (PICTURE[0] * look, PICTURE[1] * i))
+            bare.paste(Image.open(path + "_bare.png").convert("RGB").resize(small, Image.BOX), (small[0] * look, small[1] * i))
+            top = np.dstack([np.asarray(Image.open(path + "_plan.png").convert("RGB")).astype(np.float32), raw(path + "_tall.png") * 255.0])[:, ::-1]
+            for k in range(round(TRAIL * PLAN[0] / 5.0)):
+                top[1:] = np.where(top[:-1, :, 3:] > top[1:, :, 3:] + 8.0, top[:-1], top[1:])
+            plan.paste(Image.fromarray(np.round(top).astype(np.uint8)), (PLAN[0] * look, PLAN[1] * i))
+    plan.save(os.path.join(OUT, "rooms_plan.png"))
     out.save(os.path.join(OUT, "rooms_look.png"))
+    bare.save(os.path.join(OUT, "rooms_bare.png"))
 
 
 if __name__ == "__main__":

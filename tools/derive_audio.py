@@ -139,6 +139,7 @@ SFX = {
         "car_crash": (3, 2.4, [(("car_crash_glass", "car_crash", "car_crash_debris"), (0.0, 0.3, 0.85), 1.0, 1.0)]),
         "car_horn": (3, 1.6, [(("car_horns", "horn_nissan", "horn_volvo"), (2.6, 10.9, 0.0), 1.0, 1.0)]),
         "body_hit": (3, 0.9, [(("limp_fall", "body_fall", "limp_fall"), (0.05, 1.05, 0.05), 1.0, 1.0), ("gore_splat", 0.78, 1.0, 0.35, 0.02)]),
+        "scream": (6, 1.7, [(("scream_woman", "scream_man", "scream_woman2", "scream_man2", "scream_woman3", "scream_man3"), (0.18, 0.78, 0.08, 12.18, 0.55, 2.72), 1.0, 1.0)]),
     },
     "monsters": {
         "monster_roar": (2, 5.2, [(("cave_scream", "dragon_scream"), (0.5, 0.0), (0.68, 0.55), 1.0), ("dino_scream", 0.08, 0.42, 1.0), ("pig_squeal", (0.0, 0.5), 0.4, 1.0, 0.2, RASP), ("monster", 0.7, 0.66, 1.0, 1.6),

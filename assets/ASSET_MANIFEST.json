@@ -238,7 +238,7 @@
     },
     {
       "id": "authored_sfx_destruction",
-      "name": "IRONHEART sfx destruction (81 files)",
+      "name": "IRONHEART sfx destruction (87 files)",
       "type": "sfx",
       "source_name": "IRONHEART Project (edit of real recordings)",
       "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py",
@@ -246,7 +246,7 @@
       "license": "CC-BY-4.0",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "date_downloaded": "2026-12-16",
-      "sha256": "17365ef2c21f8c95a67a2f3b1cd22d35c71c37188a07d50de980e856d700f529",
+      "sha256": "366d0066cba035e51b11e613e8778988e6a88deef1739df26998594f0ece05ed",
       "local_paths": [
         "assets/audio/sfx/destruction/body_hit_01.wav",
         "assets/audio/sfx/destruction/body_hit_02.wav",
@@ -302,6 +302,12 @@
         "assets/audio/sfx/destruction/hazard_explosion_02.wav",
         "assets/audio/sfx/destruction/hazard_explosion_03.wav",
         "assets/audio/sfx/destruction/power_down.wav",
+        "assets/audio/sfx/destruction/scream_01.wav",
+        "assets/audio/sfx/destruction/scream_02.wav",
+        "assets/audio/sfx/destruction/scream_03.wav",
+        "assets/audio/sfx/destruction/scream_04.wav",
+        "assets/audio/sfx/destruction/scream_05.wav",
+        "assets/audio/sfx/destruction/scream_06.wav",
         "assets/audio/sfx/destruction/steel_fall_01.wav",
         "assets/audio/sfx/destruction/steel_fall_02.wav",
         "assets/audio/sfx/destruction/steel_fall_03.wav",
@@ -388,6 +394,12 @@
         "fs_222521",
         "fs_336023",
         "fs_587443",
+        "fs_278177",
+        "fs_172776",
+        "fs_881520",
+        "fs_609973",
+        "fs_261419",
+        "fs_767888",
         "fs_587442",
         "fs_239135",
         "fs_438343",
@@ -3496,7 +3508,7 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "3f4b926ca941023ca078998271245fe401f62bbc8b1339b0a46be3748405a317",
+      "sha256": "e17c02b7849232ab98f32448906896659f455f952908731e46ab21336b3ceb6f",
       "local_paths": [
         "assets/models/city/beacon.glb",
         "assets/models/city/broken_apartments.glb",
@@ -3637,10 +3649,12 @@
         "assets/models/city/roof_tank_wooden_bucket_02_diff_1k.jpg",
         "assets/models/city/roof_tank_wooden_bucket_02_nor_gl_1k.jpg",
         "assets/models/city/rooms_albedo.jpg",
+        "assets/models/city/rooms_bare.png",
         "assets/models/city/rooms_look.png",
         "assets/models/city/rooms_normal.jpg",
         "assets/models/city/rooms_orm.jpg",
         "assets/models/city/rooms_palette.png",
+        "assets/models/city/rooms_plan.png",
         "assets/models/city/rubble.glb",
         "assets/models/city/rubble_concrete_albedo.jpg",
         "assets/models/city/rubble_concrete_normal.jpg",
@@ -3652,7 +3666,7 @@
         "assets/models/city/wreck_normal.jpg",
         "assets/models/city/wreck_orm.jpg"
       ],
-      "modifications": "tools/derive_city_kit.py: the facade kits' window, door and plain wall modules cut into 5 x 3 m cell pieces (side strips cut from the wall, Solidify thickness, the wall laid flat as the slab); roof dressing from the air conditioner, a utility pole preset and the wooden bucket on four poles; street props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels placed; the rubble chunk is a scanned rock cut flat and dressed in poured and broken concrete. Decimated to budgets. Towers: cell pieces cut in relief after the facade sheets' depth maps, backed with the kit's walls. tools/fracture_bake.py: broken_<kit>, every piece in four ways of breaking (seed 28; rebar in the concrete), wreck_* its insides. tools/furnish.py: broken_rooms and rooms_look, rooms and furniture modelled in Sculta (tools/city/furniture.sculta) wearing rooms_*, set out by a table. The elevated highway, the sheet metal hall, the smokestack, the storage tank and the loose timbers and girders are modelled for the game in Sculta (tools/city/kits.sculta, wreck.sculta) and wear the listed texture sets.",
+      "modifications": "tools/derive_city_kit.py: the facade kits' window, door and plain wall modules cut into 5 x 3 m cell pieces (side strips cut from the wall, Solidify thickness, the wall laid flat as the slab); roof dressing from the air conditioner, a utility pole preset and the wooden bucket on four poles; street props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels placed; the rubble chunk is a scanned rock cut flat and dressed in poured and broken concrete. Decimated to budgets. Towers: cell pieces cut in relief after the facade sheets' depth maps, backed with the kit's walls. tools/fracture_bake.py: broken_<kit>, every piece in four ways of breaking (seed 28; rebar in the concrete), wreck_* its insides. tools/furnish.py: broken_rooms and the pictures rooms_look, rooms_bare and rooms_plan, rooms and furniture modelled in Sculta (tools/city/furniture.sculta) wearing rooms_*, set out by a table. The elevated highway, the sheet metal hall, the smokestack, the storage tank and the loose timbers and girders are modelled for the game in Sculta (tools/city/kits.sculta, wreck.sculta) and wear the listed texture sets.",
       "used_in_slots": [
         "city.building.cottage",
         "city.building.dam",
@@ -10047,6 +10061,126 @@
       "approval": "approved",
       "provenance": "sourced",
       "derived_from": []
+    },
+    {
+      "id": "fs_609973",
+      "name": "woman scream.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/starnezio/sounds/609973/",
+      "author": "starnezio",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-28",
+      "local_paths": [
+        "assets/_source/freesound/fs_609973.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "26279cd814d3f30a3ea89c6024ddfe38f5171f1c5c31fb351ff15804d9617e78"
+    },
+    {
+      "id": "fs_261419",
+      "name": "WomanScream.wav",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Archeos/sounds/261419/",
+      "author": "Archeos",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-28",
+      "local_paths": [
+        "assets/_source/freesound/fs_261419.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "7f980d2ce5da63bf56835709a168e2e47ffd33d5fa7ac104f1adb68696898a04"
+    },
+    {
+      "id": "fs_767888",
+      "name": "Scream- woman- pain 2",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Valerie-Vivegnis/sounds/767888/",
+      "author": "Valerie-Vivegnis",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-28",
+      "local_paths": [
+        "assets/_source/freesound/fs_767888.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "7862e6d413c2c6368d0ecb5bdb5c2ddef147a40e4edf4fa6ff1af69cc3ddf5c3"
+    },
+    {
+      "id": "fs_278177",
+      "name": "man scream",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/alexaxy/sounds/278177/",
+      "author": "alexaxy",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-28",
+      "local_paths": [
+        "assets/_source/freesound/fs_278177.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "3195446a84c0a26523128a718c2cc60c43b253f443cb95c302af82f233acf60d"
+    },
+    {
+      "id": "fs_172776",
+      "name": "Young Male Screams",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/qubodup/sounds/172776/",
+      "author": "qubodup",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-28",
+      "local_paths": [
+        "assets/_source/freesound/fs_172776.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "94cd00055b9aa27a14f41a02bf6ca3968966849fcc8073c54db4d8d3a7cd947e"
+    },
+    {
+      "id": "fs_881520",
+      "name": "1 minute of male screaming",
+      "type": "sfx",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/ExcelRandom2/sounds/881520/",
+      "author": "ExcelRandom2",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "date_downloaded": "2026-12-28",
+      "local_paths": [
+        "assets/_source/freesound/fs_881520.mp3"
+      ],
+      "modifications": "The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": [],
+      "sha256": "3160da9bf242bdcd52dc4bc3dac5d303e14b5263ee526f518d79aa89521abc4a"
     }
   ]
 }

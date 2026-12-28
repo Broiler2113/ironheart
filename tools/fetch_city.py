@@ -182,7 +182,7 @@ def derived() -> None:
             "canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels "
             "placed; the rubble chunk is a scanned rock cut flat and dressed in poured and broken concrete. Decimated to budgets. Towers: cell pieces cut in relief after the "
             "facade sheets' depth maps, backed with the kit's walls. tools/fracture_bake.py: broken_<kit>, every piece in "
-            "four ways of breaking (seed 28; rebar in the concrete), wreck_* its insides. tools/furnish.py: broken_rooms and rooms_look, "
+            "four ways of breaking (seed 28; rebar in the concrete), wreck_* its insides. tools/furnish.py: broken_rooms and the pictures rooms_look, rooms_bare and rooms_plan, "
             "rooms and furniture modelled in Sculta (tools/city/furniture.sculta) wearing rooms_*, set out by a table. The elevated highway, the sheet "
             "metal hall, the smokestack, the storage tank and the loose timbers and girders are modelled for the game in Sculta "
             "(tools/city/kits.sculta, wreck.sculta) and wear the listed texture sets.",

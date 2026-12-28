@@ -149,6 +149,8 @@ func _on_settings_changed() -> void:
 	budget.peak = PerfBudgets.get_budgets().particles_peak * q.particle_mult
 	_resize_decals(q.decal_cap)
 	flow.detail = governor_flow if Settings.gore == Settings.Gore.FULL else 0.0
+	if Settings.gore == Settings.Gore.OFF:
+		gouts.clear()
 
 ## The streaming world moved everything by -by: marks move with it.
 func _on_origin_shifted(by: Vector3) -> void:
@@ -290,12 +292,12 @@ func spray(id: StringName, pos: Vector3, dir: Vector3, scale: float = 1.0, carry
 
 ## One parcel of blood leaves `from` at `speed` (BloodModel's wounds, what the
 ## street does to people). Reduced: half of it, and no farther than 20 m.
-func squirt(from: Vector3, speed: Vector3, volume: float, stray: float, leave: float, aimed: float = 0.0) -> void:
+func squirt(from: Vector3, speed: Vector3, volume: float, stray: float, leave: float, aimed: float = 0.0, wait: float = 0.0) -> void:
 	if Settings.gore == Settings.Gore.OFF:
 		return
 	if Settings.gore == Settings.Gore.REDUCED:
 		speed = speed.limit_length(sqrt(20.0 * BloodGouts.GRAVITY))
-	gouts.throw(from, speed, volume * gore_scale(), stray, leave, 0.0, aimed)
+	gouts.throw(from, speed, volume * gore_scale(), stray, leave, wait, aimed)
 
 
 ## Blood that is on the ground `at` at once, with the speed `way`.

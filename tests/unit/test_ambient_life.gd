@@ -241,6 +241,47 @@ func test_the_crushed_stay_where_they_were() -> void:
 	assert_true(s.state[i] == AmbientSim.State.GONE or s.spot(i, s.clock).distance_to(at) > 6.0, "its slot is free for another car")
 
 
+func test_a_blast_tears_limbs_off_and_they_stay() -> void:
+	var rng := RandomNumberGenerator.new()
+	assert_eq(StreetRemains.torn(0.0, rng), 0)
+	var lost: Array[int] = [0, 0]  # at its edge, in its middle
+	for k: int in 300:
+		for h: int in 2:
+			var off: int = StreetRemains.torn([0.2, 1.0][h], rng)
+			assert_eq(off & 1, 0, "never the trunk")
+			for limb: int in 4:
+				assert_ne(off >> (2 + 2 * limb) & 3, 3, "an arm goes at the shoulder or at the elbow")
+			lost[h] += int(off > 0)
+	assert_gt(lost[1], floori(lost[0] * 1.5), "the nearer the more")
+	var s: AmbientSim = _sim()
+	s.step(0.1)
+	var at: Vector2 = s.spot(_living(s, false)[3], s.clock)
+	s.step(0.0, [Vector4(at.x, at.y, 14.0, 12.0)])
+	assert_gt(s.new_dead.size(), 0)
+	var ground := StaticBody3D.new()
+	var box := CollisionShape3D.new()
+	box.shape = WorldBoundaryShape3D.new()
+	ground.collision_layer = Layers.WORLD
+	ground.add_child(box)
+	add_child_autofree(ground)
+	var r := StreetRemains.new()
+	add_child_autofree(r)
+	await wait_physics_frames(2)
+	r.take(s)
+	assert_eq(r.count(StreetRemains.Kind.BODY), s.new_dead.size())
+	for f: int in 40:
+		r.pour(s.clock + 1.0)
+	var limbs: int = 0
+	for d: PackedFloat32Array in s.new_dead:
+		for part: int in range(1, 10):
+			limbs += roundi(d[10]) >> (4 + part) & 1
+	assert_gt(limbs, 0)
+	assert_eq(r.count(StreetRemains.Kind.LIMB), limbs, "all that is off them lies in the street")
+	for b: StreetRemains.Block in r._blocks:
+		for k: int in b.count if b.kind == StreetRemains.Kind.LIMB else 0:
+			assert_almost_eq(b.data[k * 12 + 7], 0.0, 0.3, "on the ground")
+
+
 func test_the_streets_are_drawn() -> void:
 	var life := AmbientLife.new()
 	add_child_autofree(life)
