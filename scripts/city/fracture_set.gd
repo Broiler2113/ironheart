@@ -47,11 +47,15 @@ class Piece:
 		return out
 
 
-## A piece of a kit ("panel", …). The towers' floors and pillars are the apartments' own.
+## A piece of a kit ("panel", …). The towers' floors and pillars are the
+## apartments' own; every kit has the same rooms (tools/furnish.py: "office", …).
 static func piece(kit: String, piece_name: String, variant: int) -> Piece:
-	prewarm(kit)
-	var key: String = "%s:%s_%d" % [kit, piece_name, variant]
-	return _pieces[key] if _pieces.has(key) else piece("apartments", piece_name, variant)
+	for k: String in [kit, "rooms", "apartments"]:
+		prewarm(k)
+		var key: String = "%s:%s_%d" % [k, piece_name, variant]
+		if _pieces.has(key):
+			return _pieces[key]
+	return null
 
 
 ## What pieces a kit has of its own.
@@ -125,6 +129,11 @@ static func _material(name: String) -> ShaderMaterial:
 			sm.shader = load("res://shaders/core_wreck.gdshader") as Shader
 			for map: String in ["albedo", "normal", "orm"]:
 				sm.set_shader_parameter(map + "_tex", load("res://assets/models/city/wreck_%s.jpg" % map))
+		elif name == "rooms":
+			sm.shader = load("res://shaders/room_wreck.gdshader") as Shader
+			for map: String in ["albedo", "normal", "orm"]:
+				sm.set_shader_parameter(map + "_tex", load("res://assets/models/city/rooms_%s.jpg" % map))
+			sm.set_shader_parameter(&"palette", load("res://assets/models/city/rooms_palette.png"))
 		else:
 			var own: ShaderMaterial = Building.kit_shader(name.trim_prefix("kit_"))
 			sm.shader = load(own.shader.resource_path.replace("_facade", "_wreck")) as Shader

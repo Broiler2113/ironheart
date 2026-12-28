@@ -53,6 +53,10 @@ enum Roof { FLAT, WATER_TOWER, ANTENNA, PITCHED }
 ## into up to this many Voronoi shards (0: baked patterns).
 @export var hero_shards: int
 @export var facade: MaterialDef
+## What lies behind its windows and in its broken floors (ROOMS), picked per
+## cell; on the ground floor ground_rooms. Empty: nothing (dams, tanks).
+@export var rooms: PackedStringArray
+@export var ground_rooms: PackedStringArray
 ## What it holds goes off once its shell is breached (storage tanks).
 @export var contents: PropStats
 @export var column_hp: float
@@ -68,6 +72,9 @@ const KIT_ALBEDO: Dictionary = {"apartments": Color(0.59, 0.42, 0.32), "factory"
 	"highway": Color(0.5, 0.49, 0.47), "shed": Color(0.5, 0.5, 0.5), "stack": Color(0.45, 0.27, 0.2), "tank": Color(0.5, 0.5, 0.5), "cottage": Color(0.45, 0.33, 0.27)}
 ## The roofs of kit_house (Building.look picks), which follow the kits in hlod_facades.png.
 const ROOFS: int = 3
+## The rooms of tools/furnish.py in the order of rooms_look.png, each in LOOKS looks.
+const ROOMS: PackedStringArray = ["office", "meeting", "living", "bedroom", "kitchen", "shop", "works", "plant", "stairs"]
+const LOOKS: int = 8
 ## The kits that wear one sheet of window bays (`tower_facade.gdshader`): how
 ## many cells it holds across and up.
 const SHEETS: Dictionary = {"glass": Vector2(8, 8), "stone": Vector2(12, 12), "fins": Vector2(8, 12)}

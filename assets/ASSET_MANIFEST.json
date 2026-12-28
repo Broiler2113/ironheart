@@ -2964,9 +2964,10 @@
         "assets/_source/oga_animated_human/ClothedLightSkin2.png",
         "assets/_source/oga_animated_human/License.txt",
         "assets/_source/oga_animated_human/animated_human.fbx",
-        "assets/models/ambient/civilian.glb"
+        "assets/models/ambient/civilian.glb",
+        "assets/models/ambient/people_look.png"
       ],
-      "modifications": "tools/derive_civilian.py: decimated to 500 triangles (and to 120 for those far off), posed in four Walk and four Run frames and the last Death frame, scaled to 1.75 m, written as nodes of assets/models/ambient/civilian.glb with each vertex's index in UV2; shaders/crowd.gdshader colours its flat palette per person.",
+      "modifications": "tools/derive_civilian.py: decimated to 500 triangles (and to 120 for those far off), posed in frames of Walk, Run and Death and in falling, crouching, waving and kneeling poses, scaled to 1.75 m, written as nodes of assets/models/ambient/civilian.glb with each vertex's index in UV2; the same people as flat pictures in people_look.png (those behind the windows); shaders/crowd.gdshader colours its flat palette per person.",
       "used_in_slots": [
         "world.ambient.civilian"
       ],
@@ -3495,7 +3496,7 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "90698fc67dcbb910d7e064295224758d9288d98e9ce57bc8f9cc7e4118135191",
+      "sha256": "3f4b926ca941023ca078998271245fe401f62bbc8b1339b0a46be3748405a317",
       "local_paths": [
         "assets/models/city/beacon.glb",
         "assets/models/city/broken_apartments.glb",
@@ -3514,6 +3515,8 @@
         "assets/models/city/broken_highway.json",
         "assets/models/city/broken_house.glb",
         "assets/models/city/broken_house.json",
+        "assets/models/city/broken_rooms.glb",
+        "assets/models/city/broken_rooms.json",
         "assets/models/city/broken_rubble.glb",
         "assets/models/city/broken_shed.glb",
         "assets/models/city/broken_shed.json",
@@ -3633,6 +3636,11 @@
         "assets/models/city/roof_tank_wooden_bucket_02_arm_1k.jpg",
         "assets/models/city/roof_tank_wooden_bucket_02_diff_1k.jpg",
         "assets/models/city/roof_tank_wooden_bucket_02_nor_gl_1k.jpg",
+        "assets/models/city/rooms_albedo.jpg",
+        "assets/models/city/rooms_look.png",
+        "assets/models/city/rooms_normal.jpg",
+        "assets/models/city/rooms_orm.jpg",
+        "assets/models/city/rooms_palette.png",
         "assets/models/city/rubble.glb",
         "assets/models/city/rubble_concrete_albedo.jpg",
         "assets/models/city/rubble_concrete_normal.jpg",
@@ -3644,7 +3652,7 @@
         "assets/models/city/wreck_normal.jpg",
         "assets/models/city/wreck_orm.jpg"
       ],
-      "modifications": "tools/derive_city_kit.py: the facade kits' window, door and plain wall modules cut into 5 x 3 m cell pieces (side strips cut from the wall, Solidify thickness, the wall laid flat as the slab); roof dressing from the air conditioner, a utility pole preset and the wooden bucket on four poles; street props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels placed; the rubble chunk is a scanned rock cut flat and dressed in poured and broken concrete. Decimated to budgets. Towers: cell pieces cut in relief after the facade sheets' depth maps, backed with the kit's walls. tools/fracture_bake.py: broken_<kit>, every piece in four ways of breaking (seed 28; rebar in the concrete), wreck_* its insides. The elevated highway, the sheet metal hall, the smokestack, the storage tank and the loose timbers and girders are modelled for the game in Sculta (tools/city/kits.sculta, wreck.sculta) and wear the listed texture sets.",
+      "modifications": "tools/derive_city_kit.py: the facade kits' window, door and plain wall modules cut into 5 x 3 m cell pieces (side strips cut from the wall, Solidify thickness, the wall laid flat as the slab); roof dressing from the air conditioner, a utility pole preset and the wooden bucket on four poles; street props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels placed; the rubble chunk is a scanned rock cut flat and dressed in poured and broken concrete. Decimated to budgets. Towers: cell pieces cut in relief after the facade sheets' depth maps, backed with the kit's walls. tools/fracture_bake.py: broken_<kit>, every piece in four ways of breaking (seed 28; rebar in the concrete), wreck_* its insides. tools/furnish.py: broken_rooms and rooms_look, rooms and furniture modelled in Sculta (tools/city/furniture.sculta) wearing rooms_*, set out by a table. The elevated highway, the sheet metal hall, the smokestack, the storage tank and the loose timbers and girders are modelled for the game in Sculta (tools/city/kits.sculta, wreck.sculta) and wear the listed texture sets.",
       "used_in_slots": [
         "city.building.cottage",
         "city.building.dam",
@@ -3661,6 +3669,7 @@
         "city.building.tower_stone",
         "city.building.warehouse",
         "city.fracture.patterns",
+        "city.interior.rooms",
         "city.prop.canopy",
         "city.prop.car",
         "city.prop.fuel_pump",
@@ -3696,6 +3705,15 @@
         "ph_concrete_layers_02",
         "ph_rust_coarse_01",
         "ph_blue_metal_plate",
+        "ph_plastered_wall",
+        "ph_oak_veneer_01",
+        "ph_laminate_floor_02",
+        "ph_poly_wool_herringbone",
+        "ph_rough_linen",
+        "ph_long_white_tiles",
+        "ph_floor_tiles_06",
+        "ph_corrugated_iron",
+        "ph_concrete_floor_worn_001",
         "ph_Barrel_01",
         "ac_leaking001",
         "ph_rock_07",
@@ -9813,6 +9831,222 @@
       "derived_from": [],
       "generator": "tools/mech/jet.sculta",
       "sha256": "440e28239e857dea72e51c8194610ee1de6f39ff63b5b5cc046fc7b99db815c1"
+    },
+    {
+      "id": "ph_plastered_wall",
+      "name": "Plastered Wall",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/plastered_wall",
+      "author": "Amal Kumar",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-28",
+      "sha256": "4c0474d9b76296f80a3fa005e7b34b67a845118c88e0011c955fef35dcab67f3",
+      "local_paths": [
+        "assets/_source/ph_plastered_wall/plastered_wall_diff_1k.jpg",
+        "assets/_source/ph_plastered_wall/plastered_wall_nor_gl_1k.jpg",
+        "assets/_source/ph_plastered_wall/plastered_wall_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of rooms_*.jpg by tools/fetch_city.py.",
+      "used_in_slots": [
+        "city.interior.rooms"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_oak_veneer_01",
+      "name": "Oak Veneer 01",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/oak_veneer_01",
+      "author": "Jenelle van Heerden",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-28",
+      "sha256": "afba099a1f4ec128ddd26c86049cc35639386e6382178d413ecd2ff107cc0826",
+      "local_paths": [
+        "assets/_source/ph_oak_veneer_01/oak_veneer_01_diff_1k.jpg",
+        "assets/_source/ph_oak_veneer_01/oak_veneer_01_nor_gl_1k.jpg",
+        "assets/_source/ph_oak_veneer_01/oak_veneer_01_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of rooms_*.jpg by tools/fetch_city.py.",
+      "used_in_slots": [
+        "city.interior.rooms"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_laminate_floor_02",
+      "name": "Laminate Floor 02",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/laminate_floor_02",
+      "author": "Dario Barresi, Charlotte Baglioni",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-28",
+      "sha256": "3ba6a9cc35c5845e4771ace7c0b5eaf26b3a0d02d473a22995fc853840dcdd12",
+      "local_paths": [
+        "assets/_source/ph_laminate_floor_02/laminate_floor_02_diff_1k.jpg",
+        "assets/_source/ph_laminate_floor_02/laminate_floor_02_nor_gl_1k.jpg",
+        "assets/_source/ph_laminate_floor_02/laminate_floor_02_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of rooms_*.jpg by tools/fetch_city.py.",
+      "used_in_slots": [
+        "city.interior.rooms"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_poly_wool_herringbone",
+      "name": "Poly Wool Herringbone",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/poly_wool_herringbone",
+      "author": "colormass, Rico Cilliers",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-28",
+      "sha256": "9fe18e8b0e35be92d6ce1378353dd1c72ad3a01ac36495b620198b56f65d87ee",
+      "local_paths": [
+        "assets/_source/ph_poly_wool_herringbone/poly_wool_herringbone_diff_1k.jpg",
+        "assets/_source/ph_poly_wool_herringbone/poly_wool_herringbone_nor_gl_1k.jpg",
+        "assets/_source/ph_poly_wool_herringbone/poly_wool_herringbone_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of rooms_*.jpg by tools/fetch_city.py.",
+      "used_in_slots": [
+        "city.interior.rooms"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_rough_linen",
+      "name": "Rough Linen",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/rough_linen",
+      "author": "colormass, Rico Cilliers",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-28",
+      "sha256": "c331b549acd784124c3efb14e989d6335d987cd8f874741a9cf3ca74b5ef45bb",
+      "local_paths": [
+        "assets/_source/ph_rough_linen/rough_linen_diff_1k.jpg",
+        "assets/_source/ph_rough_linen/rough_linen_nor_gl_1k.jpg",
+        "assets/_source/ph_rough_linen/rough_linen_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of rooms_*.jpg by tools/fetch_city.py.",
+      "used_in_slots": [
+        "city.interior.rooms"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_long_white_tiles",
+      "name": "Long White Tiles",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/long_white_tiles",
+      "author": "Jenelle van Heerden, Sergej Majboroda",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-28",
+      "sha256": "a331d5ebb89a4dfd7f875616e3d68c0971585ddaa0db17ee337661982836943a",
+      "local_paths": [
+        "assets/_source/ph_long_white_tiles/long_white_tiles_diff_1k.jpg",
+        "assets/_source/ph_long_white_tiles/long_white_tiles_nor_gl_1k.jpg",
+        "assets/_source/ph_long_white_tiles/long_white_tiles_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of rooms_*.jpg by tools/fetch_city.py.",
+      "used_in_slots": [
+        "city.interior.rooms"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_floor_tiles_06",
+      "name": "Floor Tiles 06",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/floor_tiles_06",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-28",
+      "sha256": "696aa42baa9520649fd90aa587390cf292e790cb7b735850f25a128087296148",
+      "local_paths": [
+        "assets/_source/ph_floor_tiles_06/floor_tiles_06_diff_1k.jpg",
+        "assets/_source/ph_floor_tiles_06/floor_tiles_06_nor_gl_1k.jpg",
+        "assets/_source/ph_floor_tiles_06/floor_tiles_06_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of rooms_*.jpg by tools/fetch_city.py.",
+      "used_in_slots": [
+        "city.interior.rooms"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_corrugated_iron",
+      "name": "Corrugated Iron",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/corrugated_iron",
+      "author": "Jenelle van Heerden, Dimitrios Savva",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-28",
+      "sha256": "694a7b38e7e659f6feda9b154d61f7aef41f80c66a5901e6cc83f3dce5544aa4",
+      "local_paths": [
+        "assets/_source/ph_corrugated_iron/corrugated_iron_diff_1k.jpg",
+        "assets/_source/ph_corrugated_iron/corrugated_iron_nor_gl_1k.jpg",
+        "assets/_source/ph_corrugated_iron/corrugated_iron_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of rooms_*.jpg by tools/fetch_city.py.",
+      "used_in_slots": [
+        "city.interior.rooms"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_concrete_floor_worn_001",
+      "name": "Concrete Floor Worn 001",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/concrete_floor_worn_001",
+      "author": "Dimitrios Savva, Rico Cilliers",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-28",
+      "sha256": "93e48f771aa1a33b1054ce6281543ec10319d6761a49ff2c33d733c8797d65d4",
+      "local_paths": [
+        "assets/_source/ph_concrete_floor_worn_001/concrete_floor_worn_001_diff_1k.jpg",
+        "assets/_source/ph_concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_1k.jpg",
+        "assets/_source/ph_concrete_floor_worn_001/concrete_floor_worn_001_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of rooms_*.jpg by tools/fetch_city.py.",
+      "used_in_slots": [
+        "city.interior.rooms"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     }
   ]
 }

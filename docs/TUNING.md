@@ -556,6 +556,7 @@ highway and dam concrete throughout.
 | setbacks | Floor shares above which the floors step in by one more cell on every side, as often as the footprint allows |
 | kit | Facade kit, `assets/models/city/kit_<kit>.glb`: "apartments" (plaster), "factory" (brick), "house" (each picks one of three walls and roofs), "dam" (cast concrete), or a tower's sheet of window bays, "glass", "stone", "fins" (`BuildingArchetype.SHEETS`) |
 | facade_color, facade_paints, color_jitter, glass_color, windows_per_cell, lit_chance | Look: facade_color multiplies the kit's textures (above 1 lightens; far buildings show up to 4), or one of facade_paints per building does (alpha: how much of the texture's own colour stays under it); no windows (0) draws plain walls |
+| rooms, ground_rooms | What its cells hold behind their windows, by the names of `tools/furnish.py` ROOMS (office, meeting, living, bedroom, kitchen, shop, works, plant, stairs), one picked per cell; `ground_rooms` on the floor of its doors. A name twice is twice as likely. Empty: nothing (dams, tanks) |
 | roof | FLAT, WATER_TOWER, ANTENNA or PITCHED (tiled, over a house up to 4 cells deep: kit "house" only) |
 | door_floor, door_middle | The floor its doors are on (0; -1 the top one: a dam's sluice gates); only in the middle of its front and its back (a house) rather than in every cell |
 | weakness | Damage multiplier for its cells |

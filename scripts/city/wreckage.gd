@@ -12,6 +12,7 @@ const STANDS: float = 1.0e9  ## INSTANCE_CUSTOM.w of what still stands
 const LIES: float = -1.0e6  ## and of what a saved record holds: down long ago
 const WALLS: Array[String] = ["panel", "wall", "door"]  ## pieces that can come off as a stretch of wall
 const SLABS: Array[String] = ["plate", "pillar_floor"]  ## and of floor
+const ROOM_DETAIL: float = 0.4  ## of the others' distance, up to which a room's furniture is drawn as modelled
 const CRUMB: float = 0.035  ## share of a piece: smaller bits seldom stay on one
 const PULL: float = 14.0  ## m/s² on all rubble, as in the shader: a little over nature's, or it seems to float at this size
 
@@ -96,10 +97,11 @@ func standing_count() -> int:
 
 
 ## A cell's piece, whole until `strip` takes from it. `sky`: it lies under the sky.
-func stand(slot: int, piece_name: String, xf: Transform3D, look: float, sky: bool) -> void:
+func stand(slot: int, piece_name: String, xf: Transform3D, look: float, sky: bool, variant: int = -1) -> void:
 	var s := Standing.new()
-	var cell: Vector3 = (xf.origin / (fit * Vector3(Building.KIT_CELL.x, Building.KIT_CELL.y, Building.KIT_CELL.x))).floor()
-	var variant: int = posmod(roundi(cell.x + 2.0 * cell.y + cell.z), FractureSet.VARIANTS)  # never its neighbour's
+	if variant < 0:
+		var cell: Vector3 = (xf.origin / (fit * Vector3(Building.KIT_CELL.x, Building.KIT_CELL.y, Building.KIT_CELL.x))).floor()
+		variant = posmod(roundi(cell.x + 2.0 * cell.y + cell.z), FractureSet.VARIANTS)  # never its neighbour's
 	s.piece = FractureSet.piece(kit, piece_name, variant)
 	s.batch = _batch(piece_name, variant, s.piece)
 	s.index = _new_instance(s.batch)
@@ -167,13 +169,55 @@ func loosen(slot: int, holds: Array[Vector3], vel: Vector3, ground: float) -> vo
 		return
 	var all: int = s.low | s.high << 24
 	var kept: int = s.piece.holding(all, _feet(s, holds).reduce(func(a: int, b: int) -> int: return a | b, 0))
-	var loose: int = all & ~kept
+	_shed(slot, s, all & ~kept, vel, ground)
+
+
+## What stood on, or hung from, the parts of `floors` (the slot of the floor
+## under a room or over it) that are gone comes down out of the room `slot`;
+## `none`: there is nothing left of that floor.
+func unseat(slot: int, floors: int, hung: bool, vel: Vector3, ground: float, none: bool = false) -> void:
+	var s: Standing = _standing.get(slot)
+	var f: Standing = _standing.get(floors)
+	if s == null or (f == null and not none):
+		return
+	var loose: int = 0
+	var left: int = 0 if f == null else f.low | f.high << 24
+	for i: int in s.piece.at.size():
+		if hung != (s.piece.at[i].y > 0.9):
+			continue
+		var p: Vector3 = s.xf * s.piece.at[i]
+		var under: int = -1
+		var near: float = INF
+		for k: int in f.piece.at.size() if f != null else 0:
+			var d: Vector3 = f.xf * f.piece.at[k] - p
+			if absf(d.y) < 2.0 and Vector2(d.x, d.z).length_squared() < near:
+				near = Vector2(d.x, d.z).length_squared()
+				under = k
+		if under < 0 or not left >> under & 1:
+			loose |= 1 << i
+	_shed(slot, s, loose & (s.low | s.high << 24), vel, ground)
+
+
+## The partition of the room `slot` on the side `way` (building space) falls, with what hangs on it; `quiet`: there never was one.
+func open_side(slot: int, way: Vector3, quiet: bool, vel: Vector3, ground: float) -> void:
+	var s: Standing = _standing.get(slot)
+	if s == null:
+		return
+	var loose: int = 0
+	for i: int in s.piece.at.size():
+		if s.piece.at[i].dot(way * s.xf.basis) > 2.3:
+			loose |= 1 << i
+	_shed(slot, s, loose & (s.low | s.high << 24), vel, ground, quiet)
+
+
+func _shed(slot: int, s: Standing, loose: int, vel: Vector3, ground: float, quiet: bool = false) -> void:
 	if loose == 0:
 		return
 	var low: int = loose & 0xffffff
 	var high: int = loose >> 24
-	_launch(s.batch, s.xf, s.look, low, high, vel, ground)
-	if kept == 0:
+	if not quiet:
+		_launch(s.batch, s.xf, s.look, low, high, vel, ground)
+	if (s.low | s.high << 24) == loose:
 		_drop(slot, s)
 		return
 	s.low &= ~low
@@ -216,8 +260,9 @@ func fell(slot: int, vel: Vector3, ground: float) -> void:
 ## stretch of wall or floor whose middle lies `off` half cells from its own
 ## (along the wall and up; across the floor). All of a stretch must come off in
 ## the same step with the same `look`, turn and `vel`.
-func burst(piece_name: String, xf: Transform3D, look: float, vel: Vector3, ground: float, off: Vector2i = ALONE) -> void:
-	var variant: int = absi(hash(Vector2(look, xf.origin.x + xf.origin.z * 3.0))) % FractureSet.VARIANTS
+func burst(piece_name: String, xf: Transform3D, look: float, vel: Vector3, ground: float, off: Vector2i = ALONE, variant: int = -1) -> void:
+	if variant < 0:
+		variant = absi(hash(Vector2(look, xf.origin.x + xf.origin.z * 3.0))) % FractureSet.VARIANTS
 	var p: FractureSet.Piece = FractureSet.piece(kit, piece_name, variant)
 	_let_fly(_batch(piece_name, variant, p), p, xf, clampf(look, 0.0, 0.999), p.low, p.high, vel, ground, off)
 
@@ -284,6 +329,8 @@ func _batch(piece_name: String, variant: int, p: FractureSet.Piece) -> Batch:
 	b.node = MultiMeshInstance3D.new()
 	b.node.name = "Broken_%s_%d" % [piece_name, variant]
 	b.node.multimesh = mm
+	if piece_name in BuildingArchetype.ROOMS:
+		b.node.lod_bias = ROOM_DETAIL
 	for id: StringName in _looks:
 		b.node.set_instance_shader_parameter(id, _looks[id])
 	add_child(b.node)

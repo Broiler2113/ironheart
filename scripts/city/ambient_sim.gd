@@ -605,6 +605,19 @@ func come_out(id: int, kerb: Vector2, way: Vector2, wall: float) -> void:
 	after[i] = Then.BOLT
 
 
+## Somebody who looks like `as_seen` gets up at `p`, off the road, and runs away.
+func join(p: Vector2, as_seen: float) -> void:
+	var c: int = _pick(p)
+	if c < 0 or _idle_people.is_empty():
+		return
+	var st: StreetPlan.Street = net.roads[floori(c / 1024.0)].street
+	var across: float = p.dot(st.side) - st.at
+	var side: float = 1.0 if across > 0.0 else -1.0
+	var wall: float = maxf(absf(across) - st.width * 0.5, 0.1)
+	look[_idle_people[-1]] = as_seen
+	come_out(st.id, p - st.side * side * wall, st.side * side, wall)
+
+
 ## Agent i runs into the house `wall` m off towards `way`.
 func hide(i: int, way: Vector2, wall: float) -> void:
 	_leg(i, clock, way * speed[i], (wall + 0.4) / speed[i])

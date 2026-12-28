@@ -18,6 +18,8 @@ const PLATE_T: float = 0.7
 const DETACH_CELLS: int = 48  ## that break off in one job
 const LANE_SLOPE: float = 0.4  ## rise to run of the heap beside it (wreck.gdshaderinc has it too)
 const FLOOR_HOLDS: float = 0.65  ## share of a tall building's floor that must stand, or all above it comes down
+const MOST_ROOMS: int = 72  ## of a building that are laid open with all that stands in them
+const MOST_LEAKS: int = 4  ## of its torn cables, pipes and gas lines at work at once
 const LOW: int = 4  ## floors: no taller, a frame racks and a brick house loses wall after wall
 const RUBBLE_MARGIN: float = 4.0
 ## The kit piece per Part (PANEL without windows: "wall"), cut for KIT_CELL
@@ -54,6 +56,8 @@ var layout: CityLayout = null
 var city: City = null
 var destroyed: bool = false
 var lights: bool = true
+## GameState.shader_time when it was first hit: whoever is inside runs (room.gdshaderinc).
+var alarmed_at: float = 1.0e9
 var mirrored: bool = false  ## shown in water and wet streets as it is: no chunk's boxes stand in for it
 var rubble_height: float = 0.0
 var base_color: Color = Color.WHITE
@@ -114,6 +118,10 @@ var structure: MaterialDef = null
 var facade: MaterialDef = null
 var stress: StressGraph = null
 var wreck: Wreckage = null  ## what is broken of it (made at the first blow)
+var _rooms: Dictionary[int, bool] = {}  ## cells whose room was laid open: it is there for real, or was
+var _leaks: Dictionary[int, Node3D] = {}  ## cell -> what runs out of its walls
+var _open: Dictionary[int, bool] = {}  ## cells whose window somebody opened
+var _left: Dictionary[int, bool] = {}  ## cells whose people are gone
 var _bites: Array[Array] = []  ## [cell, the blow's place, its radius, the push (, the least it loses)]: fragments still to come off
 ## Columns that failed under load, sections that toppled (tests, F3).
 var failed_columns: int = 0
@@ -202,6 +210,12 @@ func prepare(spec: Dictionary, width: float) -> void:
 				_hurt.append(i)
 		for i: int in spec["record"].get("windows", []) as Array:
 			_burst_windows[i] = true
+		for i: int in spec["record"].get("left", []) as Array:
+			_left[i] = true
+		for i: int in spec["record"].get("open", []) as Array:
+			_open[i] = true
+		if spec["record"].has("left"):
+			alarmed_at = 0.0
 	for k: int in grid.size() if archetype.windows_per_cell > 0 else 0:
 		var i: int = k * 7919 % grid.size()  # a prime's stride: panes burst all over a facade, not floor by floor
 		if grid.type[i] == BuildingGrid.Cell.WALL:
@@ -271,6 +285,7 @@ func take_hit(info: DamageInfo, _collider: Object) -> int:
 	if info.radius <= 0.0 and info.direction.length_squared() > 0.0:
 		p += (global_basis.inverse() * info.direction).normalized() * 0.3
 	_struck = p
+	alarm()
 	var killed: PackedInt32Array = grid.damage(p, info.radius, info.amount * info.building_mult * archetype.weakness, layout.blast_core)
 	_show_stages(grid.hurt)
 	for i: int in grid.hurt:
@@ -341,7 +356,7 @@ func touch(at: Vector3, r: float, floor_y: float, push: Vector3) -> int:
 			for z: int in range(maxi(lo.z, 0), mini(hi.z, grid.nz - 1) + 1):
 				for x: int in range(maxi(lo.x, 0), mini(hi.x, grid.nx - 1) + 1):
 					var i: int = grid.idx(x, y, z)
-					for slot: int in [i, i + grid.size()]:
+					for slot: int in [i, i + grid.size(), i + 2 * grid.size()]:
 						if wreck.stands(slot) and not grid.is_alive(i):
 							wreck.fell(slot, _blown(i, p, r, push), 0.0)
 	if not killed.is_empty():
@@ -415,6 +430,7 @@ func _burst() -> void:
 
 
 func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3, radius: float = 0.0, push: Vector3 = Vector3.ZERO) -> void:
+	alarm()
 	_drop_occluder()
 	_drop_roof_dressing(killed)
 	if archetype.contents != null and not _spent:
@@ -469,7 +485,7 @@ func _wreckage() -> Wreckage:
 		var fp: Vector2 = footprint_size()
 		wreck.setup(archetype.kit, grid.cell, AABB(Vector3(-fp.x * 0.5, 0.0, -fp.y * 0.5), Vector3(fp.x, height() + grid.cell.y * 2.0, fp.y)), {
 			&"look": Vector4(worn.x, worn.y, 1.0 if _spent else 0.0, 0.0), &"paint": Vector4(base_color.r, base_color.g, base_color.b, base_color.a),
-			&"heap": _heap(), &"lane": Vector4.ZERO, &"lit_chance": 0.0} as Dictionary[StringName, Variant])
+			&"heap": _heap(), &"lane": Vector4.ZERO, &"lit_chance": archetype.lit_chance if lights else 0.0} as Dictionary[StringName, Variant])
 		add_child(wreck)
 	return wreck
 
@@ -531,6 +547,101 @@ func _bite(i: int, at: Vector3, r: float, push: Vector3 = Vector3.ZERO, least: f
 		wreck.loosen(i, holds, _loose(i), 0.0)
 	if (dead or share > 0.5) and _stand(i + n):
 		wreck.strip(i + n, at, share, vel, 0.0)
+	_lay_open(i, at, share, vel)
+
+
+## Who looks through the hole in cell `i` sees its room (its slot in the
+## Wreckage: the cell + twice the grid's size), and that of a cell which is
+## gone the rooms beside it. What stood there comes down with the floor.
+func _lay_open(i: int, at: Vector3, share: float, vel: Vector3) -> void:
+	if archetype.rooms.is_empty():
+		return
+	var n: int = 2 * grid.size()
+	var c: Vector3i = grid.coords(i)
+	if grid.is_alive(i):
+		if share > 0.25 and grid.type[i] == BuildingGrid.Cell.WALL:
+			_furnish(i, _outward(i).x)
+		wreck.strip(i + n, at, share, vel, 0.0)
+		wreck.unseat(i + n, i, false, _loose(i), 0.0)
+	else:
+		if city.occupants:
+			city.occupants.blown(self, i, vel)
+		if not _rooms.has(i) and _part[i] != Part.PILLAR_FLOOR and _rooms.size() < MOST_ROOMS and _rng.randf() < 0.5:
+			var room: int = room_of(i) & 127
+			_rooms[i] = true
+			wreck.burst(BuildingArchetype.ROOMS[floori(room / 8.0)], Transform3D(Basis(Vector3.UP, TURNS[maxi(_outward(i).x, 0)]), grid.center(i)), (room % 8 + 0.5) / 8.0, vel, 0.0,
+				Wreckage.ALONE, room % FractureSet.VARIANTS)
+		wreck.fell(i + n, vel, 0.0)
+		_seal(i)
+		for k: int in 4:
+			var q: Vector2i = Vector2i(c.x, c.z) + BuildingGrid.DIRS[k]
+			if grid.inside(q.x, c.y, q.y):
+				var j: int = grid.idx(q.x, c.y, q.y)
+				_furnish(j, (k + 2) % 4)
+				wreck.open_side(j + n, -Vector3(BuildingGrid.DIRS[k].x, 0.0, BuildingGrid.DIRS[k].y), false, _loose(j), 0.0)
+	if c.y > 0:
+		wreck.unseat(i + n - grid.nx * grid.nz, i, true, _loose(i), 0.0, not grid.is_alive(i))
+	if _roof[i] >= 0:
+		wreck.unseat(i + n, i + grid.size(), true, _loose(i), 0.0)
+
+
+## The room of cell `i` stands there for real from now on, open towards its
+## windows or, deeper in, `side` (of BuildingGrid.DIRS). Not round a pillar.
+## ponytail: MOST_ROOMS a building (150,000 triangles), the rest stays bare; by distance if that shows.
+func _furnish(i: int, side: int) -> void:
+	if not grid.is_alive(i) or _rooms.has(i) or side < 0 or _part[i] == Part.PILLAR_FLOOR or _rooms.size() >= MOST_ROOMS:
+		return
+	_rooms[i] = true
+	if city.occupants:
+		city.occupants.expose(self, i, side)
+	var room: int = room_of(i) & 127
+	var out: int = _outward(i).x
+	side = out if out >= 0 else side
+	wreck.stand(i + 2 * grid.size(), BuildingArchetype.ROOMS[floori(room / 8.0)], Transform3D(Basis(Vector3.UP, TURNS[side]), grid.center(i)),
+		(room % 8 + 0.5) / 8.0, false, room % FractureSet.VARIANTS)
+	var c: Vector3i = grid.coords(i)
+	for d: Vector2i in BuildingGrid.DIRS:  # a corner's other window
+		if d != BuildingGrid.DIRS[side] and grid.type_at(c.x + d.x, c.y, c.z + d.y) == BuildingGrid.Cell.EMPTY:
+			wreck.open_side(i + 2 * grid.size(), Vector3(d.x, 0.0, d.y), true, Vector3.ZERO, 0.0)
+	if _leaks.size() < MOST_LEAKS and _rng.randf() < 0.3:
+		_leak(i, BuildingGrid.DIRS[side], floori(room / 8.0))
+
+
+## What ran through the walls of a room just torn open (spec v2.8 6.2): gas
+## burns in a kitchen or a plant room, elsewhere a cable spits sparks or a pipe sprays.
+## ponytail: a picture, it hurts and heats nothing; City.start_fire if it should.
+func _leak(i: int, way: Vector2i, room: int) -> void:
+	var out := Vector3(way.x, 0.0, way.y)
+	var time: float = _rng.randf_range(14.0, 45.0)
+	var at := Node3D.new()
+	add_child(at)
+	_leaks[i] = at
+	if room in [4, 7]:
+		at.position = grid.center(i) + out * _rng.randf_range(-1.5, 0.5) + Vector3.DOWN * grid.cell.y * 0.28
+		for e: StringName in [&"fire", &"fire_tongues"]:
+			var flame: GPUParticles3D = VfxManager.attach(e, at, Vector3.ZERO, Vector3.UP, time)
+			if flame:
+				EffectLibrary.set_layer_scale(flame, 0.4)
+		var light: OmniLight3D = EffectLibrary.lamp(Color(1.0, 0.55, 0.2), 14.0)
+		light.light_volumetric_fog_energy = 0.0
+		light.light_energy = 2.5
+		at.add_child(light)
+		light.position = Vector3.UP * 1.2
+		VfxManager.lights.add(light, 0.4)
+	else:
+		var sparks: bool = _rng.randf() < 0.6
+		at.position = grid.center(i) + out * _rng.randf_range(0.0, 1.8) + Vector3(out.z, 0.0, out.x) * _rng.randf_range(-1.8, 1.8) + Vector3.UP * grid.cell.y * 0.27
+		var p: GPUParticles3D = VfxManager.attach(&"spark_fountain" if sparks else &"coolant_spray", at, Vector3.ZERO, global_basis * (out * 0.7 + Vector3.DOWN), time)
+		if p:
+			EffectLibrary.set_layer_scale(p, 0.4)
+	get_tree().create_timer(time + 2.0, false).timeout.connect(_seal.bind(i))
+
+
+## Nothing runs there any more: spent, or the room is gone.
+func _seal(i: int) -> void:
+	if _leaks.has(i):
+		_leaks[i].queue_free()
+		_leaks.erase(i)
 
 
 ## The sides on which cell `i` has a neighbour that stands.
@@ -559,6 +670,7 @@ func _let_go(cells: PackedInt32Array) -> void:
 				var holds: Array[Vector3] = _live_sides(j)
 				if holds.is_empty():
 					wreck.fell(j, _loose(j), 0.0)
+					wreck.fell(j + 2 * grid.size(), _loose(j), 0.0)
 				else:
 					wreck.loosen(j, holds, _loose(j), 0.0)
 
@@ -592,8 +704,11 @@ func _restore_wreck(from: Dictionary) -> void:
 	_lane = from.get("lane", Rect2())
 	_wreckage().restore(from["wreck"] as Dictionary)
 	_rebuild_rubble()
+	for i: int in from.get("rooms", []):
+		_rooms[i] = true
 	for slot: int in wreck._standing:
-		_hide_slot(slot)
+		if slot < 2 * grid.size():
+			_hide_slot(slot)
 
 
 func _material_of(i: int) -> MaterialDef:
@@ -682,6 +797,10 @@ func record() -> Dictionary:
 	r["prop"] = _props.keys()[0] if not _props.is_empty() else -1
 	if wreck != null:
 		r["wreck"] = wreck.record()
+		r["rooms"] = _rooms.keys()
+	if alarmed_at < 1.0e9:
+		r["left"] = _left.keys()
+		r["open"] = _open.keys()
 		r["rubble"] = _rubble_volume
 		r["heap"] = rubble_height
 		r["lane"] = _lane
@@ -916,6 +1035,9 @@ func collapse(cells: PackedInt32Array, side: Vector3 = Vector3.ZERO) -> void:
 			var wall := PackedInt32Array()
 			cells = _wall_by_wall(side, wall)
 			collapse(wall, side)
+	alarm()
+	if city.occupants:
+		city.occupants.bail(self, cells)
 	_drop_occluder()
 	_drop_roof_dressing(cells)
 	var bands: Dictionary[int, PackedInt32Array] = {}
@@ -1147,6 +1269,9 @@ func _detach(body: FallingPart, cells: PackedInt32Array) -> void:
 		_gone.resize(grid.size() * 2)
 	for i: int in cells:
 		var held: Array = []
+		_seal(i)
+		if wreck != null:
+			wreck.fell(i + 2 * grid.size(), _loose(i), 0.0)
 		for slot: int in [i, i + grid.size()]:
 			var p: int = _part[i] if slot == i else _roof_on(i).x
 			var k: int = _main[i] if slot == i else _roof[i]
@@ -1274,6 +1399,8 @@ func _land(place: Vector3, half: Vector2, cells: int, speed: float) -> void:
 		VfxManager.spawn(&"debris_dust", mech.global_position + Vector3(0.0, 2.0, 0.0), Vector3.UP, 0.8)
 	if not _dust_pulsed:
 		_enter_collapse_stage(&"dust_pulse")
+	if city.occupants and not archetype.rooms.is_empty():
+		city.occupants.bury(at, half, cells)
 	var info := DamageInfo.make(float(cells) * layout.collapse_damage_per_cell, DamageInfo.Type.EXPLOSIVE, at, Vector3.DOWN, self)
 	info.poise = float(cells) * layout.collapse_poise_per_cell
 	var mask: int = Layers.MONSTER_HITBOX
@@ -1458,7 +1585,7 @@ func _visual_data() -> void:
 		_part[i] = p
 		_main[i] = (xf[p] as Array).size()
 		(xf[p] as Array).append(_part_transform(i, p))
-		(sky[p] as Array).append(Vector2(own, 0.0))
+		(sky[p] as Array).append(Vector2(own, _behind(i, 8 if _open.has(i) else 0) if p in LIT and not archetype.rooms.is_empty() else 0.0))
 		if _needs_roof(i):
 			var on: Vector2i = _roof_on(i)
 			_roof[i] = (xf[on.x] as Array).size()
@@ -1497,6 +1624,68 @@ func _visual_data() -> void:
 		_bufs[p] = buf
 
 
+## What is behind cell i's window, as shaders/room.gdshaderinc reads it: which
+## of BuildingArchetype.ROOMS in which look, and who is in it (sits, stands or
+## walks; + 4: one who will come to the window when it is hit).
+func room_of(i: int) -> int:
+	var h: int = hash(Vector3i(_rng.seed, i, 3)) & 0x7fffffff
+	var c: Vector3i = grid.coords(i)
+	var list: PackedStringArray = archetype.rooms if c.y != archetype.door_floor else archetype.ground_rooms
+	var room: int = BuildingArchetype.ROOMS.find(list[h % list.size()])
+	if grid.ny > LOW:
+		if c.y == grid.ny - 1:
+			room = 7
+		elif hash(Vector3i(_rng.seed, c.x, c.z)) % 17 == 0:
+			room = 8
+	var who: int = 0
+	if (h >> 8) % 100 < (60 if room < 6 else 30):
+		who = 1 + (h >> 16) % 3 if room < 3 else 2 + (h >> 16) % 2
+		who += 4 * int((h >> 20) % 5 < 4)
+	return room * BuildingArchetype.LOOKS + (h >> 12) % BuildingArchetype.LOOKS + 128 * who
+
+
+## Who is in cell `i` (room.gdshaderinc): 0 nobody, from 4 on somebody who comes to the window.
+func who_in(i: int) -> int:
+	return 0 if _left.has(i) or archetype.rooms.is_empty() else room_of(i) >> 7
+
+
+## Whoever is in cell `i` is there no more, but on his way out or dead. Who it was.
+func vacate(i: int) -> int:
+	var was: int = who_in(i)
+	if was > 0:
+		_left[i] = true
+		open_window(i, 8 if _open.has(i) else 0)
+	return was
+
+
+## Pushes the window of cell `i` aside, `eighths` of the way.
+func open_window(i: int, eighths: int) -> void:
+	if eighths > 0:
+		_open[i] = true
+	if _main[i] < 0 or _part[i] not in LIT or _mmi[_part[i]] == null:
+		return
+	var mm: MultiMesh = _mmi[_part[i]].multimesh
+	var c: Color = mm.get_instance_custom_data(_main[i])
+	c.a = _behind(i, eighths)
+	mm.set_instance_custom_data(_main[i], c)
+
+
+## What room.gdshaderinc is told of cell `i`'s room, people and window.
+func _behind(i: int, eighths: int) -> float:
+	return -1.0 - ((room_of(i) & 127) + 128 * who_in(i) + 1024 * eighths)
+
+
+## It is hit, or about to be: its people know from now on.
+func alarm() -> void:
+	if alarmed_at < GameState.shader_time or city.occupants == null:
+		return
+	alarmed_at = GameState.shader_time
+	for p: int in LIT:
+		if _mmi.size() > p and _mmi[p]:
+			_style(_mmi[p], p)
+	city.occupants.warn(self)
+
+
 func _build_visuals() -> void:
 	_mmi.resize(PART_COUNT)
 	_mmi.fill(null)
@@ -1533,6 +1722,7 @@ func _style(mmi: MultiMeshInstance3D, p: int) -> void:
 		return
 	mmi.set_instance_shader_parameter(&"glass_color", archetype.glass_color)
 	mmi.set_instance_shader_parameter(&"lit_chance", archetype.lit_chance if lights else 0.0)
+	mmi.set_instance_shader_parameter(&"rooms", Vector2(grid.cell.y / KIT_CELL.y, alarmed_at))
 
 
 ## Window lights on or off (blackouts).
@@ -1541,6 +1731,8 @@ func set_lights(on: bool) -> void:
 	for p: int in LIT:
 		if _mmi.size() > p and _mmi[p]:
 			_style(_mmi[p], p)
+	if wreck != null:
+		wreck.set_look(&"lit_chance", archetype.lit_chance if on else 0.0)
 
 
 ## Piers stand at the corners only: a column in the middle of a wall is
@@ -1841,13 +2033,14 @@ static func kit_shader(kit: String) -> ShaderMaterial:
 		var sm := ShaderMaterial.new()
 		var sheet: bool = BuildingArchetype.SHEETS.has(kit)
 		sm.shader = load("res://shaders/%s_facade.gdshader" % ("tower" if sheet else "kit")) as Shader
-		for map: String in ["albedo", "normal", "orm"] + (["glow"] if sheet else []):
+		for map: String in ["albedo", "normal", "orm"]:
 			sm.set_shader_parameter(map + "_tex", load("res://assets/models/city/kit_%s_%s.jpg" % [kit, map]))
 		if kit in ["house", "cottage"]:
 			sm.set_shader_parameter(&"dust", 0.3)
 		sm.set_shader_parameter(&"snow_albedo", load("res://assets/textures/materials/snow_02_albedo.jpg"))
 		if sheet:
 			sm.set_shader_parameter(&"cells", BuildingArchetype.SHEETS[kit])
+			_look_in(sm)
 		_kit_mats[kit] = sm
 	return _kit_mats[kit] as ShaderMaterial
 
@@ -1856,7 +2049,13 @@ static func _facade() -> ShaderMaterial:
 	if _facade_mat == null:
 		_facade_mat = ShaderMaterial.new()
 		_facade_mat.shader = load("res://shaders/building_facade.gdshader") as Shader
+		_look_in(_facade_mat)
 	return _facade_mat
+
+
+static func _look_in(sm: ShaderMaterial) -> void:
+	sm.set_shader_parameter(&"rooms_look", load("res://assets/models/city/rooms_look.png"))
+	sm.set_shader_parameter(&"people_look", load("res://assets/models/ambient/people_look.png"))
 
 
 static func _rubble_material() -> StandardMaterial3D:

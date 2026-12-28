@@ -23,6 +23,14 @@ def check(ok, what):
 for path in sorted(glob.glob(os.path.join(ROOT, "assets/models/city/broken_*.json"))):
     kit = re.search(r"broken_(\w+)\.json", path).group(1)
     pieces = json.load(open(path))
+    if kit == "rooms":  # furniture is whole by nature: its fragments fit one instance's bits, and every room has all its looks
+        kinds = {n.rsplit("_", 1)[0] for n in pieces}
+        check(len(kinds) == 9 and len(pieces) == 36, "rooms: %d kinds, %d rooms" % (len(kinds), len(pieces)))
+        for name, bits in pieces.items():
+            check(8 <= len(bits) <= 46, "rooms: %s has %d fragments" % (name, len(bits)))
+            check(all(max(map(abs, b["at"])) < 3.0 and len(b["hull"]) <= 32 for b in bits), "rooms: %s reaches out of its cell" % name)
+        print("%-10s %2d pieces, %4d fragments" % (kit, len(pieces), sum(map(len, pieces.values()))))
+        continue
     all_bits = [b for bits in pieces.values() for b in bits]
     solid = [b for b in all_bits if b["of"] in LONGEST and min(b["half"]) > 0.03]
     boxes = sum(1 for b in solid if b["fill"] > 0.85 and b["tilt"] < 5.0)

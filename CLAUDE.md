@@ -604,6 +604,20 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   tank is 2 x 2 cells, each a quarter of its round shell; what an archetype has
   as `contents` goes off once its shell is breached (`Building._burst`), and
   `City.blow_up` is every hazard's blast, a prop's too.
+- Rooms (spec v2.8 6): a cell's room and who is in it are `Building.room_of(i)`,
+  from its archetype's `rooms`. Closed windows show it as a picture with depth
+  (`room.gdshaderinc`, the code in `INSTANCE_CUSTOM.a`), a breach stands the same
+  room there for real (`_lay_open`, `_furnish`; slot `i + 2 * grid.size()` of the
+  building's `Wreckage`, kit "rooms"). Furniture: `tools/city/furniture.sculta`,
+  table and pictures `tools/furnish.py` (a new or changed room needs `rooms`,
+  `pictures` and `sheet`, or the window shows another room than the breach).
+- User request, people in buildings: `Occupants` (one per City) moves whoever has
+  left the picture: `Building.alarm()` tells it, `_climb_out` opens the sash or
+  breaks the pane, `harm(height)` decides how a fall ends, survivors join the crowd
+  (`AmbientLife.newcomers`), the dead stay (`StreetRemains.lay`). Whoever is gone is
+  in `Building._left`, saved with the map. Nobody counts them.
+  See it: `destruction_lab -- kind=residential floors=9 cells=5:4
+  do=0.3:hit:400:11:0:0.9 film=...`.
 - Low buildings go as one (`Building._gives_way`): frames shear over
   (`MaterialDef.racks`: timber `house`, `shed`, `warehouse`), masonry
   (`cottage`) drops the hit wall outwards and leaves `stubs`. A new kind of

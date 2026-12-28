@@ -154,8 +154,8 @@ Each entry: what the spec asked for, what was built instead, and why.
   and plowing (`PlowRule`): from 40 m/s the mech smashes through buildings
   up to 30 m plus 0.4 m per m/s over that, up to 30% more with a full
   load; a damaged building counts as tall as its standing share. A boost
-  plows about 65 m; downtown towers block. Not built: interiors behind
-  broken walls, and runtime Voronoi shatter for hero set pieces.
+  plows about 65 m; downtown towers block. Not built then: interiors behind
+  broken walls (since 2026-12-28 they are, see "Rooms and people"), and runtime Voronoi shatter for hero set pieces.
 - **v2.22 M7 world sims on the CPU.** Fire is a 2D cellular automaton
   (`FireGrid`, 4 m cells, stepped 4 times a second); a newly burning cell
   away from the drawn fires gets a `Fire` node, so the visible and damaging
@@ -2219,8 +2219,8 @@ scenes of their own for huge collapses. What stands of them stands because
 something else needed it: towers fall over their cut side and break what they
 hit, and nothing that fell is ever deleted.
 
-"Actually interiors aren't too important, skip them for now" (same day): D6 waits.
-Broken buildings show their floors and torn walls, no rooms or furniture.
+"Actually interiors aren't too important, skip them for now" (same day), then
+"After this do the interiors": D6 is built, see "Rooms and people" at the end.
 
 ### Falling on each other, and to scale (user requests, 2026-12-28)
 
@@ -2296,7 +2296,7 @@ through at any point for any time."
   heaps up along the street it fell into; dust rolls out when it lands, not
   before; a burst tank's sheets are burnt black; crater rings have gaps.
 - **Left out of v2.8** at the user's word: bullet holes, wall cracks and cover
-  that wears through (D3), interiors for now (D6), and D7, D8 and D9.
+  that wears through (D3), and D7, D8 and D9.
 
 ## Graphics picks (user approval, 2026-12-28)
 
@@ -2349,3 +2349,31 @@ Looked at each for what it would add to the picture from the cockpit:
   footage; it draws outside the engine's light, fog and motion blur.
 - Textures, character animation, faster models, procedural terrain, custom engine:
   topics without a tool.
+
+## Rooms and people (v2.8 chapter 6 and a user request, 2026-12-28)
+
+"After this do the interiors", and "put people in buildings [...] make windows
+transparent and openable for these NPCs and make the insides of rooms visible
+from them".
+
+- **Behind every window is a room**: nine kinds (office, meeting room, living
+  room, bedroom, kitchen, shop, workshop, plant room, stairs), four ways of
+  furnishing each in two sets of colours, 72 in all, modelled in Sculta
+  (`tools/city/furniture.sculta`) and set out by the table in `tools/furnish.py`.
+  A closed window shows it as a picture with depth (`room.gdshaderinc`), for no
+  geometry at all; a breach puts the same room there for real (`Building._furnish`),
+  its lamp flickering, and its furniture falls out, lies in the rubble and stays.
+- **Not in the spec's way**: at most 72 rooms a building stand open rather than six
+  floors; no bathrooms and no parking levels; no lift shafts that draw like
+  chimneys; the fires, sparks and jets of a torn room are a picture that hurts nobody.
+- **People** are at home behind three windows in five: they sit, stand and walk
+  about, come to the window and wave when something hits the building or a monster
+  comes near, push the sash up (offices and towers: break the pane), climb on the
+  sill and jump, the sooner the worse the building stands. The others leave by the
+  doors. A fall hurts by the speed it ends with: from a storey they limp, from
+  three most are maimed, from 12 m they die where they land. Who is in a room a
+  blast destroys is thrown out of it dead; who is in a falling building leaps or is
+  buried. Nobody counts them (no casualty display or mention).
+- **Pictures behind the glass, bodies outside**: a person at the window is drawn
+  flat, 5 m away at most from the pane; on the sill they become one of the crowd's
+  figures.

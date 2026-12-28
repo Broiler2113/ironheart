@@ -59,7 +59,7 @@ void vertex() {
 	painted = kind == 1.0 || kind == 3.0 ? 0.0 : 1.0;
 	cast = kind == 4.0 ? floor(UV2.x) + 2.0 : -1.0;
 	on_face = of.gb + (mat3(MODEL_MATRIX) * VERTEX).xy;
-	sky = of.a * facing.y;
+	sky = max(of.a, 0.0) * facing.y;  // below 0: the room behind it (room.gdshaderinc)
 }
 
 void fragment() {

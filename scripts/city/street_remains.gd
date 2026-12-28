@@ -63,10 +63,16 @@ func take(sim: AmbientSim) -> void:
 		_wrecks[w].data[_slots[w] * 12 + 10] = AmbientSim.FLAT
 		_touch(_wrecks[w])
 	for r: PackedFloat32Array in sim.new_dead:
-		_put(Kind.BODY, r)
-		_bled.append(PackedFloat32Array([r[3], sim.floor_at(Vector2(r[3], r[11])), r[11], r[4] * AmbientSim.FLUNG, r[5] * AmbientSim.FLUNG, r[6], r[8]]))
+		lay(r, sim.floor_at(Vector2(r[3], r[11])))
 	for t: PackedFloat32Array in sim.trails:
 		_printed.append(PackedFloat32Array([t[0], sim.floor_at(Vector2(t[0], t[1])), t[1], t[2], t[3], t[4] + t[5], t[6]]))
+
+
+## Somebody died (`row`: AmbientSim._person) on ground at height `y`; not `stays`: he bleeds, and lies elsewhere.
+func lay(row: PackedFloat32Array, y: float, stays: bool = true) -> void:
+	if stays:
+		_put(Kind.BODY, row)
+	_bled.append(PackedFloat32Array([row[3], y, row[11], row[4] * AmbientSim.FLUNG, row[5] * AmbientSim.FLUNG, row[6], row[8]]))
 
 
 func _put(kind: Kind, row: PackedFloat32Array) -> Block:

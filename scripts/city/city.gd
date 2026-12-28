@@ -28,6 +28,7 @@ var prop_field: PropField = null
 ## The dressing (spec v2.3 4.2) of the streamed chunks.
 var scatter: ScatterField = null
 var lamps: StreetLamps = null  ## the street lamps of the streamed chunks
+var occupants: Occupants = null  ## the people in the buildings
 var ambient: AmbientLife = null  ## the traffic and crowds round the player
 var plan: Dictionary = {}
 var city_seed: int = 0
@@ -66,6 +67,7 @@ func build(p_layout: CityLayout = null, p_biome: BiomeDef = null, half: float = 
 	features = plan["features"]
 	_build_props()
 	_build_ambient()
+	_build_occupants()
 	_build_sims()
 	for spec: Dictionary in plan["buildings"]:
 		var b := Building.new()
@@ -104,6 +106,7 @@ func build_streamed(p_layout: CityLayout, p_seed: int) -> void:
 	TreeKit.mesh(&"city")  # loaded here, not with the first park to stream in
 	city_seed = p_seed
 	_rng.seed = city_seed + 2
+	_build_occupants()
 	set_process(false)
 	set_physics_process(false)
 
@@ -119,6 +122,8 @@ func warm() -> void:
 		w.setup(kit, Vector3(5.0, 3.0, 5.0), AABB(), {} as Dictionary[StringName, Variant])
 		all.add_child(w)
 		w.warm()
+		if kit == "apartments":
+			w._batch("office", 0, FractureSet.piece(kit, "office", 0))
 	MeshUtil.add(BiomeWorld.piece("heap"), Building._rubble_material(), all)
 	for l: DebrisPool.Look in debris.looks:
 		MeshUtil.add(l.mesh, l.mat, all)
@@ -151,6 +156,13 @@ func _base(p_layout: CityLayout) -> void:
 	lamps.name = "Lamps"
 	add_child(lamps)
 	lamps.setup(self)
+
+
+func _build_occupants() -> void:
+	occupants = Occupants.new()
+	occupants.name = "Occupants"
+	add_child(occupants)
+	occupants.setup(self)
 
 
 func _build_ambient() -> void:

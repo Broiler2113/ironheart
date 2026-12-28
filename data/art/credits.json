@@ -3832,6 +3832,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_concrete_floor_worn_001",
+      "name": "Concrete Floor Worn 001",
+      "type": "texture",
+      "author": "Dimitrios Savva, Rico Cilliers",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/concrete_floor_worn_001",
+      "approval": "approved"
+    },
+    {
       "id": "ph_concrete_layers_02",
       "name": "Concrete Layers 02",
       "type": "texture",
@@ -3840,6 +3851,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/concrete_layers_02",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_corrugated_iron",
+      "name": "Corrugated Iron",
+      "type": "texture",
+      "author": "Jenelle van Heerden, Dimitrios Savva",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/corrugated_iron",
       "approval": "approved"
     },
     {
@@ -3887,6 +3909,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_floor_tiles_06",
+      "name": "Floor Tiles 06",
+      "type": "texture",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/floor_tiles_06",
+      "approval": "approved"
+    },
+    {
       "id": "ph_green_metal_rust",
       "name": "Green Metal Rust",
       "type": "texture",
@@ -3920,6 +3953,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_laminate_floor_02",
+      "name": "Laminate Floor 02",
+      "type": "texture",
+      "author": "Dario Barresi, Charlotte Baglioni",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/laminate_floor_02",
+      "approval": "approved"
+    },
+    {
       "id": "ph_leather_red_02",
       "name": "Leather Red 02",
       "type": "texture",
@@ -3928,6 +3972,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/leather_red_02",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_long_white_tiles",
+      "name": "Long White Tiles",
+      "type": "texture",
+      "author": "Jenelle van Heerden, Sergej Majboroda",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/long_white_tiles",
       "approval": "approved"
     },
     {
@@ -3964,6 +4019,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_oak_veneer_01",
+      "name": "Oak Veneer 01",
+      "type": "texture",
+      "author": "Jenelle van Heerden",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/oak_veneer_01",
+      "approval": "approved"
+    },
+    {
       "id": "ph_old_stone_wall",
       "name": "Old Stone Wall",
       "type": "texture",
@@ -3972,6 +4038,28 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/old_stone_wall",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_plastered_wall",
+      "name": "Plastered Wall",
+      "type": "texture",
+      "author": "Amal Kumar",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/plastered_wall",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_poly_wool_herringbone",
+      "name": "Poly Wool Herringbone",
+      "type": "texture",
+      "author": "colormass, Rico Cilliers",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/poly_wool_herringbone",
       "approval": "approved"
     },
     {
@@ -4016,6 +4104,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/roof_tiles_14",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_rough_linen",
+      "name": "Rough Linen",
+      "type": "texture",
+      "author": "colormass, Rico Cilliers",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/rough_linen",
       "approval": "approved"
     },
     {

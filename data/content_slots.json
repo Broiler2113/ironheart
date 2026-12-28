@@ -5719,6 +5719,17 @@
       "status": "real"
     },
     {
+      "category": "city_buildings",
+      "fallback_path": "res://scripts/city/building.gd",
+      "manifest_ids": [
+        "city_kit"
+      ],
+      "path": "res://assets/models/city/broken_rooms.glb",
+      "priority": 3,
+      "slot_id": "city.interior.rooms",
+      "status": "real"
+    },
+    {
       "category": "city_props",
       "fallback_path": "res://data/city/props/canopy.tres",
       "manifest_ids": [

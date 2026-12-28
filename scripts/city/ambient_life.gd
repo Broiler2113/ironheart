@@ -13,7 +13,8 @@ extends Node3D
 ## AMBIENT knob, set by the arena) how many of them are about.
 
 const CIVILIAN: String = "res://assets/models/ambient/civilian.glb"
-const POSES: PackedStringArray = ["walk_0", "walk_1", "walk_2", "walk_3", "run_0", "run_1", "run_2", "run_3", "down"]
+const POSES: PackedStringArray = ["walk_0", "walk_1", "walk_2", "walk_3", "run_0", "run_1", "run_2", "run_3", "down",
+	"fall_0", "fall_1", "fall_2", "fall_3", "crouch", "wave_0", "wave_1", "kneel"]
 const CRACKS: String = "res://assets/textures/vfx/glass_cracks.png"
 const MAX_STEP: float = 0.1  ## a long frame (loading, a hitch) slows the streets, not teleports them
 const NEAR: float = 120.0  ## m: nearer than this they are drawn whole
@@ -48,6 +49,8 @@ var sim := AmbientSim.new()
 var remains := StreetRemains.new()
 var density: float = 1.0  ## the governor's share of them (0 to 1)
 var fleeing_near: int = 0  ## people running within NEAR
+var houses: Array[Vector3] = []  ## those whose people run out (Occupants): x, z, how far round them
+var newcomers: Array[Array] = []  ## who jumped out of one and runs on: [place, look]
 var herds: Array[Herd] = []  ## near cars, far cars, near people, far people
 
 var _plan: StreetPlan = null
@@ -261,12 +264,12 @@ func _send() -> void:
 ## What there is to run from: x, z and how far off it frightens.
 func _dangers() -> Array[Vector3]:
 	var out: Array[Vector3] = []
-	var beast: Node3D = GameState.monster
+	var beast: Variant = GameState.monster  # it may have been freed
 	if is_instance_valid(beast) and beast.is_inside_tree() and not beast.get(&"dead"):
-		out.append(_danger(beast, sim.cfg.flee_radius))
-	for m: Node3D in GameState.enemy_mechs + [GameState.mech]:
+		out.append(_danger(beast as Node3D, sim.cfg.flee_radius))
+	for m: Variant in GameState.enemy_mechs + [GameState.mech]:
 		if is_instance_valid(m) and m.is_inside_tree():
-			out.append(_danger(m, sim.cfg.mech_radius))
+			out.append(_danger(m as Node3D, sim.cfg.mech_radius))
 	_blasts = _blasts.filter(func(b: Vector4) -> bool: return b.w > _clock)
 	for b: Vector4 in _blasts:
 		out.append(Vector3(b.x, b.y, b.z))
@@ -295,13 +298,19 @@ func _doors(dt: float) -> void:
 		rays -= 1
 	if sim.wants.size() > 200:
 		sim.wants.clear()
-	if sim.dangers.is_empty() or sim.dangers[0].z < sim.cfg.flee_radius * 0.99:
+	for n: Array in newcomers:
+		sim.join(n[0] as Vector2, float(n[1]))
+	newcomers.clear()
+	var from: Array[Vector3] = houses.duplicate()
+	if not sim.dangers.is_empty() and sim.dangers[0].z >= sim.cfg.flee_radius * 0.99:
+		from.append_array([sim.dangers[0], sim.dangers[0]])
+	if from.is_empty():
 		return
 	_evacuees = minf(_evacuees + dt * sim.cfg.evacuees, 4.0)
 	while rays > 0 and _evacuees >= 1.0:
 		_evacuees -= 1.0
 		rays -= 1
-		var kerb: Array = sim.kerb_near(sim.dangers[0])
+		var kerb: Array = sim.kerb_near(from[(rays + Engine.get_process_frames()) % from.size()])
 		if not kerb.is_empty():
 			var wall: float = _wall(kerb[1], kerb[2])
 			if wall < INF:

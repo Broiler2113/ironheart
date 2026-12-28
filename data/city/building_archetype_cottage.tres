@@ -30,3 +30,5 @@ weakness = 1.5
 column_hp = 240.0
 wall_hp = 90.0
 slab_hp = 150.0
+rooms = PackedStringArray("bedroom", "living")
+ground_rooms = PackedStringArray("living", "kitchen")

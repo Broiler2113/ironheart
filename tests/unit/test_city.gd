@@ -266,7 +266,7 @@ func test_debris_pool_queues_past_the_cap_and_keeps_every_piece() -> void:
 ## slot of their own overwrote each other (windows lit by a billion).
 func test_every_instance_value_of_the_building_shaders_has_its_own_slot() -> void:
 	var slots: Dictionary = {}
-	for f: String in ["building_facade.gdshader", "kit_facade.gdshaderinc", "tower_facade.gdshaderinc", "wreck.gdshaderinc"]:
+	for f: String in ["building_facade.gdshader", "kit_facade.gdshaderinc", "tower_facade.gdshaderinc", "wreck.gdshaderinc", "room.gdshaderinc", "room_wreck.gdshader"]:
 		for l: String in FileAccess.get_file_as_string("res://shaders/" + f).split("\n"):
 			if l.begins_with("instance uniform"):
 				var slot: String = l.get_slice("instance_index(", 1).get_slice(")", 0) if "instance_index(" in l else "none"

@@ -45,8 +45,11 @@ TOWERS = {"glass": "Facade023B", "stone": "Facade025B", "fins": "Facade021B"}
 SETS = {"weathered_plank_siding": "house", "old_stone_wall": "cottage", "red_brick_03": "cottage",
     "mixed_brick_wall": "cottage", "distressed_painted_planks": "house", "clay_roof_tiles_03": "house", "grey_roof_tiles": "house",
     "roof_tiles_14": "house", "concrete_layers_02": "dam", "rust_coarse_01": "wreck", "blue_metal_plate": "tank"}
+# The surfaces of rooms and furniture (tools/furnish.py), in its slices' order.
+ROOMS = ["plastered_wall", "oak_veneer_01", "laminate_floor_02", "poly_wool_herringbone", "rough_linen", "long_white_tiles", "floor_tiles_06",
+    "corrugated_iron", "concrete_floor_worn_001"]
 SOURCES = (["ph_" + p for p in MODELS] + [m[0] for m in OGA_MODELS] + ["ac_" + a.lower() for a in TOWERS.values()]
-    + ["ph_" + p for p in SETS] + ["ph_Barrel_01", "ac_leaking001", "ph_rock_07", "ph_rubble", "ph_factory_brick", "ph_worn_asphalt", "ph_metal_plate_02", "ph_green_metal_rust"])
+    + ["ph_" + p for p in [*SETS, *ROOMS]] + ["ph_Barrel_01", "ac_leaking001", "ph_rock_07", "ph_rubble", "ph_factory_brick", "ph_worn_asphalt", "ph_metal_plate_02", "ph_green_metal_rust"])
 OUT = os.path.join("assets", "models", "city")
 # Slot -> the derived file it binds (all of them city_kit).
 BIND = {
@@ -56,7 +59,7 @@ BIND = {
 } | {"city.prop.car": "prop_car.glb", "city.prop.lamp_post": "prop_lamp.glb", "city.prop.fuel_tank": "prop_fuel_tank.glb",
     "city.prop.fuel_pump": "prop_pump.glb", "city.prop.canopy": "prop_canopy.glb",
     "city.prop.transformer": "prop_transformer.glb", "city.prop.shop": "prop_shop.glb",
-    "city.fracture.patterns": "rubble.glb"}
+    "city.fracture.patterns": "rubble.glb", "city.interior.rooms": "broken_rooms.glb"}
 
 
 def main() -> None:
@@ -85,12 +88,13 @@ def main() -> None:
                 "Roughness and Metalness.",
             "used_in_slots": ["city.building.tower_" + style], "approval": "approved", "provenance": "sourced", "derived_from": [],
         }
-    for pid, style in SETS.items():
+    for pid, style in {**SETS, **dict.fromkeys(ROOMS, "rooms")}.items():
         files = json.loads(get("%s/files/%s" % (API, pid)))
         urls = [files[m]["1k"]["jpg"]["url"] for m in ("Diffuse", "nor_gl", "arm")]
         paths = [keep(u, os.path.join(SRC, "ph_" + pid, os.path.basename(u))) for u in urls]
         entries["ph_" + pid] = entry("ph_" + pid, pid, "texture", paths, paths, "1K diffuse, nor_gl and arm maps, unmodified; slices of "
-            "kit_%s_*.jpg by tools/derive_city_kit.py." % style, ["city.building." + style] if style != "wreck" else ["city.fracture.patterns"])
+            "kit_%s_*.jpg by tools/derive_city_kit.py." % style if style != "rooms" else "1K diffuse, nor_gl and arm maps, unmodified; slices of rooms_*.jpg by tools/fetch_city.py.",
+            {"wreck": ["city.fracture.patterns"], "rooms": ["city.interior.rooms"]}.get(style, ["city.building." + style]))
         print("set", pid)
     wreck()
     manifest["entries"] = list(entries.values())
@@ -104,25 +108,37 @@ INSIDE = [("ph_rubble/rubble", 0.3), ("ph_factory_brick/factory_brick", 0.16), (
 
 
 def wreck() -> None:
-    """wreck_<map>.jpg, slices of 512 px: concrete, brick, wood and steel as they are inside."""
+    """wreck_<map>.jpg: concrete, brick, wood and steel as they are inside; rooms_<map>.jpg: what rooms and
+    their furniture are made of, grey, to be painted (tools/furnish.py STUFF)."""
+    strips("wreck", INSIDE, False)
+    strips("rooms", [("ph_%s/%s" % (p, p), 0.5) for p in ROOMS], True)
+
+
+def strips(name: str, slices: list, grey: bool) -> None:
     n = 512
     for k in ("albedo", "normal", "orm"):
-        strip = Image.new("RGB", (n, n * len(INSIDE)))
-        for i, (stem, tone) in enumerate(INSIDE):
+        strip = Image.new("RGB", (n, n * len(slices)))
+        for i, (stem, tone) in enumerate(slices):
             read = lambda m: Image.open(os.path.join(SRC, stem + "_%s_1k.jpg" % m)).convert("RGB").resize((n, n), Image.BOX)
             if k == "orm" and not os.path.exists(os.path.join(SRC, stem + "_arm_1k.jpg")):
                 a = Image.merge("RGB", (read("ao").getchannel(0), read("rough").getchannel(0), Image.new("L", (n, n))))
             else:
                 a = read({"albedo": "diff", "normal": "nor_gl", "orm": "arm"}[k])
             if k == "albedo":  # to its tone (gamma 2.2 is close enough for a mean)
+                a = a.convert("L").convert("RGB") if grey else a
                 mean = sum(((v / 255.0) ** 2.2) * w for v, w in zip(a.resize((1, 1), Image.BOX).getpixel((0, 0)), (0.2126, 0.7152, 0.0722)))
                 a = a.point(lambda v, g=(tone / mean) ** (1 / 2.2): min(255, round(v * g)))
             strip.paste(a, (0, n * i))
-        path = os.path.join(ROOT, OUT, "wreck_%s.jpg" % k)
+        path = os.path.join(ROOT, OUT, "%s_%s.jpg" % (name, k))
         strip.save(path, quality=90)
-        if not os.path.exists(path + ".import"):
-            open(path + ".import", "w").write("[remap]\n\nimporter=\"2d_array_texture\"\ntype=\"CompressedTexture2DArray\"\n\n[params]\n\n"
-                "compress/mode=2\nmipmaps/generate=true\nmipmaps/limit=-1\nslices/horizontal=1\nslices/vertical=%d\n" % len(INSIDE))
+        array_import(path, len(slices))
+
+
+def array_import(path: str, slices: int) -> None:
+    """A strip is a texture array to Godot."""
+    if not os.path.exists(path + ".import"):
+        open(path + ".import", "w").write("[remap]\n\nimporter=\"2d_array_texture\"\ntype=\"CompressedTexture2DArray\"\n\n[params]\n\n"
+            "compress/mode=2\nmipmaps/generate=true\nmipmaps/limit=-1\nslices/horizontal=1\nslices/vertical=%d\n" % slices)
 
 
 def facade(style: str, asset: str) -> list:
@@ -166,7 +182,8 @@ def derived() -> None:
             "canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels "
             "placed; the rubble chunk is a scanned rock cut flat and dressed in poured and broken concrete. Decimated to budgets. Towers: cell pieces cut in relief after the "
             "facade sheets' depth maps, backed with the kit's walls. tools/fracture_bake.py: broken_<kit>, every piece in "
-            "four ways of breaking (seed 28; rebar in the concrete), wreck_* its insides. The elevated highway, the sheet "
+            "four ways of breaking (seed 28; rebar in the concrete), wreck_* its insides. tools/furnish.py: broken_rooms and rooms_look, "
+            "rooms and furniture modelled in Sculta (tools/city/furniture.sculta) wearing rooms_*, set out by a table. The elevated highway, the sheet "
             "metal hall, the smokestack, the storage tank and the loose timbers and girders are modelled for the game in Sculta "
             "(tools/city/kits.sculta, wreck.sculta) and wear the listed texture sets.",
         "used_in_slots": sorted(BIND), "approval": "approved", "provenance": "derived", "derived_from": SOURCES,

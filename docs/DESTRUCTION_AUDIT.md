@@ -39,7 +39,7 @@ Spec: 2–14 s by height (`1.5 + 0.12 × height`), so 5.3 s for the residential 
 5. **Sections vanish when they land.** `Building._land` frees the whole section and puts at most six boxes
    (1.5–5 m) and a smooth heap in its place: most of the mass disappears behind the dust.
 6. **Nothing inside.** Interior cells are bare floor plates and pillars; no rooms, furniture, pipes, cables or
-   rebar mats come to light.
+   rebar mats come to light. (Done 2026-12-28: `tools/furnish.py`, `Building._furnish`.)
 7. **Damage below "cell dead" is only a tint** (`Building._show_stages`): no cracks along stress lines, chips,
    bullet holes or thinning walls. Cover is whole or gone.
 

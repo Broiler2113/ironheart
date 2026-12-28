@@ -97,6 +97,22 @@ func _load() -> void:
 			for o: Building in near.slice(0, 4):
 				_collapse(o)
 			return
+		&"interior_reveal":
+			# Spec v2.8 6: shells tear one near building after another open.
+			arena.monster.ai.frozen = true
+			var eye: Vector3 = arena.mech.global_position
+			var round_it: Array[Building] = arena.city.buildings.filter(func(o: Building) -> bool:
+				return not o.archetype.rooms.is_empty() and o.height() > 24.0 and o.global_position.distance_to(eye) < 170.0)
+			round_it.sort_custom(func(a: Building, b: Building) -> bool: return a.global_position.distance_squared_to(eye) < b.global_position.distance_squared_to(eye))
+			for k: int in 14:
+				var b: Building = round_it[k % mini(round_it.size(), 7)]
+				var at: Vector3 = b.to_global(Vector3(0.0, b.height() * (0.35 if k < 7 else 0.65), 0.0))
+				at += ((eye - at) * Vector3(1.0, 0.0, 1.0)).normalized() * b.footprint_size().x * 0.5
+				var info := DamageInfo.make(420.0, DamageInfo.Type.EXPLOSIVE, at, (at - eye).normalized(), null)
+				info.radius = 11.0
+				Combat.explode(arena.get_world_3d().direct_space_state, at, 11.0, info, Layers.BUILDINGS | Layers.LOW_BUILDINGS)
+				await wait(1.5)
+			return
 		&"persistent_rubble_1m":
 			# A million records already on the map (before sampling), the bot
 			# fighting over them (its shots wake pieces), debris storms on top.
@@ -291,6 +307,18 @@ func _report() -> void:
 			check(shell.waiting.size() <= 6, "the blasts are worked off as they come (%d wait)" % shell.waiting.size())
 			print("perf blast_chunking: %d cells of hide and %d of flesh off, %d pieces" % [off.call(0), off.call(1), reg.created])
 			check(int(off.call(0)) > 300, "and strip it")
+		if kind == &"interior_reveal":
+			var rooms: int = 0
+			var triangles: int = 0
+			for b: Building in arena.city.buildings:
+				for i: int in b._rooms:
+					if b.wreck != null and b.wreck.stands(i + 2 * b.grid.size()):
+						rooms += 1
+						var piece: FractureSet.Piece = (b.wreck._standing[i + 2 * b.grid.size()] as Wreckage.Standing).piece
+						triangles += roundi((piece.mesh as ArrayMesh).surface_get_array_index_len(0) / 3.0)
+				check(b._rooms.size() <= Building.MOST_ROOMS, "%d rooms of a building laid open" % b._rooms.size())
+			print("perf interior_reveal: %d rooms stand open (%d triangles before their LODs), %d people climbed out" % [rooms, triangles, arena.city.occupants.jumped])
+			check(rooms > 40, "the breaches show rooms")
 		if kind == &"persistent_rubble_1m":
 			check(reg.records() + reg.active >= 1000000, "a million records kept (%d)" % reg.records())
 

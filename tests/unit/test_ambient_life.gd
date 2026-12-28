@@ -272,7 +272,7 @@ func test_the_streets_are_drawn() -> void:
 		var tall: Array[float] = [0.0, 0.0]
 		for x: int in img.get_width():
 			tall[0] = maxf(tall[0], img.get_pixel(x, 0).g)
-			tall[1] = maxf(tall[1], img.get_pixel(x, AmbientLife.POSES.size() - 1).g)
+			tall[1] = maxf(tall[1], img.get_pixel(x, AmbientLife.POSES.find("down")).g)
 		assert_almost_eq(tall[0], 1.75, 0.08, "standing 1.75 m")
 		assert_lt(tall[1], 0.6, "the fallen lie")
 	life.crush(life.to_global(life.sim.position(_living(life.sim, true)[0])), 3.0)

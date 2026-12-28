@@ -476,23 +476,32 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Burned Ground 01** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/burned_ground_01).
 - **Clay Roof Tiles 03** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/clay_roof_tiles_03).
 - **Cliff Side** (`texture`) — by James Ray Cock, Jenelle van Heerden, Dario Barresi. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/cliff_side).
+- **Concrete Floor Worn 001** (`texture`) — by Dimitrios Savva, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/concrete_floor_worn_001).
 - **Concrete Layers 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/concrete_layers_02).
+- **Corrugated Iron** (`texture`) — by Jenelle van Heerden, Dimitrios Savva. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/corrugated_iron).
 - **Dirt Aerial 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/dirt_aerial_02).
 - **Dirt Aerial 03** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/dirt_aerial_03).
 - **Distressed Painted Planks** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/distressed_painted_planks).
 - **Factory Brick** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/factory_brick).
+- **Floor Tiles 06** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/floor_tiles_06).
 - **Green Metal Rust** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/green_metal_rust).
 - **Grey Roof Tiles** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/grey_roof_tiles).
 - **Hangar Concrete Floor** (`texture`) — by Dimitrios Savva. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/hangar_concrete_floor).
+- **Laminate Floor 02** (`texture`) — by Dario Barresi, Charlotte Baglioni. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/laminate_floor_02).
 - **Leather Red 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/leather_red_02).
+- **Long White Tiles** (`texture`) — by Jenelle van Heerden, Sergej Majboroda. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/long_white_tiles).
 - **Marble Cliff 05** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/marble_cliff_05).
 - **Metal Plate 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/metal_plate_02).
 - **Mixed Brick Wall** (`texture`) — by Dimitrios Savva. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/mixed_brick_wall).
+- **Oak Veneer 01** (`texture`) — by Jenelle van Heerden. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/oak_veneer_01).
 - **Old Stone Wall** (`texture`) — by Charlotte Baglioni. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/old_stone_wall).
+- **Plastered Wall** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/plastered_wall).
+- **Poly Wool Herringbone** (`texture`) — by colormass, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/poly_wool_herringbone).
 - **Red Brick 03** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/red_brick_03).
 - **Rock Face 03** (`texture`) — by Dario Barresi, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rock_face_03).
 - **Rocky Terrain 02** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rocky_terrain_02).
 - **Roof Tiles 14** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/roof_tiles_14).
+- **Rough Linen** (`texture`) — by colormass, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rough_linen).
 - **Rubber Tiles** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rubber_tiles).
 - **Rubble** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rubble).
 - **Rust Coarse 01** (`texture`) — by Dimitrios Savva, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rust_coarse_01).

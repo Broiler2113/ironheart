@@ -38,7 +38,11 @@ func _ready() -> void:
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	if args.has("time"):
 		WeatherManager.set_plan(&"clear", &"summer", StringName(str(args["time"])))
-	EnvironmentBuilder.build(self)
+	var env: Dictionary = EnvironmentBuilder.build(self)
+	if args.has("time"):
+		var view := WeatherView.new()
+		add_child(view)
+		view.setup(env, null)
 	_ground()
 	add_child(city)
 	city.build_streamed(null, 1)
