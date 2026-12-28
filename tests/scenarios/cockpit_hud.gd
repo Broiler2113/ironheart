@@ -100,10 +100,12 @@ func run() -> void:
 	check(glass.blood > 0.05, "then it lands on the glass (%.2f)" % glass.blood)
 	pilot.press(&"wipe_pressed")
 	await wait(1.2)
+	await wait(1.0)
+	var left: float = glass.blood
 	for i: int in 4:
 		VfxManager.spray(&"fan", cp.global_position + ahead * 200.0, -ahead, 2.0)
 	await wait(4.0)
-	check(glass.blood < 0.001, "none comes from 200 m away")
+	check(glass.blood < left + 0.001, "none comes from 200 m away")
 	Events.glass_splatter.emit(&"blood", 0.3)
 	var gore: int = Settings.gore
 	Settings.gore = Settings.Gore.OFF

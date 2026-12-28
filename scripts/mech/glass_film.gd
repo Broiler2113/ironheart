@@ -292,6 +292,12 @@ func sweep(from: float, to: float, washer: bool) -> void:
 			_beads.remove_at(i)
 
 
+## All of it off, and what is just about to land too.
+func clear() -> void:
+	_due.clear()
+	sweep(0.0, PI, true)
+
+
 ## How much of pane `k` it covers (0 to 1); of all of them with -1.
 func covered(k: int = -1, fluid: Fluid = Fluid.BLOOD) -> float:
 	var sum: float = 0.0

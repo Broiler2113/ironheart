@@ -9,7 +9,7 @@ extends MultiMeshInstance3D
 ## blood_shapes.gdshaderinc). What does not stay on the surface goes on to
 ## BloodFlow. A wound within reach throws part of it at the mech.
 
-const MAX: int = 512
+const MAX: int = 384  ## parcels at once: 15,000 drops in the air in a storm that never ends (spec v2.9 7.1)
 const DROPS: int = 48  ## blood_shapes.gdshaderinc's
 const STRANDS: int = 6
 const SEEDS: int = 256  ## as many ways to break up are worked out, each once
@@ -25,6 +25,7 @@ const AROUND := Vector2(1.3, 0.7)  ## how far (m) around the middle of the windo
 const SPRAY: float = 0.0035  ## m3 of a parcel that reaches it
 const NEAR: float = 30.0  ## m from the cabin within which it may land on the mech
 const BOUND: float = 12.0  ## m before the glass from which on it is past the hull
+const QUEUE: int = 128  ## parcels that may wait; past it one joins the waiting one nearest to it
 const FILM: float = 0.004  ## m of blood a surface holds before the rest runs
 
 var flow: BloodFlow = null
@@ -33,6 +34,7 @@ var poured: float = 0.0
 var airborne: float = 0.0
 var on_mech: float = 0.0
 var lost: float = 0.0  ## off the map
+var flying: int = 0  ## parcels in the air right now: neither still in the wound nor down
 var _time: float = 0.0
 var _live: int = 0
 var _next: int = 0
@@ -230,7 +232,15 @@ func _add(p: Array) -> void:
 	while _gone[i] > _time:
 		i = (i + 1) % MAX
 		if i == _next:  # no place: none of it is ever dropped, it waits
-			_waiting.append(p)
+			if _waiting.size() < QUEUE:
+				_waiting.append(p)
+				return
+			var at: Vector3 = p[0]
+			var best: Array = _waiting[0]
+			for q: Array in _waiting:
+				if at.distance_squared_to(q[0] as Vector3) < at.distance_squared_to(best[0] as Vector3):
+					best = q
+			best[2] = float(best[2]) + float(p[2])
 			return
 	_next = (i + 1) % MAX
 	_from[i] = p[0]
@@ -326,11 +336,13 @@ func _probed_process(delta: float) -> void:
 	var cab: Cockpit = mech.cockpit if is_instance_valid(mech) else null
 	var cabin: Transform3D = cab.global_transform.affine_inverse() if cab else Transform3D.IDENTITY
 	if _live == 0 and _waiting.is_empty():
+		flying = 0
 		_cabin_was = cabin
 		visible = false
 		return
 	_blow()
 	_live = 0
+	flying = 0
 	var top: int = 0
 	for i: int in MAX:
 		if _gone[i] <= _time:
@@ -344,6 +356,7 @@ func _probed_process(delta: float) -> void:
 		var age: float = _time - _born[i]
 		if age < 0.0 or _down[i] == 1:
 			continue
+		flying += 1
 		_fly(i, age)
 		if _down[i] == 0 and cab:
 			var at: Vector3 = _at(i, age)
@@ -404,7 +417,7 @@ func _meet_mech(i: int, mech: Mech, a: Vector3, b: Vector3, cabin: Transform3D, 
 			return
 	var hit: Dictionary = VfxManager.ray(a, b, Layers.MECH_HITBOX)
 	if not hit.is_empty() and (hit["collider"] as Node).get_meta(&"damage_target", null) == mech:
-		mech.splash_blood(hit["position"] as Vector3, _size[i] * 5.0)
+		mech.splash_blood(hit["position"] as Vector3, _stray[i] * apart(_drag[i], _time - _born[i]), _size[i])
 		on_mech += _volume[i]
 		_row(i, Plane(hit["normal"] as Vector3, hit["position"] as Vector3))
 		_end(i)

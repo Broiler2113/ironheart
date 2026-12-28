@@ -335,3 +335,19 @@ func test_no_shader_samples_a_picture_of_blood() -> void:
 				var low: String = line.to_lower()
 				assert_false("sampler" in low and "uniform" in low and ("blood" in low.get_slice(";", 0) or "splat" in low.get_slice(";", 0)), "%s: %s" % [f, line])
 	assert_false(VfxManager.FLUID_DECALS.has(&"blood"))
+
+
+## However much is shed at once, the queue stays short and no blood is lost.
+func test_a_flood_waits_and_none_is_lost() -> void:
+	var g: BloodGouts = VfxManager.gouts
+	g.clear()
+	for i: int in 2000:
+		g.throw(Vector3(i % 7, 30.0, 0.0), Vector3.UP * 5.0, 0.01, 1.0, 0.1)
+	assert_true(g.alive() <= BloodGouts.MAX + BloodGouts.QUEUE, "%d" % g.alive())
+	var there: float = 0.0
+	for i: int in BloodGouts.MAX:
+		there += g._volume[i]
+	for p: Array in g._waiting:
+		there += float(p[2])
+	assert_almost_eq(there, 20.0, 0.01)
+	g.clear()

@@ -124,6 +124,22 @@ func _load() -> void:
 					mon.blood.open(&"core", mon, c, Vector3(rng.randf_range(-1.0, 1.0), 0.4, rng.randf_range(-1.0, 1.0)), 5.0 * mon.spray_scale())
 				if f % 480 == 0:
 					VfxManager.spray(&"blood_storm", c, Vector3.UP, mon.spray_scale()))
+		&"corpse_pool":  # spec v2.9 7: a dead kaiju empties itself onto the street
+			var dead: Monster = arena.monster
+			var heart: Vector3 = dead.global_position + Vector3.UP * dead.stats.height * 0.5
+			for id: StringName in [&"head", &"left_arm", &"core"]:
+				dead.blood.open(id, dead, heart, Vector3(0.0, 0.3, 1.0), 5.0 * dead.spray_scale())
+			dead._die()
+		&"glass_blood":  # spec v2.9 5: the window takes blood all the time, and is wiped
+			arena.monster.ai.frozen = true
+			var hit_me: Mech = arena.mech
+			get_tree().physics_frame.connect(func() -> void:
+				var f: int = Engine.get_physics_frames()
+				if _sampling and f % 6 == 0:
+					var ahead: Vector3 = -hit_me.cockpit.global_basis.z
+					VfxManager.spray(&"fan", hit_me.cockpit.global_position + ahead * 20.0, -ahead, 1.0)
+				if _sampling and f % 300 == 0:
+					hit_me.cockpit.glass_state.start_wipe())
 		&"fire_spread_forest":
 			var m: Vector3 = arena.mech.global_position
 			for i: int in 6:
@@ -191,7 +207,7 @@ func _sample() -> void:
 			(fx["emitters"] as Array).append(float(_counts["emitters"]))  # counted as the S0 baseline was
 			(fx["coverage"] as Array).append(float(m["coverage"]))
 			(fx["overdraw"] as Array).append(float(m["overdraw_p95"]))
-			(fx["blood"] as Array).append(VfxManager.budget.by_category[EffectBudget.CATEGORIES.find(&"blood")])
+			(fx["blood"] as Array).append(VfxManager.gouts.flying * 48)  # BLOOD_DROPS
 		var mean: float = 0.0
 		var mx: float = 0.0
 		for v: float in _second:
@@ -279,13 +295,13 @@ func _effect_report() -> void:
 	if BASELINE.has(kind):
 		var b: Array = BASELINE[kind]
 		line += "; x baseline: particles %.1f avg / %.1f peak, emitters %.1f avg / %.1f peak" % [p.x / float(b[0]), p.y / float(b[1]), e.x / float(b[2]), e.y / float(b[3])]
-	if kind == &"blood_storm":  # spec v2.3 8.3: blood droplets 15,000 sustained, up to 60,000 at peak (Medium)
+	if kind in [&"blood_storm", &"corpse_pool", &"glass_blood"]:  # spec v2.9 7.1: 15,000 drops sustained, 60,000 at peak (Medium)
 		var bl: Vector2 = stat.call("blood")
 		var cap: float = budgets.particles_sustained * float(VfxManager.budget.cfg.shares[&"blood"])
 		line += "; blood avg %.0f peak %.0f" % [bl.x, bl.y]
 		check(bl.x <= cap * 1.05, "blood droplets sustained within %.0f (%.0f)" % [cap, bl.x])
 		check(bl.y <= 60000.0, "blood droplets at peak within 60,000 (%.0f)" % bl.y)
-		check(int(VfxManager.spawned.get(&"spray_blood_storm", 0)) >= 3, "blood storms fell")
+		check(bl.x > 0.0, "blood flew")
 	print(line)
 	check(o.y <= budgets.overdraw_layers, "effect overdraw within the layer budget (p95 peak %.1f / %d)" % [o.y, budgets.overdraw_layers])
 

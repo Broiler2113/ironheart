@@ -22,7 +22,7 @@ uniform vec3 blood : source_color;
 instance uniform float heat = 0.0;  // how hot the piece is, 1 at most, where its second UV set says; below 0 a plasma coil's blue
 uniform int mark_count = 0;
 uniform vec4 marks[32];      // xyz position, w radius
-uniform vec2 mark_info[32];  // x depth (m), y type: 0 dent, 1 scorch, 2 crack, 3 chip, 5 blood
+uniform vec2 mark_info[32];  // x depth (m; blood: how big its drops are), y type: 0 dent, 1 scorch, 2 crack, 3 chip, 5 blood
 
 varying vec3 obj_pos;
 varying vec3 obj_n;
@@ -67,7 +67,7 @@ void fragment() {
 		float d = length(o);
 		float r = marks[i].w;
 		int t = int(mark_info[i].y + 0.5);
-		if (d > r * (t == 5 ? 4.5 : 1.5)) {
+		if (d > (t == 5 ? r * 1.6 + 2.5 : r * 1.5)) {
 			continue;
 		}
 		vec3 q = obj_pos + marks[i].xyz * 1.7;
@@ -81,13 +81,13 @@ void fragment() {
 			uint seed = uint(hash(marks[i].xyz * 3.1) * 60000.0);
 			float inside = -1.0;
 			float thick = 0.0;
-			for (int k = 0; k < 7; k++) {
-				vec4 g = blood_drop(seed, k);
-				vec2 at = g.xy * r * 1.5;
-				float wide = r * 0.3 * g.w;
+			for (int k = 0; k < 12; k++) {  // for all 48, so each is as much bigger
+				vec4 g = blood_drop(seed, k * 4);
+				vec2 at = g.xy * r;
+				float wide = mark_info[i].x * 3.6 * g.w;
 				vec2 c = blood_splash(e - at, wide, 1.0 + 0.8 * blood_rand(seed, uint(k)), 0.6, blood_hash(seed + uint(k)), texel);
-				if (!lies && g.w > 0.9) {
-					float len = r * (0.8 + 2.4 * blood_rand(seed, 30u + uint(k)));
+				if (!lies && wide > 0.12) {
+					float len = min(wide * (3.0 + 9.0 * blood_rand(seed, 30u + uint(k))), 2.5);
 					float s = clamp((e.y - at.y) / len, 0.0, 1.0);
 					float stem = wide * mix(0.3, 0.16, s) * (0.8 + 0.4 * noise(vec3(at, (e.y - at.y) * 5.0)));
 					float x = e.x - at.x - (noise(vec3(at.x * 9.0, at.y, (e.y - at.y) * 2.2)) - 0.5) * wide * 0.9;
@@ -98,7 +98,7 @@ void fragment() {
 				thick = max(thick, c.y);
 			}
 			float fb = smoothstep(-texel, texel, inside);
-			col = mix(col, blood * mix(1.0, 0.45, smoothstep(0.0, 0.12 * r, inside) * (0.5 + 0.5 * thick)), fb * 0.97);
+			col = mix(col, blood * mix(1.0, 0.45, smoothstep(0.0, 0.08, inside) * (0.5 + 0.5 * thick)), fb * 0.97);
 			rough = mix(rough, 0.22, fb);
 			metal = mix(metal, 0.0, fb);
 		} else if (t == 1) {

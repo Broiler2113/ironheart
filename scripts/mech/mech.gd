@@ -1046,9 +1046,9 @@ func _mark_plate(comp: StringName, info: DamageInfo, amount: float) -> void:
 	body.show_marks(comp, m)
 
 
-## Blood from a spray landing on the mech (spec v2.3 8.2): a run-down mark
-## on the nearest armor piece, `size` m across.
-func splash_blood(at: Vector3, size: float) -> void:
+## A parcel of blood lands on the mech (spec v2.9 5.3): a mark that runs down
+## the nearest armor piece, its drops `size` m big and strewn over `spread` m.
+func splash_blood(at: Vector3, spread: float, size: float) -> void:
 	var best: StringName = &""
 	var near: float = INF
 	for c: StringName in body.plates:
@@ -1059,7 +1059,7 @@ func splash_blood(at: Vector3, size: float) -> void:
 	if best == &"" or not integrity.marks.has(best):
 		return
 	var m: DamageMarks = integrity.marks[best]
-	m.add(body.plate_point(best, at), clampf(size, 0.3, 1.6), 0.0, DamageMarks.Type.BLOOD)
+	m.add(body.plate_point(best, at), clampf(spread, 0.5, 2.5), clampf(size, 0.02, 0.2), DamageMarks.Type.BLOOD)
 	body.show_marks(best, m)
 
 

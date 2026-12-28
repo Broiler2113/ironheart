@@ -128,7 +128,7 @@ func weather(delta: float, p_wet: float, p_frost: float, dust_rate: float) -> vo
 
 ## Everything on the glass goes (gore switched off).
 func wash() -> void:
-	film.sweep(0.0, PI, true)
+	film.clear()
 
 
 func is_clean() -> bool:
