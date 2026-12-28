@@ -196,6 +196,8 @@ func _work(budget: int) -> int:
 				if c.hlod_stale and not c.dirty and c.ring == Ring.NEAR:
 					fallen = c
 				continue
+			if c.want != Ring.NEAR and c.buildings.any(func(b: Building) -> bool: return b != null and b.is_busy()):
+				continue  # what is in the air has to land first: a record only keeps what lies
 			var dx: float = float(c.key.x) * cs + half_cs - fx
 			var dz: float = float(c.key.y) * cs + half_cs - fz
 			var d: float = dx * dx + dz * dz

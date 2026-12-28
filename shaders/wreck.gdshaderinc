@@ -50,7 +50,9 @@ float wreck_soil(vec3 vertex, vec4 shard, vec4 on, vec4 go) {
 		return 0.7 + 0.3 * wreck_hash(fract(on.z) * 71.0 + shard.x);
 	}
 	vec3 off = vertex * fit.xyz - go.xyz;
-	return fit.w > 0.5 ? 0.0 : min(go.a * 1.6, 1.0) * exp(-dot(off, off) * 0.12);
+	// It ends before the next cell, whose wall is clean: no straight edge.
+	float inside = min(2.5 - abs(vertex.x), 1.5 - abs(vertex.y));
+	return fit.w > 0.5 ? 0.0 : min(go.a * 1.6, 1.0) * exp(-dot(off, off) * 0.12) * smoothstep(0.0, 0.8, inside);
 }
 
 // Moves a vertex and what goes with it to where its fragment is at `time` (TIME). Returns how settled it is (0 stands, 1 lies).

@@ -182,7 +182,7 @@ func _strike(moved: float) -> void:
 		band.slack -= moved
 		if band.slack > 0.0 or band.left == 0:
 			continue
-		if not WorkScheduler.allow(&"wreck"):
+		if band.slack > -STEP and not WorkScheduler.allow(&"wreck"):  # but never sinks in for want of time
 			continue
 		var t0: int = Time.get_ticks_usec()
 		var xf: Transform3D = transform * band.node.transform
@@ -287,6 +287,8 @@ func _shatter(band: Band, k: int, xf: Transform3D) -> int:
 			v -= out.normalized() * 6.0 * hard  # a roof folds in
 		elif flat and building.structure.racks and building.structure.ductility > 0.0:
 			v.y += rng.randf_range(1.0, 8.0) * hard  # sheet metal sails
+		if not others.is_empty():
+			v = _short_of(xf * band.at[k], v)
 		var turn: Basis = (h[2] as Transform3D).basis
 		var along: Vector3 = turn.x * building.grid.cell.x
 		var up: Vector3 = turn.z * building.grid.cell.z if flat else Vector3.UP * building.grid.cell.y
@@ -305,6 +307,22 @@ func _shatter(band: Band, k: int, xf: Transform3D) -> int:
 						Vector2i(n.x - 1 - 2 * a, n.y - 1 - 2 * b) if n != Vector2i.ZERO else Wreckage.ALONE)
 					break
 	return was - band.left
+
+
+## What flies from `p` lands before the houses across the street, not in them.
+func _short_of(p: Vector3, v: Vector3) -> Vector3:
+	var flat := Vector3(v.x, 0.0, v.z) * (v.y + sqrt(v.y * v.y + 2.0 * Wreckage.PULL * maxf(p.y, 0.0))) / Wreckage.PULL
+	var part: float = 1.0
+	for b: Building in others:
+		if not is_instance_valid(b) or b.grid.alive_count == 0:
+			continue
+		var half: Vector2 = b.footprint_size() * 0.5 + Vector2.ONE * 3.0
+		var box := AABB(Vector3(-half.x, -1000.0, -half.y), Vector3(half.x * 2.0, 1000.0 * 2.0, half.y * 2.0))
+		var from: Vector3 = b.to_local(building.to_global(p))
+		var hit: Variant = null if box.has_point(from) else box.intersects_segment(from, b.to_local(building.to_global(p + flat)))
+		if hit != null:
+			part = minf(part, from.distance_to(hit as Vector3) / maxf(flat.length(), 0.01))
+	return Vector3(v.x * part, v.y, v.z * part)
 
 
 ## The live cell of a band whose middle is at `p`, or -1.

@@ -159,7 +159,7 @@ func _look(city: City, stand: Vector3) -> void:
 	for l: Limb in limbs:
 		l.fresh = true  # what drives into a limb that stands is met as well
 	for b: Building in city.buildings:
-		if not is_instance_valid(b) or (b.destroyed and b.falling.is_empty()):
+		if not is_instance_valid(b) or (b.grid.alive_count == 0 and b.falling.is_empty() and (b.wreck == null or b.wreck.standing_count() == 0)):
 			continue
 		var at_b: Vector3 = b.global_position
 		var wide: float = b.footprint_size().length() * 0.5 + b.grid.cell.x + (b.height() if not b.falling.is_empty() else 0.0)

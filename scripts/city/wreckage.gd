@@ -98,7 +98,8 @@ func standing_count() -> int:
 ## A cell's piece, whole until `strip` takes from it. `sky`: it lies under the sky.
 func stand(slot: int, piece_name: String, xf: Transform3D, look: float, sky: bool) -> void:
 	var s := Standing.new()
-	var variant: int = absi(hash(Vector2(look, slot))) % FractureSet.VARIANTS
+	var cell: Vector3 = (xf.origin / (fit * Vector3(Building.KIT_CELL.x, Building.KIT_CELL.y, Building.KIT_CELL.x))).floor()
+	var variant: int = posmod(roundi(cell.x + 2.0 * cell.y + cell.z), FractureSet.VARIANTS)  # never its neighbour's
 	s.piece = FractureSet.piece(kit, piece_name, variant)
 	s.batch = _batch(piece_name, variant, s.piece)
 	s.index = _new_instance(s.batch)

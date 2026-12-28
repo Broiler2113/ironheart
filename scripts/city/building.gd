@@ -76,6 +76,8 @@ var _collision_dirty: bool = false
 var _collision_wait: int = 0
 var _rubble: StaticBody3D = null
 var _rubble_volume: float = 0.0
+var _heap_seen: float = 0.0  ## how much of rubble_height shows so far
+var _heap_grows: Tween
 var _initial: int = 0
 var _fuse: float = INF  ## s until what a breached tank holds goes off (BuildingArchetype.contents)
 var _spent: bool = false  ## it did
@@ -139,7 +141,7 @@ func setup(spec: Dictionary, p_layout: CityLayout, p_city: City) -> void:
 		_shatter(i)
 	if (spec.get("record", {}) as Dictionary).has("wreck"):
 		_restore_wreck(spec["record"] as Dictionary)
-	_build_props()
+	_build_props(int((spec.get("record", {}) as Dictionary).get("prop", ANY)))
 	_rebuild_collision()
 	_add_occluder()
 	set_physics_process(false)
@@ -310,6 +312,7 @@ func plow(at: Vector3, dir: Vector3, radius: float, top: float) -> int:
 		h += radius
 	if killed.is_empty():
 		return 0
+	_struck = to_local(at)
 	_on_cells_destroyed(killed, at)
 	_rebuild_collision()
 	return killed.size()
@@ -336,6 +339,7 @@ func touch(at: Vector3, r: float, floor_y: float, push: Vector3) -> int:
 						if wreck.stands(slot) and not grid.is_alive(i):
 							wreck.fell(slot, _blown(i, p, r, push), 0.0)
 	if not killed.is_empty():
+		_struck = p
 		_on_cells_destroyed(killed, at, r * 2.0, push)  # nothing hangs on within its reach
 		_collision_wait = mini(_collision_wait, 3)
 	return n + killed.size()
@@ -467,7 +471,7 @@ func _wreckage() -> Wreckage:
 ## The rubble heap as the wreckage's shaders know it.
 func _heap() -> Vector4:
 	var f: Vector2 = footprint_size() * 0.5
-	return Vector4(f.x + RUBBLE_MARGIN, f.y + RUBBLE_MARGIN, rubble_height, global_rotation.y)
+	return Vector4(f.x + RUBBLE_MARGIN, f.y + RUBBLE_MARGIN, _heap_seen, global_rotation.y)
 
 
 ## The kit's piece that part `p` is drawn with.
@@ -660,6 +664,7 @@ func burst_count() -> int:
 func record() -> Dictionary:
 	var r: Dictionary = grid.record()
 	r["windows"] = _burst_windows.keys()
+	r["prop"] = _props.keys()[0] if not _props.is_empty() else -1
 	if wreck != null:
 		r["wreck"] = wreck.record()
 		r["rubble"] = _rubble_volume
@@ -1141,12 +1146,21 @@ func _detach(body: FallingPart, cells: PackedInt32Array) -> void:
 		mmi.multimesh = mm
 		_style(mmi, p)
 		b.node.add_child(mmi)
+	for k: int in cells.size():  # torn off what stays: never along a straight cut
+		if not b.held[k].is_empty() and _rng.randf() < 0.55 and _beside_standing(cells[k]):
+			body._shatter(b, k, body.transform * b.node.transform)
 	_let_go(cells)
 	body.waiting -= 1
 	if b.left > 0:
 		body.bands.append(b)
 	else:
 		b.node.queue_free()
+
+
+func _beside_standing(i: int) -> bool:
+	var c: Vector3i = grid.coords(i)
+	return BuildingGrid.DIRS.any(func(d: Vector2i) -> bool:
+		return grid.inside(c.x + d.x, c.y, c.z + d.y) and grid.is_alive(grid.idx(c.x + d.x, c.y, c.z + d.y)))
 
 
 ## Part of what falls hits the ground (`at`, building space, `half` its size
@@ -1214,8 +1228,8 @@ func _land(place: Vector3, half: Vector2, cells: int, speed: float) -> void:
 	_rubble_volume += sec_mass * layout.rubble_fill
 	var area: float = footprint_size().x * footprint_size().y
 	var cap: float = minf(footprint_size().x, footprint_size().y) * layout.rubble_max_ratio
-	rubble_height = minf(_rubble_volume / maxf(area, 1.0), cap)
-	_rebuild_rubble()
+	rubble_height = 0.0 if structure != null and structure.racks and grid.ny <= LOW else minf(_rubble_volume / maxf(area, 1.0), cap)  # boards and sheets make no heap
+	_rebuild_rubble(1.0)
 
 
 ## Once nothing is falling: enter settle stage, mark destroyed at
@@ -1231,7 +1245,7 @@ func _settle() -> void:
 	if not destroyed and float(grid.alive_count) <= float(_initial) * layout.destroyed_ratio:
 		destroyed = true
 		Events.building_destroyed.emit(self)
-	if grid.alive_count == 0 and _mmi.any(func(m: MultiMeshInstance3D) -> bool: return m != null):
+	if grid.alive_count == 0 and _bites.is_empty() and _mmi.any(func(m: MultiMeshInstance3D) -> bool: return m != null):
 		for mmi: MultiMeshInstance3D in _mmi:
 			if mmi:
 				mmi.queue_free()
@@ -1277,8 +1291,9 @@ func _rebuild_collision() -> void:
 ## The rubble pile: a frustum over the footprint whose sides stay walkable
 ## (rubble_max_ratio caps the height). Layer BUILDINGS: the mech walks over
 ## it (slowed, meta rubble) and the monster wades through.
-func _rebuild_rubble() -> void:
-	if rubble_height <= 0.3:
+## It is seen to grow over `takes` seconds.
+func _rebuild_rubble(takes: float = 0.0) -> void:
+	if rubble_height <= 0.5:
 		return
 	if _rubble == null:
 		_rubble = StaticBody3D.new()
@@ -1294,7 +1309,18 @@ func _rebuild_rubble() -> void:
 	var shape := ConvexPolygonShape3D.new()
 	shape.points = pts
 	(_rubble.get_child(0) as CollisionShape3D).shape = shape
-	(_rubble.get_child(1) as MeshInstance3D).scale = Vector3((f.x + RUBBLE_MARGIN) * 2.0, rubble_height, (f.y + RUBBLE_MARGIN) * 2.0)
+	if takes <= 0.0:
+		_show_heap(rubble_height)
+		return
+	if _heap_grows:
+		_heap_grows.kill()
+	_heap_grows = create_tween()
+	_heap_grows.tween_method(_show_heap, _heap_seen, rubble_height, takes)
+
+
+func _show_heap(high: float) -> void:
+	_heap_seen = high
+	(_rubble.get_child(1) as MeshInstance3D).scale = Vector3((footprint_size().x * 0.5 + RUBBLE_MARGIN) * 2.0, maxf(high, 0.01), (footprint_size().y * 0.5 + RUBBLE_MARGIN) * 2.0)
 	_wreckage().set_look(&"heap", _heap())
 
 
@@ -1327,16 +1353,17 @@ func _visual_data() -> void:
 	for i: int in n:
 		if not grid.is_alive(i):
 			continue
+		var own: float = float(hash(Vector2i(_rng.seed, i)) % 65536) / 65536.0  # its own, whatever else is gone (a record's)
 		var p: int = _part_for(i)
 		_part[i] = p
 		_main[i] = (xf[p] as Array).size()
 		(xf[p] as Array).append(_part_transform(i, p))
-		(sky[p] as Array).append(0.0)
+		(sky[p] as Array).append(Vector2(own, 0.0))
 		if _needs_roof(i):
 			var on: Vector2i = _roof_on(i)
 			_roof[i] = (xf[on.x] as Array).size()
 			(xf[on.x] as Array).append(_roof_transform(i, on))
-			(sky[on.x] as Array).append(1.0)
+			(sky[on.x] as Array).append(Vector2(own, 1.0))
 	var solid: bool = archetype.kit == "dam"  # its stains run over the whole face
 	_bufs.resize(PART_COUNT)
 	for p: int in PART_COUNT:
@@ -1363,10 +1390,10 @@ func _visual_data() -> void:
 			buf[o + 13] = col.g
 			buf[o + 14] = col.b
 			buf[o + 15] = col.a
-			buf[o + 16] = _rng.randf()
+			buf[o + 16] = (sky[p][k] as Vector2).x
 			buf[o + 17] = t.origin.x if solid else worn.x
 			buf[o + 18] = t.origin.y if solid else worn.y
-			buf[o + 19] = sky[p][k]
+			buf[o + 19] = (sky[p][k] as Vector2).y
 		_bufs[p] = buf
 
 
@@ -1548,8 +1575,11 @@ func _drop_roof_dressing(cells: PackedInt32Array) -> void:
 			var c: Vector3 = to_global(grid.center(i))
 			city.scatter.drop(AABB(c - grid.cell * 0.5, grid.cell))
 
-func _build_props() -> void:
-	if archetype.kind != BuildingArchetype.Kind.TOWER or archetype.roof == BuildingArchetype.Roof.FLAT:
+const ANY := -2
+
+## `on`: the cell a record's stands on (-1: it is gone).
+func _build_props(on: int) -> void:
+	if on == -1 or archetype.kind != BuildingArchetype.Kind.TOWER or archetype.roof == BuildingArchetype.Roof.FLAT:
 		return
 	var tops := PackedInt32Array()
 	for i: int in grid.size():
@@ -1557,10 +1587,10 @@ func _build_props() -> void:
 			tops.append(i)
 	if tops.is_empty():
 		return
-	var cell_i: int = tops[_rng.randi() % tops.size()]
 	var tall: int = 0
 	if archetype.roof == BuildingArchetype.Roof.ANTENNA:
 		tall = roundi(_rng.randf_range(14.0, 24.0))
+	var cell_i: int = on if on >= 0 else tops[_rng.randi() % tops.size()]
 	var prop: Node3D = _roof_prop(archetype.roof, tall).instantiate() as Node3D
 	prop.name = "RoofProp"
 	add_child(prop)
@@ -1646,7 +1676,17 @@ func break_prop(prop: Node3D, vel: Vector3) -> void:
 	if archetype.roof == BuildingArchetype.Roof.PITCHED:
 		_wreckage().burst("chimney", Transform3D(Basis.IDENTITY, to_local(prop.global_position)), 0.5, global_basis * vel, 0.0)
 		return
-	city.debris.spawn(prop.global_position + Vector3(0.0, 3.0, 0.0), Vector3(3.0, 4.0, 3.0), Vector3(_rng.randf_range(-3.0, 3.0), 2.0, _rng.randf_range(-3.0, 3.0)), Color(0.4, 0.38, 0.36), null, DebrisPool.Of.STEEL)
+	var tank: bool = archetype.roof == BuildingArchetype.Roof.WATER_TOWER
+	var long: float = 1.6 if tank else 6.16 * (prop.get_child(0) as Node3D).scale.y / 5.0
+	for k: int in (8 if tank else 5):  # a barrel's staves all round, a mast in lengths; and the two coolers
+		var at: Vector3 = Vector3(1.4, 2.0 + 2.0 * (k % 2), 0.0).rotated(Vector3.UP, k * 0.8) if tank else Vector3(0.0, (k + 0.5) * long, 0.0)
+		_prop_bit(prop, at, Vector3(1.1, 2.6, 0.25) if tank else Vector3(0.45, long, 0.45), vel, DebrisPool.Of.TIMBER if tank else DebrisPool.Of.STEEL)
+	for k: int in [1, 2]:
+		_prop_bit(prop, (prop.get_child(k) as Node3D).position + Vector3.UP, Vector3(1.8, 1.4, 1.4), vel, DebrisPool.Of.STEEL)
+
+
+func _prop_bit(prop: Node3D, at: Vector3, size: Vector3, vel: Vector3, of: DebrisPool.Of) -> void:
+	city.debris.spawn(prop.to_global(at), size, global_basis * vel + Vector3(_rng.randf_range(-3.0, 3.0), _rng.randf_range(0.0, 3.0), _rng.randf_range(-3.0, 3.0)), Color(0.4, 0.38, 0.36), null, of)
 
 
 # --- shared meshes and materials ------------------------------------------------------

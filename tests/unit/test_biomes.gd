@@ -33,7 +33,7 @@ func test_layout_overrides_leave_the_district_alone() -> void:
 	assert_null(forest.landmark, "no tower in the woods")
 	assert_null(forest.highway)
 	assert_gt(forest.block_size, base.block_size, "roads far apart")
-	assert_eq(def.archetypes.size(), 1, "houses only")
+	assert_true(def.archetypes.all(func(a: BuildingArchetype) -> bool: return a.roof == BuildingArchetype.Roof.PITCHED), "houses only")
 	assert_gt(def.park_chance, 0.5, "and few of them")
 	assert_not_null(base.landmark, "the district keeps its landmark")
 	assert_not_null(base.highway)

@@ -431,6 +431,11 @@ static func glob(fluid: StringName) -> Mesh:
 	return card
 
 
+## Over how many metres a layer's cards fade into what they touch: big ones over more.
+static func _soft(layer: Dictionary) -> float:
+	return float(layer.get("soft", clampf(0.25 * float((layer.get("scale", [0.0]) as Array)[0]), 1.5, 6.0)))
+
+
 ## What a puff layer wears: its sheet and how it burns (fx_puff.gdshader).
 static func puff_material(layer: Dictionary) -> ShaderMaterial:
 	var sheet: Array = PUFFS[layer["puff"]]
@@ -446,7 +451,7 @@ static func puff_material(layer: Dictionary) -> ShaderMaterial:
 	m.set_shader_parameter(&"falloff", burns[1])
 	m.set_shader_parameter(&"energy", float(layer.get("heat", 0.0)))
 	m.set_shader_parameter(&"cool", Vector2(float(cool[0]), float(cool[1])))
-	m.set_shader_parameter(&"soft", float(layer.get("soft", 1.5)))
+	m.set_shader_parameter(&"soft", _soft(layer))
 	return m
 
 
@@ -609,7 +614,7 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 	m.set_meta(&"base", [m.scale_min, m.scale_max, m.initial_velocity_min, m.initial_velocity_max, m.emission_sphere_radius, m.damping_max])
 	if puff != &"":
 		var pk: String = "puff|%s|%s|%s|%s|%s|%s|%s" % [puff, layer.get("heat", 0.0), layer.get("gas", ""), layer.get("cool", ""),
-			layer.get("soft", ""), layer.get("along", ""), layer.get("tall", "")]
+			_soft(layer), layer.get("along", ""), layer.get("tall", "")]
 		if not _draw_cache.has(pk):
 			var card := QuadMesh.new()
 			card.size = Vector2(1.0, float(layer.get("along", layer.get("tall", 1.0))))

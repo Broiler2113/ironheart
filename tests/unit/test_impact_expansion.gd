@@ -349,6 +349,16 @@ func test_no_kit_piece_breaks_as_a_whole() -> void:
 
 
 ## And a ruin that was unloaded comes back fragment by fragment.
+func test_a_busy_frame_loses_no_rubble() -> void:
+	var city: City = _city()
+	var b: Building = _block(city, 900.0, 2)
+	b.plow(b.global_position, Vector3.FORWARD, 60.0, 10.0)
+	assert_eq(b.grid.alive_count, 0, "all of it is gone at one blow")
+	assert_gt(b._bites.size(), 0, "and has yet to break")
+	b._settle()
+	assert_true(b._mmi.any(func(m: MultiMeshInstance3D) -> bool: return m != null), "its pieces wait for that")
+
+
 func test_a_ruin_comes_back_as_it_was() -> void:
 	var city: City = _city()
 	var b: Building = _block(city, 900.0, 6)
@@ -363,6 +373,7 @@ func test_a_ruin_comes_back_as_it_was() -> void:
 			break
 	WorkScheduler.enabled = true
 	var was: Dictionary = b.record()
+	assert_true(was.has("prop"), "what stands on its roof is remembered")
 	var wreck: Dictionary = was["wreck"]
 	assert_gt((wreck["stands"] as Dictionary).size(), 0, "some of it stands broken")
 	assert_gt((wreck["batches"] as Dictionary).size(), 0, "and some lies about")
@@ -372,5 +383,6 @@ func test_a_ruin_comes_back_as_it_was() -> void:
 	var now: Dictionary = again.record()
 	assert_eq(now["alive"], was["alive"], "the same rooms")
 	assert_eq(now["heap"], was["heap"], "the same heap")
+	assert_eq(now["prop"], was["prop"], "the same on its roof")
 	assert_eq(now["wreck"]["stands"], wreck["stands"], "the same fragments stand")
 	assert_eq(now["wreck"]["batches"], wreck["batches"], "the same lie where they fell")

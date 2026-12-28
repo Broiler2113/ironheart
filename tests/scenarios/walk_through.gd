@@ -82,7 +82,7 @@ func _look(body: Node3D) -> void:
 		for ball: Vector3 in l.balls:
 			var p: Vector3 = xf * ball
 			for b: Building in arena.city.buildings:
-				if is_instance_valid(b) and not b.destroyed and Vector2(b.global_position.x - p.x, b.global_position.z - p.z).length() < b.footprint_size().length() * 0.5 + r and p.y - r < b.height() + 5.0:
+				if is_instance_valid(b) and Vector2(b.global_position.x - p.x, b.global_position.z - p.z).length() < b.footprint_size().length() * 0.5 + r and p.y - r < b.height() + 5.0:
 					_in(b, p, r, body.global_position.y + 1.5 if b.collision_layer == Layers.BUILDINGS else -INF, who)
 			_ball.radius = r
 			_query.transform.origin = p
