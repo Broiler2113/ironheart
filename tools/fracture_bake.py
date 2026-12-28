@@ -560,6 +560,19 @@ def shatter(kit, o, piece, variant, near=None):
     return out, listed, lies
 
 
+def links(bits):
+    """Per fragment: `near`, which others it touches (as bits), and `sides`, which of the cell's six
+    sides it reaches (+x -x +y -y +z -z), both by the boxes round them: what hangs on to what."""
+    span = [[(b["at"][k] + min(p[k] for p in b["hull"]), b["at"][k] + max(p[k] for p in b["hull"])) for k in range(3)] for b in bits]
+    for i, b in enumerate(bits):
+        b["near"] = 0
+        b["sides"] = sum(1 << (2 * k + s) for k in range(3) for s in range(2) if (span[i][k][1 - s] if s == 0 else -span[i][k][0]) > (2.5, 1.5, 2.5)[k] - 0.15)
+        for j in range(len(bits)):
+            over = sorted(min(span[i][k][1], span[j][k][1]) - max(span[i][k][0], span[j][k][0]) for k in range(3))
+            if i != j and over[0] > -0.04 and over[1] > 0.12:
+                b["near"] |= 1 << j
+
+
 def bake(kit, only):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.join(OUT, "kit_%s.glb" % kit))
@@ -581,6 +594,8 @@ def bake(kit, only):
     path = os.path.join(OUT, "broken_%s%s" % (kit, "_try" if only else ""))
     bpy.ops.export_scene.gltf(filepath=path + ".new.glb", export_format="GLB", use_selection=True, export_image_format="NONE", export_apply=False)
     os.replace(path + ".new.glb", path + ".glb")
+    for bits in table.values():
+        links(bits)
     with open(path + ".json", "w", encoding="utf-8") as f:
         json.dump(table, f, separators=(",", ":"))
 

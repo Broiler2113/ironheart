@@ -12,6 +12,9 @@ varying vec3 face;
 varying flat float own;
 
 void vertex() {
+	// No two rings alike: here and there the slabs have gone down the hole or flown off.
+	vec2 way = normalize(VERTEX.xz + 1e-4);
+	VERTEX.y -= 0.6 * smoothstep(0.42, 0.62, blotch(way * 1.6 + INSTANCE_CUSTOM.z * 7.0));
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	face = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	own = INSTANCE_CUSTOM.z;

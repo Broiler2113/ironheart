@@ -30,8 +30,7 @@ func _ready() -> void:
 	VfxManager.clear()
 	WeatherManager.roll(RunRng.stream(&"weather"))  # the streamed city: no biome
 	env_nodes = EnvironmentBuilder.build(self)
-	EnvironmentBuilder.apply_quality(env_nodes["environment"] as Environment, env_nodes["sun"] as DirectionalLight3D, get_viewport(), Settings.quality_preset(),
-		(env_nodes["world_environment"] as WorldEnvironment).camera_attributes as CameraAttributesPractical)
+	EnvironmentBuilder.apply_quality(env_nodes["environment"] as Environment, env_nodes["sun"] as DirectionalLight3D, get_viewport(), Settings.quality_preset())
 	governor = PerfGovernor.new()
 	governor.apply(get_viewport(), env_nodes, Settings.quality_preset())
 	map = Node3D.new()

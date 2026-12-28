@@ -667,6 +667,7 @@ static func make_particles(layer: Dictionary, particle_mult: float, one_shot: bo
 			dm.particles_anim_h_frames = int((FLIPBOOKS[fb_kind] as Array)[1])
 			dm.particles_anim_v_frames = int((FLIPBOOKS[fb_kind] as Array)[2])
 			dm.particles_anim_loop = false
+			dm.vertex_color_is_srgb = fb_kind == &"chips"  # stone is as dark as it is written; what glows was tuned without
 		dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		if sprite != &"" and bool((SPRITES[sprite] as Array)[4]):
 			dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR

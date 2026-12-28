@@ -14,7 +14,6 @@ extends Resource
 @export var shadow_atlas_size: int
 @export var shadow_splits: int  ## sun shadow cascades: 2 or 4
 @export var fineness: int  ## 0 to 3: how finely shadow edges, ambient occlusion and light in skin are sampled
-@export var dof: bool  ## far depth-of-field blur
 @export var msaa: int
 @export var particle_mult: float
 @export var debris_cap: int

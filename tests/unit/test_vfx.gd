@@ -8,7 +8,7 @@ extends GutTest
 ## keep their particle scale and drops stretch along their velocity.
 
 const TIER_FIELDS: Array[String] = ["sdfgi", "ssao", "ssr", "volumetric_fog", "glow", "fog", "shadow_distance",
-	"shadow_atlas_size", "shadow_splits", "dof", "msaa", "particle_mult", "debris_cap", "decal_cap",
+	"shadow_atlas_size", "shadow_splits", "msaa", "particle_mult", "debris_cap", "decal_cap",
 	"texture_mipmap_bias", "mesh_lod_threshold", "render_scale", "tree_detail", "mirror", "fineness"]
 
 var _gore: int
@@ -175,9 +175,7 @@ func test_quality_tiers_change_the_documented_parameters() -> void:
 		var env := Environment.new()
 		var sun := DirectionalLight3D.new()
 		var view := SubViewport.new()
-		var attrs := CameraAttributesPractical.new()
-		EnvironmentBuilder.apply_quality(env, sun, view, q, attrs)
-		assert_eq(attrs.dof_blur_far_enabled, q.dof)
+		EnvironmentBuilder.apply_quality(env, sun, view, q)
 		assert_eq(sun.directional_shadow_mode, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if q.shadow_splits == 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS)
 		assert_eq(env.sdfgi_enabled, q.sdfgi)
 		assert_eq(env.ssao_enabled, q.ssao)

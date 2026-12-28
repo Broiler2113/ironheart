@@ -10,7 +10,7 @@ extends Node3D
 ## below, another building (Building.rammed), which may come down in its turn.
 
 const SPLIT: float = 0.42  ## rad of lean at which a tall one breaks in two, its parts again a little later
-const TALL: int = 8  ## floors, to break
+const TALL: int = 14  ## floors, to break
 const EARLY: float = 9.0  ## m above the crush at which a wall may already burst out
 const BROKEN: float = 0.35  ## share of what strikes that goes to bits; the rest comes off in stretches of up to 2 x 2 cells
 const DEPTH: float = 6.0  ## cells whose weight pushes behind each that strikes a building, at most
@@ -55,6 +55,7 @@ var _tops: PackedInt32Array = PackedInt32Array()  ## per column of the grid: the
 var _crushed: int = 0  ## cells, since the last dust
 var _puffs: int = 0
 var _down: int = 0  ## and since the last blow to the ground
+var _landed: bool = false  ## there was one
 var _at: Vector3 = Vector3.ZERO  ## the sum of their places
 var _spread: AABB = AABB()
 var _hits: PackedFloat32Array = PackedFloat32Array()
@@ -108,7 +109,11 @@ func step(delta: float) -> void:
 		return
 	var by: float = 0.0
 	if not hinge.is_empty() and hinge["held"] and not (hinge["held"] as Array[int]).any(building.grid.is_alive):
-		_let_go()  # what it turned on is gone
+		if lean > 0.3:
+			_let_go()  # what it turned on is gone
+		else:  # its foot drops to the ground, and it goes on over
+			hinge["held"] = [] as Array[int]
+			hinge["rest"] = 0.0
 	if racks != Vector3.ZERO:
 		by = _rack(delta)
 	elif not hinge.is_empty():
@@ -257,7 +262,8 @@ func _strike(moved: float) -> void:
 		vel.y *= 1.0 - 0.15 * minf(float(killed.size()) / float(g.nx * g.nz), 1.0)
 		building._on_cells_destroyed(killed, building.to_global(last), g.cell.x)
 	bands = bands.filter(func(b: Band) -> bool: return b.left > 0)
-	if _down >= maxi(g.nx * g.nz * building.layout.section_floors, 24) or (_down >= 6 and bands.is_empty()):
+	if _down >= (maxi(g.nx * g.nz * building.layout.section_floors, 24) if _landed else 12) or (_down >= 6 and bands.is_empty()):
+		_landed = true
 		var mid: Vector3 = _at / float(_down)
 		building._land(Vector3(mid.x, maxf(mid.y - high.y, 0.0), mid.z), Vector2(_spread.size.x + g.cell.x, _spread.size.z + g.cell.z) * 0.5, _down, -vel.y)
 		_at = Vector3.ZERO
@@ -312,6 +318,7 @@ func _shatter(band: Band, k: int, xf: Transform3D) -> int:
 ## What flies from `p` lands before the houses across the street, not in them.
 func _short_of(p: Vector3, v: Vector3) -> Vector3:
 	var flat := Vector3(v.x, 0.0, v.z) * (v.y + sqrt(v.y * v.y + 2.0 * Wreckage.PULL * maxf(p.y, 0.0))) / Wreckage.PULL
+	flat *= 1.61  # the quickest of its fragments, and how far they slide (wreck.gdshaderinc)
 	var part: float = 1.0
 	for b: Building in others:
 		if not is_instance_valid(b) or b.grid.alive_count == 0:
@@ -329,6 +336,15 @@ func _short_of(p: Vector3, v: Vector3) -> Vector3:
 func _cell_at(band: Band, p: Vector3) -> int:
 	for j: int in band.at.size():
 		if not band.held[j].is_empty() and band.at[j].distance_squared_to(p) < 0.25:
+			return j
+	return -1
+
+
+## One that still holds something beside, over or under cell `k`, or -1.
+func _cell_near(band: Band, k: int) -> int:
+	for d: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.UP, Vector3.DOWN, Vector3.BACK, Vector3.FORWARD]:
+		var j: int = _cell_at(band, band.at[k] + d * building.grid.cell)
+		if j >= 0:
 			return j
 	return -1
 

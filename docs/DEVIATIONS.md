@@ -95,7 +95,8 @@ Each entry: what the spec asked for, what was built instead, and why.
     tier is saved under `video/tier`, so a saved High from before starts on
     Medium once.
   - High drops MSAA and depth of field and keeps SDFGI, SSR, SSAO and
-    volumetric fog. Ultra keeps depth of field. Low and Medium use two
+    volumetric fog. (Far depth of field is gone from Ultra
+    too since 2026-12-28: it cut straight edges through smoke.) Low and Medium use two
     shadow splits, High and Ultra four (`QualityPreset.shadow_splits`).
   - Cheaper renderer settings in `project.godot`: half-resolution GI, SDFGI
     probe rays and cell size, SSAO and SSR roughness quality, a 48-cell
@@ -2290,6 +2291,10 @@ through at any point for any time."
   steel have recordings of their own for cracking, coming down and landing
   (`MaterialDef.break_sound`, `fall_sound`, `land_sound`); before, every
   building came down as concrete.
+- **After the second critique**: every fragment knows what it hangs on, so none
+  floats; a tower with a floor more than a third gone tips over whole; rubble
+  heaps up along the street it fell into; dust rolls out when it lands, not
+  before; a burst tank's sheets are burnt black; crater rings have gaps.
 - **Left out of v2.8** at the user's word: bullet holes, wall cracks and cover
   that wears through (D3), interiors for now (D6), and D7, D8 and D9.
 
@@ -2305,3 +2310,10 @@ through at any point for any time."
   only. The mech's own thrusters have no flames: the pilot never sees them.
 - **Greebles** (`tools/mech/greebles.sculta`, `tools/greebles.py`): on the guns and
   the window frames, which is what the pilot sees; not on hull, back or legs.
+
+## The four-legged kaiju's mouth (2026-12-28)
+
+- Cut into the sculpt back to its cheeks like the biped's (`mouth` in
+  `tools/kaiju/tortoise.json`): the gape and tongue are modelled in Sculta, the
+  fangs, gums and spit are the biped's, 3.3 times as large (`unit`). `box` says
+  where the inside is; `solver: EXACT` cuts the skin over the opening away too.

@@ -160,6 +160,54 @@ func _block(city: City, x: float, ny: int) -> Building:
 	return b
 
 
+## Critic's round of spec v2.8 10: nothing of a broken building hangs in the
+## air, a floor that has lost too much takes all above it along, and the heap
+## in the street is there again when its chunk comes back.
+func test_a_broken_tower_leaves_nothing_in_the_air() -> void:
+	var city: City = _city()
+	var b := Building.new()
+	city.add_child(b)
+	b.setup({"archetype": load("res://data/city/building_archetype_tower_stone.tres"), "pos": Vector3(900.0, 0.0, 0.0), "nx": 5, "nz": 5, "ny": 14, "seed": 3, "rot": 0.0},
+		city.layout, city)
+	city.join(b)
+	WorkScheduler.enabled = false
+	var lost := PackedInt32Array()
+	for i: int in range(3 * 25, 3 * 25 + 25):
+		if b.grid.is_alive(i) and lost.size() < 3:
+			lost.append(i)
+	assert_eq(b._with_it(lost).size(), 3, "a few rooms go alone")
+	for i: int in range(3 * 25 + 3, 3 * 25 + 25):
+		if b.grid.is_alive(i) and lost.size() < 11:
+			lost.append(i)
+	assert_gt(b._with_it(lost).size(), 80, "a floor half gone takes all above it along")
+	await wait_physics_frames(3)
+	Combat.explode(b.get_world_3d().direct_space_state, b.to_global(Vector3(-12.0, 9.0, 0.0)), 16.0, DamageInfo.make(1600.0, DamageInfo.Type.EXPLOSIVE, b.to_global(Vector3(-12.0, 9.0, 0.0)), Vector3.RIGHT, null), Layers.BUILDINGS)
+	var f: int = 0
+	while f < 2400 and (f < 60 or b.is_busy()):
+		b._probed_physics_process(1.0 / 60.0)
+		f += 1
+	var hung: int = 0
+	for slot: int in b.wreck._standing:
+		if slot < b.grid.size():
+			var holds: Array[Vector3] = b._live_sides(slot)
+			if b.grid.center(slot).y < b.grid.cell.y:
+				holds.append(Vector3.DOWN)
+			var s: Wreckage.Standing = b.wreck._standing[slot]
+			var all: int = s.low | s.high << 24
+			var feet: int = 0
+			for some: int in b.wreck._feet(s, holds):
+				feet |= some
+			hung += int(s.piece.holding(all, feet) != all)
+	assert_gt(b.wreck.standing_count(), 0, "it was hit")
+	assert_eq(hung, 0, "every fragment left hangs on to something")
+	b._lane = Rect2(10.0, -8.0, 30.0, 16.0)
+	var again := Building.new()
+	city.add_child(again)
+	again.setup({"archetype": b.archetype, "pos": Vector3(1100.0, 0.0, 0.0), "nx": 5, "nz": 5, "ny": 14, "seed": 3, "rot": 0.0, "record": b.record()}, city.layout, city)
+	assert_eq(again._lane, b._lane, "the heap along the street comes back")
+	WorkScheduler.enabled = true
+
+
 func test_what_falls_on_a_building_breaks_it_by_its_weight_and_speed() -> void:
 	var city: City = _city()
 	var lost: Array[int] = []

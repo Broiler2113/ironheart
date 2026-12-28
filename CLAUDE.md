@@ -584,6 +584,12 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   pushes. Whatever moves a limb must do so before `touch`; whatever stands in the
   world must break in it. `walk_through` (scenario) looks after every frame.
   See it: `destruction_lab -- kaiju=13 film=...` or `mech=1`.
+- Nothing of a ruin hangs in the air: `fracture_bake.py` writes per fragment what
+  it touches (`near`) and which cell sides it reaches (`sides`); `Wreckage.strip`
+  leaves a living cell enough to join its neighbours, `loosen` drops the rest.
+  A tower that lost more than 1 - `Building.FLOOR_HOLDS` of a floor goes whole,
+  over the side that was hit (`_with_it`). Rubble that lands beside the footprint
+  heaps up along the street (`_lane`, in the record). Dust rolls out per landing.
 - User requests, buildings fall on each other and to scale: a `FallingPart`
   that meets another building spends its energy in it (`Building.rammed`), so
   weight and speed decide, never a flat number; a tall one goes over the side

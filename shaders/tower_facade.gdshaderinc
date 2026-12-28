@@ -3,10 +3,10 @@
 // instance shows another one, by its seed. COLOR as in kit_facade.gdshader,
 // the lights as in building_facade.gdshader.
 
-#ifdef WRECK
 #include "res://shaders/dirt.gdshaderinc"
-#else
-#include "res://shaders/noise.gdshaderinc"
+#ifndef WRECK
+global uniform float ambient_time;
+instance uniform float fell_at = 1.0e9;  // when it came loose (GameState.shader_time)
 #endif
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -82,7 +82,9 @@ void fragment() {
 		EMISSION *= 1.0 - gone;
 		NORMAL_MAP = mix(NORMAL_MAP, vec3(0.5, 0.5, 1.0), gone);
 	}
-#ifdef WRECK
+#ifndef WRECK
+	soil(ALBEDO, ROUGHNESS, METALLIC, vec3(UV * 9.0 + cell * 31.0, 0.0), vec3(0.0, 0.0, 1.0), clamp((ambient_time - fell_at) * 0.5, 0.0, 0.8));
+#else
 	soil(ALBEDO, ROUGHNESS, METALLIC, own, own_facing, soiled);
 	ALBEDO = mix(ALBEDO, WRECK_DUST, dusty * (0.1 + 0.4 * grime) * (1.0 - 0.6 * weather_wetness));
 	ROUGHNESS = mix(ROUGHNESS, 0.95, dusty * 0.6);

@@ -15,7 +15,6 @@ fog = true
 shadow_distance = 150.0
 shadow_splits = 2
 fineness = 0
-dof = false
 shadow_atlas_size = 2048
 msaa = 0
 particle_mult = 0.35

@@ -1,0 +1,10 @@
+# The four-legged kaiju's mouth, modelled in Sculta (tools/derive_kaiju.py runs
+# this; fangs, gums and spit are lizard_mouth.sculta's). `gape` is cut out of the
+# head from under the beak back to the cheeks, `tongue` lies in it; both in the
+# sculpt's own coordinates (it faces -Y).
+#   npx -y sculta-3d@0.5.1 eval --scene --no-strict --out mouth.glb --render mouth.png tools/kaiju/tortoise_mouth.sculta
+_slit = extrude2d([(-3.8, 7.76), (-3.45, 7.8), (-3.26, 7.87), (-3.12, 7.98), (-2.9, 8.05), (-2.6, 8.14), (-2.3, 8.25), (-2.0, 8.36), (-1.75, 8.44), (-1.68, 8.42), (-1.75, 8.38), (-2.0, 8.26), (-2.3, 8.12), (-2.6, 8.0), (-2.9, 7.92), (-3.12, 7.86), (-3.26, 7.77), (-3.45, 7.7), (-3.8, 7.66)], -1.1, 1.1, plane="yz")
+_hollow = icosphere(1.0, subdiv=3) | deform("noise", amount=0.08, scale=3.0, octaves=2, seed=6) | scale(0.42, 0.72, 0.23) | rot(-18, 0, 0) | move(0, -2.3, 8.24)
+_gullet = tube(bezier([(0, -2.0, 8.32), (0, -1.6, 8.5), (0, -1.2, 8.45), (0, -0.95, 8.2)], segs=12), r=0.2)
+gape = _slit | add(_hollow) | add(_gullet)
+tongue = sweep(ellipse2d(0.22, 0.07, segs=16), bezier([(0, -1.3, 8.4), (0, -1.75, 8.32), (0.03, -2.2, 8.06), (0.05, -2.6, 7.97), (0.09, -2.95, 8.0), (0.1, -3.05, 8.12)], segs=26), scales=[1.0, 1.1, 1.2, 1.1, 0.75, 0.0], twist=10) | deform("noise", amount=0.02, scale=9.0, octaves=3, seed=5) | mat("tongue", color=(0.3, 0.04, 0.05), roughness=0.3)

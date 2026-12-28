@@ -45,12 +45,6 @@ static func build(parent: Node3D) -> Dictionary:
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
 	we.environment = env
-	var attrs := CameraAttributesPractical.new()
-	attrs.dof_blur_far_enabled = true
-	attrs.dof_blur_far_distance = 900.0
-	attrs.dof_blur_far_transition = 400.0
-	attrs.dof_blur_amount = 0.04
-	we.camera_attributes = attrs
 	parent.add_child(we)
 
 	var sun := DirectionalLight3D.new()
@@ -95,7 +89,7 @@ static func set_sky(env: Environment, key: StringName, light: float = 1.0) -> vo
 	mat.set_shader_parameter(&"energy", GradingPreset.load_preset(key).sky_energy * light)
 
 
-static func apply_quality(env: Environment, sun: DirectionalLight3D, viewport: Viewport, preset: QualityPreset, attrs: CameraAttributesPractical = null) -> void:
+static func apply_quality(env: Environment, sun: DirectionalLight3D, viewport: Viewport, preset: QualityPreset) -> void:
 	env.sdfgi_enabled = preset.sdfgi
 	env.ssao_enabled = preset.ssao
 	env.ssr_enabled = preset.ssr
@@ -107,8 +101,6 @@ static func apply_quality(env: Environment, sun: DirectionalLight3D, viewport: V
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if preset.shadow_splits >= 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		sun.directional_shadow_split_1 = 0.1 if preset.shadow_splits >= 4 else 0.2
 		sun.light_angular_distance = 0.5 if preset.fineness >= 2 else 0.0  # edges soften with the way the shadow falls
-	if attrs:
-		attrs.dof_blur_far_enabled = preset.dof
 	if viewport:
 		viewport.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][clampi(preset.msaa, 0, 2)] as Viewport.MSAA
 		viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if preset.msaa == 0 else Viewport.SCREEN_SPACE_AA_DISABLED

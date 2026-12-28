@@ -15,8 +15,9 @@ global uniform float ambient_time;  // TIME as wreck_now was taken
 
 uniform float bend = 0.0;  // rad/m: how far its sheets and beams may curl
 instance uniform vec4 heap = vec4(1.0, 1.0, 0.0, 0.0);  // the rubble heap: its half foot (m), height, turn
+instance uniform vec4 lane = vec4(0.0);  // the one beside the building: its middle and half foot (m)
 instance uniform vec4 fit = vec4(1.0, 1.0, 1.0, 0.0);  // the grid's cell in kit cells; w: what stands wears no wound but the dam's streaks
-instance uniform vec4 look = vec4(0.5, 0.5, 0.0, 0.0);  // Building.look
+instance uniform vec4 look = vec4(0.5, 0.5, 0.0, 0.0);  // Building.look, whether its contents burnt it black
 instance uniform vec4 paint = vec4(1.0);  // Building.tint
 
 const float STANDS = 1.0e8;  // an INSTANCE_CUSTOM.w beyond this: not on its way
@@ -24,6 +25,7 @@ const float PULL = 14.0;  // Wreckage.PULL
 const vec3 WRECK_DUST = vec3(0.36, 0.33, 0.29);  // what settles on everything that fell
 const vec2 INNER = vec2(-2.35, -1.25);  // in a piece: how deep its wall stands, how high its floor lies
 const float MARGIN = 4.0;  // Building.RUBBLE_MARGIN
+const float LANE_SLOPE = 0.4;  // Building.LANE_SLOPE
 
 float wreck_hash(float p) {
 	return fract(sin(p * 127.1 + 3.7) * 43758.5453);
@@ -41,7 +43,8 @@ vec2 apart(float p) {
 // How high the heap is at a place (m from the building's middle, its own axes).
 float wreck_heap(vec2 at) {
 	vec2 up = (heap.xy - abs(at)) / max(heap.xy - (heap.xy - MARGIN) * 0.5, vec2(0.1));
-	return clamp(min(up.x, up.y), 0.0, 1.0) * heap.z;
+	vec2 by = (lane.zw - abs(at - lane.xy)) / max(lane.zw - (lane.zw - MARGIN) * 0.5, vec2(0.1));
+	return max(clamp(min(up.x, up.y), 0.0, 1.0) * heap.z, clamp(min(by.x, by.y), 0.0, 1.0) * min(lane.z, lane.w) * LANE_SLOPE);
 }
 
 // How dirty a vertex is: all that came off, and what stands round the wound. Before wreck(), which moves it.

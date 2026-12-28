@@ -26,11 +26,12 @@ uniform float energy = 0.0;
 uniform vec2 cool = vec2(0.0);  // the shares of its life between which its fire cools and dims out (0, 0: never)
 uniform vec4 tint : source_color = vec4(1.0);
 uniform vec2 near = vec2(2.0, 7.0);  // gone and whole at these distances from the eye (m)
-uniform float soft = 1.5;  // fades into what it touches over so much (m)
+uniform float soft = 1.5;  // fades into what it touches over so much (m), a big card over a third of itself
 
 const vec3 CITY = vec3(0.42, 0.31, 0.22);
 
 varying vec4 uvs;
+varying flat float fades;
 varying flat vec2 part;  // how far into the next frame, how much of its heat is left
 
 void vertex() {
@@ -44,6 +45,7 @@ void vertex() {
 
 	int axis = max(along, 1);
 	float size = length(MODEL_MATRIX[axis].xyz);
+	fades = max(soft, size * 0.33);
 	vec3 at = MODEL_MATRIX[3].xyz + MODEL_MATRIX[2].xyz * behind;
 	vec3 to_eye = normalize(CAMERA_POSITION_WORLD - at);
 	vec3 x;
@@ -71,7 +73,7 @@ void fragment() {
 	vec4 t = mix(texture(sheet, uvs.xy), texture(sheet, uvs.zw), part.x);
 	float hot = t.g * part.y;
 	vec4 back = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth, SCREEN_UV).r, 1.0);
-	float fade = clamp((VERTEX.z - back.z / back.w) / soft, 0.0, 1.0) * smoothstep(near.x, near.y, -VERTEX.z);
+	float fade = clamp((VERTEX.z - back.z / back.w) / fades, 0.0, 1.0) * smoothstep(near.x, near.y, -VERTEX.z);
 	ALBEDO = COLOR.rgb * (0.12 + 0.88 * t.r);
 	EMISSION = glow * energy * part.y * pow(vec3(hot), falloff) + ALBEDO * CITY * street_light.x;
 	// Thin smoke lets one see through it, fire does not.

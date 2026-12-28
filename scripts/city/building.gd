@@ -16,6 +16,8 @@ const PART_COUNT: int = 9
 const LIT: Array[int] = [Part.PANEL, Part.DOOR, Part.BLOCK]  ## the parts with windows
 const PLATE_T: float = 0.7
 const DETACH_CELLS: int = 48  ## that break off in one job
+const LANE_SLOPE: float = 0.4  ## rise to run of the heap beside it (wreck.gdshaderinc has it too)
+const FLOOR_HOLDS: float = 0.65  ## share of a tall building's floor that must stand, or all above it comes down
 const LOW: int = 4  ## floors: no taller, a frame racks and a brick house loses wall after wall
 const RUBBLE_MARGIN: float = 4.0
 ## The kit piece per Part (PANEL without windows: "wall"), cut for KIT_CELL
@@ -76,7 +78,10 @@ var _collision_dirty: bool = false
 var _collision_wait: int = 0
 var _rubble: StaticBody3D = null
 var _rubble_volume: float = 0.0
+var _lane: Rect2 = Rect2()  ## what lies beside it, along the street: its place (building space, x z) ...
+var _lane_volume: float = 0.0  ## ... and m3 of it
 var _heap_seen: float = 0.0  ## how much of rubble_height shows so far
+var _lane_seen: Rect2 = Rect2()
 var _heap_grows: Tween
 var _initial: int = 0
 var _fuse: float = INF  ## s until what a breached tank holds goes off (BuildingArchetype.contents)
@@ -98,6 +103,7 @@ var _outline := PackedVector2Array()
 var _outline_at := Vector3.INF
 var _walls := PackedInt32Array()  ## WALL cells and their local ground spots, for window bursts
 var _wall_xz := PackedVector2Array()
+var _next_wave: float = 0.0
 var _timeline_active: bool = false
 var _timeline_t: float = 0.0
 var _collapse_origin: Vector3 = Vector3.ZERO
@@ -108,7 +114,7 @@ var structure: MaterialDef = null
 var facade: MaterialDef = null
 var stress: StressGraph = null
 var wreck: Wreckage = null  ## what is broken of it (made at the first blow)
-var _bites: Array[Array] = []  ## [cell, the blow's place, its radius]: fragments still to come off
+var _bites: Array[Array] = []  ## [cell, the blow's place, its radius, the push (, the least it loses)]: fragments still to come off
 ## Columns that failed under load, sections that toppled (tests, F3).
 var failed_columns: int = 0
 var toppled: int = 0
@@ -462,8 +468,8 @@ func _wreckage() -> Wreckage:
 		wreck.name = "Wreckage"
 		var fp: Vector2 = footprint_size()
 		wreck.setup(archetype.kit, grid.cell, AABB(Vector3(-fp.x * 0.5, 0.0, -fp.y * 0.5), Vector3(fp.x, height() + grid.cell.y * 2.0, fp.y)), {
-			&"look": Vector4(worn.x, worn.y, 0.0, 0.0), &"paint": Vector4(base_color.r, base_color.g, base_color.b, base_color.a),
-			&"heap": _heap(), &"lit_chance": 0.0} as Dictionary[StringName, Variant])
+			&"look": Vector4(worn.x, worn.y, 1.0 if _spent else 0.0, 0.0), &"paint": Vector4(base_color.r, base_color.g, base_color.b, base_color.a),
+			&"heap": _heap(), &"lane": Vector4.ZERO, &"lit_chance": 0.0} as Dictionary[StringName, Variant])
 		add_child(wreck)
 	return wreck
 
@@ -501,14 +507,14 @@ func _stand(slot: int) -> bool:
 ## What a blow at `at` takes off cell `i`: as much as it lost of its strength,
 ## the nearest fragments first. Of a cell that is gone, stumps still hang on
 ## to its neighbours.
-func _bite(i: int, at: Vector3, r: float, push: Vector3 = Vector3.ZERO) -> void:
+func _bite(i: int, at: Vector3, r: float, push: Vector3 = Vector3.ZERO, least: float = 0.0) -> void:
 	var n: int = grid.size()
 	var dead: bool = not grid.is_alive(i)
-	var share: float = 2.0 if dead else clampf(0.95 - grid.hp[i] / grid.max_hp[i], 0.0, 0.7)
+	var share: float = 2.0 if dead else clampf(0.95 - grid.hp[i] / grid.max_hp[i], least, 0.7)
 	var c: Vector3 = grid.center(i)
-	var holds: Array[Vector3] = []
-	if dead:
-		holds = _live_sides(i)
+	var holds: Array[Vector3] = _live_sides(i)
+	if not dead and c.y < grid.cell.y:
+		holds.append(Vector3.DOWN)
 	var stump := func(p: Vector3) -> bool:
 		if p.distance_to(at) < r * 0.5:
 			return false
@@ -518,7 +524,11 @@ func _bite(i: int, at: Vector3, r: float, push: Vector3 = Vector3.ZERO) -> void:
 		return false
 	var vel: Vector3 = _blown(i, at, r, push)
 	if _stand(i):
-		wreck.strip(i, at, share, vel, 0.0, stump if not holds.is_empty() else Callable())
+		if dead:
+			wreck.strip(i, at, share, vel, 0.0, stump if not holds.is_empty() else Callable())
+		else:
+			wreck.strip(i, at, share, vel, 0.0, Callable(), holds)
+		wreck.loosen(i, holds, _loose(i), 0.0)
 	if (dead or share > 0.5) and _stand(i + n):
 		wreck.strip(i + n, at, share, vel, 0.0)
 
@@ -545,8 +555,12 @@ func _let_go(cells: PackedInt32Array) -> void:
 			if not grid.inside(q.x, q.y, q.z):
 				continue
 			var j: int = grid.idx(q.x, q.y, q.z)
-			if wreck.stands(j) and not grid.is_alive(j) and _live_sides(j).is_empty():
-				wreck.fell(j, _loose(j), 0.0)
+			if wreck.stands(j) and not grid.is_alive(j):
+				var holds: Array[Vector3] = _live_sides(j)
+				if holds.is_empty():
+					wreck.fell(j, _loose(j), 0.0)
+				else:
+					wreck.loosen(j, holds, _loose(j), 0.0)
 
 
 ## How fragments fly from a blow at `at` (building space): out of the wall
@@ -575,6 +589,7 @@ func _loose(i: int) -> Vector3:
 func _restore_wreck(from: Dictionary) -> void:
 	_rubble_volume = float(from["rubble"])
 	rubble_height = float(from["heap"])
+	_lane = from.get("lane", Rect2())
 	_wreckage().restore(from["wreck"] as Dictionary)
 	_rebuild_rubble()
 	for slot: int in wreck._standing:
@@ -669,6 +684,7 @@ func record() -> Dictionary:
 		r["wreck"] = wreck.record()
 		r["rubble"] = _rubble_volume
 		r["heap"] = rubble_height
+		r["lane"] = _lane
 	return r
 
 
@@ -695,7 +711,7 @@ func run_integrity() -> void:
 			PerfProbe.stop(&"building.support_pass", probe_t1)
 			if not gone.is_empty():
 				probe_t1 = PerfProbe.start()
-				collapse(gone)
+				collapse(_with_it(gone))
 				PerfProbe.stop(&"building.support_collapse", probe_t1)
 			return
 		_pass_dt = 0.0 if _stress_frame < 0 else minf(dt, 1.0)
@@ -716,7 +732,7 @@ func _apply_solve() -> void:
 	var lost: PackedInt32Array = stress.unsupported()
 	if not lost.is_empty():
 		probe_t0 = PerfProbe.start()
-		collapse(lost)
+		collapse(_with_it(lost))
 		PerfProbe.stop(&"building.stress_collapse", probe_t0)
 	var worst: int = stress.worst_column(_pass_dt)
 	_pass_dt = 0.0
@@ -856,6 +872,28 @@ func _cut_side(falls: PackedInt32Array, lowest: int) -> Vector3:
 	return off.normalized() if off.length() > 0.15 * minf(footprint_size().x, footprint_size().y) else Vector3.ZERO
 
 
+## A tall building that has lost too much of the floor under what falls
+## (`lost`, lowest first) comes down whole from there, not in slices.
+func _with_it(lost: PackedInt32Array) -> PackedInt32Array:
+	if archetype.kind != BuildingArchetype.Kind.TOWER or grid.ny <= LOW:
+		return lost
+	var n: int = grid.nx * grid.nz
+	var low: int = grid.coords(lost[0]).y
+	for y: int in range(maxi(low - 1, 0), low + 1):
+		var had: int = 0
+		var has: int = 0
+		for i: int in range(y * n, y * n + n):
+			had += int(grid.max_hp[i] > 0.0)
+			has += int(grid.is_alive(i) and not lost.has(i))
+		if float(has) < float(had) * FLOOR_HOLDS:
+			var all := PackedInt32Array()
+			for i: int in range((y + 1) * n if y < low else low * n, grid.size()):
+				if grid.is_alive(i) and (i >= (y + 1) * n or lost.has(i)):
+					all.append(i)
+			return all
+	return lost
+
+
 func _row_stands(y: int) -> bool:
 	for i: int in grid.nx * grid.nz:
 		if grid.is_alive(i + y * grid.nx * grid.nz):
@@ -941,6 +979,7 @@ func collapse(cells: PackedInt32Array, side: Vector3 = Vector3.ZERO) -> void:
 	if not _timeline_active:
 		_timeline_active = true
 		_timeline_t = 0.0
+		_next_wave = 0.0
 		_dust_pulsed = false
 		_enter_collapse_stage(&"crack")
 	Events.building_collapse_started.emit(self, origin, mass)
@@ -1013,17 +1052,16 @@ func _enter_collapse_stage(stage: StringName) -> void:
 			AudioManager.play_world_delayed(structure.break_sound if grid.ny <= LOW else &"building_groan", _collapse_origin, _collapse_mass)
 		&"shed":
 			var fp: Vector2 = footprint_size() * 0.5
-			VfxManager.spawn(&"glass_shards", _collapse_origin + Vector3(fp.x, 4.0, 0.0), Vector3.RIGHT, 1.4)
-			VfxManager.spawn(&"glass_shards", _collapse_origin + Vector3(-fp.x, 4.0, 0.0), Vector3.LEFT, 1.4)
+			if archetype.windows_per_cell > 0:
+				VfxManager.spawn(&"glass_shards", _collapse_origin + Vector3(fp.x, 4.0, 0.0), Vector3.RIGHT, 1.4)
+				VfxManager.spawn(&"glass_shards", _collapse_origin + Vector3(-fp.x, 4.0, 0.0), Vector3.LEFT, 1.4)
+				AudioManager.play_world_delayed(&"glass_burst", _collapse_origin, 6.0)
 			VfxManager.spawn(&"debris_dust", _collapse_origin, Vector3.UP, 1.6)
-			AudioManager.play_world_delayed(&"glass_burst", _collapse_origin, 6.0)
 		&"dust_pulse":
 			_dust_pulsed = true
-			var plume_scale: float = clampf(sqrt(maxf(_collapse_mass, 200.0)) / 24.0, 1.0, 2.8)
-			if city and city.shockwaves:
-				city.shockwaves.spawn_dust_column(_collapse_origin, plume_scale)
-			else:
-				VfxManager.spawn(&"dust_column", _collapse_origin, Vector3.UP, plume_scale)
+			var plume_scale: float = clampf(sqrt(maxf(_collapse_mass, 200.0)) / 24.0, 1.0, 2.8) * (0.5 if grid.ny > LOW else 1.0)  # a tall one's big waves come as it strikes: _land
+			if grid.ny <= LOW:
+				_dust_column(plume_scale)
 			# Spec v2.3 7.4: a ground-hugging wave rolls out, and surges down the streets on each side.
 			var ground := Vector3(_collapse_origin.x, global_position.y + 2.0, _collapse_origin.z)
 			VfxManager.spawn(&"dust_wave", ground, Vector3.UP, plume_scale)
@@ -1031,6 +1069,13 @@ func _enter_collapse_stage(stage: StringName) -> void:
 			for d: Vector3 in [global_basis.x, -global_basis.x, global_basis.z, -global_basis.z]:
 				var reach: float = half.x if absf(d.dot(global_basis.x)) > 0.5 else half.y
 				VfxManager.spawn(&"dust_surge", ground + Vector3(d.x, 0.0, d.z).normalized() * (reach + 2.0), Vector3(d.x, 0.0, d.z).normalized(), plume_scale)
+
+
+func _dust_column(k: float) -> void:
+	if city and city.shockwaves:
+		city.shockwaves.spawn_dust_column(_collapse_origin, k)
+	else:
+		VfxManager.spawn(&"dust_column", _collapse_origin, Vector3.UP, k)
 
 
 func _step_timeline(delta: float) -> void:
@@ -1145,9 +1190,16 @@ func _detach(body: FallingPart, cells: PackedInt32Array) -> void:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		_style(mmi, p)
+		mmi.set_instance_shader_parameter(&"fell_at", GameState.shader_time)
 		b.node.add_child(mmi)
 	for k: int in cells.size():  # torn off what stays: never along a straight cut
-		if not b.held[k].is_empty() and _rng.randf() < 0.55 and _beside_standing(cells[k]):
+		var by: int = _beside_standing(cells[k])
+		if by >= 0 and _rng.randf() < 0.5:
+			_bites.append([by, (grid.center(by) + grid.center(cells[k])) * 0.5, grid.cell.y, Vector3.ZERO, _rng.randf_range(0.1, 0.45)])
+		if not b.held[k].is_empty() and by >= 0 and _rng.randf() < 0.55:
+			body._shatter(b, k, body.transform * b.node.transform)
+	for k: int in cells.size():  # nor does one room alone hang on
+		if not b.held[k].is_empty() and body._cell_near(b, k) < 0:
 			body._shatter(b, k, body.transform * b.node.transform)
 	_let_go(cells)
 	body.waiting -= 1
@@ -1157,10 +1209,13 @@ func _detach(body: FallingPart, cells: PackedInt32Array) -> void:
 		b.node.queue_free()
 
 
-func _beside_standing(i: int) -> bool:
+## A cell that stands next to cell `i` on its floor, or -1.
+func _beside_standing(i: int) -> int:
 	var c: Vector3i = grid.coords(i)
-	return BuildingGrid.DIRS.any(func(d: Vector2i) -> bool:
-		return grid.inside(c.x + d.x, c.y, c.z + d.y) and grid.is_alive(grid.idx(c.x + d.x, c.y, c.z + d.y)))
+	for d: Vector2i in BuildingGrid.DIRS:
+		if grid.inside(c.x + d.x, c.y, c.z + d.y) and grid.is_alive(grid.idx(c.x + d.x, c.y, c.z + d.y)):
+			return grid.idx(c.x + d.x, c.y, c.z + d.y)
+	return -1
 
 
 ## Part of what falls hits the ground (`at`, building space, `half` its size
@@ -1172,6 +1227,9 @@ func _land(place: Vector3, half: Vector2, cells: int, speed: float) -> void:
 	var drop_h: float = maxf(speed * speed / (2.0 * Wreckage.PULL), 4.0)
 	var sec_mass: float = float(cells) * grid.cell.x * grid.cell.y * grid.cell.z
 	VfxManager.spawn(&"dust_cloud", at, Vector3.UP, clampf(size / 12.0, 0.8, 3.0))
+	if _timeline_t >= _next_wave:  # what it presses out along the ground, by its weight and speed
+		_next_wave = _timeline_t + 0.8
+		VfxManager.spawn(&"dust_wave", Vector3(at.x, global_position.y + 2.0, at.z), Vector3.UP, clampf(sqrt(float(cells) * speed) / 20.0, 0.5, 2.6))
 	VfxManager.spawn(&"debris_dust", at + Vector3(half.x, 0.0, 0.0), Vector3.UP, 1.5)
 	VfxManager.spawn(&"debris_dust", at - Vector3(half.x, 0.0, 0.0), Vector3.UP, 1.5)
 	city.fog_burst(at, size)
@@ -1223,12 +1281,18 @@ func _land(place: Vector3, half: Vector2, cells: int, speed: float) -> void:
 	if mech != null and is_instance_valid(mech) and mech.global_position.distance_to(at) < size + 12.0 and city.debris.may_hurt(mech):
 		mask |= Layers.MECH_HITBOX
 	Combat.explode(get_world_3d().direct_space_state, at + Vector3(0.0, 6.0, 0.0), size + 6.0, info, mask, false)
-	if absf(place.x) > footprint_size().x * 0.5 + half.x or absf(place.z) > footprint_size().y * 0.5 + half.y:
-		return  # it lies along the street
+	if structure != null and structure.racks and grid.ny <= LOW:
+		return  # boards and sheets make no heap
+	if absf(place.x) > footprint_size().x * 0.5 + half.x or absf(place.z) > footprint_size().y * 0.5 + half.y:  # it lies along the street
+		var over := Rect2(place.x - half.x, place.z - half.y, half.x * 2.0, half.y * 2.0)
+		_lane_volume += sec_mass * layout.rubble_fill
+		_lane = _sloped(over if _lane.size == Vector2.ZERO else _lane.merge(over), _lane_volume)
+		_rebuild_rubble(1.0)
+		return
 	_rubble_volume += sec_mass * layout.rubble_fill
 	var area: float = footprint_size().x * footprint_size().y
 	var cap: float = minf(footprint_size().x, footprint_size().y) * layout.rubble_max_ratio
-	rubble_height = 0.0 if structure != null and structure.racks and grid.ny <= LOW else minf(_rubble_volume / maxf(area, 1.0), cap)  # boards and sheets make no heap
+	rubble_height = minf(_rubble_volume / maxf(area, 1.0), cap)
 	_rebuild_rubble(1.0)
 
 
@@ -1240,6 +1304,9 @@ func _settle() -> void:
 		if not _dust_pulsed:
 			_enter_collapse_stage(&"dust_pulse")
 		_enter_collapse_stage(&"settle")
+		if grid.ny > LOW:  # it hides nothing any more
+			_collapse_origin.y = global_position.y
+			_dust_column(clampf(sqrt(_collapse_mass) / 30.0, 0.6, 1.8))
 		_timeline_active = false
 		_collapse_mass = 0.0
 	if not destroyed and float(grid.alive_count) <= float(_initial) * layout.destroyed_ratio:
@@ -1293,7 +1360,7 @@ func _rebuild_collision() -> void:
 ## it (slowed, meta rubble) and the monster wades through.
 ## It is seen to grow over `takes` seconds.
 func _rebuild_rubble(takes: float = 0.0) -> void:
-	if rubble_height <= 0.5:
+	if rubble_height <= 0.5 and _lane.size == Vector2.ZERO:
 		return
 	if _rubble == null:
 		_rubble = StaticBody3D.new()
@@ -1302,26 +1369,59 @@ func _rebuild_rubble(takes: float = 0.0) -> void:
 		_rubble.collision_mask = 0
 		_rubble.set_meta(&"rubble", true)
 		add_child(_rubble)
-		_rubble.add_child(CollisionShape3D.new())
-		MeshUtil.add(BiomeWorld.piece("heap"), _rubble_material(), _rubble)
+		for _k: int in 2:  # its own heap, then what lies beside it
+			_rubble.add_child(CollisionShape3D.new())
+			MeshUtil.add(BiomeWorld.piece("heap"), _rubble_material(), _rubble)
 	var f: Vector2 = footprint_size() * 0.5
-	var pts: PackedVector3Array = frustum_points(f + Vector2.ONE * RUBBLE_MARGIN, f * 0.5, rubble_height)
-	var shape := ConvexPolygonShape3D.new()
-	shape.points = pts
-	(_rubble.get_child(0) as CollisionShape3D).shape = shape
+	if rubble_height > 0.5:
+		_pile_up(0, Rect2(-f, f * 2.0).grow(RUBBLE_MARGIN), rubble_height)
+	if _lane.size != Vector2.ZERO:
+		_pile_up(2, _lane, _lane_height(_lane))
 	if takes <= 0.0:
-		_show_heap(rubble_height)
+		_show_heap(1.0, rubble_height, _lane, rubble_height, _lane)
 		return
 	if _heap_grows:
 		_heap_grows.kill()
 	_heap_grows = create_tween()
-	_heap_grows.tween_method(_show_heap, _heap_seen, rubble_height, takes)
+	_heap_grows.tween_method(_show_heap.bind(_heap_seen, _lane_seen, rubble_height, _lane), 0.0, 1.0, takes)
 
 
-func _show_heap(high: float) -> void:
-	_heap_seen = high
-	(_rubble.get_child(1) as MeshInstance3D).scale = Vector3((footprint_size().x * 0.5 + RUBBLE_MARGIN) * 2.0, maxf(high, 0.01), (footprint_size().y * 0.5 + RUBBLE_MARGIN) * 2.0)
+## The body of a heap over `on`.
+func _pile_up(child: int, on: Rect2, high: float) -> void:
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = frustum_points(on.size * 0.5, (on.size * 0.5 - Vector2.ONE * RUBBLE_MARGIN) * 0.5, high)
+	var c := _rubble.get_child(child) as CollisionShape3D
+	c.shape = shape
+	c.position = Vector3(on.get_center().x, 0.0, on.get_center().y)
+
+
+## The ground `volume` (m3) of rubble covers along the street: as long as
+## `over`, as wide as it takes at the slope it comes to rest at.
+static func _sloped(over: Rect2, volume: float) -> Rect2:
+	var long: int = over.size.max_axis_index()
+	var wide: float = maxf(sqrt(volume / over.size[long] / (LANE_SLOPE * 0.375)), RUBBLE_MARGIN * 2.0 + 1.0)
+	var side := Vector2(wide, wide)
+	side[long] = maxf(over.size[long] + RUBBLE_MARGIN, wide)
+	return Rect2(over.get_center() - side * 0.5, side)
+
+
+static func _lane_height(on: Rect2) -> float:
+	return minf(on.size.x, on.size.y) * 0.5 * LANE_SLOPE
+
+
+## `t` of the way from the heaps as they were to what they are now.
+func _show_heap(t: float, was: float, lane_was: Rect2, high: float, lane: Rect2) -> void:
+	_heap_seen = lerpf(was, high, t)
+	if lane_was.size == Vector2.ZERO:
+		lane_was = Rect2(lane.get_center(), Vector2.ZERO)
+	_lane_seen = Rect2(lane_was.position.lerp(lane.position, t), lane_was.size.lerp(lane.size, t))
+	(_rubble.get_child(1) as MeshInstance3D).scale = Vector3((footprint_size().x * 0.5 + RUBBLE_MARGIN) * 2.0, maxf(_heap_seen, 0.01), (footprint_size().y * 0.5 + RUBBLE_MARGIN) * 2.0)
+	var mid: Vector2 = _lane_seen.get_center()
+	var beside := _rubble.get_child(3) as MeshInstance3D
+	beside.position = Vector3(mid.x, 0.0, mid.y)
+	beside.scale = Vector3(maxf(_lane_seen.size.x, 0.01), maxf(_lane_height(_lane_seen), 0.01), maxf(_lane_seen.size.y, 0.01))
 	_wreckage().set_look(&"heap", _heap())
+	_wreckage().set_look(&"lane", Vector4(mid.x, mid.y, _lane_seen.size.x * 0.5, _lane_seen.size.y * 0.5))
 
 
 ## Corners of a frustum: base half-extents, top half-extents, height.

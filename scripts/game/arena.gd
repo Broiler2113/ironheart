@@ -292,8 +292,7 @@ func debug_capture_setup(setup: String) -> void:
 
 
 func _apply_quality() -> void:
-	EnvironmentBuilder.apply_quality(env_nodes["environment"] as Environment, env_nodes["sun"] as DirectionalLight3D, get_viewport(), Settings.quality_preset(),
-		(env_nodes["world_environment"] as WorldEnvironment).camera_attributes as CameraAttributesPractical)
+	EnvironmentBuilder.apply_quality(env_nodes["environment"] as Environment, env_nodes["sun"] as DirectionalLight3D, get_viewport(), Settings.quality_preset())
 	if governor == null:
 		governor = PerfGovernor.new()
 	governor.set_tier(Settings.quality_preset())

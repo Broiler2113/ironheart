@@ -19,8 +19,32 @@ class Piece:
 	var at: PackedVector3Array = PackedVector3Array()  ## the fragments' middles, in kit cells (Building.KIT_CELL)
 	var share: PackedFloat32Array = PackedFloat32Array()  ## of the piece's volume
 	var size: PackedFloat32Array = PackedFloat32Array()  ## longest side (m)
+	var near: PackedInt64Array = PackedInt64Array()  ## which others each one touches, as bits
+	var sides: PackedByteArray = PackedByteArray()  ## which of the cell's sides it reaches: +x -x +y -y +z -z
 	var low: int = 0  ## all fragments, as bits: the first 24
 	var high: int = 0  ## the rest
+
+
+	## Those of the fragments `of` that reach a side of the cell (a way in its own space).
+	func at_side(of: int, way: Vector3) -> int:
+		var a: int = way.abs().max_axis_index()
+		var out: int = 0
+		for i: int in at.size():
+			if of >> i & 1 and sides[i] >> (2 * a + int(way[a] < 0.0)) & 1:
+				out |= 1 << i
+		return out
+
+
+	## Those of the fragments `of` that hang together with any of `from`.
+	func holding(of: int, from: int) -> int:
+		var out: int = from & of
+		var was: int = 0
+		while out != was:
+			was = out
+			for i: int in at.size():
+				if out >> i & 1:
+					out |= near[i] & of
+		return out
 
 
 ## A piece of a kit ("panel", …). The towers' floors and pillars are the apartments' own.
@@ -50,6 +74,8 @@ static func prewarm(kit: String) -> void:
 			p.at.append(Vector3(float(a[0]), float(a[1]), float(a[2])))
 			p.share.append(v)
 			p.size.append(float(h[0]) * 2.0)
+			p.near.append(int(s["near"]))
+			p.sides.append(int(s["sides"]))
 			total += v
 		for i: int in p.share.size():
 			p.share[i] /= total

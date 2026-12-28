@@ -113,8 +113,9 @@ func stand(slot: int, piece_name: String, xf: Transform3D, look: float, sky: boo
 
 ## The fragments of `slot` nearest to `p` (building space) come off until
 ## `share` of its volume is gone; those `keep` says yes to (their places in
-## building space) stay. Returns the share that came off now.
-func strip(slot: int, p: Vector3, share: float, vel: Vector3, ground: float, keep: Callable = Callable()) -> float:
+## building space) stay. A cell that still `bears` its neighbours on these sides
+## keeps enough to reach them all. Returns the share that came off now.
+func strip(slot: int, p: Vector3, share: float, vel: Vector3, ground: float, keep: Callable = Callable(), bears: Array[Vector3] = []) -> float:
 	var s: Standing = _standing.get(slot)
 	if s == null or s.gone >= share:
 		return 0.0
@@ -125,6 +126,10 @@ func strip(slot: int, p: Vector3, share: float, vel: Vector3, ground: float, kee
 			if not keep.is_valid() or not keep.call(at):
 				order.append(Vector2(at.distance_squared_to(p), i))
 	order.sort()
+	var feet: Array[int] = _feet(s, bears)
+	var left: int = s.low | s.high << 24
+	if not _joins(s.piece, left, feet):
+		feet = []
 	var low: int = 0
 	var high: int = 0
 	var off: float = 0.0
@@ -132,6 +137,9 @@ func strip(slot: int, p: Vector3, share: float, vel: Vector3, ground: float, kee
 		if s.gone + off >= share:
 			break
 		var i: int = int(o.y)
+		if not feet.is_empty() and not _joins(s.piece, left & ~(1 << i), feet):
+			continue
+		left &= ~(1 << i)
 		off += s.piece.share[i]
 		if i < 24:
 			low |= 1 << i
@@ -150,6 +158,50 @@ func strip(slot: int, p: Vector3, share: float, vel: Vector3, ground: float, kee
 		_write(s.batch, s.index, s.xf, Color(wound.x, wound.y, wound.z, minf(s.gone * 1.6, 1.0)) if kit != "dam" else Color(s.xf.origin.x, s.xf.origin.y, 0.0, 0.0),
 			Color(s.low, s.high, s.look, STANDS))
 	return off
+
+
+## What of `slot` no longer reaches any of the sides that hold it comes down.
+func loosen(slot: int, holds: Array[Vector3], vel: Vector3, ground: float) -> void:
+	var s: Standing = _standing.get(slot)
+	if s == null:
+		return
+	var all: int = s.low | s.high << 24
+	var kept: int = s.piece.holding(all, _feet(s, holds).reduce(func(a: int, b: int) -> int: return a | b, 0))
+	var loose: int = all & ~kept
+	if loose == 0:
+		return
+	var low: int = loose & 0xffffff
+	var high: int = loose >> 24
+	_launch(s.batch, s.xf, s.look, low, high, vel, ground)
+	if kept == 0:
+		_drop(slot, s)
+		return
+	s.low &= ~low
+	s.high &= ~high
+	for i: int in s.piece.at.size():
+		if loose >> i & 1:
+			s.gone += s.piece.share[i]
+	var o: int = s.index * FLOATS
+	_write(s.batch, s.index, s.xf, Color(s.batch.data[o + 12], s.batch.data[o + 13], s.batch.data[o + 14], s.batch.data[o + 15]), Color(s.low, s.high, s.look, STANDS))
+
+
+## Per side (building space) the fragments that reach it.
+func _feet(s: Standing, sides: Array[Vector3]) -> Array[int]:
+	var out: Array[int] = []
+	for d: Vector3 in sides:
+		var some: int = s.piece.at_side(s.low | s.high << 24, d * s.xf.basis)
+		if some != 0:
+			out.append(some)
+	return out
+
+
+## One way leads through the fragments `of` to all `feet`.
+static func _joins(p: FractureSet.Piece, of: int, feet: Array[int]) -> bool:
+	if feet.is_empty():
+		return true
+	var one: int = feet[0] & of
+	var got: int = p.holding(of, one & -one)
+	return feet.all(func(f: int) -> bool: return f & got != 0)
 
 
 ## All that is left of `slot` comes down, now and then still in one piece.

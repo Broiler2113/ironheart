@@ -89,7 +89,7 @@
     "rib_h": 0.1
   },
   "mouth": {
-    "model": "lizard_mouth",
+    "model": "lizard_mouth", "box": [0.2, -1.03, -0.5, 2.38, 2.78],
     "centre": -0.74,
     "span": 118,
     "rows": [

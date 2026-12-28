@@ -36,7 +36,6 @@ losing.
 | shadow_splits | Sun shadow cascades (2 or 4): each cascade draws every caster in it again |
 | fineness | 0 to 3: how finely shadow edges, ambient occlusion and the light under a kaiju's skin are sampled (`EnvironmentBuilder.apply_quality`); from 2 a shadow's edge softens the farther it falls |
 | mirror | Size of the mirrored picture (`MirrorView`: water, ice, wet streets) as a share of the 3D render resolution; 0: they mirror the sky alone |
-| dof | Far depth-of-field blur |
 | msaa | 0 = off, 1 = 2x, 2 = 4x |
 | particle_mult | Scales particle amounts of every effect and the EffectBudget (spec v2.3 7.6: Low 0.35, Medium 1, High 1.5, Ultra 2.5) |
 | debris_cap | Hard cap of awake rigid bodies; the debris pool gets this minus `DebrisPool.PART_RESERVE` (8) for severed monster parts and plates |
@@ -52,12 +51,12 @@ Shipped values (checked against the `.tres` files by `tests/unit/test_vfx.gd`,
 which also checks that applying a tier sets them on the renderer and the VFX
 manager):
 
-| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | DOF | MSAA | Particles | Debris cap | Decal cap | Mip bias | Mesh LOD | Render scale | Trees | Mirror | Fineness |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Low | off | off | off | off | on | on | 150 | 2048 | 2 | off | 0 | 0.35 | 60 | 80 | 1.0 | 3.5 | 0.6 | 60 | 0 | 0 |
-| Medium | off | on | off | on | on | on | 300 | 4096 | 2 | off | 0 | 1.0 | 100 | 200 | 0.5 | 2.0 | 0.75 | 110 | 0.5 | 1 |
-| High | on | on | on | on | on | on | 400 | 4096 | 4 | off | 0 | 1.5 | 150 | 400 | 0.0 | 1.0 | 1.0 | 160 | 0.75 | 2 |
-| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | on | 2 | 2.5 | 220 | 600 | -0.25 | 0.75 | 1.0 | 220 | 1.0 | 3 |
+| Tier | SDFGI | SSAO | SSR | Volumetric fog | Glow | Fog | Shadow distance | Shadow atlas | Shadow splits | MSAA | Particles | Debris cap | Decal cap | Mip bias | Mesh LOD | Render scale | Trees | Mirror | Fineness |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Low | off | off | off | off | on | on | 150 | 2048 | 2 | 0 | 0.35 | 60 | 80 | 1.0 | 3.5 | 0.6 | 60 | 0 | 0 |
+| Medium | off | on | off | on | on | on | 300 | 4096 | 2 | 0 | 1.0 | 100 | 200 | 0.5 | 2.0 | 0.75 | 110 | 0.5 | 1 |
+| High | on | on | on | on | on | on | 400 | 4096 | 4 | 0 | 1.5 | 150 | 400 | 0.0 | 1.0 | 1.0 | 160 | 0.75 | 2 |
+| Ultra | on | on | on | on | on | on | 600 | 8192 | 4 | 2 | 2.5 | 220 | 600 | -0.25 | 0.75 | 1.0 | 220 | 1.0 | 3 |
 
 Medium is the default tier (the spec's 60 FPS target on a mid-range GPU).
 Every tier also uses the cheaper renderer settings in `project.godot`
@@ -529,7 +528,7 @@ monster's plaza clear. The landmark takes the block nearest `landmark_pos`.
 | lamp_spacing | Metres of paved street to a street lamp, on its two sides in turn (`WorldGen.lamps`; a lamp lights about 30 m round it) | 20 – 45 |
 | collision_interval | Frames between collision rebuilds of one building | 3 – 10 |
 | section_floors | Floors of a falling part that are looked at together | 2 – 4 |
-| rubble_fill, rubble_max_ratio | Share of collapsed volume left as rubble; height cap as a share of the short side | 0.04 – 0.12, 0.2 – 0.4 |
+| rubble_fill, rubble_max_ratio | Share of collapsed volume left as rubble; height cap as a share of the short side | 0.1 – 0.25, 0.2 – 0.4 |
 | collapse_damage_per_cell, collapse_poise_per_cell | Explosive damage and monster poise per cell of a landing section, around its footprint (a 3-floor landmark band is about 190 cells) | 2 – 6, 1 – 5 |
 | destroyed_ratio | A building counts as destroyed with this share of cells left | 0.1 – 0.4 |
 | stage_cracked_below, stage_rebar_below | Damage stages: a cell under this share of its HP shows cracked, under the next exposed rebar | 0.5 – 0.8, 0.2 – 0.4 |

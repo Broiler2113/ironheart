@@ -8,10 +8,10 @@
 // ran down its whole face (the last of them again, large; the cell's place in
 // INSTANCE_CUSTOM.gb). Snow lies on what is under the sky (INSTANCE_CUSTOM.a).
 
-#ifdef WRECK
 #include "res://shaders/dirt.gdshaderinc"
-#else
-#include "res://shaders/noise.gdshaderinc"
+#ifndef WRECK
+global uniform float ambient_time;
+instance uniform float fell_at = 1.0e9;  // when it came loose (GameState.shader_time)
 #endif
 #include "res://shaders/caustics.gdshaderinc"
 
@@ -85,8 +85,14 @@ void fragment() {
 	AO_LIGHT_AFFECT = 0.65;
 	ROUGHNESS = mix(orm.g, 0.9, lies);
 	METALLIC = orm.b * (1.0 - lies);
-#ifdef WRECK
+#ifndef WRECK
+	soil(ALBEDO, ROUGHNESS, METALLIC, vec3(UV * 2.3, 0.0), vec3(0.0, 0.0, 1.0), clamp((ambient_time - fell_at) * 0.5, 0.0, 0.8));
+#else
 	soil(ALBEDO, ROUGHNESS, METALLIC, own, own_facing, soiled * (1.0 - lies));
+	float char = look.z * smoothstep(0.15, 0.6, mottle(own.xy * 0.5 + own.z * 0.37));
+	ALBEDO *= 1.0 - 0.88 * char;
+	METALLIC *= 1.0 - 0.8 * char;
+	ROUGHNESS = mix(ROUGHNESS, 0.9, char);
 #endif
 	NORMAL_MAP = texture(normal_tex, on).rgb;
 	NORMAL_MAP_DEPTH = 1.0 - 0.7 * lies;

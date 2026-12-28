@@ -1888,7 +1888,7 @@
         "oga_tortoise",
         "oga_antlion_demon"
       ],
-      "sha256": "26df9b87eb9db6ab442de6f3e444ac5a75dfd1b6206ce9d0d5358ca50e029fe9"
+      "sha256": "8c77bbf78b9c7aa2c7641a5ccf7b8a952406f138125e95a00d57e397cdb875f4"
     },
     {
       "id": "oga_scorpion",
@@ -3495,7 +3495,7 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "fdae1db4343a603755b0937831545006ddbc30b955ecfd67b1949045a3c3ce82",
+      "sha256": "90698fc67dcbb910d7e064295224758d9288d98e9ce57bc8f9cc7e4118135191",
       "local_paths": [
         "assets/models/city/beacon.glb",
         "assets/models/city/broken_apartments.glb",
@@ -3523,6 +3523,7 @@
         "assets/models/city/broken_stone.json",
         "assets/models/city/broken_tank.glb",
         "assets/models/city/broken_tank.json",
+        "assets/models/city/crater.glb",
         "assets/models/city/glass_shards.glb",
         "assets/models/city/hlod_facades.png",
         "assets/models/city/kit_apartments.glb",
