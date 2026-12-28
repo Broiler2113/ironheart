@@ -35,7 +35,7 @@ const CATEGORY: Dictionary = {
 	&"explosion": &"fire", &"explosion_large": &"fire", &"plasma_burst": &"fire", &"flame_burst": &"fire", &"flame_spit": &"fire", &"flame_jet": &"fire", &"flame_roll": &"fire", &"fire_breath": &"fire", &"fire": &"fire",
 	&"dust_column": &"smoke", &"smoke_column": &"smoke", &"smoke_screen": &"smoke", &"fire_tongues": &"fire", &"fire_embers": &"sparks", &"steam": &"smoke", &"acid_fumes": &"smoke", &"coolant_spray": &"smoke",
 	&"missile_trail": &"trails", &"shell_trail": &"trails", &"plasma_trail": &"trails", &"acid_trail": &"trails", &"gun_smoke": &"smoke",
-	&"thruster": &"trails", &"shell_casings": &"trails",
+	&"shell_casings": &"trails",
 	&"rain": &"weather", &"snow": &"weather", &"sand": &"weather", &"ash": &"weather",
 }
 ## What raises dust -> the splash it makes on water instead (BiomeWorld.splash; at scale 1).
@@ -270,8 +270,6 @@ const CONTINUOUS: Dictionary = {
 		"light": {"color": Color(0.6, 0.9, 0.3), "energy": 1.6, "range": 34.0, "at": 4.0}},
 	&"acid_fumes": {"amount": 26, "life": 3.6, "vel": [0.5, 2.5], "spread": 40.0, "drag": 0.3, "rise": 2.0, "scale": [4.0, 9.0], "curve": "swell", "puff": &"wisp", "colors": [Color(0.6, 0.64, 0.42, 0.0), Color(0.6, 0.64, 0.42, 0.5), Color(0.62, 0.65, 0.48, 0.28), Color(0.64, 0.66, 0.52, 0.0)], "box": Vector3(10.0, 0.3, 10.0)},
 	&"steam": {"amount": 46, "life": 1.7, "vel": [10.0, 26.0], "spread": 20.0, "drag": 0.14, "rise": 2.2, "scale": [1.4, 4.0], "curve": "swell", "puff": &"wisp", "colors": [Color(0.9, 0.92, 0.95, 0.65), Color(0.9, 0.92, 0.95, 0.35), Color(0.9, 0.92, 0.95, 0.0)], "dir": Vector3(0, 1, 0.3)},
-	&"thruster": {"amount": 22, "life": 0.2, "vel": [45.0, 80.0], "spread": 7.0, "scale": [0.6, 1.1], "curve": "shrink", "puff": &"flame", "along": 2.2, "heat": 4.0, "gas": &"plasma",
-		"light": {"color": Color(0.55, 0.74, 1.0), "energy": 5.0, "range": 70.0, "at": 5.0}},
 	&"fire": {"amount": 13, "life": 1.3, "vel": [1.0, 4.0], "spread": 14.0, "drag": 0.2, "rise": 4.0, "scale": [4.0, 7.5], "curve": "puff", "puff": &"flame", "turn": 14.0, "heat": 3.0, "cool": [0.35, 1.0], "colors": [Color(0.1, 0.09, 0.09, 0.0), Color(0.1, 0.09, 0.09, 0.5), Color(0.12, 0.11, 0.11, 0.35), Color(0.14, 0.13, 0.13, 0.0)], "sphere": 4.0},
 	&"fire_tongues": {"amount": 11, "life": 1.0, "vel": [1.0, 4.0], "spread": 6.0, "drag": 0.2, "rise": 3.0, "scale": [2.0, 3.8], "curve": "puff", "puff": &"tongue", "tall": 2.0, "turn": 8.0, "heat": 3.5, "cool": [0.5, 1.0], "colors": [Color(0.1, 0.09, 0.09, 0.0), Color(0.1, 0.09, 0.09, 0.3), Color(0.12, 0.11, 0.11, 0.0)], "box": Vector3(2.0, 0.5, 2.0)},
 	&"fire_embers": {"amount": 30, "life": 4.0, "vel": [3.0, 9.0], "spread": 25.0, "gravity": -2.0, "scale": [0.06, 0.15], "curve": "shrink", "colors": [Color(1.0, 0.75, 0.3), Color(1.0, 0.35, 0.05, 0.0)], "blend": "add", "energy": 6.0, "sphere": 2.0, "damping": 0.3},

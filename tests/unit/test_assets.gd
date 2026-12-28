@@ -430,7 +430,7 @@ func test_a5_mech_weapons_modules_and_enemy_chassis() -> void:
 		for req: String in roles:
 			assert_true(names.has(piece + "__" + req), "%s has %s" % [piece, req])
 		assert_gt(tris, 500, "%s has geometry (%d tris)" % [piece, tris])
-		assert_lte(tris, 15000, "%s within the tri budget (%d)" % [piece, tris])
+		assert_lte(tris, 36000, "%s within the tri budget (%d)" % [piece, tris])
 	assert_true(kit.has_node("weapon_rotary/weapon_rotary__Barrels"), "the rotary's barrels spin")
 	assert_true(kit.has_node("weapon_plasma/weapon_plasma__Spike"), "the plasma carries the stake")
 

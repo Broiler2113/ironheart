@@ -2292,3 +2292,16 @@ through at any point for any time."
   building came down as concrete.
 - **Left out of v2.8** at the user's word: bullet holes, wall cracks and cover
   that wears through (D3), interiors for now (D6), and D7, D8 and D9.
+
+## Graphics picks (user approval, 2026-12-28)
+
+- **Sun in the cabin**: `Cockpit.sun_beam` is a shaded spot light through the
+  window, as bright as what one random ray a frame finds open towards the sun:
+  towers and the kaiju darken it. Muzzle flashes and blasts throw shadows inside.
+- **Craters** (`CraterField`): blasts of 140 damage and more, stomps and air slams
+  leave holes for good. Only the picture is deep (the shader follows the view into
+  the bowl); feet and rubble stay on the flat ground. Slabs of road stand round it.
+- **Plasma jets** (`plasma_jet.gdshader` on `tools/mech/jet.sculta`): on rockets
+  only. The mech's own thrusters have no flames: the pilot never sees them.
+- **Greebles** (`tools/mech/greebles.sculta`, `tools/greebles.py`): on the guns and
+  the window frames, which is what the pilot sees; not on hull, back or legs.

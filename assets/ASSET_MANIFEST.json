@@ -4311,7 +4311,7 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "da97be0a3d24e912c552d2ea55f5a6f6e7e45fa901bf185742753028568d31f3",
+      "sha256": "d7899f5daa976d5810cf1ad0ddfd6501406b6fee2850c552d1726a2373614120",
       "local_paths": [
         "assets/models/cockpit/cockpit_kit.glb",
         "assets/models/cockpit/cockpit_kit_BarberShopChair_01_arm_1k.jpg",
@@ -4338,6 +4338,9 @@
         "assets/models/cockpit/cockpit_kit_drill_press_01_arm_1k.jpg",
         "assets/models/cockpit/cockpit_kit_drill_press_01_diff_1k.jpg",
         "assets/models/cockpit/cockpit_kit_drill_press_01_nor_gl_1k.jpg",
+        "assets/models/cockpit/cockpit_kit_fitting_dark.jpg",
+        "assets/models/cockpit/cockpit_kit_fitting_hull.jpg",
+        "assets/models/cockpit/cockpit_kit_fitting_pipe.jpg",
         "assets/models/cockpit/cockpit_kit_modular_electric_cables_arm_1k.jpg",
         "assets/models/cockpit/cockpit_kit_modular_electric_cables_diff_1k.jpg",
         "assets/models/cockpit/cockpit_kit_modular_electric_cables_nor_gl_1k.jpg",

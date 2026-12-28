@@ -17,9 +17,12 @@ switch, guard (origin at the foot) and lever (origin on its axle). Children
 are named <root>__<name> (ContentRegistry.instantiate_piece drops the
 prefix). Coordinates in comments and arguments are Godot's.
 """
-import bpy, bmesh, os, re, math, zipfile, tempfile, shutil
+import bpy, bmesh, os, re, sys, math, zipfile, tempfile, shutil
 import numpy as np
 from mathutils import Vector, Matrix, Euler
+from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets", "_source")
@@ -75,6 +78,9 @@ def bake(o, m=Matrix.Identity(4)):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
+import greebles  # noqa: E402  its models go into the emptied file
+
+FITTING = {n: bpy.data.materials.new("fitting_" + n) for n in ("dark", "hull", "pipe")}  # painted further down
 S = {}  # source key -> mesh object (hidden; never exported)
 
 
@@ -260,6 +266,36 @@ def window_frame(w, h, margin, depth, at, rot, toward=0.012):
     return o
 
 
+def fittings(shell, cfg):
+    """Cables, hoses, bolts, vents and boxes on the frames round the panes
+    (tools/greebles.py), standing on whatever of `shell` faces the eye there."""
+    bm = bmesh.new()
+    bm.from_mesh(shell.data)
+    tree = BVHTree.FromBMesh(bm)
+    bm.free()
+    made = []
+    for n, p in enumerate(cfg["panes"]):
+        m = gbasis(p["rot"]).to_3x3()
+        w, h = p["size"][0] / 2 + 0.085, p["size"][1] / 2 + 0.085  # the middle of its frame
+        up, right = (0, 1), (1, 0)
+        spots = []  # piece, across, up, which way it runs, how much of its size
+        for side in (-1, 1):
+            spots += [("conduit", side * w, 0.55 * h, up, 0.12), ("junction", side * w, 0.05 * h, up, 0.12),
+                      ("conduit", side * w, -0.45 * h, up, 0.12), ("bolts", side * w, -0.95 * h, up, 0.09)]
+            spots += [("hose", side * 0.72 * w, h, right, 0.13), ("bolts", side * 0.28 * w, h, right, 0.09)]
+        spots += [("vent", 0.0, h, right, 0.1), ("pipes", -0.5 * w, h, right, 0.09), ("junction", 0.5 * w, h, right, 0.11)]
+        for k, (piece, x, y, way, scale) in enumerate(spots):
+            if (n + k) % 5 == 4:
+                continue  # not the same on every frame
+            from_eye = m @ B(0, 0, -1)
+            at = B(*p["c"]) + m @ B(x, y, 0.35)
+            got = tree.ray_cast(at, from_eye, 0.5)
+            if got[0] is not None and got[1].dot(from_eye) < -0.7:
+                made.append(greebles.stick(piece, got[0], got[1], m @ B(way[0], way[1], 0), scale, FITTING, 0.6))
+    print("FITTINGS", shell.name, len(made))
+    return made
+
+
 def empty(name, at, parent):
     e = bpy.data.objects.new(name, None)
     bpy.context.scene.collection.objects.link(e)
@@ -382,7 +418,7 @@ def cockpit(cid, cfg):
                 Vector((0.8, 0.8, k, 1))) @ Matrix.Translation(Vector((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z))))
             dress.append(ped)
 
-    dress = join(dress, "cockpit_%s__Dressing" % cid)
+    dress = join(dress + fittings(shell, cfg), "cockpit_%s__Dressing" % cid)
     dress.parent = r
 
     for name, at in (("Camera_Eye", cfg["eye"]), ("Light_Interior", cfg["lights"][0]),
@@ -505,6 +541,21 @@ for name, img in orms.items():  # paint, not polished metal: rough, rougher stil
     a[..., 1] = np.clip(0.4 + 0.6 * a[..., 1] + 0.15 * (1 - dirt), 0.35, 1)
     a[..., 2] *= 0.35
     store(img, a)
+
+for paint, (level, rough) in {"dark": (0.012, 0.75), "hull": (0.05, 0.6), "pipe": (0.09, 0.45)}.items():
+    m = FITTING[paint]
+    m.use_nodes = True
+    skin = bpy.data.images.new("fitting_" + paint, grime.shape[1], grime.shape[0])
+    a = np.ones(grime.shape[:2] + (4,), np.float32)
+    a[..., :3] = np.clip(mute(grime, 0.6) * level, 0, 1) ** (1 / 2.2)
+    store(skin, a)
+    skin.pack()
+    tex = m.node_tree.nodes.new("ShaderNodeTexImage")
+    tex.image = skin
+    face = m.node_tree.nodes["Principled BSDF"]
+    m.node_tree.links.new(tex.outputs["Color"], face.inputs["Base Color"])
+    face.inputs["Roughness"].default_value = rough
+    face.inputs["Metallic"].default_value = 0.4 if paint == "pipe" else 0.0
 
 for m in bpy.data.materials:
     if m.use_nodes:

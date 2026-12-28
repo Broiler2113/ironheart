@@ -12,13 +12,15 @@ empties Socket_Mount, MuzzlePoint and EffectPoints. Coordinates in comments
 and arguments are Godot's (x right, y up, -z forward); a weapon runs from its
 root along -Z, a module is centred on its root.
 """
-import bpy, bmesh, os, math, zipfile, tempfile
+import bpy, bmesh, os, sys, math, zipfile, tempfile
 from mathutils import Vector, Matrix
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets", "_source")
 OUT = os.path.join(ROOT, "assets", "models", "mech", "mech_kit.glb")
-TRIS = 15000  # per weapon or module (test_assets)
+TRIS = 36000  # per weapon or module (test_assets)
 
 
 
@@ -35,6 +37,7 @@ def bake(o, m=Matrix.Identity(4)):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
+import greebles  # noqa: E402  its models go into the emptied file
 S = {}  # source key -> mesh object (hidden; never exported)
 
 
@@ -266,6 +269,8 @@ def item(name, visual, barrels=None, glow=None, spike=None, muzzle=None, effects
     bpy.context.scene.collection.objects.link(root)
     parts = [o for o in visual if o is not None]
     vis = join(parts, name + "__Visual")
+    if name.startswith("weapon_"):  # what the pilot sees of it: its sides and its top, short of the muzzle ring
+        vis = join([vis] + greebles.along(vis, muzzle[2] + 2.3 if muzzle else None, PAINT), name + "__Visual")
     vis.parent = root
     lo, hi = bounds([vis] + [o for o in ([barrels, spike] if barrels or spike else []) if o])
     spinner = None

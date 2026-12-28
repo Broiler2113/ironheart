@@ -255,6 +255,17 @@
       "approval": "approved"
     },
     {
+      "id": "plasma_jet",
+      "name": "The body of a plasma jet",
+      "type": "model",
+      "author": "IRONHEART (modelled in Sculta)",
+      "license": "Own work",
+      "license_url": "https://github.com/Broiler2113/ironheart",
+      "source_name": "IRONHEART",
+      "source_url": "https://github.com/Broiler2113/ironheart",
+      "approval": "approved"
+    },
+    {
       "id": "support_kit",
       "name": "Support carriers",
       "type": "model",

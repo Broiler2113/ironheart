@@ -51,6 +51,8 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
   - Modifications: None (raw source pack).
 - **UNIT 666 mech** (`model`) — by Esteban Lopez (elopez7). License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [OpenGameArt.org](https://opengameart.org/content/unit-666-mech).
   - Modifications: Repacked: only the files the derived chassis uses (UNIT_666/Mech_low).
+- **The body of a plasma jet** (`model`) — by IRONHEART (modelled in Sculta). License: [Own work](https://github.com/Broiler2113/ironheart). Source: [IRONHEART](https://github.com/Broiler2113/ironheart).
+  - Modifications: Modelled for the game: tools/mech/jet.sculta.
 - **Support carriers** (`model`) — by Geibu3D (attack helicopter), SunixDev (bicopter drone). License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [OpenGameArt.org](https://opengameart.org/content/attack-chopper).
   - Modifications: tools/derive_support.py: the attack helicopter as the air strike carrier (scaled to 16 m, turned to fly along -Z, its rotors as spinning nodes), one of its missiles as the artillery round (5 m, nose down) and the bicopter as the drone (3 m, decimated, its rotors as spinning nodes).
 - **IRONHEART music stems (7 files)** (`music`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).

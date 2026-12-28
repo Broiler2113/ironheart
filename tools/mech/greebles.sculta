@@ -1,0 +1,28 @@
+# Small working parts for arms, guns and the cabin (tools/greebles.py sets them
+# on a surface): each lies on z = 0 and stands up +Z, its length along Y, m at
+# the mech's size. A part's name: which one, then its paint (MechBody's).
+#   npx -y sculta-3d@0.5.1 eval --scene --no-strict --out x.glb --render x.png --view quad tools/mech/greebles.sculta
+def slab(sx, sy, sz, w) = box(sx, sy, sz) | bevel("all", w)
+def bolt(x, y, z, r) = union([cyl(r*1.45, r*0.35, segs=14) | move(x, y, z + r*0.17), cyl(r, r*0.9, segs=6) | rot(0, 0, 40*x+70*y) | move(x, y, z + r*0.75)])
+def arc(l, h, t) = (0, l*(t-0.5), h*sin(pi*t) - 0.06)
+def lean(l, h, t) = atan2(h*pi*cos(pi*t), l)
+def cable(x, l, r, w) = sweep(circle2d(r, segs=8), bezier([(x, -l*0.5-0.12, -0.2), (x, -l*0.5, r*1.1), (x+w, -l*0.2, r*1.1), (x-w, l*0.2, r*1.1), (x+w*0.5, l*0.5, r*1.1), (x, l*0.5+0.12, -0.2)], segs=8))
+
+vent__dark = union([slab(1.3, 0.16, 0.34, 0.03) | move(0, -0.95, 0.14), slab(1.3, 0.16, 0.34, 0.03) | move(0, 0.95, 0.14), slab(0.16, 2.0, 0.34, 0.03) | move(-0.6, 0, 0.14), slab(0.16, 2.0, 0.34, 0.03) | move(0.6, 0, 0.14), box(1.2, 1.9, 0.05) | move(0, 0, 0.0)])
+vent__pipe = union([slab(1.1, 0.2, 0.035, 0.008) | rot(38, 0, 0) | move(0, 0.23*i - 0.8, 0.17) for i in range(8)] + [bolt(x*0.6, y*0.95, 0.31, 0.045) for x in [-1, 1] for y in [-1, 1]])
+
+conduit__dark = union([cable(-0.23, 4.2, 0.1, 0.05), cable(0.0, 4.3, 0.13, 0.03), cable(0.24, 4.1, 0.085, 0.07)])
+conduit__pipe = union([slab(0.78, 0.2, 0.05, 0.015) | move(0, 1.35*i, 0.29) for i in [-1, 0, 1]] + [slab(0.06, 0.2, 0.3, 0.015) | move(0.37*x, 1.35*i, 0.14) for i in [-1, 0, 1] for x in [-1, 1]] + [bolt(0.28*x, 1.35*i, 0.31, 0.04) for i in [-1, 0, 1] for x in [-1, 1]])
+
+hose__dark = union([tube([arc(2.6, 0.62, i/16) for i in range(17)], r=0.135, segs=10)] + [torus(0.145, 0.035, segs=10, rings=4) | rot(90 + lean(2.6, 0.62, i/20)*180/pi, 0, 0) | move(0, arc(2.6, 0.62, i/20)[1], arc(2.6, 0.62, i/20)[2]) for i in range(2, 19)])
+hose__pipe = union([cyl(0.24, 0.2, segs=6) | move(0, 1.27*y, 0.08) for y in [-1, 1]] + [cyl(0.3, 0.07, segs=16) | move(0, 1.27*y, 0.02) for y in [-1, 1]])
+
+bolts__dark = slab(0.42, 2.6, 0.12, 0.03) | move(0, 0, 0.03)
+bolts__pipe = union([bolt(0, 0.44*i - 1.1, 0.085, 0.085) for i in range(6)])
+
+junction__hull = union([slab(0.95, 0.8, 0.42, 0.05) | move(0, 0, 0.18), slab(0.8, 0.65, 0.07, 0.03) | move(0, 0, 0.41)])
+junction__dark = union([tube([(0.22*x, 0.36, 0.2), (0.22*x, 0.62, 0.2), (0.26*x, 0.84, 0.08), (0.3*x, 0.95, -0.14)], r=0.07, segs=8) for x in [-1, 1]])
+junction__pipe = union([bolt(0.34*x, 0.26*y, 0.43, 0.04) for x in [-1, 1] for y in [-1, 1]] + [cyl(0.11, 0.16, segs=6) | rot(90, 0, 0) | move(0.22*x, 0.45, 0.2) for x in [-1, 1]])
+
+pipes__pipe = union([tube([(0.2*x, -1.8, -0.1), (0.2*x, -1.8, 0.1), (0.2*x, -1.68, 0.22), (0.2*x, 1.68, 0.22), (0.2*x, 1.8, 0.1), (0.2*x, 1.8, -0.1)], r=0.1, segs=10) for x in [-1, 1]] + [cyl(0.15, 0.09, segs=14) | rot(90, 0, 0) | move(0.2*x, 0.95*y + 0.2*x, 0.22) for x in [-1, 1] for y in [-1, 1]])
+pipes__dark = union([slab(0.72, 0.13, 0.3, 0.03) | move(0, 1.3*y, 0.12) for y in [-1, 0, 1]])

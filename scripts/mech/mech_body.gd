@@ -65,7 +65,6 @@ var cockpit_anchor: Node3D
 ## Forearm weapons, left and right (null until mounted).
 var mounts: Array[Mount] = [null, null]
 var missile_ports: Array[Marker3D] = []
-var thrusters: Array[Node3D] = []
 var hitboxes: Dictionary = {}  ## component -> Area3D
 ## component -> the model piece wearing its damage marks (armor_plate.gdshader).
 var plates: Dictionary = {}
@@ -180,7 +179,6 @@ func build() -> void:
 			port.position = Vector3(pad.x + (float(i % 3) - 1.0) * 0.8, pad.y + 4.2 + floorf(float(i) / 3.0) * 0.8, -1.0)
 			upper_pivot.add_child(port)
 			missile_ports.append(port)
-		thrusters.append(MeshUtil.pivot("Thruster", torso_pivot, Vector3(3.5 * side, 1.5, 7.6)))
 
 	pose_arms(0.0, 0.0, 0.0)
 

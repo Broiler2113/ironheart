@@ -652,6 +652,10 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   muted grade: `GradingPreset.saturation` goes to the global `film_colour`,
   which `post_fx.gdshader` (`film`) applies to all but blood, fire, what glows
   and the console screens. Never use `Environment.adjustment_saturation`.
+- `DebrisPool.crater(at, r, burnt)` digs a hole that stays (`CraterField`: only the
+  picture is deep, never the ground's collision). A gun or a window frame gets its
+  small parts from `tools/greebles.py` when its kit is derived. The cabin's sun
+  (`Cockpit.sun_beam`) follows the light in group `sun`.
 - Broken pieces are dirty from the moment they fly: `wreck_soil` and `soil`
   (`dirt.gdshaderinc`). A material falls with its own `break_sound`,
   `fall_sound` and `land_sound` (`MaterialDef`).
@@ -697,6 +701,9 @@ script, scene and resource so they all get parsed.
 
 ## Conventions
 
+- The player only ever sees the game from the cockpit (user request): spend no work
+  on parts of the own mech that cannot be seen from there (no thruster flames, no
+  back or leg detail); judge every look from the pilot's seat.
 - Modelling (user request): a new model is made in Sculta, the tool once called
   Forma: a `.sculta` file kept with the script that uses it
   (`tools/kaiju/*.sculta`), `npx -y sculta-3d@0.5.1 eval --scene --no-strict
