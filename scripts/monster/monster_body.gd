@@ -227,7 +227,8 @@ func _build_model(stats: MonsterStats) -> void:
 			wings.append(_pivots[w])
 	for rib: StringName in [&"RibL", &"RibR"]:
 		if _pivots.has(rib):
-			(_pivots[rib] as Node3D).set_meta(&"side", -1.0 if rib == &"RibL" else 1.0)
+			var along: Vector3 = skeleton.get_bone_global_rest(skeleton.find_bone(rib)).basis.y.normalized()
+			(_pivots[rib] as Node3D).set_meta(&"hinge", along if rib == &"RibL" else -along)
 			ribs.append(_pivots[rib])
 	_pelvis_y = pelvis.position.y
 	_part_damage.resize(PARTS.size())
@@ -708,7 +709,7 @@ func pose(delta: float, gait: float, look: Vector3, stagger: float, collapse: fl
 	_core_light.light_energy = _core_glow * life * (0.35 + 1.1 * heart)
 	# The rib cage heaves with each breath.
 	for rib: Node3D in ribs:
-		rib.rotation.y = -float(rib.get_meta(&"side")) * (_core_open * 1.3 + (breath * 0.5 + 0.5) * (0.03 + 0.04 * _hurt))
+		rib.quaternion = Quaternion(rib.get_meta(&"hinge") as Vector3, _core_open * 1.3 + (breath * 0.5 + 0.5) * (0.03 + 0.04 * _hurt))
 	if skeleton:
 		_sync_skeleton()
 

@@ -15,7 +15,7 @@ thickened; with a `maw` the skin sinks into a raw cavity where the core's heart
 hangs behind two rows of ribs; with a `mouth` the lips are cut open back to the
 cheeks and set with fangs; both from parts modelled in Sculta,
 tools/kaiju/*.sculta), and export the GLB. Each vertex carries its bind
-position (UV, UV2.x), its part (UV2.y) and its bind normal (CUSTOM0, from
+position (UV, UV2.x), its part (UV2.y) and its bind normal (CUSTOM0.xyz, from
 TEXCOORD_2/3), so MasterOrganic textures, wounds and marks stay on the skin as
 it bends. Writes data/monster/models/<id>.tres (KaijuModel: hitbox radii, bone
 tips, sockets).
@@ -24,6 +24,7 @@ import bpy, bmesh, sys, json, math, os, random, shutil, tempfile
 import numpy as np
 from mathutils import Vector, Matrix, Quaternion, Euler, noise
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sculta
@@ -385,8 +386,8 @@ for b in bones:
     e.head = J[b]
     c = child_of(b, bones)
     tail = J[c] if c else tips.get(b)
-    if b in ("RibL", "RibR"):
-        tail = J[b] + Vector((0, 0, SPEC["regions"]["rib_h"] * s))
+    if b in ("RibL", "RibR") and b not in tips:  # they swing open round it
+        tail = J[b] + Vector((0, 0, 0.1 * s))
     if tail is None or (tail - J[b]).length < 1e-3:
         tail = J[b] + Vector((0, 0, 0.05 * SPEC["height"]))
     e.tail = tail
@@ -651,7 +652,8 @@ def join(parts, name):
 
 def maw(mw):
     """The skin sinks into a raw slot (`half`: across and along, `depth`; in
-    heights) with the heart at its bottom, `ribs` a side closing over it."""
+    heights) with the heart at its bottom, `ribs` a side closing over it (`bow`:
+    how far they stand out, less over a flat belly)."""
     a, b, depth = mw["half"][0] * H, mw["half"][1] * H, mw["depth"] * H
     out = Vector((0.0, core_n.y, core_n.z)).normalized()
     across = Vector((1.0, 0.0, 0.0))
@@ -696,7 +698,7 @@ def maw(mw):
             turned = Matrix((X, Y, Z)).transposed() @ Matrix.Rotation(rng.uniform(-0.2, 0.2), 3, "X")
             kind = "rib_3" if (rib, k) in [("RibR", 1), ("RibL", n - 2)] else "rib_%d" % rng.randrange(3)
             parts.append(put(kit[kind], Matrix.Translation(root) @ turned.to_4x4() @ Matrix.Scale(to.length, 4)
-                             @ Matrix.Diagonal((1.0, mw["thick"] * rng.uniform(0.85, 1.15), mw["thick"] * 0.9, 1.0)), rib))
+                             @ Matrix.Diagonal((1.0, mw["thick"] * rng.uniform(0.85, 1.15), mw["thick"] * 0.9 * mw.get("bow", 1.0), 1.0)), rib))
         pieces[rib] = (join(parts, rib), "bone")
     for v in body.data.vertices:
         q = off(v.co) + torn(v.co) * 0.6
@@ -1057,6 +1059,15 @@ def to_godot(v):
     return Vector((v.x, v.z, -v.y))
 
 
+# What is set into the skin (eyes, wounds, the mouth) does not swell with its
+# tumours: the skin holds still at its edge (CUSTOM0.w 0) and is free (1) from
+# 5 % of the height on.
+still = [v.co for n, (o, mat) in pieces.items() if mat in ("wound", "eye") or n == "Mouth" for v in o.data.vertices]
+held = KDTree(len(still))
+for i, c in enumerate(still):
+    held.insert(c, i)
+held.balance()
+
 for name, (o, mat) in pieces.items():
     print("STEP bind", name, flush=True)
     me = o.data
@@ -1084,9 +1095,13 @@ for name, (o, mat) in pieces.items():
     me.vertices.foreach_get("normal", nr)
     nr = nr.reshape(-1, 3)[vi]
     pt = np.array(vpart, dtype=np.float32)[vi]
+    free = np.ones(len(me.vertices), dtype=np.float32)
+    if mat in ("skin", "membrane"):
+        free = np.clip(np.array([held.find(v.co)[2] for v in me.vertices], dtype=np.float32) / (0.04 * H) - 0.25, 0.0, 1.0)
+        free = free * free * (3.0 - 2.0 * free)
     # Godot coords (x, z, -y); glTF export flips V, so store 1 - v.
     cols = {"bind_xy": (co[:, 0], 1.0 - co[:, 2]), "bind_z_part": (-co[:, 1], 1.0 - pt),
-            "nrm_xy": (nr[:, 0], 1.0 - nr[:, 2]), "nrm_z": (-nr[:, 1], np.zeros(nl, dtype=np.float32))}
+            "nrm_xy": (nr[:, 0], 1.0 - nr[:, 2]), "nrm_z": (-nr[:, 1], 1.0 - free[vi])}
     for n, (u, v) in cols.items():
         me.uv_layers[n].data.foreach_set("uv", np.stack([u, v], 1).ravel().astype(np.float32))
     if o.parent != rig:

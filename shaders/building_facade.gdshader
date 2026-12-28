@@ -6,8 +6,8 @@ shader_type spatial;
 
 #include "res://shaders/noise.gdshaderinc"
 
-instance uniform vec3 glass_color : source_color = vec3(0.1, 0.13, 0.17);
-instance uniform float lit_chance = 0.3;
+instance uniform vec3 glass_color : source_color, instance_index(0) = vec3(0.1, 0.13, 0.17);
+instance uniform float lit_chance : instance_index(1) = 0.3;
 uniform vec3 lit_color : source_color = vec3(1.0, 0.78, 0.45);
 // How bright lit windows are (the time of day) and the share of them still on
 // (city lights die as the fight goes on).

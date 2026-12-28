@@ -268,9 +268,11 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   MasterOrganic's horror layers (tumours, pulse, fissures, flaying,
   vessels, bruises, pustules) are `OrganicMaterialDef` fields. `PostFx`
   has a pixel filter (`Settings.pixelate`, off by default). Look-dev tokens:
-  `focus:head`, `hue:0.3`, `fly:1`. The biped's `maw` (a raw chest with ribs
-  over a glowing heart) and `mouth` (cut lips, fangs, tongue, spit) are parts
-  modelled in Sculta. A piece wears the organic material its slot in
+  `focus:head`, `hue:0.3`, `fly:1`. Every body's `maw` (a raw chest with ribs
+  over a glowing heart; `RibL`/`RibR` are its hinges) and the biped's and
+  quadruped's `mouth` (cut lips, fangs, tongue, spit) are parts modelled in
+  Sculta. CUSTOM0.w is 0 where something is set into the skin: tumours do not
+  push it off there. A piece wears the organic material its slot in
   `KaijuModel.materials` names.
 - P5d Q3 gore v2: a `FluidProfile` (`data/vfx/blood_profile.tres`,
   `oil_profile.tres`: fresh, venous, dried colour and gloss by age) colours
@@ -784,7 +786,7 @@ script, scene and resource so they all get parsed.
   ground stain's brush is made by `prewarm`: `VfxManager.GROUND_STAINS`). Medium is
   the default tier.
 - VFX: spawn named effects through `VfxManager` (`spawn`, `attach`,
-  `decal`, `blood_splat`, `blood_pool`, `oil_splat`); never instance
+  `decal`, `spray`, `oil_splat`); never instance
   particles directly.
   Particle materials keep their particles' scale (`billboard_keep_scale`;
   without it every billboard draws at 1 m).

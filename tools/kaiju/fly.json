@@ -12,6 +12,7 @@
   "tris": 110000,
   "height": 30.0,
   "joints": {
+    "RibL": [0.21, -0.35, 0.67], "RibR": [-0.21, -0.35, 0.67], "rib0": [0.21, -0.75, 0.67], "rib1": [-0.21, -0.75, 0.67],
     "Pelvis": [0, 0.55, 1.3],
     "Torso": [0, -0.35, 1.45],
     "Neck": [0, -1.3, 1.55],
@@ -49,7 +50,8 @@
   },
   "tips": {
     "Head": "snout", "Jaw": "chin", "Hand0": "finger0", "Hand1": "finger1", "Ankle0": "toe0", "Ankle1": "toe1",
-    "Tail5": "tailtip", "Wing0": "wingtip0", "Wing1": "wingtip1"
+    "Tail5": "tailtip", "Wing0": "wingtip0", "Wing1": "wingtip1",
+    "RibL": "rib0", "RibR": "rib1"
   },
   "rays": {
     "eye_l": [[0.62, -2.15, 1.6], [-1, 0, 0]],
@@ -66,6 +68,7 @@
     "eye_in": 0.2,
     "core_r": 0.06
   },
+  "maw": {"half": [0.085, 0.12], "depth": 0.06, "ribs": 6, "thick": 2.2, "bow": 0.4, "heart": 0.09, "seed": 9},
   "sever": {
     "LeftArm": ["Shoulder0", "Elbow0", 0.35, 0.25],
     "RightArm": ["Shoulder1", "Elbow1", 0.35, 0.25],

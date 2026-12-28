@@ -10,8 +10,10 @@ scene = ExtResource("2_scene")
 plan = 3
 height = 30.000
 radii = {
-&"Pelvis": 10.8814,
-&"Torso": 11.5024,
+&"RibL": 1.2000,
+&"RibR": 1.2000,
+&"Pelvis": 10.8258,
+&"Torso": 11.4469,
 &"Neck": 1.2000,
 &"Head": 10.2935,
 &"Jaw": 1.2195,
@@ -21,10 +23,10 @@ radii = {
 &"Hip1": 2.0869,
 &"Knee1": 1.4215,
 &"Ankle1": 1.0506,
-&"Shoulder0": 1.7655,
+&"Shoulder0": 1.7680,
 &"Elbow0": 2.4214,
 &"Hand0": 2.0166,
-&"Shoulder1": 1.5857,
+&"Shoulder1": 1.5860,
 &"Elbow1": 2.0218,
 &"Hand1": 1.5524,
 &"Tail0": 9.2370,
@@ -45,7 +47,9 @@ tips = {
 &"Ankle1": Vector3(26.0381, -0.0552, 34.9291),
 &"Tail5": Vector3(-0.0000, 13.6624, 29.0864),
 &"Wing0": Vector3(-36.8343, 20.0131, 35.5642),
-&"Wing1": Vector3(36.8343, 20.0131, 35.5642)
+&"Wing1": Vector3(36.8343, 20.0131, 35.5642),
+&"RibL": Vector3(-2.6673, 8.2007, -16.5119),
+&"RibR": Vector3(2.6673, 8.2007, -16.5119)
 }
 sockets = {
 &"eye_l": Vector3(-12.1100, 20.0131, -34.2940),
@@ -63,7 +67,11 @@ sockets = {
 materials = {
 &"Eye_L": &"eye",
 &"Eye_R": &"eye",
+&"RibL": &"bone",
+&"RibR": &"bone",
+&"Maw": &"wound",
 &"Core": &"core",
+&"Vessels": &"wound",
 &"Gash1_0": &"wound",
 &"Gash1_1": &"wound",
 &"Gash1_2": &"wound",

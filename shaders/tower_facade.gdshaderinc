@@ -6,7 +6,7 @@
 #include "res://shaders/dirt.gdshaderinc"
 #ifndef WRECK
 global uniform float ambient_time;
-instance uniform float fell_at = 1.0e9;  // when it came loose (GameState.shader_time)
+instance uniform float fell_at : instance_index(2) = 1.0e9;  // when it came loose (GameState.shader_time)
 #endif
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -14,7 +14,7 @@ uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, re
 uniform sampler2D orm_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D glow_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec2 cells;  // the sheet's, across and up
-instance uniform float lit_chance = 0.3;
+instance uniform float lit_chance : instance_index(1) = 0.3;
 global uniform vec2 window_light;
 global uniform float weather_wetness;
 

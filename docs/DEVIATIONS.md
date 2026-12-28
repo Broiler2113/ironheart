@@ -2318,6 +2318,22 @@ through at any point for any time."
   fangs, gums and spit are the biped's, 3.3 times as large (`unit`). `box` says
   where the inside is; `solver: EXACT` cuts the skin over the opening away too.
 
+## Open chests on every kaiju, and two old faults (2026-12-28)
+
+- Only the biped had its raw chest; the others wore the core as a flat red disc.
+  All four now have the cavity, ribs and beating heart (`maw` in their recipe),
+  with hinges of their own, so the ribs swing open in the last phase.
+- The tumours of `MasterOrganic` swell the hide by up to two metres, but not what
+  is set into it: gaps opened at eyes, mouths and wounds. The skin now holds
+  still there (CUSTOM0.w, written by `derive_kaiju.py`).
+- Some facades glowed white-hot with a red halo, by day too. A wall and its
+  windows are two surfaces of one instance; Godot numbers instance uniforms per
+  shader, so the time a wall came loose (1e9: never) was read as the share of
+  lit windows. Each value in the building shaders now has its own
+  `instance_index`; a unit test keeps it so.
+- Dawn and dusk had so much sunlit haze that the kaiju faded into it; the air is
+  a quarter as thick and glows closer round the sun.
+
 ## The reel's ten tools (user request, 2026-12-28)
 
 Looked at each for what it would add to the picture from the cockpit:

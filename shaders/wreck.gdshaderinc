@@ -14,11 +14,11 @@ global uniform float wreck_now;  // s of play
 global uniform float ambient_time;  // TIME as wreck_now was taken
 
 uniform float bend = 0.0;  // rad/m: how far its sheets and beams may curl
-instance uniform vec4 heap = vec4(1.0, 1.0, 0.0, 0.0);  // the rubble heap: its half foot (m), height, turn
-instance uniform vec4 lane = vec4(0.0);  // the one beside the building: its middle and half foot (m)
-instance uniform vec4 fit = vec4(1.0, 1.0, 1.0, 0.0);  // the grid's cell in kit cells; w: what stands wears no wound but the dam's streaks
-instance uniform vec4 look = vec4(0.5, 0.5, 0.0, 0.0);  // Building.look, whether its contents burnt it black
-instance uniform vec4 paint = vec4(1.0);  // Building.tint
+instance uniform vec4 heap : instance_index(3) = vec4(1.0, 1.0, 0.0, 0.0);  // the rubble heap: its half foot (m), height, turn
+instance uniform vec4 lane : instance_index(4) = vec4(0.0);  // the one beside the building: its middle and half foot (m)
+instance uniform vec4 fit : instance_index(5) = vec4(1.0, 1.0, 1.0, 0.0);  // the grid's cell in kit cells; w: what stands wears no wound but the dam's streaks
+instance uniform vec4 look : instance_index(6) = vec4(0.5, 0.5, 0.0, 0.0);  // Building.look, whether its contents burnt it black
+instance uniform vec4 paint : instance_index(7) = vec4(1.0);  // Building.tint
 
 const float STANDS = 1.0e8;  // an INSTANCE_CUSTOM.w beyond this: not on its way
 const float PULL = 14.0;  // Wreckage.PULL

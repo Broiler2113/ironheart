@@ -11,9 +11,9 @@ plan = 1
 height = 30.000
 radii = {
 &"Pelvis": 3.6409,
-&"Torso": 7.3284,
-&"Neck": 2.9637,
-&"Head": 2.7809,
+&"Torso": 7.2770,
+&"Neck": 3.1009,
+&"Head": 2.8003,
 &"Jaw": 1.5399,
 &"Hip0": 3.6653,
 &"Knee0": 2.4860,
@@ -31,7 +31,9 @@ radii = {
 &"Tail1": 2.1442,
 &"Tail2": 1.5038,
 &"Tail3": 0.8464,
-&"Tail4": 0.5899
+&"Tail4": 0.5899,
+&"RibL": 1.2000,
+&"RibR": 1.2000
 }
 tips = {
 &"Head": Vector3(0.0000, 17.3085, -26.4528),
@@ -45,7 +47,7 @@ tips = {
 sockets = {
 &"eye_l": Vector3(-1.9193, 20.5215, -23.3820),
 &"eye_r": Vector3(1.8544, 20.5551, -23.2567),
-&"core": Vector3(0.0000, 13.8771, -12.9680),
+&"core": Vector3(0.0000, 14.2605, -14.8072),
 &"plate_1": Vector3(-1.3743, 27.0560, -11.4912),
 &"plate_2": Vector3(0.6522, 30.1810, -7.3126),
 &"plate_3": Vector3(0.1030, 30.8099, -3.0978),
@@ -61,7 +63,11 @@ materials = {
 &"Teeth": &"tooth",
 &"Mouth": &"wound",
 &"Spit": &"spit",
+&"RibL": &"bone",
+&"RibR": &"bone",
+&"Maw": &"wound",
 &"Core": &"core",
+&"Vessels": &"wound",
 &"Gash1_0": &"wound",
 &"Gash1_1": &"wound",
 &"Gash1_2": &"wound",

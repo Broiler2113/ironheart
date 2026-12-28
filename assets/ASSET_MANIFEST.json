@@ -1794,7 +1794,7 @@
         "oga_lizardman",
         "oga_antlion_demon"
       ],
-      "sha256": "df576c1a333712c28c05c1c5a5c1fd531127153054c74d97c337bcfdf805269c"
+      "sha256": "e87be987dcd45136b8380e12aa0f292d423a273feb9c98ef826976e216f618ed"
     },
     {
       "id": "oga_spyfly",
@@ -1831,7 +1831,7 @@
       "local_paths": [
         "assets/models/monsters/kaiju_fly.glb"
       ],
-      "modifications": "tools/derive_kaiju.py with tools/kaiju/fly.json: Spy Fly body, head and front and hind legs joined, voxel-remeshed, decimated, scaled to 30 m, rigged and weighted to MonsterBody's bones (the abdomen as the tail, the proboscis as the jaw), forelegs and abdomen end cut with caps, eyes and core as copies of its own faces; the wings and middle legs kept as decimated rigid pieces; the camera rig left out; back growths are the barbed leg tips of the Antlion Demon sculpt. tools/shell_cells.py wrote into each vertex which cell of hide it belongs to and how deep the flesh under it goes (spec v2.9 6.1); the shape is unchanged.",
+      "modifications": "tools/derive_kaiju.py with tools/kaiju/fly.json: Spy Fly body, head and front and hind legs joined, voxel-remeshed, decimated, scaled to 30 m, rigged and weighted to MonsterBody's bones (the abdomen as the tail, the proboscis as the jaw), forelegs and abdomen end cut with caps, eyes as copies of its own faces; the wings and middle legs kept as decimated rigid pieces; the camera rig left out; back growths are the barbed leg tips of the Antlion Demon sculpt. The belly is sunk into a raw cavity; the ribs, heart and vessels in it are modelled for the game in Sculta (tools/kaiju/maw.sculta). tools/shell_cells.py wrote into each vertex which cell of hide it belongs to and how deep the flesh under it goes (spec v2.9 6.1); the shape is unchanged.",
       "used_in_slots": [
         "monster.plan.flyer"
       ],
@@ -1841,7 +1841,7 @@
         "oga_spyfly",
         "oga_antlion_demon"
       ],
-      "sha256": "244a2392a81d8fe953cce635a455ac524f8e01ec359b825816f19b2aab5f9ba6"
+      "sha256": "757da1f5316b0a68f0a01dd35eed003aea29e461d0eb11c27f06f9384ff4896a"
     },
     {
       "id": "oga_tortoise",
@@ -1878,7 +1878,7 @@
       "local_paths": [
         "assets/models/monsters/kaiju_tortoise.glb"
       ],
-      "modifications": "tools/derive_kaiju.py with tools/kaiju/tortoise.json: the upright Tortoise sculpt voxel-remeshed, decimated, rigged and weighted to MonsterBody's bones, then posed onto all fours (torso tipped forward, arms as forelegs, hind legs crouched, head shrunk and lowered) and that pose baked in as its rest, scaled to 30 m; forelegs and tail end cut with caps, eyes and core as copies of its own faces; back growths, tusks and brow horns are the barbed leg tips of the Antlion Demon sculpt. tools/shell_cells.py wrote into each vertex which cell of hide it belongs to and how deep the flesh under it goes (spec v2.9 6.1); the shape is unchanged.",
+      "modifications": "tools/derive_kaiju.py with tools/kaiju/tortoise.json: the upright Tortoise sculpt voxel-remeshed, decimated, rigged and weighted to MonsterBody's bones, then posed onto all fours (torso tipped forward, arms as forelegs, hind legs crouched, head shrunk and lowered) and that pose baked in as its rest, scaled to 30 m; forelegs and tail end cut with caps, eyes as copies of its own faces; back growths, tusks and brow horns are the barbed leg tips of the Antlion Demon sculpt. The chest is sunk into a raw cavity; the ribs, heart and vessels in it are modelled for the game in Sculta (tools/kaiju/maw.sculta). The mouth is cut open to the cheeks; its gape and tongue are modelled in Sculta (tools/kaiju/tortoise_mouth.sculta), its fangs, gums and spit are the biped's. tools/shell_cells.py wrote into each vertex which cell of hide it belongs to and how deep the flesh under it goes (spec v2.9 6.1); the shape is unchanged.",
       "used_in_slots": [
         "monster.plan.quadruped"
       ],
@@ -1888,7 +1888,7 @@
         "oga_tortoise",
         "oga_antlion_demon"
       ],
-      "sha256": "8c77bbf78b9c7aa2c7641a5ccf7b8a952406f138125e95a00d57e397cdb875f4"
+      "sha256": "f04147fe7307d4d521d9b03a9f155d6494ada1996df61f8b6de1f019a1d57ced"
     },
     {
       "id": "oga_scorpion",
@@ -1925,7 +1925,7 @@
       "local_paths": [
         "assets/models/monsters/kaiju_naga.glb"
       ],
-      "modifications": "tools/derive_kaiju.py with tools/kaiju/naga.json: the Antlion Demon's upper body cut at the waist (capped); the Scorpion's plated abdomen and segmented tail cut from its body and laid along an S-shaped path on the ground as the serpent body (tapering width, stinger raised at its end); fused by a voxel remesh, decimated, rigged and weighted to MonsterBody's bones with the body and tail as one chain, posed (torso hunched, arms reaching) and scaled to 47 m; arms and body end cut with caps, eyes and core as copies of its own faces; back growths, tusks, horns, talons, dorsal spines and side claws are the barbed leg tips of the Antlion Demon. tools/shell_cells.py wrote into each vertex which cell of hide it belongs to and how deep the flesh under it goes (spec v2.9 6.1); the shape is unchanged.",
+      "modifications": "tools/derive_kaiju.py with tools/kaiju/naga.json: the Antlion Demon's upper body cut at the waist (capped); the Scorpion's plated abdomen and segmented tail cut from its body and laid along an S-shaped path on the ground as the serpent body (tapering width, stinger raised at its end); fused by a voxel remesh, decimated, rigged and weighted to MonsterBody's bones with the body and tail as one chain, posed (torso hunched, arms reaching) and scaled to 47 m; arms and body end cut with caps, eyes as copies of its own faces; back growths, tusks, horns, talons, dorsal spines and side claws are the barbed leg tips of the Antlion Demon. The chest is sunk into a raw cavity; the ribs, heart and vessels in it are modelled for the game in Sculta (tools/kaiju/maw.sculta). tools/shell_cells.py wrote into each vertex which cell of hide it belongs to and how deep the flesh under it goes (spec v2.9 6.1); the shape is unchanged.",
       "used_in_slots": [
         "monster.plan.serpentine"
       ],
@@ -1935,7 +1935,7 @@
         "oga_antlion_demon",
         "oga_scorpion"
       ],
-      "sha256": "c68ffe1c8e2bc743f66f3c138a323989088ff6db2fa20a2f4dec6ad63018e4ff"
+      "sha256": "748468ebaf2b2c664fc558ab2787643e297a250c2cd5aae5385228f2f265d94a"
     },
     {
       "id": "oga_blood_exilegl",

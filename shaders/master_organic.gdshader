@@ -274,18 +274,19 @@ void vertex() {
 		skin_rot = mat3(1.0);
 	}
 	tumor_h = 0.0;
+	float free = skinned ? CUSTOM0.w : 1.0;  // 0 where an eye, a wound or the mouth is set into the skin
 	if (tumor_amount > 0.0 || pulse_swell > 0.0) {
 		float bt = beat(TIME * pulse_rate + seed) * life;
 		if (tumor_amount > 0.0) {
 			// Push the lumps out and tilt the bind normal down their slopes.
-			tumor_h = tumor_field(obj_pos);
+			tumor_h = tumor_field(obj_pos) * free;
 			float e = 0.12 / tumor_scale;
 			vec3 g = vec3(tumor_field(obj_pos + vec3(e, 0.0, 0.0)), tumor_field(obj_pos + vec3(0.0, e, 0.0)),
-				tumor_field(obj_pos + vec3(0.0, 0.0, e))) - tumor_h;
+				tumor_field(obj_pos + vec3(0.0, 0.0, e))) * free - tumor_h;
 			g *= tumor_amount / e;
 			obj_nrm = normalize(obj_nrm - (g - obj_nrm * dot(g, obj_nrm)));
 		}
-		VERTEX += normalize(NORMAL) * (tumor_amount * tumor_h * (1.0 + 0.12 * bt) + pulse_swell * bt);
+		VERTEX += normalize(NORMAL) * (tumor_amount * tumor_h * (1.0 + 0.12 * bt) + pulse_swell * bt * free);
 	}
 	shell = vec3(0.0);
 	wing = 0.0;

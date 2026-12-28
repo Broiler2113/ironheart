@@ -31,7 +31,7 @@ static func build(parent: Node3D) -> Dictionary:
 	env.fog_sky_affect = 0.25
 	env.volumetric_fog_density = 0.001
 	env.volumetric_fog_length = AIR
-	env.volumetric_fog_anisotropy = 0.45
+	env.volumetric_fog_anisotropy = 0.65
 	env.volumetric_fog_ambient_inject = 1.0
 	env.ssao_radius = 3.0
 	env.ssao_intensity = 2.2

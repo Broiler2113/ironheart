@@ -11,7 +11,7 @@
 #include "res://shaders/dirt.gdshaderinc"
 #ifndef WRECK
 global uniform float ambient_time;
-instance uniform float fell_at = 1.0e9;  // when it came loose (GameState.shader_time)
+instance uniform float fell_at : instance_index(2) = 1.0e9;  // when it came loose (GameState.shader_time)
 #endif
 #include "res://shaders/caustics.gdshaderinc"
 
