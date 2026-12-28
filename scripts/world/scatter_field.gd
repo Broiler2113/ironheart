@@ -219,6 +219,7 @@ func _add_slot(d: ScatterDef, key: Vector2i, prepared: Array) -> int:
 		for g: int in slot.starts.size():
 			var to: int = slot.starts[g + 1] if g + 1 < slot.starts.size() else slot.crushed.size()
 			var near := _drawn(d, TreeKit.mesh(biome), (prepared[1] as PackedFloat32Array).slice(slot.starts[g] * 12, to * 12))
+			near.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # its far cards do (`foliage`)
 			near.visibility_range_end = TreeKit.reach(GROVE)
 			slot.groves.append(near)
 			slot.mmi.add_child(near)  # shown and hidden with it

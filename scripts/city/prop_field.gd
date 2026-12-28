@@ -69,8 +69,9 @@ func build() -> void:
 		var list: Array[Prop] = groups[key]
 		var st: PropStats = list[0].stats
 		var lamp: bool = st.kind == PropStats.Kind.LAMP
-		var on: MultiMesh = _tile(list, _mesh_for(list[0], true), st.casts_shadow)
-		var off: MultiMesh = _tile(list, _mesh_for(list[0], false), st.casts_shadow) if lamp or st.kind == PropStats.Kind.TREE else null
+		var tree: bool = st.kind == PropStats.Kind.TREE  # its far cards cast its shadow (`foliage`)
+		var on: MultiMesh = _tile(list, _mesh_for(list[0], true), st.casts_shadow and not tree)
+		var off: MultiMesh = _tile(list, _mesh_for(list[0], false), st.casts_shadow) if lamp or tree else null
 		if lamp:
 			off.visible_instance_count = 0  # no draw call until a lamp goes dark (Prop.set_lit)
 		for i: int in list.size():

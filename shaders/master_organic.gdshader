@@ -425,7 +425,10 @@ void fragment() {
 		vec3 fq = obj_pos * fissure_scale;
 		vec3 warp = vec3(noise(fq * 0.7 + 3.0), noise(fq * 0.7 + 11.0), noise(fq * 0.7 + 19.0)) - 0.5;
 		vec2 vd = voronoi(fq + warp * 1.4 + vec3(seed * 5.0), to_c, ch);
-		float edge = vd.y - vd.x + (detail - 0.5) * 0.09;
+		float edge = vd.y - vd.x;
+		// How steeply the crack goes in: one that runs along under the hide would be a pool of light.
+		float steep = length(vec2(dFdx(edge), dFdy(edge))) / max(length(vec2(length(dFdx(fq)), length(dFdy(fq)))), 1e-5);
+		edge += (detail - 0.5) * 0.09;
 		float mask = smoothstep(1.0 - fissure_amount, 1.15 - fissure_amount, noise(p * 0.55 + 51.0) + tumor_h * 0.25);
 		float w = mix(0.03, 0.22, noise(fq * 1.7 + 53.0)) * mask * smoothstep(0.38, 0.62, noise(fq * 2.3 + 57.0));
 		float crack = 1.0 - smoothstep(w * 0.45, w, edge);
@@ -448,7 +451,7 @@ void fragment() {
 		col = mix(col, mix(vec3(0.05, 0.035, 0.03), raw, gore), fis_open);
 		// What glows down there shows in stretches, duller at its edges.
 		float deep = 1.0 - smoothstep(0.0, w * 0.4, edge);
-		deep *= deep * crack * smoothstep(0.05, 0.14, w) * smoothstep(0.4, 0.75, noise(p * 1.9 + 71.0));
+		deep *= deep * crack * smoothstep(0.8, 1.5, steep) * smoothstep(0.05, 0.14, w) * smoothstep(0.4, 0.75, noise(p * 1.9 + 71.0));
 		emit += vein_color * fissure_glow * by_night * deep * mix(1.0, 0.25 + 1.5 * bt, pulse_glow) * (0.4 + 1.2 * detail);
 	}
 	// Pustules: glossy domes, yellow at the head, inflamed at the base; a

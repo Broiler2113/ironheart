@@ -5,7 +5,8 @@ render_mode cull_disabled;
 // the crown, times a prop's tint (char); COLOR.a is 1 on leaves: they take
 // the season's colour, let light through and shiver. Trees lean with the
 // wind, more the higher up. Each tree is drawn whole nearer than
-// `tree_detail` and as its far cards past it, dithered into each other.
+// `tree_detail` and as its far cards past it, dithered into each other. The
+// cards cast every tree's shadow (the whole trees cast none: twice the woods).
 
 global uniform vec3 weather_wind;  // m/s (WeatherView)
 global uniform float weather_wetness;
@@ -26,7 +27,7 @@ varying flat float v_keep;
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
 	float far = clamp((distance(root.xz, MAIN_CAM_INV_VIEW_MATRIX[3].xz) - tree_detail) / BAND + 0.5, 0.0, 1.0);
-	v_keep = always || (CAMERA_VISIBLE_LAYERS & IN_MIRROR) != 0u ? 1.0 : (stand_in ? far : 1.0 - far);
+	v_keep = always || IN_SHADOW_PASS || (CAMERA_VISIBLE_LAYERS & IN_MIRROR) != 0u ? 1.0 : (stand_in ? far : 1.0 - far);
 	if (v_keep <= 0.0) {
 		VERTEX = vec3(0.0);  // nothing to draw
 	} else {

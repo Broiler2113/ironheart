@@ -689,11 +689,12 @@ func pose(delta: float, gait: float, look: Vector3, stagger: float, collapse: fl
 		# Folded back as sculpted on the ground, spread out to fly.
 		wings[i].rotation = Vector3(0.0, side * flap * 0.75, side * beat + stagger * 0.4 + collapse * 0.6)
 	# At rest the tail lies curled to one side; now and then it swings over to the other.
-	var curl: float = motion.tail_curl * clampf(sin(_t * 0.1 + _skin_seed) * 3.0, -1.0, 1.0) * (1.0 - minf(absf(_act[Act.TAIL]), 1.0))
+	var rests: float = 1.0 - minf(absf(_act[Act.TAIL]), 1.0)
+	var curl: float = motion.tail_curl * clampf(sin(_t * 0.1 + _skin_seed) * 3.0, -1.0, 1.0) * rests
 	for i: int in tail.size():
 		var sway: float = curl + sin(_t * 0.9 - float(i) * 0.6) * (0.08 + 0.06 * gait)
 		var lag: float = _tail_off * float(i + 1) / float(tail.size())
-		tail[i].rotation = Vector3(collapse * 0.04, sway + lag + _act[Act.TAIL] * (0.28 + 0.03 * float(i)), 0.0)
+		tail[i].rotation = Vector3(collapse * 0.04 - motion.tail_lift * rests * (1.0 - collapse), sway + lag + _act[Act.TAIL] * (0.28 + 0.03 * float(i)), 0.0)
 	neck.rotation = Vector3(stagger * 0.3 + collapse * 0.45 - _act[Act.REAR] * 0.3 + _act[Act.LUNGE] * 0.35 - _head_kick + rage * 0.1,
 		_act[Act.THRASH] * 0.6, _act[Act.THRASH] * 0.3)
 	jaw.rotation.x = -_jaw

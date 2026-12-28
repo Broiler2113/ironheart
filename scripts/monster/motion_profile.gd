@@ -25,6 +25,8 @@ extends Resource
 @export var tail_hz: float
 ## How far each tail joint bends aside at rest (rad): the tail lies in a curl.
 @export var tail_curl: float
+## How far each tail joint lifts at rest (rad), for a sculpt whose tail hangs between its legs.
+@export var tail_lift: float
 ## How far the head wanders (rad) while the monster stands idle.
 @export var idle_look: float
 
