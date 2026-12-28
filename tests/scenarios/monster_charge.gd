@@ -1,7 +1,7 @@
 extends Scenario
 ## M7: the monster charges through a low building in its path. Every cell in
 ## its corridor over the ground floor is destroyed, not all of the ground floor's far ends are, and
-## nothing stops or stuns it. Then a tall building met at full speed stops
+## nothing stops or stuns it (concrete: a low steel hall would come down whole, Building._gives_way). Then a tall building met at full speed stops
 ## and stuns it before it gets through. Last, the phase 2 transition smashes
 ## the nearest building and sets the arena burning.
 
@@ -19,7 +19,7 @@ func run() -> void:
 			charge = a
 	Events.monster_staggered.connect(func(_c: bool) -> void: staggers += 1)
 
-	var low: Building = _add(city, "warehouse", 12, 4, 3, Vector3(0.0, 0.0, 40.0))
+	var low: Building = _add(city, "residential", 12, 4, 3, Vector3(0.0, 0.0, 40.0))
 	check(low.collision_layer == Layers.LOW_BUILDINGS, "the first building is low (%.0f m)" % low.height())
 	while monster.ai.brain.state != MonsterBrain.State.REPOSITION:
 		await get_tree().physics_frame
