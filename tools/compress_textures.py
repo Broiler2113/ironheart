@@ -2,7 +2,7 @@
 """Puts the models' textures into block compression in video memory.
 
 Godot extracts a model's textures uncompressed: four to eight times the memory
-they need. Run this after importing a newly derived model, then import again.
+they need (a *_palette is a table read texel by texel: left as it is). Run this after importing a newly derived model, then import again.
 The cockpit's, seen from a metre away, get the finer kind (BC7).
 --check (check_assets.sh) only names those that are not compressed.
 """
@@ -19,7 +19,7 @@ def main() -> int:
         for name in files:
             path = os.path.join(base, name)
             text = open(path, encoding="utf-8").read() if name.endswith(".import") else ""
-            if 'importer="texture"' not in text or "compress/mode=2" in text:
+            if 'importer="texture"' not in text or "compress/mode=2" in text or "_palette." in name:
                 continue
             left += 1
             if "--check" in sys.argv:
