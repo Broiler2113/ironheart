@@ -308,7 +308,7 @@ func _wake(center: Vector3, radius: float, speed: float, n: int, small_only: boo
 	if f != _woken_frame:
 		_woken_frame = f
 		_woken = 0
-	n = mini(n, mini(cap - _order.size(), cfg.wake_per_frame - _woken))
+	n = mini(n, mini(cap - _order.size() - reserved, cfg.wake_per_frame - _woken))
 	if n <= 0 or speed <= 0.0:
 		return 0
 	var c: Vector3 = to_local(center)

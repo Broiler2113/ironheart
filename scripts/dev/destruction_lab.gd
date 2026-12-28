@@ -11,6 +11,7 @@ extends Node3D
 ## base:<share> (its ground columns from the left on). It ends with the
 ## metrics of the spec's validators, headless too. `kaiju=<seed>` or `mech=1`
 ## [walk=<x>:<z>:<to x>:<to z>] sends one through it, the mech seen from its seat.
+## `next=<kind>:<x>:<z>:<floors>:<nx>:<nz>[,…]` puts up others round it.
 
 const KINDS: Array[String] = ["residential", "tower_glass", "tower_stone", "tower_fins", "house", "office", "warehouse", "highway", "shed", "stack", "landmark"]
 const TIERS: Dictionary = {
@@ -55,6 +56,9 @@ func _ready() -> void:
 	add_child(layer)
 	_kind = maxi(KINDS.find(str(args.get("kind", "residential"))), 0)
 	put_up(int(args.get("seed", 5)), int(args.get("floors", 0)), str(args.get("cells", "")))
+	for other: String in str(args.get("next", "")).split(",", false):
+		var o: PackedStringArray = other.split(":")
+		_build(o[0], Vector3(float(o[1]), 0.0, float(o[2])), Vector3i(int(o[4]), int(o[3]), int(o[5])), 7)
 	var h: float = building.height()
 	cam.look_at_from_position(Vector3(h * 0.45 + 14.0, h * 0.35 + 6.0, h * 0.95 + 42.0), Vector3(0.0, h * 0.45, 0.0))
 	if args.has("cam"):
@@ -127,11 +131,15 @@ func put_up(sd: int, floors: int = 0, cells: String = "") -> void:
 		n = Vector2i(16, arch.footprint_min)
 	if cells != "":
 		n = Vector2i(int(cells.get_slice(":", 0)), int(cells.get_slice(":", 1)))
-	building = Building.new()
-	city.add_child(building)
-	building.setup({"archetype": arch, "pos": Vector3.ZERO, "nx": n.x, "nz": n.y, "seed": sd, "rot": 0.0,
-		"ny": floors if floors > 0 else floori((arch.floors_min + arch.floors_max) * 0.5)}, city.layout, city)
-	city.join(building)
+	building = _build(KINDS[_kind], Vector3.ZERO, Vector3i(n.x, floors if floors > 0 else floori((arch.floors_min + arch.floors_max) * 0.5), n.y), sd)
+
+
+func _build(kind: String, at: Vector3, n: Vector3i, sd: int) -> Building:
+	var b := Building.new()
+	city.add_child(b)
+	b.setup({"archetype": load("res://data/city/building_archetype_%s.tres" % kind), "pos": at, "nx": n.x, "nz": n.z, "seed": sd, "rot": 0.0, "ny": n.y}, city.layout, city)
+	city.join(b)
+	return b
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -200,9 +208,13 @@ func report() -> String:
 	var bins: Array[int] = [0, 0, 0, 0, 0, 0]
 	for l: float in long:
 		bins[clampi(floori(log(maxf(l, 0.01) / 0.3) / log(2.0)) + 1, 0, 5)] += 1
+	var others: String = ""
+	for b: Building in city.buildings:
+		if b != building:
+			others += "\nbeside: " + b.debug_line()
 	return "%s  %.0f m\nstages %s\nfall %.1f s (from %.2f to %.2f)\npieces %d, median %.2f m, longest %.2f m; <.3 .6 1.2 2.4 4.8 more: %s" % [
 		building.debug_line(), building.height(), " | ".join(stages), fell.y - fell.x if fell.x < INF else 0.0, minf(fell.x, 999.0), fell.y,
-		long.size(), long[floori(long.size() * 0.5)] if not long.is_empty() else 0.0, long[-1] if not long.is_empty() else 0.0, bins]
+		long.size(), long[floori(long.size() * 0.5)] if not long.is_empty() else 0.0, long[-1] if not long.is_empty() else 0.0, bins] + others
 
 
 func _run(args: Dictionary) -> void:

@@ -151,6 +151,53 @@ func test_a_falling_part_crushes_what_stands_under_it() -> void:
 	assert_gt(b.rubble_height, 0.3, "that lie there")
 
 
+func _block(city: City, x: float, ny: int) -> Building:
+	var b := Building.new()
+	city.add_child(b)
+	b.setup({"archetype": load("res://data/city/building_archetype_residential.tres"), "pos": Vector3(x, 0.0, 0.0), "nx": 4, "nz": 4, "ny": ny, "seed": 3, "rot": 0.0},
+		city.layout, city)
+	city.join(b)
+	return b
+
+
+func test_what_falls_on_a_building_breaks_it_by_its_weight_and_speed() -> void:
+	var city: City = _city()
+	var lost: Array[int] = []
+	for blow: Vector2 in [Vector2(1.0, 4.0), Vector2(1.0, 12.0), Vector2(6.0, 12.0)]:  # cells' weight, m/s
+		var b: Building = _block(city, 900.0 + lost.size() * 80.0, 8)
+		var was: int = b.grid.alive_count
+		var spent: float = b.rammed(PackedVector3Array([b.to_global(b.grid.center(b.grid.idx(0, 5, 1)))]), Vector3(blow.y, 0.0, 0.0), b.cell_mass() * blow.x)
+		assert_lte(spent, 0.5 * b.cell_mass() * blow.x * blow.y * blow.y + 1.0, "it breaks no more than its energy pays for")
+		lost.append(was - b.grid.alive_count)
+	assert_eq(lost[0], 0, "a slow lump cracks a room")
+	assert_gt(lost[1], 0, "a fast one breaks it")
+	assert_gt(lost[2], lost[1], "with a section behind it, it goes on into the next")
+
+
+func test_a_tower_falls_to_the_side_it_was_cut_on_and_onto_its_neighbour() -> void:
+	var city: City = _city()
+	var tall: Building = _block(city, 900.0, 14)
+	var low: Building = _block(city, 900.0 - tall.footprint_size().x - 8.0, 7)
+	var there: int = low.grid.alive_count
+	for y: int in 2:
+		for z: int in tall.grid.nz:
+			for x: int in 2:
+				tall.grid.kill(tall.grid.idx(x, y, z))
+	var upper := PackedInt32Array()
+	for i: int in tall.grid.size():
+		if tall.grid.is_alive(i):
+			upper.append(i)
+	WorkScheduler.enabled = false
+	tall.collapse(upper)
+	var f: int = 0
+	while tall.is_busy() and f < 2400:
+		tall._physics_process(1.0 / 60.0)
+		f += 1
+	WorkScheduler.enabled = true
+	assert_eq(tall.falling.size(), 0, "it came down")
+	assert_lt(low.grid.alive_count, floori(there * 0.8), "and took a good part of the other with it")
+
+
 func test_distance_delay() -> void:
 	assert_almost_eq(ImpactDirector.compute_distance_delay(0.0), 0.0, 0.0001)
 	assert_almost_eq(ImpactDirector.compute_distance_delay(1000.0), 1000.0 / (343.0 * 4.0), 0.005)

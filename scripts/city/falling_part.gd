@@ -6,11 +6,14 @@ extends Node3D
 ## breaking as many of the floors that stand below it as its own weight does
 ## (MaterialDef.crush), or it turns over the edge of what still holds one side,
 ## breaks in two and falls along the street. Whatever of it strikes goes to
-## bits there (Wreckage).
+## bits there (Wreckage), and breaks what it strikes: the street, the floors
+## below, another building (Building.rammed), which may come down in its turn.
 
 const SPLIT: float = 0.42  ## rad of lean at which a tall one breaks in two, its parts again a little later
 const TALL: int = 8  ## floors, to break
 const EARLY: float = 9.0  ## m above the crush at which a wall may already burst out
+const BROKEN: float = 0.35  ## share of what strikes that goes to bits; the rest comes off in stretches of up to 2 x 2 cells
+const DEPTH: float = 6.0  ## cells whose weight pushes behind each that strikes a building, at most
 const STEP: float = 2.0  ## m it may move before all its cells are looked at again
 
 
@@ -24,11 +27,11 @@ class Band:
 	var early: PackedFloat32Array = PackedFloat32Array()  ## per cell: m before it strikes that it bursts
 	var left: int = 0
 	var slack: float = 0.0  ## m until one of its cells can strike
-	var stopped: bool = false  ## it leant on another building
 
 
 var building: Building = null
 var bands: Array[Band] = []  ## lowest first
+var others: Array[Building] = []  ## others it can fall on
 var middle: Vector3 = Vector3.ZERO  ## its own, in the building
 var waiting: int = 0  ## bands still to be taken from the building
 var delay: float = 0.0  ## s until it lets go
@@ -67,6 +70,7 @@ func setup(b: Building, box: AABB, wait: float, p_pull: float, tip: Dictionary, 
 	if tip.is_empty():
 		spin = (0.12 if b.structure != null and b.structure.ductility > 0.0 else 0.06) * b._rng.randf_range(0.5, 1.5)
 	_columns()
+	_look_round()
 
 
 func _columns() -> void:
@@ -107,6 +111,8 @@ func step(delta: float) -> void:
 			hinge["hinge"] -= Vector3(0.0, drop, 0.0)
 			position.y -= drop
 			by = drop
+			if drop <= 0.0:
+				vel = Vector3.ZERO  # it stands on it
 		spin = minf(spin + 1.5 * Wreckage.PULL / _long * (0.12 + sin(lean)) * delta, 0.9)
 		var r := Basis(axis, spin * delta)
 		var to: Vector3 = (hinge["hinge"] as Vector3) + r * (position - (hinge["hinge"] as Vector3))
@@ -147,9 +153,10 @@ func _strike(moved: float) -> void:
 		var t0: int = Time.get_ticks_usec()
 		var xf: Transform3D = transform * band.node.transform
 		var reach: float = absf(xf.basis.x.y) * high.x + absf(xf.basis.y.y) * high.y + absf(xf.basis.z.y) * high.z
-		var slack: float = STEP
-		var was: int = band.left
-		var hit: bool = _meets_another(band, xf)
+		band.slack = STEP
+		var near: Array[Array] = _beside(band, xf)
+		var blows: Dictionary[Building, PackedVector3Array] = {}
+		var pivot: Vector3 = hinge["hinge"] if not hinge.is_empty() else position
 		for k: int in band.at.size():
 			if band.held[k].is_empty():
 				continue
@@ -164,23 +171,39 @@ func _strike(moved: float) -> void:
 					_tops[c] -= 1
 				rests = float(_tops[c] + 1) * g.cell.y if _tops[c] >= 0 else building.rubble_height * 0.6
 			var clear: float = p.y - reach - rests - band.early[k] * minf(-vel.y * 0.1, 1.0)
-			if clear > 0.0 and not hit:
-				slack = minf(slack, clear)
+			var v: Vector3 = vel + (axis * spin).cross(p - pivot)
+			var met: Building = _runs_into(near, p, v) if not near.is_empty() else null
+			if met:
+				if not blows.has(met):
+					blows[met] = PackedVector3Array()
+			elif clear > 0.0:
+				band.slack = minf(band.slack, clear)
 				continue
-			_shatter(band, k, xf)
+			var n: int = _shatter(band, k, xf)
 			_spread = AABB(p, Vector3.ZERO) if _down == 0 else _spread.expand(p)
-			_at += p
-			_down += 1
-			if c >= 0 and _tops[c] >= 0 and floors > 1:
-				_hits[c] += crush
-				if _hits[c] >= 1.0:
+			_at += p * n
+			_down += n
+			_crushed += n
+			for one: int in (n if met else 0):
+				blows[met].append(building.to_global(p + v.normalized() * high))
+			if met == null and c >= 0 and _tops[c] >= 0 and floors > 1:
+				_hits[c] += crush * n
+				while _hits[c] >= 1.0 and _tops[c] >= 0:
 					_hits[c] -= 1.0
 					var under: int = g.idx(x, _tops[c], z)
 					g.kill(under)
 					killed.append(under)
 					last = p
-		band.slack = slack
-		_crushed += was - band.left
+					while _tops[c] >= 0 and not g.is_alive(g.idx(x, _tops[c], z)):
+						_tops[c] -= 1
+		for met: Building in blows:
+			var all: float = bands.reduce(func(sum: float, b: Band) -> float: return sum + b.left, float(blows[met].size()))
+			var v: Vector3 = vel + (axis * spin).cross(xf * band.box.get_center() - pivot)
+			var behind: float = clampf(all / float(blows[met].size()), 1.0, DEPTH)
+			var spent: float = met.rammed(blows[met], building.global_basis * v, building.cell_mass() * behind)
+			var slowed: float = sqrt(maxf(1.0 - spent / maxf(0.5 * all * building.cell_mass() * v.length_squared(), 1.0), 0.25))
+			vel *= slowed
+			spin *= slowed
 		WorkScheduler.charge(&"wreck", Time.get_ticks_usec() - t0)
 		if band.left == 0:
 			band.node.queue_free()
@@ -205,22 +228,57 @@ func _strike(moved: float) -> void:
 		_down = 0
 
 
-## Cell `k` of a band goes to bits where it is.
-func _shatter(band: Band, k: int, xf: Transform3D) -> void:
+## Cell `k` of a band breaks where it is, its walls and floors often in one
+## with those of the cells beside it and above. How many cells that empties.
+func _shatter(band: Band, k: int, xf: Transform3D) -> int:
+	var was: int = band.left
 	var hard: float = clampf((absf(vel.y) + spin * _long) * 0.05, 0.4, 1.6)
 	var rng: RandomNumberGenerator = building._rng
 	var out: Vector3 = (xf * band.at[k] - xf * band.box.get_center()) * Vector3(1.0, 0.0, 1.0)
-	for h: Array in band.held[k]:
-		(band.meshes[h[0]] as MultiMesh).set_instance_transform(h[1] as int, Building.HIDDEN)
+	while not band.held[k].is_empty():
+		var h: Array = band.held[k][-1]
+		var piece: String = building._piece_name(h[0] as int)
+		var flat: bool = piece in Wreckage.SLABS
 		# Of its floors every third shows: the others are the heap, and would never be seen.
 		if not bool(h[4]) and rng.randf() > 0.34:
+			_take(band, k, h)
 			continue
-		var at: Transform3D = xf * (h[2] as Transform3D)
-		at.basis = at.basis.orthonormalized()
 		var v: Vector3 = (out.normalized() * rng.randf_range(1.5, 9.0) + Vector3.UP * rng.randf_range(0.0, 4.0)) * hard + vel * Vector3(0.6, 0.0, 0.6)
-		building._wreckage().burst(building._piece_name(h[0] as int), at, h[3] as float, building.global_basis * v, 0.0)
-	band.held[k].clear()
-	band.left -= 1
+		var n := Vector2i.ZERO
+		if (flat or piece in Wreckage.WALLS) and rng.randf() > BROKEN:
+			n = Vector2i(1 + int(rng.randf() < 0.55), 1 + int(rng.randf() < 0.4))
+		var turn: Basis = (h[2] as Transform3D).basis
+		var along: Vector3 = turn.x * building.grid.cell.x
+		var up: Vector3 = turn.z * building.grid.cell.z if flat else Vector3.UP * building.grid.cell.y
+		for a: int in maxi(n.x, 1):
+			for b: int in maxi(n.y, 1):
+				var j: int = k if a + b == 0 else _cell_at(band, band.at[k] + along * a + up * b)
+				if j < 0:
+					continue
+				for g: Array in band.held[j]:
+					if g[0] != h[0] and not (piece in Wreckage.WALLS and building._piece_name(g[0] as int) in Wreckage.WALLS) or not (g[2] as Transform3D).basis.is_equal_approx(turn):
+						continue
+					_take(band, j, g)
+					var at: Transform3D = xf * (g[2] as Transform3D)
+					at.basis = (xf.basis * turn).orthonormalized()
+					building._wreckage().burst(building._piece_name(g[0] as int), at, h[3] as float, building.global_basis * v, 0.0,
+						Vector2i(n.x - 1 - 2 * a, n.y - 1 - 2 * b) if n != Vector2i.ZERO else Wreckage.ALONE)
+					break
+	return was - band.left
+
+
+## The live cell of a band whose middle is at `p`, or -1.
+func _cell_at(band: Band, p: Vector3) -> int:
+	for j: int in band.at.size():
+		if not band.held[j].is_empty() and band.at[j].distance_squared_to(p) < 0.25:
+			return j
+	return -1
+
+
+func _take(band: Band, k: int, h: Array) -> void:
+	(band.meshes[h[0]] as MultiMesh).set_instance_transform(h[1] as int, Building.HIDDEN)
+	band.held[k].erase(h)
+	band.left -= int(band.held[k].is_empty())
 
 
 ## Someone's limb is in its way (a ball in the building's space): what it meets
@@ -237,29 +295,47 @@ func touch(p: Vector3, r: float) -> int:
 			continue
 		for k: int in band.at.size():
 			if not band.held[k].is_empty() and ((q - band.at[k]).abs() - building.grid.cell * 0.5).max(Vector3.ZERO).length_squared() < r * r:
-				_shatter(band, k, xf)
-				n += 1
+				n += _shatter(band, k, xf)
 	return n
 
 
-## It leans on its neighbour: that one takes the blow, and this band ends there.
-func _meets_another(band: Band, xf: Transform3D) -> bool:
-	if lean < 0.15 or band.stopped:
-		return false
-	var q := PhysicsPointQueryParameters3D.new()
-	q.position = building.global_transform * (xf * (band.box.get_center() + (xf.basis.inverse() * axis.cross(Vector3.UP)) * band.box.size.x * 0.4))
-	q.collision_mask = Layers.BUILDINGS
-	q.exclude = [building.get_rid()]
-	for r: Dictionary in get_world_3d().direct_space_state.intersect_point(q, 1):
-		var other: Building = r["collider"] as Building
-		if other == null or other == building:
+## The buildings it can reach.
+func _look_round() -> void:
+	var far: float = building.footprint_size().length() * 0.5 + building.height()
+	for b: Building in building.city.buildings:
+		if b != building and is_instance_valid(b) and b.global_position.distance_to(building.global_position) < far + b.footprint_size().length() * 0.5:
+			others.append(b)
+
+
+## Those of them a band is at: [building, from this one's space into its].
+## The band's slack ends where the next one begins.
+func _beside(band: Band, xf: Transform3D) -> Array[Array]:
+	var out: Array[Array] = []
+	var mid: Vector3 = xf * band.box.get_center()
+	var r: float = band.box.size.length() * 0.5
+	for b: Building in others:
+		if not is_instance_valid(b) or b.grid.alive_count == 0:
 			continue
-		var info := DamageInfo.make(float(band.at.size()) * building.layout.collapse_damage_per_cell * 10.0, DamageInfo.Type.KINETIC, q.position, building.global_basis * axis.cross(Vector3.UP), building)
-		info.radius = building.grid.cell.x * 1.8
-		Combat.hit(other, info)
-		band.stopped = true
-		return true
-	return false
+		var into: Transform3D = b.global_transform.affine_inverse() * building.global_transform
+		var half := Vector3(b.footprint_size().x, b.height(), b.footprint_size().y) * 0.5
+		var d: float = ((into * mid - Vector3(0.0, half.y, 0.0)).abs() - half).max(Vector3.ZERO).length() - r
+		if d <= 0.0:
+			out.append([b, into])
+		band.slack = minf(band.slack, maxf(d, 0.7))
+	return out
+
+
+## Whom of `near` the cell at `p`, on its way at `v`, runs into.
+func _runs_into(near: Array[Array], p: Vector3, v: Vector3) -> Building:
+	var way: Vector3 = v.normalized() * building.grid.cell * 0.5
+	var side := Vector3(v.x, 0.0, v.z).normalized() * building.grid.cell.x * (0.5 if Vector2(v.x, v.z).length() > 1.0 else 0.0)
+	for n: Array in near:
+		var b: Building = n[0]
+		for at: Vector3 in [p, p + way, p + side]:
+			var c: Vector3i = b.grid.cell_of((n[1] as Transform3D) * at)
+			if b.grid.inside(c.x, c.y, c.z) and b.grid.is_alive(b.grid.idx(c.x, c.y, c.z)):
+				return b
+	return null
 
 
 ## The upper half goes its own way, a little behind; the break sheds what was in it.
@@ -277,6 +353,7 @@ func _split() -> void:
 	upper.breaks = lean + building._rng.randf_range(0.12, 0.3)
 	upper._long = _long * 0.5
 	upper._columns()
+	upper.others = others
 	building.add_child(upper)
 	building.falling.append(upper)
 	var mine: Array[Band] = bands.slice(0, cut)

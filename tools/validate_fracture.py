@@ -43,6 +43,9 @@ for path in sorted(glob.glob(os.path.join(ROOT, "assets/models/city/broken_*.jso
     for name, bits in pieces.items():
         check(len(bits) >= (5 if "pillar" in name else 8), "%s: %s breaks into %d: the cell shows" % (kit, name, len(bits)))
         kinds.setdefault(name.rsplit("_", 1)[0], []).append(sorted(round(b["at"][0], 2) for b in bits))
+    for name in kinds:  # what stays big and what crumbles, over all the ways it breaks
+        v = sorted(8 * b["half"][0] * b["half"][1] * b["half"][2] for k, bits in pieces.items() if k.rsplit("_", 1)[0] == name for b in bits)
+        check("pillar" in name or name == "chimney" or v[-1] >= 8 * v[len(v) // 2], "%s: %s breaks into pieces of one size (%.1f x the median)" % (kit, name, v[-1] / v[len(v) // 2]))
     for name, variants in kinds.items():
         check(len(variants) >= 4, "%s: %s breaks in %d ways" % (kit, name, len(variants)))
         check(len(set(map(tuple, variants))) == len(variants), "%s: %s breaks alike twice" % (kit, name))

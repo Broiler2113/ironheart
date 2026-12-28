@@ -25,6 +25,7 @@ var _mat: Material = null
 var _pool: DebrisPool = null
 var _still := PackedFloat32Array()  ## per shard: s at rest
 var _age := PackedFloat32Array()
+var _tried := PackedVector3Array()  ## per shard: where it last lost its floor
 
 
 ## Starts cutting a box of `size` centred at `xf` into `n` shards moving at
@@ -75,7 +76,9 @@ func _probed_physics_process(delta: float) -> void:
 
 
 ## Floors gave way within `r` of `at`: the frozen shards there that lie on
-## nothing fall (DebrisPool calls it). Did any?
+## nothing fall (DebrisPool calls it). Did any? One that is still where it was
+## let go before stands on an edge the test cannot see: it does not count, or
+## its cell would be looked at for ever.
 func undermine(at: Vector3, r: float) -> bool:
 	var fell: bool = false
 	for k: int in shards.size():
@@ -86,12 +89,13 @@ func undermine(at: Vector3, r: float) -> bool:
 		var low: float = (b.global_transform * (b.get_child(1) as MeshInstance3D).get_aabb()).position.y
 		if _pool.lies(b.global_position, b.global_position.y - low, [b.get_rid()]):
 			continue
+		if _pool.reserve(1) == 0:
+			return true  # no body free: again later
 		b.freeze = false
 		_still[k] = 0.0
 		_age[k] = 0.0
-		_pool.reserved += 1
-		fell = true
-	if fell:
+		fell = fell or not _tried[k].is_finite() or b.position.distance_to(_tried[k]) > 0.5
+		_tried[k] = b.position
 		set_physics_process(true)
 	return fell
 
@@ -127,3 +131,4 @@ func _shard(k: int) -> void:
 	shards.append(b)
 	_still.append(0.0)
 	_age.append(0.0)
+	_tried.append(Vector3.INF)

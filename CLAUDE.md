@@ -584,6 +584,14 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   pushes. Whatever moves a limb must do so before `touch`; whatever stands in the
   world must break in it. `walk_through` (scenario) looks after every frame.
   See it: `destruction_lab -- kaiju=13 film=...` or `mech=1`.
+- User requests, buildings fall on each other and to scale: a `FallingPart`
+  that meets another building spends its energy in it (`Building.rammed`), so
+  weight and speed decide, never a flat number; a tall one goes over the side
+  its foot was cut on (`_cut_side`). Broken pieces must differ in size: `BIG` in
+  `tools/fracture_bake.py` (checked by `validate_fracture.py`), and stretches of
+  up to 2 x 2 rooms that fly as one (`Wreckage.burst`, `off`). See it:
+  `destruction_lab -- kind=residential floors=16 cells=5:5
+  next=residential:-34:0:9:5:5 do=0.3:base:0.6 film=...`.
 - P7f R8 nature and biome kits: `Ground` (what maps stand on: slices of the
   `ground_*` texture arrays), `HorizonWorld` (real mountain rings,
   `tools/derive_terrain.py`), `TreeKit` (`tools/derive_nature.py`; whole

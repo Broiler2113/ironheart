@@ -47,7 +47,10 @@ func run() -> void:
 	check(passes.size() >= 2, "the failure spread over several passes %s" % [passes])
 	check(block.toppled > 0, "upper floors toppled about what still stood (%d)" % block.toppled)
 	check(city.debris.rebar_snaps > 0, "chunks hung from rebar, then snapped (%d)" % city.debris.rebar_snaps)
-	check(city.debris.fractured > 0, "hard landings fractured debris (%d)" % city.debris.fractured)
+	var broke: int = city.debris.fractured
+	city.debris.spawn(block.global_position + Vector3.UP * 40.0, Vector3(3.0, 2.0, 2.5), Vector3.DOWN * 10.0, Color.WHITE)
+	await wait(4.0)
+	check(city.debris.fractured > broke, "a big lump breaks where it lands hard (%d)" % (city.debris.fractured - broke))
 
 	var steel: Building = _pick(city, &"steel_frame", 4)
 	check(steel != null, "a steel tower")

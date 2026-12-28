@@ -6,9 +6,13 @@ extends Node3D
 ## from the numbers its cell's instance keeps (shaders/wreck.gdshaderinc), so
 ## a lying ruin costs nothing but its drawing. Nothing here is ever deleted.
 
+const ALONE := Vector2i(9, 9)  ## `burst`: not part of anything bigger
 const FLOATS: int = 20  ## an instance: transform, COLOR, INSTANCE_CUSTOM
 const STANDS: float = 1.0e9  ## INSTANCE_CUSTOM.w of what still stands
 const LIES: float = -1.0e6  ## and of what a saved record holds: down long ago
+const WALLS: Array[String] = ["panel", "wall", "door"]  ## pieces that can come off as a stretch of wall
+const SLABS: Array[String] = ["plate", "pillar_floor"]  ## and of floor
+const CRUMB: float = 0.035  ## share of a piece: smaller bits seldom stay on one
 const PULL: float = 14.0  ## m/s² on all rubble, as in the shader: a little over nature's, or it seems to float at this size
 
 static var now: float = 0.0  ## s of play (global wreck_now)
@@ -34,6 +38,7 @@ class Batch:
 	var count: int = 0
 	var spare: PackedInt32Array = PackedInt32Array()
 	var dirty: bool = false
+	var piece_name: String = ""
 
 
 var kit: String = ""
@@ -146,19 +151,43 @@ func strip(slot: int, p: Vector3, share: float, vel: Vector3, ground: float, kee
 	return off
 
 
-## All that is left of `slot` comes down.
+## All that is left of `slot` comes down, now and then still in one piece.
 func fell(slot: int, vel: Vector3, ground: float) -> void:
 	var s: Standing = _standing.get(slot)
 	if s != null:
-		_launch(s.batch, s.xf, s.look, s.low, s.high, vel, ground)
+		_let_fly(s.batch, s.piece, s.xf, s.look, s.low, s.high, vel, ground, Vector2i.ZERO if hash(slot) % 2 == 0 else ALONE)
 		_drop(slot, s)
 
 
-## A whole piece goes to bits at `xf` (building space).
-func burst(piece_name: String, xf: Transform3D, look: float, vel: Vector3, ground: float) -> void:
+## A whole piece comes off at `xf` (building space): in bits, or as part of a
+## stretch of wall or floor whose middle lies `off` half cells from its own
+## (along the wall and up; across the floor). All of a stretch must come off in
+## the same step with the same `look`, turn and `vel`.
+func burst(piece_name: String, xf: Transform3D, look: float, vel: Vector3, ground: float, off: Vector2i = ALONE) -> void:
 	var variant: int = absi(hash(Vector2(look, xf.origin.x + xf.origin.z * 3.0))) % FractureSet.VARIANTS
 	var p: FractureSet.Piece = FractureSet.piece(kit, piece_name, variant)
-	_launch(_batch(piece_name, variant, p), xf, clampf(look, 0.0, 0.999), p.low, p.high, vel, ground)
+	_let_fly(_batch(piece_name, variant, p), p, xf, clampf(look, 0.0, 0.999), p.low, p.high, vel, ground, off)
+
+
+## Of a stretch the crumbs come loose, and what does not belong to the wall or the floor itself.
+func _let_fly(b: Batch, p: FractureSet.Piece, xf: Transform3D, look: float, low: int, high: int, vel: Vector3, ground: float, off: Vector2i) -> void:
+	var wall: bool = b.piece_name in WALLS
+	if off == ALONE or kit == "dam" or not (wall or b.piece_name in SLABS):
+		_launch(b, xf, look, low, high, vel, ground)
+		return
+	var l: int = 0
+	var h: int = 0
+	for i: int in p.at.size():
+		var in_it: bool = p.at[i].z < -1.7 if wall else p.at[i].y < -0.7
+		if in_it and (p.share[i] > CRUMB or hash(Vector2(xf.origin.x, i)) % 3 > 0):
+			if i < 24:
+				l |= 1 << i
+			else:
+				h |= 1 << (i - 24)
+	var code: int = 1 + off.x + 3 + 8 * (off.y + 3) + (0 if wall else 64)
+	_launch(b, xf, floorf(fposmod(look, 1.0) * 256.0) / 256.0 + 4.0 * code, low & l, high & h, vel, ground)
+	if (low & ~l) != 0 or (high & ~h) != 0:
+		_launch(b, xf, look, low & ~l, high & ~h, vel, ground)
 
 
 func _launch(b: Batch, xf: Transform3D, look: float, low: int, high: int, vel: Vector3, ground: float) -> void:
@@ -192,6 +221,7 @@ func _batch(piece_name: String, variant: int, p: FractureSet.Piece) -> Batch:
 	if b != null:
 		return b
 	b = Batch.new()
+	b.piece_name = piece_name
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true

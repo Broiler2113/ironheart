@@ -7,7 +7,8 @@
 //   COLOR.x (across, two in one: apart()) and COLOR.y (up, m/s), from COLOR.z
 //   (the same: m from the building's middle), and lie for good, flat, on the
 //   ground, COLOR.a above the piece, or on the heap.
-// INSTANCE_CUSTOM.z: the piece's seed, + 2 where it lies under the sky.
+// INSTANCE_CUSTOM.z: the piece's seed, + 2 where it lies under the sky, + 4 x
+// the place it has in a stretch of wall or floor that falls as one (Wreckage._let_fly).
 // The flight is worked out anew in every frame from these numbers alone.
 global uniform float wreck_now;  // s of play
 global uniform float ambient_time;  // TIME as wreck_now was taken
@@ -21,6 +22,7 @@ instance uniform vec4 paint = vec4(1.0);  // Building.tint
 const float STANDS = 1.0e8;  // an INSTANCE_CUSTOM.w beyond this: not on its way
 const float PULL = 14.0;  // Wreckage.PULL
 const vec3 WRECK_DUST = vec3(0.36, 0.33, 0.29);  // what settles on everything that fell
+const vec2 INNER = vec2(-2.35, -1.25);  // in a piece: how deep its wall stands, how high its floor lies
 const float MARGIN = 4.0;  // Building.RUBBLE_MARGIN
 
 float wreck_hash(float p) {
@@ -53,6 +55,15 @@ float wreck(inout vec3 vertex, inout vec3 normal, inout vec3 tangent, mat4 model
 	vertex *= fit.xyz;
 	vec3 mid = shard.yzw * fit.xyz;
 	float seed = fract(on.z) * 71.0 + id;
+	float place = floor(on.z * 0.25) - 1.0;
+	bool whole = place > -0.5 && on.w < STANDS;
+	if (whole) {
+		vec2 off = (vec2(mod(place, 8.0), mod(floor(place / 8.0), 8.0)) - 3.0) * 2.5;
+		bool slab = place > 63.5;
+		mid = (slab ? vec3(off.x, INNER.y, off.y) : vec3(off.x, off.y * 0.6, INNER.x)) * fit.xyz;
+		rest = slab ? vec4(0.0, 1.0, 0.0, 0.3) : vec4(0.0, 0.0, 1.0, 0.2);
+		seed = fract(on.z) * 71.0;
+	}
 	vec3 h = vec3(wreck_hash(seed), wreck_hash(seed + 0.37), wreck_hash(seed + 0.71));
 	if (on.w > STANDS) {
 		if (fit.w < 0.5 && go.a > 0.0) {
@@ -69,7 +80,7 @@ float wreck(inout vec3 vertex, inout vec3 normal, inout vec3 tangent, mat4 model
 	mat3 m = mat3(model);
 	vec3 from = (model * vec4(mid, 1.0)).xyz;
 	vec2 across = apart(go.x) * 64.0;
-	vec3 v = vec3(across.x, go.y, across.y) * (0.55 + 0.9 * h.x) + m * mid * 0.5 + (h - 0.5) * vec3(3.0, 2.0, 3.0);
+	vec3 v = vec3(across.x, go.y, across.y) * (0.55 + 0.9 * h.x) + (whole ? vec3(0.0) : m * mid * 0.5) + (h - 0.5) * vec3(3.0, 2.0, 3.0);
 	float half_t = rest.w * fit.x;
 	// Where and when it comes down.
 	float ground = model[3].y + go.a;
@@ -90,17 +101,17 @@ float wreck(inout vec3 vertex, inout vec3 normal, inout vec3 tangent, mat4 model
 	}
 	// It tumbles as it flies and comes to lie on its flat side, a little askew.
 	vec3 thin = normalize(m * rest.xyz);
-	thin *= thin.y < 0.0 ? -1.0 : 1.0;
-	float askew = 0.12 + (heap.z > 0.3 ? 0.3 : 0.0);
+	thin *= thin.y < -0.02 ? -1.0 : 1.0;
+	float askew = (0.12 + (heap.z > 0.3 ? 0.3 : 0.0)) * (whole ? 0.4 : 1.0);
 	vec3 lie = normalize(vec3((h.x - 0.5) * askew * 2.0, 1.0, (h.y - 0.5) * askew * 2.0));
 	vec3 fall_axis = cross(thin, lie);
 	float fall = asin(clamp(length(fall_axis), 0.0, 1.0));
 	fall_axis = normalize(fall_axis + vec3(1.0e-5, 0.0, 0.0));
 	vec3 whirl = normalize(vec3(v.z, 0.0, -v.x) + (h - 0.5) * 2.0 + vec3(0.01));
 	float share = air / t;
-	float turns = floor(t * (0.25 + 0.7 * h.y) + 0.4 * h.x) * 6.2832 * share;
+	float turns = whole ? 0.0 : floor(t * (0.25 + 0.7 * h.y) + 0.4 * h.x) * 6.2832 * share;  // what is big turns no more than it must
 	float laid = fall * (0.8 * share + 0.2 * hop);
-	float curl = bend * (h.x - 0.5) * 2.0 * min(air * 3.0, 1.0);
+	float curl = bend * (h.x - 0.5) * (whole ? 0.6 : 2.0) * min(air * 3.0, 1.0);
 	if (abs(curl) > 0.001) {
 		vec3 flat_way = normalize(cross(rest.xyz, h - 0.5) + vec3(1.0e-4));
 		float along = dot(vertex - mid, flat_way) * curl;
@@ -114,5 +125,5 @@ float wreck(inout vec3 vertex, inout vec3 normal, inout vec3 tangent, mat4 model
 	vertex = back * (at + arm - model[3].xyz);
 	normal = back * wreck_turn(wreck_turn(m * normal, fall_axis, laid), whirl, turns);
 	tangent = back * wreck_turn(wreck_turn(m * tangent, fall_axis, laid), whirl, turns);
-	return hop;
+	return hop * (0.15 + 0.75 * h.y * h.y);  // some lie under thick dust, most show what they are
 }

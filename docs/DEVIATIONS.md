@@ -2211,6 +2211,38 @@ What the audit (B0) found, and what became of it:
 - Specs v2.5, v2.6 and v2.7, which v2.8 and v2.9 refer to, were never handed
   over; what they are said to rule is taken from the two that were.
 
+### Left out of the destruction spec (user, 2026-12-28)
+
+"In the destruction spec ignore D7, D8, D9": no toppling buildings as weapons
+with warnings and a prediction overlay, no ruin profiles, no policy and perf
+scenes of their own for huge collapses. What stands of them stands because
+something else needed it: towers fall over their cut side and break what they
+hit, and nothing that fell is ever deleted.
+
+### Falling on each other, and to scale (user requests, 2026-12-28)
+
+- "If a building falls onto another one it deals damage to it too": a falling
+  part looks for other buildings in its way (`FallingPart._runs_into`); what
+  meets one goes to bits there and spends its energy in it, room by room
+  (`Building.rammed`: 1/2 m v2 over `MaterialDef.energy_per_hp`). The weight of
+  up to six rooms pushes behind each that strikes (`DEPTH`), the body slows by
+  what it spent. What is hit falls in its turn by its own load paths.
+- A tall building whose foot is gone on one side goes over that side
+  (`Building._cut_side`); before, it dropped straight down once nothing held.
+- "A small chunk would barely do anything while a whole section should deal a
+  lot": the same energy rule for a loose lump (`DebrisPool._hit_building`) and
+  for a section, so the damage goes with the weight and with the speed squared.
+- "Chunks should be of varied sizes": the saw's points claim room of their own
+  (a power diagram, `BIG` in `tools/fracture_bake.py`): one way of breaking
+  leaves a slab with most of the wall in it, the next two or three big pieces,
+  then a mix, then crumbs. Two thirds of what a falling part sheds comes off in
+  stretches of up to 2 x 2 rooms of wall or floor that fall as one
+  (`FallingPart._shatter`, `Wreckage.burst`'s `off`), up to 12 m wide. The spec's
+  limits (5 m, slabs 8 m) give way to the user's word. Loose lumps are 0.4 to
+  4 m. Dust lies thick on some pieces and thin on most.
+- Ceilings: a stretch lies down whole and does not break on landing; it never
+  lies across a floor that still stands; corners and columns only fall in bits.
+
 ### Walking into things (user request, 2026-12-28)
 
 "Stuff should break if the kaiju or the mech walks into them and it shouldn't go

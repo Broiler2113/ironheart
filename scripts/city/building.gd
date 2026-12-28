@@ -334,6 +334,51 @@ func touch(at: Vector3, r: float, floor_y: float, push: Vector3) -> int:
 	return n + killed.size()
 
 
+## Another building falls on it: a lump of `mass` kg strikes at each of `at`
+## (world), all at `push` m/s. Each spends its energy cell by cell as it goes
+## in: a slow or light one leaves a crack, a section in full fall goes through
+## several rooms. It gives the way it was pushed. Returns the J spent.
+func rammed(at: PackedVector3Array, push: Vector3, mass: float) -> float:
+	var per_hp: float = (structure.energy_per_hp if structure != null else 12000.0) / archetype.weakness
+	var spent: float = 0.0
+	var killed := PackedInt32Array()
+	var hurt := PackedInt32Array()
+	var way: Vector3 = (global_basis.inverse() * push).normalized() * grid.cell.x * 0.5
+	var mid := Vector3.ZERO
+	for from: Vector3 in at:
+		mid += from / float(at.size())
+		var p: Vector3 = to_local(from)
+		var left: float = 0.5 * mass * push.length_squared() / per_hp
+		for step: int in 16:
+			var c: Vector3i = grid.cell_of(p)
+			p += way
+			if not grid.inside(c.x, c.y, c.z) or not grid.is_alive(grid.idx(c.x, c.y, c.z)):
+				continue
+			var takes: float = grid.hp[grid.idx(c.x, c.y, c.z)]
+			killed.append_array(grid.damage(grid.center(grid.idx(c.x, c.y, c.z)), 0.0, left))
+			hurt.append_array(grid.hurt)
+			spent += minf(takes, left) * per_hp
+			left -= takes
+			if left <= 0.0:
+				break
+	_struck = global_basis.inverse() * Vector3(push.x, 0.0, push.z).normalized() * 20.0
+	_show_stages(hurt)
+	if not killed.is_empty():
+		_on_cells_destroyed(killed, mid, grid.cell.x, push)
+		AudioManager.play_world_delayed(&"building_crack", mid, 60.0)
+	return spent
+
+
+## kg of one of its cells.
+func cell_mass() -> float:
+	return grid.cell.x * grid.cell.y * grid.cell.z * (structure.density * structure.fill if structure != null else 400.0)
+
+
+## Loose lumps are mostly small, a few of them huge.
+func _sized(size: Vector3) -> Vector3:
+	return (size * (0.4 + 2.0 * pow(_rng.randf(), 3.0))).min(Vector3.ONE * 4.0)
+
+
 func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3, radius: float = 0.0, push: Vector3 = Vector3.ZERO) -> void:
 	_drop_occluder()
 	_drop_roof_dressing(killed)
@@ -357,7 +402,7 @@ func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3, radius: float 
 			var f: FracturePatterns = layout.fracture
 			var pat: int = _rng.randi() % f.patterns.size()
 			var shard: int = _rng.randi() % f.shard_count(pat)
-			var size: Vector3 = (f.half_size(pat, shard) * 2.0 * grid.cell).clamp(Vector3.ONE * 1.0, Vector3.ONE * 2.4)
+			var size: Vector3 = _sized((f.half_size(pat, shard) * 2.0 * grid.cell).clamp(Vector3.ONE, Vector3.ONE * 2.0))
 			var anchor: Vector3 = _rebar_anchor(i)
 			if anchor.is_finite():
 				# Spec 6.1: the chunk hangs from the rebar of the cell it tore from.
@@ -757,6 +802,30 @@ func burst_windows_in_band(origin: Vector3, r_inner: float, r_outer: float, max_
 	return count
 
 
+## Where a tall building's foot is gone on one side: the way to it, or zero.
+func _cut_side(falls: PackedInt32Array, lowest: int) -> Vector3:
+	if archetype.kind != BuildingArchetype.Kind.TOWER or height() < 1.6 * minf(footprint_size().x, footprint_size().y):
+		return Vector3.ZERO
+	var now: Dictionary[int, bool] = {}
+	for i: int in falls:
+		now[i] = true
+	var off := Vector3.ZERO
+	var n: int = 0
+	for i: int in grid.nx * grid.nz * mini(maxi(lowest, 3), grid.ny):
+		if grid.max_hp[i] > 0.0 and not grid.is_alive(i) and not now.has(i):
+			off += grid.center(i) * Vector3(1.0, 0.0, 1.0)
+			n += 1
+	off /= maxf(float(n), 1.0)
+	return off.normalized() if off.length() > 0.15 * minf(footprint_size().x, footprint_size().y) else Vector3.ZERO
+
+
+func _row_stands(y: int) -> bool:
+	for i: int in grid.nx * grid.nz:
+		if grid.is_alive(i + y * grid.nx * grid.nz):
+			return true
+	return false
+
+
 ## Breaks `cells` off in bands of section_floors floors, bottom first, driving
 ## the staged collapse timeline: crack -> groan -> shed -> fall -> dust_pulse -> settle.
 func collapse(cells: PackedInt32Array) -> void:
@@ -793,12 +862,14 @@ func collapse(cells: PackedInt32Array) -> void:
 	body.name = "FallingPart"
 	add_child(body)
 	var tip: Dictionary = StressGraph.topple(grid, gone if archetype.kind == BuildingArchetype.Kind.TOWER else bands[bands.keys().max()])  # a span turns where its deck tore
-	if tip.is_empty() and grid.nx * grid.nz == 1:  # a smokestack goes over the side it was cut from
-		var d: Vector3 = toward.normalized()
-		tip = {"hinge": Vector3(d.x * grid.cell.x * 0.4, box.position.y, d.z * grid.cell.z * 0.4), "axis": Vector3.UP.cross(d), "dir": d, "held": [] as Array[int], "rest": box.position.y}
-		while tip["rest"] > 0.01 and not grid.is_alive(floori(float(tip["rest"]) / grid.cell.y) - 1):  # onto its stump, or the ground
+	var stack: bool = grid.nx * grid.nz == 1
+	var cut: Vector3 = toward.normalized() if stack else _cut_side(gone, lowest)
+	if tip.is_empty() and cut != Vector3.ZERO:  # it goes over the side it was cut from
+		var out: Vector3 = cut * (0.4 * grid.cell.x if stack else 0.25 * minf(box.size.x, box.size.z))
+		tip = {"hinge": Vector3(out.x, box.position.y, out.z), "axis": Vector3.UP.cross(cut), "dir": cut, "held": [] as Array[int], "rest": box.position.y}
+		while tip["rest"] > 0.01 and not _row_stands(roundi(float(tip["rest"]) / grid.cell.y) - 1):  # onto its stump, or the ground
 			tip["rest"] -= grid.cell.y
-	body.setup(self, box, 0.02 if tip.has("rest") else maxf(_stage_time * 0.35 - (_timeline_t if _timeline_active else 0.0), 0.02), clampf(2.0 * box.end.y / (fall * fall), 5.0, Wreckage.PULL),
+	body.setup(self, box, 0.02 if stack else maxf(_stage_time * 0.35 - (_timeline_t if _timeline_active else 0.0), 0.02), clampf(2.0 * box.end.y / (fall * fall), 5.0, Wreckage.PULL),
 		tip, toward.normalized())
 	if not tip.is_empty():
 		toppled += 1
@@ -1024,7 +1095,7 @@ func _land(place: Vector3, half: Vector2, cells: int, speed: float) -> void:
 	for k: int in (0 if box == Vector3.ZERO else mini(mini(layout.debris_per_section, floori(float(cells) / 6.0) + 1), f.shard_count(pat))):
 		var p: Vector3 = at + global_basis * ((f.center(pat, k) + Vector3(0.0, 0.5, 0.0)) * box)
 		var out: Vector3 = (p - at).normalized() * _rng.randf_range(3.0, 10.0)
-		var chunk: Vector3 = (f.half_size(pat, k) * 2.0 * box).clamp(Vector3(1.0, 0.8, 1.0), Vector3(2.8, 1.8, 2.8))
+		var chunk: Vector3 = _sized((f.half_size(pat, k) * 2.0 * box).clamp(Vector3(1.0, 0.8, 1.0), Vector3(2.4, 1.6, 2.4)))
 		city.debris.spawn(p, chunk, out + Vector3.UP * _rng.randf_range(2.0, 6.0), _debris_color(), null, _lump())
 	# Feed ImpactDirector with physical energy derived from mass and drop height (spec v2.1 4.5).
 	var impact_energy: float = clampf(sec_mass * drop_h * 0.04, 450.0, 4500.0)

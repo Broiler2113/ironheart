@@ -39,6 +39,7 @@ VARIANTS = 4
 MOST = 46  # fragments a piece may have: they are bits of two floats (Wreckage)
 SEED = 28
 W, H, SLAB, WALL = 5.0, 3.0, 0.6, 0.3  # as in derive_city_kit.py
+BIG = [(0.62,), (0.44, 0.34), (0.32, 0.24, 0.18, 0.18), ()]  # per variant, what stays in one piece: radii as shares of the piece's short side
 STEP = 0.5  # m between the corners of a broken edge
 # Kits whose skin is a curtain wall: thin, and nothing but metal and glass at its broken edge.
 CURTAIN = {"glass": 0.12}
@@ -135,6 +136,7 @@ def framed_wall(holes):
     y0, y1 = W / 2 - WALL, W / 2
     out = []
     for x0, x1, z0, z1 in wall_runs(holes):
+        x0, x1, z0, z1 = x0 + 0.01, x1 - 0.01, z0 + 0.01, z1 - 0.01  # inside the skin's own faces
         out += [("timber", box((x0, y1 - 0.05, z0), (x1, y1 - 0.01, z1))), ("plaster", box((x0, y0 + 0.01, z0), (x1, y0 + 0.035, z1)))]
         out += [("timber", box((x, y0 + 0.035, z0), (x + 0.09, y1 - 0.05, z1))) for x in along(x0, x1, 0.6, 0.09)]
     return out
@@ -142,6 +144,7 @@ def framed_wall(holes):
 
 def framed_floor(lo, hi):
     """Boards on joists, a ceiling under them."""
+    lo, hi = (lo[0] + 0.01, lo[1] + 0.01, lo[2]), (hi[0] - 0.01, hi[1] - 0.01, hi[2])
     return ([("timber", box((lo[0], lo[1], hi[2] - 0.07), (hi[0], hi[1], hi[2] - 0.01))), ("plaster", box((lo[0], lo[1], lo[2] + 0.01), (hi[0], hi[1], lo[2] + 0.04)))]
         + [("timber", box((x, lo[1], lo[2] + 0.16), (x + 0.12, hi[1], hi[2] - 0.07))) for x in along(lo[0], hi[0], 0.75, 0.12)])
 
@@ -182,7 +185,7 @@ def body(kit, piece, o):
     if piece in ("panel", "door", "wall"):
         holes = windows(o)
         return (walls(holes) + deck(*slab),
-            [((-W / 2, W / 2 - t, -H / 2 + 0.3), (W / 2, W / 2, H / 2), 16), (slab[0], slab[1], 12)])
+            [((-W / 2, W / 2 - t, -H / 2 + 0.3), (W / 2, W / 2, H / 2), 22), (slab[0], slab[1], 16)])
     if piece == "block":
         parts, at = [], []
         for k in range(4):
@@ -202,23 +205,30 @@ def body(kit, piece, o):
     return [], [(lo, hi, 20)]  # a roof: tiles and boards, nothing behind
 
 
-def sites(places, rng):
-    """Points in the boxes, close together where the blow fell."""
+def sites(places, rng, variant):
+    """Points in the boxes, each with the room it claims (m): what is big stays whole, crumbs fill the rest,
+    closer together where the blow fell. One variant leaves one great slab, the last one crumbs only."""
     out = []
     for lo, hi, n in places:
         lo, hi = Vector(lo), Vector(hi)
         mid = Vector(rng.uniform(lo[i], hi[i]) for i in range(3))
         far = max((hi - lo).length * 0.5, 0.1)
-        size = [far * (0.16 + 0.55 * rng.random() ** 1.7) for _ in range(n)]
-        for k in range(n):
-            for tries in range(200):
+        short = sorted(hi - lo)[1]
+        mine = []
+
+        def put(r, near_blow):
+            for tries in range(300):
                 p = Vector(rng.uniform(lo[i], hi[i]) for i in range(3))
-                near = min((p - mid).length / far, 1.0)
-                if rng.random() > 1.0 - 0.75 * near:
+                if near_blow and rng.random() < 0.7 * min((p - mid).length / far, 1.0):
                     continue
-                if all((p - q).length > size[k] * (0.35 + near) * 0.9 ** (tries / 10) for q in out):
-                    break
-            out.append(p + Vector(rng.uniform(-0.12, 0.12) for _ in range(3)))
+                if all((p - q).length > max(r, o) * 1.04 + min(r, o) * (0.7 - tries / 600) for q, o in mine):
+                    mine.append((p, r))
+                    return
+        for share in BIG[variant]:
+            put(short * share * rng.uniform(0.85, 1.15), False)
+        for _ in range(n - len(mine)):
+            put(min(0.14 * math.exp(rng.gauss(0.0, 0.7)), 0.6) * min(short / 3.0, 1.0), True)
+        out += mine
     return out
 
 
@@ -416,12 +426,14 @@ def plainer(o):
     return out
 
 
-def shatter(kit, o, piece, variant, far=False):
+def shatter(kit, o, piece, variant, near=None):
+    """One way a piece breaks: the object, its fragments' data and, by site, where each lies: what the plain version for far away (`near`) is cut to."""
+    far = near is not None
     rng = random.Random("%d %s %s %d" % (SEED, kit, piece, variant))
     noise.seed_set(SEED + variant)
     solids, places = body(kit, piece, o)
     skin = plainer(o) if far else o
-    pts = sites(places, rng)
+    pts = sites(places, rng, variant)
     src = bmesh.new()
     src.from_mesh(skin.data)
     glass = [i for i, m in enumerate(o.data.materials) if m and m.name.startswith("glass")]
@@ -431,13 +443,16 @@ def shatter(kit, o, piece, variant, far=False):
     mats = list(o.data.materials) + [bpy.data.materials.get("core") or bpy.data.materials.new("core")]
     whole = bmesh.new()
     lay = [whole.loops.layers.uv.new(n) for n in (uvn[0], uvn[1] if len(uvn) > 1 else "UV2", "shard", "place", "rest", "thick")]
-    listed = []
-    for i, p in enumerate(pts):
+    listed, lies = [], {}
+    for i, (p, r) in enumerate(pts):
+        if far and i not in near:
+            continue
         planes = []
-        for j, q in enumerate(pts):
-            if i != j:
-                n = (q - p).normalized()
-                planes.append((n, (p + q) / 2, 1.0 if i < j else -1.0, RAGGED[skin_of]))
+        for j, (q, claim) in enumerate(pts):
+            if i != j:  # a power diagram: the border keeps off the one that claims more
+                d = (q - p).length
+                n = (q - p) / d
+                planes.append((n, p + n * ((d * d + r * r - claim * claim) / (2.0 * d)), 1.0 if i < j else -1.0, RAGGED[skin_of]))
         parts = []
         a = src.copy()
         if cut(a, planes, False):
@@ -456,21 +471,25 @@ def shatter(kit, o, piece, variant, far=False):
                 fray(b, planes, [b.loops.layers.uv[uvn[0]]])
             corners += [v.co.copy() for v in b.verts]
             parts.append((b, what))
-        if solid < 0.03 and not (solids == [] and parts):
+        if not far and solid < 0.012 and not (solids == [] and parts):
             for b, _ in parts:
                 b.free()
             continue
-        if not corners:
-            corners = [v.co.copy() for v in parts[0][0].verts]
-        ps, hv = hull(corners)
-        if len(ps) < 4:
-            continue
-        mid = sum(ps, Vector()) / len(ps)
-        k = len(listed)
-        vol, axes, half = snug(ps)
-        thin = Vector(axes[int(np.argmin(half))]).normalized()
-        if thin.y > 0:  # Godot's z is -y
-            thin = -thin
+        if far:
+            k, mid, thin, half = near[i]
+        else:
+            if not corners:
+                corners = [v.co.copy() for v in parts[0][0].verts]
+            ps, hv = hull(corners)
+            if len(ps) < 4:
+                continue
+            mid = sum(ps, Vector()) / len(ps)
+            k = len(listed)
+            vol, axes, half = snug(ps)
+            thin = Vector(axes[int(np.argmin(half))]).normalized()
+            if thin.y > 0:  # Godot's z is -y
+                thin = -thin
+            lies[i] = (k, mid, thin, half)
         for b, what in parts:
             u0 = b.loops.layers.uv[uvn[0]]
             u1 = b.loops.layers.uv.get(uvn[1]) if len(uvn) > 1 else None
@@ -510,6 +529,8 @@ def shatter(kit, o, piece, variant, far=False):
                     m[lay[4]].uv = (thin.x, 1.0 - thin.z)
                     m[lay[5]].uv = (-thin.y, 1.0 - float(min(half)))
             b.free()
+        if far:
+            continue
         off = max(math.degrees(math.acos(min(1.0, max(abs(float(x)) for x in row)))) for row in axes)
         listed.append({"at": [round(v, 3) for v in (mid.x, mid.z, -mid.y)], "half": sorted((round(float(v), 3) for v in half), reverse=True), "volume": round(solid, 4),
             "fill": round(solid / vol if vol > 0 else 0.0, 3), "tilt": round(off, 1), "bars": bars, "of": solids[0][0] .replace("timber", "wood") if solids else "metal" if kit == "shed" else "wood",
@@ -527,9 +548,9 @@ def shatter(kit, o, piece, variant, far=False):
     me.auto_smooth_angle = math.radians(35)
     out = bpy.data.objects.new(me.name, me)
     bpy.context.collection.objects.link(out)
-    print("BAKED %s %s: %d fragments of %d, %d triangles, %.1f m3" % (kit, me.name, len(listed), len(pts), len(me.polygons),
+    print("BAKED %s %s: %d fragments of %d, %d triangles, %.1f m3" % (kit, me.name, len(near or listed), len(pts), len(me.polygons),
         sum(s["volume"] for s in listed)))
-    return out, listed
+    return out, listed, lies
 
 
 def bake(kit, only):
@@ -544,9 +565,8 @@ def bake(kit, only):
         o.data.transform(o.matrix_world)
         o.matrix_world = Matrix.Identity(4)
         for v in range(VARIANTS):
-            b, table["%s_%d" % (piece, v)] = shatter(kit, o, piece, v)
-            f, plain = shatter(kit, o, piece, v, True)
-            assert len(plain) == len(table["%s_%d" % (piece, v)]), "%s_%d: far and near differ" % (piece, v)
+            b, table["%s_%d" % (piece, v)], lies = shatter(kit, o, piece, v)
+            f, _, _ = shatter(kit, o, piece, v, lies)
             out += [b, f]
     bpy.ops.object.select_all(action="DESELECT")
     for o in out:

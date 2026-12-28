@@ -59,4 +59,4 @@ for the milestones D1–D10.
 ## Cost now
 
 `ShockwaveManager` takes 1–1.9 ms of a physics frame in a long fight (props in the ring, windows by building, debris):
-to be looked at with the huge collapses (D9). Debris bodies: 60/100/150/220 by quality tier.
+left as it is (the user took D9 off the list). Debris bodies: 60/100/150/220 by quality tier.
