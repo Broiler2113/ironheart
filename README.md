@@ -12,6 +12,8 @@ own made in Sculta), listed in
 `assets/ASSET_MANIFEST.json` and `CREDITS.md`. `CLAUDE.md` tracks the specs'
 progress, `docs/DEVIATIONS.md` says where and why the game departs from them.
 
+![The landscapes from the pilot's seat: the city at dusk and in a night storm, forest, mountains in snow, dam, desert, swamp, tundra, volcano](docs/pictures/biomes.jpg)
+
 ## Run
 
 ```bash

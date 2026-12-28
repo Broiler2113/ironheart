@@ -570,7 +570,9 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   a real shadowless light per lamp post near the player, by
   `TimeOfDayDef.street_light` and `QualityPreset.lamp_reach`, dark once its
   post falls or its district loses power; cars get lights at night
-  (`AmbientLife._with_lights`).
+  (`AmbientLife._with_lights`). What the lit streets throw up at whatever
+  stands in them, and into the haze, is the global `street_up` (`WeatherView`;
+  `street_glow` in `rim_light.gdshaderinc`): strong in cities, little in the wild.
 - User request, nothing comes through the glass: the cabin is drawn in front
   of the world (`Cockpit.IN_FRONT`, set on every cabin material in
   `Cockpit.build`; a shader of its own needs `Z_CLIP_SCALE`), kaiju skin

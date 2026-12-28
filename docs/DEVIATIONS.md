@@ -1835,7 +1835,10 @@ into crowds, street lamps that light the streets.
   (`TimeOfDayDef.street_light`), fall with their pole and go dark with the
   district's power. Traffic drives with its lights on after dark
   (`car_lights.gdshader`: glows and the light on the road, drawn with the
-  cars, no real lights).
+  cars, no real lights). Their light on what towers over them is not theirs
+  but one global colour (`street_up`), fading over 30 m of height.
+- Trees cast their shadows from their two far cards, near ones too: whole
+  they were about a million triangles of a forest's shadow map.
 - Quitting while several chunks were queued hung the game (Godot's worker
   pool waits for low-priority jobs that no thread takes):
   `GameState._exit_tree` finishes them first.

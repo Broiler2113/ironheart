@@ -4,7 +4,7 @@
 
 [sub_resource type="Gradient" id="Gradient_n85q2"]
 offsets = PackedFloat32Array(0, 0.5, 0.8, 1)
-colors = PackedColorArray(0.02, 0.03, 0.06, 1, 0.4, 0.45, 0.54, 1, 0.7, 0.732, 0.804, 1, 1, 0.98, 0.95, 1)
+colors = PackedColorArray(0.012, 0.016, 0.026, 1, 0.42, 0.45, 0.52, 1, 0.7, 0.732, 0.804, 1, 1, 0.98, 0.95, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_jk2wh"]
 gradient = SubResource("Gradient_n85q2")
@@ -14,7 +14,7 @@ width = 64
 script = ExtResource("1_6hg1x")
 id = &"night"
 display_name = "Sodium / Cold Night"
-tonemap_exposure = 0.76
+tonemap_exposure = 1.0
 saturation = 0.76
 color_correction = SubResource("GradientTexture1D_jk2wh")
 fog_color = Color(0.08, 0.1, 0.14, 1)

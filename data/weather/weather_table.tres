@@ -345,14 +345,14 @@ script = ExtResource("4")
 id = &"night"
 weight = 1.0
 sun_pitch = -35.0
-sun_color = Color(0.55, 0.65, 1.0, 1)
-sun_energy = 0.32
+sun_color = Color(0.68, 0.76, 1.0, 1)
+sun_energy = 0.5
 ambient_energy = 0.2
 air = 0.0012
 window_glow = 2.0
 street_light = 1.0
-rim_color = Color(0.5, 0.7, 1.0, 1)
-rim_energy = 1.1
+rim_color = Color(0.62, 0.74, 1.0, 1)
+rim_energy = 0.6
 glow_from = 0.8
 
 [resource]

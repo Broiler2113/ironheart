@@ -12,6 +12,9 @@ const SUN_YAW: float = -38.0
 ## The air thickens with the weather's own fog by this share of it, up to this
 ## much a metre; the plain fog thins out so that this far off (m) it is as before.
 const AIR_FOG: float = 0.1
+## What the lit streets throw up (on an even white: times its albedo), and its share in the haze.
+const UP: float = 2.5
+const IN_HAZE: float = 0.12
 const AIR_MOST: float = 0.003
 const AIR_EVEN: float = 1500.0
 
@@ -113,7 +116,6 @@ func _apply() -> void:
 		_sun.rotation_degrees = Vector3(t.sun_pitch, SUN_YAW, 0.0)
 		_sun.light_color = t.sun_color
 		_sun.light_energy = t.sun_energy * light
-		_env.fog_light_color = w.color(&"fog_color") * clampf(t.ambient_energy * 1.4, 0.08, 1.0)
 		_haze = w.value(&"fog_density") + (w.biome.fog_add if w.biome else 0.0)
 		var air: float = minf(t.air + _haze * AIR_FOG, AIR_MOST) if _env.volumetric_fog_enabled else 0.0
 		_env.volumetric_fog_density = air
@@ -126,9 +128,14 @@ func _apply() -> void:
 		# every quality tier.
 		_env.fog_enabled = Settings.quality_preset().fog or _haze > 0.002
 		_set_particles(active_w)
+	# Every lit street glows up into what stands in it and into the haze (at dusk
+	# the daylight left drowns it: the 8th power); the wild has few.
+	var up: Color = StreetLamps.COLOR.srgb_to_linear() * UP * pow(t.street_light, 8.0) * w.lights_left() * lerpf(0.15, 1.0, w.biome.traffic if w.biome else 1.0)
+	_env.fog_light_color = w.color(&"fog_color") * clampf(t.ambient_energy * 1.4, 0.08, 1.0) + up * IN_HAZE
 	_env.ambient_light_energy = t.ambient_energy * lerpf(1.0, light, 0.5) + _flash * 2.0
 	set_rim(t, light, _flash)
 	RenderingServer.global_shader_parameter_set(&"window_light", Vector2(t.window_glow, w.lights_left()))
+	RenderingServer.global_shader_parameter_set(&"street_up", Vector3(up.r, up.g, up.b))
 	RenderingServer.global_shader_parameter_set(&"street_light", Vector2(t.street_light, _haze if _env.fog_enabled else 0.0))
 	if _particles:
 		_particles.amount_ratio = w.value(&"particle_amount") if Settings.weather else 0.0

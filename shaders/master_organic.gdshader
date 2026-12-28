@@ -622,5 +622,6 @@ void fragment() {
 		+ rim_glow(normalize(shape * 1.5 + NORMAL), VIEW, INV_VIEW_MATRIX) * (0.6 + 0.8 * wet)
 			* min(rim_amount * 4.0, 1.0) * (1.0 - 0.8 * max(open, fis_open)) * (1.0 - flat_k)  // ragged flesh is all outline: it would turn white
 		+ col * street_glow(world_n, world_y)
+		+ mix(0.02, 0.07, wet) * street_glow((INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz, world_y)  // the wet hide mirrors it
 		+ col * caustic_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, world_n, TIME);
 }

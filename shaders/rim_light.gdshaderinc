@@ -2,6 +2,7 @@
 // sun's, on whatever turns away from the eye, most on the side it comes from.
 
 global uniform vec2 street_light;  // how dark it is (0: day), the fog's density
+global uniform vec3 street_up;  // what the lit street throws back up (WeatherView)
 global uniform vec3 rim_light;  // its colour times its energy
 global uniform vec3 rim_from;  // where it comes from, in the world
 
@@ -15,5 +16,5 @@ vec3 rim_glow(vec3 normal, vec3 view, mat4 to_world) {
 // What the lit street throws back up at whatever stands in it at night:
 // lamplight on the undersides, less the higher up. Times the albedo.
 vec3 street_glow(vec3 world_normal, float high) {
-	return vec3(1.0, 0.62, 0.34) * 0.35 * street_light.x * (0.5 - 0.5 * world_normal.y) * exp(-high / 16.0);
+	return street_up * (0.5 - 0.5 * world_normal.y) * exp(-high / 30.0);
 }

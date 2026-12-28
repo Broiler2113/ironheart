@@ -13,7 +13,7 @@ extends Node3D
 const HEAD := Vector3(0.0, 9.4, 0.6)
 const TILT: float = 18.0  ## degrees off straight down, towards the street
 const COLOR := Color(1.0, 0.68, 0.38)
-const ENERGY: float = 48.0
+const ENERGY: float = 90.0
 const RANGE: float = 32.0
 const CONE: float = 80.0  ## degrees from its axis to its edge
 const FALLOFF: float = 1.0

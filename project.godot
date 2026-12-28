@@ -1290,6 +1290,10 @@ street_light={
 "type": "vec2",
 "value": Vector2(0, 0)
 }
+street_up={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
 snow_cover={
 "type": "float",
 "value": 0.0
