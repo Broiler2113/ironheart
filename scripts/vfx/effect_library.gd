@@ -118,8 +118,7 @@ const GLOWS: Dictionary = {
 ## `size` (m), `at` how far behind the shot its middle is.
 const SHOTS: Dictionary = {
 	&"rocket": [
-		{"puff": &"tongue", "along": 3.2, "size": 1.7, "at": 4.4, "heat": 4.0, "gas": &"jet"},
-		{"puff": &"ball", "size": 1.4, "at": 2.0, "heat": 5.0, "gas": &"jet"}],
+		{"puff": &"tongue", "along": 3.0, "size": 1.6, "at": 6.6, "heat": 3.0, "gas": &"jet"}],
 	&"plasma": [
 		{"puff": &"tongue", "along": 3.0, "size": 2.8, "at": 3.6, "heat": 4.5, "gas": &"plasma"},
 		{"puff": &"gas", "size": 3.0, "at": 0.0, "heat": 5.0, "gas": &"plasma"}],
@@ -271,7 +270,8 @@ const CONTINUOUS: Dictionary = {
 		"light": {"color": Color(0.6, 0.9, 0.3), "energy": 1.6, "range": 34.0, "at": 4.0}},
 	&"acid_fumes": {"amount": 26, "life": 3.6, "vel": [0.5, 2.5], "spread": 40.0, "drag": 0.3, "rise": 2.0, "scale": [4.0, 9.0], "curve": "swell", "puff": &"wisp", "colors": [Color(0.6, 0.64, 0.42, 0.0), Color(0.6, 0.64, 0.42, 0.5), Color(0.62, 0.65, 0.48, 0.28), Color(0.64, 0.66, 0.52, 0.0)], "box": Vector3(10.0, 0.3, 10.0)},
 	&"steam": {"amount": 46, "life": 1.7, "vel": [10.0, 26.0], "spread": 20.0, "drag": 0.14, "rise": 2.2, "scale": [1.4, 4.0], "curve": "swell", "puff": &"wisp", "colors": [Color(0.9, 0.92, 0.95, 0.65), Color(0.9, 0.92, 0.95, 0.35), Color(0.9, 0.92, 0.95, 0.0)], "dir": Vector3(0, 1, 0.3)},
-	&"thruster": {"amount": 34, "life": 0.16, "vel": [30.0, 55.0], "spread": 7.0, "scale": [0.9, 1.7], "curve": "shrink", "puff": &"flame", "along": 2.2, "heat": 4.0, "gas": &"jet", "dir": Vector3(0, 0, 1)},
+	&"thruster": {"amount": 22, "life": 0.2, "vel": [45.0, 80.0], "spread": 7.0, "scale": [0.6, 1.1], "curve": "shrink", "puff": &"flame", "along": 2.2, "heat": 4.0, "gas": &"plasma",
+		"light": {"color": Color(0.55, 0.74, 1.0), "energy": 5.0, "range": 70.0, "at": 5.0}},
 	&"fire": {"amount": 13, "life": 1.3, "vel": [1.0, 4.0], "spread": 14.0, "drag": 0.2, "rise": 4.0, "scale": [4.0, 7.5], "curve": "puff", "puff": &"flame", "turn": 14.0, "heat": 3.0, "cool": [0.35, 1.0], "colors": [Color(0.1, 0.09, 0.09, 0.0), Color(0.1, 0.09, 0.09, 0.5), Color(0.12, 0.11, 0.11, 0.35), Color(0.14, 0.13, 0.13, 0.0)], "sphere": 4.0},
 	&"fire_tongues": {"amount": 11, "life": 1.0, "vel": [1.0, 4.0], "spread": 6.0, "drag": 0.2, "rise": 3.0, "scale": [2.0, 3.8], "curve": "puff", "puff": &"tongue", "tall": 2.0, "turn": 8.0, "heat": 3.5, "cool": [0.5, 1.0], "colors": [Color(0.1, 0.09, 0.09, 0.0), Color(0.1, 0.09, 0.09, 0.3), Color(0.12, 0.11, 0.11, 0.0)], "box": Vector3(2.0, 0.5, 2.0)},
 	&"fire_embers": {"amount": 30, "life": 4.0, "vel": [3.0, 9.0], "spread": 25.0, "gravity": -2.0, "scale": [0.06, 0.15], "curve": "shrink", "colors": [Color(1.0, 0.75, 0.3), Color(1.0, 0.35, 0.05, 0.0)], "blend": "add", "energy": 6.0, "sphere": 2.0, "damping": 0.3},
@@ -398,6 +398,15 @@ static func glow(kind: StringName, am: ArrayMesh = null) -> ArrayMesh:
 				m.set_shader_parameter(k, l[k])
 		am = MeshUtil.merged([[quad, Transform3D.IDENTITY]], m, am)
 	return am
+
+
+## A plasma jet out of a nozzle `r` m wide across its half at `from` m along Z,
+## `long` m of it, added to `am` when given.
+static func plasma_jet(r: float, long: float, from: float = 0.0, am: ArrayMesh = null) -> ArrayMesh:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/plasma_jet.gdshader")
+	m.set_shader_parameter(&"span", Vector2(from, long))
+	return MeshUtil.merged([[MeshUtil.from_scene("res://assets/models/mech/jet.glb"), Transform3D(Basis.from_scale(Vector3(r, r, long)), Vector3(0.0, 0.0, from))]], m, am)
 
 
 ## The gas and flame a shot in flight wears (SHOTS), added to `am` when given.

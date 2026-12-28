@@ -9786,6 +9786,29 @@
       "derived_from": [],
       "generator": "tools/city/crater.sculta",
       "sha256": "d9438dca286f22b80de22f0ceef4aea9b4b9f8662af8c921f168165e43fe65a9"
+    },
+    {
+      "id": "plasma_jet",
+      "name": "The body of a plasma jet",
+      "type": "model",
+      "source_name": "IRONHEART",
+      "source_url": "https://github.com/Broiler2113/ironheart",
+      "author": "IRONHEART (modelled in Sculta)",
+      "license": "Own work",
+      "license_url": "https://github.com/Broiler2113/ironheart",
+      "date_downloaded": "2026-12-28",
+      "local_paths": [
+        "assets/models/mech/jet.glb"
+      ],
+      "modifications": "Modelled for the game: tools/mech/jet.sculta.",
+      "used_in_slots": [
+        "vfx.plasma_jet"
+      ],
+      "approval": "approved",
+      "provenance": "modelled",
+      "derived_from": [],
+      "generator": "tools/mech/jet.sculta",
+      "sha256": "440e28239e857dea72e51c8194610ee1de6f39ff63b5b5cc046fc7b99db815c1"
     }
   ]
 }

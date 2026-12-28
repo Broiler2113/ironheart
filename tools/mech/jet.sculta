@@ -1,0 +1,6 @@
+# The body of a plasma jet (shaders/plasma_jet.gdshader lights it): it leaves a
+# nozzle of radius 1 at the origin, swells, is squeezed at every shock and
+# thins out 1 m on, along Godot's +Z.
+#   npx -y sculta-3d@0.5.1 eval --scene --no-strict --out assets/models/mech/jet.glb --render x.png --view quad tools/mech/jet.sculta
+def wide(t) = (0.86 + 0.36*sin(min(t*5, 1)*pi*0.5) - 0.3*t + 0.07*cos(t*8*pi)*(1-t)) * (1 - t**2.4)**0.8
+jet = revolve([(0, 0)] + [(max(wide(i/28), 0.004), i/28) for i in range(28)] + [(0, 1)], segs=20) | rot(90, 0, 0) | smooth(70)

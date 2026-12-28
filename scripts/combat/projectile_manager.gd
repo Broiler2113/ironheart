@@ -436,7 +436,7 @@ static func _rotate_toward(v: Vector3, desired: Vector3, max_angle: float, max_d
 func _build_visuals() -> void:
 	var nose := Transform3D(Basis(Vector3.RIGHT, -PI * 0.5).scaled(Vector3.ONE * ROCKET), Vector3.ZERO)
 	var rocket: ArrayMesh = MeshUtil.from_scene("res://assets/models/support/support_kit.glb", "shell", nose).duplicate()
-	for m: Mesh in [EffectLibrary.glow(&"tracer"), EffectLibrary.gas(&"rocket", rocket), EffectLibrary.gas(&"plasma"),
+	for m: Mesh in [EffectLibrary.glow(&"tracer"), EffectLibrary.gas(&"rocket", EffectLibrary.plasma_jet(0.42, 7.0, 1.1, rocket)), EffectLibrary.gas(&"plasma"),
 			EffectLibrary.glob(&"acid"), EffectLibrary.glow(&"round")]:  # in the order of Kind
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D

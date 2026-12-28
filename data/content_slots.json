@@ -6629,6 +6629,17 @@
       "priority": 4,
       "slot_id": "vfx.crater",
       "status": "real"
+    },
+    {
+      "category": "vfx",
+      "fallback_path": "res://scripts/vfx/effect_library.gd",
+      "manifest_ids": [
+        "plasma_jet"
+      ],
+      "path": "res://assets/models/mech/jet.glb",
+      "priority": 4,
+      "slot_id": "vfx.plasma_jet",
+      "status": "real"
     }
   ]
 }

@@ -23,6 +23,8 @@ const PHOENIX_SHARE: float = 0.15
 ## Shock aura damage ticks (s); below this speed (m/s) the mech stands still.
 const AURA_TICK: float = 0.5
 const STILL_SPEED: float = 1.0
+const JET: float = 11.0  ## m of white-hot plasma out of a thruster
+const JET_DIR := Vector3(0.0, -0.8, 0.6)
 const WADE_TIME: float = 0.3  ## s that breaking through something slows it
 
 var base_stats: MechStats = null
@@ -108,6 +110,8 @@ var _slide_wait: float = 0.0
 var _slam_wait: float = 0.0
 var _crouch: float = 0.0  ## slide crouch, then the wreck's slump once destroyed
 var _thrusters: Array[GPUParticles3D] = []
+var _jets: Array[MeshInstance3D] = []
+var _thrust: float = 0.0
 var _was_overheated: bool = false
 var _coolant: Array[GPUParticles3D] = []  ## back vents, spraying while venting or overheated
 var _tabbed: bool = false  ## the target was picked with Tab (cycle_target)
@@ -213,9 +217,16 @@ func _ready() -> void:
 		vent.emitting = false
 		_coolant.append(vent)
 	for t: Node3D in body.thrusters:
-		var flame: GPUParticles3D = VfxManager.attach(&"thruster", t, Vector3.ZERO, Vector3(0.0, -0.8, 0.6).normalized())
+		var flame: GPUParticles3D = VfxManager.attach(&"thruster", t, Vector3.ZERO, JET_DIR)
 		flame.emitting = false
 		_thrusters.append(flame)
+		var jet := MeshInstance3D.new()
+		jet.mesh = EffectLibrary.plasma_jet(1.15, JET)
+		jet.basis = Basis.looking_at(-JET_DIR, Vector3.BACK)
+		jet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		jet.visible = false
+		t.add_child(jet)
+		_jets.append(jet)
 
 	if not is_enemy:
 		for mi: MeshInstance3D in body.hull_meshes:
@@ -540,6 +551,10 @@ func _update_movement(delta: float) -> void:
 	for f: GPUParticles3D in _thrusters:
 		if f.emitting != flames:
 			f.emitting = flames
+	_thrust = move_toward(_thrust, float(flames), delta * (12.0 if flames else 5.0))
+	for j: MeshInstance3D in _jets:
+		j.visible = _thrust > 0.0
+		j.scale = Vector3(0.6 + 0.4 * _thrust, 0.6 + 0.4 * _thrust, maxf(_thrust * (1.0 + 0.25 * float(boost.is_active())), 0.01))
 
 	var moved: float = Vector2(get_real_velocity().x, get_real_velocity().z).length() * delta
 	if on_floor and not boost.is_active() and not sliding() and moved > 0.0:
