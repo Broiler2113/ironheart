@@ -12,7 +12,7 @@ const WALL: float = -14.0  ## m: where the house front stands
 var from := Vector3(0.0, 14.0, 4.0)
 var way := Vector3(0.0, 0.35, -1.0)
 var _label := Label.new()
-var _supply: BloodModel = null
+var _wounds: BloodModel = null
 var _hook := Node3D.new()
 
 
@@ -86,16 +86,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 ## A wound of `area` m2 on a body of a big kaiju's size.
 func wound(area: float) -> void:
-	if _supply == null:
-		_supply = BloodModel.new(load("res://data/monster/monster_stats.tres") as MonsterStats)
+	if _wounds == null:
+		_wounds = BloodModel.new(load("res://data/monster/monster_stats.tres") as MonsterStats)
 	_hook.position = from
-	_supply.open(&"core", _hook, from, way, area)
+	_wounds.open(&"core", _hook, from, way, area)
 
 
 func _process(delta: float) -> void:
-	if _supply:
+	if _wounds:
 		var jet: BloodEmissionProfile = BloodEmissionProfile.get_profile(&"arterial")
-		for e: Array in _supply.tick(delta):
+		for e: Array in _wounds.tick(delta):
 			var hard: float = e[2]
 			VfxManager.squirt(from, way.normalized() * jet.speed() * sqrt(1.6 * hard), float(e[1]), jet.stray * (0.4 + hard), jet.leave)
 	_label.text = balance()

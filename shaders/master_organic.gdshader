@@ -55,7 +55,7 @@ uniform float detail_uv_scale = 1.2;
 uniform float detail_strength = 0.5;
 uniform sampler2D flesh_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D flesh_normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
-const vec3 FLESH = vec3(0.06, 0.003, 0.003);  // as dark as the blood (data/vfx/blood_profile.tres)
+const vec3 FLESH = vec3(0.042, 0.0024, 0.0027);  // as dark as the blood (data/vfx/blood_profile.tres)
 uniform bool has_flesh = false;
 uniform sampler2D bone_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 
@@ -401,7 +401,7 @@ void fragment() {
 		emit *= pupil;
 		col = mix(col, emission_color, pupil * 0.5);
 	}
-	float by_night = mix(0.3, 1.0, street_light.x);  // by day its glow is a faint one
+	float by_night = mix(0.06, 1.0, street_light.x);  // by day its glow hardly shows
 	vec3 side = normalize(vec3(nrm.z, 0.0, -nrm.x) + vec3(0.001));  // round the body
 	float bruise = smoothstep(0.45, 0.75, fbm(p * 1.6 + 13.0)) * bruise_amount;
 	col = mix(col, bruise_color * (0.6 + 0.8 * detail), bruise);
@@ -524,7 +524,7 @@ void fragment() {
 		float run = noise(vec3(obj_pos.x * 1.9, obj_pos.y * 0.16, obj_pos.z * 1.9) + 23.0) * 0.7 + noise(obj_pos * 3.1) * 0.3;
 		runs = max(runs, smoothstep(0.86, 1.0, shell.y * 0.72 + run));
 	}
-	float soaked = max(runs, smoothstep(-0.2, 0.0, depth) * smoothstep(0.35, 0.6, noise(p * 2.3 + 5.0)) * has) * (1.0 - open) * gore;
+	float soaked = max(runs, smoothstep(-0.08, 0.0, depth) * smoothstep(0.35, 0.6, noise(p * 2.3 + 5.0)) * has) * (1.0 - open) * gore;
 	col = mix(col, FLESH * 0.55, soaked * 0.9);
 	col = mix(col, vec3(0.04, 0.008, 0.007) * mix(0.6, 1.0, gore), rim_w * 0.8);
 	if (open > 0.0) {
@@ -543,12 +543,12 @@ void fragment() {
 		obj_n = normalize(obj_n + (side * fl.y + vec3(0.0, fl.z, 0.0)) * open);
 		fl.x *= mix(0.3, 1.0, smoothstep(0.38, 0.5, noise(p * 3.4 + 27.0)));  // clots
 		flesh *= fl.x * mix(0.35, 1.0, smoothstep(0.0, 0.05, depth)) * mix(1.0, 0.4, smoothstep(0.06, 0.2, depth));
-		flesh = mix(flesh, vec3(0.24, 0.15, 0.06) * (0.75 + 0.5 * detail), (1.0 - smoothstep(0.012, 0.045, depth)) * smoothstep(0.42, 0.62, noise(p * 5.0 + 9.0)) * 0.7);
+		flesh = mix(flesh, vec3(0.16, 0.08, 0.035) * (0.75 + 0.5 * detail), (1.0 - smoothstep(0.012, 0.045, depth)) * smoothstep(0.42, 0.62, noise(p * 5.0 + 9.0)) * 0.7);
 		float bone_l = smoothstep(0.17, 0.2, hp_depth) * smoothstep(0.65, 0.9, d);
 		if (has_flesh && bone_l > 0.0) {
 			vec2 bx; vec2 by; vec2 bz;
 			tri_uv(obj_pos, s, skin_uv_scale * 2.0, bx, by, bz);
-			flesh = mix(flesh, TRI(bone_albedo_tex, bx, by, bz, b).rgb * mix(vec3(0.17, 0.05, 0.04), vec3(0.36, 0.28, 0.2), smoothstep(0.35, 0.6, noise(p * 2.9 + 33.0))), bone_l);  // bloody
+			flesh = mix(flesh, TRI(bone_albedo_tex, bx, by, bz, b).rgb * mix(vec3(0.07, 0.008, 0.007), vec3(0.24, 0.15, 0.1), smoothstep(0.45, 0.75, noise(p * 2.9 + 33.0))), bone_l);  // bloody
 		}
 		vec3 scorch = vec3(0.05, 0.045, 0.04) * (0.8 + 0.4 * detail);
 		col = mix(col, mix(scorch, flesh, gore), open);

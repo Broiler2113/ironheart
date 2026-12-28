@@ -4437,6 +4437,61 @@
       "manifest_ids": [
         "authored_sfx_cockpit"
       ],
+      "path": "res://assets/audio/sfx/cockpit/flesh_slap_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.flesh_slap",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_cockpit"
+      ],
+      "path": "res://assets/audio/sfx/cockpit/hull_splat_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.hull_splat",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_cockpit"
+      ],
+      "path": "res://assets/audio/sfx/cockpit/glass_drip_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.glass_drip",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_cockpit"
+      ],
+      "path": "res://assets/audio/sfx/cockpit/glass_grit_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.glass_grit",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_cockpit"
+      ],
+      "path": "res://assets/audio/sfx/cockpit/glass_patter_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.glass_patter",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_cockpit"
+      ],
       "path": "res://assets/audio/sfx/cockpit/wiper.wav",
       "priority": 2,
       "slot_id": "sfx.wiper",

@@ -13,8 +13,9 @@ const RUNS: int = 96  ## rivulets followed at once, at full detail
 const FAR: float = 220.0  ## m from the eye beyond which nothing is followed
 const TICK: float = 0.05  ## s, at full detail
 const LAYER: float = 0.0022  ## m of blood a rivulet leaves behind
-const DEEP: float = 0.035  ## m a pool stands
+const DEEP: float = 0.035  ## m a small pool stands; the more there is, the deeper (pool_width)
 const POOLED: float = 0.02  ## m3 below which it is a wet patch, no pool
+const CELL: float = 8.0
 const SOAK: Dictionary[StringName, float] = {&"ground": 0.006, &"wall": 0.003}  ## m of it a surface holds where a parcel hits
 
 var field: BloodField = null
@@ -27,8 +28,9 @@ var pooled: float = 0.0
 ## A rivulet: id (its mark), at (scene, its lower end), up, way, wide, volume,
 ## long (this mark's), wait.
 var _runs: Array[Dictionary] = []
-## A pool: id, at (scene), volume, wide, up.
-var _pools: Array[Dictionary] = []
+## A pool: id (-1: too little yet to be seen), at (scene), volume, wide, up, grows.
+var _pools: Dictionary[Vector2i, Array] = {}  ## those whose middle is in this square of the ground, CELL m wide
+var _widest: float = 0.0  ## m: the widest of them
 var _growing: Array[Dictionary] = []  ## those that still spread
 var _clock: float = 0.0
 
@@ -36,6 +38,7 @@ var _clock: float = 0.0
 func clear() -> void:
 	_runs.clear()
 	_pools.clear()
+	_widest = 0.0
 	_growing.clear()
 	landed = 0.0
 	running = 0.0
@@ -43,8 +46,14 @@ func clear() -> void:
 
 
 func shift(by: Vector3) -> void:
-	for a: Dictionary in _runs + _pools:
-		a["at"] = (a["at"] as Vector3) - by
+	for r: Dictionary in _runs:
+		r["at"] = (r["at"] as Vector3) - by
+	var all: Array[Array] = _pools.values()
+	_pools.clear()
+	for here: Array in all:
+		for p: Dictionary in here:
+			p["at"] = (p["at"] as Vector3) - by
+			_keep(p)
 
 
 func rivulets() -> int:
@@ -62,7 +71,10 @@ func land(at: Vector3, up: Vector3, way: Vector3, volume: float, size: float, sp
 	field.mark(BloodField.Kind.SPLAT, at, up, way, 1.0 / down, size, spread, seed_of, fierce, clampf(size * 9.0, 0.15, 1.2) * (1.0 if up.y > 0.7 else 0.35), BloodGouts.DROPS,
 		0.45 if up.y > 0.7 else 1.3, round_it)
 	var wall: bool = up.y < 0.7
-	var held: float = minf(volume, PI * pow(spread * 0.5 + size * 2.0, 2.0) / down * (SOAK[&"wall"] if wall else SOAK[&"ground"]))
+	var wets: float = 0.0  # what its drops cover, not what they are strewn over
+	for d: Vector4 in BloodGouts.pattern(seed_of):
+		wets += d.w * d.w
+	var held: float = minf(volume, PI * minf(pow(spread * 0.5 + size * 2.0, 2.0), wets * pow(size * 2.2, 2.0)) / down * (SOAK[&"wall"] if wall else SOAK[&"ground"]))
 	landed += held
 	AudioManager.play_3d(&"blood_splash", at, pow(volume, 1.0 / 3.0))
 	volume -= held
@@ -92,7 +104,7 @@ func land(at: Vector3, up: Vector3, way: Vector3, volume: float, size: float, sp
 
 ## Whether a foot set down `at` steps into a pool.
 func stands_at(at: Vector3) -> bool:
-	return _pools.any(func(a: Dictionary) -> bool: return (a["at"] as Vector3).distance_to(at) < float(a["wide"]) + 1.0)
+	return int(_pool_at(at, 1.0).get("id", -1)) >= 0
 
 
 func _near(at: Vector3) -> bool:
@@ -200,31 +212,51 @@ func _over(r: Dictionary) -> bool:
 
 ## On the flat: into a pool that is there, or a new one where it is lowest.
 func _gather(at: Vector3, up: Vector3, volume: float) -> void:
-	for p: Dictionary in _pools:
-		if (p["at"] as Vector3).distance_to(at) < float(p["wide"]) + 1.2:
-			p["volume"] = float(p["volume"]) + volume
-			if not bool(p["grows"]):
-				p["grows"] = true
-				_growing.append(p)
-			pooled += volume
-			return
-	if volume < POOLED:
-		landed += volume
-		return
 	pooled += volume
-	var low: Vector3 = VfxManager._low_point(at, 1.5)
-	var pool: Dictionary = {"at": low, "volume": volume, "wide": 0.2, "grows": true}
-	pool["id"] = field.mark(BloodField.Kind.POOL, low, up, Vector3.RIGHT, 1.0, 0.0, 0.0, RunRng.stream(&"fx").randi() % 60000,
-		0.2, 1.2, 0.0, 0.45, 1.0)
-	_pools.append(pool)
-	_growing.append(pool)
+	var p: Dictionary = _pool_at(at, 1.2)
+	if p.is_empty():
+		p = {"id": -1, "at": at, "volume": 0.0, "wide": 0.2, "grows": false}
+		_keep(p)
+	p["volume"] = float(p["volume"]) + volume
+	if float(p["volume"]) < POOLED or bool(p["grows"]):
+		return
+	if int(p["id"]) < 0:
+		(_pools[_square(p["at"] as Vector3)] as Array).erase(p)
+		p["at"] = VfxManager._low_point(p["at"] as Vector3, 1.5)
+		p["id"] = field.mark(BloodField.Kind.POOL, p["at"] as Vector3, up, Vector3.RIGHT, 1.0, 0.0, 0.0, RunRng.stream(&"fx").randi() % 60000,
+			0.2, 1.2, 0.0, 0.45, 1.0)
+		_keep(p)
+	p["grows"] = true
+	_growing.append(p)
 	if detail <= 0.0:
-		_spread(pool, 60.0)
+		_spread(p, 60.0)
 
 
-## How wide a pool of `volume` gets; on rain-wet ground it mixes and runs wider.
+static func _square(at: Vector3) -> Vector2i:
+	return Vector2i(floori(at.x / CELL), floori(at.z / CELL))
+
+
+func _keep(p: Dictionary) -> void:
+	(_pools.get_or_add(_square(p["at"] as Vector3), []) as Array).append(p)
+
+
+## The pool `at` lies in or within `more` m of, {} if there is none; not `but`.
+func _pool_at(at: Vector3, more: float, but: Dictionary = {}) -> Dictionary:
+	var far := Vector3(1.0, 0.0, 1.0) * (_widest + more)
+	var lo: Vector2i = _square(at - far)
+	var hi: Vector2i = _square(at + far)
+	for x: int in range(lo.x, hi.x + 1):
+		for z: int in range(lo.y, hi.y + 1):
+			for p: Dictionary in _pools.get(Vector2i(x, z), []) as Array:
+				if (p["at"] as Vector3).distance_to(at) < float(p["wide"]) + more and not is_same(p, but):
+					return p
+	return {}
+
+
+## How wide a pool of `volume` gets (a lake fills the hollows of the ground it
+## lies on: it grows deeper as well); on rain-wet ground it mixes and runs wider.
 static func pool_width(volume: float) -> float:
-	return sqrt(volume / (PI * DEEP)) * (1.0 + 0.8 * clampf(WeatherManager.rain, 0.0, 1.0))
+	return sqrt(volume / (PI * DEEP * pow(1.0 + volume * 0.5, 0.6))) * (1.0 + 0.8 * clampf(WeatherManager.rain, 0.0, 1.0))
 
 
 ## True once it lies still.
@@ -233,8 +265,18 @@ func _spread(p: Dictionary, dt: float) -> bool:
 	var wide: float = p["wide"]
 	wide = maxf(lerpf(to, wide, exp(-dt * 0.5)), wide)
 	p["wide"] = wide
+	_widest = maxf(_widest, wide)
 	p["grows"] = wide < to * 0.99
-	if wide >= float(p.get("shown", 0.0)) * 1.03:  # a repaint for every few centimetres will do
+	var shown: float = p.get("shown", 0.0)
+	if wide >= shown + maxf(shown * 0.03, 0.08):  # a repaint for every texel or so will do
 		p["shown"] = wide
+		while true:  # a smaller one it has run well into is part of it now
+			var o: Dictionary = _pool_at(p["at"] as Vector3, wide * 0.5, p)
+			if o.is_empty() or float(o["wide"]) > wide:
+				break
+			p["volume"] = float(p["volume"]) + float(o["volume"])
+			p["grows"] = true
+			(_pools[_square(o["at"] as Vector3)] as Array).erase(o)
+			o["volume"] = 0.0
 		field.grow(int(p["id"]), wide, false, wide * 1.7)
 	return not bool(p["grows"])

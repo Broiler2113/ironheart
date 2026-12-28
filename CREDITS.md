@@ -69,7 +69,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
   - Modifications: Cut into loops and stingers and mastered by tools/derive_audio.py.
 - **IRONHEART ambience beds (10 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
-- **IRONHEART sfx cockpit (25 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
+- **IRONHEART sfx cockpit (55 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
 - **IRONHEART sfx destruction (54 files)** (`sfx`) — by IRONHEART Project. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
   - Modifications: Cut, resampled, layered and mastered from the recordings in derived_from by tools/derive_audio.py.
@@ -134,6 +134,8 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Dragon Scream** (`sfx`) — by qubodup. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/qubodup/sounds/219943/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
 - **Dinosaur Scream.flac** (`sfx`) — by qubodup. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/qubodup/sounds/219945/).
+  - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
+- **Thuds on Window** (`sfx`) — by zerolagtime. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/zerolagtime/sounds/245033/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
 - **Deepest Boom Yet** (`sfx`) — by hykenfreak. License: [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source: [Freesound](https://freesound.org/people/hykenfreak/sounds/248150/).
   - Modifications: The Freesound high quality preview (MP3), cut, layered and mastered by tools/derive_audio.py.
@@ -320,6 +322,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Rocket Boost Engine Loop.wav** (`sfx`) — by qubodup. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/qubodup/sounds/146770/).
 - **Muffled Distant Explosion** (`sfx`) — by NenadSimic. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/NenadSimic/sounds/149966/).
 - **MiniGun Shooting (Awesome Sound)** (`sfx`) — by Steelskull. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Steelskull/sounds/153492/).
+- **wet slaps.wav** (`sfx`) — by symphoid. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/symphoid/sounds/157339/).
 - **Railgun - Extremely LOUD Cannon** (`sfx`) — by qubodup. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/qubodup/sounds/162260/).
 - **Heavy Machine Gun** (`sfx`) — by ShawnyBoy. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/ShawnyBoy/sounds/165394/).
 - **Power Down** (`sfx`) — by peepholecircus. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/peepholecircus/sounds/169994/).
@@ -340,6 +343,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Ripping Apart Carcass.wav** (`sfx`) — by ProductionNow. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/ProductionNow/sounds/234236/).
 - **Eating Juicy Meat.wav** (`sfx`) — by ProductionNow. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/ProductionNow/sounds/234237/).
 - **Explosion_01.wav** (`sfx`) — by tommccann. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/tommccann/sounds/235968/).
+- **Rain on window.wav** (`sfx`) — by mffm. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/mffm/sounds/236292/).
 - **Car Crash** (`sfx`) — by squareal. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/squareal/sounds/237375/).
 - **Tank Shots** (`sfx`) — by qubodup. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/qubodup/sounds/239135/).
 - **ANI Big Pipe Hit** (`sfx`) — by ani_music. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/ani_music/sounds/244983/).
@@ -351,6 +355,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Rocks.wav** (`sfx`) — by adamgryu. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/adamgryu/sounds/336023/).
 - **flamewind.wav** (`sfx`) — by scarbelly25. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/scarbelly25/sounds/33943/).
 - **Beast Snarling** (`sfx`) — by Christopherderp. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Christopherderp/sounds/342204/).
+- **Hail Stones hitting tin** (`sfx`) — by corkyburger. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/corkyburger/sounds/352281/).
 - **Angry Pig Oinking** (`sfx`) — by Jofae. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Jofae/sounds/352698/).
 - **Blunt Force Trauma (Clean and Juicy)** (`sfx`) — by TheFilmLook. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/TheFilmLook/sounds/365574/).
 - **Fire -massive no cracking.wav** (`sfx`) — by Aegersum. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Aegersum/sounds/387924/).
@@ -358,6 +363,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Air Raid Siren Alarm** (`sfx`) — by Poligonstudio. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Poligonstudio/sounds/412171/).
 - **goreSplat.wav** (`sfx`) — by ThefitzyG. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/ThefitzyG/sounds/414296/).
 - **Heathers Gunshot Effect2.wav** (`sfx`) — by okieactor. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/okieactor/sounds/415912/).
+- **Water splash, emptying a bucket 9** (`sfx`) — by wormer2. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/wormer2/sounds/418417/).
 - **shotgun with clink.mp3** (`sfx`) — by CraftyIndividual. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/CraftyIndividual/sounds/418435/).
 - **Alarm Siren, Fast Oscillations** (`sfx`) — by Kinoton. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Kinoton/sounds/420661/).
 - **Crack and Crunch** (`sfx`) — by Aurelon. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Aurelon/sounds/422623/).
@@ -372,12 +378,14 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Tinnitus** (`sfx`) — by Klangkobold. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Klangkobold/sounds/455304/).
 - **Air (or steam) pressure release** (`sfx`) — by brunoboselli. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/brunoboselli/sounds/457294/).
 - **Crowd Screaming** (`sfx`) — by DigestContent. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/DigestContent/sounds/459101/).
+- **falling water drops in the metal sink** (`sfx`) — by dzontra015. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/dzontra015/sounds/467709/).
 - **Watersplash** (`sfx`) — by Sheyvan. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Sheyvan/sounds/469608/).
 - **FX - Swoosh - Low Pitch** (`sfx`) — by bolkmar. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/bolkmar/sounds/475135/).
 - **End radio transmission** (`sfx`) — by ReadeOnly. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/ReadeOnly/sounds/47646/).
 - **Metallic groan long.wav** (`sfx`) — by Crinkem. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Crinkem/sounds/481787/).
 - **R28-04-Sword Hits ans Slides.wav** (`sfx`) — by craigsmith. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/craigsmith/sounds/481962/).
 - **Crowd in panic** (`sfx`) — by IENBA. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/IENBA/sounds/491405/).
+- **Wet Splat 2.mp3** (`sfx`) — by nebulasnails. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/nebulasnails/sounds/495117/).
 - **Falling Bomb.wav** (`sfx`) — by Daleonfire. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Daleonfire/sounds/506313/).
 - **Radio Sign Off / Squelch** (`sfx`) — by JovianSounds. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/JovianSounds/sounds/524205/).
 - **Elephant Trumpets Growls.flac** (`sfx`) — by D.jones. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/D.jones/sounds/527845/).
@@ -386,6 +394,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Male_Breath_Fast_Loop_Stereo.wav** (`sfx`) — by Nox_Sound. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Nox_Sound/sounds/554907/).
 - **LION ROAR** (`sfx`) — by Podcapocalipsis. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Podcapocalipsis/sounds/559600/).
 - **Bricks/Stones/Rocks/Gravel Falling** (`sfx`) — by iwanPlays. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/iwanPlays/sounds/567249/).
+- **Hail on window 1.wav** (`sfx`) — by twentysevensouls. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/twentysevensouls/sounds/572995/).
 - **Ratchet Wrench Fast Multiple** (`sfx`) — by Rudmer_Rotteveel. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Rudmer_Rotteveel/sounds/591529/).
 - **Car Crash (with Glass)** (`sfx`) — by magnuswaker. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/magnuswaker/sounds/592388/).
 - **Grenade Explosion SFX (medium-sized, meaty, realistic)** (`sfx`) — by unfa. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/unfa/sounds/609587/).

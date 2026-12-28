@@ -152,7 +152,7 @@ void fragment() {
 		float age = max(now - own.y, 0.0);
 		// The head of a run is thick; behind it a trail thins out and breaks up.
 		float gone = run * (1.0 - exp(-age * 5.0));
-		float narrow = gone * (0.16 + 0.3 * smoothstep(0.25, 0.85, noise(m * vec2(30.0, 13.0))));
+		float narrow = gone * (0.18 + 0.42 * smoothstep(0.3, 0.75, noise(m * vec2(30.0, 13.0))));
 		vec2 step_by = texel * 1.5;
 		vec2 slope = vec2(film_high(at + vec3(step_by.x, 0.0, 0.0), gone) - film_high(at - vec3(step_by.x, 0.0, 0.0), gone),
 			film_high(at + vec3(0.0, step_by.y, 0.0), gone) - film_high(at - vec3(0.0, step_by.y, 0.0), gone));
@@ -161,7 +161,7 @@ void fragment() {
 		float soft = clamp(length(rises) * length(dFdx(uv / texel)), 0.03, 0.4);  // a pixel's worth
 		float lies = smoothstep(0.5 - soft, 0.5 + soft, f.x - narrow);
 		float dry = clamp((age - venous_time) / dry_time, 0.0, 1.0);
-		float deep = 0.1 + 0.45 * smoothstep(0.5, 0.9, f.x - narrow) + max(f.x - 1.0, 0.0) * mix(0.8, 0.3, max(gone, 1.0 - exp(-age * 0.5)));
+		float deep = 0.2 + 0.5 * smoothstep(0.5, 0.72, f.x - narrow) + max(f.x - 1.0, 0.0) * mix(0.8, 0.3, max(gone, 1.0 - exp(-age * 0.5)));
 		deep += run * (1.0 - gone) * 1.6 * smoothstep(0.5, 0.95, f.x);  // a run is as thick as it is wide
 		deep = mix(deep, 1.1 + 1.6 * exp(-pow((f.x - 0.75) * 5.0, 2.0)), dry * dry) * lies;  // it dries to a crust, thickest at its rim
 		float smear = f.z * (0.6 + 0.4 * noise(vec2(length(q) * 190.0, ang * 4.0)));
@@ -174,8 +174,12 @@ void fragment() {
 		float a = 1.0 - least;
 		// A lens turns the sky over: its lower edge is lit, its upper one dark.
 		col += behind * mix(0.16, 0.05, smoothstep(0.6, 2.5, deep)) * clamp(slope.y, 0.0, 1.0) * lies * (1.0 - dry) * vec3(1.0, 0.24, 0.2);
-		// And where it stands up it catches the sky: a wet edge of light.
-		col += daylight * light_color * smoothstep(0.35, 0.95, slope.y) * smoothstep(0.55, 0.9, deep) * lies * (1.0 - dry) * 0.09;
+		// It is wet, and its skin is never even: where that leans to the sky it
+		// glints, here a point, there a thread, never a whole edge.
+		vec2 skin = vec2(noise(m * 31.0), noise(m * 31.0 + 17.3)) + 0.5 * vec2(noise(m * 83.0), noise(m * 83.0 + 5.1)) - 0.75;
+		vec2 lean = slope * 0.7 + skin * smoothstep(0.4, 1.1, deep);
+		float glint = smoothstep(0.42, 0.7, lean.y) * smoothstep(0.35, 0.1, abs(lean.x - 0.12));
+		col += daylight * light_color * (glint * 0.3 + smoothstep(0.0, 0.5, lean.y) * 0.012) * smoothstep(0.5, 0.8, deep) * lies * (1.0 - dry);
 		over(c, col / max(a, 0.001), a);
 		gore = lies;
 	}

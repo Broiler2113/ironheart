@@ -388,6 +388,7 @@ func test_the_nearest_tiles_come_back() -> void:
 	var here: int = BloodField.key(Vector3i.ZERO, 0)
 	assert_false(f._slots.has(here), "the street it left gave its tiles up")
 	cam.global_position = Vector3.ZERO
-	f._bring_back()
-	assert_true(f._slots.has(here), "and has them back first thing on its return")
+	for frame: int in ceili(f._away.size() / float(BloodField.LOOKS_A_FRAME)):
+		f._bring_back()
+	assert_true(f._slots.has(here), "and has them back within moments of its return")
 	assert_almost_eq(BloodField.middle(here).y, 0.0, 0.01, "the ground runs through the middle of a brick")

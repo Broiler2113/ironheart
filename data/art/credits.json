@@ -355,7 +355,7 @@
     },
     {
       "id": "authored_sfx_cockpit",
-      "name": "IRONHEART sfx cockpit (25 files)",
+      "name": "IRONHEART sfx cockpit (55 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC-BY-4.0",
@@ -714,6 +714,17 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/qubodup/sounds/219945/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_245033",
+      "name": "Thuds on Window",
+      "type": "sfx",
+      "author": "zerolagtime",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/zerolagtime/sounds/245033/",
       "approval": "approved"
     },
     {
@@ -2160,6 +2171,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_157339",
+      "name": "wet slaps.wav",
+      "type": "sfx",
+      "author": "symphoid",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/symphoid/sounds/157339/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_162260",
       "name": "Railgun - Extremely LOUD Cannon",
       "type": "sfx",
@@ -2380,6 +2402,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_236292",
+      "name": "Rain on window.wav",
+      "type": "sfx",
+      "author": "mffm",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/mffm/sounds/236292/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_237375",
       "name": "Car Crash",
       "type": "sfx",
@@ -2501,6 +2534,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_352281",
+      "name": "Hail Stones hitting tin",
+      "type": "sfx",
+      "author": "corkyburger",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/corkyburger/sounds/352281/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_352698",
       "name": "Angry Pig Oinking",
       "type": "sfx",
@@ -2575,6 +2619,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/okieactor/sounds/415912/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_418417",
+      "name": "Water splash, emptying a bucket 9",
+      "type": "sfx",
+      "author": "wormer2",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/wormer2/sounds/418417/",
       "approval": "approved"
     },
     {
@@ -2732,6 +2787,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_467709",
+      "name": "falling water drops in the metal sink",
+      "type": "sfx",
+      "author": "dzontra015",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/dzontra015/sounds/467709/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_469608",
       "name": "Watersplash",
       "type": "sfx",
@@ -2795,6 +2861,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/IENBA/sounds/491405/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_495117",
+      "name": "Wet Splat 2.mp3",
+      "type": "sfx",
+      "author": "nebulasnails",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/nebulasnails/sounds/495117/",
       "approval": "approved"
     },
     {
@@ -2883,6 +2960,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/iwanPlays/sounds/567249/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_572995",
+      "name": "Hail on window 1.wav",
+      "type": "sfx",
+      "author": "twentysevensouls",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/twentysevensouls/sounds/572995/",
       "approval": "approved"
     },
     {

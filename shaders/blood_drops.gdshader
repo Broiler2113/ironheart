@@ -49,8 +49,8 @@ void vertex() {
 	float px = distance(CAMERA_POSITION_WORLD, at) * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
 	float apart = smoothstep(0.3, 1.0, t / APART + odd * 0.4);
 	// A rope first, as thick where one stretch of it ends as where the next begins, drops later.
-	float rope = 1.3 + 1.3 * blood_rand(uint(what.z), uint(k) + 200u);
-	float rope2 = 1.3 + 1.3 * blood_rand(uint(what.z), uint(k + BLOOD_STRANDS) + 200u);
+	float rope = 1.3 + 0.5 * blood_rand(uint(what.z), uint(k) + 200u);
+	float rope2 = 1.3 + 0.5 * blood_rand(uint(what.z), uint(k + BLOOD_STRANDS) + 200u);
 	float least = px * 0.7;
 	head = what.x * mix(rope, g.w, smoothstep(0.05, 0.75, t));
 	// Drops too fine for a pixel: fewer are drawn, as big as one, to cover as much.
@@ -63,9 +63,9 @@ void vertex() {
 	neck = min(neck, most);
 	tied = 1.0 - apart;
 	if (k < BLOOD_STRANDS) {  // the rope's two ends run out thin
-		head *= mix(1.0, 0.45, tied);
+		head *= mix(1.0, 0.2, tied);
 	}
-	neck *= k + BLOOD_STRANDS < BLOOD_DROPS ? 1.0 : 0.3;
+	neck *= k + BLOOD_STRANDS < BLOOD_DROPS ? 1.0 : 0.1;
 	// Once it is on its own it trails a point, the longer the faster.
 	vec3 back = behind - at;
 	float gone_by = length(back);
@@ -100,7 +100,7 @@ void fragment() {
 	NORMAL = normalize(across * side + ahead * (back + wave) + vec3(0.0, 0.0, sqrt(max(1.0 - side * side - back * back, 0.02))));
 	ALBEDO = blood * mix(0.4, 1.0, side * side);  // the light gets through its thin edges
 	BACKLIGHT = blood * 1.2;
-	ROUGHNESS = 0.18;
-	SPECULAR = 0.08;  // the sun glints on it; more and the sky turns it grey
+	ROUGHNESS = 0.14;
+	SPECULAR = mix(0.08, 0.2, tied);  // the sun glints on it; more and the sky turns it grey
 	EMISSION = blood * street_glow((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).y);
 }

@@ -1058,9 +1058,42 @@ func splash_blood(at: Vector3, spread: float, size: float) -> void:
 			best = c
 	if best == &"" or not integrity.marks.has(best):
 		return
+	AudioManager.play_3d(&"hull_splat", at, size)
 	var m: DamageMarks = integrity.marks[best]
 	m.add(body.plate_point(best, at), clampf(spread, 0.5, 2.5), clampf(size, 0.02, 0.2), DamageMarks.Type.BLOOD)
 	body.show_marks(best, m)
+
+
+## Where torn flesh `wide` m to each side, flying from `a` to `b` as seen from
+## here, comes up against the mech: [after what share of that way, the pane or
+## -1 for the hull, the place in the cabin's space], or [].
+func in_the_way(a: Vector3, b: Vector3, wide: float) -> Array:
+	var cabin: Transform3D = cockpit.global_transform.affine_inverse()
+	for k: int in cockpit.glass_regions.size():
+		var t: float = cockpit.glass_regions[k].crossing(cabin * a, cabin * b, wide).z - wide / maxf(a.distance_to(b), 0.01)
+		if t <= 1.0:
+			return [maxf(t, 0.0), k, cabin * a.lerp(b, maxf(t, 0.0))]
+	var hit: Dictionary = VfxManager.ray(a, b, Layers.MECH_HITBOX)
+	if hit.is_empty() or (hit["collider"] as Node).get_meta(&"damage_target", null) != self:
+		return []
+	return [a.distance_to(hit["position"] as Vector3) / maxf(a.distance_to(b), 0.01), -1, cabin * (hit["position"] as Vector3)]
+
+
+## It slaps on there at `way` m/s and leaves its blood; from where and how fast it drops off.
+func slapped(pane: int, at: Vector3, way: Vector3, size: float) -> Array:
+	var where: Vector3 = cockpit.global_transform * at
+	var from: Vector3 = way - get_real_velocity()
+	var out: Vector3 = -from.normalized()
+	AudioManager.play_3d(&"flesh_slap", where, size * clampf(from.length() / 20.0, 0.2, 1.5))
+	if pane < 0:
+		splash_blood(where, size, 0.05)
+	else:
+		var g: GlassRegion = cockpit.glass_regions[pane]
+		out = -(cockpit.global_basis * g.local_basis.z)
+		if not g.shattered:
+			var on: Vector3 = (at - g.local_center) * g.local_basis
+			cockpit.splash(pane, Vector2(on.x, on.y), from * (cockpit.global_basis * g.local_basis), size * 0.06, size, RunRng.stream(&"fx").randi() % BloodGouts.SEEDS)
+	return [where + out * 0.3, get_real_velocity() + out * 2.0]
 
 
 ## Armor flies off when its part loses its armor or is destroyed, and comes

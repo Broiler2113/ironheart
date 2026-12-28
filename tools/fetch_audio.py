@@ -73,6 +73,9 @@ SOUNDS = {
     "force_field2": 702772, "bell": 411749, "emp": 110564,
     "tinnitus": 455304, "stab": 718259, "carcass": 234236,
     "juicy_meat": 234237, "sword_flesh": 620354, "squishes": 216882,
+    # what lands on the window
+    "window_thuds": 245033, "hail_window": 572995, "hail_tin": 352281, "rain_window": 236292,
+    "wet_slaps": 157339, "wet_splat2": 495117, "bucket_splash": 418417, "sink_drops": 467709,
     # destruction
     "collapse_close": 197772, "collapse_loud": 197775, "collapse_far": 197773,
     "quake_crack": 222521, "falling_bomb": 506313, "debris_big": 703247,

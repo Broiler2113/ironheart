@@ -36,7 +36,8 @@ MONO = ("destruction", "monsters")  # played in 3D; the rest are the cockpit's
 HITS = ("stomp", "monster_footstep", "monster_landed", "explosion", "hazard_explosion", "weapon_siege_cannon", "weapon_grenade_launcher", "weapon_napalm_lobber",
     "weapon_gauss", "weapon_rail_driver", "weapon_hand_cannon", "weapon_equalizer", "weapon_thunder_cannon",
     "air_slam", "hit_weak", "shield_block", "emp_hit", "body_hit", "monster_sever",
-    "blood_splash", "hide_tear", "flesh_land", "blood_step")
+    "blood_splash", "hide_tear", "flesh_land", "blood_step",
+    "glass_splat", "glass_drip", "hull_splat", "flesh_slap")
 RASP = "tremolo=f=61:d=0.55"  # a throat that rattles
 
 # folder -> sound -> (variants, seconds, layers)
@@ -82,7 +83,13 @@ SFX = {
         "overheat": (1, 1.1, [("air_release", 0.0, 0.8, 1.0), ("bad_beep", 0.0, 0.8, 0.5)]),
         "boot_up": (1, 3.2, [("powerup", 0.0, 1.0, 1.0), ("powerup", 5.13, 1.0, 1.0, 2.1)]),
         "glass_crack": (6, 0.6, [("crack_crunch", (0.98, 0.76, 1.44, 2.1, 2.99), 1.1, 0.8), ("ice_break", (4.06, 5.68, 1.02, 6.25, 10.48, 6.52), 1.0, 1.0)]),
-        "glass_splat": (6, 0.7, [(("wet_splat", "splatter", "splatter"), (0.0, 2.6, 13.77), (0.8, 0.6, 0.5), 1.0), (("squish_stabs", "gore_splat"), (10.56, 0.21), 0.8, 0.6)]),
+        # what lands on the window and the hull, from inside: a gout, spray, dirt, a run dripping off the edge; and flesh
+        "glass_splat": (6, 0.9, [("wet_slaps", (0.0, 4.88, 1.06, 11.69, 1.7, 2.55), 0.8, 1.0, 0.0, "", 0.3), ("window_thuds", (0.28, 3.36, 6.09, 8.5, 10.76, 12.9), 1.3, 0.5), ("bucket_splash", (0.77, 0.95), 0.9, 0.55), ("splatter", (0.0, 2.57, 5.08, 13.75), 0.8, 0.6, 0.04)]),
+        "glass_patter": (6, 0.6, [("splatter", (13.95, 2.7, 5.2, 17.2, 0.15, 22.0), 1.0, 1.0), ("bucket_splash", (0.8, 1.27, 1.6, 2.0, 1.0), 1.2, 0.5), ("rain_window", (14.72, 3.62, 8.02), 1.1, 0.5, 0.0, "highpass=f=300")]),
+        "glass_grit": (6, 0.8, [("hail_window", (16.14, 18.13, 20.75, 22.0, 25.59, 26.59), 0.8, 1.0), ("gravel", (0.5, 1.5, 2.5), 1.2, 0.3)]),
+        "glass_drip": (6, 0.4, [("splatter", (0.0, 2.57, 5.08, 13.75, 17.02, 21.82), 0.8, 1.0, 0.0, "", 0.12), ("sink_drops", (1.7, 2.59, 3.48, 4.37), 0.7, 0.4)]),
+        "hull_splat": (6, 0.8, [(("wet_splat2", "wet_splat"), 0.0, (0.6, 0.65, 0.55), 1.0), ("hail_tin", (55.15, 41.26, 4.14), 0.5, 0.35, 0.0, "lowpass=f=2500"), ("wet_slaps", (0.0, 1.06, 1.7, 2.55, 4.88), 0.7, 0.4, 0.0, "", 0.3), ("splatter", (13.75, 17.02), 0.6, 0.5)]),
+        "flesh_slap": (6, 0.8, [("wet_slaps", (4.88, 0.0, 11.69, 1.06, 1.7, 2.55), 0.6, 1.0, 0.0, "", 0.4), ("window_thuds", (8.5, 10.76, 12.9, 0.28, 3.36, 6.09), 1.1, 0.7), ("juicy_meat", (1.78, 0.51, 5.18, 9.01, 2.5, 15.39), 0.8, 0.6), ("crawl1", (1.05, 8.5), 0.8, 0.3, 0.15)]),
         "wiper": (1, 1.6, [("wipers", 0.3, 1.0, 1.0)]),
         "wiper_wet": (2, 1.6, [("wipers", 0.3, 1.0, 1.0), ("crawl1", (1.05, 8.5), 0.7, 0.45), ("crawl2", (0.3, 2.0), 0.7, 0.35, 0.7)]),
         "repair_start": (1, 0.9, [("ratchet", 0.65, 0.9, 1.0), ("clamp", 2.27, 1.1, 0.5)]),

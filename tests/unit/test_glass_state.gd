@@ -34,6 +34,19 @@ func _run(g: GlassState, secs: float) -> void:
 		g.tick(1.0 / 30.0)
 
 
+func test_the_ear_learns_how_hard_it_lands_and_what_drips_off() -> void:
+	var g := GlassState.new()
+	_drop(g, Vector2(1.0, 0.5), 0.004)
+	var spray: float = g.film.struck[GlassFilm.Fluid.BLOOD]
+	assert_gt(spray, 0.0)
+	_drop(g, Vector2(2.0, 1.6), 0.08)
+	assert_gt(g.film.struck[GlassFilm.Fluid.BLOOD] - spray, spray * 10.0, "a gout hits harder than spray")
+	assert_eq(g.film.struck[GlassFilm.Fluid.MUD], 0.0)
+	assert_eq(g.film.dripped, 0.0)
+	_run(g, 6.0)
+	assert_gt(g.film.dripped, 0.0, "and what runs down it drips off the edge")
+
+
 func test_the_wiper_takes_what_is_fresh_and_the_washer_the_rest() -> void:
 	var g := GlassState.new()
 	for i: int in 8:

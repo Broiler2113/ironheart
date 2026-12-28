@@ -241,17 +241,17 @@ func _throw(p: GPUParticles3D, n: int, pos: Vector3, dir: Vector3, scale: float)
 ## along `dir` (world). `scale` is the wound's size and the hit's energy (1: a
 ## standard hit): its volume grows with the square, its launch speed with the
 ## square root. `carry`: how fast what it comes out of moves. `shooter`: where
-## the shot came from, for an exit spray's back-splash. How much
+## the shot came from, for an exit spray's back-splash. `wait`: s until it starts. How much
 ## was thrown (m3): the budget thins the aerosol and the torn flesh, never the blood.
 func spray(id: StringName, pos: Vector3, dir: Vector3, scale: float = 1.0, carry: Vector3 = Vector3.ZERO,
-		shooter: Vector3 = Vector3.INF) -> float:
+		shooter: Vector3 = Vector3.INF, wait: float = 0.0) -> float:
 	var prof: BloodEmissionProfile = BloodEmissionProfile.get_profile(id)
 	var reduced: bool = Settings.gore == Settings.Gore.REDUCED
 	if prof == null or Settings.gore == Settings.Gore.OFF or (reduced and prof.kind in BloodEmissionProfile.FULL_ONLY):
 		return 0.0
 	var volume: float = prof.volume * scale * scale * gore_scale()
 	var from := Transform3D(_basis_from_dir(dir), pos)
-	gouts.burst(prof, from, scale, volume, carry)
+	gouts.burst(prof, from, scale, volume, carry, wait)
 	var fx: Node3D = _spray_node(id, prof)
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	var pri: EffectBudget.Priority = EffectBudget.Priority.HIGH if scale >= 2.0 else \

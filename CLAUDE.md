@@ -410,7 +410,8 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `BloodField` (`.blood`) keeps every mark (only ever added to) and paints
   them on the GPU (`blood_field.glsl`) into 8 m tiles which one full-screen
   overlay lays over the world (`blood_overlay.gdshader`): no surface shader
-  knows of blood. All shapes come from `blood_shapes.gdshaderinc` (the same
+  knows of blood. Both grow all fight long: whatever walks over all marks, tiles
+  or pools must be cut up over frames (the soak's peaks went 5 -> 44 ms once). All shapes come from `blood_shapes.gdshaderinc` (the same
   numbers on CPU and GPU, `BloodGouts.pattern`): never a drawn splat sprite.
   Volumes are m3 and add up (`BloodLab.balance`, `test_blood`). `BloodModel`
   keeps a monster's wounds: `open` makes one that bleeds until it clots. A body
@@ -424,6 +425,12 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   pane on the CPU (all that rules and tests read) and paints the picture on
   the GPU (`glass_film.glsl`): drops join, run with gravity and the airflow,
   dry; the wiper smears what is fresh, a second press during the sweep washes.
+  It is heard as it lands (`Cockpit._hear_glass`): the film adds up how hard the
+  drops hit (`struck`) and what runs off the edge (`dripped`), so nothing else
+  plays `glass_splat`, `glass_patter`, `glass_grit` or `glass_drip`; blood on
+  the hull is `hull_splat`. Torn flesh meets the mech too (`ShredFlight` asks
+  `Mech.in_the_way`, then `slapped`): it slaps on, bleeds there and drops off,
+  never into the cabin (scenario `cockpit_hud`).
   A change of `blood_shapes.gdshaderinc` does not reimport the two `.glsl`
   files that include it: delete their `.godot/imported/*.glsl-*` first.
   Rain thins and streaks blood outdoors as it is drawn, without changing a mark;
@@ -621,7 +628,8 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   `tools/derive_audio.py` holds a recipe per sound (cuts, speeds, layers),
   writes `assets/audio/` and the manifest entries (`derive_audio.py <name>`
   redoes one; then `--import`). A new sound is a recipe, a `SoundEvent` and
-  a slot. The synth is gone. What lands or goes off is listed in `HITS` (it
+  a slot. The synth is gone. `min_interval` runs on game time, so a film rendered
+  frame by frame sounds like the game. What lands or goes off is listed in `HITS` (it
   starts at its hardest moment); glass, rubble and rumble are `filler` events,
   cut off first when the voices run out. Every arm weapon needs its
   `weapon_<id>` event or a loop (`test_audio`).

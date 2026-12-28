@@ -31,7 +31,8 @@ var _pool_3d: Array[AudioStreamPlayer3D] = []
 var _loops: Dictionary = {}  ## id -> AudioStreamPlayer (meta level, target)
 var _music: Array[AudioStreamPlayer] = []
 var _music_level: Vector3 = Vector3.ZERO
-var _last: Dictionary = {}  ## id -> msec it last played
+var _time: float = 0.0  ## s of play: the machine's clock runs on when frames are slow
+var _last: Dictionary[StringName, float] = {}  ## id -> when it last played
 var _warned: Dictionary = {}
 var _timers: Dictionary = {}  ## ambient id -> seconds left
 var _lowpass: AudioEffectLowPassFilter = null
@@ -95,6 +96,7 @@ func _process(delta: float) -> void:
 
 
 func _probed_process(delta: float) -> void:
+	_time += delta
 	var dt: float = minf(delta, 0.1)
 	_update_delayed(dt)
 	_update_impact_mix(dt)
@@ -239,10 +241,9 @@ func _playable(id: StringName, size: float) -> SoundEvent:
 		return null
 	if ev.max_voices > 0 and active_event_voices(id) >= ev.max_voices:
 		return null
-	var now: int = Time.get_ticks_msec()
-	if ev.min_interval > 0.0 and now - int(_last.get(id, -1000000)) < int(ev.min_interval * 1000.0):
+	if ev.min_interval > 0.0 and _time - (_last.get(id, -INF) as float) < ev.min_interval:
 		return null
-	_last[id] = now
+	_last[id] = _time
 	return ev
 
 
@@ -524,7 +525,6 @@ func _connect_events() -> void:
 	Events.mech_boosted.connect(func() -> void: play(&"boost"))
 	Events.emp_hit.connect(func(_d: float) -> void: play(&"emp_hit"))
 	Events.glass_impact.connect(func(_uv: Vector2, s: float) -> void: play(&"glass_crack", s))
-	Events.glass_splatter.connect(func(kind: StringName, a: float) -> void: play(&"acid_sizzle" if kind == &"acid" else &"glass_splat", a))
 	Events.monster_part_damaged.connect(func(_id: StringName, amount: float, _f: float) -> void: _monster_sound(&"monster_pain", amount))
 	Events.monster_part_broken.connect(func(_id: StringName) -> void: _monster_sound(&"monster_pain", 1000.0))
 	Events.monster_part_severed.connect(func(_id: StringName, p: Vector3) -> void: play_3d(&"monster_sever", p); _monster_sound(&"monster_pain", 2000.0))

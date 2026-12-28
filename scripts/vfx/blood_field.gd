@@ -21,6 +21,7 @@ const FLOATS: int = 20  ## a mark's
 const TILES_A_FRAME: int = 128
 const MARKS_A_FRAME: int = 1536
 const NEAR: float = 420.0  ## m within which a tile that had to give way comes back
+const LOOKS_A_FRAME: int = 400  ## faces without a tile asked whether they are near again
 ## The faces' axes, and which way a tile's texels run on them.
 const AXES: Array[Vector3] = [Vector3.UP, Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]
 const RIGHTS: Array[Vector3] = [Vector3.RIGHT, Vector3.BACK, Vector3.BACK, Vector3.RIGHT, Vector3.RIGHT]
@@ -34,7 +35,11 @@ var _due: Dictionary[int, PackedInt32Array] = {}  ## -> marks still to be painte
 var _blank: Dictionary[int, bool] = {}  ## tiles that start afresh
 var _free := PackedInt32Array()
 var _away: Dictionary[int, bool] = {}  ## faces whose tile another has
-var _look: float = 0.0
+var _asked: Array[int] = []  ## those the round is on that asks which of them are near again
+var _next: int = 0  ## where it is
+var _near: Array[Vector2] = []  ## what it found: how far, which
+var _farthest: Array[int] = []  ## the next tiles to give way, the farthest last
+var _from := Vector3.INF  ## as seen from here
 var _table: Image = null
 var _table_tex: ImageTexture = null
 var _turned: bool = false  ## the book changed
@@ -90,6 +95,10 @@ func _empty() -> void:
 	_due.clear()
 	_blank.clear()
 	_away.clear()
+	_asked.clear()
+	_near.clear()
+	_next = 0
+	_farthest.clear()
 	_free.resize(SIDE * SIDE)
 	for i: int in SIDE * SIDE:
 		_free[i] = SIDE * SIDE - 1 - i
@@ -195,15 +204,20 @@ func _take_tile(k: int) -> bool:
 ## The farthest tiles give way, a few at a time, none nearer than `beyond` (m, squared).
 func _make_room(beyond: float = 0.0) -> void:
 	var eye: Vector3 = _eye()
-	var far: Array[Vector2] = []  # how far, which
-	var keys: Array[int] = _slots.keys()
-	for i: int in keys.size():
-		far.append(Vector2(middle(keys[i]).distance_squared_to(eye), i))
-	far.sort()
-	for i: int in range(maxi(far.size() - 64, 0), far.size()):
-		if far[i].x <= beyond:
+	if _farthest.is_empty() or eye.distance_squared_to(_from) > BRICK * BRICK * 64.0:
+		_farthest.clear()  # sorted once for the next 512 of them: it takes milliseconds
+		_from = eye
+		var far: Array[Vector2] = []  # how far, which
+		var keys: Array[int] = _slots.keys()
+		for i: int in keys.size():
+			far.append(Vector2(middle(keys[i]).distance_squared_to(eye), i))
+		far.sort()
+		for f: Vector2 in far.slice(-512):
+			_farthest.append(keys[int(f.y)])
+	for i: int in mini(_farthest.size(), 64):
+		var k: int = _farthest.pop_back()
+		if not _slots.has(k) or middle(k).distance_squared_to(eye) <= beyond:
 			continue
-		var k: int = keys[int(far[i].y)]
 		_free.append(_slots[k])
 		_slots.erase(k)
 		_due.erase(k)
@@ -213,25 +227,31 @@ func _make_room(beyond: float = 0.0) -> void:
 
 
 ## Tiles that had to give way come back once the eye is near them again, the
-## nearest first, in place of others at least half as far again.
+## nearest first, in place of others at least half as far again. A frame asks
+## only so many of them: a long fight leaves tens of thousands behind.
 func _bring_back() -> void:
 	var eye: Vector3 = _eye()
-	var near: Array[Vector2] = []  # how far, which
-	var keys: Array[int] = _away.keys()
-	for i: int in keys.size():
-		var d: float = middle(keys[i]).distance_squared_to(eye)
+	if _next == 0:
+		_asked = _away.keys()
+	var to: int = mini(_next + LOOKS_A_FRAME, _asked.size())
+	for i: int in range(_next, to):
+		var d: float = middle(_asked[i]).distance_squared_to(eye)
 		if d < NEAR * NEAR:
-			near.append(Vector2(d, i))
-	near.sort()
-	for e: Vector2 in near.slice(0, 64):
+			_near.append(Vector2(d, i))
+	_next = to
+	if to < _asked.size():
+		return
+	_near.sort()
+	for e: Vector2 in _near.slice(0, 64):
 		if _free.is_empty():
 			_make_room(maxf(e.x * 2.25, BRICK * BRICK * 9.0))
 		if _free.is_empty():
-			return
-		var k: int = keys[int(e.y)]
-		_away.erase(k)
-		if _take_tile(k):
+			break
+		var k: int = _asked[int(e.y)]
+		if _away.erase(k) and _take_tile(k):
 			_due[k] = _on[k].duplicate()
+	_near.clear()
+	_next = 0
 
 
 func _eye() -> Vector3:
@@ -289,9 +309,7 @@ func _probed_process(delta: float) -> void:
 	time += delta
 	RenderingServer.global_shader_parameter_set(&"blood_now", time)
 	visible = not _slots.is_empty() and Settings.gore != Settings.Gore.OFF
-	_look -= delta
-	if _look <= 0.0 and not _away.is_empty():
-		_look = 0.5
+	if not _away.is_empty():
 		_bring_back()
 	if _turned:
 		_turned = false

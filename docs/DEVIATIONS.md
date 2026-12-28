@@ -2205,5 +2205,8 @@ What the audit (B0) found, and what became of it:
   then lie as debris records for good.
 - **No Seraph and no biomechanical monster** exists in this game, so chapter 6's
   rules for them have nothing to act on; enemy mechs keep losing plates.
+- **Blood on the window is heard** by the user's word: gouts slap, spray patters,
+  runs drip off the edge, dirt rattles, shreds of flesh slap on. Everything is a
+  recording; how loud comes from the drops that really landed.
 - Specs v2.5, v2.6 and v2.7, which v2.8 and v2.9 refer to, were never handed
   over; what they are said to rule is taken from the two that were.

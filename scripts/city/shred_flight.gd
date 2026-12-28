@@ -4,17 +4,20 @@ extends Node3D
 ## bodies. A MultiMesh instance per shred holds where it left, how fast and
 ## when; torn_piece.gdshader flies it along that arc and turns it. Here a ray
 ## looks along the next LOOK frames of the arc: a wall stops it and it drops
-## down it, on ground it stays, and `landed` hands it over for good.
+## down it, so does the player's mech (window and hull), on ground it stays,
+## and `landed` hands it over for good.
 
 const ROOM: int = 512  ## shreds of one look in the air
 const LOOK: int = 12  ## physics frames a ray looks ahead
 const HOLD: int = 90  ## and how often those that lie are handed over: every hand-over redraws a block
+const NEAR: float = 40.0  ## m from the cockpit: closer ones may meet the mech
 const SOLID: int = Layers.WORLD | Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.RUBBLE
 
 ## Shreds that lie where `xf` (this node's space) says from now on: look, transform.
 var landed: Callable
 
 class Flock:
+	var node := MultiMeshInstance3D.new()
 	var mm: MultiMesh = null
 	var mat: ShaderMaterial = null
 	var free := PackedInt32Array()
@@ -29,10 +32,12 @@ class Shred:
 	var lies: Basis  ## how it will lie, with its size
 	var legs: int = 0
 	var then: Array = []  ## it hangs on a wall, and flies on from here, so fast
+	var slaps: Array = []  ## or on the mech: Mech.in_the_way's pane and place
 
 var _flocks: Dictionary = {}  ## look -> Flock
 var _due: Array[Array] = []  ## Shreds, by the physics frame (of LOOK) they look ahead in
 var _down: Array[Array] = []  ## [Shred, where it lies]
+var _heard: Array[Array] = []  ## [when, where, how big]: they are heard as they land
 var _clock: float = 0.0
 
 
@@ -53,14 +58,15 @@ func add_look(look: int, mesh: Mesh, mat: ShaderMaterial) -> void:
 	f.mm.custom_aabb = AABB(Vector3.ONE * -4000.0, Vector3.ONE * 8000.0)
 	f.mat = mat.duplicate() as ShaderMaterial
 	f.mat.set_shader_parameter(&"flying", true)
+	f.mm.visible_instance_count = 0
 	for i: int in ROOM:
 		f.mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
-		f.free.append(i)
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = f.mm
-	mmi.material_override = f.mat
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mmi)
+		f.free.append(ROOM - 1 - i)  # the lowest go first: only as many are drawn as fly
+	f.node.multimesh = f.mm
+	f.node.material_override = f.mat
+	f.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	f.node.visible = false
+	add_child(f.node)
 	_flocks[look] = f
 
 
@@ -80,6 +86,8 @@ func throw(look: int, from: Vector3, lies: Basis, vel: Vector3) -> void:
 	s.look = look
 	s.i = f.free[-1]
 	f.free.remove_at(f.free.size() - 1)
+	f.mm.visible_instance_count = maxi(f.mm.visible_instance_count, s.i + 1)
+	f.node.visible = true
 	s.lies = lies
 	_leg(s, from, vel, _clock)
 	if _look(s):
@@ -111,6 +119,8 @@ func _look(s: Shred) -> bool:
 	var b: Vector3 = to_global(at(s, to))
 	var q := PhysicsRayQueryParameters3D.create(a, b, SOLID)
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+	if s.legs < 4 and _meets_mech(s, a, b if hit.is_empty() else hit["position"] as Vector3, to):
+		return true
 	if hit.is_empty():
 		s.seen = to
 		return b.y > -200.0
@@ -125,7 +135,7 @@ func _look(s: Shred) -> bool:
 		return true
 	var up: Vector3 = n if n.y >= 0.5 else Vector3.UP
 	s.lies = Basis(Quaternion(Vector3.UP, up)) * s.lies
-	AudioManager.play_3d(&"flesh_land", where, s.lies.get_scale().x)
+	_heard.append([s.left + t, where, s.lies.get_scale().x])
 	var rest: Vector3 = to_local(where) + up * DebrisRegistry.half_height(s.lies) * 0.7
 	var over: Vector3 = rest - at(s, t)
 	var f: Flock = _flocks[s.look]
@@ -136,6 +146,22 @@ func _look(s: Shred) -> bool:
 	return false
 
 
+## Whether the player's mech is in the way from `a` to `b`, which it passes by `to`.
+func _meets_mech(s: Shred, a: Vector3, b: Vector3, to: float) -> bool:
+	var mech := GameState.mech as Mech
+	if not is_instance_valid(mech) or mech.cockpit == null or mech.cockpit.global_position.distance_squared_to(a) > NEAR * NEAR:
+		return false
+	var wide: float = s.lies.get_scale().x * 0.5
+	var met: Array = mech.in_the_way(a, b - mech.get_real_velocity() * (to - s.seen), wide)
+	if met.is_empty():
+		return false
+	s.legs += 1
+	s.seen = lerpf(s.seen, to, float(met[0]))
+	s.slaps = met
+	(_flocks[s.look] as Flock).mm.set_instance_color(s.i, Color(s.seen, 0.0, 0.0, 0.0))
+	return true
+
+
 func _physics_process(delta: float) -> void:
 	var probe_t0: int = PerfProbe.start()
 	_clock += delta
@@ -143,9 +169,17 @@ func _physics_process(delta: float) -> void:
 	var turn: Array = _due[f % LOOK]
 	for k: int in range(turn.size() - 1, -1, -1):
 		var s: Shred = turn[k]
-		if not s.then.is_empty():
+		if not (s.then.is_empty() and s.slaps.is_empty()):
 			if _clock < s.left + s.seen:
 				continue
+			var mech := GameState.mech as Mech
+			if not s.slaps.is_empty():
+				var way: Vector3 = global_basis * (s.vel + Vector3.DOWN * BloodGouts.GRAVITY * s.seen)
+				s.then = [at(s, s.seen), Vector3.ZERO]
+				if is_instance_valid(mech):
+					s.then = mech.slapped(int(s.slaps[1]), s.slaps[2] as Vector3, way, s.lies.get_scale().x)
+					s.then = [to_local(s.then[0] as Vector3), global_basis.inverse() * (s.then[1] as Vector3)]
+				s.slaps.clear()
 			_leg(s, s.then[0] as Vector3, s.then[1] as Vector3, _clock)
 			s.then.clear()
 		var before: int = _down.size()
@@ -153,6 +187,10 @@ func _physics_process(delta: float) -> void:
 			turn.remove_at(k)
 			if _down.size() == before:  # fell out of the world
 				_down.append([s, Vector3.INF])
+	for k: int in range(_heard.size() - 1, -1, -1):
+		if _clock >= float(_heard[k][0]):
+			AudioManager.play_3d(&"flesh_land", _heard[k][1] as Vector3, float(_heard[k][2]))
+			_heard.remove_at(k)
 	if f % HOLD == 0:
 		_hand_over()
 	PerfProbe.stop(&"shred_flight.physics_process", probe_t0)
@@ -169,6 +207,11 @@ func _hand_over() -> void:
 		var f: Flock = _flocks[s.look]
 		f.mm.set_instance_transform(s.i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 		f.free.append(s.i)
+		if f.free.size() == ROOM:
+			f.free.sort()
+			f.free.reverse()
+			f.mm.visible_instance_count = 0
+			f.node.visible = false
 		landed.call(s.look, Transform3D(s.lies, rest if rest.is_finite() else s.from), rest.is_finite())
 	if flying() == 0:
 		set_physics_process(false)

@@ -958,7 +958,7 @@ func _exit_tree() -> void:
 
 ## Glow and rib opening follow how exposed the core is (0..1, 1 = open).
 func set_core_exposure(exposure: float, forced_open: bool) -> void:
-	_core_mat.set_shader_parameter(&"emission_energy", lerpf(0.9, 7.0, exposure))
+	_core_mat.set_shader_parameter(&"emission_energy", lerpf(0.9, 3.0, exposure))
 	_core_glow = lerpf(0.6, 5.0, exposure)
 	_core_open_target = forced_open
 
@@ -985,6 +985,10 @@ func set_part_enabled(id: StringName, enabled: bool) -> void:
 func sever(id: StringName, container: Node, push: Vector3) -> RigidBody3D:
 	var root: Node3D = limb_roots[id]
 	var rb: RigidBody3D = detach(root, container, 45000.0, push)
+	for j: int in shell.shell.joints.size():  # blasts no longer find it on the body
+		var p := _pivots.get(shell.shell.joints[j]) as Node3D
+		if p and (p == root or root.is_ancestor_of(p)):
+			shell.lopped[j] = 1
 	rb.set_meta(&"severed_part", id)
 	(_stump_mesh[id] as Node3D).visible = true
 	(stumps[id] as Node3D).visible = true

@@ -37,6 +37,7 @@ var _hurt := PackedFloat32Array()  ## damage each cell's top layer has taken
 var _loose := PackedByteArray()  ## neighbours gone
 var _hard := PackedFloat32Array()  ## each cell's own share of toughness
 var _wet := PackedByteArray()
+var lopped := PackedByteArray()  ## per joint: 1 once it was torn off with its limb
 var _image: Image
 var _dirty: bool = false
 var _rng := RandomNumberGenerator.new()
@@ -56,6 +57,7 @@ func _init(p_shell: SurfaceShell, seed_of: int) -> void:
 	_loose.resize(n)
 	_hard.resize(n)
 	_wet.resize(n)
+	lopped.resize(shell.joints.size())
 	var parts: int = MonsterBody.PARTS.size()
 	for l: int in 2:
 		had[l].resize(parts)
@@ -88,7 +90,7 @@ func blast(at: Vector3, radius: float, damage: float, most: int, now: float) -> 
 	var best: float = INF
 	for c: int in cells:
 		var d2: float = at.distance_squared_to(shell.at[c])
-		if d2 < best and shell.layers(c) > 0:  # not the ribs in an open chest: the hide beside them
+		if d2 < best and shell.layers(c) > 0 and lopped[shell.joint[c]] == 0:  # not the ribs in an open chest: the hide beside them
 			best = d2
 			touched = c
 	if touched < 0:
@@ -99,7 +101,7 @@ func blast(at: Vector3, radius: float, damage: float, most: int, now: float) -> 
 	for c: int in cells:
 		var off: Vector3 = at - shell.at[c]
 		var d: float = maxf(off.length(), 0.01)
-		if d >= radius or layer[c] >= shell.layers(c):
+		if d >= radius or layer[c] >= shell.layers(c) or lopped[shell.joint[c]] != 0:
 			continue
 		var fall: float = 1.0 - d / radius
 		var got: float = damage * fall * fall * clampf(0.45 + 0.55 * off.dot(shell.out[c]) / d, 0.0, 1.0) * _rng.randf_range(0.6, 1.4)

@@ -45,6 +45,8 @@ const TORN_FLESH: PackedStringArray = ["flesh_0", "flesh_1", "flesh_2", "flesh_4
 const TORN_HORN: PackedStringArray = ["bone_0", "bone_3"]
 const TORN_BLOOD: float = 0.03  ## m3 of blood that flies with the shreds per m2 torn off
 const TORN_PARCELS: int = 5  ## and with how many of a blast's it does
+const FLASH: float = 0.16  ## s: what a blast tears open bursts out once its flash is gone
+const BUSY_AIR: int = 240  ## parcels in the air past which wounds hold theirs back for the next burst
 const WOUND_PER_AREA: Array[float] = [0.008, 0.06]  ## how much of a wound a m2 of lost hide is, of lost flesh
 
 
@@ -232,7 +234,7 @@ func _tear_off(pieces: Array[ShellDamage.Piece], tier: int) -> void:
 		wet -= int(rest)
 		rest = fmod(rest, 1.0)
 	if cells >= 6:
-		_spray(&"fan", mid, out.normalized() if out.length_squared() > 0.01 else Vector3.UP, clampf(sqrt(cells / 25.0), 0.5, 1.8) * spray_scale())
+		_spray(&"fan", mid, out.normalized() if out.length_squared() > 0.01 else Vector3.UP, clampf(sqrt(cells / 25.0), 0.5, 1.8) * spray_scale(), Vector3.INF, FLASH)
 	var loud: float = clampf(sqrt(cells / 30.0), 0.4, 2.0)
 	AudioManager.play_3d(&"hide_tear", mid, loud)
 	if pieces.any(func(p: ShellDamage.Piece) -> bool: return p.raw):
@@ -359,9 +361,9 @@ func _erupt(id: StringName, at: Vector3, out: Vector3) -> void:
 	blood.open(id, body.aim_nodes[id] as Node3D, at, (out + Vector3.UP * 0.5).normalized(), 1.6 * spray_scale())
 
 
-func _spray(id: StringName, at: Vector3, dir: Vector3, s: float, shooter: Vector3 = Vector3.INF) -> void:
+func _spray(id: StringName, at: Vector3, dir: Vector3, s: float, shooter: Vector3 = Vector3.INF, wait: float = 0.0) -> void:
 	if Settings.gore != Settings.Gore.OFF:
-		VfxManager.spray(id, at, dir, s, velocity, shooter)
+		VfxManager.spray(id, at, dir, s, velocity, shooter, wait)
 
 
 ## Sprays grow with the monster (spec v2.3 8.2): 1 at 40 m tall.
@@ -439,6 +441,7 @@ func _on_part_broken(id: StringName, severed: bool, dir: Vector3) -> void:
 ## The stump and the cut end of the falling part gush in time with the heart
 ## until they clot.
 func _sever_gore(id: StringName, limb: RigidBody3D) -> void:
+	blood.follow(body.limb_roots[id] as Node3D, limb)
 	var stump: Node3D = body.stumps[id]
 	var out_dir := Vector3(0.0, 0.4, 1.0) if id == &"tail" else Vector3(signf(stump.position.x), 0.4, -0.2)
 	var wide: float = 5.0 * spray_scale()
@@ -452,7 +455,7 @@ func _bleed(delta: float) -> void:
 	if Settings.gore == Settings.Gore.OFF:
 		return
 	var jet: BloodEmissionProfile = BloodEmissionProfile.get_profile(&"arterial")
-	for e: Array in blood.tick(delta):
+	for e: Array in blood.tick(delta, VfxManager.gouts.alive() > BUSY_AIR):
 		var w: Dictionary = e[0]
 		var node := w["node"] as Node3D
 		var hard: float = e[2]

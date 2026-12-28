@@ -28,6 +28,7 @@ func test_buses_route_as_specified() -> void:
 
 
 func test_every_event_plays() -> void:
+	AudioManager._last.clear()  # what other tests played a moment ago
 	var ids: Array[StringName] = AudioManager.event_ids()
 	assert_gt(ids.size(), 60)
 	for id: StringName in ids:

@@ -159,8 +159,8 @@ static func apart(drag: float, t: float) -> float:
 
 ## A burst of `volume` m3 out of `from`, whose y axis is the way out:
 ## `prof` says how many parcels, how fast, how wide. `carry`: how fast what it
-## comes out of moves.
-func burst(prof: BloodEmissionProfile, from: Transform3D, scale_by: float, volume: float, carry: Vector3) -> void:
+## comes out of moves. `wait`: s until it starts. It goes before what only dribbles.
+func burst(prof: BloodEmissionProfile, from: Transform3D, scale_by: float, volume: float, carry: Vector3, wait: float = 0.0) -> void:
 	var rng: RandomNumberGenerator = RunRng.stream(&"fx")
 	var grown: float = sqrt(scale_by)
 	var n: int = maxi(ceili(prof.parcels * clampf(grown, 0.6, 1.6) * VfxManager.governor_particles), 1)
@@ -173,7 +173,7 @@ func burst(prof: BloodEmissionProfile, from: Transform3D, scale_by: float, volum
 	for i: int in n:
 		var out: Vector3 = b * cone(rng, minf(prof.spread * grown, 85.0)) * prof.speed() * grown * rng.randf_range(0.6, 1.05)
 		var at: Vector3 = from.origin + b.x * prof.sheet * grown * (rng.randf() - 0.5)
-		throw(at, out + carry, volume * parts[i] / sum, prof.stray * grown, prof.leave * rng.randf_range(0.6, 1.2), rng.randf() * prof.leave, prof.aimed)
+		throw(at, out + carry, volume * parts[i] / sum, prof.stray * grown, prof.leave * rng.randf_range(0.6, 1.2), wait + rng.randf() * prof.leave, prof.aimed, false, true)
 
 
 ## A random way within `deg` of straight up, evenly over the cone.
@@ -185,8 +185,9 @@ static func cone(rng: RandomNumberGenerator, deg: float) -> Vector3:
 
 ## One parcel leaves `from` at `speed` in `wait` s; `aimed`: how likely it is
 ## thrown at a mech close by instead. `poured` counts it unless it only drips
-## off what it lay on (BloodFlow).
-func throw(from: Vector3, speed: Vector3, volume: float, stray: float, leave: float, wait: float = 0.0, aimed: float = 0.0, drips: bool = false) -> void:
+## off what it lay on (BloodFlow). `first`: before others that wait.
+func throw(from: Vector3, speed: Vector3, volume: float, stray: float, leave: float, wait: float = 0.0, aimed: float = 0.0, drips: bool = false,
+		first: bool = false) -> void:
 	if volume <= 0.0:
 		return
 	if not drips:
@@ -203,7 +204,7 @@ func throw(from: Vector3, speed: Vector3, volume: float, stray: float, leave: fl
 			# Only its spray gets that far, the rest falls short.
 			var fine: float = minf(volume, SPRAY * rng.randf_range(0.4, 1.6))
 			if volume > fine:
-				_add([from, speed, volume - fine, stray, leave, wait, s, drag_of(drop_size(s, volume - fine))])
+				_add([from, speed, volume - fine, stray, leave, wait, s, drag_of(drop_size(s, volume - fine))], first)
 			s = rng.randi() % SEEDS
 			volume = fine
 			var drag: float = drag_of(drop_size(s, volume))
@@ -214,7 +215,7 @@ func throw(from: Vector3, speed: Vector3, volume: float, stray: float, leave: fl
 			leave *= 0.5
 			_add([from, speed, volume, stray, leave, wait, s, drag_of(drop_size(s, volume))], true)
 			return
-	_add([from, speed, volume, stray, leave, wait, s, drag_of(drop_size(s, volume))])
+	_add([from, speed, volume, stray, leave, wait, s, drag_of(drop_size(s, volume))], first)
 
 
 ## Small drops are held up by the air far sooner than big ones.
@@ -229,13 +230,13 @@ func _near(mech: Mech, from: Vector3) -> float:
 	return room * maxf(1.0 - mech.cockpit.global_position.distance_to(from) / REACH, 0.0)
 
 
-## `first`: before all that wait, for what flies at the window can only meet it now.
+## `first`: before all that wait (what flies at the window can only meet it now).
 func _add(p: Array, first: bool = false) -> void:
 	var i: int = _next
 	while _gone[i] > _time:
 		i = (i + 1) % MAX
 		if i == _next:  # no place: none of it is ever dropped, it waits
-			if first:
+			if first and _waiting.size() < QUEUE * 3:
 				_waiting.push_front(p)
 				return
 			if _waiting.size() < QUEUE:

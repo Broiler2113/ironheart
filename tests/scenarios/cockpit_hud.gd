@@ -91,21 +91,38 @@ func run() -> void:
 	check(AudioManager.external_cutoff() > muffled * 1.2, "the crack lets outside sound in (low-pass %.0f Hz)" % AudioManager.external_cutoff())
 	pilot.press(&"wipe_pressed")
 	await wait(1.2)
-	check(glass.is_clean() and glass.cracks.size() == 1, "the wiper clears the fluids, not the crack")
+	check(glass.blood < 0.05 and glass.acid < 0.01 and glass.cracks.size() == 1, "the wiper clears the fluids (but for what runs down after the blade), not the crack (blood %.4f acid %.4f dirt %.4f dust %.4f)" % [glass.blood, glass.acid, glass.dirt, glass.dust])
+	AudioManager._last.clear()
 	var ahead: Vector3 = -cp.global_basis.z
+	glass.wash()
 	for i: int in 4:
 		VfxManager.spray(&"fan", cp.global_position + ahead * 20.0, -ahead, 2.0)
 	check(glass.blood < 0.001, "blood that bursts out 20 m away is still in the air")
 	await wait(2.0)
 	check(glass.blood > 0.05, "then it lands on the glass (%.2f)" % glass.blood)
+	for id: StringName in [&"glass_splat", &"glass_patter", &"hull_splat", &"glass_drip"]:
+		check(AudioManager._last.has(id), "and is heard: %s" % id)
 	pilot.press(&"wipe_pressed")
 	await wait(1.2)
 	await wait(1.0)
+	VfxManager.gouts.clear()  # what was flung high comes down late
 	var left: float = glass.blood
 	for i: int in 4:
 		VfxManager.spray(&"fan", cp.global_position + ahead * 200.0, -ahead, 2.0)
 	await wait(4.0)
-	check(glass.blood < left + 0.001, "none comes from 200 m away")
+	check(glass.blood < left + 0.001, "none comes from 200 m away (blood %.4f, was %.4f)" % [glass.blood, left])
+	var pool: DebrisPool = arena.city.debris
+	var flesh: int = pool.looks.find_custom(func(l: DebrisPool.Look) -> bool: return l.soft)
+	var pane: GlassRegion = cp.glass_regions[0]
+	var window: Vector3 = cp.to_global(pane.local_center)
+	pool.launch(Transform3D(Basis.IDENTITY, window + ahead * 10.0 + Vector3.UP * (0.5 * BloodGouts.GRAVITY * 0.4 * 0.4)), Vector3.ONE * 0.5, ahead * -25.0 + mech.velocity, Color.WHITE, null, flesh)
+	await wait(0.7)
+	check(AudioManager._last.has(&"flesh_slap") and glass.blood > left, "a shred of flesh slaps against the window (blood %.4f, was %.4f)" % [glass.blood, left])
+	var inside: int = 0
+	for f: ShredFlight.Flock in pool.shreds._flocks.values():
+		for i: int in f.mm.visible_instance_count:
+			inside += int(cp.to_local(pool.to_global(f.mm.get_instance_transform(i).origin)).length() < 1.5)
+	check(inside == 0, "and stays outside")
 	Events.glass_splatter.emit(&"blood", 0.3)
 	var gore: int = Settings.gore
 	Settings.gore = Settings.Gore.OFF

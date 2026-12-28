@@ -714,6 +714,7 @@ func _probed_process(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"pilot_ahead", -global_basis.z)
 	_blow_on_glass()
 	glass_state.tick(delta)
+	_hear_glass(delta)
 	hud_glitch_pulse = move_toward(hud_glitch_pulse, 0.0, delta * 3.5)
 	screen_jitter = move_toward(screen_jitter, 0.0, delta * 5.0)
 	if flash_light:
@@ -862,8 +863,23 @@ func splash(k: int, at: Vector2, way: Vector3, size: float, spread: float, seed_
 	var pane: GlassRegion = glass_regions[k]
 	glass_state.film.land(k, Vector2(pane.size.x * 0.5 + at.x, pane.size.y * 0.5 - at.y), way, size, spread, seed_of,
 		(global_basis * pane.local_basis).orthonormalized().inverse())
-	AudioManager.play(&"glass_splat", size * 4.0)
 	_kick(Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * size * 4.0)
+
+
+## What comes down on the windows and runs off them is heard, by how hard it
+## came and how much: a gout slaps, spray patters, dirt rattles, runs drip.
+func _hear_glass(delta: float) -> void:
+	var film: GlassFilm = glass_state.film
+	var wet: float = sqrt(film.struck[GlassFilm.Fluid.BLOOD] + film.struck[GlassFilm.Fluid.ACID])
+	if AudioManager.play(&"glass_splat", wet) or AudioManager.play(&"glass_patter", wet):
+		film.struck[GlassFilm.Fluid.BLOOD] = 0.0
+		film.struck[GlassFilm.Fluid.ACID] = 0.0
+	if AudioManager.play(&"glass_grit", sqrt(film.struck[GlassFilm.Fluid.MUD])):
+		film.struck[GlassFilm.Fluid.MUD] = 0.0
+	if AudioManager.play(&"glass_drip", pow(film.dripped, 1.0 / 3.0)):
+		film.dripped = 0.0
+	for i: int in film.struck.size():
+		film.struck[i] *= exp(-10.0 * delta)
 
 
 ## What pushes on what runs down the windows: its weight and the airflow.

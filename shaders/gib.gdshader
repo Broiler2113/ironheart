@@ -9,7 +9,7 @@ render_mode cull_disabled;
 // as it ages. All of it is soaked in the blood it flies with.
 
 uniform float shapes = 5.0;
-const vec3 blood = vec3(0.05, 0.007, 0.009);  // as on torn_piece: how it looks where it lies thick
+const vec3 blood = vec3(0.03, 0.0022, 0.0028);  // as on torn_piece: how it looks where it lies thick
 uniform vec3 bone : source_color = vec3(0.6, 0.52, 0.39);
 uniform vec3 hide : source_color = vec3(0.16, 0.18, 0.18);
 uniform sampler2D grain_h : filter_linear_mipmap, repeat_enable;

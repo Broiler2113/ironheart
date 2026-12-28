@@ -17,7 +17,7 @@ uniform vec3 base_color : source_color = vec3(0.15, 0.16, 0.14);
 uniform sampler2D skin_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D flesh_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D flesh_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
-const vec3 BLOOD = vec3(0.05, 0.007, 0.009);  // as it looks where it lies thick
+const vec3 BLOOD = vec3(0.03, 0.0022, 0.0028);  // as it looks where it lies thick
 const float GRAVITY = 24.0;  // BloodGouts'
 const float CABIN = 5.0;  // m round the pilot no shred is seen in
 

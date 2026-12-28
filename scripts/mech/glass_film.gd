@@ -87,6 +87,10 @@ var panes: Array[Pane] = []
 var time: float = 0.0
 var flows: bool = true  ## Gore Reduced: it stays where it lands
 var jolt: float = 0.0  ## 0..1: jets shake the runs from side to side
+## For the ear, until the Cockpit has played it: how hard drops of each fluid came down (m2 x (m/s)2),
+## and how much ran off the lower edge (m3).
+var struck := PackedFloat32Array([0.0, 0.0, 0.0])
+var dripped: float = 0.0
 var _beads: Array[Bead] = []
 var _due: Array[PackedFloat32Array] = []  ## drops on their way: when, pane, at, way, drawn, radius, fierce, own, fluid
 var _stamps: Dictionary[int, PackedFloat32Array] = {}  ## pane * 256 + tile -> what is painted there next
@@ -154,6 +158,7 @@ func land(k: int, at: Vector2, way: Vector3, size: float, spread: float, seed_of
 
 func _drop(k: int, at: Vector2, flat: Vector2, slant: float, r: float, fierce: float, own: int, fluid: int) -> void:
 	var pane: Pane = panes[k]
+	struck[fluid] += r * fierce * fierce * 25.0
 	var drawn: float = minf(slant, 5.0)
 	var wide: float = r * (1.3 + 0.9 * fierce) * pow(drawn, -0.25)
 	var c: int = pane.cell(at)
@@ -254,6 +259,8 @@ func _run(b: Bead, delta: float) -> bool:
 	var was: int = pane.cell(b.at)
 	b.at = to
 	var now: int = pane.cell(to)
+	if now < 0 and to.y > pane.size.y:
+		dripped += maxf(b.volume, 0.0)
 	if now < 0 or b.volume <= 0.0 or not pane.takes(now):
 		return false
 	if now != was:  # it takes in the drops it comes over

@@ -235,6 +235,35 @@ read 28.7 layers. Particle counts differ from "After S7" where fires and
 weather drew more in these runs (fire spread, storm timing vary between
 runs).
 
+## Physical blood and blasts (v2.9)
+
+Blood never runs out and no mark is ever deleted, so its cost must not grow
+with the fight. The first 30-minute soak (a storm fight in the city, the bot in
+god mode) showed that it did: every walk over all painted tiles, marks or pools
+cost more with each minute. Now such walks are cut up over frames (400 tiles a
+frame), and pools and small rests that lie on each other merge.
+
+| Soak, highest frame time of a second at | 1 min | 5 min | 10 min | 14 min | 30 min |
+|---|---|---|---|---|---|
+| before | 4.9 ms | 11.2 | 20.6 | 30.3 | 44.0 |
+| now | 5.3 | 8.4 | 9.2 | 15.8 | 17.6 |
+
+(Headless, on the shared 2.1 GHz build machine with other work beside it; the
+second row's peaks above 12 ms fall together with that work.) After 18 minutes
+6,060 m3 had been poured, 114,959 marks lay and memory stood at 1,052 MB.
+
+| Scene (headless) | Frame p50 / p95 / p99 (ms) | Drops in the air avg / peak |
+|---|---|---|
+| perf_blood_storm | 4.7 / 13.7 / 19.3 | 12,370 / 15,312 |
+| perf_glass_blood | 5.0 / 14.5 / 23.4 | 11,736 / 14,208 |
+| perf_corpse_pool | 3.1 / 9.8 / 14.6 | 3,954 / 15,360 |
+| perf_blast_chunking | 5.5 / 8.0 / 10.6 | 13,296 / 14,592 |
+
+The first three ran side by side, so their times are too high. The governor gives
+up, in this order: how finely rivulets are followed (`BLOOD_FLOW`), then the
+number of drops; never a mark, a chunk's state or the blood on the glass. The
+painted tiles' resolution is fixed (it is what the marks are kept in).
+
 ## Governor and tiers
 
 - **Tiers** are `data/settings/quality_*.tres` (`QualityPreset`, DEVIATIONS
