@@ -1,0 +1,30 @@
+# What lies loose of a wooden house and of a steel frame: lumps about 2.4 m
+# across (tools/fracture_bake.py -- rubble fits each to a unit cube; the
+# concrete ones it breaks itself). A part's name: kind, lump, what it is made
+# of; "paint" is what the house was painted.
+#   npx -y sculta-3d@0.5.1 eval --scene --no-strict --out wreck.glb --render wreck.png --view quad tools/city/wreck.sculta
+def frac(x) = x - x // 1
+def rnd(i, s) = frac(sin(i*12.99 + s*78.23)*437.58)
+def end(i, s, w, k) = [(0.42*rnd(i*7+j, s)*rnd(j+3, s+i), -w*0.5 + w*j/6) for j in range(7)]
+def board(i, s, l, w, t) = extrude2d([(l*0.5 + p[0], p[1]) for p in end(i, s, w, 1)] + [(-l*0.5 - p[0], -p[1]) for p in end(i, s+5, w, 1)], -t*0.5, t*0.5)
+def stick(i, s, l) = board(i, s, l, 0.16, 0.24)
+def ibeam(h, w) = [(-w*0.5, -h*0.5), (w*0.5, -h*0.5), (w*0.5, -h*0.5+0.05), (0.025, -h*0.5+0.05), (0.025, h*0.5-0.05), (w*0.5, h*0.5-0.05), (w*0.5, h*0.5), (-w*0.5, h*0.5), (-w*0.5, h*0.5-0.05), (-0.025, h*0.5-0.05), (-0.025, -h*0.5+0.05), (-w*0.5, -h*0.5+0.05)]
+def beam(path, h, w, turn) = sweep(ibeam(h, w), bezier(path, segs=9), twist=turn)
+def bar(path) = tube(path, r=0.022, segs=6)
+def rag(n, s, r, t) = extrude2d([(r*(0.6+0.5*rnd(i, s))*cos((i+0.6*rnd(i, s+1))*2*pi/n), r*(0.6+0.5*rnd(i, s))*sin((i+0.6*rnd(i, s+1))*2*pi/n)) for i in range(n)], -t, t)
+
+timber_0_wood = union([stick(i, 1, 1.5+0.7*rnd(i, 2)) | rot(90*rnd(i, 3), 34*(rnd(i, 4)-0.5), 150*rnd(i, 5)) | move(0.5*(rnd(i, 6)-0.5), 0.5*(rnd(i, 7)-0.5), 0.25*i - 0.55) for i in range(5)])
+timber_0_paint = union([board(i, 9, 1.3+0.5*rnd(i, 2), 0.24, 0.035) | rot(40*(rnd(i, 8)-0.5), 40*(rnd(i, 9)-0.5), 170*rnd(i, 10)) | move(0.9*(rnd(i, 11)-0.5), 0.9*(rnd(i, 12)-0.5), 0.3*i - 0.6) for i in range(5)])
+timber_1_wood = union([stick(i, 14, 1.5+0.6*rnd(i, 15)) | rot(0, 90 + 14*(rnd(i, 16)-0.5), 0) | move(0.72*i - 0.75, 0.16, 0.2*(rnd(i, 17)-0.5)) for i in range(3)] + [stick(5, 18, 1.9) | rot(90, 4, 0) | move(0, 0.16, -0.75), stick(6, 19, 1.3) | rot(20, 40, 30) | move(0.2, 0.6, -0.5)])
+timber_1_paint = union([board(i, 21, 1.0+0.9*rnd(i, 22), 0.25, 0.04) | rot(80 + 9*(rnd(i, 25)-0.5), 5*(rnd(i, 23)-0.5), 0) | move(0.7*(rnd(i, 24)-0.5), 0, 0.225*i - 0.78) for i in range(8)])
+timber_2_wood = union([stick(i, 31, 1.7+0.5*rnd(i, 32)) | rot(0, 24 + 7*(rnd(i, 33)-0.5), 0) | move(0.1*rnd(i, 34), 0.8*i - 0.8, -0.1) for i in range(3)] + [board(i, 35, 1.5+0.6*rnd(i, 36), 0.27, 0.05) | rot(0, 0, 90) | move(0.31*i - 0.8, 0.3*(rnd(i, 37)-0.5), 0.17) | rot(0, 24, 0) for i in range(6)])
+timber_2_paint = rag(17, 41, 0.95, 0.03) | deform("noise", amount=0.12, scale=1.6, octaves=2, seed=4) | move(-0.1, 0.05, 0.27) | rot(0, 24, 0)
+timber_3_wood = union([board(i, 51, 1.2+1.1*rnd(i, 52), 0.2+0.1*rnd(i, 57), 0.06) | rot(26*(rnd(i, 53)-0.5), 34*(rnd(i, 54)-0.5), 180*rnd(i, 55)) | move(0.7*(rnd(i, 56)-0.5), 0.7*(rnd(i, 58)-0.5), 0.1*i - 0.45) for i in range(9)])
+timber_3_paint = union([board(i, 61, 1.1+0.6*rnd(i, 62), 0.25, 0.035) | rot(40*(rnd(i, 63)-0.5), 30*(rnd(i, 64)-0.5), 180*rnd(i, 65)) | move(0.8*(rnd(i, 66)-0.5), 0.8*(rnd(i, 67)-0.5), 0.22*i - 0.4) for i in range(4)])
+
+steel_0_metal = union([beam([(-1.25, -0.5, -0.35), (-0.3, -0.5, -0.4), (0.3, 0.3, 0.1), (1.0, 0.7, 0.75)], 0.42, 0.3, 55), beam([(-0.7, 0.8, -0.5), (-0.2, 0.2, -0.3), (0.5, -0.4, -0.5), (1.1, -0.7, -0.3)], 0.26, 0.2, -30), bar([(-0.9, 0.1, -0.4), (-0.3, 0.4, 0.2), (0.2, 0.3, 0.5), (0.5, 0.6, 0.9)])])
+steel_1_metal = union([beam([(-1.2, 0, -0.3), (-0.4, 0.05, -0.3), (0.4, -0.1, -0.2), (1.1, -0.5, 0.15)], 0.4, 0.3, 20), beam([(-0.1, 0.1, -0.2), (0.0, 0.5, 0.1), (-0.1, 0.8, 0.5), (-0.5, 1.0, 0.9)], 0.34, 0.26, 35), box(0.7, 0.04, 0.6, at=(-0.05, 0.12, -0.15), rot=(8, 6, 0)), bar([(0.3, -0.8, -0.4), (0.3, -0.2, 0.1), (0.6, 0.3, 0.2), (0.7, 0.9, 0.0)])])
+steel_2_paint = sweep([(0.13*i - 1.1, 0.06*((i+1)//2 % 2)) for i in range(18)] + [(0.13*(17-i) - 1.1, 0.06*((18-i)//2 % 2) - 0.025) for i in range(18)], bezier([(0.1, -1.1, 0.35), (0, -0.5, -0.15), (0.1, 0.35, 0.9), (-0.1, 1.0, -0.25)], segs=8), twist=22)
+steel_2_metal = union([beam([(-1.1, 0.5, -0.3), (-0.4, 0.3, -0.35), (0.3, 0.1, -0.2), (1.1, 0.35, 0.3)], 0.22, 0.18, 40), beam([(-0.8, -0.8, -0.4), (-0.2, -0.3, -0.3), (0.3, 0.3, -0.4), (0.6, 1.0, -0.3)], 0.2, 0.16, -25)])
+steel_3_metal = union([beam([(-1.2, 0.1, -0.5), (-0.4, 0.05, -0.4), (0.4, 0.0, -0.45), (1.2, -0.3, -0.1)], 0.44, 0.3, 12)] + [bar([(-0.9+0.25*rnd(i, 71), 0.36*i-0.75, 0.0), (-0.2, 0.36*i-0.75, 0.02), (0.5, 0.36*i-0.75, 0.05), (1.0+0.3*rnd(i, 72), 0.36*i-0.75+0.3*(rnd(i, 73)-0.5), 0.35*rnd(i, 74))]) for i in range(5)])
+steel_3_concrete = rag(13, 77, 0.95, 0.15) | deform("noise", amount=0.12, scale=2.2, octaves=2, seed=6) | move(-0.1, 0, -0.02)

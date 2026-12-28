@@ -389,6 +389,11 @@ func mount_weapon(side: int, stats: WeaponStats) -> Mount:
 	return m
 
 
+## The forearm's pivot (0 left, 1 right).
+func forearm(i: int) -> Node3D:
+	return _elbows[i]
+
+
 func mount(side: int) -> Mount:
 	return mounts[0 if side < 0 else 1]
 

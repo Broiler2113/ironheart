@@ -63,6 +63,9 @@ import bpy, bmesh, math, os, sys
 import numpy as np
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sculta  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets", "_source")
 OUT = os.path.join(ROOT, "assets", "models", "city")
@@ -105,13 +108,24 @@ WEAR = {
     "house_roof": (ROOF, [("ph_clay_roof_tiles_03/clay_roof_tiles_03", 1, 0.0), ("ph_grey_roof_tiles/grey_roof_tiles", 1, 0.0),
         ("ph_roof_tiles_14/roof_tiles_14", 2, 0.0)]),
     "house_board": (OWN, [("ph_weathered_plank_siding/weathered_plank_siding", 2, 0.0)]),
+    "highway_cast": (PAINTED, [("ph_concrete_layers_02/concrete_layers_02", 1, 0.45)]),
+    "highway_road": (OWN, [("ph_worn_asphalt/worn_asphalt", 1, 0.0)]),
+    "highway_mark": (OWN, [("ph_%s/textures/%s_plaster" % (APARTMENTS, APARTMENTS), 1, 0.0)]),
+    "highway_rail": (OWN, [("ph_metal_plate_02/metal_plate_02", 1, 0.0)]),
+    "shed_sheet": (PAINTED, [("ph_metal_plate_02/metal_plate_02", 1, 0.6)]),
+    "shed_shutter": (OWN, [("ph_green_metal_rust/green_metal_rust", 1, 0.0)]),
+    "shed_frame": (OWN, [("ph_metal_plate_02/metal_plate_02", 1, 0.8)]),
+    "shed_deck": (OWN, [("ph_metal_plate_02/metal_plate_02", 2, 0.45)]),
+    "stack_brick": (PAINTED, [("ph_factory_brick/factory_brick", 1, 0.6)]),
+    "stack_hoop": (OWN, [("ph_rust_coarse_01/rust_coarse_01", 1, 0.0)]),
+    "stack_rim": (OWN, [("ph_concrete_layers_02/concrete_layers_02", 1, 0.8)]),
     "dam_wall": (CAST, [("ph_concrete_layers_02/concrete_layers_02", 1, leak) for leak in (0.0, 0.45, 0.8)]),
 }
 WALL_TONE = 0.17  # the mean brightness (linear) of a house's walls, which its paints multiply
 # Joinery and trim of the apartments kit as a house wears them: painted white, grey stone.
 REPAINT = {APARTMENTS + "_objects": (0.62, 0.6, 0.54), APARTMENTS + "_trim_01": (0.36, 0.34, 0.31), FACTORY + "_garage": (0.11, 0.1, 0.085)}
 # hlod_facades.png's cells: BuildingArchetype.KIT_ALBEDO's kits, then a house's roofs.
-HLOD = ["apartments", "factory", "glass", "stone", "fins", "house", "dam", "roof0", "roof1", "roof2"]
+HLOD = ["apartments", "factory", "glass", "stone", "fins", "house", "dam", "highway", "shed", "stack", "roof0", "roof1", "roof2"]
 
 
 def tris(o):
@@ -381,6 +395,8 @@ def layers(out, style):
             for s in WEAR[m.name][1]:
                 for k in maps:
                     maps[k].append(worn(s, k, WALL_TONE if own[-1] == WALL else None))
+                if own[-1] == PAINTED:
+                    maps["orm"][-1][..., 2] = 0.0  # paint is no metal
             print("%-12s layer %d %-45s %d of its own" % (style, first[-1], m.name, len(maps["albedo"]) - first[-1]))
             continue
         found = {}
@@ -709,6 +725,43 @@ def dam():
                 for li in p.loop_indices:
                     o.data.uv_layers[0].data[li].uv.y *= 5.0 / H
     finish(out, "dam")
+
+
+def modelled(style, front, round=False):
+    """A kit whose cells are modelled (tools/city/kits.sculta); its textures lie on from the sides, 3 m a
+    slice, or go round it."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    pieces = {}
+    for name, me in sculta.parts(os.path.join(ROOT, "tools", "city", "kits.sculta")).items():
+        of, piece, stuff = name.split(".")[0].split("__")
+        if of != style:
+            continue
+        o = bpy.data.objects.new(piece, me)
+        bpy.context.scene.collection.objects.link(o)
+        wear = style + "_" + stuff
+        me.materials.append(bpy.data.materials.get(wear) or (tex_mat(wear, None) if stuff != "glass" else bpy.data.materials.get("glass") or bpy.data.materials.new("glass")))
+        if stuff != "glass" and wear in WEAR:
+            node = me.materials[0].node_tree.nodes["Image Texture"]
+            node.image = node.image or image(wear, worn(WEAR[wear][1][0], "albedo"))
+        for layer in list(me.uv_layers):
+            me.uv_layers.remove(layer)
+        uv = me.uv_layers.new(name="UVMap").data
+        for p in me.polygons:
+            n = p.normal
+            a = math.atan2(p.center.y, p.center.x)
+            for li, vi in zip(p.loop_indices, p.vertices):
+                c = me.vertices[vi].co
+                if round and abs(n.z) < 0.5:
+                    b = math.atan2(c.y, c.x)
+                    uv[li].uv = ((b + 2 * math.pi * float(np.round((a - b) / (2 * math.pi)))) * 9 / (2 * math.pi) / H, c.z / H)
+                elif abs(n.z) > max(abs(n.x), abs(n.y)):
+                    uv[li].uv = (c.x / H, c.y / H)
+                else:
+                    uv[li].uv = ((c.x if abs(n.y) > abs(n.x) else c.y) / H, c.z / H)
+        me.use_auto_smooth = True
+        me.auto_smooth_angle = math.radians(35)
+        pieces.setdefault(piece, []).append(o)
+    finish([join(objs, piece) if len(objs) > 1 else objs[0] for piece, objs in sorted(pieces.items())], style, front)
 
 
 def roof_cell(source):
@@ -1133,7 +1186,8 @@ def rubble():
     export([unit(chunk, "chunk"), unit(bar, "rebar")], os.path.join(OUT, "rubble.glb"))
 
 
-BIOMES = {"house": house, "dam": dam}
+BIOMES = {"house": house, "dam": dam, "highway": lambda: modelled("highway", "block"),
+    "shed": lambda: modelled("shed", "wall"), "stack": lambda: modelled("stack", "block", True)}
 os.makedirs(OUT, exist_ok=True)
 only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 cells = {}

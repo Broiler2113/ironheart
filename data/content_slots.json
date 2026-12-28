@@ -5537,7 +5537,7 @@
       "manifest_ids": [
         "city_kit"
       ],
-      "path": "res://assets/models/city/kit_factory.glb",
+      "path": "res://assets/models/city/kit_highway.glb",
       "priority": 3,
       "slot_id": "city.building.highway",
       "status": "real"
@@ -6507,6 +6507,28 @@
       "manifest_ids": [
         "cockpit_kit"
       ],
+      "status": "real"
+    },
+    {
+      "category": "city_buildings",
+      "fallback_path": "res://data/city/building_archetype_shed.tres",
+      "manifest_ids": [
+        "city_kit"
+      ],
+      "path": "res://assets/models/city/kit_shed.glb",
+      "priority": 3,
+      "slot_id": "city.building.shed",
+      "status": "real"
+    },
+    {
+      "category": "city_buildings",
+      "fallback_path": "res://data/city/building_archetype_stack.tres",
+      "manifest_ids": [
+        "city_kit"
+      ],
+      "path": "res://assets/models/city/kit_stack.glb",
+      "priority": 3,
+      "slot_id": "city.building.stack",
       "status": "real"
     }
   ]

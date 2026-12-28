@@ -179,7 +179,7 @@ func _fill_hp(arch: BuildingArchetype, p_seed: int) -> void:
 ## sphere touches takes `amount` with linear falloff to 25% at the edge; with
 ## r = 0 the cell at `p` takes it all (or the nearest live neighbour when that
 ## one is already gone). Returns the cells destroyed.
-func damage(p: Vector3, r: float, amount: float, core: float = INF) -> PackedInt32Array:
+func damage(p: Vector3, r: float, amount: float, core: float = INF, from_row: int = 0) -> PackedInt32Array:
 	var killed := PackedInt32Array()
 	hurt.clear()
 	torn.clear()
@@ -192,7 +192,7 @@ func damage(p: Vector3, r: float, amount: float, core: float = INF) -> PackedInt
 		return killed
 	var lo: Vector3i = cell_of(p - Vector3.ONE * r)
 	var hi: Vector3i = cell_of(p + Vector3.ONE * r)
-	for y: int in range(maxi(lo.y, 0), mini(hi.y, ny - 1) + 1):
+	for y: int in range(maxi(lo.y, from_row), mini(hi.y, ny - 1) + 1):
 		for z: int in range(maxi(lo.z, 0), mini(hi.z, nz - 1) + 1):
 			for x: int in range(maxi(lo.x, 0), mini(hi.x, nx - 1) + 1):
 				var i: int = idx(x, y, z)

@@ -23,6 +23,7 @@ const PHOENIX_SHARE: float = 0.15
 ## Shock aura damage ticks (s); below this speed (m/s) the mech stands still.
 const AURA_TICK: float = 0.5
 const STILL_SPEED: float = 1.0
+const WADE_TIME: float = 0.3  ## s that breaking through something slows it
 
 var base_stats: MechStats = null
 var stats: MechStats = null
@@ -119,10 +120,8 @@ var _push: Vector3 = Vector3.ZERO
 var _down: Dictionary = {}  ## component -> destroyed last check
 var _spark_wait: float = 1.0
 var _bump_wait: float = 0.0
-var _wade_wait: float = 0.0
-var _wading: bool = false
-var _query := PhysicsShapeQueryParameters3D.new()
-var _query_sphere := SphereShape3D.new()
+var _wading: float = 0.0  ## s that what it broke still slows it
+var contact: Contact = null  ## what its limbs run into; null: to be built
 var _reach_query := PhysicsShapeQueryParameters3D.new()
 var _reach_capsule := CapsuleShape3D.new()
 
@@ -307,6 +306,7 @@ func _probed_physics_process(delta: float) -> void:
 		var arms: Vector3 = grapple.arm_pose()
 		body.pose_arms(arms.x, arms.y, arms.z)
 	_pose(delta)
+	_break_through(delta)
 	_update_shield_visual(delta)
 	if rig:
 		rig.zoom = weapons.zoom()
@@ -526,8 +526,7 @@ func _update_movement(delta: float) -> void:
 				plowed = true
 			elif -pushed.dot(hit.get_normal()) > stats.bump_speed:
 				_bump(hit)
-	_wade(delta)
-	if _wading:
+	if _wading > 0.0:
 		terrain_mult = minf(terrain_mult, stats.low_building_move_mult)
 	if GameState.biome and on_floor:
 		terrain_mult = minf(terrain_mult, GameState.biome.move_mult(global_position))
@@ -567,16 +566,13 @@ func _air_slam() -> void:
 	AudioManager.play_3d(&"air_slam", at)
 
 
-## Walking into a tall building at speed: the facade gives a little, the
-## mech takes a knock (spec 7.1).
+## Walking into a tall building at speed: the mech takes a knock (spec 7.1)
+## and is held up until the wall has given way (_break_through).
 func _bump(hit: KinematicCollision3D) -> void:
 	if _bump_wait > 0.0:
 		return
 	_bump_wait = stats.bump_cooldown
 	var p: Vector3 = hit.get_position()
-	var info := DamageInfo.make(stats.building_bump_cell_damage, DamageInfo.Type.KINETIC, p, -hit.get_normal(), self)
-	info.radius = stats.crush_radius * 0.5
-	Combat.hit(hit.get_collider(), info)
 	take_hit(DamageInfo.make(stats.building_bump_damage, DamageInfo.Type.KINETIC, p, hit.get_normal(), null), body.nearest_hitbox(p))
 	VfxManager.spawn(&"rubble_puff", p, hit.get_normal(), 1.5)
 	if rig:
@@ -609,26 +605,26 @@ func _plow(b: Building, drive: Vector3) -> bool:
 	return true
 
 
-## Low buildings (under low_building_height) don't block the mech: it wades
-## through them, slowed, knocking down the cells around its legs and hips.
-func _wade(delta: float) -> void:
-	_wade_wait -= delta
-	if _wade_wait > 0.0:
+## Whatever its hull, arms and guns run into breaks (Contact), and slows it.
+func _break_through(delta: float) -> void:
+	if contact == null:
+		contact = Contact.new(self, 30.0)
+		contact.add_shapes(self)  # or it would be stuck on what its hull does not reach
+		for c: StringName in body.hitboxes:
+			if c != &"left_arm" and c != &"right_arm":
+				contact.add_shapes(body.hitboxes[c])
+		for i: int in 2:
+			contact.add(body.forearm(i), Vector3(0.0, 0.0, 2.0), Vector3(0.0, 0.0, -10.5), 2.2)
+			if body.mounts[i]:
+				contact.add(body.mounts[i].root, Vector3.ZERO, body.mounts[i].muzzle.position, 0.8)
+	_wading -= delta
+	if contact.touch(delta, velocity) == 0:
 		return
-	_wade_wait = 0.1
-	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	_query_sphere.radius = stats.crush_radius
-	_query.shape = _query_sphere
-	_query.collision_mask = Layers.LOW_BUILDINGS
-	_query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0.0, stats.crush_radius, 0.0))
-	_wading = not space.intersect_shape(_query, 1).is_empty()
-	if not _wading or absf(speed) + absf(strafe_speed) < 0.5:
-		return
-	for h: float in [stats.crush_radius, stats.crush_radius * 2.6]:
-		var at: Vector3 = global_position + Vector3(0.0, h, 0.0) + _flat(velocity).normalized() * 2.0
-		var info := DamageInfo.make(stats.building_bump_cell_damage, DamageInfo.Type.KINETIC, at, _flat(velocity).normalized(), self)
-		info.radius = stats.crush_radius
-		Combat.explode(space, at, stats.crush_radius, info, Layers.LOW_BUILDINGS | Layers.PROPS, false)
+	if _wading <= 0.0:
+		AudioManager.play_3d(&"debris_impact", contact.at, 6.0)
+		if rig:
+			rig.add_trauma(0.15)
+	_wading = WADE_TIME
 
 
 func _boost_direction() -> Vector3:

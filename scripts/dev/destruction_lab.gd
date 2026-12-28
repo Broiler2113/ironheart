@@ -9,9 +9,10 @@ extends Node3D
 ## pictures, so that its dust stays young] [bare=1: no fire, smoke or dust]`; what = t0 | t1 | t2 | t3 (a tier),
 ## hit:<damage>:<radius>:<across -1..1>:<height 0..1> (on its front) or
 ## base:<share> (its ground columns from the left on). It ends with the
-## metrics of the spec's validators, headless too.
+## metrics of the spec's validators, headless too. `kaiju=<seed>` or `mech=1`
+## [walk=<x>:<z>:<to x>:<to z>] sends one through it, the mech seen from its seat.
 
-const KINDS: Array[String] = ["residential", "tower_glass", "tower_stone", "tower_fins", "house", "office", "warehouse", "highway", "landmark"]
+const KINDS: Array[String] = ["residential", "tower_glass", "tower_stone", "tower_fins", "house", "office", "warehouse", "highway", "shed", "stack", "landmark"]
 const TIERS: Dictionary = {
 	"t0": ["hit:70:6:-0.3:0.4", "hit:70:6:0.2:0.45", "hit:70:6:0.5:0.3"],
 	"t1": ["hit:108:9.8:-0.25:0.45", "hit:108:9.8:0.35:0.35"],
@@ -43,7 +44,9 @@ func _ready() -> void:
 	city.set_physics_process(true)
 	GameState.city = city
 	var cam := Camera3D.new()
+	cam.name = "Outside"
 	cam.far = 3000.0
+	cam.cull_mask &= ~Layers.RENDER_CABIN
 	cam.fov = 60.0
 	add_child(cam)
 	cam.make_current()
@@ -57,8 +60,41 @@ func _ready() -> void:
 	if args.has("cam"):
 		var c: PackedFloat64Array = str(args["cam"]).split_floats(":")
 		cam.look_at_from_position(Vector3(c[0], c[1], c[2]), Vector3(c[3], c[4], c[5]))
-	if args.has("do"):
+	if args.has("kaiju") or args.has("mech"):
+		_send(args, str(args.get("walk", "0:-90:0:200")).split_floats(":"))
+	if args.has("do") or args.has("film"):
 		_run.call_deferred(args)
+
+
+## Someone sets out to walk through the building.
+func _send(args: Dictionary, w: PackedFloat64Array) -> void:
+	GameState.reset_fight()
+	GameState.flow = GameState.Flow.INTRO
+	GameState.god_mode = true
+	GameState.projectiles = ProjectileManager.new()
+	add_child(GameState.projectiles)
+	var from := Vector3(w[0], 0.5, w[1])
+	var to := Vector3(w[2], 0.0, w[3])
+	var mech := (load("res://scenes/mech/mech.tscn") as PackedScene).instantiate() as Mech  # a kaiju looks at one
+	mech.position = from if args.has("mech") else to
+	add_child(mech)
+	GameState.mech = mech
+	var pilot := ScriptedPilot.new()
+	mech.set_controller(pilot)
+	mech.legs_heading = Arena.facing(from, to)
+	mech.torso.halt()
+	if args.has("mech"):
+		mech.input.move = 1.0
+		mech.rig.find_children("*", "Camera3D", true, false).map(func(c: Camera3D) -> void: c.make_current())
+		return
+	var monster := Monster.new()
+	monster.stats = MonsterGenerator.generate(int(str(args["kaiju"])), 1)
+	monster.position = from
+	monster.rotation.y = Arena.facing(from, to)
+	add_child(monster)
+	GameState.monster = monster
+	(find_child("Outside", false, false) as Camera3D).make_current()
+	monster.ai.walk_target = to
 
 
 func _ground() -> void:
@@ -88,7 +124,7 @@ func put_up(sd: int, floors: int = 0, cells: String = "") -> void:
 	var arch := load("res://data/city/building_archetype_%s.tres" % KINDS[_kind]) as BuildingArchetype
 	var n := Vector2i(arch.footprint_min, arch.footprint_min + (1 if arch.footprint_max > arch.footprint_min else 0))
 	if arch.kind == BuildingArchetype.Kind.ELEVATED:
-		n = Vector2i(arch.footprint_min, 16)
+		n = Vector2i(16, arch.footprint_min)
 	if cells != "":
 		n = Vector2i(int(cells.get_slice(":", 0)), int(cells.get_slice(":", 1)))
 	building = Building.new()
@@ -176,7 +212,7 @@ func _run(args: Dictionary) -> void:
 		await get_tree().process_frame
 	_t = 0.0
 	var todo: Array[Array] = []
-	for d: String in str(args["do"]).split(",", false):
+	for d: String in str(args.get("do", "")).split(",", false):
 		todo.append([float(d.get_slice(":", 0)), d.substr(d.find(":") + 1)])
 	var film: PackedFloat64Array = str(args.get("film", "0:1:12")).split_floats(":")
 	var next: float = film[0]

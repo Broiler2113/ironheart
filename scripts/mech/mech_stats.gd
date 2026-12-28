@@ -198,9 +198,9 @@ extends Resource
 @export var low_building_height: float
 ## Structure damage to the mech from walking into a tall building.
 @export var building_bump_damage: float
-## Damage to the cells the mech bumps, wades through or steps on.
+## Damage to the props the mech steps on.
 @export var building_bump_cell_damage: float
-## Radius of the wading/crushing spheres (footsteps use 60%).
+## How wide a dash plows; footsteps crush props within 60% of it.
 @export var crush_radius: float
 ## Speed into a wall (m/s) that counts as a bump, and seconds between bumps.
 @export var bump_speed: float

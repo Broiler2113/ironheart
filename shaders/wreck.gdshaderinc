@@ -12,6 +12,7 @@
 global uniform float wreck_now;  // s of play
 global uniform float ambient_time;  // TIME as wreck_now was taken
 
+uniform float bend = 0.0;  // rad/m: how far its sheets and beams may curl
 instance uniform vec4 heap = vec4(1.0, 1.0, 0.0, 0.0);  // the rubble heap: its half foot (m), height, turn
 instance uniform vec4 fit = vec4(1.0, 1.0, 1.0, 0.0);  // the grid's cell in kit cells; w: what stands wears no wound but the dam's streaks
 instance uniform vec4 look = vec4(0.5, 0.5, 0.0, 0.0);  // Building.look
@@ -99,6 +100,15 @@ float wreck(inout vec3 vertex, inout vec3 normal, inout vec3 tangent, mat4 model
 	float share = air / t;
 	float turns = floor(t * (0.25 + 0.7 * h.y) + 0.4 * h.x) * 6.2832 * share;
 	float laid = fall * (0.8 * share + 0.2 * hop);
+	float curl = bend * (h.x - 0.5) * 2.0 * min(air * 3.0, 1.0);
+	if (abs(curl) > 0.001) {
+		vec3 flat_way = normalize(cross(rest.xyz, h - 0.5) + vec3(1.0e-4));
+		float along = dot(vertex - mid, flat_way) * curl;
+		vertex += flat_way * (sin(along) - along) / curl + rest.xyz * (1.0 - cos(along)) / curl;
+		vec3 about = cross(flat_way, rest.xyz);
+		normal = wreck_turn(normal, about, along);
+		tangent = wreck_turn(tangent, about, along);
+	}
 	mat3 back = transpose(m);  // a piece is only ever turned, and a roof's end stretched by a tenth
 	vec3 arm = wreck_turn(wreck_turn(m * (vertex - mid), fall_axis, laid), whirl, turns);
 	vertex = back * (at + arm - model[3].xyz);

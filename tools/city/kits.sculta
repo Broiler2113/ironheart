@@ -1,0 +1,52 @@
+# The cells (5 x 5 x 3 m, the front +y) of what no facade kit builds: an
+# elevated highway, a sheet metal shed, a brick smokestack. A part's name:
+# kit, piece (Building.KIT_PIECES), what it wears (tools/derive_city_kit.py
+# WEAR).
+#   npx -y sculta-3d@0.5.1 eval --scene --no-strict --out kits.glb --render kits.png --view quad tools/city/kits.sculta
+def across(p, a, b) = extrude2d(p, a, b) | rot(90, 0, 90)
+def slab(x0, x1, y0, y1, z0, z1) = box(x1-x0, y1-y0, z1-z0) | move((x0+x1)*0.5, (y0+y1)*0.5, (z0+z1)*0.5)
+
+# Highway: half a box girder, the other cell is its mirror; the road, a crash barrier with a rail.
+highway__block__cast = union([across([(-2.5, 1.42), (2.42, 1.42), (2.42, 1.18), (1.15, 0.9), (0.35, -1.5), (-2.5, -1.5), (-2.5, -1.2), (0.1, -1.2), (0.75, 0.8), (0.3, 1.05), (-2.5, 1.05)], -2.5, 2.5), across([(1.98, 1.42), (2.5, 1.42), (2.5, 2.2), (2.32, 2.2), (2.24, 1.8), (2.05, 1.62), (1.98, 1.58)], -2.5, 2.5)])
+highway__block__road = slab(-2.5, 2.5, -2.5, 1.99, 1.4, 1.5)
+highway__block__mark = union([slab(-2.5, 2.5, 1.62, 1.72, 1.49, 1.505), slab(-1.3, 1.3, -0.32, -0.22, 1.49, 1.505), slab(-2.5, 2.5, -2.5, -2.42, 1.49, 1.505)])
+highway__block__rail = union([across([(2.41 + 0.05*cos(i*pi/4), 2.5 + 0.05*sin(i*pi/4)) for i in range(8)], -2.5, 2.5)] + [slab(1.25*i - 1.92, 1.25*i - 1.84, 2.37, 2.45, 2.15, 2.5) for i in range(4)])
+highway__pillar__cast = union([extrude2d([(0.8*cos(i*pi/8), -1.4 + 0.8*sin(i*pi/8)) for i in range(9)] + [(0.8*cos(i*pi/8), -3.6 + 0.8*sin(i*pi/8)) for i in range(8, 17)], -1.5, 1.5)])
+
+# Shed: ribbed sheet on girts between I-columns, a steel deck on purlins.
+def rib(i) = [(0.25*i, 0), (0.25*i + 0.06, 0.045), (0.25*i + 0.14, 0.045), (0.25*i + 0.2, 0)]
+def ribs(n) = [p for i in range(n) for p in rib(i)]
+def birs(n) = [rib(n-1-i)[3-j] for i in range(n) for j in range(4)]
+def ribbed(x0, n, z0, z1) = extrude2d([(x0 + p[0], 2.45 + p[1]) for p in ribs(n)] + [(x0 + 0.25*n, 2.45), (x0 + 0.25*n, 2.43)] + [(x0 + p[0], 2.43 + p[1]) for p in birs(n)], z0, z1)
+def girt(z) = slab(-2.45, 2.45, 2.33, 2.43, z - 0.035, z + 0.035)
+def icol(x, y) = extrude2d([(x+p[0], y+p[1]) for p in [(-0.15, -0.16), (0.15, -0.16), (0.15, -0.13), (0.02, -0.13), (0.02, 0.13), (0.15, 0.13), (0.15, 0.16), (-0.15, 0.16), (-0.15, 0.13), (-0.02, 0.13), (-0.02, -0.13), (-0.15, -0.13)]], -1.5, 1.5)
+# A hall is one floor of 6.5 m: all heights here come out twice as large.
+def purlins() = [slab(-2.35, 2.35, 1.15*i - 2.34, 1.15*i - 2.26, -1.07, -0.97) for i in range(5)] + [slab(-2.35, -2.2, -2.35, 2.35, -1.23, -1.07), slab(2.2, 2.35, -2.35, 2.35, -1.23, -1.07)]
+def deck() = slab(-2.35, 2.35, -2.35, 2.42, -0.97, -0.9)
+def frame() = union([girt(-1.35), girt(-0.45), girt(0.45), girt(1.35), icol(-2.3, 2.2), icol(2.3, 2.2)] + purlins())
+
+shed__wall__sheet = ribbed(-2.5, 20, -1.5, 1.5)
+shed__wall__frame = frame()
+shed__wall__deck = deck()
+shed__panel__sheet = union([ribbed(-2.5, 20, -1.5, 0.1), ribbed(-2.5, 20, 1.0, 1.5)])
+shed__panel__frame = union([girt(-1.35), girt(-0.45), girt(0.1), girt(1.0), icol(-2.3, 2.2), icol(2.3, 2.2)] + purlins() + [slab(1.0*i - 2.53, 1.0*i - 2.47, 2.38, 2.47, 0.1, 1.0) for i in range(6)])
+shed__panel__deck = deck()
+shed__panel__glass = slab(-2.47, 2.47, 2.41, 2.43, 0.12, 0.98)
+shed__door__sheet = union([ribbed(-2.5, 2, -1.5, 1.5), ribbed(2.0, 2, -1.5, 1.5), ribbed(-2.0, 16, 1.15, 1.5)])
+shed__door__frame = union([slab(-2.05, -1.93, 2.3, 2.5, -1.5, 1.2), slab(1.93, 2.05, 2.3, 2.5, -1.5, 1.2), slab(-2.05, 2.05, 2.24, 2.52, 1.08, 1.28), girt(1.35), icol(-2.3, 2.2), icol(2.3, 2.2)] + purlins())
+shed__door__shutter = across([(2.36, -1.5)] + [p for i in range(19) for p in [(2.36, -1.48 + 0.137*i), (2.4, -1.44 + 0.137*i), (2.4, -1.38 + 0.137*i)]] + [(2.36, 1.12), (2.33, 1.12), (2.33, -1.5)], -1.95, 1.95)
+shed__door__deck = deck()
+def round4(m) = union([m | rot(0, 0, 90*k) for k in range(4)])
+shed__block__sheet = round4(ribbed(-2.5, 20, -1.5, 1.5))
+shed__block__frame = union([round4(union([girt(-1.35), girt(-0.45), girt(0.45), girt(1.35)])), icol(-2.2, 2.2), icol(2.2, 2.2), icol(-2.2, -2.2), icol(2.2, -2.2)] + purlins())
+shed__block__deck = deck()
+shed__pillar__frame = icol(0, 0) | scale(1.4, 1.4, 1)
+shed__pillar_floor__frame = union([icol(0, 0) | scale(1.4, 1.4, 1)] + purlins())
+shed__pillar_floor__deck = slab(-2.5, 2.5, -2.5, 2.5, -0.97, -0.9)
+shed__plate__sheet = union([ribbed(-2.5, 20, -2.5, 2.5) | rot(90, 0, 0) | move(0, 0, -3.38)])
+shed__plate__frame = union([slab(-2.5, 2.5, 1.2*i - 2.44, 1.2*i - 2.36, -1.06, -0.96) for i in range(5)])
+
+# Smokestack: a brick tube with steel hoops, a concrete rim.
+stack__block__brick = pipe(2.05, 1.6, 3.0, segs=28)
+stack__block__hoop = union([pipe(2.1, 2.0, 0.14, segs=28) | move(0, 0, -1.43), pipe(2.1, 2.0, 0.1, segs=28)])
+stack__plate__rim = pipe(2.2, 1.5, 0.6, segs=28) | move(0, 0, -1.2)

@@ -124,10 +124,10 @@ system, a 0.55 share gives about 1.33, a 0.2 share 0.8.
 | shield_emp_mult | EMP duration multiplier when the raised shield faces the source | 0.2 – 0.7 |
 | shield_break_recharge | Seconds offline after an overload | 4 – 9 |
 | perfect_block_window | Seconds after raising during which a block is perfect | 0.12 – 0.3 |
-| rubble_move_mult, low_building_move_mult | Speed multiplier on rubble and while wading through a low building | 0.5 – 0.85, 0.4 – 0.75 |
-| low_building_height | Buildings lower than this (m) are LOW_BUILDINGS: the mech wades through them | 15 – 25 |
-| building_bump_damage, building_bump_cell_damage | Walking into a tall building: damage to the mech's nearest part, and to the cells it hits | 5 – 25, 100 – 400 |
-| crush_radius | Wading spheres (and footsteps at 60%) that crush cells and props | 4 – 8 |
+| rubble_move_mult, low_building_move_mult | Speed multiplier on rubble and while it breaks through a building | 0.5 – 0.85, 0.4 – 0.75 |
+| low_building_height | Buildings lower than this (m) are LOW_BUILDINGS: they do not hold the mech up; taller ones do until their wall has given way | 15 – 25 |
+| building_bump_damage, building_bump_cell_damage | Walking into a tall building: damage to the mech's nearest part; of a footstep, to the props under it | 5 – 25, 100 – 400 |
+| crush_radius | Footsteps crush props within 60% of it; how wide a dash plows | 4 – 8 |
 | bump_speed, bump_cooldown | Speed into a wall (m/s) that counts as a bump; seconds between bumps | 3 – 6, 0.5 – 1.5 |
 | plow_min_speed, plow_base_height, plow_height_per_speed, plow_weight_bonus | Plowing (`PlowRule`): from this speed the mech smashes through buildings up to base height plus height per m/s over it, times 1 + bonus at full weight capacity; a damaged building counts as tall as its standing share | 35 – 50, 20 – 40, 0.2 – 0.6, 0 – 0.5 |
 | plow_speed_loss_per_cell, plow_min_speed_kept | Speed lost per cell smashed, and the least kept | 0.002 – 0.01, 0.4 – 0.8 |
@@ -330,8 +330,7 @@ in one of its bands, `* flank_weight` (`prefers_flank`, mech more than
 | in_band_weight, flank_angle_deg, flank_weight, stunned_grab_weight | Situational weights |
 | pressure_rise, pressure_decay, pressure_interval_mult, pressure_gap_weight | Pressure builds while the mech stays far: shorter pauses, more gap closers |
 | charge_stun_time | Stun when a charge hits a tall building |
-| crush_radius, crush_heights, crush_ahead | Spheres up the body, a little ahead, that smash cells and props while it moves (every 0.1 s) |
-| walk_crush_damage, charge_crush_damage | Damage per crush tick walking and charging |
+| crush_radius, crush_ahead | The rubble it wades through while it moves: how far around, how far ahead (what stands breaks on its limbs whatever these say: `Contact`) |
 | broken_head_tracking_mult | Windup tracking once the head is broken |
 
 ## Monster adaptation — `data/monster/monster_stats.tres` (`MonsterStats`, "Adaptation")

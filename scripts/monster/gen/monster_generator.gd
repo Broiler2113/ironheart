@@ -193,9 +193,6 @@ static func _scale(s: MonsterStats, sc: SizeClass) -> void:
 	s.avoid_distance *= k
 	s.crush_radius *= b
 	s.crush_ahead *= b
-	_mul(s, &"crush_heights", b)
-	s.walk_crush_damage *= sc.building_damage_mult
-	s.charge_crush_damage *= sc.building_damage_mult
 	s.transition_smash_damage *= sc.building_damage_mult
 	for f: StringName in [&"death_crush_radius"]:
 		s.set(f, float(s.get(f)) * b)

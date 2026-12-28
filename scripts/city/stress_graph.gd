@@ -329,6 +329,11 @@ static func topple(g: BuildingGrid, cells: PackedInt32Array) -> Dictionary:
 	for j: int in held:
 		var p := Vector2(g.center(j).x, g.center(j).z)
 		reach = maxf(reach, (p - under).dot(d) + absf(d.x) * g.cell.x * 0.5 + absf(d.y) * g.cell.z * 0.5)
+	var over: float = (c - under).dot(d)
+	if reach > over:  # its middle is not past the edge: turning over it would lift it
+		if below == 0:
+			return {}  # a span held at both ends drops
+		reach = over
 	var h: Vector2 = under + d * reach
 	var d3 := Vector3(d.x, 0.0, d.y)
 	return {"hinge": Vector3(h.x, float(lowest) * g.cell.y, h.y), "axis": Vector3.UP.cross(d3).normalized(), "dir": d3, "held": held}

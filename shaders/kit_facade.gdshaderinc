@@ -14,6 +14,7 @@
 uniform sampler2DArray albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray orm_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float dust = 1.0;  // how much of what falls with it is dust
 uniform sampler2D snow_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 global uniform float snow_cover;
 global uniform float weather_wetness;
@@ -63,7 +64,7 @@ void fragment() {
 	float grime = mottle(abs(facing.y) > 0.5 ? at.xz * 0.35 : vec2(dot(at.xz, vec2(-facing.z, facing.x)) * 0.8, at.y * 0.07));
 	ALBEDO *= (0.68 + 0.56 * grime) * (1.0 - 0.3 * weather_wetness);
 #ifdef WRECK
-	ALBEDO = mix(ALBEDO, WRECK_DUST, dusty * (0.25 + 0.5 * grime) * (1.0 - 0.6 * weather_wetness));
+	ALBEDO = mix(ALBEDO, WRECK_DUST, dusty * dust * (0.25 + 0.5 * grime) * (1.0 - 0.6 * weather_wetness));
 #endif
 	vec3 orm = texture(orm_tex, on).rgb;
 	orm.g = clamp(orm.g + (0.5 - grime) * 0.3, 0.05, 1.0) * (1.0 - 0.45 * weather_wetness);

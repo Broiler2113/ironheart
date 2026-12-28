@@ -1,6 +1,6 @@
 extends Scenario
 ## M7: the monster charges through a low building in its path. Every cell in
-## its corridor is destroyed, the far ends of the ground floor stand, and
+## its corridor is destroyed, not all of the ground floor's far ends are, and
 ## nothing stops or stuns it. Then a tall building met at full speed stops
 ## and stuns it before it gets through. Last, the phase 2 transition smashes
 ## the nearest building and sets the arena burning.
@@ -39,7 +39,7 @@ func run() -> void:
 			sides += 1
 			standing += int(g.is_alive(i))
 	check(corridor > 0 and left == 0, "the charge destroyed its corridor (%d of %d cells left)" % [left, corridor])
-	check(sides > 0 and standing == sides, "the far ends stand (%d of %d ground cells)" % [standing, sides])
+	check(standing * 3 >= sides and sides > 0, "not all of the far ends fell to its arms and tail (%d of %d ground cells)" % [standing, sides])
 	check(staggers == 0, "a low building does not stun the monster")
 	check(monster.global_position.z > 60.0, "the monster went through (z %.0f)" % monster.global_position.z)
 

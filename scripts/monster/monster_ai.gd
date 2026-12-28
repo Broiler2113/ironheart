@@ -839,24 +839,21 @@ static func _nearest_on(b: Building, p: Vector3, reach: float) -> Vector3:
 	return b.to_global(best)
 
 
-## The body ploughs through what it walks into (spec 8.4): spheres up the
-## body, a little ahead, smash cells, cars and posts every CRUSH_TICK. A
-## charge hits much harder.
+## It wades through the rubble it walks into (what stands breaks on its limbs:
+## Contact), and a charge scrapes its own hide off on buildings.
 func _crush(delta: float, move: Vector3) -> void:
 	_crush_wait -= delta
 	var flat := Vector3(move.x, 0.0, move.z)
 	if _crush_wait > 0.0 or flat.length() < 1.0:
 		return
 	_crush_wait = CRUSH_TICK
-	var s: MonsterStats = monster.stats
-	var charging: bool = brain.state == MonsterBrain.State.ATTACK and brain.current != null and brain.current.shape == AttackStats.Shape.CHARGE
-	var amount: float = s.charge_crush_damage if charging else s.walk_crush_damage
-	var ahead: Vector3 = monster.global_position + flat.normalized() * s.crush_ahead
-	for h: float in s.crush_heights:
-		var at: Vector3 = ahead + Vector3(0.0, h, 0.0)
-		var hit: Array = _smash(at, s.crush_radius, DamageInfo.Type.KINETIC, amount)
-		if charging and hit.any(func(o: Object) -> bool: return is_instance_valid(o) and o.has_meta(&"is_building")):
-			monster.graze(at)
+	if monster.contact.broke > 0 and brain.state == MonsterBrain.State.ATTACK and brain.current != null and brain.current.shape == AttackStats.Shape.CHARGE:
+		monster.graze(monster.contact.at)
+	monster.contact.broke = 0
+	var city := GameState.city as City
+	if city and is_instance_valid(city):
+		var at: Vector3 = monster.global_position + flat.normalized() * monster.stats.crush_ahead + Vector3.UP * 6.0
+		city.debris.wake(at, monster.stats.crush_radius, city.debris.cfg.blast_wake_max, city.debris.cfg.wake_per_frame)
 
 
 ## Damage to buildings and props around `pos` (buildings apply their own

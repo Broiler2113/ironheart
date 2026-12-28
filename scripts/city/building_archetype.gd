@@ -28,7 +28,7 @@ enum Roof { FLAT, WATER_TOWER, ANTENNA, PITCHED }
 @export var setbacks: PackedFloat32Array
 ## Facade kit (assets/models/city/kit_<kit>.glb, tools/derive_city_kit.py):
 ## "apartments" (plaster) or "factory" (brick); for towers "glass", "stone" or
-## "fins" (marble piers); "house" and "dam" for those.
+## "fins" (marble piers); "house", "dam", "highway", "shed" and "stack" for those.
 @export var kit: String
 ## Multiplies the kit's textures (above 1 lightens them).
 @export var facade_color: Color
@@ -62,7 +62,8 @@ enum Roof { FLAT, WATER_TOWER, ANTENNA, PITCHED }
 ## albedo, for what breaks off them.
 const KIT_ALBEDO: Dictionary = {"apartments": Color(0.59, 0.42, 0.32), "factory": Color(0.54, 0.41, 0.32),
 	"glass": Color(0.21, 0.21, 0.22), "stone": Color(0.26, 0.27, 0.27), "fins": Color(0.38, 0.36, 0.33),
-	"house": Color(0.52, 0.43, 0.35), "dam": Color(0.5, 0.49, 0.47)}
+	"house": Color(0.52, 0.43, 0.35), "dam": Color(0.5, 0.49, 0.47),
+	"highway": Color(0.5, 0.49, 0.47), "shed": Color(0.5, 0.5, 0.5), "stack": Color(0.45, 0.27, 0.2)}
 ## The roofs of kit_house (Building.look picks), which follow the kits in hlod_facades.png.
 const ROOFS: int = 3
 ## The kits that wear one sheet of window bays (`tower_facade.gdshader`): how

@@ -90,13 +90,9 @@ extends Resource
 ## and the EMP roar can be chosen, or, when it stands on a building, the
 ## monster goes for that building to bring it down.
 @export var reach_height: float
-## Body crush while moving: sphere radius, heights up the body and distance
-## ahead, and damage per 0.1 s walking and charging.
+## The rubble it wades through while moving: how far around, how far ahead.
 @export var crush_radius: float
-@export var crush_heights: PackedFloat32Array
 @export var crush_ahead: float
-@export var walk_crush_damage: float
-@export var charge_crush_damage: float
 
 @export_group("AI")
 ## Mech distance (m) below which it is in the close band, then mid, then far.

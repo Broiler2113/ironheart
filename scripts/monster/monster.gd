@@ -37,6 +37,7 @@ var _told: Dictionary = {}  ## banners about its stripped surface that were show
 var _clock: float = 0.0
 var _rng := RandomNumberGenerator.new()
 var _shape: CollisionShape3D = null
+var contact: Contact = null  ## what its limbs run into
 var _proxy_local: Array = []  ## HitProxy.local_capsule, measured on first use
 
 const DEATH_LEAN: float = 1.25  ## rad the body tips over when it falls
@@ -74,6 +75,10 @@ func _ready() -> void:
 	_update_core_visual()
 	if is_instance_valid(GameState.city) and (GameState.city as City).debris:
 		_make_looks((GameState.city as City).debris)  # while loading, not in the first blast
+	contact = Contact.new(self, stats.height * 1.3)
+	for part: StringName in body.hitboxes:
+		for area: Area3D in body.hitboxes[part]:
+			contact.add_shapes(area)
 	ai = MonsterAI.new()
 	ai.name = "AI"
 	add_child(ai)
@@ -95,6 +100,7 @@ func _probed_physics_process(delta: float) -> void:
 		_collapse_blend = move_toward(_collapse_blend, 1.0, delta * 0.6)
 		body.pose(delta, 0.0, Vector3.INF, 0.0, _collapse_blend, 0.0)
 		_death_sequence()
+		contact.touch(delta, Vector3.ZERO)
 		return
 	var r: Dictionary = model.update(delta)
 	for c: int in r["adapted"] as Array[int]:
@@ -124,6 +130,7 @@ func _probed_physics_process(delta: float) -> void:
 		velocity.y -= 30.0 * delta
 	else:
 		velocity.y = -1.0
+	contact.touch(delta, velocity)
 	move_and_slide()
 
 

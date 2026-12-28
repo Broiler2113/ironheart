@@ -45,13 +45,13 @@ TOWERS = {"glass": "Facade023B", "stone": "Facade025B", "fins": "Facade021B"}
 SETS = {"weathered_plank_siding": "house", "old_stone_wall": "house", "clay_roof_tiles_03": "house", "grey_roof_tiles": "house",
     "roof_tiles_14": "house", "concrete_layers_02": "dam", "rust_coarse_01": "wreck"}
 SOURCES = (["ph_" + p for p in MODELS] + [m[0] for m in OGA_MODELS] + ["ac_" + a.lower() for a in TOWERS.values()]
-    + ["ph_" + p for p in SETS] + ["ph_Barrel_01", "ac_leaking001", "ph_rock_07", "ph_rubble", "ph_factory_brick"])
+    + ["ph_" + p for p in SETS] + ["ph_Barrel_01", "ac_leaking001", "ph_rock_07", "ph_rubble", "ph_factory_brick", "ph_worn_asphalt", "ph_metal_plate_02", "ph_green_metal_rust"])
 OUT = os.path.join("assets", "models", "city")
 # Slot -> the derived file it binds (all of them city_kit).
 BIND = {
     "city.building.%s" % a: "kit_%s.glb" % k for a, k in (("residential", "apartments"), ("house", "house"),
         ("landmark", "glass"), ("office", "factory"), ("warehouse", "factory"), ("dam", "dam"),
-        ("highway", "factory"), ("tower_glass", "glass"), ("tower_stone", "stone"), ("tower_fins", "fins"))
+        ("highway", "highway"), ("shed", "shed"), ("stack", "stack"), ("tower_glass", "glass"), ("tower_stone", "stone"), ("tower_fins", "fins"))
 } | {"city.prop.car": "prop_car.glb", "city.prop.lamp_post": "prop_lamp.glb", "city.prop.fuel_tank": "prop_fuel_tank.glb",
     "city.prop.fuel_pump": "prop_pump.glb", "city.prop.canopy": "prop_canopy.glb",
     "city.prop.transformer": "prop_transformer.glb", "city.prop.shop": "prop_shop.glb",
@@ -165,7 +165,9 @@ def derived() -> None:
             "canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels "
             "placed; the rubble chunk is a scanned rock cut flat and dressed in poured and broken concrete. Decimated to budgets. Towers: cell pieces cut in relief after the "
             "facade sheets' depth maps, backed with the kit's walls. tools/fracture_bake.py: broken_<kit>, every piece in "
-            "four ways of breaking (seed 28; rebar in the concrete), wreck_* its insides.",
+            "four ways of breaking (seed 28; rebar in the concrete), wreck_* its insides. The elevated highway, the sheet "
+            "metal hall, the smokestack and the loose timbers and girders are modelled for the game in Sculta "
+            "(tools/city/kits.sculta, wreck.sculta) and wear the listed texture sets.",
         "used_in_slots": sorted(BIND), "approval": "approved", "provenance": "derived", "derived_from": SOURCES,
     }
     slots = json.load(open(SLOTS, encoding="utf-8"))

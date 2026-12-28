@@ -89,6 +89,7 @@ func equip(side: int, stats: WeaponStats) -> void:
 	else:
 		right = w
 	var mount: MechBody.Mount = mech.body.mount_weapon(side, stats)
+	mech.contact = null  # another barrel to run into things
 	var fuel: bool = stats.projectile_kind == ProjectileManager.Kind.PLASMA and stats.damage_type == DamageInfo.Type.FIRE
 	var pour: GPUParticles3D = null
 	if fuel or (stats.projectile_kind == ProjectileManager.Kind.BULLET and stats.projectile_speed > 0.0 and stats.recoil_deg < BIG_GUN):

@@ -1,6 +1,6 @@
 extends Scenario
 ## M6: shoot out the ground floor of the tallest building. It must collapse
-## within 10 s, leave rubble and count as destroyed, with the debris pool
+## within 16.8 s (spec v2.8 5: 14 s at most, 20 % either way), leave rubble and count as destroyed, with the debris pool
 ## (and every awake rigid body in the tree) never above the cap. Then a wall
 ## shot out of another building collapses nothing, and an F8 debris storm
 ## stays at the cap.
@@ -26,12 +26,12 @@ func run() -> void:
 			if g.is_alive(i):
 				_shoot(tower, i)
 	var t: float = 0.0
-	while t < 12.0 and not (tower.destroyed and not tower.is_busy()):
+	while t < 18.0 and not (tower.destroyed and not tower.is_busy()):
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
 		_track(city)
 	check(started.has(tower), "the collapse started")
-	check(tower.destroyed and t <= 10.0, "the tallest building came down in %.1f s" % t)
+	check(tower.destroyed and t <= 16.8, "the tallest building came down in %.1f s" % t)
 	check(g.alive_count == 0, "nothing of it stands (%d cells)" % g.alive_count)
 	check(tower.rubble_height > 2.0, "it left a rubble pile (%.1f m)" % tower.rubble_height)
 	check(destroyed.has(tower) and int(GameState.stats["buildings_destroyed"]) >= 1, "it counts as destroyed")

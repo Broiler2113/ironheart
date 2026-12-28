@@ -31,7 +31,7 @@ void fragment() {
 	vec3 orm = texture(orm_tex, on).rgb;
 	ALBEDO = texture(albedo_tex, on).rgb * (1.0 - 0.35 * weather_wetness);
 	if (slice < 2.5) {
-		ALBEDO = mix(ALBEDO, WRECK_DUST, dusty * 0.45 * (1.0 - 0.6 * weather_wetness));
+		ALBEDO = mix(ALBEDO, WRECK_DUST, dusty * (slice > 1.5 ? 0.12 : 0.45) * (1.0 - 0.6 * weather_wetness));
 	}
 	AO = orm.r;
 	ROUGHNESS = max(orm.g, 0.6) * (1.0 - 0.4 * weather_wetness);

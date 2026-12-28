@@ -576,6 +576,14 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   globals `pilot_at`, `pilot_ahead`), and the player's mech has a second
   collision ball round its cabin. Inside, what dangles hangs on a cord from
   metal and swings back off the pane (`Cockpit.HANGERS`).
+- User request, nothing walks through anything: `Contact` (`scripts/impact/`,
+  one per mech and kaiju, `touch` once a tick after the pose) turns hitboxes,
+  arms, guns and the mech's own capsule into rows of balls and breaks at once
+  what they reach by the next tick: cells, stumps and falling sections
+  (`Building.touch`), props, scatter, traffic. The wreckage flies ahead of who
+  pushes. Whatever moves a limb must do so before `touch`; whatever stands in the
+  world must break in it. `walk_through` (scenario) looks after every frame.
+  See it: `destruction_lab -- kaiju=13 film=...` or `mech=1`.
 - P7f R8 nature and biome kits: `Ground` (what maps stand on: slices of the
   `ground_*` texture arrays), `HorizonWorld` (real mountain rings,
   `tools/derive_terrain.py`), `TreeKit` (`tools/derive_nature.py`; whole

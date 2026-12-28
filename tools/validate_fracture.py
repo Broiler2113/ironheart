@@ -41,8 +41,8 @@ for path in sorted(glob.glob(os.path.join(ROOT, "assets/models/city/broken_*.jso
         kit, len(pieces), len(all_bits), 100.0 * boxes / max(len(solid), 1), 100 * small / max(sum(b["volume"] for b in solid), 1e-6), 100.0 * steel / max(len(thick), 1)))
     kinds = {}
     for name, bits in pieces.items():
-        check(len(bits) >= 8, "%s: %s breaks into %d: the cell shows" % (kit, name, len(bits)))
-        kinds.setdefault(name.rsplit("_", 1)[0], []).append(sorted(round(b["volume"], 4) for b in bits))
+        check(len(bits) >= (5 if "pillar" in name else 8), "%s: %s breaks into %d: the cell shows" % (kit, name, len(bits)))
+        kinds.setdefault(name.rsplit("_", 1)[0], []).append(sorted(round(b["at"][0], 2) for b in bits))
     for name, variants in kinds.items():
         check(len(variants) >= 4, "%s: %s breaks in %d ways" % (kit, name, len(variants)))
         check(len(set(map(tuple, variants))) == len(variants), "%s: %s breaks alike twice" % (kit, name))

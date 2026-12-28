@@ -260,7 +260,7 @@ func take_hit(info: DamageInfo, _collider: Object) -> int:
 	_show_stages(grid.hurt)
 	for i: int in grid.hurt:
 		if _stage[i] > 0:
-			_bites.append([i, p, info.radius])
+			_bites.append([i, p, info.radius, Vector3.ZERO])
 	if not grid.hurt.is_empty():
 		set_physics_process(true)
 	if not killed.is_empty():
@@ -308,14 +308,40 @@ func plow(at: Vector3, dir: Vector3, radius: float, top: float) -> int:
 	return killed.size()
 
 
-func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3, radius: float = 0.0) -> void:
+## A limb pushes into it at `push` m/s (Contact): every cell its ball (world)
+## reaches is gone, every stump there falls, what falls bursts on it. Rows that
+## end below `floor_y` (world) hold.
+func touch(at: Vector3, r: float, floor_y: float, push: Vector3) -> int:
+	var p: Vector3 = to_local(at)
+	var n: int = 0
+	for part: FallingPart in falling:
+		n += part.touch(p, r)
+	var row: int = maxi(grid.cell_of(Vector3(0.0, floor_y - global_position.y, 0.0)).y, 0) if floor_y > global_position.y else 0
+	var killed: PackedInt32Array = grid.damage(p, r, 1.0e9, INF, row)
+	if wreck != null and wreck.standing_count() > 0:
+		var lo: Vector3i = grid.cell_of(p - Vector3.ONE * r)
+		var hi: Vector3i = grid.cell_of(p + Vector3.ONE * r)
+		for y: int in range(maxi(lo.y, row), mini(hi.y, grid.ny - 1) + 1):
+			for z: int in range(maxi(lo.z, 0), mini(hi.z, grid.nz - 1) + 1):
+				for x: int in range(maxi(lo.x, 0), mini(hi.x, grid.nx - 1) + 1):
+					var i: int = grid.idx(x, y, z)
+					for slot: int in [i, i + grid.size()]:
+						if wreck.stands(slot) and not grid.is_alive(i):
+							wreck.fell(slot, _blown(i, p, r, push), 0.0)
+	if not killed.is_empty():
+		_on_cells_destroyed(killed, at, r * 2.0, push)  # nothing hangs on within its reach
+		_collision_wait = mini(_collision_wait, 3)
+	return n + killed.size()
+
+
+func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3, radius: float = 0.0, push: Vector3 = Vector3.ZERO) -> void:
 	_drop_occluder()
 	_drop_roof_dressing(killed)
 	var blow: Vector3 = to_local(from)
 	var fx: int = 0
 	var gas: bool = false
 	for i: int in killed:
-		_bites.append([i, blow, radius])
+		_bites.append([i, blow, radius, push])
 		var at: Vector3 = to_global(grid.center(i))
 		var m: MaterialDef = _material_of(i)
 		if fx < FX_PER_HIT and m != null:
@@ -335,10 +361,10 @@ func _on_cells_destroyed(killed: PackedInt32Array, from: Vector3, radius: float 
 			var anchor: Vector3 = _rebar_anchor(i)
 			if anchor.is_finite():
 				# Spec 6.1: the chunk hangs from the rebar of the cell it tore from.
-				var b: int = city.debris.spawn(anchor + Vector3.DOWN * (size.y * 0.5 + 0.6), size, out * 1.5, _debris_color())
+				var b: int = city.debris.spawn(anchor + Vector3.DOWN * (size.y * 0.5 + 0.6), size, out * 1.5, _debris_color(), null, _lump())
 				city.debris.hang(b, anchor, _rng.randf_range(layout.rebar_hold_min, layout.rebar_hold_max))
 			else:
-				city.debris.spawn(at + f.center(pat, shard) * grid.cell, size, vel, _debris_color())
+				city.debris.spawn(at + f.center(pat, shard) * grid.cell, size, vel, _debris_color(), null, _lump())
 		_drop_prop(i)
 		if not gas and grid.coords(i).y == 0 and _rng.randf() < layout.gas_line_chance:
 			gas = true
@@ -397,7 +423,7 @@ func _stand(slot: int) -> bool:
 ## What a blow at `at` takes off cell `i`: as much as it lost of its strength,
 ## the nearest fragments first. Of a cell that is gone, stumps still hang on
 ## to its neighbours.
-func _bite(i: int, at: Vector3, r: float) -> void:
+func _bite(i: int, at: Vector3, r: float, push: Vector3 = Vector3.ZERO) -> void:
 	var n: int = grid.size()
 	var dead: bool = not grid.is_alive(i)
 	var share: float = 2.0 if dead else clampf(0.95 - grid.hp[i] / grid.max_hp[i], 0.0, 0.7)
@@ -412,7 +438,7 @@ func _bite(i: int, at: Vector3, r: float) -> void:
 			if absf(d.dot(grid.cell)) * 0.5 - (p - c).dot(d) < 0.7 + 0.6 * sin(p.x * 3.1 + p.y * 2.3 + p.z * 4.7):
 				return true
 		return false
-	var vel: Vector3 = _blown(i, at, r)
+	var vel: Vector3 = _blown(i, at, r, push)
 	if _stand(i):
 		wreck.strip(i, at, share, vel, 0.0, stump if not holds.is_empty() else Callable())
 	if (dead or share > 0.5) and _stand(i + n):
@@ -446,11 +472,13 @@ func _let_go(cells: PackedInt32Array) -> void:
 
 
 ## How fragments fly from a blow at `at` (building space): out of the wall
-## they were in, away from it, up. World axes.
-func _blown(i: int, at: Vector3, r: float) -> Vector3:
+## they were in, away from it, up; or before whoever pushes. World axes.
+func _blown(i: int, at: Vector3, r: float, push: Vector3 = Vector3.ZERO) -> Vector3:
 	var hard: float = 0.6 + r / 14.0
 	var v: Vector3 = (grid.center(i) - at).normalized() * _rng.randf_range(0.0, 5.0) + Vector3.UP * _rng.randf_range(0.5, 5.0)
 	var side: int = _outward(i).x
+	if push != Vector3.ZERO:
+		return global_basis * v + push.limit_length(18.0) * _rng.randf_range(0.5, 1.15)
 	if side >= 0:
 		var d: Vector2i = BuildingGrid.DIRS[side]
 		v += Vector3(d.x, 0.0, d.y) * _rng.randf_range(2.0, 9.0)
@@ -765,7 +793,12 @@ func collapse(cells: PackedInt32Array) -> void:
 	body.name = "FallingPart"
 	add_child(body)
 	var tip: Dictionary = StressGraph.topple(grid, gone if archetype.kind == BuildingArchetype.Kind.TOWER else bands[bands.keys().max()])  # a span turns where its deck tore
-	body.setup(self, box, maxf(_stage_time * 0.35 - (_timeline_t if _timeline_active else 0.0), 0.02), clampf(2.0 * box.end.y / (fall * fall), 5.0, Wreckage.PULL),
+	if tip.is_empty() and grid.nx * grid.nz == 1:  # a smokestack goes over the side it was cut from
+		var d: Vector3 = toward.normalized()
+		tip = {"hinge": Vector3(d.x * grid.cell.x * 0.4, box.position.y, d.z * grid.cell.z * 0.4), "axis": Vector3.UP.cross(d), "dir": d, "held": [] as Array[int], "rest": box.position.y}
+		while tip["rest"] > 0.01 and not grid.is_alive(floori(float(tip["rest"]) / grid.cell.y) - 1):  # onto its stump, or the ground
+			tip["rest"] -= grid.cell.y
+	body.setup(self, box, 0.02 if tip.has("rest") else maxf(_stage_time * 0.35 - (_timeline_t if _timeline_active else 0.0), 0.02), clampf(2.0 * box.end.y / (fall * fall), 5.0, Wreckage.PULL),
 		tip, toward.normalized())
 	if not tip.is_empty():
 		toppled += 1
@@ -880,7 +913,7 @@ func _probed_physics_process(delta: float) -> void:
 	while not _bites.is_empty() and WorkScheduler.allow(&"wreck"):
 		var t1: int = Time.get_ticks_usec()
 		var b: Array = _bites.pop_back()
-		_bite(b[0] as int, b[1] as Vector3, b[2] as float)
+		_bite(b[0] as int, b[1] as Vector3, b[2] as float, b[3] as Vector3)
 		WorkScheduler.charge(&"wreck", Time.get_ticks_usec() - t1)
 	if _collision_dirty:
 		_collision_wait -= 1
@@ -992,7 +1025,7 @@ func _land(place: Vector3, half: Vector2, cells: int, speed: float) -> void:
 		var p: Vector3 = at + global_basis * ((f.center(pat, k) + Vector3(0.0, 0.5, 0.0)) * box)
 		var out: Vector3 = (p - at).normalized() * _rng.randf_range(3.0, 10.0)
 		var chunk: Vector3 = (f.half_size(pat, k) * 2.0 * box).clamp(Vector3(1.0, 0.8, 1.0), Vector3(2.8, 1.8, 2.8))
-		city.debris.spawn(p, chunk, out + Vector3.UP * _rng.randf_range(2.0, 6.0), _debris_color())
+		city.debris.spawn(p, chunk, out + Vector3.UP * _rng.randf_range(2.0, 6.0), _debris_color(), null, _lump())
 	# Feed ImpactDirector with physical energy derived from mass and drop height (spec v2.1 4.5).
 	var impact_energy: float = clampf(sec_mass * drop_h * 0.04, 450.0, 4500.0)
 	var prof_id: StringName = &"collapse_large" if (cells >= 16 or impact_energy >= 1400.0) else &"collapse_small"
@@ -1260,7 +1293,9 @@ func _needs_roof(i: int) -> bool:
 ## A corner's windows are in its -Z and +X walls: it is turned until they face out.
 func _part_transform(i: int, p: int) -> Transform3D:
 	var side: int = 0
-	if p in LIT and archetype.kind == BuildingArchetype.Kind.TOWER:
+	if archetype.kind == BuildingArchetype.Kind.ELEVATED:
+		side = 0 if grid.coords(i).z * 2 < grid.nz else 2  # the barrier outside
+	elif p in LIT:
 		side = maxi(_outward(i).x, 0)
 		var c: Vector3i = grid.coords(i)
 		if p == Part.BLOCK and side == 0 and grid.type_at(c.x + 1, c.y, c.z) != BuildingGrid.Cell.EMPTY:
@@ -1309,6 +1344,16 @@ func _debris_color() -> Color:
 	var grey: float = own.get_luminance()
 	var wall := Color(base_color * Color(grey, grey, grey).lerp(own, base_color.a), 1.0)
 	return CONCRETE.lerp(wall, 0.3).darkened(0.14 * float(_rng.randi() % 3))
+
+
+## What a loose lump of it is: timber, or bent steel between the concrete of the floors.
+func _lump() -> int:
+	match structure.id:
+		&"wood_frame":
+			return DebrisPool.Of.TIMBER
+		&"steel_frame":
+			return DebrisPool.Of.STEEL if facade == structure or _rng.randf() < 0.45 else DebrisPool.Of.CONCRETE
+	return DebrisPool.Of.CONCRETE
 
 
 ## The whole piece of a slot (see _stand) is no longer drawn.
@@ -1374,7 +1419,12 @@ static func prewarm() -> void:
 	for f: String in DirAccess.get_files_at("res://data/city"):
 		if f.begins_with("building_archetype_") and f.ends_with(".tres"):
 			var arch := load("res://data/city/" + f) as BuildingArchetype
-			for p: int in (PART_COUNT if arch.roof == BuildingArchetype.Roof.PITCHED else Part.EAVE):
+			var kinds: Array = range(PART_COUNT if arch.roof == BuildingArchetype.Roof.PITCHED else Part.EAVE)
+			if arch.kind == BuildingArchetype.Kind.ELEVATED:
+				kinds = [Part.BLOCK, Part.PILLAR]
+			elif arch.footprint_max == 1:
+				kinds = [Part.BLOCK, Part.PLATE]
+			for p: int in kinds:
 				_mesh(p, Vector3(size, arch.floor_height, size), arch.kit, arch.windows_per_cell > 0)
 	for kind: int in Prop.PROP_SLOTS:  # and the street props' (PropField builds tiles on the main thread)
 		for model: int in (Prop.CAR_VARIANTS if kind == PropStats.Kind.CAR else 1):
@@ -1423,7 +1473,7 @@ func _drop_prop(i: int) -> void:
 	if prop == null:
 		return
 	_props.erase(i)
-	city.debris.spawn(prop.global_position + Vector3(0.0, 3.0, 0.0), Vector3(3.0, 4.0, 3.0), Vector3(_rng.randf_range(-3.0, 3.0), 2.0, _rng.randf_range(-3.0, 3.0)), Color(0.4, 0.38, 0.36))
+	city.debris.spawn(prop.global_position + Vector3(0.0, 3.0, 0.0), Vector3(3.0, 4.0, 3.0), Vector3(_rng.randf_range(-3.0, 3.0), 2.0, _rng.randf_range(-3.0, 3.0)), Color(0.4, 0.38, 0.36), null, DebrisPool.Of.STEEL)
 	prop.queue_free()
 
 
@@ -1481,6 +1531,8 @@ static func kit_shader(kit: String) -> ShaderMaterial:
 		sm.shader = load("res://shaders/%s_facade.gdshader" % ("tower" if sheet else "kit")) as Shader
 		for map: String in ["albedo", "normal", "orm"] + (["glow"] if sheet else []):
 			sm.set_shader_parameter(map + "_tex", load("res://assets/models/city/kit_%s_%s.jpg" % [kit, map]))
+		if kit == "house":
+			sm.set_shader_parameter(&"dust", 0.3)
 		sm.set_shader_parameter(&"snow_albedo", load("res://assets/textures/materials/snow_02_albedo.jpg"))
 		if sheet:
 			sm.set_shader_parameter(&"cells", BuildingArchetype.SHEETS[kit])

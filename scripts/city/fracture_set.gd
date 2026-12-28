@@ -98,5 +98,7 @@ static func _material(name: String) -> ShaderMaterial:
 			sm.shader = load(own.shader.resource_path.replace("_facade", "_wreck")) as Shader
 			for u: Dictionary in own.shader.get_shader_uniform_list():
 				sm.set_shader_parameter(u["name"] as String, own.get_shader_parameter(u["name"] as String))
+			if name == "kit_shed":
+				sm.set_shader_parameter(&"bend", 0.9)
 		_mats[name] = sm
 	return _mats[name]

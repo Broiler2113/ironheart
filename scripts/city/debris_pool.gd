@@ -53,6 +53,7 @@ var _bodies: Array[RigidBody3D] = []
 var _life := PackedFloat32Array()  ## seconds left; <= 0 = free
 var _slow := PackedFloat32Array()  ## seconds under the settle thresholds
 var _size := PackedFloat32Array()
+var _look := PackedInt32Array()
 var _color: Array[Color] = []
 var looks: Array[Look] = []
 var shreds := ShredFlight.new()  ## the soft pieces in the air
@@ -68,7 +69,10 @@ const CHUNK_PATH: String = "res://assets/models/city/broken_rubble.glb"
 const RUBBLE_PATH: String = "res://assets/models/city/rubble.glb"
 ## The bolt's texture mean albedo: its tint divides by it.
 const BOLT_ALBEDO := Color(0.47, 0.45, 0.42)
-var _mesh: Mesh = null
+## What a loose lump is a lump of: the looks of these numbers.
+enum Of { CONCRETE, TIMBER, STEEL }
+const LUMPS: Array[String] = ["chunk", "timber", "steel"]
+
 var _rubble_mat: ShaderMaterial = null
 var _cell_mmi: Dictionary = {}  ## cell -> MultiMeshInstance3D (small pieces)
 var _block_mmi: Dictionary = {}  ## block -> {what: MultiMeshInstance3D}: twice the look, and one more for big pieces
@@ -107,18 +111,19 @@ func setup(p_cap: int, p_layout: CityLayout) -> void:
 	registry.slope = cfg.heap_slope
 	set_meta(&"rubble", true)  # what the mech's slide collisions read
 	set_notify_transform(true)
-	_mesh = MeshUtil.from_scene(CHUNK_PATH, "chunk")
 	_rubble_mat = ShaderMaterial.new()
 	_rubble_mat.shader = load("res://shaders/chunk.gdshader") as Shader
 	for map: String in ["albedo", "normal", "orm"]:
 		_rubble_mat.set_shader_parameter(map + "_tex", load("res://assets/models/city/wreck_%s.jpg" % map))
-	add_look(_mesh, _rubble_mat, false)
+	for lump: String in LUMPS:
+		add_look(MeshUtil.from_scene(CHUNK_PATH, lump), _rubble_mat, false)
 	shreds.landed = _shred_landed
 	add_child(shreds)
 	_life.resize(cap)
 	_life.fill(0.0)
 	_slow.resize(cap)
 	_size.resize(cap)
+	_look.resize(cap)
 	_gen.resize(cap)
 	_gen.fill(0)
 	_hanging.resize(cap)
@@ -137,7 +142,6 @@ func setup(p_cap: int, p_layout: CityLayout) -> void:
 		cs.shape = BoxShape3D.new()
 		b.add_child(cs)
 		var mi := MeshInstance3D.new()
-		mi.mesh = _mesh
 		mi.material_override = _rubble_mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # up to debris_cap casters per cascade
 		b.add_child(mi)
@@ -182,10 +186,10 @@ func add_look(mesh: Mesh, mat: Material, soft: bool) -> int:
 ## the resting piece that has rested longest is frozen to make room; with
 ## none resting the spawn waits in the queue. A chunk never hurts `shed_by`
 ## (a mech's own armor plate).
-func spawn(pos: Vector3, size: Vector3, vel: Vector3, color: Color = Color(0.5, 0.48, 0.45), shed_by: Node = null) -> int:
+func spawn(pos: Vector3, size: Vector3, vel: Vector3, color: Color = Color(0.5, 0.48, 0.45), shed_by: Node = null, look: int = Of.CONCRETE) -> int:
 	var r: RandomNumberGenerator = RunRng.stream(&"fx")  # the debris count depends on the quality tier
 	var rot := Basis.from_euler(Vector3(r.randf() * TAU, r.randf() * TAU, r.randf() * TAU))
-	return launch(Transform3D(rot, pos), size, vel, color, shed_by)
+	return launch(Transform3D(rot, pos), size, vel, color, shed_by, look)
 
 
 ## A piece of kind `look` at a global pose; its body, or -1 when it had to
@@ -197,11 +201,11 @@ func launch(xf: Transform3D, size: Vector3, vel: Vector3, color: Color, shed_by:
 		return -1
 	var i: int = _free_body()
 	if i < 0:
-		_queue.append({"xf": xf, "size": size, "vel": vel, "color": color, "shed": shed_by, "t": 0.0})
+		_queue.append({"xf": xf, "size": size, "vel": vel, "color": color, "shed": shed_by, "look": look, "t": 0.0})
 		set_physics_process(true)
 		return -1
 	registry.spawned()
-	_start(i, xf, size, vel, color, shed_by)
+	_start(i, xf, size, vel, color, shed_by, look)
 	return i
 
 
@@ -257,6 +261,7 @@ func fracture(i: int) -> void:
 	var xf: Transform3D = b.global_transform
 	var v: Vector3 = b.linear_velocity
 	var color: Color = _color[i]
+	var look: int = _look[i]
 	var l0: bool = _size[i] >= cfg.l0_size
 	var f: FracturePatterns = layout.fracture
 	var pat: int = RunRng.stream(&"fx").randi() % f.patterns.size()
@@ -269,10 +274,10 @@ func fracture(i: int) -> void:
 		var at: Vector3 = xf * a.get_center()
 		if l0:
 			var out: Vector3 = (xf.basis * a.get_center()).normalized() * cfg.fracture_spread
-			launch(Transform3D(xf.basis, at), a.size, v + out, color)
+			launch(Transform3D(xf.basis, at), a.size, v + out, color, null, look)
 		else:
 			var local := Transform3D((global_basis.inverse() * xf.basis) * Basis.from_scale(a.size), to_local(at))
-			_lay(local, color)
+			_lay(local, color, look)
 
 
 func active_count() -> int:
@@ -320,7 +325,7 @@ func _wake(center: Vector3, radius: float, speed: float, n: int, small_only: boo
 		if looks[int(rec["look"])].soft:
 			_toss(g, size, v, int(rec["look"]))
 		else:
-			_start(_free_body(), g, size, v, rec["color"] as Color, null)
+			_start(_free_body(), g, size, v, rec["color"] as Color, null, int(rec["look"]))
 	_woken += recs.size()
 	return recs.size()
 
@@ -431,7 +436,7 @@ func _probed_physics_process(delta: float) -> void:
 			break
 		var q: Dictionary = _queue.pop_front()
 		registry.spawned()
-		_start(i, q["xf"] as Transform3D, q["size"] as Vector3, q["vel"] as Vector3, q["color"] as Color, q["shed"] as Node)
+		_start(i, q["xf"] as Transform3D, q["size"] as Vector3, q["vel"] as Vector3, q["color"] as Color, q["shed"] as Node, int(q["look"]))
 		started += 1
 	for q: Dictionary in _queue:
 		q["t"] = float(q["t"]) + delta
@@ -439,7 +444,7 @@ func _probed_physics_process(delta: float) -> void:
 		var q: Dictionary = _queue.pop_front()
 		var size: Vector3 = q["size"]
 		var xf: Transform3D = q["xf"]
-		_lay(Transform3D(xf.basis * Basis.from_scale(size), xf.origin), q["color"] as Color)
+		_lay(Transform3D(xf.basis * Basis.from_scale(size), xf.origin), q["color"] as Color, int(q["look"]))
 	var probe_t0: int = PerfProbe.start()
 	_rebuild()
 	PerfProbe.stop(&"debris_pool.rebuild", probe_t0)
@@ -488,11 +493,12 @@ func _free_body() -> int:
 	return best
 
 
-func _start(i: int, xf: Transform3D, size: Vector3, vel: Vector3, color: Color, shed_by: Node) -> void:
+func _start(i: int, xf: Transform3D, size: Vector3, vel: Vector3, color: Color, shed_by: Node, look: int) -> void:
 	var b: RigidBody3D = _bodies[i]
 	var s: float = maxf(size.x, maxf(size.y, size.z))
 	color.a = 1.0  # a woken record's may say it lay on a building
 	_size[i] = s
+	_look[i] = look
 	_slow[i] = 0.0
 	_life[i] = layout.debris_life + s * layout.debris_life_per_m
 	_color[i] = color
@@ -500,6 +506,7 @@ func _start(i: int, xf: Transform3D, size: Vector3, vel: Vector3, color: Color, 
 	_order.append(i)
 	((b.get_child(0) as CollisionShape3D).shape as BoxShape3D).size = size
 	var mi: MeshInstance3D = b.get_child(1) as MeshInstance3D
+	mi.mesh = looks[look].mesh
 	mi.scale = size
 	mi.set_instance_shader_parameter(&"tint", color)
 	b.process_mode = Node.PROCESS_MODE_INHERIT
@@ -527,15 +534,15 @@ func _settle(i: int) -> Vector2i:
 	# top of its flight: down it goes. (Its centre may be over a gap it spans.)
 	if not lies(b.global_position, DebrisRegistry.half_height(xf.basis) + _size[i], [b.get_rid()]):
 		xf = _on_surface(xf)
-	var k: Vector2i = registry.add(xf, _noted(xf, _color[i]))
+	var k: Vector2i = registry.add(xf, _noted(xf, _color[i]), _look[i])
 	_mark(k)
 	return k
 
 
 ## Records a new piece on the surface below `xf` (pool space).
-func _lay(xf: Transform3D, color: Color) -> void:
+func _lay(xf: Transform3D, color: Color, look: int = Of.CONCRETE) -> void:
 	xf = _on_surface(xf)
-	_mark(registry.put_new(xf, _noted(xf, color)))
+	_mark(registry.put_new(xf, _noted(xf, color), look))
 
 
 ## `color` as the record of a piece at `xf` keeps it: alpha 0 when it lies up

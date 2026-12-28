@@ -30,6 +30,9 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector, geometry, noise
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sculta  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "models", "city")
 VARIANTS = 4
@@ -40,16 +43,20 @@ STEP = 0.5  # m between the corners of a broken edge
 # Kits whose skin is a curtain wall: thin, and nothing but metal and glass at its broken edge.
 CURTAIN = {"glass": 0.12}
 # What a kit's walls and slabs are made of: how far a broken edge wanders (m), over what lengths (m).
-RAGGED = {"concrete": (0.13, 1.1, 0.4), "brick": (0.16, 0.9, 0.3), "wood": (0.07, 0.5, 0.2)}
+RAGGED = {"concrete": (0.13, 1.1, 0.4), "brick": (0.16, 0.9, 0.3), "wood": (0.07, 0.5, 0.2), "metal": (0.05, 0.6, 0.15)}
 STUFF = {"apartments": ("brick", "concrete"), "factory": ("brick", "concrete"), "glass": ("concrete", "concrete"), "stone": ("concrete", "concrete"),
-    "fins": ("concrete", "concrete"), "house": ("wood", "wood"), "dam": ("concrete", "concrete")}  # walls, slabs
+    "fins": ("concrete", "concrete"), "house": ("wood", "wood"), "dam": ("concrete", "concrete"),
+    "highway": ("concrete", "concrete"), "shed": ("metal", "metal"), "stack": ("brick", "concrete")}  # walls, slabs
 # The loose lumps: what of a building each was, as boxes (m): a corner of wall and slab, two slabs
 # with the wall between them, a column with its slab, a lump of footing.
 LUMPS = [[((-1.2, -1.2, -1.2), (1.2, 1.2, -0.6)), ((-1.2, 0.5, -0.7), (1.2, 1.2, 1.2))],
     [((-1.2, -1.2, -1.2), (1.2, 1.2, -0.7)), ((-1.2, -0.3, -0.8), (1.2, 0.3, 0.8)), ((-1.2, -1.2, 0.7), (1.2, 0.8, 1.2))],
     [((-0.55, -0.55, -1.2), (0.55, 0.55, 1.2)), ((-1.2, -1.2, -0.1), (1.2, 1.2, 0.5))],
     [((-1.2, -1.2, -1.2), (1.2, 1.2, 1.2))]]
-CORE = {"concrete": 0.0, "brick": 1.0, "wood": 2.0, "metal": 3.0}  # UV2.x of `core`
+# A modelled kit's solid parts, by piece.
+SOLID = {"highway": {"block": "cast", "pillar": "cast"}, "stack": {"block": "brick", "plate": "rim"}}
+CORE = {"concrete": 0.0, "brick": 1.0, "wood": 2.0, "metal": 3.0, "timber": 2.0, "plaster": 0.0}  # UV2.x of `core`
+FRAME = ("timber", "plaster")  # what one can look into: all of it is seen, not its broken faces only
 
 
 def box(lo, hi):
@@ -93,8 +100,8 @@ def windows(o):
     return [w for w in out if w[1] - w[0] > 0.3 and w[3] - w[2] > 0.3]
 
 
-def wall_boxes(holes, thick):
-    """A wall 5 x 3 m facing +Y, its outside at W / 2, as boxes round its openings."""
+def wall_runs(holes):
+    """A wall 5 x 3 m as rectangles round its openings: x and z ranges."""
     xs = sorted({-W / 2, W / 2, *(max(-W / 2, min(W / 2, v)) for h in holes for v in h[:2])})
     zs = sorted({-H / 2, H / 2, *(max(-H / 2, min(H / 2, v)) for h in holes for v in h[2:])})
     out = []
@@ -109,7 +116,34 @@ def wall_boxes(holes, thick):
             else:
                 run = [x0, x1, z0, z1]
                 out.append(run)
-    return [box((r[0], W / 2 - thick, r[2]), (r[1], W / 2, r[3])) for r in out]
+    return out
+
+
+def wall_boxes(holes, thick):
+    """It facing +Y, its outside at W / 2."""
+    return [box((r[0], W / 2 - thick, r[2]), (r[1], W / 2, r[3])) for r in wall_runs(holes)]
+
+
+def along(a, b, gap, wide):
+    """Where the studs or joists between a and b stand: their near sides."""
+    n = max(1, round((b - a - wide) / gap))
+    return [a + (b - a - wide) * i / n for i in range(n + 1)]
+
+
+def framed_wall(holes):
+    """The same wall of a wooden house: boards outside, studs, plasterboard inside."""
+    y0, y1 = W / 2 - WALL, W / 2
+    out = []
+    for x0, x1, z0, z1 in wall_runs(holes):
+        out += [("timber", box((x0, y1 - 0.05, z0), (x1, y1 - 0.01, z1))), ("plaster", box((x0, y0 + 0.01, z0), (x1, y0 + 0.035, z1)))]
+        out += [("timber", box((x, y0 + 0.035, z0), (x + 0.09, y1 - 0.05, z1))) for x in along(x0, x1, 0.6, 0.09)]
+    return out
+
+
+def framed_floor(lo, hi):
+    """Boards on joists, a ceiling under them."""
+    return ([("timber", box((lo[0], lo[1], hi[2] - 0.07), (hi[0], hi[1], hi[2] - 0.01))), ("plaster", box((lo[0], lo[1], lo[2] + 0.01), (hi[0], hi[1], lo[2] + 0.04)))]
+        + [("timber", box((x, lo[1], lo[2] + 0.16), (x + 0.12, hi[1], hi[2] - 0.07))) for x in along(lo[0], hi[0], 0.75, 0.12)])
 
 
 def turned(bm, k):
@@ -127,26 +161,43 @@ def body(kit, piece, o):
     hi = [max(v.co[i] for v in o.data.vertices) for i in range(3)]
     if kit == "dam" and piece in ("panel", "block", "wall", "pillar_floor"):
         return [(wall, box(lo, hi))], [(lo, hi, 24)]
+    if kit in SOLID:  # what tools/city/kits.sculta made is watertight as it is
+        name = "%s__%s__%s" % (kit, piece, SOLID[kit][piece])
+        bm = bmesh.new()
+        bm.from_mesh(sculta.parts(os.path.join(ROOT, "tools", "city", "kits.sculta"))[name])
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)  # glTF splits what has a hard edge
+        return [("brick" if kit == "stack" and piece == "block" else "concrete", bm)], [(lo, hi, 26 if piece == "block" else 14)]
+    if kit == "shed":  # thin all through
+        if piece in ("plate", "pillar"):
+            return [], [(lo, hi, 14 if piece == "plate" else 5)]
+        deck = ((-2.35, -2.35, -1.45), (2.35, 2.35, -0.9), 9)
+        if piece == "pillar_floor":
+            return [], [deck, ((-0.3, -0.3, -0.9), (0.3, 0.3, 1.5), 3)]
+        around = [((-W / 2, 2.2, -H / 2), (W / 2, W / 2, H / 2)), ((2.2, -W / 2, -H / 2), (W / 2, W / 2, H / 2)),
+            ((-W / 2, -W / 2, -H / 2), (W / 2, -2.2, H / 2)), ((-W / 2, -W / 2, -H / 2), (-2.2, W / 2, H / 2))]
+        return [], [deck] + [(*a, 8 if piece == "block" else 14) for a in (around if piece == "block" else around[:1])]
     skin = "metal" if kit in CURTAIN else wall
+    walls = lambda holes: framed_wall(holes) if wall == "wood" else [(skin, b) for b in wall_boxes(holes, t)]  # noqa: E731
+    deck = lambda a, b: framed_floor(a, b) if floor == "wood" else [(floor, box(a, b))]  # noqa: E731
     if piece in ("panel", "door", "wall"):
         holes = windows(o)
-        return ([(skin, b) for b in wall_boxes(holes, t)] + [(floor, box(*slab))],
+        return (walls(holes) + deck(*slab),
             [((-W / 2, W / 2 - t, -H / 2 + 0.3), (W / 2, W / 2, H / 2), 16), (slab[0], slab[1], 12)])
     if piece == "block":
         parts, at = [], []
         for k in range(4):
-            parts += [(skin, turned(b, k)) for b in wall_boxes([], t)]
+            parts += [(what, turned(b, k)) for what, b in walls([])]
             m = Matrix.Rotation(k * math.pi / 2, 3, "Z")
             a, b = m @ Vector((-W / 2, W / 2 - t, -H / 2 + 0.3)), m @ Vector((W / 2, W / 2, H / 2))
             at.append(([min(a[i], b[i]) for i in range(3)], [max(a[i], b[i]) for i in range(3)], 8))
-        return parts + [(floor, box(*slab))], at + [(slab[0], slab[1], 8)]
+        return parts + deck(*slab), at + [(slab[0], slab[1], 8)]
     if piece == "plate":
-        return [(floor, box(lo, hi))], [(lo, hi, 18)]
+        return deck(lo, hi), [(lo, hi, 18)]
     if piece in ("pillar", "chimney"):
-        return [("concrete" if piece == "pillar" else "brick", box(lo, hi))], [(lo, hi, 14)]
+        return [("concrete" if piece == "pillar" and wall != "wood" else "brick", box(lo, hi))], [(lo, hi, 14)]
     if piece == "pillar_floor":
         w = 0.75
-        return ([("concrete", box((-w, -w, -H / 2 + SLAB), (w, w, H / 2))), (floor, box((-r, -r, -H / 2), (r, r, -H / 2 + SLAB)))],
+        return ([("brick" if wall == "wood" else "concrete", box((-w, -w, -H / 2 + SLAB), (w, w, H / 2))), *deck((-r, -r, -H / 2), (r, r, -H / 2 + SLAB))],
             [((-w, -w, -H / 2 + 0.4), (w, w, H / 2), 10), ((-r, -r, -H / 2), (r, r, -H / 2 + SLAB), 16)])
     return [], [(lo, hi, 20)]  # a roof: tiles and boards, nothing behind
 
@@ -405,7 +456,7 @@ def shatter(kit, o, piece, variant, far=False):
                 fray(b, planes, [b.loops.layers.uv[uvn[0]]])
             corners += [v.co.copy() for v in b.verts]
             parts.append((b, what))
-        if solid < 0.004 and not (solids == [] and parts):
+        if solid < 0.03 and not (solids == [] and parts):
             for b, _ in parts:
                 b.free()
             continue
@@ -425,7 +476,8 @@ def shatter(kit, o, piece, variant, far=False):
             u1 = b.loops.layers.uv.get(uvn[1]) if len(uvn) > 1 else None
             cap = b.faces.layers.int["cap"]
             if what:  # of a solid only the broken faces are seen: the rest is the piece's own surface
-                bmesh.ops.delete(b, geom=[f for f in b.faces if not f[cap]], context="FACES")
+                if far or what not in FRAME:
+                    bmesh.ops.delete(b, geom=[f for f in b.faces if not f[cap]], context="FACES")
                 broken += sum(f.calc_area() for f in b.faces)
                 if what == "concrete" and not far:
                     along = Vector((0, 0, 1)) if "plate" in piece or "floor" in piece else Vector((0, 1, 0))
@@ -460,7 +512,7 @@ def shatter(kit, o, piece, variant, far=False):
             b.free()
         off = max(math.degrees(math.acos(min(1.0, max(abs(float(x)) for x in row)))) for row in axes)
         listed.append({"at": [round(v, 3) for v in (mid.x, mid.z, -mid.y)], "half": sorted((round(float(v), 3) for v in half), reverse=True), "volume": round(solid, 4),
-            "fill": round(solid / vol if vol > 0 else 0.0, 3), "tilt": round(off, 1), "bars": bars, "of": solids[0][0] if solids else "wood",
+            "fill": round(solid / vol if vol > 0 else 0.0, 3), "tilt": round(off, 1), "bars": bars, "of": solids[0][0] .replace("timber", "wood") if solids else "metal" if kit == "shed" else "wood",
             "hull": [[round(v, 3) for v in (q.x - mid.x, q.z - mid.z, mid.y - q.y)] for q in ps]})
     for _, s in solids:
         s.free()
@@ -506,8 +558,38 @@ def bake(kit, only):
         json.dump(table, f, separators=(",", ":"))
 
 
+def modelled():
+    """The lumps of a wooden house and of a steel frame (tools/city/wreck.sculta), as `rubble` makes
+    the concrete ones: UV.x the lump, UV.y what is not painted, UV2.x what it is made of."""
+    kinds = {}
+    for name, me in sculta.parts(os.path.join(ROOT, "tools", "city", "wreck.sculta")).items():
+        kind, k, stuff = name.split(".")[0].split("_")
+        kinds.setdefault(kind, {}).setdefault(int(k), []).append((stuff, me))
+    for kind, lumps in sorted(kinds.items()):
+        out = bmesh.new()
+        at, of = out.loops.layers.uv.new("at"), out.loops.layers.uv.new("of")
+        for k, parts in sorted(lumps.items()):
+            co = [v.co for _, me in parts for v in me.vertices]
+            lo, hi = (Vector(f(c[i] for c in co) for i in range(3)) for f in (min, max))
+            for stuff, me in parts:
+                vs = [out.verts.new(Vector((v.co[i] - lo[i]) / (hi[i] - lo[i]) - 0.5 for i in range(3))) for v in me.vertices]
+                for p in me.polygons:
+                    g = out.faces.new([vs[i] for i in p.vertices])
+                    for m in g.loops:
+                        m[at].uv = (k, 1.0 - float(stuff != "paint"))
+                        m[of].uv = (CORE.get(stuff, CORE["wood" if kind == "timber" else "metal"]), 1.0)
+        bmesh.ops.triangulate(out, faces=out.faces)
+        me = bpy.data.meshes.new(kind)
+        out.to_mesh(me)
+        out.free()
+        me.materials.append(bpy.data.materials.new("core"))
+        print("BAKED %s: %d triangles for %d lumps" % (kind, len(me.polygons), len(lumps)))
+        bpy.context.collection.objects.link(bpy.data.objects.new(kind, me))
+
+
 def rubble():
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    modelled()
     out = bmesh.new()
     at, of = out.loops.layers.uv.new("at"), out.loops.layers.uv.new("of")
     for k, boxes in enumerate(LUMPS):
@@ -537,7 +619,7 @@ def rubble():
                 g = out.faces.new([vs[v] for v in f.verts])
                 g.smooth = f.smooth
                 for l, m in zip(f.loops, g.loops):
-                    m[at].uv = (k, 1.0 - float(f[cap] > 0))
+                    m[at].uv = (k, 1.0 - float(f[cap] > 0 or l[u2].uv.x > 0.5))
                     m[of].uv = (l[u2].uv.x, 1.0)
             b.free()
     me = bpy.data.meshes.new("chunk")

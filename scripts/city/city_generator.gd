@@ -176,10 +176,11 @@ static func _row(rest: PackedVector2Array, from: Vector2, to: Vector2, b: Street
 	while end - x >= MIN_CELLS * cell:
 		var arch: BuildingArchetype = _pick(zone.archetypes, rng)
 		var left: int = floori((end - x) / cell)
-		var nx: int = clampi(rng.randi_range(arch.footprint_min, arch.footprint_max), MIN_CELLS, left)
+		var least: int = mini(MIN_CELLS, arch.footprint_max)  # a smokestack is one cell
+		var nx: int = clampi(rng.randi_range(arch.footprint_min, arch.footprint_max), least, left)
 		if left - nx <= MIN_CELLS:
 			nx = clampi(left, nx, arch.footprint_max)  # no room for another: it takes the rest
-		var nz: int = clampi(row - int(rng.randf() < 0.3), MIN_CELLS, arch.footprint_max)
+		var nz: int = clampi(row - int(rng.randf() < 0.3), least, arch.footprint_max)
 		var turn: float = deg_to_rad(rng.randf_range(-zone.turn, zone.turn))
 		var size := Vector2(nx, nz)
 		var box := Vector2.ZERO  # its own, turned
@@ -189,9 +190,9 @@ static func _row(rest: PackedVector2Array, from: Vector2, to: Vector2, b: Street
 			deep = minf(_deep_at(seen, x), _deep_at(seen, x + box.x)) - zone.setback.x
 			if deep >= box.y and x + box.x <= end:
 				break
-			if nx > MIN_CELLS and (nx >= nz or nz == MIN_CELLS):
+			if nx > least and (nx >= nz or nz == least):
 				nx -= 1
-			elif nz > MIN_CELLS:
+			elif nz > least:
 				nz -= 1
 			else:
 				nx = 0

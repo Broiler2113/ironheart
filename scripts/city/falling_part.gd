@@ -98,13 +98,19 @@ func step(delta: float) -> void:
 	if waiting > 0:
 		return
 	var by: float = 0.0
-	if not hinge.is_empty() and not (hinge["held"] as Array[int]).any(building.grid.is_alive):
+	if not hinge.is_empty() and hinge["held"] and not (hinge["held"] as Array[int]).any(building.grid.is_alive):
 		_let_go()  # what it turned on is gone
 	if not hinge.is_empty():
+		if hinge.has("rest"):  # its foot is shot away: it drops onto what is left as it leans
+			vel.y -= pull * delta
+			var drop: float = minf(-vel.y * delta, (hinge["hinge"] as Vector3).y - float(hinge["rest"]))
+			hinge["hinge"] -= Vector3(0.0, drop, 0.0)
+			position.y -= drop
+			by = drop
 		spin = minf(spin + 1.5 * Wreckage.PULL / _long * (0.12 + sin(lean)) * delta, 0.9)
 		var r := Basis(axis, spin * delta)
 		var to: Vector3 = (hinge["hinge"] as Vector3) + r * (position - (hinge["hinge"] as Vector3))
-		by = position.distance_to(to)
+		by += position.distance_to(to)
 		position = to
 		basis = r * basis
 		if lean + spin * delta >= building.layout.topple_angle:  # it tears off, with all it gained
@@ -215,6 +221,25 @@ func _shatter(band: Band, k: int, xf: Transform3D) -> void:
 		building._wreckage().burst(building._piece_name(h[0] as int), at, h[3] as float, building.global_basis * v, 0.0)
 	band.held[k].clear()
 	band.left -= 1
+
+
+## Someone's limb is in its way (a ball in the building's space): what it meets
+## goes to bits. How many cells.
+func touch(p: Vector3, r: float) -> int:
+	var n: int = 0
+	r += vel.length() * 0.02 + spin * _long * 0.02
+	for band: Band in bands:
+		if band.left == 0:
+			continue
+		var xf: Transform3D = transform * band.node.transform
+		var q: Vector3 = xf.affine_inverse() * p
+		if not band.box.grow(r).has_point(q):
+			continue
+		for k: int in band.at.size():
+			if not band.held[k].is_empty() and ((q - band.at[k]).abs() - building.grid.cell * 0.5).max(Vector3.ZERO).length_squared() < r * r:
+				_shatter(band, k, xf)
+				n += 1
+	return n
 
 
 ## It leans on its neighbour: that one takes the blow, and this band ends there.

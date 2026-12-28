@@ -2210,3 +2210,23 @@ What the audit (B0) found, and what became of it:
   recording; how loud comes from the drops that really landed.
 - Specs v2.5, v2.6 and v2.7, which v2.8 and v2.9 refer to, were never handed
   over; what they are said to rule is taken from the two that were.
+
+### Walking into things (user request, 2026-12-28)
+
+"Stuff should break if the kaiju or the mech walks into them and it shouldn't go
+through at any point for any time."
+
+- Before, the kaiju smashed three spheres ahead of its chest and only while it
+  walked, so strong cells stood inside it and its arms, head and tail went
+  through walls; the mech waded through low buildings the same way, and its arms
+  and guns through everything. Now every limb breaks what it is about to touch
+  (`Contact`), whether it walks, turns, swings, falls or lies there.
+- The mech now also walks through tall buildings (spec v2 13.4 let them block
+  it): the wall holds it up until it has given way, and it goes on slower
+  (`low_building_move_mult`). A dash still plows as before (`PlowRule`).
+- What it stands on does not count as in its way: a mech on a roof keeps the roof.
+- The mech's walking damage to cells (`building_bump_cell_damage`) and the
+  kaiju's (`walk_crush_damage`, `charge_crush_damage`, `crush_heights`) are gone:
+  what is touched is gone whatever its strength.
+- Known limits: shreds and splinters in the air are drawn by the GPU and may cross
+  a limb; mountains, rock slabs and the ground stop a body, they never break.

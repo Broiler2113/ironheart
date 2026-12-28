@@ -36,8 +36,8 @@ void fragment() {
 	vec3 on = vec3((w.x > w.y && w.x > w.z ? at.zy : (w.y > w.z ? at.xz : at.xy)) * 0.8, slice);
 	vec3 c = texture(albedo_tex, on).rgb;
 	vec3 orm = texture(orm_tex, on).rgb;
-	// The paint takes the concrete's grain, the concrete a little of its dust.
-	ALBEDO = slice > 0.5 ? c : mix(COLOR.rgb * (0.5 + 1.6 * dot(c, vec3(0.33))), c * mix(vec3(1.0), COLOR.rgb * 2.0, 0.25), bare);
+	// The paint takes the grain of what it is on, concrete a little of the paint's dust.
+	ALBEDO = mix(COLOR.rgb * (0.5 + 1.6 * dot(c, vec3(0.33))), slice > 0.5 ? c : c * mix(vec3(1.0), COLOR.rgb * 2.0, 0.25), bare);
 	ALBEDO *= 1.0 - 0.35 * weather_wetness;
 	AO = orm.r;
 	ROUGHNESS = max(orm.g, 0.6) * (1.0 - 0.4 * weather_wetness);
