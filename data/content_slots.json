@@ -6618,6 +6618,17 @@
       "priority": 3,
       "slot_id": "city.building.tank",
       "status": "real"
+    },
+    {
+      "category": "vfx",
+      "fallback_path": "res://scripts/city/crater_field.gd",
+      "manifest_ids": [
+        "crater_rim"
+      ],
+      "path": "res://assets/models/city/crater.glb",
+      "priority": 4,
+      "slot_id": "vfx.crater",
+      "status": "real"
     }
   ]
 }

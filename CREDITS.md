@@ -11,6 +11,8 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
   - Modifications: None; unmodified SIL OFL TTF copied from _source.
 - **A bubble in a pool of acid** (`model`) — by IRONHEART (modelled in Sculta). License: [Own work](https://github.com/Broiler2113/ironheart). Source: [IRONHEART](https://github.com/Broiler2113/ironheart).
   - Modifications: Modelled for the game: tools/kaiju/acid_bubble.sculta.
+- **The broken road round a crater** (`model`) — by IRONHEART (modelled in Sculta). License: [Own work](https://github.com/Broiler2113/ironheart). Source: [IRONHEART](https://github.com/Broiler2113/ironheart).
+  - Modifications: Modelled for the game: tools/city/crater.sculta.
 - **The splinters a window breaks into** (`model`) — by IRONHEART (modelled in Sculta). License: [Own work](https://github.com/Broiler2113/ironheart). Source: [IRONHEART](https://github.com/Broiler2113/ironheart).
   - Modifications: Modelled for the game: tools/city/glass.sculta, packed into one mesh by tools/derive_gibs.py.
 - **Flyer kaiju (rigged, from the Spy Fly sculpt)** (`model`) — by sunburn. License: [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/). Source: [OpenGameArt.org](https://opengameart.org/content/spy-fly).

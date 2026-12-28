@@ -62,6 +62,7 @@ static func build(parent: Node3D) -> Dictionary:
 	sun.directional_shadow_blend_splits = true
 	sun.light_volumetric_fog_energy = SUN_IN_AIR
 	sun.light_cull_mask &= ~Layers.RENDER_CABIN
+	sun.add_to_group(&"sun")  # the cabin has its own beam of it (Cockpit)
 	parent.add_child(sun)
 	parent.add_child(MirrorView.new(env, sun))
 	return {"environment": env, "world_environment": we, "sun": sun}

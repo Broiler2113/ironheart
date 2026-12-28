@@ -562,6 +562,8 @@ func _air_slam() -> void:
 	Combat.explode(get_world_3d().direct_space_state, at, stats.slam_radius, info, slam_mask, false)
 	VfxManager.spawn(&"dust_cloud", at, Vector3.UP, 2.5)
 	VfxManager.spawn(&"rubble_puff", at, Vector3.UP, 2.0)
+	if GameState.city and at.y < 1.0:
+		GameState.city.debris.crater(at, 5.5, 0.0)
 	ImpactDirector.trigger(&"slam", &"air_slam", at, Vector3.DOWN, -1.0, &"ground", self)
 	AudioManager.play_3d(&"air_slam", at)
 

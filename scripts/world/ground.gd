@@ -108,6 +108,14 @@ static func _surface(biome: StringName) -> ShaderMaterial:
 	return m
 
 
+## What a hole in it (`shader`: crater, crater_rim) wears.
+static func broken(shader: String, biome: StringName) -> ShaderMaterial:
+	var m := worn(shader)
+	m.set_shader_parameter(&"under", Layer.STONES if biome == &"city" else (BIOMES[biome] as Array)[0])  # the road's bed
+	m.set_shader_parameter(&"paved", biome == &"city")
+	return m
+
+
 ## What the block slabs wear, for the season.
 static func pads() -> ShaderMaterial:
 	if _pads == null:

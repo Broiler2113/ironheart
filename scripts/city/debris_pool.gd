@@ -91,6 +91,7 @@ var material: MaterialDef = null
 var fractured: int = 0
 ## Craters left by blasts.
 var craters: int = 0
+var holes := CraterField.new()
 ## Body slots held by awake hero shards (HeroShatter): the cap counts them.
 var reserved: int = 0
 ## Rebar hangs that snapped.
@@ -155,6 +156,7 @@ func setup(p_cap: int, p_layout: CityLayout) -> void:
 	Events.monster_footstep.connect(_on_monster_step)
 	Events.mech_footstep.connect(_on_mech_step)
 	material = MaterialDef.get_def(cfg.material)
+	add_child(holes)
 	_rebar = MultiMeshInstance3D.new()
 	_rebar.name = "Rebar"
 	_rebar.multimesh = MultiMesh.new()
@@ -659,9 +661,13 @@ func _release(i: int) -> void:
 ## Spec 6.5 roads: a crater where a big blast met the ground: a scorch and
 ## cracks in the stain layer and a rim of rubble records (they raise the
 ## heightfield; the ground itself stays flat).
-func _crater(pos: Vector3, radius: float) -> void:
-	var r: float = clampf(radius * 0.45, 2.0, 12.0)
-	VfxManager.ground_stain(&"scorch", pos, r * 2.6, Color(0.1, 0.09, 0.08, 0.8))
+## A hole `r` m across its half in the ground at `pos`, `burnt` by what made it or stamped (0).
+func crater(pos: Vector3, r: float, burnt: float = 1.0) -> void:
+	if GameState.biome and GameState.biome.surface(Vector2(pos.x, pos.z)) > -INF:
+		return  # water closes over it
+	holes.dig(to_local(Vector3(pos.x, 0.0, pos.z)), r, burnt)
+	if burnt > 0.0:
+		VfxManager.ground_stain(&"scorch", pos, r * 2.6, Color(0.1, 0.09, 0.08, 0.8))
 	VfxManager.ground_stain(&"crack", pos, r * 3.4, Color(0.3, 0.29, 0.28, 0.6))
 	var rng: RandomNumberGenerator = RunRng.stream(&"fx")
 	var s: float = cfg.crater_piece_size
@@ -952,8 +958,8 @@ func _notification(what: int) -> void:
 # --- wake hookups -------------------------------------------------------------------------
 
 func _on_explosion(pos: Vector3, radius: float, damage: float) -> void:
-	if cfg.crater_damage > 0.0 and damage >= cfg.crater_damage and pos.y < radius * 0.5:
-		_crater(pos, radius)
+	if cfg.crater_damage > 0.0 and damage >= cfg.crater_damage and pos.y < minf(radius * 0.5, 5.0):
+		crater(pos, clampf(radius * 0.45, 2.0, 12.0))
 	# Spec 6.4: the blast's energy per cubic metre falls off over its radius;
 	# pieces it gives more than their fracture energy break (queued).
 	var c: Vector3 = to_local(pos)

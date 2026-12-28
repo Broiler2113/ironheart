@@ -403,6 +403,8 @@ func _on_attack(a: AttackStats) -> void:
 			if stomp:
 				VfxManager.spawn(&"dust_cloud", Vector3(at.x, 1.0, at.z), Vector3.UP, 2.0)
 				Events.monster_footstep.emit(at, 1.0)
+				if GameState.city:
+					GameState.city.debris.crater(at, 6.5 * monster.stats.body_scale, 0.0)
 				_smash(Vector3(at.x, 4.0, at.z), 24.0, a.damage_type, a.building_damage)
 		AttackStats.Shape.PROJECTILE:
 			_spit(a)

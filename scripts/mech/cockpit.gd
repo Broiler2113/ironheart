@@ -35,6 +35,9 @@ const LIGHT_NORMAL := Color(0.6, 0.74, 0.8)
 const LAMP_ENERGY: float = 2.0
 const GLOW_ENERGY: float = 0.8
 const DAY_ENERGY: float = 1.9
+const SUN_ENERGY: float = 2.6  ## the sun's beam in the cabin, per unit of the sun's
+const SUN_FROM: float = 9.0  ## it is lit from so far outside the window (m)
+const SUN_RAY: float = 900.0  ## what stands within this (m) takes the sun away
 const CLEAR_DAY: float = 0.62  ## the sky's ambient light on a clear day
 const FLASH_SIDE: float = 1.5  ## a gun's fire lights the cabin from its own end of the window
 const FIRE_LIGHT: float = 2.4  ## what burning fuel outside the window adds
@@ -88,6 +91,9 @@ var interior_light: OmniLight3D = null
 var flash_light: OmniLight3D = null
 var screen_glow: OmniLight3D = null
 var day_light: OmniLight3D = null
+var sun_beam: SpotLight3D = null  ## the sun through the window: only the cabin throws shadows in it
+var sun_open: float = 0.0  ## how much of it no tower or kaiju hides
+var _sun: DirectionalLight3D = null
 var console_top: Node3D = null
 var screens: Array[CockpitScreen] = []
 var screen_quads: Array[MeshInstance3D] = []
@@ -234,6 +240,18 @@ func build(p_def: CockpitDef = null) -> void:
 		6.0, Color(1.0, 0.85, 0.55))
 	screen_glow = _light("Light_Screens", Vector3(0.0, -0.05, -1.15), 2.2, Color(1.0, 0.7, 0.4))
 	day_light = _light("Light_Day", Vector3(0.0, WINDOW_CENTER_Y, WINDOW_Z - 0.6), 5.0, Color(0.75, 0.85, 1.0))
+	flash_light.shadow_enabled = true
+	flash_light.shadow_caster_mask = Layers.RENDER_CABIN
+	sun_beam = SpotLight3D.new()
+	sun_beam.name = "Light_Sun"
+	sun_beam.light_cull_mask = Layers.RENDER_CABIN
+	sun_beam.shadow_caster_mask = Layers.RENDER_CABIN
+	sun_beam.shadow_enabled = true
+	sun_beam.spot_range = SUN_FROM * 1.6
+	sun_beam.spot_attenuation = 0.0
+	sun_beam.spot_angle = 16.0
+	sun_beam.light_energy = 0.0
+	add_child(sun_beam)
 
 	for i: int in PANEL.size():
 		var c := PanelControl.new()
@@ -247,6 +265,8 @@ func build(p_def: CockpitDef = null) -> void:
 	# nothing outside is ever drawn over it, however close it comes.
 	for n: Node in find_children("*", "GeometryInstance3D", true, false):
 		(n as GeometryInstance3D).layers = Layers.RENDER_CABIN
+		if (n as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED  # its walls face inwards
 		if n is Label3D:
 			(n as Label3D).no_depth_test = true
 		var mi := n as MeshInstance3D
@@ -759,6 +779,7 @@ func _update_light(delta: float) -> void:
 	day_light.light_energy = DAY_ENERGY * sky
 	if _glass_mat:
 		_glass_mat.set_shader_parameter(&"daylight", clampf(sky / CLEAR_DAY, 0.25, 1.0))
+	_update_sun(delta)
 	screen_glow.light_energy = GLOW_ENERGY * _hud_power_dim * (1.0 - _hud_emp)
 	var steady: bool = Settings.reduced_flicker or Settings.reduced_effects
 	match alert:
@@ -778,6 +799,28 @@ func _update_light(delta: float) -> void:
 		_:
 			interior_light.light_color = LIGHT_NORMAL
 			interior_light.light_energy = LAMP_ENERGY
+
+
+## The sun falls through the window unless something stands in its way: one ray
+## a frame from somewhere in the window, so an edge that passes dims it softly.
+func _update_sun(delta: float) -> void:
+	if not is_instance_valid(_sun):
+		_sun = get_tree().get_first_node_in_group(&"sun") as DirectionalLight3D
+		if _sun == null:
+			return
+	var to_sun: Vector3 = _sun.global_basis.z
+	var ahead: float = smoothstep(0.05, 0.3, -(global_basis.inverse() * to_sun).z)
+	sun_beam.visible = ahead * _sun.light_energy > 0.01
+	if not sun_beam.visible:
+		return
+	var from: Vector3 = to_global(Vector3(_rng.randf_range(-1.6, 1.6), WINDOW_CENTER_Y + _rng.randf_range(-0.8, 0.8), WINDOW_Z - 1.0))
+	var ray := PhysicsRayQueryParameters3D.create(from, from + to_sun * SUN_RAY, Layers.BUILDINGS | Layers.LOW_BUILDINGS | Layers.MONSTER_HITBOX)
+	ray.collide_with_areas = true
+	sun_open = lerpf(sun_open, float(get_world_3d().direct_space_state.intersect_ray(ray).is_empty()), 1.0 - exp(-9.0 * delta))
+	sun_beam.light_color = _sun.light_color
+	sun_beam.light_energy = SUN_ENERGY * _sun.light_energy * ahead * sun_open
+	var middle: Vector3 = to_global(Vector3(0.0, WINDOW_CENTER_Y, WINDOW_Z))
+	sun_beam.look_at_from_position(middle + to_sun * SUN_FROM, middle, global_basis.y)
 
 
 func _update_lamps() -> void:

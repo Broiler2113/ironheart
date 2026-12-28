@@ -1674,7 +1674,7 @@ back into bodies.
 | blast_fracture | J/m^3 of blast per point of its damage at the centre (falls off to 0 at its radius) | 400 – 2000 |
 | rebar_color | colour of the bars a hanging chunk dangles from | dark rust |
 | rebar_bars | bars drawn per hanging chunk | 2 – 4 |
-| crater_damage | blast damage at ground level that leaves a crater (0 = never) | 200 – 600 |
+| crater_damage | blast damage at ground level that leaves a crater (0 = never) | 100 – 600 |
 | crater_pieces | rubble records in a crater's rim | 6 – 16 |
 | crater_piece_size | m, rim pieces (jittered) | 0.6 – 1.5 |
 | crater_color | rim rubble colour | dark grey |

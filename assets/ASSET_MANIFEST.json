@@ -9763,6 +9763,29 @@
       "provenance": "sourced",
       "derived_from": [],
       "sha256": "78e0316be4bb9e4f316d8e9ce4bf123bf7c6a0b6e3ec39940ed4db69bc14406e"
+    },
+    {
+      "id": "crater_rim",
+      "name": "The broken road round a crater",
+      "type": "model",
+      "source_name": "IRONHEART",
+      "source_url": "https://github.com/Broiler2113/ironheart",
+      "author": "IRONHEART (modelled in Sculta)",
+      "license": "Own work",
+      "license_url": "https://github.com/Broiler2113/ironheart",
+      "date_downloaded": "2026-12-28",
+      "local_paths": [
+        "assets/models/city/crater.glb"
+      ],
+      "modifications": "Modelled for the game: tools/city/crater.sculta.",
+      "used_in_slots": [
+        "vfx.crater"
+      ],
+      "approval": "approved",
+      "provenance": "modelled",
+      "derived_from": [],
+      "generator": "tools/city/crater.sculta",
+      "sha256": "d9438dca286f22b80de22f0ceef4aea9b4b9f8662af8c921f168165e43fe65a9"
     }
   ]
 }
