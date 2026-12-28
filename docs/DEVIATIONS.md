@@ -44,9 +44,10 @@ Each entry: what the spec asked for, what was built instead, and why.
   16:9 screen (100 by default, 60 to 120); the camera keeps its height,
   so wider screens see more at the sides. It is saved under a new key, so
   v1's vertical value is not read as horizontal.
-- **v2.9 Motion blur.** Still none (v1 entry 46): the dash
-  FOV kick, the wind that rises with speed and camera sway carry the sense
-  of speed instead.
+- **v2.9 Motion blur.** In (user request, `MotionBlur`): the world smears in
+  dashes, fast turns and big swings as on film (1/50 s shutter at any frame
+  rate); the cabin, the glass and the smoke stay sharp. A setting turns it
+  off; Ultra's MSAA resolves too late for it.
 - **v2.10 Greybox arena.** M1's flat arena is the v1 arena without the city
   (`Arena.build_city = false`) with the target dummy; `mech_movement` runs
   there.
@@ -695,10 +696,8 @@ Each entry: what the spec asked for, what was built instead, and why.
     with the finisher in about 11 to 14 minutes of fight time; an idle mech
     loses in about 5. Headless runs are not fully deterministic (physics
     and city effects drift), so the time varies between runs.
-46. **No motion blur.** Godot 4's renderer has no motion blur, and a
-    post-process one needs per-object velocities (a camera-only blur would
-    smear the cockpit that moves with the pilot), so the optional setting
-    was left out.
+46. **Motion blur** came later (v2.9 below): Godot 4's renderer has none, so
+    a `CompositorEffect` reads the engine's motion vectors.
 47. **Performance measured without a GPU.** The build machine has no GPU
     (the real renderer runs on lavapipe, a software Vulkan, at a few frames
     a second), so the 60 FPS targets at 1080p Medium and 1440p High could
@@ -2270,7 +2269,7 @@ through at any point for any time."
 
 - **Low** is up to four floors, no rebar, more than two cells across
   (`Building._gives_way`): once a third (frames) or half (masonry) of its cells
-  are gone it comes down whole, away from where it was hit last.
+  are gone it comes down whole, towards the side that was hit last.
 - **Frames** (`MaterialDef.racks`: timber houses, sheet-metal halls and
   warehouses) shear over with their feet in place and their floors level
   (`FallingPart._rack`), shed boards and sheets on the way and let go at .75 rad.
@@ -2291,3 +2290,5 @@ through at any point for any time."
   steel have recordings of their own for cracking, coming down and landing
   (`MaterialDef.break_sound`, `fall_sound`, `land_sound`); before, every
   building came down as concrete.
+- **Left out of v2.8** at the user's word: bullet holes, wall cracks and cover
+  that wears through (D3), interiors for now (D6), and D7, D8 and D9.

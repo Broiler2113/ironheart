@@ -1310,6 +1310,10 @@ mirror_at={
 "type": "vec2",
 "value": Vector2(0, 0)
 }
+film_colour={
+"type": "float",
+"value": 0.75
+}
 dirt_map={
 "type": "sampler2D",
 "value": "res://assets/textures/materials/brown_mud_02_albedo.jpg"

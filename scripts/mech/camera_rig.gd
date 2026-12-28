@@ -7,6 +7,7 @@ extends Node3D
 
 var stats: MechStats = null
 var camera: Camera3D = null
+var blur := MotionBlur.new()
 var look: Vector2 = Vector2.ZERO  ## free-look offset, x = yaw, y = pitch (radians)
 var trauma: float = 0.0
 var zoom: float = 1.0
@@ -37,6 +38,8 @@ func setup(mech_stats: MechStats, eye_pos: Vector3) -> void:
 	camera.far = 12000.0  # the mountains past a Large map's far edge
 	camera.cull_mask &= ~Layers.RENDER_OWN_HULL
 	camera.fov = Settings.vertical_fov(Settings.fov)
+	camera.compositor = Compositor.new()
+	camera.compositor.compositor_effects = [blur]
 	add_child(camera)
 	camera.make_current()
 	_noise.seed = 1337
@@ -79,6 +82,8 @@ func apply_camera_impact(trauma_add: float, kick_deg: Vector3, fov_punch_deg: fl
 
 
 func update_rig(delta: float, look_input: Vector2, free_look_active: bool, idle: bool) -> void:
+	blur.step = get_process_delta_time()
+	blur.enabled = Settings.motion_blur
 	if frozen:
 		pass
 	elif free_look_active:

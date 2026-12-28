@@ -13,7 +13,8 @@ extends Resource
 @export var tonemap_white: float = 6.0
 @export var brightness: float = 1.0
 @export var contrast: float = 1.0
-@export var saturation: float = 0.88
+## Of everything but blood, fire and what glows (post_fx.gdshader).
+@export var saturation: float = 0.75
 @export var color_correction: Texture2D = null
 
 @export_group("Atmosphere & Fog")
@@ -46,7 +47,7 @@ func apply_to(env: Environment, sun: DirectionalLight3D = null) -> void:
 
 
 ## Applies only tonemap and colour-grading adjustments (LUT, exposure, contrast,
-## saturation), preserving WeatherView's dynamically blended fog and sun energy.
+## the film's muted colours), preserving WeatherView's dynamically blended fog and sun energy.
 func apply_grading_only(env: Environment) -> void:
 	if env == null:
 		return
@@ -56,7 +57,8 @@ func apply_grading_only(env: Environment) -> void:
 	env.adjustment_enabled = true
 	env.adjustment_brightness = brightness
 	env.adjustment_contrast = contrast
-	env.adjustment_saturation = saturation
+	env.adjustment_saturation = 1.0
+	RenderingServer.global_shader_parameter_set(&"film_colour", saturation)
 	env.adjustment_color_correction = color_correction
 
 

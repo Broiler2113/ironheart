@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scripts/art/grading_preset.gd" id="1_heokn"]
 
 [sub_resource type="Gradient" id="Gradient_dgh5s"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.04, 0.045, 0.05, 1, 0.5, 0.5, 0.5, 1, 1, 0.99, 0.97, 1)
+offsets = PackedFloat32Array(0, 0.5, 0.8, 1)
+colors = PackedColorArray(0.03, 0.045, 0.055, 1, 0.488, 0.503, 0.498, 1, 0.806, 0.79, 0.758, 1, 1, 0.985, 0.95, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_kx3fk"]
 gradient = SubResource("Gradient_dgh5s")
@@ -16,7 +16,7 @@ id = &"day"
 display_name = "Harsh Clear Day"
 tonemap_exposure = 1.0
 contrast = 1.12
-saturation = 1.04
+saturation = 0.74
 color_correction = SubResource("GradientTexture1D_kx3fk")
 fog_color = Color(0.62, 0.66, 0.72, 1)
 fog_density = 0.0005

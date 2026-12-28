@@ -1462,7 +1462,8 @@ Filmic tonemapping, colour-grading 1D LUT, fog, and directional light presets pe
 |---|---|---|
 | id, display_name | Preset identifier and human label | — |
 | tonemap_exposure, tonemap_white | Filmic exposure and white-point | 0.8 – 1.3, 4.0 – 8.0 |
-| brightness, contrast, saturation | Global colour grading adjustments | 0.85 – 1.2, 0.95 – 1.25, 0.65 – 1.05 |
+| brightness, contrast | Global colour grading adjustments | 0.85 – 1.2, 0.95 – 1.25 |
+| saturation | The film look: colour left in everything but blood, fire and what glows | 0.6 – 0.9 |
 | color_correction | 1D colour-correction `GradientTexture1D` LUT | 64-px gradient |
 | fog_enabled, fog_color, fog_density, fog_sky_affect | Atmospheric haze and sky blend | density 0.0004 – 0.003 |
 | ambient_energy | Ambient light of the style test | 0.2 – 1.2 |

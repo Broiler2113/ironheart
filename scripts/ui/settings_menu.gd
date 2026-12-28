@@ -91,6 +91,7 @@ func _build_rows() -> void:
 	_option("Target frame rate", ["30", "45", "60"], maxi(Settings.TARGET_FPS.find(Settings.target_fps), 0),
 		func(i: int) -> void: Settings.target_fps = Settings.TARGET_FPS[i])
 	_slider("Field of view (horizontal)", 60.0, 120.0, 1.0, Settings.fov, func(v: float) -> void: Settings.fov = v)
+	_check("Motion blur", Settings.motion_blur, func(on: bool) -> void: Settings.motion_blur = on)
 	_check("Pixel filter", Settings.pixelate, func(on: bool) -> void: Settings.pixelate = on)
 	_check("Ash and weather", Settings.weather, func(on: bool) -> void: Settings.weather = on)
 	_header("GAME")

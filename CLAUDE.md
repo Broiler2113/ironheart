@@ -647,6 +647,14 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   the picture in a sphere. A layer's `drip` (a second) leaves `drips` behind
   each of its particles: at most one per drawn frame. A gun recoils straight
   back along its barrel (`MechBody.kick_arm_recoil`), never up.
+- User request, the film look: `MotionBlur` (a `CompositorEffect` on the pilot's
+  camera only, `motion_blur.glsl`; the cabin is masked by its depth) and the
+  muted grade: `GradingPreset.saturation` goes to the global `film_colour`,
+  which `post_fx.gdshader` (`film`) applies to all but blood, fire, what glows
+  and the console screens. Never use `Environment.adjustment_saturation`.
+- Broken pieces are dirty from the moment they fly: `wreck_soil` and `soil`
+  (`dirt.gdshaderinc`). A material falls with its own `break_sound`,
+  `fall_sound` and `land_sound` (`MaterialDef`).
 - P7e R2 audio: every sound is a recording. `tools/fetch_audio.py` lists the
   sources (Freesound CC0 / CC-BY, Kevin MacLeod's music; `assets/_source/`),
   `tools/derive_audio.py` holds a recipe per sound (cuts, speeds, layers),

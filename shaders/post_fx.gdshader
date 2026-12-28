@@ -13,9 +13,21 @@ uniform float vignette = 0.0;
 uniform float dirt = 0.6;
 uniform float pixel = 1.0;
 uniform float heat = 0.0;
+global uniform float film_colour; // GradingPreset.saturation
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// The film look (user request): all colours are a little muted, except blood (a
+// red without orange, however dark) and what burns or glows (bright and coloured).
+vec3 film(vec3 c) {
+	float top = max(c.r, max(c.g, c.b));
+	float range = top - min(c.r, min(c.g, c.b));
+	float pure = range / max(top, 0.02);
+	float blood = smoothstep(0.32, 0.5, pure) * step(top, c.r) * (1.0 - smoothstep(0.1, 0.25, abs(c.g - c.b) / max(range, 0.01)));
+	float glow = smoothstep(0.86, 1.0, top) * smoothstep(0.3, 0.55, pure);
+	return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, mix(film_colour, 1.0, max(blood, glow)));
 }
 
 float noise(vec2 p) {
@@ -54,6 +66,9 @@ void fragment() {
 		vec3 around = texture(screen, uv + vec2(0.02, 0.03)).rgb + texture(screen, uv + vec2(-0.03, 0.02)).rgb
 			+ texture(screen, uv + vec2(0.03, -0.02)).rgb + texture(screen, uv + vec2(-0.02, -0.03)).rgb;
 		col += max(around * 0.25 - 0.75, 0.0) * smudge * dirt * 1.5;
+	}
+	if (!console) {
+		col = film(col);
 	}
 	col += vec3(0.1, 0.035, 0.0) * hot * smoothstep(0.3, 1.0, at.y);
 	float v = smoothstep(0.3, 0.8, length(dir * vec2(1.0, 0.75))) * vignette;

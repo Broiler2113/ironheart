@@ -43,6 +43,8 @@ var hotkeys_only: bool = false
 var fov: float = 100.0
 ## A slight pixel filter over the 3D view (user art direction after P5c).
 var pixelate: bool = false
+## The world smears in dashes, turns and swings (MotionBlur), the cabin never.
+var motion_blur: bool = true
 var head_bob: float = 1.0
 var camera_shake: float = 1.0
 var flash_intensity: float = 1.0
@@ -138,6 +140,7 @@ func save_settings() -> void:
 	cfg.set_value("video", "resolution", resolution)
 	cfg.set_value("video", "fov_h", fov)
 	cfg.set_value("video", "pixel_filter", pixelate)
+	cfg.set_value("video", "motion_blur", motion_blur)
 	cfg.set_value("video", "governor", governor)
 	cfg.set_value("video", "target_fps", target_fps)
 	cfg.set_value("video", "weather", weather)
@@ -179,6 +182,7 @@ func load_settings() -> void:
 	fullscreen = bool(cfg.get_value("video", "fullscreen", fullscreen))
 	resolution = cfg.get_value("video", "resolution", resolution) as Vector2i
 	fov = float(cfg.get_value("video", "fov_h", fov))  # v1 saved a vertical "fov"
+	motion_blur = bool(cfg.get_value("video", "motion_blur", motion_blur))
 	pixelate = bool(cfg.get_value("video", "pixel_filter", pixelate))  # once "pixelate", on by default
 	governor = bool(cfg.get_value("video", "governor", governor))
 	target_fps = int(cfg.get_value("video", "target_fps", target_fps))
