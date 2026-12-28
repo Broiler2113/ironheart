@@ -92,7 +92,7 @@ func _send(args: Dictionary, w: PackedFloat64Array) -> void:
 	mech.legs_heading = Arena.facing(from, to)
 	mech.torso.halt()
 	if args.has("mech"):
-		mech.input.move = 1.0
+		mech.input.move = float(str(args["mech"]))  # mech=0 stands and looks
 		mech.rig.find_children("*", "Camera3D", true, false).map(func(c: Camera3D) -> void: c.make_current())
 		return
 	var monster := Monster.new()

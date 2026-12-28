@@ -55,6 +55,7 @@ var jumped: int = 0
 
 var _city: City = null
 var _mm: MultiMesh = null
+var _drawn: MultiMeshInstance3D = null
 var _dirty: bool = false
 var _wait: float = 0.0
 var _rng := RandomNumberGenerator.new()
@@ -77,9 +78,9 @@ func setup(city: City) -> void:
 	add_child(remains)
 	remains.meshes[StreetRemains.Kind.BODY] = meshes[0]
 	remains.far_meshes[StreetRemains.Kind.BODY] = meshes[1]
-	var node: MultiMeshInstance3D = StreetRemains.instances(meshes[0], ROOM, AABB(Vector3(-4000.0, -20.0, -4000.0), Vector3(8000.0, 420.0, 8000.0)))
-	_mm = node.multimesh
-	add_child(node)
+	_drawn = StreetRemains.instances(meshes[0], ROOM, AABB(Vector3(-4000.0, -20.0, -4000.0), Vector3(8000.0, 420.0, 8000.0)))
+	_mm = _drawn.multimesh
+	add_child(_drawn)
 
 
 func _ready() -> void:
@@ -92,6 +93,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var probe_t0: int = PerfProbe.start()
 	_probed_process(delta)
+	if not people.is_empty():
+		MotionBlur.stir(_drawn)
 	PerfProbe.stop(&"occupants.process", probe_t0)
 
 
@@ -489,5 +492,5 @@ func _draw_people() -> void:
 			n += 1
 			data.append_array([p.yaw, 0.0, p.look, p.at.x, p.vel.x, p.vel.z, p.since, p.at.y, p.vel.y, p.tumble, p.shape + 16.0 * p.torn, p.at.z])
 	data.resize(ROOM * 12)
-	_mm.buffer = data
+	MotionBlur.fill(_mm, data)
 	_mm.visible_instance_count = n

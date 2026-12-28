@@ -81,3 +81,32 @@ func _render_callback(_type: int, data: RenderData) -> void:
 		_rd.compute_list_dispatch(list, ceili(size.x / 8.0), ceili(size.y / 8.0), 1)
 		_rd.compute_list_add_barrier(list)
 	_rd.compute_list_end()
+
+
+# --- instances and where they were a frame ago ----------------------------------------
+# The engine takes that from the same row of the MultiMesh a frame ago. For a new row
+# that is nowhere: a wall just broken off came flying from the building's foot.
+
+## Fills `mm` from float `from` on, for rows that never move or whose shader moves
+## them by the clock (`stir` their node meanwhile): past the engine's memory of them.
+static func fill(mm: MultiMesh, data: PackedFloat32Array, from: int = 0) -> void:
+	var rd: RenderingDevice = RenderingServer.get_rendering_device()
+	if rd == null:
+		mm.buffer = data
+		return
+	var bytes: PackedByteArray = (data.slice(from) if from > 0 else data).to_byte_array()
+	if not bytes.is_empty():
+		rd.buffer_update(RenderingServer.multimesh_get_buffer_rd_rid(mm.get_rid()), from * 4, bytes.size(), bytes)
+
+
+## Fills a new `mm` whose rows are changed one by one later: they have always been there.
+static func lay(mm: MultiMesh, data: PackedFloat32Array) -> void:
+	mm.set_instance_transform(0, Transform3D())  # keeps the data on the CPU, or the first change reads them back from the GPU
+	mm.buffer = data
+	if RenderingServer.get_rendering_device():
+		fill(mm, data)  # the other half: a frame ago
+
+
+## Only what moves is drawn with a velocity of its own: once a frame, a hair to and fro.
+static func stir(node: Node3D) -> void:
+	node.position.x = 0.0005 * float(Engine.get_process_frames() & 1)

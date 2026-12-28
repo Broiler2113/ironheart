@@ -129,7 +129,7 @@ func send(most: int) -> void:
 		if b.drawn.is_empty():
 			_draw_block(b)
 		for mm: MultiMesh in b.drawn:
-			mm.buffer = b.data
+			MotionBlur.fill(mm, b.data)
 			mm.visible_instance_count = b.count
 
 

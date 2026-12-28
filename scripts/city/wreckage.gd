@@ -38,7 +38,8 @@ class Batch:
 	var data: PackedFloat32Array = PackedFloat32Array()
 	var count: int = 0
 	var spare: PackedInt32Array = PackedInt32Array()
-	var dirty: bool = false
+	var dirty: int = 1 << 30  ## the first row to send up
+	var flies: float = 0.0  ## till when something of it does (`now`)
 	var piece_name: String = ""
 
 
@@ -64,10 +65,12 @@ func _process(_delta: float) -> void:
 	var probe_t0: int = PerfProbe.start()
 	tick()
 	for b: Batch in _batches.values():
-		if b.dirty:
-			b.dirty = false
-			b.node.multimesh.buffer = b.data
+		if b.dirty < b.count:
+			MotionBlur.fill(b.node.multimesh, b.data, b.dirty * FLOATS)
 			b.node.multimesh.visible_instance_count = b.count
+			b.dirty = 1 << 30
+		if now < b.flies:
+			MotionBlur.stir(b.node)
 	PerfProbe.stop(&"wreckage.process", probe_t0)
 
 
@@ -310,6 +313,7 @@ func _launch(b: Batch, xf: Transform3D, look: float, low: int, high: int, vel: V
 		_box = _box.merge(to)
 		for o: Batch in _batches.values():
 			o.node.multimesh.custom_aabb = _box
+	b.flies = maxf(b.flies, now + t + 1.5)
 	_write(b, _new_instance(b), xf, Color(_pair(vel.x / 64.0, vel.z / 64.0), vel.y, _pair(xf.origin.x / 256.0, xf.origin.z / 256.0), ground - xf.origin.y),
 		Color(low, high, look, now))
 
@@ -365,6 +369,7 @@ func _new_instance(b: Batch) -> int:
 		var room: int = maxi(b.count * 2, 16)
 		b.data.resize(room * FLOATS)
 		b.node.multimesh.instance_count = room
+		b.dirty = 0
 	b.count += 1
 	return b.count - 1
 
@@ -393,7 +398,7 @@ func _write(b: Batch, i: int, t: Transform3D, color: Color, custom: Color) -> vo
 	d[o + 18] = custom.b
 	d[o + 19] = custom.a
 	b.data = d
-	b.dirty = true
+	b.dirty = mini(b.dirty, i)
 
 
 # --- saved with the building's chunk ---------------------------------------------------
@@ -421,7 +426,7 @@ func restore(from: Dictionary) -> void:
 		b.data = (from["batches"][key] as PackedFloat32Array).duplicate()
 		b.count = floori(b.data.size() / float(FLOATS))
 		b.node.multimesh.instance_count = b.count
-		b.dirty = true
+		b.dirty = 0
 	for slot: int in from["stands"]:
 		var a: Array = from["stands"][slot]
 		var part: PackedStringArray = (a[0] as String).trim_prefix("Broken_").rsplit("_", true, 1)

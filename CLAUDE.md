@@ -679,6 +679,10 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   muted grade: `GradingPreset.saturation` goes to the global `film_colour`,
   which `post_fx.gdshader` (`film`) applies to all but blood, fire, what glows
   and the console screens. Never use `Environment.adjustment_saturation`.
+  A MultiMesh whose rows are added while it is drawn goes through `MotionBlur.fill`
+  (rows that lie still or move by the clock; `stir` its node while they move) or `lay`
+  (rows changed one by one later): with a plain `buffer =` a new row counts as having
+  come from the node's origin and is smeared over the picture for two frames.
 - `DebrisPool.crater(at, r, burnt)` digs a hole that stays (`CraterField`: only the
   picture is deep, never the ground's collision). A gun or a window frame gets its
   small parts from `tools/greebles.py` when its kit is derived. The cabin's sun

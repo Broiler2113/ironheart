@@ -162,6 +162,8 @@ func _probed_process(delta: float) -> void:
 	if _task < 0 or WorkerThreadPool.is_task_completed(_task):
 		finish()
 		_begin(minf(delta, MAX_STEP))
+	for h: Herd in herds:
+		MotionBlur.stir(h.node)
 
 
 # --- the worker's step ------------------------------------------------------------------
@@ -257,7 +259,7 @@ func finish() -> void:
 
 func _send() -> void:
 	for h: Herd in herds:
-		h.mm.buffer = h.data
+		MotionBlur.fill(h.mm, h.data)
 		h.mm.visible_instance_count = h.count
 		var reach: float = sim.cfg.reach + 60.0
 		var box := AABB(Vector3(sim.centre.x - reach, -1.0, sim.centre.y - reach), Vector3(reach * 2.0, 5.0, reach * 2.0))

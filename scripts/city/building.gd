@@ -1305,14 +1305,15 @@ func _detach(body: FallingPart, cells: PackedInt32Array) -> void:
 		var src: MultiMesh = _mmi[p].multimesh
 		var mm := _new_multimesh(src.mesh, ids.size())
 		b.meshes[p] = mm
-		for k: int in ids.size():
-			var custom: Color = src.get_instance_custom_data(ids[k])
-			if shed and custom.r < 1.0 and _rng.randf() < 0.5:  # its panes cannot follow
-				custom.r += 1.0
-			mm.set_instance_transform(k, src.get_instance_transform(ids[k]))
-			mm.set_instance_color(k, src.get_instance_color(ids[k]))
-			mm.set_instance_custom_data(k, custom)
-			src.set_instance_transform(ids[k], HIDDEN)
+		var all: PackedFloat32Array = src.buffer
+		var own := PackedFloat32Array()
+		for i: int in ids:
+			var row: PackedFloat32Array = all.slice(i * 20, i * 20 + 20)
+			if shed and row[16] < 1.0 and _rng.randf() < 0.5:  # its panes cannot follow
+				row[16] += 1.0
+			own.append_array(row)
+			src.set_instance_transform(i, HIDDEN)
+		MotionBlur.lay(mm, own)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		_style(mmi, p)
@@ -1714,8 +1715,7 @@ func _build_visuals() -> void:
 		if buf.is_empty():
 			continue
 		var mm := _new_multimesh(_mesh(p, grid.cell, archetype.kit, archetype.windows_per_cell > 0), floori(buf.size() / 20.0))
-		mm.set_instance_transform(0, HIDDEN)  # keeps the cells' data on the CPU, or the first hit reads it back from the GPU
-		mm.buffer = buf
+		MotionBlur.lay(mm, buf)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = Part.keys()[p] as String
 		mmi.multimesh = mm
