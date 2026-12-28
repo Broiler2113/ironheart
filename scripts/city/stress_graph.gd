@@ -284,7 +284,7 @@ func warm(i: int, dt: float) -> void:
 ## Spec 6.2 toppling: a band of `cells` breaking off whose lowest floor still
 ## rests on live cells under part of it rotates about the support's far edge
 ## before it falls. Returns {hinge (grid space, on the band's base), axis,
-## dir} or {} when it drops straight (no support under it, or all of it).
+## dir, held: the cells it rests on} or {} when it drops straight (no support under it, or all of it).
 static func topple(g: BuildingGrid, cells: PackedInt32Array) -> Dictionary:
 	var layer: int = g.nx * g.nz
 	var lowest: int = g.ny
@@ -331,4 +331,4 @@ static func topple(g: BuildingGrid, cells: PackedInt32Array) -> Dictionary:
 		reach = maxf(reach, (p - under).dot(d) + absf(d.x) * g.cell.x * 0.5 + absf(d.y) * g.cell.z * 0.5)
 	var h: Vector2 = under + d * reach
 	var d3 := Vector3(d.x, 0.0, d.y)
-	return {"hinge": Vector3(h.x, float(lowest) * g.cell.y, h.y), "axis": Vector3.UP.cross(d3).normalized(), "dir": d3}
+	return {"hinge": Vector3(h.x, float(lowest) * g.cell.y, h.y), "axis": Vector3.UP.cross(d3).normalized(), "dir": d3, "held": held}

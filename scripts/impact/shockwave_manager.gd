@@ -14,7 +14,7 @@ extends Node
 const RING_SPEED: float = 165.0  ## m/s expansion speed of visible/physical front
 const MAX_ACTIVE_RINGS: int = 12
 const MAX_WINDOWS_PER_STEP: int = 18
-const AFTERSHOCK_SITE: float = 40.0  ## m: pending aftershocks this close block a new batch
+const AFTERSHOCK_SITE: float = 120.0  ## m: pending aftershocks this close block a new batch
 
 var city: City = null
 var active_rings: Array[Dictionary] = []

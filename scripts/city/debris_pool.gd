@@ -341,9 +341,11 @@ func apply_shockwave(origin: Vector3, r_inner: float, r_outer: float, energy: fl
 			continue
 		var flat := Vector3(diff.x, 0.0, diff.z)
 		var dir: Vector3 = flat.normalized() if flat.length_squared() > 0.01 else Vector3.FORWARD
-		var spd: float = clampf(9.0 * push_scale, 4.0, 22.0)
+		# Brought up to the wave's speed, not thrown on by every wave of a long collapse; big ones less.
+		var spd: float = clampf(9.0 * push_scale, 4.0, 14.0) / maxf(sqrt(_size[i]), 1.0)
+		var way: Vector3 = (dir + Vector3.UP * 0.35).normalized()
 		b.sleeping = false
-		b.linear_velocity += dir * spd + Vector3.UP * (spd * 0.45)
+		b.linear_velocity += way * maxf(spd - b.linear_velocity.dot(way), 0.0)
 		moved += 1
 	return moved
 

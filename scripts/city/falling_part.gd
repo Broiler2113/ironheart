@@ -1,0 +1,282 @@
+class_name FallingPart
+extends Node3D
+## Spec v2.8 5: what came loose of a building, falling as one body. While it
+## still hangs on what is about to give it sways and sinks (a span sags). Then
+## it comes straight down and is crushed floor after floor where it strikes,
+## breaking as many of the floors that stand below it as its own weight does
+## (MaterialDef.crush), or it turns over the edge of what still holds one side,
+## breaks in two and falls along the street. Whatever of it strikes goes to
+## bits there (Wreckage).
+
+const SPLIT: float = 0.42  ## rad of lean at which a tall one breaks in two, its parts again a little later
+const TALL: int = 8  ## floors, to break
+const EARLY: float = 9.0  ## m above the crush at which a wall may already burst out
+const STEP: float = 2.0  ## m it may move before all its cells are looked at again
+
+
+## A few floors of it.
+class Band:
+	var node: Node3D = null
+	var box: AABB = AABB()  ## in the band's space, as all below
+	var at: Array[Vector3] = []  ## per cell: its middle
+	var held: Array[Array] = []  ## per cell: [part, index, transform, look, on the outside] of each of its pieces
+	var meshes: Dictionary[int, MultiMesh] = {}  ## per part
+	var early: PackedFloat32Array = PackedFloat32Array()  ## per cell: m before it strikes that it bursts
+	var left: int = 0
+	var slack: float = 0.0  ## m until one of its cells can strike
+	var stopped: bool = false  ## it leant on another building
+
+
+var building: Building = null
+var bands: Array[Band] = []  ## lowest first
+var middle: Vector3 = Vector3.ZERO  ## its own, in the building
+var waiting: int = 0  ## bands still to be taken from the building
+var delay: float = 0.0  ## s until it lets go
+var pull: float = 14.0  ## m/s²
+var vel: Vector3 = Vector3.ZERO
+var axis: Vector3 = Vector3.RIGHT
+var spin: float = 0.0  ## rad/s about it
+var lean: float = 0.0
+var breaks: float = SPLIT  ## at this lean
+var sag: float = 0.0
+var hinge: Dictionary = {}  ## StressGraph.topple's
+var floors: int = 1
+var _whole: float = 0.0  ## s of `delay` at first
+var _long: float = 1.0  ## m from the hinge to its far end
+var _tops: PackedInt32Array = PackedInt32Array()  ## per column of the grid: the highest floor that may stand
+var _crushed: int = 0  ## cells, since the last dust
+var _puffs: int = 0
+var _down: int = 0  ## and since the last blow to the ground
+var _at: Vector3 = Vector3.ZERO  ## the sum of their places
+var _spread: AABB = AABB()
+var _hits: PackedFloat32Array = PackedFloat32Array()
+
+
+## `box`: the cells' room in the building.
+func setup(b: Building, box: AABB, wait: float, p_pull: float, tip: Dictionary, toward: Vector3) -> void:
+	building = b
+	delay = wait
+	_whole = maxf(wait, 0.01)
+	pull = p_pull
+	hinge = tip
+	middle = box.get_center()
+	position = middle
+	floors = roundi(box.size.y / b.grid.cell.y)
+	_long = maxf(box.size.y, box.size.x * 0.5)
+	axis = (tip["axis"] as Vector3) if not tip.is_empty() else Vector3.UP.cross(toward).normalized()
+	if tip.is_empty():
+		spin = (0.12 if b.structure != null and b.structure.ductility > 0.0 else 0.06) * b._rng.randf_range(0.5, 1.5)
+	_columns()
+
+
+func _columns() -> void:
+	_tops.resize(building.grid.nx * building.grid.nz)
+	_tops.fill(building.grid.ny - 1)
+	_hits.resize(_tops.size())
+	_hits.fill(0.0)
+
+
+func gone() -> bool:
+	return waiting == 0 and bands.is_empty()
+
+
+func step(delta: float) -> void:
+	if delay > 0.0:
+		delay -= delta
+		var b: Building = building
+		if b.archetype.kind == BuildingArchetype.Kind.ELEVATED:
+			var more: float = minf(b.layout.span_sag * delta / _whole, b.layout.span_sag - sag)
+			sag += more
+			position.y -= more
+		elif b.collapse_stage != &"crack":  # it groans: sways, sinks into the floors that give
+			rotate(axis, (0.012 + 0.03 * sin((_whole - delay) * 9.0)) * delta)
+			position.y -= 0.25 * delta
+		if delay <= 0.0:
+			b._enter_collapse_stage(&"fall")
+			AudioManager.play_world_delayed(&"debris_whistle", global_position)
+		return
+	if waiting > 0:
+		return
+	var by: float = 0.0
+	if not hinge.is_empty() and not (hinge["held"] as Array[int]).any(building.grid.is_alive):
+		_let_go()  # what it turned on is gone
+	if not hinge.is_empty():
+		spin = minf(spin + 1.5 * Wreckage.PULL / _long * (0.12 + sin(lean)) * delta, 0.9)
+		var r := Basis(axis, spin * delta)
+		var to: Vector3 = (hinge["hinge"] as Vector3) + r * (position - (hinge["hinge"] as Vector3))
+		by = position.distance_to(to)
+		position = to
+		basis = r * basis
+		if lean + spin * delta >= building.layout.topple_angle:  # it tears off, with all it gained
+			_let_go()
+	else:
+		vel.y -= pull * delta
+		by = vel.length() * delta
+		position += vel * delta
+		basis = Basis(axis, spin * delta) * basis
+	lean += spin * delta
+	if lean > breaks and floors >= TALL and bands.size() > 1:
+		_split()
+	_strike(by + spin * delta * _long)
+
+
+func _let_go() -> void:
+	vel = (axis * spin).cross(position - (hinge["hinge"] as Vector3))
+	hinge = {}
+
+
+## What has reached something that stands, the heap or the ground goes to bits.
+func _strike(moved: float) -> void:
+	var g: BuildingGrid = building.grid
+	var high: Vector3 = g.cell * 0.5
+	var killed := PackedInt32Array()
+	var last := Vector3.ZERO
+	var crush: float = building.structure.crush if building.structure != null else 1.0
+	for band: Band in bands:
+		band.slack -= moved
+		if band.slack > 0.0 or band.left == 0:
+			continue
+		if not WorkScheduler.allow(&"wreck"):
+			continue
+		var t0: int = Time.get_ticks_usec()
+		var xf: Transform3D = transform * band.node.transform
+		var reach: float = absf(xf.basis.x.y) * high.x + absf(xf.basis.y.y) * high.y + absf(xf.basis.z.y) * high.z
+		var slack: float = STEP
+		var was: int = band.left
+		var hit: bool = _meets_another(band, xf)
+		for k: int in band.at.size():
+			if band.held[k].is_empty():
+				continue
+			var p: Vector3 = xf * band.at[k]
+			var x: int = floori(p.x / g.cell.x + g.nx * 0.5)
+			var z: int = floori(p.z / g.cell.z + g.nz * 0.5)
+			var rests: float = 0.0
+			var c: int = -1
+			if g.inside(x, 0, z):
+				c = x + z * g.nx
+				while _tops[c] >= 0 and not g.is_alive(g.idx(x, _tops[c], z)):
+					_tops[c] -= 1
+				rests = float(_tops[c] + 1) * g.cell.y if _tops[c] >= 0 else building.rubble_height * 0.6
+			var clear: float = p.y - reach - rests - band.early[k] * minf(-vel.y * 0.1, 1.0)
+			if clear > 0.0 and not hit:
+				slack = minf(slack, clear)
+				continue
+			_shatter(band, k, xf)
+			_spread = AABB(p, Vector3.ZERO) if _down == 0 else _spread.expand(p)
+			_at += p
+			_down += 1
+			if c >= 0 and _tops[c] >= 0 and floors > 1:
+				_hits[c] += crush
+				if _hits[c] >= 1.0:
+					_hits[c] -= 1.0
+					var under: int = g.idx(x, _tops[c], z)
+					g.kill(under)
+					killed.append(under)
+					last = p
+		band.slack = slack
+		_crushed += was - band.left
+		WorkScheduler.charge(&"wreck", Time.get_ticks_usec() - t0)
+		if band.left == 0:
+			band.node.queue_free()
+	if _crushed * 2 >= g.nx * g.nz and not bands.is_empty():  # what was in the rooms is pressed out on all sides
+		_crushed = 0
+		var front: Vector3 = transform * (bands[0].node.transform * bands[0].box.get_center())
+		if not building._dust_pulsed:
+			building._enter_collapse_stage(&"dust_pulse")
+		_puffs += 1
+		for side: int in [_puffs % 4, (_puffs + 2) % 4]:
+			var out := Vector3(BuildingGrid.DIRS[side].x, 0.0, BuildingGrid.DIRS[side].y)
+			var from: Vector3 = Vector3(front.x, maxf(front.y - bands[0].box.size.y * 0.5, 2.0), front.z) + out * Vector3(bands[0].box.size.x, 0.0, bands[0].box.size.z) * 0.5
+			VfxManager.spawn(&"dust_cloud", building.to_global(from), building.global_basis * (out + Vector3.UP * 0.3), 0.8)
+	if not killed.is_empty():
+		vel.y *= 1.0 - 0.15 * minf(float(killed.size()) / float(g.nx * g.nz), 1.0)
+		building._on_cells_destroyed(killed, building.to_global(last), g.cell.x)
+	bands = bands.filter(func(b: Band) -> bool: return b.left > 0)
+	if _down >= maxi(g.nx * g.nz * building.layout.section_floors, 24) or (_down >= 6 and bands.is_empty()):
+		var mid: Vector3 = _at / float(_down)
+		building._land(Vector3(mid.x, maxf(mid.y - high.y, 0.0), mid.z), Vector2(_spread.size.x + g.cell.x, _spread.size.z + g.cell.z) * 0.5, _down, -vel.y)
+		_at = Vector3.ZERO
+		_down = 0
+
+
+## Cell `k` of a band goes to bits where it is.
+func _shatter(band: Band, k: int, xf: Transform3D) -> void:
+	var hard: float = clampf((absf(vel.y) + spin * _long) * 0.05, 0.4, 1.6)
+	var rng: RandomNumberGenerator = building._rng
+	var out: Vector3 = (xf * band.at[k] - xf * band.box.get_center()) * Vector3(1.0, 0.0, 1.0)
+	for h: Array in band.held[k]:
+		(band.meshes[h[0]] as MultiMesh).set_instance_transform(h[1] as int, Building.HIDDEN)
+		# Of its floors every third shows: the others are the heap, and would never be seen.
+		if not bool(h[4]) and rng.randf() > 0.34:
+			continue
+		var at: Transform3D = xf * (h[2] as Transform3D)
+		at.basis = at.basis.orthonormalized()
+		var v: Vector3 = (out.normalized() * rng.randf_range(1.5, 9.0) + Vector3.UP * rng.randf_range(0.0, 4.0)) * hard + vel * Vector3(0.6, 0.0, 0.6)
+		building._wreckage().burst(building._piece_name(h[0] as int), at, h[3] as float, building.global_basis * v, 0.0)
+	band.held[k].clear()
+	band.left -= 1
+
+
+## It leans on its neighbour: that one takes the blow, and this band ends there.
+func _meets_another(band: Band, xf: Transform3D) -> bool:
+	if lean < 0.15 or band.stopped:
+		return false
+	var q := PhysicsPointQueryParameters3D.new()
+	q.position = building.global_transform * (xf * (band.box.get_center() + (xf.basis.inverse() * axis.cross(Vector3.UP)) * band.box.size.x * 0.4))
+	q.collision_mask = Layers.BUILDINGS
+	q.exclude = [building.get_rid()]
+	for r: Dictionary in get_world_3d().direct_space_state.intersect_point(q, 1):
+		var other: Building = r["collider"] as Building
+		if other == null or other == building:
+			continue
+		var info := DamageInfo.make(float(band.at.size()) * building.layout.collapse_damage_per_cell * 10.0, DamageInfo.Type.KINETIC, q.position, building.global_basis * axis.cross(Vector3.UP), building)
+		info.radius = building.grid.cell.x * 1.8
+		Combat.hit(other, info)
+		band.stopped = true
+		return true
+	return false
+
+
+## The upper half goes its own way, a little behind; the break sheds what was in it.
+func _split() -> void:
+	var cut: int = clampi(roundi(float(bands.size()) * building._rng.randf_range(0.4, 0.6)), 1, bands.size() - 1)
+	while cut > 1 and bands[cut].box.position.y == bands[cut - 1].box.position.y:  # between floors
+		cut -= 1
+	var upper := FallingPart.new()
+	upper.name = "FallingPart"
+	upper.building = building
+	upper.pull = pull
+	upper.axis = axis
+	upper.lean = lean
+	breaks += building._rng.randf_range(0.12, 0.3)
+	upper.breaks = lean + building._rng.randf_range(0.12, 0.3)
+	upper._long = _long * 0.5
+	upper._columns()
+	building.add_child(upper)
+	building.falling.append(upper)
+	var mine: Array[Band] = bands.slice(0, cut)
+	upper.bands = bands.slice(cut)
+	bands = mine
+	var about: Vector3 = _middle(upper.bands)
+	upper.transform = transform.translated_local(about)
+	upper.vel = vel + (axis * spin).cross(basis * about) if hinge.is_empty() else (axis * spin).cross(upper.position - (hinge["hinge"] as Vector3))
+	upper.spin = spin * building._rng.randf_range(0.55, 0.85)
+	for b: Band in upper.bands:
+		b.node.reparent(upper)
+	upper.floors = roundi(floors * float(upper.bands.size()) / float(upper.bands.size() + bands.size()))
+	floors -= upper.floors
+	_long *= 0.5
+	var torn: Band = upper.bands[0]
+	var xf: Transform3D = upper.transform * torn.node.transform
+	for k: int in torn.at.size():
+		if torn.at[k].y < torn.box.position.y + building.grid.cell.y and building._rng.randf() < 0.6:
+			upper._shatter(torn, k, xf)
+	VfxManager.spawn(&"dust_cloud", building.global_transform * (xf * torn.box.get_center()), Vector3.UP, 1.4)
+	AudioManager.play_world_delayed(&"building_crack", global_position, 60.0)
+
+
+func _middle(of: Array[Band]) -> Vector3:
+	var box: AABB = of[0].node.transform * of[0].box
+	for b: Band in of:
+		box = box.merge(b.node.transform * b.box)
+	return box.get_center()

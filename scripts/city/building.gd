@@ -15,6 +15,7 @@ enum Part { BLOCK, PANEL, PILLAR, PILLAR_FLOOR, PLATE, DOOR, EAVE, SLOPE, RIDGE 
 const PART_COUNT: int = 9
 const LIT: Array[int] = [Part.PANEL, Part.DOOR, Part.BLOCK]  ## the parts with windows
 const PLATE_T: float = 0.7
+const DETACH_CELLS: int = 48  ## that break off in one job
 const RUBBLE_MARGIN: float = 4.0
 ## The kit piece per Part (PANEL without windows: "wall"), cut for KIT_CELL
 ## (width, height) and scaled to the grid's cells.
@@ -34,7 +35,7 @@ const COLLAPSE_STAGES: Array[StringName] = [&"crack", &"groan", &"shed", &"fall"
 
 static var _meshes: Dictionary = {}  ## "kit:piece:w:h" -> ArrayMesh
 static var _kit_mats: Dictionary = {}  ## kit -> its kit_facade ShaderMaterial
-static var _hidden := Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
+static var HIDDEN := Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
 static var _facade_mat: ShaderMaterial = null
 static var _rubble_mat: StandardMaterial3D = null
 static var _roof_props: Dictionary = {}  ## Vector2i(roof, antenna height) -> PackedScene
@@ -63,11 +64,13 @@ var _part: PackedByteArray = PackedByteArray()  ## per cell: Part of its main in
 var _main: PackedInt32Array = PackedInt32Array()  ## per cell: index in its part (-1 none)
 var _stage: PackedByteArray = PackedByteArray()  ## per cell: damage stage shown
 var _roof: PackedInt32Array = PackedInt32Array()  ## per cell: roof piece index in its _roof_on() part (-1 none)
+var _gone: PackedByteArray = PackedByteArray()  ## per slot (cell; + grid size: its roof): 1 once its whole piece is no longer drawn
 var block: int = 0  ## the StreetPlan.Block it stands on (0: none)
 var _props: Dictionary = {}  ## cell -> Node3D standing on its roof
-var _queue: Array[PackedInt32Array] = []  ## bands waiting to break off, lowest first
-var _queued_bands: int = 0
-var _sections: Array[Dictionary] = []
+var _queue: Array[Array] = []  ## [FallingPart, its next band of cells]: waiting to break off, lowest first
+var falling: Array[FallingPart] = []
+var _struck := Vector3.INF  ## the last blow (building space): what falls leans that way
+var _stage_time: float = 2.0  ## s the running collapse takes in all
 var _collision_dirty: bool = false
 var _collision_wait: int = 0
 var _rubble: StaticBody3D = null
@@ -239,7 +242,7 @@ func outline() -> PackedVector2Array:
 
 ## Sections still waiting or falling, or collision still to rebuild.
 func is_busy() -> bool:
-	return not _queue.is_empty() or not _sections.is_empty() or _collision_dirty or not _bites.is_empty()
+	return not _queue.is_empty() or not falling.is_empty() or _collision_dirty or not _bites.is_empty()
 
 
 # --- damage -----------------------------------------------------------------------
@@ -252,6 +255,7 @@ func take_hit(info: DamageInfo, _collider: Object) -> int:
 	var p: Vector3 = to_local(info.position)
 	if info.radius <= 0.0 and info.direction.length_squared() > 0.0:
 		p += (global_basis.inverse() * info.direction).normalized() * 0.3
+	_struck = p
 	var killed: PackedInt32Array = grid.damage(p, info.radius, info.amount * info.building_mult * archetype.weakness, layout.blast_core)
 	_show_stages(grid.hurt)
 	for i: int in grid.hurt:
@@ -382,13 +386,11 @@ func _stand(slot: int) -> bool:
 	var k: int = _roof[i] if slot >= n else _main[i]
 	if k < 0 or _mmi[p] == null:
 		return false
-	var mm: MultiMesh = _mmi[p].multimesh
-	var xf: Transform3D = mm.get_instance_transform(k)
-	if xf.basis.x == Vector3.ZERO:
-		return false  # gone before
-	var custom: Color = mm.get_instance_custom_data(k)
-	mm.set_instance_transform(k, _hidden)
-	wreck.stand(slot, _piece_name(p), xf, fposmod(custom.r, 1.0), custom.a > 0.5)
+	if _is_gone(slot):
+		return false
+	var custom: Color = _mmi[p].multimesh.get_instance_custom_data(k)
+	_hide_slot(slot)
+	wreck.stand(slot, _piece_name(p), _part_transform(i, p) if slot < n else _roof_transform(i, _roof_on(i)), fposmod(custom.r, 1.0), custom.a > 0.5)
 	return true
 
 
@@ -732,24 +734,48 @@ func burst_windows_in_band(origin: Vector3, r_inner: float, r_outer: float, max_
 func collapse(cells: PackedInt32Array) -> void:
 	_drop_occluder()
 	_drop_roof_dressing(cells)
-	var bands: Dictionary = {}
-	var lowest: int = grid.ny
+	var bands: Dictionary[int, PackedInt32Array] = {}
+	var lo := Vector3i(grid.nx, grid.ny, grid.nz)
+	var hi := Vector3i.ZERO
+	var gone := PackedInt32Array()
 	for i: int in cells:
 		if not grid.is_alive(i):
 			continue
 		grid.kill(i)
-		var y: int = grid.coords(i).y
-		lowest = mini(lowest, y)
-		var band: int = floori(float(y) / float(maxi(layout.section_floors, 1)))
+		gone.append(i)
+		var q: Vector3i = grid.coords(i)
+		lo = lo.min(q)
+		hi = hi.max(q)
+		var band: int = floori(float(q.y) / float(maxi(layout.section_floors, 1)))
 		if not bands.has(band):
-			bands[band] = []
-		(bands[band] as Array).append(i)
-	if bands.is_empty():
+			bands[band] = PackedInt32Array()
+		bands[band].append(i)
+	if gone.is_empty():
 		return
-	var keys: Array = bands.keys()
+	var lowest: int = lo.y
+	var half: Vector3 = grid.cell * 0.5
+	var box := AABB(grid.center(grid.idx(lo.x, lo.y, lo.z)) - half, Vector3(hi - lo + Vector3i.ONE) * grid.cell)
+	if not _timeline_active:
+		_stage_time = _duration(box.size.y)
+	var fall: float = _duration(box.end.y) * 0.55
+	var toward: Vector3 = (_struck - box.get_center()) * Vector3(1.0, 0.0, 1.0)
+	if _struck == Vector3.INF or toward.length() < 1.0:
+		toward = Vector3.RIGHT.rotated(Vector3.UP, _rng.randf_range(0.0, TAU))
+	var body := FallingPart.new()
+	body.name = "FallingPart"
+	add_child(body)
+	var tip: Dictionary = StressGraph.topple(grid, gone if archetype.kind == BuildingArchetype.Kind.TOWER else bands[bands.keys().max()])  # a span turns where its deck tore
+	body.setup(self, box, maxf(_stage_time * 0.35 - (_timeline_t if _timeline_active else 0.0), 0.02), clampf(2.0 * box.end.y / (fall * fall), 5.0, Wreckage.PULL),
+		tip, toward.normalized())
+	if not tip.is_empty():
+		toppled += 1
+	falling.append(body)
+	var keys: Array[int] = bands.keys()
 	keys.sort()
 	for k: int in keys:
-		_queue.append(PackedInt32Array(bands[k] as Array))
+		for from: int in range(0, bands[k].size(), DETACH_CELLS):
+			_queue.append([body, bands[k].slice(from, from + DETACH_CELLS)])
+			body.waiting += 1
 	var mass: float = float(cells.size()) * grid.cell.x * grid.cell.y * grid.cell.z
 	var origin: Vector3 = to_global(Vector3(0.0, float(lowest) * grid.cell.y, 0.0))
 	_collapse_origin = origin
@@ -768,15 +794,16 @@ func collapse(cells: PackedInt32Array) -> void:
 ## Deepest sag (m) of a span still hanging before it drops.
 func max_sag() -> float:
 	var m: float = 0.0
-	for s: Dictionary in _sections:
-		m = maxf(m, float(s.get("sag", 0.0)))
+	for f: FallingPart in falling:
+		m = maxf(m, f.sag)
 	return m
 
 
-func _pre_fall_duration() -> float:
-	if archetype == null:
-		return 0.8
-	return maxf(archetype.crack_time, 0.05) + maxf(archetype.groan_time, 0.05) + maxf(archetype.shed_time, 0.05)
+## Spec v2.8 5.2: how long `high` metres take to come down, from the first
+## crack to the last stone (s): 8 % cracks, 12 % groans, 15 % sheds, 55 % falls.
+## A little less than the spec's middle, within its 20 %.
+static func _duration(high: float) -> float:
+	return clampf(1.5 + 0.12 * high, 2.0, 14.0) * 0.85
 
 
 func _enter_collapse_stage(stage: StringName) -> void:
@@ -817,14 +844,11 @@ func _step_timeline(delta: float) -> void:
 	if not _timeline_active:
 		return
 	_timeline_t += delta
-	var t_crack: float = maxf(archetype.crack_time, 0.05) if archetype else 0.2
-	var t_groan: float = t_crack + (maxf(archetype.groan_time, 0.05) if archetype else 0.35)
-	var t_shed: float = t_groan + (maxf(archetype.shed_time, 0.05) if archetype else 0.25)
-	if collapse_stage == &"crack" and _timeline_t >= t_crack:
+	if collapse_stage == &"crack" and _timeline_t >= _stage_time * 0.08:
 		_enter_collapse_stage(&"groan")
-	if collapse_stage == &"groan" and _timeline_t >= t_groan:
+	if collapse_stage == &"groan" and _timeline_t >= _stage_time * 0.2:
 		_enter_collapse_stage(&"shed")
-	if collapse_stage == &"shed" and _timeline_t >= t_shed:
+	if collapse_stage == &"shed" and _timeline_t >= _stage_time * 0.35:
 		_enter_collapse_stage(&"fall")
 
 
@@ -845,10 +869,14 @@ func _probed_physics_process(delta: float) -> void:
 			city.queue_integrity(self)
 	if not _queue.is_empty() and WorkScheduler.allow(&"detach"):
 		var t0: int = Time.get_ticks_usec()
-		_detach(_queue.pop_front(), _queued_bands)
-		_queued_bands += 1
+		var next: Array = _queue.pop_front()
+		_detach(next[0] as FallingPart, next[1] as PackedInt32Array)
 		WorkScheduler.charge(&"detach", Time.get_ticks_usec() - t0)
-	_update_sections(delta)
+	for f: FallingPart in falling.duplicate():
+		f.step(delta)
+		if f.gone():
+			falling.erase(f)
+			f.queue_free()
 	while not _bites.is_empty() and WorkScheduler.allow(&"wreck"):
 		var t1: int = Time.get_ticks_usec()
 		var b: Array = _bites.pop_back()
@@ -858,144 +886,81 @@ func _probed_physics_process(delta: float) -> void:
 		_collision_wait -= 1
 		if _collision_wait <= 0 and WorkScheduler.allow(&"colliders"):
 			_rebuild_collision()
-	if _queue.is_empty() and _sections.is_empty():
-		_queued_bands = 0
+	if _queue.is_empty() and falling.is_empty():
 		_settle()
 		if not _collision_dirty and _cascade.is_empty() and _restress <= 0.0 and _bites.is_empty():
 			set_physics_process(false)
 
 
-## Moves a band's instances into a falling section node and hides them here.
-func _detach(cells: PackedInt32Array, order: int) -> void:
-	var lowest: float = INF
-	var c := Vector3.ZERO
-	var lo := Vector2(INF, INF)
-	var hi := Vector2(-INF, -INF)
-	for i: int in cells:
-		var p: Vector3 = grid.center(i)
-		lowest = minf(lowest, p.y - grid.cell.y * 0.5)
-		c += p
-		lo = lo.min(Vector2(p.x, p.z))
-		hi = hi.max(Vector2(p.x, p.z))
-	c /= float(cells.size())
-	var node := Node3D.new()
-	node.name = "Section"
-	add_child(node)
-	node.position = Vector3(c.x, lowest, c.z)
-	var off := Transform3D(Basis.IDENTITY, -node.position)
+## Moves a band's instances into what falls and hides them here.
+func _detach(body: FallingPart, cells: PackedInt32Array) -> void:
+	var b := FallingPart.Band.new()
+	b.node = Node3D.new()
+	body.add_child(b.node)
+	b.node.position = -body.middle
 	var lists: Array = []
 	for p: int in PART_COUNT:
 		lists.append([])
-	var held: Array[Array] = []  # [part, transform in the section, look]: what goes to bits when it lands
+	var shed: bool = facade != null and facade.cascade
+	if _gone.is_empty():
+		_gone.resize(grid.size() * 2)
 	for i: int in cells:
+		var held: Array = []
 		for slot: int in [i, i + grid.size()]:
 			var p: int = _part[i] if slot == i else _roof_on(i).x
 			var k: int = _main[i] if slot == i else _roof[i]
 			if wreck != null and wreck.stands(slot):  # what was broken before comes down by itself
 				wreck.fell(slot, _loose(i), 0.0)
-			elif k >= 0 and _mmi[p] != null:
-				var xf: Transform3D = _mmi[p].multimesh.get_instance_transform(k)
-				if xf.basis.x != Vector3.ZERO:
-					(lists[p] as Array).append(k)
-					held.append([p, off * xf, fposmod(_mmi[p].multimesh.get_instance_custom_data(k).r, 1.0), _outward(i).x >= 0 or slot != i])
+			elif k >= 0 and _mmi[p] != null and not _is_gone(slot):
+				var xf: Transform3D = _part_transform(i, p) if slot == i else _roof_transform(i, _roof_on(i))
+				held.append([p, (lists[p] as Array).size(), xf, fposmod(_mmi[p].multimesh.get_instance_custom_data(k).r, 1.0), _outward(i).x >= 0 or slot != i])
+				(lists[p] as Array).append(k)
+				_gone[slot] = 1
+		var at: Vector3 = grid.center(i)
+		b.box = AABB(at, Vector3.ZERO) if b.at.is_empty() else b.box.expand(at)
+		b.at.append(at)
+		b.held.append(held)
+		b.early.append(pow(_rng.randf(), 2.5) * FallingPart.EARLY)
+		b.left += int(not held.is_empty())
 		var prop: Node3D = _props.get(i) as Node3D
 		if prop:
 			_props.erase(i)
-			prop.reparent(node)
+			prop.reparent(b.node)
+	b.box = AABB(b.box.position - grid.cell * 0.5, b.box.size + grid.cell)
 	for p: int in PART_COUNT:
 		var ids: Array = lists[p]
-		if ids.is_empty() or _mmi[p] == null:
+		if ids.is_empty():
 			continue
 		var src: MultiMesh = _mmi[p].multimesh
 		var mm := _new_multimesh(src.mesh, ids.size())
+		b.meshes[p] = mm
 		for k: int in ids.size():
-			mm.set_instance_transform(k, off * src.get_instance_transform(ids[k]))
+			var custom: Color = src.get_instance_custom_data(ids[k])
+			if shed and custom.r < 1.0 and _rng.randf() < 0.5:  # its panes cannot follow
+				custom.r += 1.0
+			mm.set_instance_transform(k, src.get_instance_transform(ids[k]))
 			mm.set_instance_color(k, src.get_instance_color(ids[k]))
-			mm.set_instance_custom_data(k, src.get_instance_custom_data(ids[k]))
-			src.set_instance_transform(ids[k], _hidden)
+			mm.set_instance_custom_data(k, custom)
+			src.set_instance_transform(ids[k], HIDDEN)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		_style(mmi, p)
-		node.add_child(mmi)
+		b.node.add_child(mmi)
 	_let_go(cells)
-	var ang: float = _rng.randf_range(0.0, TAU)
-	var pre_left: float = maxf(_pre_fall_duration() - _timeline_t, 0.0)
-	_sections.append({
-		"node": node,
-		"vel": 0.0,
-		"delay": pre_left + float(order) * layout.section_stagger,
-		"start_y": lowest,
-		"cells": cells.size(),
-		"held": held,
-		"axis": Vector3(cos(ang), 0.0, sin(ang)),
-		"spin": _rng.randf_range(0.04, 0.22),
-		"half": Vector2(hi.x - lo.x + grid.cell.x, hi.y - lo.y + grid.cell.z) * 0.5,
-	})
-	var tip: Dictionary = StressGraph.topple(grid, cells)
-	if not tip.is_empty():
-		_sections[-1]["topple"] = tip
-		toppled += 1
+	body.waiting -= 1
+	if b.left > 0:
+		body.bands.append(b)
+	else:
+		b.node.queue_free()
 
 
-func _update_sections(delta: float) -> void:
-	for k: int in range(_sections.size() - 1, -1, -1):
-		var s: Dictionary = _sections[k]
-		var node: Node3D = s["node"]
-		if float(s["delay"]) > 0.0:
-			s["delay"] = float(s["delay"]) - delta
-			# Subtle structural sway during groan/shed stages before dropping.
-			if collapse_stage == &"groan" or collapse_stage == &"shed":
-				node.rotate(s["axis"] as Vector3, sin(_timeline_t * 14.0) * 0.008 * delta)
-			if archetype.kind == BuildingArchetype.Kind.ELEVATED:  # a span sags before it lets go
-				var sag: float = minf(layout.span_sag * delta / maxf(_pre_fall_duration(), 0.1), layout.span_sag - float(s.get("sag", 0.0)))
-				s["sag"] = float(s.get("sag", 0.0)) + sag
-				node.position.y -= sag
-			if float(s["delay"]) <= 0.0:
-				_enter_collapse_stage(&"fall")
-				AudioManager.play_world_delayed(&"debris_whistle", node.global_position)
-			continue
-		if s.has("topple"):
-			_tip(s, node, delta)
-			continue
-		var vel: float = float(s["vel"]) + layout.collapse_gravity * delta
-		s["vel"] = vel
-		node.position.y -= vel * delta
-		node.rotate(s["axis"] as Vector3, float(s["spin"]) * delta)
-		if node.position.y <= rubble_height:
-			_land(s)
-			_burst(s)
-			node.queue_free()
-			_sections.remove_at(k)
-
-
-## Spec 6.2 toppling: the section turns about its hinge, faster as it
-## leans, then lets go and falls on with what it gained.
-func _tip(s: Dictionary, node: Node3D, delta: float) -> void:
-	var t: Dictionary = s["topple"]
-	var theta: float = float(s.get("theta", 0.0))
-	var w: float = float(s.get("omega", 0.0)) + layout.topple_accel * (0.25 + sin(theta)) * delta
-	var r := Basis(t["axis"] as Vector3, w * delta)
-	var hinge: Vector3 = t["hinge"]
-	node.position = hinge + r * (node.position - hinge)
-	node.basis = r * node.basis
-	s["omega"] = w
-	s["theta"] = theta + w * delta
-	if theta + w * delta >= layout.topple_angle:
-		s.erase("topple")
-		s["vel"] = w * (s["half"] as Vector2).x
-		s["spin"] = w
-		s["axis"] = t["axis"]
-
-
-## A section hits the ground: dust, debris chunks, ImpactDirector event from
-## mass and drop height, shockwave pulse, debris shower near mech, and rubble.
-func _land(s: Dictionary) -> void:
-	var node: Node3D = s["node"]
-	var at: Vector3 = node.global_position
-	var cells: int = s["cells"]
-	var half: Vector2 = s["half"]
+## Part of what falls hits the ground (`at`, building space, `half` its size
+## across, m/s): dust, debris chunks, ImpactDirector event, shockwave pulse,
+## debris shower near mech, and rubble.
+func _land(place: Vector3, half: Vector2, cells: int, speed: float) -> void:
+	var at: Vector3 = to_global(place)
 	var size: float = maxf(half.x, half.y)
-	var drop_h: float = maxf(float(s.get("start_y", 8.0)) - rubble_height, 4.0)
+	var drop_h: float = maxf(speed * speed / (2.0 * Wreckage.PULL), 4.0)
 	var sec_mass: float = float(cells) * grid.cell.x * grid.cell.y * grid.cell.z
 	VfxManager.spawn(&"dust_cloud", at, Vector3.UP, clampf(size / 12.0, 0.8, 3.0))
 	VfxManager.spawn(&"debris_dust", at + Vector3(half.x, 0.0, 0.0), Vector3.UP, 1.5)
@@ -1026,7 +991,7 @@ func _land(s: Dictionary) -> void:
 	for k: int in (0 if box == Vector3.ZERO else mini(mini(layout.debris_per_section, floori(float(cells) / 6.0) + 1), f.shard_count(pat))):
 		var p: Vector3 = at + global_basis * ((f.center(pat, k) + Vector3(0.0, 0.5, 0.0)) * box)
 		var out: Vector3 = (p - at).normalized() * _rng.randf_range(3.0, 10.0)
-		var chunk: Vector3 = (f.half_size(pat, k) * 2.0 * box).clamp(Vector3(1.5, 1.2, 1.5), Vector3(5.0, 3.0, 5.0))
+		var chunk: Vector3 = (f.half_size(pat, k) * 2.0 * box).clamp(Vector3(1.0, 0.8, 1.0), Vector3(2.8, 1.8, 2.8))
 		city.debris.spawn(p, chunk, out + Vector3.UP * _rng.randf_range(2.0, 6.0), _debris_color())
 	# Feed ImpactDirector with physical energy derived from mass and drop height (spec v2.1 4.5).
 	var impact_energy: float = clampf(sec_mass * drop_h * 0.04, 450.0, 4500.0)
@@ -1049,27 +1014,13 @@ func _land(s: Dictionary) -> void:
 	if mech != null and is_instance_valid(mech) and mech.global_position.distance_to(at) < size + 12.0 and city.debris.may_hurt(mech):
 		mask |= Layers.MECH_HITBOX
 	Combat.explode(get_world_3d().direct_space_state, at + Vector3(0.0, 6.0, 0.0), size + 6.0, info, mask, false)
+	if absf(place.x) > footprint_size().x * 0.5 + half.x or absf(place.z) > footprint_size().y * 0.5 + half.y:
+		return  # it lies along the street
 	_rubble_volume += sec_mass * layout.rubble_fill
 	var area: float = footprint_size().x * footprint_size().y
 	var cap: float = minf(footprint_size().x, footprint_size().y) * layout.rubble_max_ratio
 	rubble_height = minf(_rubble_volume / maxf(area, 1.0), cap)
 	_rebuild_rubble()
-
-
-## A section goes to bits where it struck: its walls and roofs fly and lie
-## about, of its floors every third (the others are the heap).
-func _burst(s: Dictionary) -> void:
-	var node: Node3D = s["node"]
-	var hard: float = clampf(sqrt(maxf(float(s["start_y"]), 1.0)) * 0.2, 0.4, 2.0)
-	var n: int = 0
-	for h: Array in s["held"] as Array:
-		n += 1
-		if not bool(h[3]) and n % 3 != 0:
-			continue
-		var xf: Transform3D = node.transform * (h[1] as Transform3D)
-		var out := Vector3(xf.origin.x - node.position.x, 0.0, xf.origin.z - node.position.z).normalized()
-		var vel: Vector3 = (out * _rng.randf_range(1.5, 9.0) + Vector3.UP * _rng.randf_range(0.0, 4.0)) * hard
-		_wreckage().burst(_piece_name(h[0] as int), xf, h[2] as float, global_basis * vel, 0.0)
 
 
 ## Once nothing is falling: enter settle stage, mark destroyed at
@@ -1232,7 +1183,7 @@ func _build_visuals() -> void:
 		if buf.is_empty():
 			continue
 		var mm := _new_multimesh(_mesh(p, grid.cell, archetype.kit, archetype.windows_per_cell > 0), floori(buf.size() / 20.0))
-		mm.set_instance_transform(0, _hidden)  # keeps the cells' data on the CPU, or the first hit reads it back from the GPU
+		mm.set_instance_transform(0, HIDDEN)  # keeps the cells' data on the CPU, or the first hit reads it back from the GPU
 		mm.buffer = buf
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = Part.keys()[p] as String
@@ -1365,8 +1316,15 @@ func _hide_slot(slot: int) -> void:
 	var i: int = slot % grid.size()
 	var p: int = _part[i] if slot < grid.size() else _roof_on(i).x
 	var k: int = _main[i] if slot < grid.size() else _roof[i]
+	if _gone.is_empty():
+		_gone.resize(grid.size() * 2)
+	_gone[slot] = 1
 	if k >= 0 and _mmi[p]:
-		_mmi[p].multimesh.set_instance_transform(k, _hidden)
+		_mmi[p].multimesh.set_instance_transform(k, HIDDEN)
+
+
+func _is_gone(slot: int) -> bool:
+	return not _gone.is_empty() and _gone[slot] == 1
 
 
 # --- roof props -------------------------------------------------------------------
@@ -1547,4 +1505,4 @@ static func _rubble_material() -> StandardMaterial3D:
 
 func debug_line() -> String:
 	return "%s %dx%dx%d  cells %d/%d  sections %d  rubble %.1fm%s" % [archetype.display_name, grid.nx, grid.ny, grid.nz,
-		grid.alive_count, _initial, _sections.size() + _queue.size(), rubble_height, "  DESTROYED" if destroyed else ""]
+		grid.alive_count, _initial, falling.size() + _queue.size(), rubble_height, "  DESTROYED" if destroyed else ""]

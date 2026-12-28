@@ -95,17 +95,19 @@ func run() -> void:
 				_shoot(lm, i)
 		var shards: int = 0
 		var awake_peak: int = 0
-		for f: int in 60 * 40:
+		var cap: int = 0  # the governor moves it
+		for f: int in 60 * 60:
 			await get_tree().physics_frame
 			for c: Node in city.get_children():
 				if c is HeroShatter:
 					shards = maxi(shards, (c as HeroShatter).shards.size())
+			cap = maxi(cap, city.debris.cap)
 			awake_peak = maxi(awake_peak, city.debris.active_count() + city.debris.reserved)
 			if f > 600 and not lm.is_busy() and HeroShatter.busy == null and city.debris.reserved == 0:
 				break
-		print("landmark: %d shards, pool peak %d / %d, reserved now %d" % [shards, awake_peak, city.debris.cap, city.debris.reserved])
+		print("landmark: %s; %d shards, pool peak %d / %d, reserved now %d" % [lm.debug_line(), shards, awake_peak, cap, city.debris.reserved])
 		check(shards >= HeroShatter.MIN_SHARDS, "it shattered at runtime (%d shards; as many as the body cap frees)" % shards)
-		check(awake_peak <= city.debris.cap, "shards share the body cap")
+		check(awake_peak <= cap, "shards share the body cap")
 		check(city.debris.reserved == 0, "every shard froze where it rests")
 
 	var job: int = int(WorkScheduler.job_peak.get(&"detach", 0))

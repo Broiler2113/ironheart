@@ -15,6 +15,8 @@ enum Burn { NONE, BURNS, WEAKENS, EXPLODES }
 @export var safety_factor: float
 ## Overload a column takes while it buckles before it fails (0 = brittle).
 @export var ductility: float
+## Spec v2.8 5.1: floors of its own kind that each falling floor breaks.
+@export var crush: float = 1.0
 ## Seconds an overloaded ductile column buckles before it fails.
 @export var buckle_time: float
 ## Joules of impact per point of damage to a cell.

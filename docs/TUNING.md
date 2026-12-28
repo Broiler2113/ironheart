@@ -529,8 +529,7 @@ monster's plaza clear. The landmark takes the block nearest `landmark_pos`.
 | lot_margin | The sidewalk: buildings start this far in from the kerb (m) | 1 – 3 |
 | lamp_spacing | Metres of paved street to a street lamp, on its two sides in turn (`WorldGen.lamps`; a lamp lights about 30 m round it) | 20 – 45 |
 | collision_interval | Frames between collision rebuilds of one building | 3 – 10 |
-| section_floors, section_stagger | Floors per falling section; seconds between sections starting | 2 – 4, 0.08 – 0.3 |
-| collapse_gravity | Fall acceleration of sections (slower than g reads bigger) | 8 – 20 |
+| section_floors | Floors of a falling part that are looked at together | 2 – 4 |
 | rubble_fill, rubble_max_ratio | Share of collapsed volume left as rubble; height cap as a share of the short side | 0.04 – 0.12, 0.2 – 0.4 |
 | collapse_damage_per_cell, collapse_poise_per_cell | Explosive damage and monster poise per cell of a landing section, around its footprint (a 3-floor landmark band is about 190 cells) | 2 – 6, 1 – 5 |
 | destroyed_ratio | A building counts as destroyed with this share of cells left | 0.1 – 0.4 |
@@ -563,7 +562,6 @@ highway and dam concrete throughout.
 | door_floor, door_middle | The floor its doors are on (0; -1 the top one: a dam's sluice gates); only in the middle of its front and its back (a house) rather than in every cell |
 | weakness | Damage multiplier for its cells |
 | column_hp, wall_hp, slab_hp | Cell HP (±15% seeded jitter) |
-| crack_time, groan_time, shed_time, fall_time, settle_time | Staged collapse timeline durations (s) from initial crack to rubble settle (v2.1 X8) |
 | hero_shards | Spec v2.3 6.3 hero set piece: a landed section shatters at runtime into up to this many Voronoi shards (0 = baked patterns; the landmark 60) |
 
 | Archetype | Footprint | Floors × height | Columns / span | Cell HP (column/wall/slab) | Weakness |
@@ -591,7 +589,6 @@ falloff `1 - 0.75 * d / radius` for area hits.
 | stress_cells_per_job | cells a structural solve covers in one integrity job, in whole floors (a tall building solves over several jobs; ~1.2 µs a cell) | 200 – 800 |
 | damaged_strength | share of its strength a column keeps as its HP runs out (strength runs from it at 0 HP to 1 at full) | 0.3 – 0.8 |
 | fire_floors | floors whose columns a fire under the building heats | 1 – 5 |
-| topple_accel | rad/s^2 (times 0.25 + sin lean) a toppling section turns | 0.6 – 3 |
 | topple_angle | rad of lean where it lets go and falls | 0.4 – 1.2 |
 | rebar_chance | share of reinforced cells whose chunk hangs from rebar | 0.1 – 0.6 |
 | rebar_hold_min | s a chunk hangs at least | 0.5 – 3 |
@@ -1695,6 +1692,7 @@ load times safety_factor, scaled by its HP and fire weakening).
 | fill | share of a cell's volume that is solid | 0.02 – 0.3 |
 | safety_factor | capacity over the intact design load | 1.2 – 2.5 |
 | ductility | how far over capacity a column buckles instead of breaking (0 brittle) | 0 – 0.5 |
+| crush | floors of its own kind that each falling floor breaks | 0.4 – 1.5 |
 | buckle_time | s a buckling column holds before it gives | 1 – 8 |
 | energy_per_hp | J of debris impact per point of cell damage | 3000 – 20000 |
 | fracture_energy | J/m^3 that breaks a debris piece of it | 2e4 – 6e5 |

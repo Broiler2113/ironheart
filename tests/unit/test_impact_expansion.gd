@@ -102,9 +102,9 @@ func test_staged_collapse_order_dust_and_aftershocks() -> void:
 	tower.collapse(cells)
 	assert_eq(tower.collapse_stage, &"crack", "collapse starts in crack stage")
 
-	# Step physics frames until collapse settles (max 10 s simulated).
-	WorkScheduler.enabled = false  # one physics frame stepped 600 times by hand
-	for _f: int in 600:
+	# Step physics frames until collapse settles (max 25 s simulated: 14 at most, and what hinged on it).
+	WorkScheduler.enabled = false  # one physics frame stepped 1500 times by hand
+	for _f: int in 1500:
 		if not tower.is_busy() and tower.collapse_stage == &"settle":
 			break
 		tower._physics_process(1.0 / 60.0)
@@ -120,6 +120,35 @@ func test_staged_collapse_order_dust_and_aftershocks() -> void:
 	for _s: int in 140:
 		city.shockwaves.step(0.05)
 	assert_gte(city.shockwaves.aftershocks_fired, 1, "scheduled aftershocks fired")
+
+
+## Spec v2.8 5: what comes loose falls as one, breaks as many floors under it
+## as its own weight does, and all of it lies about in pieces in the end.
+func test_a_falling_part_crushes_what_stands_under_it() -> void:
+	var city: City = _city()
+	var b := Building.new()
+	city.add_child(b)
+	b.setup({"archetype": load("res://data/city/building_archetype_residential.tres"), "pos": Vector3(900.0, 0.0, 0.0), "nx": 4, "nz": 4, "ny": 9, "seed": 3, "rot": 0.0},
+		city.layout, city)
+	city.join(b)
+	var g: BuildingGrid = b.grid
+	var upper := PackedInt32Array()
+	for i: int in g.size():
+		if g.is_alive(i) and g.coords(i).y >= 3:
+			upper.append(i)
+	WorkScheduler.enabled = false
+	b.collapse(upper)
+	assert_eq(b.falling.size(), 1, "one body")
+	var f: int = 0
+	while b.is_busy() and f < 1500:
+		b._physics_process(1.0 / 60.0)
+		f += 1
+	WorkScheduler.enabled = true
+	assert_between(f / 60.0, 0.6 * Building._duration(b.height()), 1.4 * Building._duration(b.height()), "it takes as long as its height asks for")
+	assert_eq(b.falling.size(), 0, "nothing is left in the air")
+	assert_lt(g.alive_count, floori(g.nx * g.nz * 3 * 0.35), "it broke the floors below it")
+	assert_gt(b.wreck.flown, upper.size(), "and went to pieces")
+	assert_gt(b.rubble_height, 0.3, "that lie there")
 
 
 func test_distance_delay() -> void:

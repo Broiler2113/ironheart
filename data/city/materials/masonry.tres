@@ -9,6 +9,7 @@ density = 1900.0
 fill = 0.22
 safety_factor = 1.5
 ductility = 0.0
+crush = 1.4
 buckle_time = 0.0
 energy_per_hp = 8000.0
 fracture_energy = 90000.0

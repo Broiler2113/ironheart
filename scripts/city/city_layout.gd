@@ -40,12 +40,8 @@ extends Resource
 ## Frame budget for structural-integrity passes (ms).
 ## Frames between collision rebuilds of a damaged building.
 @export var collision_interval: int
-## Floors per falling section.
+## Floors of a falling part that are looked at together.
 @export var section_floors: int
-## Seconds between one section starting to fall and the next one up.
-@export var section_stagger: float
-## Fall acceleration of a section (m/s², slower than free fall).
-@export var collapse_gravity: float
 ## Share of the collapsed volume left as rubble.
 @export var rubble_fill: float
 ## Rubble height limit as a share of the footprint's short side (slope).
@@ -160,8 +156,7 @@ extends Resource
 @export var damaged_strength: float
 ## Floors whose columns a fire under the building heats.
 @export var fire_floors: int
-## A toppling section's angular acceleration (rad/s^2, times 0.25 + sin of its lean) and the lean where it lets go.
-@export var topple_accel: float
+## The lean (rad) at which what topples tears off its hinge.
 @export var topple_angle: float
 ## Share of reinforced cells whose chunk hangs from rebar, and how long it hangs.
 @export var rebar_chance: float

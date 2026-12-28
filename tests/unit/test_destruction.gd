@@ -220,7 +220,7 @@ func test_an_l1_piece_breaks_into_pebbles_on_the_ground() -> void:
 	# it: the L0 test covers impacts).
 	var pool: DebrisPool = _pool(8)
 	await get_tree().physics_frame
-	var i: int = pool.spawn(Vector3(0.0, 3.0, 0.0), Vector3(2.0, 1.5, 2.0), Vector3.ZERO)
+	var i: int = pool.spawn(Vector3(0.0, 3.0, 0.0), Vector3(1.9, 1.5, 1.9), Vector3.ZERO)
 	await get_tree().physics_frame
 	pool.fracture(i)
 	var reg: DebrisRegistry = pool.registry
@@ -228,7 +228,7 @@ func test_an_l1_piece_breaks_into_pebbles_on_the_ground() -> void:
 	assert_eq(pool.active_count(), 0, "no bodies")
 	assert_gt(reg.baked, 3, "pebbles: records")
 	assert_eq(reg.created, reg.active + reg.frozen + reg.baked, "the piece is replaced by its pebbles")
-	assert_almost_eq(_volume(pool), 6.0, 0.06, "within 1%")
+	assert_almost_eq(_volume(pool), 1.9 * 1.5 * 1.9, 0.06, "within 1%")
 
 
 func test_a_slow_landing_breaks_nothing() -> void:
@@ -263,7 +263,7 @@ func test_rubble_falls_with_the_floor_it_lay_on() -> void:
 	add_child(floor_body)
 	floor_body.position = Vector3(0.0, 30.0, 0.0)
 	await get_tree().physics_frame
-	pool.spawn(Vector3(0.0, 32.0, 0.0), Vector3(3.0, 2.0, 3.0), Vector3.ZERO)
+	pool.spawn(Vector3(0.0, 32.0, 0.0), Vector3(1.9, 1.9, 1.9), Vector3.ZERO)
 	pool.spawn(Vector3(6.0, 32.0, 0.0), Vector3.ONE, Vector3.ZERO)
 	for f: int in 300:
 		await get_tree().physics_frame
@@ -282,7 +282,7 @@ func test_rubble_falls_with_the_floor_it_lay_on() -> void:
 		if f > 60 and pool.active_count() == 0:
 			break
 	pool.flush()
-	assert_almost_eq(_volume(pool), 20.0, 0.2, "nothing got lost (the block breaks when it lands)")
+	assert_almost_eq(_volume(pool), 1.9 * 1.9 * 1.9 + 2.0, 0.2, "nothing got lost (the block breaks when it lands)")
 	assert_eq(pool.registry.created, pool.registry.frozen + pool.registry.baked)
 	assert_lt(_highest(pool), 6.0, "nothing hangs in the air, not even what lay on another piece")
 	var deepest: float = 0.0
