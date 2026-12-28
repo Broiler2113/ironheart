@@ -756,7 +756,7 @@ def mouth(mt):
             L *= rng.uniform(0.5, 1.25) * s
             frame = (Matrix.Translation(root) @ Matrix((Y.cross(Z), Y, Z)).transposed().to_4x4() @ Matrix.Scale(L, 4)
                      @ Matrix.Diagonal((row.get("fat", 1.0), row.get("fat", 1.0), 1.0, 1.0)))
-            kind = 3 if rng.random() < 0.09 and abs(phi) > 0.2 else rng.randrange(3)
+            kind = 3 if rng.random() < 0.09 and abs(phi) > mt.get("whole", 0.0) else rng.randrange(3)
             teeth.append(put(MOUTH["fang_%d" % kind], frame, bone))
             flesh.append(put(MOUTH["gum"], frame @ Matrix.Scale(row.get("gum", 1.0), 4), bone))
     pieces["Teeth"] = (join(teeth, "Teeth"), "tooth")

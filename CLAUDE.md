@@ -777,7 +777,11 @@ script, scene and resource so they all get parsed.
   the glass; the `cockpit_glass` shader draws both). Lighting follows `MechIntegrity.alert()`. Comms lines come from
   `Comms` + `data/comms/comms_script.tres` through `Events.comms`.
 - Performance: a model's pieces are merged by `MeshUtil.from_scene`.
-  Effects are prewarmed behind the `LoadingScreen` (`VfxManager.prewarm`). Medium is
+  Everything a fight can put into the world for the first time (effects, broken
+  pieces, wrecks, stains) is shown once behind the `LoadingScreen`
+  (`VfxManager.prewarm`, `City.warm`), so no shader compiles mid-fight: add new
+  materials there. Nothing is read back from the graphics card in a fight (a
+  ground stain's brush is made by `prewarm`: `VfxManager.GROUND_STAINS`). Medium is
   the default tier.
 - VFX: spawn named effects through `VfxManager` (`spawn`, `attach`,
   `decal`, `blood_splat`, `blood_pool`, `oil_splat`); never instance

@@ -5,9 +5,10 @@ cockpit, against kaiju of 30 to 90 m and other mechs, in cities and wilds that
 the fight tears apart.
 
 Built with **Godot 4.8** (`godot --version` → `4.8.stable.official.6b1d9928d`),
-GDScript only, no external runtime dependencies. Version 0.10.0. All 522
+GDScript only, no external runtime dependencies. Version 0.11.0. All 553
 content slots hold real assets (scans, sculpts, photographs, film footage and
-recordings under CC0, CC-BY and OFL, or cut from those), listed in
+recordings under CC0, CC-BY and OFL, or cut from those, and a few models of our
+own made in Sculta), listed in
 `assets/ASSET_MANIFEST.json` and `CREDITS.md`. `CLAUDE.md` tracks the specs'
 progress, `docs/DEVIATIONS.md` says where and why the game departs from them.
 

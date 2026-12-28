@@ -245,6 +245,8 @@ func _probed_process(_delta: float) -> void:
 	_loading_frames += 1
 	if _loading_frames == 2:
 		VfxManager.prewarm(mech.aim_origin() + mech.aim_direction() * 60.0)
+		if city:
+			city.warm()
 	elif _loading_frames >= LOADING_FRAMES:
 		_loading.queue_free()
 		_loading = null

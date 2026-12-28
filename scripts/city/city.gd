@@ -108,6 +108,25 @@ func build_streamed(p_layout: CityLayout, p_seed: int) -> void:
 	set_physics_process(false)
 
 
+## What only breaking things shows waits in the tree for a moment, empty: the
+## graphics card prepares it behind the loading screen, not at the first hit.
+func warm() -> void:
+	debris.holes.dress()
+	var all := Node3D.new()
+	add_child(all)
+	for kit: String in BuildingArchetype.KIT_ALBEDO:
+		var w := Wreckage.new()
+		w.setup(kit, Vector3(5.0, 3.0, 5.0), AABB(), {} as Dictionary[StringName, Variant])
+		all.add_child(w)
+		w.warm()
+	MeshUtil.add(BiomeWorld.piece("heap"), Building._rubble_material(), all)
+	for l: DebrisPool.Look in debris.looks:
+		MeshUtil.add(l.mesh, l.mat, all)
+	for m: Mesh in ambient.remains.meshes + ambient.remains.far_meshes if ambient else []:
+		all.add_child(StreetRemains.instances(m, 1, AABB()))
+	get_tree().create_timer(0.5, false).timeout.connect(all.queue_free)
+
+
 func _base(p_layout: CityLayout) -> void:
 	Building.prewarm()
 	layout = p_layout if p_layout else load(LAYOUT_PATH) as CityLayout
@@ -291,7 +310,7 @@ func blow_up(stats: PropStats, on: Vector3, src: Node3D) -> void:
 	if stats.fire_time > 0.0:
 		start_fire(on, stats.fire_radius, stats.fire_time)
 		# Spec 6.1 tanks: what was inside spills and burns where it runs.
-		VfxManager.ground_stain(&"scorch", on, stats.fire_radius * 2.2, Color(0.06, 0.05, 0.05, 0.75))
+		VfxManager.ground_stain(&"burnt", on, stats.fire_radius * 2.2)
 	if stats.blackout_radius > 0.0:
 		Events.power_failure.emit(at, stats.blackout_radius)
 

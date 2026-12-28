@@ -36,8 +36,7 @@ func dig(at: Vector3, r: float, burnt: float) -> void:
 	for o: int in range(0, holes.size(), FLOATS):
 		if Vector2(holes[o + 3] - at.x, holes[o + 11] - at.z).length() + r * 0.4 < holes[o + 12]:
 			return  # it falls into a bigger one
-	if count == 0:
-		_dress()
+	dress()
 	var rng: RandomNumberGenerator = RunRng.stream(&"fx")
 	var turn := Basis(Vector3.UP, rng.randf() * TAU)
 	var look := Color(r, clampf(r * 0.4, 0.8, 3.4), rng.randf() * 50.0, burnt)
@@ -55,7 +54,10 @@ func _put(k: int, xf: Transform3D, look: Color) -> void:
 	mm.buffer = _data[k]
 
 
-func _dress() -> void:
+## Its meshes and materials: at the first hole, or behind the loading screen (City.warm).
+func dress() -> void:
+	if _nodes[0].multimesh.mesh != null:
+		return
 	var biome: StringName = GameState.biome.def.id if GameState.biome else &"city"
 	var square := QuadMesh.new()
 	square.size = Vector2(2.0, 2.0)

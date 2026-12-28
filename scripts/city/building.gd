@@ -1237,7 +1237,7 @@ func _land(place: Vector3, half: Vector2, cells: int, speed: float) -> void:
 		city.scatter.crush(at, size + 4.0)
 		if city.ambient:
 			city.ambient.crush(at, size + 4.0, -1.0)
-	VfxManager.ground_stain(&"scorch", Vector3(at.x, 0.0, at.z), maxf(half.x, half.y) * 2.0 + 8.0, Color(0.62, 0.58, 0.52, 0.45))  # its dust settles for good
+	VfxManager.ground_stain(&"settled_dust", Vector3(at.x, 0.0, at.z), maxf(half.x, half.y) * 2.0 + 8.0)  # its dust settles for good
 	# The section breaks along a pre-baked fracture pattern scaled to its
 	# footprint (spec v2 13.2).
 	var f: FracturePatterns = layout.fracture

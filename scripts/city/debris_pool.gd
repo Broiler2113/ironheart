@@ -667,8 +667,8 @@ func crater(pos: Vector3, r: float, burnt: float = 1.0) -> void:
 		return  # water closes over it
 	holes.dig(to_local(Vector3(pos.x, 0.0, pos.z)), r, burnt)
 	if burnt > 0.0:
-		VfxManager.ground_stain(&"scorch", pos, r * 2.6, Color(0.1, 0.09, 0.08, 0.8))
-	VfxManager.ground_stain(&"crack", pos, r * 3.4, Color(0.3, 0.29, 0.28, 0.6))
+		VfxManager.ground_stain(&"crater", pos, r * 2.6)
+	VfxManager.ground_stain(&"cracks", pos, r * 3.4)
 	var rng: RandomNumberGenerator = RunRng.stream(&"fx")
 	var s: float = cfg.crater_piece_size
 	for k: int in cfg.crater_pieces:

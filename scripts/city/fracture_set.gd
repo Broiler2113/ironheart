@@ -54,6 +54,12 @@ static func piece(kit: String, piece_name: String, variant: int) -> Piece:
 	return _pieces[key] if _pieces.has(key) else piece("apartments", piece_name, variant)
 
 
+## What pieces a kit has of its own.
+static func names(kit: String) -> Array:
+	prewarm(kit)
+	return _pieces.keys().filter(func(k: String) -> bool: return k.begins_with(kit + ":") and k.ends_with("_0")).map(func(k: String) -> String: return k.trim_prefix(kit + ":").trim_suffix("_0"))
+
+
 ## All pieces of a kit at once (behind the loading screen: Building.prewarm).
 static func prewarm(kit: String) -> void:
 	if _kits.has(kit):

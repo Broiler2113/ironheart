@@ -291,6 +291,12 @@ func _batch(piece_name: String, variant: int, p: FractureSet.Piece) -> Batch:
 	return b
 
 
+## An empty batch of every piece of the kit (City.warm).
+func warm() -> void:
+	for key: String in FractureSet.names(kit):
+		_batch(key, 0, FractureSet.piece(kit, key, 0))
+
+
 func _new_instance(b: Batch) -> int:
 	if not b.spare.is_empty():
 		var i: int = b.spare[-1]

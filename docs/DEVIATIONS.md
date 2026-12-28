@@ -2317,3 +2317,19 @@ through at any point for any time."
   `tools/kaiju/tortoise.json`): the gape and tongue are modelled in Sculta, the
   fangs, gums and spit are the biped's, 3.3 times as large (`unit`). `box` says
   where the inside is; `solver: EXACT` cuts the skin over the opening away too.
+
+## The reel's ten tools (user request, 2026-12-28)
+
+Looked at each for what it would add to the picture from the cockpit:
+
+- **Jolt Physics**: in use (`physics/3d/physics_engine`), it is part of Godot.
+- **Recast Navigation**: part of Godot too, not needed: kaiju and mechs walk
+  through what stands in their way, traffic has its own road graph.
+- **Voxel Tools** (ground that can be dug up): its one visible gain here, holes in
+  the road, is `CraterField`'s, at a fraction of the cost and without an add-on.
+- **Terrain3D**: hand-sculpted landscapes; the maps here are generated, their
+  mountains are the horizon's.
+- **Effekseer**: a second effects system beside the game's own real fire and smoke
+  footage; it draws outside the engine's light, fog and motion blur.
+- Textures, character animation, faster models, procedural terrain, custom engine:
+  topics without a tool.

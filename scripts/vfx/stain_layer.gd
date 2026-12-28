@@ -49,7 +49,7 @@ func paint(world: Vector3, size: Vector2, tex: Texture2D, tint: Color, along: Ve
 	var p: Vector3 = to_local(world)
 	size = size.min(Vector2(MAX_SIZE, MAX_SIZE))  # cost goes with texels: a 500 m brush stalls ~0.8 s
 	var quarter: int = posmod(roundi(atan2(along.z, along.x) / (PI * 0.5)), 4)
-	var brush: Image = _brush(tex, tint)
+	var brush: Image = brush_of(tex, tint)
 	var r: float = maxf(size.x, size.y) * 0.5  # either way round
 	var lo: Vector2i = _key(Vector2(p.x - r, p.z - r))
 	var hi: Vector2i = _key(Vector2(p.x + r, p.z + r))
@@ -101,7 +101,7 @@ func _paint_tile(t: Tile, centre: Vector2, size: Vector2, brush: Image, quarter:
 
 
 ## A brush: the texture decompressed at BRUSH px, tinted.
-func _brush(tex: Texture2D, tint: Color) -> Image:
+func brush_of(tex: Texture2D, tint: Color) -> Image:
 	var key: String = "%s|%s" % [tex.resource_path if tex.resource_path != "" else str(tex.get_rid()), tint.to_html()]
 	if _brushes.has(key):
 		return _brushes[key] as Image

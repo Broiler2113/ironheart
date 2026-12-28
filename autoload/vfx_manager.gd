@@ -28,6 +28,14 @@ const DECAL_PATHS: Dictionary = {
 	&"acid": "res://assets/textures/decals/decal_acid_burn.png",
 	&"bullet": "res://assets/textures/decals/decal_bullet_hole.png",
 }
+## What is painted into the ground at once (`ground_stain`): the set and its tint.
+const GROUND_STAINS: Dictionary = {
+	&"settled_dust": [&"scorch", Color(0.62, 0.58, 0.52, 0.45)],
+	&"burnt": [&"scorch", Color(0.06, 0.05, 0.05, 0.75)],
+	&"crater": [&"scorch", Color(0.1, 0.09, 0.08, 0.8)],
+	&"cracks": [&"crack", Color(0.3, 0.29, 0.28, 0.6)],
+}
+const DECAL_TINT := Color(0.88, 0.88, 0.88)
 const DECAL_DEPTH: float = 4.0
 ## Decals pushed out of the pool stay as flat quads, this many per MultiMesh
 ## block (one draw call each), so marks never disappear from the map.
@@ -477,7 +485,7 @@ func decal(kind: StringName, pos: Vector3, normal: Vector3, size: float, along: 
 		d.texture_albedo = _decal_texture(kind)
 		d.texture_normal = null
 		d.texture_orm = null
-		d.modulate = Color(0.88, 0.88, 0.88)
+		d.modulate = DECAL_TINT
 		d.set_meta(&"wet", false)
 	d.size = Vector3(size, minf(size * 0.6, DECAL_DEPTH), size / aspect)
 	var b: Basis = _basis_from_dir(normal)
@@ -662,6 +670,11 @@ func prewarm(pos: Vector3) -> void:
 		for v: int in int(info[1]):
 			_blood_texture("%s_%02d" % [info[0], v])
 			_blood_texture("%s_%02d_n" % [info[0], v])
+			stains.brush_of(_blood_texture("%s_%02d" % [info[0], v]), FluidProfile.get_profile(info[2] as StringName).dried)
+	for s: Array in GROUND_STAINS.values():  # a brush is read back from the graphics card
+		stains.brush_of(_decal_texture(s[0] as StringName), s[1] as Color)
+	for kind: StringName in [&"scorch", &"acid"]:  # what the game puts down as decals, for when they leave the pool
+		stains.brush_of(_decal_texture(kind), DECAL_TINT)
 	for effect: StringName in EffectLibrary.SPECS:
 		if resolve(effect) != effect:
 			continue
@@ -690,6 +703,15 @@ func prewarm(pos: Vector3) -> void:
 		p.global_position = pos
 		p.emitting = true
 		get_tree().create_timer(0.5, false).timeout.connect(p.queue_free)
+	var first := Node3D.new()  # what the first fire and the first stain put into the world
+	add_child(first)
+	heat_haze(first, 1.0)
+	var tile := MeshInstance3D.new()
+	tile.mesh = stains.quad
+	tile.material_override = ShaderMaterial.new()
+	(tile.material_override as ShaderMaterial).shader = StainLayer.SHADER
+	first.add_child(tile)
+	get_tree().create_timer(0.5, false).timeout.connect(first.queue_free)
 
 
 func _pool(effect: StringName) -> Dictionary:
@@ -828,8 +850,9 @@ func _quad_upright() -> QuadMesh:
 	return _haze_quad
 
 
-func ground_stain(kind: StringName, pos: Vector3, size: float, tint: Color) -> void:
-	stains.paint(pos, Vector2(size, size), _decal_texture(kind), tint, Vector3(cos(pos.x), 0.0, sin(pos.z)))
+func ground_stain(id: StringName, pos: Vector3, size: float) -> void:
+	var s: Array = GROUND_STAINS[id]
+	stains.paint(pos, Vector2(size, size), _decal_texture(s[0] as StringName), s[1] as Color, Vector3(cos(pos.x), 0.0, sin(pos.z)))
 
 
 func _decal_texture(kind: StringName) -> Texture2D:
