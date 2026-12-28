@@ -104,7 +104,8 @@ PAINTED, OWN, WALL, ROOF, CAST = range(5)
 # how often it repeats across a slice (3 m) and, of leaking001, how much has run down it.
 WEAR = {
     "house_wall": (WALL, [("ph_weathered_plank_siding/weathered_plank_siding", 2, 0.0),
-        ("ph_%s/textures/%s_plaster" % (APARTMENTS, APARTMENTS), 1, 0.0), ("ph_old_stone_wall/old_stone_wall", 2, 0.0)]),
+        ("ph_%s/textures/%s_plaster" % (APARTMENTS, APARTMENTS), 1, 0.0), ("ph_distressed_painted_planks/distressed_painted_planks", 2, 0.0)]),
+    "cottage_wall": (WALL, [("ph_red_brick_03/red_brick_03", 3, 0.0), ("ph_mixed_brick_wall/mixed_brick_wall", 2, 0.0), ("ph_old_stone_wall/old_stone_wall", 2, 0.0)]),
     "house_roof": (ROOF, [("ph_clay_roof_tiles_03/clay_roof_tiles_03", 1, 0.0), ("ph_grey_roof_tiles/grey_roof_tiles", 1, 0.0),
         ("ph_roof_tiles_14/roof_tiles_14", 2, 0.0)]),
     "house_board": (OWN, [("ph_weathered_plank_siding/weathered_plank_siding", 2, 0.0)]),
@@ -128,7 +129,7 @@ TONE = {"tank_shell": 0.3}  # and of other painted things whose texture is too d
 # Joinery and trim of the apartments kit as a house wears them: painted white, grey stone.
 REPAINT = {APARTMENTS + "_objects": (0.62, 0.6, 0.54), APARTMENTS + "_trim_01": (0.36, 0.34, 0.31), FACTORY + "_garage": (0.11, 0.1, 0.085)}
 # hlod_facades.png's cells: BuildingArchetype.KIT_ALBEDO's kits, then a house's roofs.
-HLOD = ["apartments", "factory", "glass", "stone", "fins", "house", "dam", "highway", "shed", "stack", "tank", "roof0", "roof1", "roof2"]
+HLOD = ["apartments", "factory", "glass", "stone", "fins", "house", "dam", "highway", "shed", "stack", "tank", "cottage", "roof0", "roof1", "roof2"]
 
 
 def tris(o):
@@ -479,6 +480,7 @@ def worn(source, k, tone=None):
     stem, n, leak = source
     name = os.path.join(SRC, stem + "_%s_1k.jpg" % {"albedo": "diff", "normal": "nor_gl", "orm": "arm"}[k])
     a = np.tile(pixels(name, n=LAYER // n), (n, n, 1))
+    a = np.pad(a, ((0, LAYER - a.shape[0]), (0, LAYER - a.shape[1]), (0, 0)), "wrap")
     if k == "albedo" and tone is not None:
         c = linear(a[..., :3])
         a[..., :3] = stored(c * tone / (c @ LUMA).mean())
@@ -670,7 +672,8 @@ def roofing(name, wall, tiles, board):
     return shell(name, polys)
 
 
-def house():
+def house(style="house"):
+    """A village house: "house" of timber, "cottage" of brick or stone."""
     window, door = ("wall_window_centered_double_03", "window_centered_double_03"), ("wall_door_window_small_09", "door_window_small_09")
     pieces = pick(load(APARTMENTS), [window, door, ("wall_standard_standard_01",)])
     wall = pieces["wall_standard_standard_01"]
@@ -686,8 +689,8 @@ def house():
     frame([brick], brick)
     cap = place(slab(brick, 1.35, "cap"), Matrix.Translation((0, 0, H / 2 + 0.2)) @ Matrix.Diagonal((1, 1, 0.33, 1)))
     out.append(join(ring(lambda n: wall_face(brick, None, 1.0, n), 0.5, "chimney") + [cap], "chimney"))
-    dress(out, {APARTMENTS + "_plaster": "house_wall", "tiles": "house_roof", "board": "house_board"})
-    finish(out, "house")
+    dress(out, {APARTMENTS + "_plaster": style + "_wall", "tiles": "house_roof", "board": "house_board"})
+    finish(out, style)
 
 
 def dam():
@@ -1190,7 +1193,7 @@ def rubble():
     export([unit(chunk, "chunk"), unit(bar, "rebar")], os.path.join(OUT, "rubble.glb"))
 
 
-BIOMES = {"house": house, "dam": dam, "highway": lambda: modelled("highway", "block"),
+BIOMES = {"house": house, "cottage": lambda: house("cottage"), "dam": dam, "highway": lambda: modelled("highway", "block"),
     "shed": lambda: modelled("shed", "wall"), "stack": lambda: modelled("stack", "block", (0.0, 0.0, 9)),
     "tank": lambda: modelled("tank", "block", (-W / 2, -W / 2, 36))}
 os.makedirs(OUT, exist_ok=True)

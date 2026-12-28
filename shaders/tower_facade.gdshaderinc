@@ -3,7 +3,11 @@
 // instance shows another one, by its seed. COLOR as in kit_facade.gdshader,
 // the lights as in building_facade.gdshader.
 
+#ifdef WRECK
+#include "res://shaders/dirt.gdshaderinc"
+#else
 #include "res://shaders/noise.gdshaderinc"
+#endif
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -20,6 +24,9 @@ varying flat float broken;
 varying vec2 wall;  // m along it and up
 #ifdef WRECK
 varying float dusty;
+varying float soiled;
+varying vec3 own;  // the piece's own space
+varying vec3 own_facing;
 #endif
 
 float hash(float p) {
@@ -42,6 +49,9 @@ void vertex() {
 	cell = floor(vec2(hash(seed + 0.31), hash(seed + 0.73)) * cells) / cells;
 	lit = step(1.0 - lit_chance * window_light.y, hash(seed)) * window_light.x;
 #ifdef WRECK
+	soiled = wreck_soil(VERTEX, CUSTOM0, INSTANCE_CUSTOM, COLOR);
+	own = VERTEX;
+	own_facing = NORMAL;
 	dusty = wreck(VERTEX, NORMAL, TANGENT, MODEL_MATRIX, CUSTOM0, CUSTOM1, INSTANCE_CUSTOM, COLOR, TIME);
 	COLOR = paint;
 #endif
@@ -73,7 +83,8 @@ void fragment() {
 		NORMAL_MAP = mix(NORMAL_MAP, vec3(0.5, 0.5, 1.0), gone);
 	}
 #ifdef WRECK
-	ALBEDO = mix(ALBEDO, WRECK_DUST, dusty * (0.2 + 0.5 * grime) * (1.0 - 0.6 * weather_wetness));
+	soil(ALBEDO, ROUGHNESS, METALLIC, own, own_facing, soiled);
+	ALBEDO = mix(ALBEDO, WRECK_DUST, dusty * (0.1 + 0.4 * grime) * (1.0 - 0.6 * weather_wetness));
 	ROUGHNESS = mix(ROUGHNESS, 0.95, dusty * 0.6);
 	METALLIC *= 1.0 - dusty * 0.6;
 #endif

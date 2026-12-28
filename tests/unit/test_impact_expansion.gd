@@ -221,6 +221,42 @@ func test_a_breached_storage_tank_goes_off_and_sets_off_the_next() -> void:
 	assert_lt(tanks[1].grid.alive_count, 4, "and so does its neighbour")
 
 
+func test_low_buildings_each_fall_in_their_own_way() -> void:
+	var city: City = _city()
+	WorkScheduler.enabled = false
+	for kind: String in ["house", "shed", "cottage"]:
+		var b := Building.new()
+		city.add_child(b)
+		b.setup({"archetype": load("res://data/city/building_archetype_%s.tres" % kind), "pos": Vector3(900.0, 0.0, 0.0), "nx": 4, "nz": 4,
+			"ny": 1 if kind == "shed" else 2, "seed": 3, "rot": 0.0}, city.layout, city)
+		city.join(b)
+		var all: int = b.grid.alive_count
+		b._struck = Vector3(9.0, 1.0, 0.5)
+		b._on_cells_destroyed(PackedInt32Array(), b.to_global(b._struck))
+		b.collapse(PackedInt32Array(range(b.grid.size()).slice(0, ceili(all * 0.5))))
+		var top: FallingPart = b.falling[0]
+		var most: float = 0.0
+		var t: float = 0.0
+		while not b.falling.is_empty() and t < 8.0:
+			b._physics_process(1.0 / 60.0)
+			t += 1.0 / 60.0
+			if is_instance_valid(top) and top.racks != Vector3.ZERO:
+				most = maxf(most, top.basis.y.x)
+				assert_almost_eq(top.basis.x.y, 0.0, 0.001, "a frame's floors stay level")
+		assert_between(t, 1.0, 6.0, "%s takes its time" % kind)
+		if kind == "cottage":
+			assert_eq(most, 0.0, "bricks do not rack")
+			assert_between(b.grid.alive_count, 1, 12, "stubs of its walls stay")
+			assert_true(b.stubs.keys().all(func(i: int) -> bool: return b.grid.coords(i).x < 3), "none where it was hit")
+			b.run_integrity()
+			assert_true(b.falling.is_empty(), "and they do not fall again")
+		else:
+			assert_gt(most, 0.5, "%s leans to the side it was hit on" % kind)
+			assert_eq(b.grid.alive_count, 0, "%s goes whole" % kind)
+		b.queue_free()
+	WorkScheduler.enabled = true
+
+
 func test_distance_delay() -> void:
 	assert_almost_eq(ImpactDirector.compute_distance_delay(0.0), 0.0, 0.0001)
 	assert_almost_eq(ImpactDirector.compute_distance_delay(1000.0), 1000.0 / (343.0 * 4.0), 0.005)

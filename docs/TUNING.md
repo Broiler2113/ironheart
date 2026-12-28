@@ -1694,6 +1694,7 @@ load times safety_factor, scaled by its HP and fire weakening).
 | safety_factor | capacity over the intact design load | 1.2 – 2.5 |
 | ductility | how far over capacity a column buckles instead of breaking (0 brittle) | 0 – 0.5 |
 | crush | floors of its own kind that each falling floor breaks | 0.4 – 1.5 |
+| racks | a low building of it shears over sideways as a frame; without it the wall that was hit topples outwards and stubs of the others stay | – |
 | buckle_time | s a buckling column holds before it gives | 1 – 8 |
 | energy_per_hp | J of debris impact per point of cell damage | 3000 – 20000 |
 | fracture_energy | J/m^3 that breaks a debris piece of it | 2e4 – 6e5 |

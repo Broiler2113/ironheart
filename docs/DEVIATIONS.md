@@ -1247,8 +1247,8 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   (no bendable column asset until P7).
 - P6.14 Toppling: a falling section whose cells still rest on part of the
   floor below pivots about the far edge of that support (`StressGraph.topple`)
-  until `topple_angle`, then falls on with what it gained. No section lands
-  on another building: it falls to the rubble height as before.
+  until `topple_angle`, then falls on with what it gained. (What it then
+  meets it breaks since 2026-12-28, see the end of this file.)
 - P6.15 Fracture (6.3): one debris material for the pool (`RubbleConfig
   .material`, concrete); a piece breaks when its energy per cubic metre
   (landing: 0.5 rho dv^2; a blast: damage times `blast_fracture`, falling
@@ -1261,8 +1261,7 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   (`energy_per_hp` of the building's structure); the mech and monster keep
   the capped hit from M6.
 - P6.17 Rebar (6.1): a broken reinforced cell's chunk may hang on a pin
-  joint at the face it shared with a live neighbour, drawn as thin boxes
-  (no rebar asset yet), and snaps after `rebar_hold_min`-`max` s.
+  joint at the face it shared with a live neighbour, and snaps after `rebar_hold_min`-`max` s.
 - P6.18 Glass cascades (6.1) burst panels within `cascade_reach` cells,
   nearest first, with the sourced shard effect and the existing glass
   burst sound; material break sounds reuse the bank's events.
@@ -2219,6 +2218,9 @@ scenes of their own for huge collapses. What stands of them stands because
 something else needed it: towers fall over their cut side and break what they
 hit, and nothing that fell is ever deleted.
 
+"Actually interiors aren't too important, skip them for now" (same day): D6 waits.
+Broken buildings show their floors and torn walls, no rooms or furniture.
+
 ### Falling on each other, and to scale (user requests, 2026-12-28)
 
 - "If a building falls onto another one it deals damage to it too": a falling
@@ -2262,3 +2264,25 @@ through at any point for any time."
   what is touched is gone whatever its strength.
 - Known limits: shreds and splinters in the air are drawn by the GPU and may cross
   a limb; mountains, rock slabs and the ground stop a body, they never break.
+
+### Low buildings and tanks fail in their own ways (v2.8 5.1)
+
+- **Low** is up to four floors, no rebar, more than two cells across
+  (`Building._gives_way`): once a third (frames) or half (masonry) of its cells
+  are gone it comes down whole, away from where it was hit last.
+- **Frames** (`MaterialDef.racks`: timber houses, sheet-metal halls and
+  warehouses) shear over with their feet in place and their floors level
+  (`FallingPart._rack`), shed boards and sheets on the way and let go at .75 rad.
+  The roof of a timber house folds in, the sheets of a hall sail off.
+- **Masonry** (the brick house, `cottage`) loses the wall that was hit: it tips
+  outwards about its foot, the rest drops .6 s later, and stubs of the other
+  walls stay, corners more often than the middle (`Building.stubs`).
+- The village's one house is two now: timber and plaster (`house`), and brick
+  and stone with wooden floors (`cottage`).
+- **Storage tanks** (`tank`, industry): a breach sets off what is inside half a
+  second later; the shell tears into sheets and the next tank catches it.
+- Not made: gantry and pipe-rack folding, cranes and silos (no such building in
+  the game), hinged guardrails and cable whiplash (no cable-stayed bridge).
+- **What flies off is dirty** (user request, same day): `dirt.gdshaderinc` lays
+  real caked mud, soot and a film of dust on every fragment, loose lump and the
+  rim round a wound, from the moment it comes off.

@@ -466,6 +466,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Concrete Layers 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/concrete_layers_02).
 - **Dirt Aerial 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/dirt_aerial_02).
 - **Dirt Aerial 03** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/dirt_aerial_03).
+- **Distressed Painted Planks** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/distressed_painted_planks).
 - **Factory Brick** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/factory_brick).
 - **Green Metal Rust** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/green_metal_rust).
 - **Grey Roof Tiles** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/grey_roof_tiles).
@@ -473,7 +474,9 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Leather Red 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/leather_red_02).
 - **Marble Cliff 05** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/marble_cliff_05).
 - **Metal Plate 02** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/metal_plate_02).
+- **Mixed Brick Wall** (`texture`) — by Dimitrios Savva. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/mixed_brick_wall).
 - **Old Stone Wall** (`texture`) — by Charlotte Baglioni. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/old_stone_wall).
+- **Red Brick 03** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/red_brick_03).
 - **Rock Face 03** (`texture`) — by Dario Barresi, Rico Cilliers. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rock_face_03).
 - **Rocky Terrain 02** (`texture`) — by Amal Kumar. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/rocky_terrain_02).
 - **Roof Tiles 14** (`texture`) — by Rob Tuytel. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/roof_tiles_14).

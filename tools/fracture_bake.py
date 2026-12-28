@@ -46,7 +46,7 @@ CURTAIN = {"glass": 0.12}
 # What a kit's walls and slabs are made of: how far a broken edge wanders (m), over what lengths (m).
 RAGGED = {"concrete": (0.13, 1.1, 0.4), "brick": (0.16, 0.9, 0.3), "wood": (0.07, 0.5, 0.2), "metal": (0.05, 0.6, 0.15)}
 STUFF = {"apartments": ("brick", "concrete"), "factory": ("brick", "concrete"), "glass": ("concrete", "concrete"), "stone": ("concrete", "concrete"),
-    "fins": ("concrete", "concrete"), "house": ("wood", "wood"), "dam": ("concrete", "concrete"),
+    "fins": ("concrete", "concrete"), "house": ("wood", "wood"), "cottage": ("brick", "wood"), "dam": ("concrete", "concrete"),
     "highway": ("concrete", "concrete"), "shed": ("metal", "metal"), "stack": ("brick", "concrete"), "tank": ("metal", "metal")}  # walls, slabs
 # The loose lumps: what of a building each was, as boxes (m): a corner of wall and slab, two slabs
 # with the wall between them, a column with its slab, a lump of footing.
@@ -202,10 +202,10 @@ def body(kit, piece, o):
     if piece == "plate":
         return deck(lo, hi), [(lo, hi, 18)]
     if piece in ("pillar", "chimney"):
-        return [("concrete" if piece == "pillar" and wall != "wood" else "brick", box(lo, hi))], [(lo, hi, 14)]
+        return [("concrete" if piece == "pillar" and floor != "wood" else "brick", box(lo, hi))], [(lo, hi, 14)]
     if piece == "pillar_floor":
         w = 0.75
-        return ([("brick" if wall == "wood" else "concrete", box((-w, -w, -H / 2 + SLAB), (w, w, H / 2))), *deck((-r, -r, -H / 2), (r, r, -H / 2 + SLAB))],
+        return ([("brick" if floor == "wood" else "concrete", box((-w, -w, -H / 2 + SLAB), (w, w, H / 2))), *deck((-r, -r, -H / 2), (r, r, -H / 2 + SLAB))],
             [((-w, -w, -H / 2 + 0.4), (w, w, H / 2), 10), ((-r, -r, -H / 2), (r, r, -H / 2 + SLAB), 16)])
     return [], [(lo, hi, 20)]  # a roof: tiles and boards, nothing behind
 
@@ -226,6 +226,8 @@ def sites(places, rng, variant):
                 p = Vector(rng.uniform(lo[i], hi[i]) for i in range(3))
                 if near_blow and rng.random() < 0.7 * min((p - mid).length / far, 1.0):
                     continue
+                if not near_blow and (p - (lo + hi) / 2).length < 0.45 * far:
+                    continue  # a great one in the middle leaves no room for the rest
                 if all((p - q).length > max(r, o) * 1.04 + min(r, o) * (0.7 - tries / 600) for q, o in mine):
                     mine.append((p, r))
                     return

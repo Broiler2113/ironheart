@@ -4,6 +4,8 @@ shader_type spatial;
 // its size picks, so it stays the same whether it flies or lies. UV2.x: what it
 // is made of, the slices of wreck_*.jpg; UV.y: a broken face, else it wears
 // what it was painted.
+#include "res://shaders/dirt.gdshaderinc"
+
 uniform sampler2DArray albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray orm_tex : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -14,6 +16,7 @@ const float LUMPS = 4.0;
 
 varying flat float slice;
 varying flat float bare;
+varying float soiled;
 varying vec3 at;
 varying vec3 facing;
 
@@ -28,7 +31,8 @@ void vertex() {
 	at = VERTEX * size;
 	facing = NORMAL / size;
 	COLOR.rgb = mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, COLOR.rgb)) * tint.rgb;
-	bare = UV.y * (1.0 - smoothstep(0.6, 0.75, min(COLOR.r, min(COLOR.g, COLOR.b))));  // snow is snow all through
+	soiled = 1.0 - smoothstep(0.6, 0.75, min(COLOR.r, min(COLOR.g, COLOR.b)));  // snow is snow all through
+	bare = UV.y * soiled;
 }
 
 void fragment() {
@@ -42,6 +46,7 @@ void fragment() {
 	AO = orm.r;
 	ROUGHNESS = max(orm.g, 0.6) * (1.0 - 0.4 * weather_wetness);
 	METALLIC = orm.b * 0.6;
+	soil(ALBEDO, ROUGHNESS, METALLIC, at, facing, soiled * 0.85);
 	NORMAL_MAP = texture(normal_tex, on).rgb;
 	NORMAL_MAP_DEPTH = 1.4;
 }

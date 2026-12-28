@@ -8,7 +8,11 @@
 // ran down its whole face (the last of them again, large; the cell's place in
 // INSTANCE_CUSTOM.gb). Snow lies on what is under the sky (INSTANCE_CUSTOM.a).
 
+#ifdef WRECK
+#include "res://shaders/dirt.gdshaderinc"
+#else
 #include "res://shaders/noise.gdshaderinc"
+#endif
 #include "res://shaders/caustics.gdshaderinc"
 
 uniform sampler2DArray albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -29,10 +33,16 @@ varying vec3 at;
 varying vec3 facing;
 #ifdef WRECK
 varying float dusty;
+varying float soiled;
+varying vec3 own;  // the piece's own space
+varying vec3 own_facing;
 #endif
 
 void vertex() {
 #ifdef WRECK
+	soiled = wreck_soil(VERTEX, CUSTOM0, INSTANCE_CUSTOM, COLOR);
+	own = VERTEX;
+	own_facing = NORMAL;
 	float lies = wreck(VERTEX, NORMAL, TANGENT, MODEL_MATRIX, CUSTOM0, CUSTOM1, INSTANCE_CUSTOM, COLOR, TIME);
 	bool stands = INSTANCE_CUSTOM.w > STANDS;
 	vec4 of = vec4(fract(INSTANCE_CUSTOM.z), stands && fit.w > 0.5 ? COLOR.xy : look.xy, stands ? step(2.0, INSTANCE_CUSTOM.z) : lies);
@@ -64,7 +74,7 @@ void fragment() {
 	float grime = mottle(abs(facing.y) > 0.5 ? at.xz * 0.35 : vec2(dot(at.xz, vec2(-facing.z, facing.x)) * 0.8, at.y * 0.07));
 	ALBEDO *= (0.68 + 0.56 * grime) * (1.0 - 0.3 * weather_wetness);
 #ifdef WRECK
-	ALBEDO = mix(ALBEDO, WRECK_DUST, dusty * dust * (0.25 + 0.5 * grime) * (1.0 - 0.6 * weather_wetness));
+	ALBEDO = mix(ALBEDO, WRECK_DUST, dusty * dust * (0.1 + 0.4 * grime) * (1.0 - 0.6 * weather_wetness));
 #endif
 	vec3 orm = texture(orm_tex, on).rgb;
 	orm.g = clamp(orm.g + (0.5 - grime) * 0.3, 0.05, 1.0) * (1.0 - 0.45 * weather_wetness);
@@ -75,6 +85,9 @@ void fragment() {
 	AO_LIGHT_AFFECT = 0.65;
 	ROUGHNESS = mix(orm.g, 0.9, lies);
 	METALLIC = orm.b * (1.0 - lies);
+#ifdef WRECK
+	soil(ALBEDO, ROUGHNESS, METALLIC, own, own_facing, soiled * (1.0 - lies));
+#endif
 	NORMAL_MAP = texture(normal_tex, on).rgb;
 	NORMAL_MAP_DEPTH = 1.0 - 0.7 * lies;
 	EMISSION = ALBEDO * caustic_light(at, facing, TIME);

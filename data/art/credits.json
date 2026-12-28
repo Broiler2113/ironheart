@@ -3755,6 +3755,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_distressed_painted_planks",
+      "name": "Distressed Painted Planks",
+      "type": "texture",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/distressed_painted_planks",
+      "approval": "approved"
+    },
+    {
       "id": "ph_factory_brick",
       "name": "Factory Brick",
       "type": "texture",
@@ -3832,6 +3843,17 @@
       "approval": "approved"
     },
     {
+      "id": "ph_mixed_brick_wall",
+      "name": "Mixed Brick Wall",
+      "type": "texture",
+      "author": "Dimitrios Savva",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/mixed_brick_wall",
+      "approval": "approved"
+    },
+    {
       "id": "ph_old_stone_wall",
       "name": "Old Stone Wall",
       "type": "texture",
@@ -3840,6 +3862,17 @@
       "license_url": "https://polyhaven.com/license",
       "source_name": "Poly Haven",
       "source_url": "https://polyhaven.com/a/old_stone_wall",
+      "approval": "approved"
+    },
+    {
+      "id": "ph_red_brick_03",
+      "name": "Red Brick 03",
+      "type": "texture",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/red_brick_03",
       "approval": "approved"
     },
     {

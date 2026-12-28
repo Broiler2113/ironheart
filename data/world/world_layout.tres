@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://data/city/building_archetype_stack.tres" id="stack"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_tank.tres" id="tank"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_house.tres" id="house"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_cottage.tres" id="cottage"]
 [ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="s_scatter"]
 [ext_resource type="Resource" path="res://data/world/scatter/ind_barrier.tres" id="sc_ind_barrier"]
 [ext_resource type="Resource" path="res://data/world/scatter/ind_fence.tres" id="sc_ind_fence"]
@@ -77,7 +78,7 @@ scatter = Array[ExtResource("s_scatter")]([ExtResource("sc_kerb_trash_bag"), Ext
 [sub_resource type="Resource" id="suburbs"]
 script = ExtResource("2")
 id = &"suburbs"
-archetypes = Array[ExtResource("3")]([ExtResource("house")])
+archetypes = Array[ExtResource("3")]([ExtResource("house"), ExtResource("cottage")])
 park_chance = 0.12
 park_under = 1200.0
 fill_chance = 0.8

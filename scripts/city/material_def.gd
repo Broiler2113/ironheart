@@ -19,6 +19,9 @@ enum Burn { NONE, BURNS, WEAKENS, EXPLODES }
 @export var crush: float = 1.0
 ## Seconds an overloaded ductile column buckles before it fails.
 @export var buckle_time: float
+## Spec v2.8 5.1: a low building of it shears over sideways as a frame; without
+## it the wall that was hit topples outwards and stubs of the others stay.
+@export var racks: bool
 ## Joules of impact per point of damage to a cell.
 @export var energy_per_hp: float
 ## Energy per cubic metre that breaks a piece into its next level.

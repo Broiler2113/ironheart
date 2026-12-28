@@ -14,6 +14,7 @@ const TALL: int = 8  ## floors, to break
 const EARLY: float = 9.0  ## m above the crush at which a wall may already burst out
 const BROKEN: float = 0.35  ## share of what strikes that goes to bits; the rest comes off in stretches of up to 2 x 2 cells
 const DEPTH: float = 6.0  ## cells whose weight pushes behind each that strikes a building, at most
+const RACKED: float = 0.75  ## rad a frame leans before its joints tear
 const STEP: float = 2.0  ## m it may move before all its cells are looked at again
 
 
@@ -26,6 +27,8 @@ class Band:
 	var meshes: Dictionary[int, MultiMesh] = {}  ## per part
 	var early: PackedFloat32Array = PackedFloat32Array()  ## per cell: m before it strikes that it bursts
 	var left: int = 0
+	var prop: Node3D = null  ## a chimney or a water tower on its cell `prop_on`
+	var prop_on: int = -1
 	var slack: float = 0.0  ## m until one of its cells can strike
 
 
@@ -43,6 +46,8 @@ var lean: float = 0.0
 var breaks: float = SPLIT  ## at this lean
 var sag: float = 0.0
 var hinge: Dictionary = {}  ## StressGraph.topple's
+var racks: Vector3 = Vector3.ZERO  ## the way a low frame shears over: its floors stay level, its walls lean
+var stands: bool = false  ## its foot is still where it stood: the ground is no blow to it
 var floors: int = 1
 var _whole: float = 0.0  ## s of `delay` at first
 var _long: float = 1.0  ## m from the hinge to its far end
@@ -104,7 +109,9 @@ func step(delta: float) -> void:
 	var by: float = 0.0
 	if not hinge.is_empty() and hinge["held"] and not (hinge["held"] as Array[int]).any(building.grid.is_alive):
 		_let_go()  # what it turned on is gone
-	if not hinge.is_empty():
+	if racks != Vector3.ZERO:
+		by = _rack(delta)
+	elif not hinge.is_empty():
 		if hinge.has("rest"):  # its foot is shot away: it drops onto what is left as it leans
 			vel.y -= pull * delta
 			var drop: float = minf(-vel.y * delta, (hinge["hinge"] as Vector3).y - float(hinge["rest"]))
@@ -126,7 +133,8 @@ func step(delta: float) -> void:
 		by = vel.length() * delta
 		position += vel * delta
 		basis = Basis(axis, spin * delta) * basis
-	lean += spin * delta
+	if racks == Vector3.ZERO:
+		lean += spin * delta
 	if lean > breaks and floors >= TALL and bands.size() > 1:
 		_split()
 	_strike(by + spin * delta * _long)
@@ -135,6 +143,32 @@ func step(delta: float) -> void:
 func _let_go() -> void:
 	vel = (axis * spin).cross(position - (hinge["hinge"] as Vector3))
 	hinge = {}
+	stands = false
+
+
+## A frame's walls lean ever faster while their feet stay; boards pop off as
+## its joints work. How far (m) its top went.
+func _rack(delta: float) -> float:
+	var rng: RandomNumberGenerator = building._rng
+	var half: float = floors * building.grid.cell.y * 0.5
+	spin = minf(spin + 1.5 * Wreckage.PULL / _long * (0.1 + sin(lean)) * delta, 1.8)
+	lean += spin * delta
+	var up: Vector3 = racks * sin(lean) + Vector3.UP * cos(lean)
+	basis = Basis(Vector3.RIGHT, up, Vector3.BACK)
+	position = middle + (up - Vector3.UP) * half
+	if rng.randf() < 5.0 * delta:
+		var band: Band = bands[-1]
+		var k: int = rng.randi() % band.at.size()
+		if not band.held[k].is_empty():
+			_shatter(band, k, transform * band.node.transform)
+	if lean > RACKED:
+		vel = (racks * cos(lean) - Vector3.UP * sin(lean)) * spin * half
+		spin *= 0.2
+		axis = Vector3.UP.cross(racks)
+		racks = Vector3.ZERO
+		stands = false
+		AudioManager.play_world_delayed(building.structure.break_sound, global_position, 60.0)
+	return spin * delta * half * 2.0
 
 
 ## What has reached something that stands, the heap or the ground goes to bits.
@@ -170,7 +204,7 @@ func _strike(moved: float) -> void:
 				while _tops[c] >= 0 and not g.is_alive(g.idx(x, _tops[c], z)):
 					_tops[c] -= 1
 				rests = float(_tops[c] + 1) * g.cell.y if _tops[c] >= 0 else building.rubble_height * 0.6
-			var clear: float = p.y - reach - rests - band.early[k] * minf(-vel.y * 0.1, 1.0)
+			var clear: float = INF if stands else p.y - reach - rests - band.early[k] * minf(-vel.y * 0.1, 1.0)
 			var v: Vector3 = vel + (axis * spin).cross(p - pivot)
 			var met: Building = _runs_into(near, p, v) if not near.is_empty() else null
 			if met:
@@ -191,6 +225,8 @@ func _strike(moved: float) -> void:
 				while _hits[c] >= 1.0 and _tops[c] >= 0:
 					_hits[c] -= 1.0
 					var under: int = g.idx(x, _tops[c], z)
+					if building.stubs.has(under):
+						break
 					g.kill(under)
 					killed.append(under)
 					last = p
@@ -247,6 +283,10 @@ func _shatter(band: Band, k: int, xf: Transform3D) -> int:
 		var n := Vector2i.ZERO
 		if (flat or piece in Wreckage.WALLS) and rng.randf() > BROKEN:
 			n = Vector2i(1 + int(rng.randf() < 0.55), 1 + int(rng.randf() < 0.4))
+		if h[0] >= Building.Part.EAVE:
+			v -= out.normalized() * 6.0 * hard  # a roof folds in
+		elif flat and building.structure.racks and building.structure.ductility > 0.0:
+			v.y += rng.randf_range(1.0, 8.0) * hard  # sheet metal sails
 		var turn: Basis = (h[2] as Transform3D).basis
 		var along: Vector3 = turn.x * building.grid.cell.x
 		var up: Vector3 = turn.z * building.grid.cell.z if flat else Vector3.UP * building.grid.cell.y
@@ -278,7 +318,11 @@ func _cell_at(band: Band, p: Vector3) -> int:
 func _take(band: Band, k: int, h: Array) -> void:
 	(band.meshes[h[0]] as MultiMesh).set_instance_transform(h[1] as int, Building.HIDDEN)
 	band.held[k].erase(h)
-	band.left -= int(band.held[k].is_empty())
+	if not band.held[k].is_empty():
+		return
+	band.left -= 1
+	if k == band.prop_on:
+		building.break_prop(band.prop, vel)
 
 
 ## Someone's limb is in its way (a ball in the building's space): what it meets

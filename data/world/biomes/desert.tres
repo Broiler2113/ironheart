@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/world/biome_def.gd" id="s_biome"]
 [ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="s_arch"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_house.tres" id="house"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_cottage.tres" id="cottage"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_warehouse.tres" id="warehouse"]
 [ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="s_scatter"]
 [ext_resource type="Resource" path="res://data/world/scatter/rock_small.tres" id="sc_rock_small"]
@@ -24,7 +25,7 @@ description = "Dunes, a refinery and pipelines along the streets: one blast trav
 regions = PackedInt32Array(1)
 weight = 1.0
 layout = Dictionary[StringName, Variant]({&"block_size": 150.0, &"block_vary": 1.6, &"block_min": 60.0, &"street_width": Vector2(3, 12), &"street_tilt": 11.0, &"trees_min": 0, &"trees_max": 0, &"cars": 14, &"landmark": null})
-archetypes = Array[ExtResource("s_arch")]([ExtResource("warehouse"), ExtResource("house")])
+archetypes = Array[ExtResource("s_arch")]([ExtResource("warehouse"), ExtResource("house"), ExtResource("cottage")])
 park_chance = 0.7
 fill_chance = 0.35
 density = Array[ExtResource("s_scatter")]([ExtResource("sc_rock_small"), ExtResource("sc_rock_flat"), ExtResource("sc_rock_boulder"), ExtResource("sc_burnt_tree"), ExtResource("sc_yard_barrel"), ExtResource("sc_yard_rims"), ExtResource("sc_yard_lpg"), ExtResource("sc_ind_barrier"), ExtResource("sc_ind_trash_bag"), ExtResource("sc_kerb_box")])

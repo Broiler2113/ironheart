@@ -5555,6 +5555,17 @@
     },
     {
       "category": "city_buildings",
+      "fallback_path": "res://data/city/building_archetype_cottage.tres",
+      "manifest_ids": [
+        "city_kit"
+      ],
+      "path": "res://assets/models/city/kit_cottage.glb",
+      "priority": 3,
+      "slot_id": "city.building.cottage",
+      "status": "real"
+    },
+    {
+      "category": "city_buildings",
       "fallback_path": "res://data/city/building_archetype_landmark.tres",
       "manifest_ids": [
         "city_kit"

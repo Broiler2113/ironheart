@@ -42,14 +42,15 @@ OGA_MODELS = [
 # (tools/derive_city_kit.py TOWERS).
 TOWERS = {"glass": "Facade023B", "stone": "Facade025B", "fins": "Facade021B"}
 # Poly Haven texture set -> the kit whose walls or roofs it is (tools/derive_city_kit.py WEAR).
-SETS = {"weathered_plank_siding": "house", "old_stone_wall": "house", "clay_roof_tiles_03": "house", "grey_roof_tiles": "house",
+SETS = {"weathered_plank_siding": "house", "old_stone_wall": "cottage", "red_brick_03": "cottage",
+    "mixed_brick_wall": "cottage", "distressed_painted_planks": "house", "clay_roof_tiles_03": "house", "grey_roof_tiles": "house",
     "roof_tiles_14": "house", "concrete_layers_02": "dam", "rust_coarse_01": "wreck", "blue_metal_plate": "tank"}
 SOURCES = (["ph_" + p for p in MODELS] + [m[0] for m in OGA_MODELS] + ["ac_" + a.lower() for a in TOWERS.values()]
     + ["ph_" + p for p in SETS] + ["ph_Barrel_01", "ac_leaking001", "ph_rock_07", "ph_rubble", "ph_factory_brick", "ph_worn_asphalt", "ph_metal_plate_02", "ph_green_metal_rust"])
 OUT = os.path.join("assets", "models", "city")
 # Slot -> the derived file it binds (all of them city_kit).
 BIND = {
-    "city.building.%s" % a: "kit_%s.glb" % k for a, k in (("residential", "apartments"), ("house", "house"),
+    "city.building.%s" % a: "kit_%s.glb" % k for a, k in (("residential", "apartments"), ("house", "house"), ("cottage", "cottage"),
         ("landmark", "glass"), ("office", "factory"), ("warehouse", "factory"), ("dam", "dam"),
         ("highway", "highway"), ("shed", "shed"), ("stack", "stack"), ("tank", "tank"), ("tower_glass", "glass"), ("tower_stone", "stone"), ("tower_fins", "fins"))
 } | {"city.prop.car": "prop_car.glb", "city.prop.lamp_post": "prop_lamp.glb", "city.prop.fuel_tank": "prop_fuel_tank.glb",

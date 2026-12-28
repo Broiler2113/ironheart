@@ -596,6 +596,10 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   tank is 2 x 2 cells, each a quarter of its round shell; what an archetype has
   as `contents` goes off once its shell is breached (`Building._burst`), and
   `City.blow_up` is every hazard's blast, a prop's too.
+- Low buildings go as one (`Building._gives_way`): frames shear over
+  (`MaterialDef.racks`: timber `house`, `shed`, `warehouse`), masonry
+  (`cottage`) drops the hit wall outwards and leaves `stubs`. A new kind of
+  building needs its way to fall in `test_low_buildings_each_fall_in_their_own_way`.
 - P7f R8 nature and biome kits: `Ground` (what maps stand on: slices of the
   `ground_*` texture arrays), `HorizonWorld` (real mountain rings,
   `tools/derive_terrain.py`), `TreeKit` (`tools/derive_nature.py`; whole

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/world/biome_def.gd" id="s_biome"]
 [ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="s_arch"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_house.tres" id="house"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_cottage.tres" id="cottage"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_warehouse.tres" id="warehouse"]
 [ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="s_scatter"]
 [ext_resource type="Resource" path="res://data/world/scatter/rock_boulder.tres" id="sc_rock_boulder"]
@@ -23,7 +24,7 @@ description = "Peaks around a mining town: high ground, narrow passes, and snow 
 regions = PackedInt32Array(1, 2)
 weight = 2.0
 layout = Dictionary[StringName, Variant]({&"block_size": 150.0, &"block_vary": 1.6, &"block_min": 60.0, &"street_width": Vector2(3, 12), &"street_tilt": 11.0, &"trees_min": 2, &"trees_max": 4, &"cars": 12, &"landmark": null, &"highway": null})
-archetypes = Array[ExtResource("s_arch")]([ExtResource("house"), ExtResource("warehouse")])
+archetypes = Array[ExtResource("s_arch")]([ExtResource("house"), ExtResource("cottage"), ExtResource("warehouse")])
 park_chance = 0.7
 fill_chance = 0.4
 density = Array[ExtResource("s_scatter")]([ExtResource("sc_rock_boulder"), ExtResource("sc_rock_moss_big"), ExtResource("sc_rock_small"), ExtResource("sc_sparse_tree"), ExtResource("sc_sparse_shrub"), ExtResource("sc_forest_stump"), ExtResource("sc_yard_rock"), ExtResource("sc_yard_tree"), ExtResource("sc_sub_trash_can")])

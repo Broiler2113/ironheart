@@ -44,6 +44,15 @@ float wreck_heap(vec2 at) {
 	return clamp(min(up.x, up.y), 0.0, 1.0) * heap.z;
 }
 
+// How dirty a vertex is: all that came off, and what stands round the wound. Before wreck(), which moves it.
+float wreck_soil(vec3 vertex, vec4 shard, vec4 on, vec4 go) {
+	if (on.w < STANDS) {
+		return 0.7 + 0.3 * wreck_hash(fract(on.z) * 71.0 + shard.x);
+	}
+	vec3 off = vertex * fit.xyz - go.xyz;
+	return fit.w > 0.5 ? 0.0 : min(go.a * 1.6, 1.0) * exp(-dot(off, off) * 0.12);
+}
+
 // Moves a vertex and what goes with it to where its fragment is at `time` (TIME). Returns how settled it is (0 stands, 1 lies).
 float wreck(inout vec3 vertex, inout vec3 normal, inout vec3 tangent, mat4 model, vec4 shard, vec4 rest, vec4 on, vec4 go, float time) {
 	float id = shard.x;

@@ -3460,11 +3460,13 @@
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "221b7792f5cc01746820f73cfbe29c85887504fce88e0ca0f7520c578f5f76cd",
+      "sha256": "fdae1db4343a603755b0937831545006ddbc30b955ecfd67b1949045a3c3ce82",
       "local_paths": [
         "assets/models/city/beacon.glb",
         "assets/models/city/broken_apartments.glb",
         "assets/models/city/broken_apartments.json",
+        "assets/models/city/broken_cottage.glb",
+        "assets/models/city/broken_cottage.json",
         "assets/models/city/broken_dam.glb",
         "assets/models/city/broken_dam.json",
         "assets/models/city/broken_factory.glb",
@@ -3492,6 +3494,10 @@
         "assets/models/city/kit_apartments_albedo.jpg",
         "assets/models/city/kit_apartments_normal.jpg",
         "assets/models/city/kit_apartments_orm.jpg",
+        "assets/models/city/kit_cottage.glb",
+        "assets/models/city/kit_cottage_albedo.jpg",
+        "assets/models/city/kit_cottage_normal.jpg",
+        "assets/models/city/kit_cottage_orm.jpg",
         "assets/models/city/kit_dam.glb",
         "assets/models/city/kit_dam_albedo.jpg",
         "assets/models/city/kit_dam_normal.jpg",
@@ -3604,6 +3610,7 @@
       ],
       "modifications": "tools/derive_city_kit.py: the facade kits' window, door and plain wall modules cut into 5 x 3 m cell pieces (side strips cut from the wall, Solidify thickness, the wall laid flat as the slab); roof dressing from the air conditioner, a utility pole preset and the wooden bucket on four poles; street props sized to their PropStats (the lamp, the utility boxes as pump and transformer, the explosive barrel as the fuel tank, a canopy of a slab on poles, a shop of kit walls round a roller shutter); car variants with their wheels placed; the rubble chunk is a scanned rock cut flat and dressed in poured and broken concrete. Decimated to budgets. Towers: cell pieces cut in relief after the facade sheets' depth maps, backed with the kit's walls. tools/fracture_bake.py: broken_<kit>, every piece in four ways of breaking (seed 28; rebar in the concrete), wreck_* its insides. The elevated highway, the sheet metal hall, the smokestack, the storage tank and the loose timbers and girders are modelled for the game in Sculta (tools/city/kits.sculta, wreck.sculta) and wear the listed texture sets.",
       "used_in_slots": [
+        "city.building.cottage",
         "city.building.dam",
         "city.building.highway",
         "city.building.house",
@@ -3644,6 +3651,9 @@
         "ac_facade021b",
         "ph_weathered_plank_siding",
         "ph_old_stone_wall",
+        "ph_red_brick_03",
+        "ph_mixed_brick_wall",
+        "ph_distressed_painted_planks",
         "ph_clay_roof_tiles_03",
         "ph_grey_roof_tiles",
         "ph_roof_tiles_14",
@@ -8705,9 +8715,9 @@
         "assets/_source/ph_old_stone_wall/old_stone_wall_nor_gl_1k.jpg",
         "assets/_source/ph_old_stone_wall/old_stone_wall_arm_1k.jpg"
       ],
-      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of kit_house_*.jpg by tools/derive_city_kit.py.",
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of kit_cottage_*.jpg by tools/derive_city_kit.py.",
       "used_in_slots": [
-        "city.building.house"
+        "city.building.cottage"
       ],
       "approval": "approved",
       "provenance": "sourced",
@@ -9482,6 +9492,78 @@
       "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of kit_tank_*.jpg by tools/derive_city_kit.py.",
       "used_in_slots": [
         "city.building.tank"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_red_brick_03",
+      "name": "Red Brick 03",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/red_brick_03",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-28",
+      "sha256": "ec5d5820ea668b7e80683072a44deb0bec483bc6c77fb704d93890d00942fd69",
+      "local_paths": [
+        "assets/_source/ph_red_brick_03/red_brick_03_diff_1k.jpg",
+        "assets/_source/ph_red_brick_03/red_brick_03_nor_gl_1k.jpg",
+        "assets/_source/ph_red_brick_03/red_brick_03_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of kit_cottage_*.jpg by tools/derive_city_kit.py.",
+      "used_in_slots": [
+        "city.building.cottage"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_mixed_brick_wall",
+      "name": "Mixed Brick Wall",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/mixed_brick_wall",
+      "author": "Dimitrios Savva",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-28",
+      "sha256": "4cf694bbf8c8af6dcfad8ae7cb055f899fb1ac18c70d6fe69a170bd11bdc7fc5",
+      "local_paths": [
+        "assets/_source/ph_mixed_brick_wall/mixed_brick_wall_diff_1k.jpg",
+        "assets/_source/ph_mixed_brick_wall/mixed_brick_wall_nor_gl_1k.jpg",
+        "assets/_source/ph_mixed_brick_wall/mixed_brick_wall_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of kit_cottage_*.jpg by tools/derive_city_kit.py.",
+      "used_in_slots": [
+        "city.building.cottage"
+      ],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
+    },
+    {
+      "id": "ph_distressed_painted_planks",
+      "name": "Distressed Painted Planks",
+      "type": "texture",
+      "source_name": "Poly Haven",
+      "source_url": "https://polyhaven.com/a/distressed_painted_planks",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "license_url": "https://polyhaven.com/license",
+      "date_downloaded": "2026-12-28",
+      "sha256": "037bdba53b91d0143cb8a9d8f34d80af0ade87af068df99fb760636e2f3ca396",
+      "local_paths": [
+        "assets/_source/ph_distressed_painted_planks/distressed_painted_planks_diff_1k.jpg",
+        "assets/_source/ph_distressed_painted_planks/distressed_painted_planks_nor_gl_1k.jpg",
+        "assets/_source/ph_distressed_painted_planks/distressed_painted_planks_arm_1k.jpg"
+      ],
+      "modifications": "1K diffuse, nor_gl and arm maps, unmodified; slices of kit_house_*.jpg by tools/derive_city_kit.py.",
+      "used_in_slots": [
+        "city.building.house"
       ],
       "approval": "approved",
       "provenance": "sourced",

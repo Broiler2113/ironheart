@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/world/biome_def.gd" id="s_biome"]
 [ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="s_arch"]
 [ext_resource type="Resource" path="res://data/city/building_archetype_house.tres" id="house"]
+[ext_resource type="Resource" path="res://data/city/building_archetype_cottage.tres" id="cottage"]
 [ext_resource type="Script" path="res://scripts/world/scatter_def.gd" id="s_scatter"]
 [ext_resource type="Resource" path="res://data/world/scatter/forest_tree.tres" id="sc_forest_tree"]
 [ext_resource type="Resource" path="res://data/world/scatter/forest_shrub.tres" id="sc_forest_shrub"]
@@ -24,7 +25,7 @@ description = "Dense woods around villages: fire runs fast through the trees, tr
 regions = PackedInt32Array(0, 1)
 weight = 2.0
 layout = Dictionary[StringName, Variant]({&"block_size": 150.0, &"block_vary": 1.6, &"block_min": 60.0, &"street_width": Vector2(3, 12), &"street_tilt": 11.0, &"trees_min": 7, &"trees_max": 11, &"cars": 10, &"fuel_park": 0.95, &"landmark": null, &"highway": null})
-archetypes = Array[ExtResource("s_arch")]([ExtResource("house")])
+archetypes = Array[ExtResource("s_arch")]([ExtResource("house"), ExtResource("house"), ExtResource("cottage")])
 park_chance = 0.9
 fill_chance = 0.5
 density = Array[ExtResource("s_scatter")]([ExtResource("sc_forest_tree"), ExtResource("sc_forest_shrub"), ExtResource("sc_forest_fern"), ExtResource("sc_forest_rock"), ExtResource("sc_forest_rock_moss"), ExtResource("sc_forest_stump"), ExtResource("sc_forest_log"), ExtResource("sc_yard_tree"), ExtResource("sc_yard_shrub"), ExtResource("sc_sub_trash_can"), ExtResource("sc_sub_hydrant")])

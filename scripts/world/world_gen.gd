@@ -207,7 +207,7 @@ func hlod(d: Dictionary, tops: Dictionary = {}) -> Array:
 				break
 		if arch.roof == BuildingArchetype.Roof.PITCHED and h >= float(s["ny"]) * arch.floor_height:
 			out.gable(s["pos"], float(s["rot"]), Vector3(float(s["nx"]) * city.cell_size, h, float(s["nz"]) * city.cell_size), col,
-				Vector2(city.cell_size, arch.floor_height), Building.look(s["seed"]))
+				Vector2(city.cell_size, arch.floor_height), Building.look(s["seed"]), arch.kit)
 	return out.arrays()
 
 
@@ -262,7 +262,7 @@ class Pieces:
 
 	## The pitched roof (Building.look's `y`) and the gables on the box of a
 	## house: as steep as `tile`, a storey up per cell, out over the walls.
-	func gable(foot: Vector3, yaw: float, size: Vector3, col: Color, tile: Vector2, look: Vector2) -> void:
+	func gable(foot: Vector3, yaw: float, size: Vector3, col: Color, tile: Vector2, look: Vector2, kit: String) -> void:
 		var turn := Basis(Vector3.UP, yaw)
 		var ridge: Vector3 = Vector3.RIGHT if size.x >= size.z else Vector3.BACK
 		var side: Vector3 = ridge.cross(Vector3.UP)
@@ -271,7 +271,7 @@ class Pieces:
 		var steep: float = tile.y / tile.x
 		var top := Vector3(0.0, size.y + wide * steep, 0.0)
 		var roof := Vector2(float(BuildingArchetype.KIT_ALBEDO.size() + floori(look.y * BuildingArchetype.ROOFS)), 0.0)
-		var wall := Vector2(float(BuildingArchetype.KIT_ALBEDO.keys().find("house")), 0.0)
+		var wall := Vector2(float(BuildingArchetype.KIT_ALBEDO.keys().find(kit)), 0.0)
 		for s: float in [-1.0, 1.0]:
 			var n: Vector3 = (side * s * steep + Vector3.UP).normalized()
 			var low: Vector3 = side * s * (wide + 0.7) + Vector3(0.0, size.y - 0.7 * steep, 0.0)

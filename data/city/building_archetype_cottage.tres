@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BuildingArchetype" format=3]
+
+[ext_resource type="Script" path="res://scripts/city/building_archetype.gd" id="1"]
+[ext_resource type="Resource" path="res://data/city/materials/masonry.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Brick house"
+kind = 0
+weight = 1.0
+footprint_min = 3
+footprint_max = 4
+floors_min = 2
+floors_max = 3
+floor_height = 3.2
+column_spacing = 2
+max_span = 2
+kit = "cottage"
+facade_color = Color(1, 1, 1, 1)
+facade_paints = Array[Color]([Color(1, 1, 1, 1), Color(1.15, 1.05, 1, 0.9), Color(0.8, 0.78, 0.78, 0.9), Color(2.3, 2.2, 2.05, 0.15), Color(1, 1, 1, 1)])
+color_jitter = 0.14
+glass_color = Color(0.3, 0.32, 0.33, 1)
+windows_per_cell = 1
+door_middle = true
+lit_chance = 0.5
+roof = 3
+structure = ExtResource("2")
+facade = ExtResource("2")
+weakness = 1.5
+column_hp = 240.0
+wall_hp = 90.0
+slab_hp = 150.0

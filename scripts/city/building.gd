@@ -16,6 +16,7 @@ const PART_COUNT: int = 9
 const LIT: Array[int] = [Part.PANEL, Part.DOOR, Part.BLOCK]  ## the parts with windows
 const PLATE_T: float = 0.7
 const DETACH_CELLS: int = 48  ## that break off in one job
+const LOW: int = 4  ## floors: no taller, a frame racks and a brick house loses wall after wall
 const RUBBLE_MARGIN: float = 4.0
 ## The kit piece per Part (PANEL without windows: "wall"), cut for KIT_CELL
 ## (width, height) and scaled to the grid's cells.
@@ -78,6 +79,8 @@ var _rubble_volume: float = 0.0
 var _initial: int = 0
 var _fuse: float = INF  ## s until what a breached tank holds goes off (BuildingArchetype.contents)
 var _spent: bool = false  ## it did
+var _razed: bool = false  ## a low one came down
+var stubs: Dictionary[int, bool] = {}  ## cells of a fallen brick house that stay
 var _rng := RandomNumberGenerator.new()
 var _bufs: Array[PackedFloat32Array] = []  ## per Part: instance data from prepare(), until drawn
 var _boxes: Array[AABB] = []  ## first collision boxes from prepare()
@@ -185,6 +188,7 @@ func prepare(spec: Dictionary, width: float) -> void:
 	if spec.has("record"):
 		grid.restore(spec["record"] as Dictionary)
 		_spent = grid.alive_count < _initial
+		_razed = grid.alive_count * 2 <= _initial
 		for i: int in grid.size():
 			if grid.is_alive(i) and grid.hp[i] < grid.max_hp[i]:
 				_hurt.append(i)
@@ -668,6 +672,9 @@ func record() -> Dictionary:
 ## City's time-sliced pass: cells that lost support start to collapse.
 func run_integrity() -> void:
 	_build_stress()
+	if grid.alive_count > 0 and _gives_way(0):
+		collapse(PackedInt32Array())
+		return
 	if solved:
 		solved = false
 		_apply_solve()
@@ -853,7 +860,19 @@ func _row_stands(y: int) -> bool:
 
 ## Breaks `cells` off in bands of section_floors floors, bottom first, driving
 ## the staged collapse timeline: crack -> groan -> shed -> fall -> dust_pulse -> settle.
-func collapse(cells: PackedInt32Array) -> void:
+## A low building goes as one (spec v2.8 5.1): a frame (MaterialDef.racks) shears
+## over sideways, one of bricks loses the wall that was hit first (this very
+## function, with the `side` it topples to), and stubs of the others stay.
+func collapse(cells: PackedInt32Array, side: Vector3 = Vector3.ZERO) -> void:
+	var low: bool = side == Vector3.ZERO and _gives_way(cells.size())
+	if low:
+		_razed = true
+		side = _side_hit()
+		cells = PackedInt32Array(range(grid.size()))
+		if not structure.racks:
+			var wall := PackedInt32Array()
+			cells = _wall_by_wall(side, wall)
+			collapse(wall, side)
 	_drop_occluder()
 	_drop_roof_dressing(cells)
 	var bands: Dictionary[int, PackedInt32Array] = {}
@@ -894,8 +913,13 @@ func collapse(cells: PackedInt32Array) -> void:
 		tip = {"hinge": Vector3(out.x, box.position.y, out.z), "axis": Vector3.UP.cross(cut), "dir": cut, "held": [] as Array[int], "rest": box.position.y}
 		while tip["rest"] > 0.01 and not _row_stands(roundi(float(tip["rest"]) / grid.cell.y) - 1):  # onto its stump, or the ground
 			tip["rest"] -= grid.cell.y
-	body.setup(self, box, 0.02 if stack else maxf(_stage_time * 0.35 - (_timeline_t if _timeline_active else 0.0), 0.02), clampf(2.0 * box.end.y / (fall * fall), 5.0, Wreckage.PULL),
+	if side != Vector3.ZERO:
+		tip = {} if low else {"hinge": side * footprint_size().x * 0.5 if side.x != 0.0 else side * footprint_size().y * 0.5, "axis": Vector3.UP.cross(side), "dir": side, "held": [] as Array[int]}
+	var soon: float = 0.02 if stack or structure.racks or not low else 0.6
+	body.setup(self, box, soon if stack or side != Vector3.ZERO else maxf(_stage_time * 0.35 - (_timeline_t if _timeline_active else 0.0), 0.02), clampf(2.0 * box.end.y / (fall * fall), 5.0, Wreckage.PULL),
 		tip, toward.normalized())
+	body.racks = side if low and structure.racks else Vector3.ZERO
+	body.stands = side != Vector3.ZERO and (structure.racks or not low)
 	if not tip.is_empty():
 		toppled += 1
 	falling.append(body)
@@ -918,6 +942,41 @@ func collapse(cells: PackedInt32Array) -> void:
 	AudioManager.play_world_delayed(&"building_collapse", origin, mass)
 	_collision_dirty = true
 	set_physics_process(true)
+
+
+## A low building that has lost too much to stand, `more` cells included.
+func _gives_way(more: int) -> bool:
+	return not _razed and not structure.rebar and grid.ny <= LOW and mini(grid.nx, grid.nz) > 2 \
+		and _initial - grid.alive_count + more >= _initial * (0.35 if structure.racks else 0.5)
+
+
+## The side (of its four) that was hit last.
+func _side_hit() -> Vector3:
+	var at: Vector3 = _struck if _struck != Vector3.INF else Vector3(_rng.randf_range(-1.0, 1.0), 0.0, _rng.randf_range(-1.0, 1.0))
+	var x: float = at.x / footprint_size().x
+	var z: float = at.z / footprint_size().y
+	return Vector3(signf(x), 0.0, 0.0) if absf(x) > absf(z) else Vector3(0.0, 0.0, 1.0 if z >= 0.0 else -1.0)
+
+
+## A brick house's cells: its `wall` on `side`, and what falls after it. Stubs
+## of the other walls, higher at the corners, are left out: they stand, torn off above.
+func _wall_by_wall(side: Vector3, wall: PackedInt32Array) -> PackedInt32Array:
+	var rest := PackedInt32Array()
+	for i: int in grid.size():
+		if not grid.is_alive(i):
+			continue
+		var c: Vector3i = grid.coords(i)
+		var ex: bool = c.x == 0 or c.x == grid.nx - 1
+		var ez: bool = c.z == 0 or c.z == grid.nz - 1
+		if grid.center(i).dot(side) > absf((grid.center(grid.size() - 1) * side).dot(Vector3.ONE)) - 0.1:
+			wall.append(i)
+		elif (ex or ez) and (_rng.randf() < (0.8 if ex and ez else 0.5) if c.y == 0 else ex and ez and stubs.has(i - grid.nx * grid.nz) and _rng.randf() < 0.4):
+			stubs[i] = true
+			grid.hp[i] = minf(grid.hp[i], grid.max_hp[i] * 0.4)
+			_bites.append([i, grid.center(i) + Vector3(0.0, grid.cell.y * 0.5, 0.0) - side, grid.cell.y * 0.8, side])
+		else:
+			rest.append(i)
+	return rest
 
 
 ## Deepest sag (m) of a span still hanging before it drops.
@@ -1055,9 +1114,13 @@ func _detach(body: FallingPart, cells: PackedInt32Array) -> void:
 		b.early.append(pow(_rng.randf(), 2.5) * FallingPart.EARLY)
 		b.left += int(not held.is_empty())
 		var prop: Node3D = _props.get(i) as Node3D
-		if prop:
+		if prop and held.is_empty():
+			_drop_prop(i)
+		elif prop:
 			_props.erase(i)
 			prop.reparent(b.node)
+			b.prop = prop
+			b.prop_on = b.at.size() - 1
 	b.box = AABB(b.box.position - grid.cell * 0.5, b.box.size + grid.cell)
 	for p: int in PART_COUNT:
 		var ids: Array = lists[p]
@@ -1575,8 +1638,15 @@ func _drop_prop(i: int) -> void:
 	if prop == null:
 		return
 	_props.erase(i)
-	city.debris.spawn(prop.global_position + Vector3(0.0, 3.0, 0.0), Vector3(3.0, 4.0, 3.0), Vector3(_rng.randf_range(-3.0, 3.0), 2.0, _rng.randf_range(-3.0, 3.0)), Color(0.4, 0.38, 0.36), null, DebrisPool.Of.STEEL)
+	break_prop(prop, Vector3.ZERO)
+
+
+func break_prop(prop: Node3D, vel: Vector3) -> void:
 	prop.queue_free()
+	if archetype.roof == BuildingArchetype.Roof.PITCHED:
+		_wreckage().burst("chimney", Transform3D(Basis.IDENTITY, to_local(prop.global_position)), 0.5, global_basis * vel, 0.0)
+		return
+	city.debris.spawn(prop.global_position + Vector3(0.0, 3.0, 0.0), Vector3(3.0, 4.0, 3.0), Vector3(_rng.randf_range(-3.0, 3.0), 2.0, _rng.randf_range(-3.0, 3.0)), Color(0.4, 0.38, 0.36), null, DebrisPool.Of.STEEL)
 
 
 # --- shared meshes and materials ------------------------------------------------------
@@ -1633,7 +1703,7 @@ static func kit_shader(kit: String) -> ShaderMaterial:
 		sm.shader = load("res://shaders/%s_facade.gdshader" % ("tower" if sheet else "kit")) as Shader
 		for map: String in ["albedo", "normal", "orm"] + (["glow"] if sheet else []):
 			sm.set_shader_parameter(map + "_tex", load("res://assets/models/city/kit_%s_%s.jpg" % [kit, map]))
-		if kit == "house":
+		if kit in ["house", "cottage"]:
 			sm.set_shader_parameter(&"dust", 0.3)
 		sm.set_shader_parameter(&"snow_albedo", load("res://assets/textures/materials/snow_02_albedo.jpg"))
 		if sheet:
@@ -1651,7 +1721,7 @@ static func _facade() -> ShaderMaterial:
 
 static func _rubble_material() -> StandardMaterial3D:
 	if _rubble_mat == null:
-		_rubble_mat = MeshUtil.pbr_mat("rubble", Color.WHITE, 0.96, 0.0, 0.17, true, false)
+		_rubble_mat = MeshUtil.pbr_mat("rubble", Color(0.5, 0.45, 0.4), 0.96, 0.0, 0.17, true, false)
 	return _rubble_mat
 
 

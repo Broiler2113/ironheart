@@ -504,14 +504,14 @@ func test_r7_city_kit_fits_the_grid_and_props() -> void:
 		for piece: String in Building.KIT_PIECES + ["wall"]:
 			var mi := inst.find_child(piece, true, false) as MeshInstance3D
 			var pitched: bool = piece in ["eave", "slope", "ridge"]
-			assert_eq(mi != null, (kit == "house" or not pitched) if few.is_empty() else piece in few, "%s has %s" % [kit, piece])
+			assert_eq(mi != null, (kit in ["house", "cottage"] or not pitched) if few.is_empty() else piece in few, "%s has %s" % [kit, piece])
 			if mi == null:
 				continue
 			var box: AABB = mi.mesh.get_aabb()
 			var over: float = 0.81 if pitched else (0.66 if kit == "dam" else 0.21)  # eaves, a dam's piers, cornices
 			assert_lte(maxf(box.size.x, box.size.z), Building.KIT_CELL.x + over, "%s %s fits the cell (%s)" % [kit, piece, box.size])
 			assert_lte(box.size.y, Building.KIT_CELL.y + (3.2 if pitched else (1.1 if kit == "highway" else 0.7)), "%s %s height (%s)" % [kit, piece, box.size])
-			var most: int = 4800 if kit == "shed" else (1400 if kit == "house" and piece == "block" else 900 if kit == "tank" else 700)  # a shed's sheets have their ribs, a tank its railing
+			var most: int = 4800 if kit == "shed" else (1400 if kit in ["house", "cottage"] and piece == "block" else 900 if kit == "tank" else 700)  # a shed's sheets have their ribs, a tank its railing
 			assert_lte(_collect_nodes_and_tris(mi, {}), most, "%s %s tris" % [kit, piece])
 			# What kit_facade paints each corner as: 0 painted, 1 its own colour, 2 a house's wall, 3 a roof, 4 cast concrete.
 			var kinds: Dictionary = {}
@@ -523,7 +523,7 @@ func test_r7_city_kit_fits_the_grid_and_props() -> void:
 				assert_true(kinds.has(4), "dam %s is concrete (%s)" % [piece, kinds.keys()])
 			elif kit == "highway":
 				assert_true(kinds.keys().all(func(k: int) -> bool: return k in [0, 1, 4]), "highway %s (%s)" % [piece, kinds.keys()])
-			elif kit == "house":
+			elif kit in ["house", "cottage"]:
 				assert_true(kinds.has(3 if pitched else (1 if piece == "plate" else 2)), "house %s (%s)" % [piece, kinds.keys()])
 			else:
 				assert_true(kinds.keys().all(func(k: int) -> bool: return k in [0, 1]), "%s %s (%s)" % [kit, piece, kinds.keys()])
