@@ -1191,9 +1191,9 @@
     },
     {
       "id": "blood_set",
-      "name": "Blood decals, particle sprites and windshield blood",
+      "name": "Oil and acid marks, fluid sprites",
       "type": "texture",
-      "author": "ExileGL, PWL, TobiasM, overcrafted, Kenney (OpenGameArt.org); Lennart Demes (ambientCG); Rob Tuytel (Poly Haven)",
+      "author": "ExileGL, PWL, TobiasM, overcrafted, Kenney (OpenGameArt.org)",
       "license": "CC-BY-3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "source_name": "OpenGameArt.org",
@@ -3389,17 +3389,6 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "ambientCG",
       "source_url": "https://ambientcg.com/view?id=SurfaceImperfections013",
-      "approval": "approved"
-    },
-    {
-      "id": "ac_tiretracks001",
-      "name": "Tire Tracks 001 (decal)",
-      "type": "texture",
-      "author": "Lennart Demes (ambientCG)",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "source_name": "ambientCG",
-      "source_url": "https://ambientcg.com/view?id=TireTracks001",
       "approval": "approved"
     },
     {

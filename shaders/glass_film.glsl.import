@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dse0fjdnpyy4h"
+path="res://.godot/imported/glass_film.glsl-62fefff1014b3c0c1515c572a076c50c.res"
+
+[deps]
+
+source_file="res://shaders/glass_film.glsl"
+dest_files=["res://.godot/imported/glass_film.glsl-62fefff1014b3c0c1515c572a076c50c.res"]
+
+[params]
+

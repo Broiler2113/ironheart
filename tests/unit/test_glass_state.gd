@@ -24,66 +24,104 @@ func test_cracks_are_capped_and_the_smallest_grows() -> void:
 	assert_almost_eq(g.cracks[3].z, 0.4, 0.001)
 
 
-func test_wipe_clears_films_and_leaves_blood_streaks() -> void:
+## One drop of `r` m radius at `at` (m from the top left), straight on.
+func _drop(g: GlassState, at: Vector2, r: float) -> void:
+	g.film._drop(0, at, Vector2.ZERO, 1.0, r, 0.3, 7, GlassFilm.Fluid.BLOOD)
+
+
+func _run(g: GlassState, secs: float) -> void:
+	for i: int in roundi(secs * 30.0):
+		g.tick(1.0 / 30.0)
+
+
+func test_the_wiper_takes_what_is_fresh_and_the_washer_the_rest() -> void:
 	var g := GlassState.new()
-	g.splatter(&"blood", 0.6)
-	g.splatter(&"acid", 0.7)
-	g.splatter(&"acid", 0.7)
+	for i: int in 8:
+		_drop(g, Vector2(0.6 + 0.5 * i, 1.0), 0.006)
+	g.splatter(&"acid", 0.5)
 	g.splatter(&"dirt", 0.3)
 	g.splatter(&"dust", 0.5)
-	assert_eq(g.acid, 1.0, "films clamp at 1")
+	_run(g, 0.5)
+	assert_gt(g.acid, 0.0)
+	assert_gt(g.blood, 0.0)
 	assert_true(g.start_wipe())
-	assert_false(g.start_wipe(), "one sweep at a time")
-	g.tick(GlassState.WIPE_TIME * 0.5)
+	_run(g, GlassState.WIPE_TIME * 0.5)
 	assert_false(g.is_clean(), "still sweeping")
-	g.tick(GlassState.WIPE_TIME * 0.6)
-	assert_true(g.is_clean())
+	_run(g, GlassState.WIPE_TIME * 0.6)
+	assert_true(g.is_clean(), "all of it was fresh")
 	assert_eq(g.wipe, -1.0)
-	assert_almost_eq(g.streaks, 0.6 * GlassState.BLOOD_RESIDUE, 0.001)
-	assert_true(g.splats.is_empty(), "the wipe takes the splats")
-	assert_true(g.start_wipe(), "can wipe again")
+	_drop(g, Vector2(1.0, 1.0), 0.02)
+	var lay: float = g.film.covered()
+	_run(g, GlassFilm.DRIES.y + 1.0)
+	assert_gt(g.film.covered(), lay * 0.9, "it stays")
+	assert_true(g.start_wipe())
+	_run(g, GlassState.WIPE_TIME * 1.1)
+	assert_gt(g.film.covered(), lay * 0.9, "the dry blade does not get dried blood off")
+	assert_true(g.start_wipe())
+	assert_true(g.start_wipe(), "pressed again it washes")
+	assert_false(g.start_wipe(), "once")
+	_run(g, GlassState.WIPE_TIME * 2.2)
+	assert_eq(g.wipe, -1.0)
+	assert_almost_eq(g.film.covered(), 0.0, 0.0001, "nothing is left after that")
 
 
-func test_blood_lands_as_ageing_splats() -> void:
+func test_drops_join_and_run_down() -> void:
 	var g := GlassState.new()
-	g.splatter(&"blood", 0.5)
-	assert_eq(g.splats.size(), 3, "more blood, more splats")
-	for s: Vector4 in g.splats:
-		assert_true(s.x > 0.0 and s.x < 1.0 and s.y > 0.0 and s.y < 1.0, "on the glass")
-		assert_true(s.w >= 0.0 and s.w < GlassState.SPLAT_CELLS, "an atlas cell")
-	g.tick(5.0)
-	assert_eq(g.splat_ages()[0], 5.0, "ages drive the runs and drying in the shader")
-	for i: int in 20:
-		g.splatter(&"blood", 0.5)
-	assert_eq(g.splats.size(), GlassState.MAX_SPLATS, "the smallest give way")
-	assert_eq(g.splat_born.size(), g.splats.size())
-	assert_eq(g.splat_ways.size(), g.splats.size())
+	var small: float = 0.004
+	_drop(g, Vector2(1.0, 0.3), small)
+	assert_eq(g.film.running(), 0, "a small drop stays where it hit")
+	for i: int in 24:
+		_drop(g, Vector2(1.0, 0.3), small)
+	assert_eq(g.film.running(), 1, "many in one place become one that runs")
+	var lowest: float = 0.3
+	for i: int in 60:
+		g.tick(1.0 / 30.0)
+		for b: GlassFilm.Bead in g.film._beads:
+			lowest = maxf(lowest, b.at.y)
+	assert_gt(lowest, 0.4, "down (to %.2f m)" % lowest)
+	assert_gt(g.film.covered(), 0.0, "and its trail stays")
+
+
+func test_the_airflow_drives_it_up_and_out() -> void:
+	var g := GlassState.new()
+	g.film.panes[0].wind = Vector3(0.0, 0.0, 90.0)  # a dash straight ahead
+	_drop(g, Vector2(3.6, 0.5), 0.03)
+	assert_gt(g.film.running(), 0)
+	var from: Vector2 = g.film._beads[0].at
+	for i: int in 6:
+		g.tick(1.0 / 30.0)
+	if g.film.running() > 0:
+		assert_lt(g.film._beads[0].at.y, from.y, "up")
+		assert_gt(g.film._beads[0].at.x, from.x, "and away from the middle")
+
+
+func test_a_storm_leaves_something_to_see_through() -> void:
+	var g := GlassState.new()
+	for i: int in 60:
+		g.splatter(&"blood", 1.0)
+		g.tick(1.0 / 30.0)
+	_run(g, 1.0)
+	assert_gt(g.film.covered(0), 0.35, "a storm coats the window (%.2f)" % g.film.covered(0))
+	assert_lt(g.film.covered(0), GlassFilm.MOST + 0.1, "but not all of it (%.2f)" % g.film.covered(0))
+	assert_lte(g.film.running(), GlassFilm.BEADS)
 
 
 func test_a_wipe_leaves_what_lands_behind_the_blade() -> void:
 	var g := GlassState.new()
-	g.land(0, Vector2(0.9, 0.5), Vector3(0.0, 0.0, 1.0), 0.3)
+	_drop(g, Vector2(4.3, 1.0), 0.01)
 	g.start_wipe()  # it starts on the right and comes back there last
-	g.tick(GlassState.WIPE_TIME * 0.6)
-	var before: int = g.splats.size()
-	g.land(0, Vector2(0.1, 0.5), Vector3(0.0, 0.0, 1.0), 0.3)
-	var new: int = g.splats.size() - before
-	g.tick(GlassState.WIPE_TIME * 0.45)
+	_run(g, GlassState.WIPE_TIME * 0.75)
+	_drop(g, Vector2(0.5, 1.0), 0.01)
+	_run(g, GlassState.WIPE_TIME * 0.4)
 	assert_eq(g.wipe, -1.0)
-	assert_eq(g.splats.size(), new, "the blade had passed the left side when it landed")
-	assert_gt(g.blood, 0.0)
-	assert_lt(g.splats[0].x, 0.2)
+	var film: GlassFilm.Pane = g.film.panes[0]
+	assert_gt(film.cover[film.cell(Vector2(0.5, 1.0))], 0.0, "the blade had passed the left side when it landed")
+	assert_eq(film.cover[film.cell(Vector2(4.3, 1.0))], 0.0)
 
 
-func test_acid_and_dirt_splat_as_their_own_kind() -> void:
+func test_gore_off_washes_the_glass() -> void:
 	var g := GlassState.new()
-	g.splatter(&"acid", 0.3)
-	g.splatter(&"dirt", 0.1)
-	g.splatter(&"dust", 0.5)
-	var kinds: Array = g.splats.map(func(s: Vector4) -> StringName: return GlassState.SPLAT_KINDS[floori(s.w / float(GlassState.SPLAT_CELLS))])
-	assert_eq(kinds, [&"acid", &"acid", &"dirt"], "dust is a film alone")
-	g.splatter(&"blood", 0.4)
-	assert_eq(g.splats.size(), 6)
+	g.splatter(&"blood", 0.6)
+	_run(g, 0.3)
 	g.wash()
-	assert_eq(g.splats.size(), 3, "gore Off takes the blood alone")
-	assert_eq(g.blood, 0.0)
+	assert_almost_eq(g.blood, 0.0, 0.0001)

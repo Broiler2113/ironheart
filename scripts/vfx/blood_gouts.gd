@@ -22,7 +22,7 @@ const REACH: float = 110.0
 const HASTE: float = 70.0
 const LEAST: float = 0.3
 const AROUND := Vector2(1.3, 0.7)  ## how far (m) around the middle of the window it is thrown
-const SPRAY: float = 0.03  ## m3 of a parcel that reaches it
+const SPRAY: float = 0.0035  ## m3 of a parcel that reaches it
 const NEAR: float = 30.0  ## m from the cabin within which it may land on the mech
 const BOUND: float = 12.0  ## m before the glass from which on it is past the hull
 const FILM: float = 0.004  ## m of blood a surface holds before the rest runs
@@ -221,7 +221,7 @@ static func drag_of(size: float) -> float:
 ## How likely blood from `from` comes at the mech: less the farther it is, and
 ## the bloodier its window already is.
 func _near(mech: Mech, from: Vector3) -> float:
-	var room: float = 1.0 - float(mech.cockpit.glass_state.splats.size()) / GlassState.MAX_SPLATS
+	var room: float = 1.0 - mech.cockpit.glass_state.blood
 	return room * maxf(1.0 - mech.cockpit.global_position.distance_to(from) / REACH, 0.0)
 
 
@@ -348,7 +348,7 @@ func _probed_process(delta: float) -> void:
 		if _down[i] == 0 and cab:
 			var at: Vector3 = _at(i, age)
 			if cab.global_position.distance_squared_to(at) < NEAR * NEAR:
-				_meet_mech(i, mech, _at(i, maxf(age - delta, 0.0)), at, cabin)
+				_meet_mech(i, mech, _at(i, maxf(age - delta, 0.0)), at, cabin, delta)
 	while _live < MAX and not _waiting.is_empty():
 		_add(_waiting.pop_front() as Array)
 		top = MAX
@@ -386,7 +386,7 @@ func _fly(i: int, age: float) -> void:
 
 ## Its way over the last frame, `a` to `b`: across a pane it lands there,
 ## else on whatever of the hull it meets.
-func _meet_mech(i: int, mech: Mech, a: Vector3, b: Vector3, cabin: Transform3D) -> void:
+func _meet_mech(i: int, mech: Mech, a: Vector3, b: Vector3, cabin: Transform3D, delta: float) -> void:
 	var from: Vector3 = _cabin_was * a
 	var to: Vector3 = cabin * b
 	for k: int in mech.cockpit.glass_regions.size():
@@ -394,7 +394,8 @@ func _meet_mech(i: int, mech: Mech, a: Vector3, b: Vector3, cabin: Transform3D) 
 		var at: Vector3 = pane.crossing(from, to)
 		if at.z <= 1.0:
 			if not pane.shattered:
-				mech.cockpit.splash(k, Vector2(at.x, at.y), (to - from) * pane.local_basis, _size[i] * 2.0)
+				mech.cockpit.splash(k, Vector2(at.x, at.y), (to - from) * pane.local_basis / maxf(delta, 0.001), _size[i],
+					_stray[i] * apart(_drag[i], _time - _born[i]), _seed[i])
 			on_mech += _volume[i]
 			_row(i, Plane(mech.cockpit.global_basis.z * -1.0, a))
 			_end(i)

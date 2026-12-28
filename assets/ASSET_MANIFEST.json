@@ -1853,11 +1853,6 @@
       ],
       "modifications": "None (raw source files).",
       "used_in_slots": [
-        "vfx.blood_puff",
-        "vfx.blood_spray",
-        "vfx.blood_mist",
-        "vfx.wound_ooze",
-        "vfx.blood_fountain",
         "vfx.oil_spray"
       ],
       "approval": "approved",
@@ -1886,11 +1881,6 @@
       ],
       "modifications": "None (raw source files).",
       "used_in_slots": [
-        "vfx.blood_puff",
-        "vfx.blood_spray",
-        "vfx.blood_mist",
-        "vfx.wound_ooze",
-        "vfx.blood_fountain",
         "vfx.oil_spray"
       ],
       "approval": "approved",
@@ -1913,11 +1903,6 @@
       ],
       "modifications": "None (raw source files).",
       "used_in_slots": [
-        "vfx.blood_puff",
-        "vfx.blood_spray",
-        "vfx.blood_mist",
-        "vfx.wound_ooze",
-        "vfx.blood_fountain",
         "vfx.oil_spray"
       ],
       "approval": "approved",
@@ -1940,11 +1925,6 @@
       ],
       "modifications": "None (raw source files).",
       "used_in_slots": [
-        "vfx.blood_puff",
-        "vfx.blood_spray",
-        "vfx.blood_mist",
-        "vfx.wound_ooze",
-        "vfx.blood_fountain",
         "vfx.oil_spray"
       ],
       "approval": "approved",
@@ -1967,11 +1947,6 @@
       ],
       "modifications": "None (raw source files).",
       "used_in_slots": [
-        "vfx.blood_puff",
-        "vfx.blood_spray",
-        "vfx.blood_mist",
-        "vfx.wound_ooze",
-        "vfx.blood_fountain",
         "vfx.oil_spray"
       ],
       "approval": "approved",
@@ -1980,32 +1955,24 @@
     },
     {
       "id": "blood_set",
-      "name": "Blood decals, particle sprites and windshield blood",
+      "name": "Oil and acid marks, fluid sprites",
       "type": "texture",
       "source_name": "OpenGameArt.org",
       "source_url": "https://opengameart.org/content/blood-splatter",
-      "author": "ExileGL, PWL, TobiasM, overcrafted, Kenney (OpenGameArt.org); Lennart Demes (ambientCG); Rob Tuytel (Poly Haven)",
+      "author": "ExileGL, PWL, TobiasM, overcrafted, Kenney (OpenGameArt.org)",
       "license": "CC-BY-3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "date_downloaded": "2026-12-21",
-      "sha256": "c3d0f9e03c76dcc8c8f27ad3cf0413ce658971816949f7185e2b1fa9209ff18b",
+      "sha256": "e04390a8208943b97f40f8fb1bc0d7d1d0716429596882a9674e94d9c28913f0",
       "local_paths": [
-        "assets/textures/blood/glass_run.png",
-        "assets/textures/blood/glass_smear.png",
         "assets/textures/blood/p_burst.png",
         "assets/textures/blood/p_burst_n.png",
         "assets/textures/blood/p_drops.png",
         "assets/textures/blood/p_drops_n.png",
-        "assets/textures/blood/p_fine.png",
-        "assets/textures/blood/p_fine_n.png",
         "assets/textures/blood/p_mist.png",
         "assets/textures/blood/p_mist_n.png",
         "assets/textures/blood/p_splash.png",
         "assets/textures/blood/p_splash_n.png",
-        "assets/textures/blood/p_star.png",
-        "assets/textures/blood/p_star_n.png",
-        "assets/textures/blood/p_strands.png",
-        "assets/textures/blood/p_strands_n.png",
         "assets/textures/blood/pool_00.png",
         "assets/textures/blood/pool_00_n.png",
         "assets/textures/blood/pool_01.png",
@@ -2014,14 +1981,6 @@
         "assets/textures/blood/pool_02_n.png",
         "assets/textures/blood/pool_03.png",
         "assets/textures/blood/pool_03_n.png",
-        "assets/textures/blood/run_00.png",
-        "assets/textures/blood/run_00_n.png",
-        "assets/textures/blood/run_01.png",
-        "assets/textures/blood/run_01_n.png",
-        "assets/textures/blood/run_02.png",
-        "assets/textures/blood/run_02_n.png",
-        "assets/textures/blood/run_03.png",
-        "assets/textures/blood/run_03_n.png",
         "assets/textures/blood/splat_00.png",
         "assets/textures/blood/splat_00_n.png",
         "assets/textures/blood/splat_01.png",
@@ -2049,31 +2008,10 @@
         "assets/textures/blood/splat_12.png",
         "assets/textures/blood/splat_12_n.png",
         "assets/textures/blood/splat_13.png",
-        "assets/textures/blood/splat_13_n.png",
-        "assets/textures/blood/splats.png",
-        "assets/textures/blood/streak_00.png",
-        "assets/textures/blood/streak_00_n.png",
-        "assets/textures/blood/streak_01.png",
-        "assets/textures/blood/streak_01_n.png",
-        "assets/textures/blood/streak_02.png",
-        "assets/textures/blood/streak_02_n.png",
-        "assets/textures/blood/streak_03.png",
-        "assets/textures/blood/streak_03_n.png",
-        "assets/textures/blood/streak_04.png",
-        "assets/textures/blood/streak_04_n.png",
-        "assets/textures/blood/streak_05.png",
-        "assets/textures/blood/streak_05_n.png",
-        "assets/textures/blood/streak_06.png",
-        "assets/textures/blood/streak_06_n.png",
-        "assets/textures/blood/street.png"
+        "assets/textures/blood/splat_13_n.png"
       ],
-      "modifications": "tools/fetch_blood.py: all blood is PWL's splats, upscaled with clean edges, turned to the way they fly, laid over one another and strewn with their own single drops: a distance field atlas (splats, 4x4), decals (splats, streaks, runs down walls, pools fattened) and sprites for the air (strands, stars, fine drops), as a grey shade with alpha (the BloodProfile colour tints them) and a normal map of the liquid's edge. Water, oil and acid: TobiasM's splat (burst), single drops cut from ExileGL's sheet (4x4, long axis along the velocity), Kenney's white puffs without their rims (mist, 4x4), overcrafted's splash frames (3x2 flipbook). Windshield: PWL's loose drips (runs) and Leaking 001's streaks cut clean (the wiper's smear), distance fields too. Streets: the pools and splats again, smears of PWL's long splats and Leaking 001's streaks, tyre tracks from Tire Tracks 001's height map, shreds of Leather Red 02 on splats.",
+      "modifications": "tools/fetch_blood.py: the marks of oil and acid are PWL's splats, upscaled with clean edges, laid over one another and strewn with their own single drops, pools fattened, as a grey shade with alpha (the FluidProfile colour tints them) and a normal map of the liquid's edge. Sprites: TobiasM's splat (burst), single drops cut from ExileGL's sheet (4x4, long axis along the velocity), Kenney's white puffs without their rims (mist, 4x4), overcrafted's splash frames (3x2 flipbook).",
       "used_in_slots": [
-        "vfx.blood_puff",
-        "vfx.blood_spray",
-        "vfx.blood_mist",
-        "vfx.wound_ooze",
-        "vfx.blood_fountain",
         "vfx.oil_spray"
       ],
       "approval": "approved",
@@ -2083,10 +2021,7 @@
         "oga_blood_pwl",
         "oga_blood_tobiasm",
         "oga_blood_overcrafted",
-        "ac_leaking001",
-        "ac_tiretracks001",
-        "oga_smoke_kenney",
-        "ph_leather_red_02"
+        "oga_smoke_kenney"
       ]
     },
     {
@@ -2121,11 +2056,6 @@
       ],
       "modifications": "None (raw source files).",
       "used_in_slots": [
-        "vfx.blood_puff",
-        "vfx.blood_spray",
-        "vfx.blood_mist",
-        "vfx.wound_ooze",
-        "vfx.blood_fountain",
         "vfx.oil_spray"
       ],
       "approval": "approved",
@@ -8337,33 +8267,6 @@
         "biome.dam.kit",
         "biome.tundra.kit",
         "biome.volcanic.kit"
-      ],
-      "approval": "approved",
-      "provenance": "sourced",
-      "derived_from": []
-    },
-    {
-      "id": "ac_tiretracks001",
-      "name": "Tire Tracks 001 (decal)",
-      "type": "texture",
-      "source_name": "ambientCG",
-      "source_url": "https://ambientcg.com/view?id=TireTracks001",
-      "author": "Lennart Demes (ambientCG)",
-      "license": "CC0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "date_downloaded": "2026-12-24",
-      "sha256": "5fe21659c7fce5c56625c49f6a8c8c8003acd0a66322fabc40c7ac5954b34d1b",
-      "local_paths": [
-        "assets/_source/ac_tiretracks001/TireTracks001_1K-JPG_Displacement.jpg"
-      ],
-      "modifications": "None (raw source files).",
-      "used_in_slots": [
-        "vfx.blood_puff",
-        "vfx.blood_spray",
-        "vfx.blood_mist",
-        "vfx.wound_ooze",
-        "vfx.blood_fountain",
-        "vfx.oil_spray"
       ],
       "approval": "approved",
       "provenance": "sourced",

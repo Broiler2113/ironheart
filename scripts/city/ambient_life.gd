@@ -14,7 +14,6 @@ extends Node3D
 
 const CIVILIAN: String = "res://assets/models/ambient/civilian.glb"
 const POSES: PackedStringArray = ["walk_0", "walk_1", "walk_2", "walk_3", "run_0", "run_1", "run_2", "run_3", "down"]
-const SPATTER: String = "res://assets/textures/blood/splat_00.png"
 const CRACKS: String = "res://assets/textures/vfx/glass_cracks.png"
 const MAX_STEP: float = 0.1  ## a long frame (loading, a hitch) slows the streets, not teleports them
 const NEAR: float = 120.0  ## m: nearer than this they are drawn whole
@@ -408,7 +407,6 @@ static func _car_meshes(cfg: AmbientConfig) -> Array[ArrayMesh]:
 		mat.set_shader_parameter(&"cars", ImageTexture.create_from_image(img))
 		mat.set_shader_parameter(&"paints", cfg.car_colors)
 		mat.set_shader_parameter(&"gore", VfxManager.gore_scale())
-		mat.set_shader_parameter(&"blood_tex", load(SPATTER))
 		mat.set_shader_parameter(&"crack_tex", load(CRACKS))
 		mat.set_shader_parameter(&"blood", FluidProfile.get_profile(&"blood").venous)
 		mats.append(mat)
@@ -489,7 +487,6 @@ static func _people_mesh(cfg: AmbientConfig, far: String) -> ArrayMesh:
 	mat.set_shader_parameter(&"run_rate", cfg.run_rate)
 	mat.set_shader_parameter(&"styles", _styles(cfg))
 	mat.set_shader_parameter(&"gore", VfxManager.gore_scale())
-	mat.set_shader_parameter(&"blood_tex", load(SPATTER))
 	mat.set_shader_parameter(&"blood", FluidProfile.get_profile(&"blood").venous)
 	var mesh := base.duplicate() as ArrayMesh
 	mesh.surface_set_material(0, mat)

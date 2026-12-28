@@ -47,9 +47,6 @@ const BLOOD_DIR: String = "res://assets/textures/blood/"
 ## particle keeps one random frame), alpha scissor (else blended), stretched
 ## along its velocity (a tall quad facing the camera, else a billboard)]
 const SPRITES: Dictionary = {
-	&"strands": ["p_strands", 4, 4, false, true, true],  # blood: cut from the same drawings as its decals
-	&"star": ["p_star", 2, 2, false, false, false],
-	&"fine": ["p_fine", 4, 4, false, false, false],
 	&"drops": ["p_drops", 4, 4, false, true, true],  # water, oil and acid
 	&"burst": ["p_burst", 1, 1, false, false, false],
 	&"sheet": ["p_burst", 1, 1, false, false, true],  # water thrown up

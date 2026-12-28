@@ -3,12 +3,12 @@ shader_type spatial;
 // the paint; a gun's muzzle glows with its heat. Damage marks (spec v2 14) are
 // in object space: dents and cracks darken the surface and tilt it toward the
 // bowl's middle, scorches darken and roughen it, chips knock the paint off to
-// bare metal, cracks draw dark lines, blood lies on it as it is drawn on the
-// glass.
+// bare metal, cracks draw dark lines, blood lies on it in the shapes
+// its drops leave everywhere (blood_shapes.gdshaderinc) and runs down.
 
 #include "res://shaders/rim_light.gdshaderinc"
 #include "res://shaders/caustics.gdshaderinc"
-#include "res://shaders/blood.gdshaderinc"
+#include "res://shaders/blood_shapes.gdshaderinc"
 
 global uniform float weather_wetness;
 
@@ -73,22 +73,33 @@ void fragment() {
 		vec3 q = obj_pos + marks[i].xyz * 1.7;
 		float f = 1.0 - smoothstep(r * (0.4 + 0.4 * noise(q * 3.0)), r * 1.5, d);
 		if (t == 5) {
-			// Blood: a splash on the face it met, running down it if it stands.
+			// Blood: what a parcel's biggest drops left on the face it met,
+			// running down it if it stands.
 			vec3 an = abs(obj_n);
 			bool lies = an.y > max(an.x, an.z);
-			vec2 e = (lies ? o.xz : vec2(an.x > an.z ? o.z : o.x, -o.y)) / (r * 2.5);
-			float turn = hash(marks[i].xyz * 3.1);
-			float px = texel / (r * 2.5);
-			vec2 way = vec2(cos(turn * 6.28318), sin(turn * 6.28318));
-			float m = splat_at(floor(turn * 7.99), vec2(dot(e, way), dot(e, vec2(-way.y, way.x))), px);
-			for (int k = 0; k < (lies ? 0 : 2); k++) {
-				float hk = hash(marks[i].xyz * 5.3 + float(k));
-				m = max(m, drip_at(floor(hk * 3.99), e - vec2((float(k) - 0.5) * 0.24, 0.05), 0.35 + hk, 0.06 + 0.05 * hk, px));
+			vec2 e = lies ? o.xz : vec2(an.x > an.z ? o.z : o.x, -o.y);
+			uint seed = uint(hash(marks[i].xyz * 3.1) * 60000.0);
+			float inside = -1.0;
+			float thick = 0.0;
+			for (int k = 0; k < 7; k++) {
+				vec4 g = blood_drop(seed, k);
+				vec2 at = g.xy * r * 1.5;
+				float wide = r * 0.3 * g.w;
+				vec2 c = blood_splash(e - at, wide, 1.0 + 0.8 * blood_rand(seed, uint(k)), 0.6, blood_hash(seed + uint(k)), texel);
+				if (!lies && g.w > 0.9) {
+					float len = r * (0.8 + 2.4 * blood_rand(seed, 30u + uint(k)));
+					float s = clamp((e.y - at.y) / len, 0.0, 1.0);
+					float stem = wide * mix(0.3, 0.16, s) * (0.8 + 0.4 * noise(vec3(at, (e.y - at.y) * 5.0)));
+					float x = e.x - at.x - (noise(vec3(at.x * 9.0, at.y, (e.y - at.y) * 2.2)) - 0.5) * wide * 0.9;
+					float drop = wide * 0.3 - length(vec2(x, (e.y - at.y - len) * 0.7));
+					inside = max(inside, max(e.y > at.y ? stem - length(vec2(x, max(e.y - at.y - len, 0.0))) : -1.0, drop));
+				}
+				inside = max(inside, c.x);
+				thick = max(thick, c.y);
 			}
-			float soft = blood_edge(px);
-			float fb = smoothstep(0.5 - soft, 0.5 + soft, m);
-			col = mix(col, blood, fb * 0.97);
-			rough = mix(rough, 0.25, fb);
+			float fb = smoothstep(-texel, texel, inside);
+			col = mix(col, blood * mix(1.0, 0.45, smoothstep(0.0, 0.12 * r, inside) * (0.5 + 0.5 * thick)), fb * 0.97);
+			rough = mix(rough, 0.22, fb);
 			metal = mix(metal, 0.0, fb);
 		} else if (t == 1) {
 			col = mix(col, vec3(0.035, 0.03, 0.028), f * 0.9);

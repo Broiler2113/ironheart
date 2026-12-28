@@ -104,7 +104,6 @@ var cursor := Vector2(0.5, 0.75)
 var hover: PanelControl = null
 
 var _glass_mat: ShaderMaterial = null
-var _splat_count: int = 0
 var _cracks_hash: int = 0
 var _lamps: Array[BaseMaterial3D] = []
 var _hangers: Array[Node3D] = []
@@ -369,16 +368,11 @@ func _build_glass_regions_from_def() -> void:
 	_glass_mat.shader = load("res://shaders/cockpit_glass.gdshader") as Shader
 	_glass_mat.set_shader_parameter(&"in_front", IN_FRONT)
 	_glass_mat.render_priority = Material.RENDER_PRIORITY_MAX  # over the smoke outside
-	_glass_mat.set_shader_parameter(&"residue", GlassState.BLOOD_RESIDUE)
 	var blood: FluidProfile = FluidProfile.get_profile(&"blood")
 	for k: String in ["fresh", "venous", "dried"]:
 		_glass_mat.set_shader_parameter(StringName("blood_" + k), blood.get(k))
 	_glass_mat.set_shader_parameter(&"venous_time", blood.venous_time)
 	_glass_mat.set_shader_parameter(&"dry_time", blood.dry_time)
-	_glass_mat.set_shader_parameter(&"wipe_time", GlassState.WIPE_TIME)
-	_glass_mat.set_shader_parameter(&"splat_tex", load("res://assets/textures/blood/splats.png"))
-	_glass_mat.set_shader_parameter(&"run_tex", load("res://assets/textures/blood/glass_run.png"))
-	_glass_mat.set_shader_parameter(&"smear_tex", load("res://assets/textures/blood/glass_smear.png"))
 	if ResourceLoader.exists("res://assets/textures/vfx/glass_scratches.png"):
 		_glass_mat.set_shader_parameter(&"scratch_tex", load("res://assets/textures/vfx/glass_scratches.png"))
 		_glass_mat.set_shader_parameter(&"frost_tex", load("res://assets/textures/vfx/glass_frost_mask.png"))
@@ -407,6 +401,10 @@ func _build_glass_regions_from_def() -> void:
 		_attach_glass_region(region)
 	if not glass_regions.is_empty():
 		glass = glass_regions[0].glass_mesh
+		var sizes: Array[Vector2] = []
+		sizes.assign(glass_regions.map(func(r: GlassRegion) -> Vector2: return r.size))
+		glass_state.film.use(sizes, true)
+		_glass_mat.set_shader_parameter(&"film", glass_state.film.shown)
 
 
 ## Damages the glass pane nearest to `hit_world` (shattering removes HUD on that pane).
@@ -453,7 +451,6 @@ func _attach_glass_region(region: GlassRegion) -> void:
 	region.glass_mesh = g_mesh
 	region.glass_mat = _glass_mat
 	glass_regions.append(region)
-	glass_state.panes.assign(glass_regions.map(func(r: GlassRegion) -> Vector2: return r.size))
 
 
 func _add_angled_screen(kind: int, pos: Vector3, sz: Vector2) -> void:
@@ -714,6 +711,7 @@ func _probed_process(delta: float) -> void:
 	var eye: Vector3 = to_global(eye_position)
 	RenderingServer.global_shader_parameter_set(&"pilot_at", Vector4(eye.x, eye.y, eye.z, 1.0))  # MasterOrganic: stays out
 	RenderingServer.global_shader_parameter_set(&"pilot_ahead", -global_basis.z)
+	_blow_on_glass()
 	glass_state.tick(delta)
 	hud_glitch_pulse = move_toward(hud_glitch_pulse, 0.0, delta * 3.5)
 	screen_jitter = move_toward(screen_jitter, 0.0, delta * 5.0)
@@ -743,22 +741,9 @@ func _probed_process(delta: float) -> void:
 			packed.resize(GlassState.MAX_CRACKS)
 			_glass_mat.set_shader_parameter(&"cracks", packed)
 			_glass_mat.set_shader_parameter(&"crack_count", g.cracks.size())
-		_glass_mat.set_shader_parameter(&"blood", g.blood)
-		if not g.splats.is_empty() or _splat_count > 0:
-			_splat_count = g.splats.size()
-			var sp: Array[Vector4] = g.splats.duplicate()
-			sp.resize(GlassState.MAX_SPLATS)
-			var ways: Array[Vector4] = g.splat_ways.duplicate()
-			ways.resize(GlassState.MAX_SPLATS)
-			var ages: PackedFloat32Array = g.splat_ages()
-			ages.resize(GlassState.MAX_SPLATS)
-			_glass_mat.set_shader_parameter(&"splats", sp)
-			_glass_mat.set_shader_parameter(&"splat_way", ways)
-			_glass_mat.set_shader_parameter(&"splat_age", ages)
-			_glass_mat.set_shader_parameter(&"splat_count", _splat_count)
+		_glass_mat.set_shader_parameter(&"now", g.film.time)
 		_glass_mat.set_shader_parameter(&"dirt", g.dirt)
 		_glass_mat.set_shader_parameter(&"dust", g.dust)
-		_glass_mat.set_shader_parameter(&"streaks", g.streaks)
 		_glass_mat.set_shader_parameter(&"wet", g.wet)
 		_glass_mat.set_shader_parameter(&"frost", g.frost)
 		_glass_mat.set_shader_parameter(&"wipe", g.wipe)
@@ -870,13 +855,28 @@ func apply_cockpit_impact(flash_color: Color, flash_energy: float, flash_duratio
 
 # --- what lands on the glass ---------------------------------------------------------
 
-## A gout of blood `size` m thick reaches pane `k`, `at` from its middle (m,
-## y up), flying `way` (the pane's space).
-func splash(k: int, at: Vector2, way: Vector3, size: float) -> void:
-	var pane: Vector2 = glass_regions[k].size
-	glass_state.land(k, Vector2(at.x / pane.x + 0.5, 0.5 - at.y / pane.y), way, size)
-	AudioManager.play(&"glass_splat", size)
-	_kick(Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * size)
+## A parcel of blood reaches pane `k`, its middle `at` from the pane's (m, y
+## up), at `way` m/s (the pane's space), its drops `size` m thick and `spread`.
+func splash(k: int, at: Vector2, way: Vector3, size: float, spread: float, seed_of: int) -> void:
+	var pane: GlassRegion = glass_regions[k]
+	glass_state.film.land(k, Vector2(pane.size.x * 0.5 + at.x, pane.size.y * 0.5 - at.y), way, size, spread, seed_of,
+		(global_basis * pane.local_basis).orthonormalized().inverse())
+	AudioManager.play(&"glass_splat", size * 4.0)
+	_kick(Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * size * 4.0)
+
+
+## What pushes on what runs down the windows: its weight and the airflow.
+func _blow_on_glass() -> void:
+	var film: GlassFilm = glass_state.film
+	film.flows = Settings.gore == Settings.Gore.FULL
+	film.jolt = 1.0 if mech.jets.active else 0.0
+	var air: Vector3 = Vector3(WeatherManager.wind.x, 0.0, WeatherManager.wind.y) - mech.get_real_velocity()
+	for k: int in film.panes.size():
+		var turn: Basis = (global_basis * glass_regions[k].local_basis).orthonormalized().inverse()
+		var down: Vector3 = turn * Vector3.DOWN
+		var wind: Vector3 = turn * air
+		film.panes[k].push = Vector2(down.x, -down.y)
+		film.panes[k].wind = Vector3(wind.x, -wind.y, wind.z)
 
 
 func _splatter(kind: StringName, amount: float) -> void:

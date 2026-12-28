@@ -233,8 +233,9 @@ severed and attacking parts, the weapons you carry with dials for heat,
 shield, jets and overdrive, and the pilot's heartbeat. The HUD on the glass
 adds a compass with the monster's bearing, arrows for incoming
 attacks, the objective and comms subtitles. The windshield cracks where
-hits land and collects blood, acid, dirt and dust; the wipers (B) clear the
-fluids but leave blood streaks. The interior lights turn amber on a
+hits land and collects blood, acid, dirt and dust; the wipers (B) smear
+them away and leave streaks, a second press during the sweep turns on the washer,
+which takes even dried blood. The interior lights turn amber on a
 warning, flash red when the mech is in danger and flicker with a reactor
 leak. Damaged sensors make the HUD glitch and the radar noisy; destroyed
 ones blank the radar. An EMP drops the screens to static.

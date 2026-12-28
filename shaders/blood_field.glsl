@@ -73,7 +73,6 @@ vec2 splat(Mark m, vec3 r) {
 		return vec2(0.0);
 	}
 	float drawn = min(slant, 6.0);
-	float tail = clamp((drawn - 1.15) / 2.5, 0.0, 1.0);
 	vec2 sum = vec2(0.0);
 	for (int k = 0; k < int(m.b.z); k++) {
 		vec4 g = blood_drop(seed, k);
@@ -86,29 +85,8 @@ vec2 splat(Mark m, vec3 r) {
 		if (abs(e.x) > len * 3.0 + 1.0 || abs(e.y) > wide * 3.0 + 1.0) {
 			continue;
 		}
-		vec2 q = vec2(e.x / len, e.y / wide);
-		q.x /= q.x > 0.0 ? 1.0 + 0.7 * tail : 1.0;  // the point is ahead, the round end behind
-		q.y /= 1.0 - 0.6 * tail * smoothstep(0.0, 1.0, q.x);
-		float l = length(q);
-		uint own = blood_hash(seed * 64u + uint(k) + 7u);
-		// Rays shoot out of what comes down hard.
-		float turn = atan(q.y, q.x) / 6.28318 + 0.5;
-		float many = 9.0 + floor(8.0 * blood_rand(own, 1u));
-		float i = floor(turn * many);
-		float f = turn * many - i;
-		float ray = mix(blood_rand(own, 20u + uint(i)), blood_rand(own, 20u + uint(mod(i + 1.0, many))), f * f * (3.0 - 2.0 * f));
-		float rim = 0.86 + 0.16 * ray + fierce * (1.0 - tail) * ray * ray * ray * 1.1;
-		float inside = (rim - l) * wide;
-		if (wide > 2.0 * job.corner.w) {  // and drops leap out ahead of the rays
-			for (uint j = 0u; j < 5u; j++) {
-				float a = 6.28318 * blood_rand(own, 40u + j);
-				float out_r = 1.25 + 1.3 * blood_rand(own, 50u + j) * (0.4 + fierce);
-				vec2 leap = vec2(cos(a) + 0.9 * tail, sin(a)) * out_r;
-				inside = max(inside, wide * (0.07 + 0.2 * blood_rand(own, 60u + j)) - length((q - leap) * vec2(wide * mix(1.0, drawn, 0.5), wide)));
-			}
-		}
-		float high = m.b.y * (sqrt(max(1.0 - l * l, 0.0)) + 0.5 * fierce * exp(-pow((l - 0.8) * 7.0, 2.0)));
-		sum = vec2(max(sum.x, edge(inside)), sum.y + high * min(wide * 2.0, 1.0));
+		vec2 c = blood_splash(e, wide, drawn, fierce, blood_hash(seed * 64u + uint(k) + 7u), job.corner.w);
+		sum = vec2(max(sum.x, edge(c.x)), sum.y + m.b.y * c.y * min(wide * 2.0, 1.0));
 	}
 	// The finest of it lies as a dusting, which the overlay breaks up into specks.
 	float dust = far / (spread * 0.8 + size * 4.0);

@@ -293,13 +293,16 @@ func test_a_gout_lands_on_the_glass_where_it_crosses_it() -> void:
 	assert_true(cab.glass_state.is_clean())
 	await wait_seconds(1.3)
 	GameState.mech = was
-	assert_false(cab.glass_state.splats.is_empty(), "it lands on the glass")
-	if not cab.glass_state.splats.is_empty():
-		var s: Vector4 = cab.glass_state.splats[0]
-		assert_almost_eq((s.x - 0.5) * pane.size.x, 0.6, 0.1, "right where it came in")
-		assert_almost_eq((0.5 - s.y) * pane.size.y, -0.3, 0.1)
-		assert_eq(cab.glass_state.splat_ways[0].w, 0.0, "on that pane")
-		assert_gt(cab.glass_state.splat_ways[0].y, 0.0, "drawn out downwards, the way it fell")
+	var film: GlassFilm = cab.glass_state.film
+	assert_gt(film.covered(0), 0.0, "it lands on the glass")
+	var middle := Vector2.ZERO
+	var sum: float = 0.0
+	for c: int in film.panes[0].cover.size():
+		middle += Vector2(c % film.panes[0].nx + 0.5, floorf(c / float(film.panes[0].nx)) + 0.5) * GlassFilm.CELL * film.panes[0].cover[c]
+		sum += film.panes[0].cover[c]
+	middle /= sum
+	assert_almost_eq(middle.x - pane.size.x * 0.5, 0.6, 0.35, "round where its middle came in")
+	assert_gt(middle.y - pane.size.y * 0.5, 0.0, "in the lower half")
 	assert_almost_eq(g.on_mech, 0.3, 0.001)
 
 
@@ -322,3 +325,13 @@ func test_no_drawn_splats() -> void:
 		assert_false(src.is_empty(), f)
 		for art: String in ["res://assets", "\"splat", "\"streak", "\"pool\"", "&\"strands\", \"fluid", "&\"fine\""]:
 			assert_false(src.contains(art), "%s uses %s" % [f, art])
+
+
+## Spec v2.9 4.1: blood is drops, never somebody's drawing of a splat.
+func test_no_shader_samples_a_picture_of_blood() -> void:
+	for f: String in DirAccess.get_files_at("res://shaders"):
+		if f.get_extension() in ["gdshader", "gdshaderinc", "glsl"]:
+			for line: String in FileAccess.get_file_as_string("res://shaders/" + f).split("\n"):
+				var low: String = line.to_lower()
+				assert_false("sampler" in low and "uniform" in low and ("blood" in low.get_slice(";", 0) or "splat" in low.get_slice(";", 0)), "%s: %s" % [f, line])
+	assert_false(VfxManager.FLUID_DECALS.has(&"blood"))

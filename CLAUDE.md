@@ -272,13 +272,13 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   over a glowing heart) and `mouth` (cut lips, fangs, tongue, spit) are parts
   modelled in Sculta. A piece wears the organic material its slot in
   `KaijuModel.materials` names.
-- P5d Q3 gore v2: blood comes from the sourced `blood_set`
-  (`tools/fetch_blood.py`, `assets/textures/blood/`) tinted by `FluidProfile`
-  (`data/vfx/blood_profile.tres`, `oil_profile.tres`: fresh, venous, dried
-  colour and gloss by age). Organic effects are lit sprite layers (atlas
+- P5d Q3 gore v2: a `FluidProfile` (`data/vfx/blood_profile.tres`,
+  `oil_profile.tres`: fresh, venous, dried colour and gloss by age) colours
+  blood, oil and acid; the sprites of the last two and of water come from
+  `tools/fetch_blood.py` (`assets/textures/blood/`). Organic effects are lit sprite layers (atlas
   frames or a flipbook; drops are velocity-stretched quads drawn by
   `particle_streak.gdshader`) whose `splash` layers burst on collision with a
-  camera-following heightfield; fluid decals pick a splat, streak or pool
+  camera-following heightfield; oil and acid decals pick a splat or pool
   variant with its normal map and dry (`VfxManager._dry`); Reduced drops
   `EffectLibrary.GIBS` and halves particles; decal caps 80 / 200 / 400 /
   600. MasterOrganic layers wounds (fat,
@@ -417,9 +417,15 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   a wound that bleeds until it clots or is empty. Kaiju and crowds bleed (the
   user's word against the spec), machines never. All blood is one dark colour
   (`blood_profile.tres`). Look at it in `scenes/dev/blood_lab.tscn`.
-  On the mech: `Mech.splash_blood` (a BLOOD damage mark that runs down the
-  plate) and `GlassState.land` where a parcel crosses a pane; nothing else
-  may put blood on the glass.
+  On the mech: `Mech.splash_blood` (a BLOOD damage mark, drawn by
+  `armor_plate` in the same shapes) and, where a parcel crosses a pane,
+  `Cockpit.splash` -> `GlassFilm.land`; nothing else may put blood on the
+  glass. `GlassFilm` (`GlassState.film`) keeps 5 cm cells and running beads per
+  pane on the CPU (all that rules and tests read) and paints the picture on
+  the GPU (`glass_film.glsl`): drops join, run with gravity and the airflow,
+  dry; the wiper smears what is fresh, a second press during the sweep washes.
+  A change of `blood_shapes.gdshaderinc` does not reimport the two `.glsl`
+  files that include it: delete their `.godot/imported/*.glsl-*` first.
   `Monster.spray_scale()` (height / 40 m) sizes them; weak points spray
   exit wounds, heavy flesh hits fans, severings jets + curtain + chunks
   (Large: a storm too), deaths jets + curtain + mist (Large: a storm).
@@ -694,8 +700,8 @@ script, scene and resource so they all get parsed.
 - Cockpit: `Cockpit` builds the interior, the console screens
   (`CockpitScreen` in SubViewports; each gathers `data` from the live game
   and draws only that, so tests read what is on screen) and the windshield
-  (`GlassState` holds cracks, films and the wiper; `cockpit_glass` shader
-  draws it). Lighting follows `MechIntegrity.alert()`. Comms lines come from
+  (`GlassState` holds cracks, films and the wiper, its `film` what sticks to
+  the glass; the `cockpit_glass` shader draws both). Lighting follows `MechIntegrity.alert()`. Comms lines come from
   `Comms` + `data/comms/comms_script.tres` through `Events.comms`.
 - Performance: a model's pieces are merged by `MeshUtil.from_scene`.
   Effects are prewarmed behind the `LoadingScreen` (`VfxManager.prewarm`). Medium is

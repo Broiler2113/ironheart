@@ -1093,13 +1093,10 @@ S9 / Q7 / R10. Versions restart at 0.5.0 and step one minor per phase.
   marks and stump spheres) is deleted, with the asset pass's ten generated
   part GLBs, their slots and generator, the claw and gum skins only they
   wore, and an ambientCG set (Leather 026) nothing used.
-- **P5.23 Gore v2 is drawn from a sourced blood set.** Splats, streaks,
-  pools, particle sprites and the windshield blood come from OpenGameArt
-  through `tools/fetch_blood.py` (`blood_set`): since the user asked for one
-  dark, drawn style all blood is cut from PWL's drawings, and the photographed
-  sets (ExileGL, TobiasM, overcrafted, Kenney's white puffs, ambientCG's
-  Leaking 001) are left to water, oil, acid and mist; colour and drying come from
-  `FluidProfile` at runtime, so the textures are grey shade with alpha.
+- **P5.23 Gore v2 was drawn from a sourced blood set.** Since spec v2.9 blood
+  is simulated and has no art at all (see there); `tools/fetch_blood.py`
+  (`blood_set`) still derives the marks and sprites of oil, acid and water from
+  OpenGameArt sets as grey shade with alpha that a `FluidProfile` colours.
   Short of v2.2 3.3's required set: one splash flipbook (3x2) and one burst
   sprite instead of 4 sprays and 4 bursts (no more CC0/CC-BY ones were
   realistic enough). Gibs are meshes since the user requests at the end. Wound normal and height maps are the flesh set's.
@@ -1832,9 +1829,9 @@ into crowds, street lamps that light the streets.
 - A person run over, stepped on or blown up leaves a body, a pool and
   splats, a car that hits one trails blood behind its wheels
   (`StreetRemains`, blocks of 128 per 128 m tile, only ever added to). None
-  of it is pooled, faded or removed. Blood shows at full gore only, as every
-  other decal of it; below that the dead lie clean. The marks are cut from
-  the blood sets of P5d and ambientCG's tyre tracks (`tools/fetch_blood.py`).
+  of it is pooled, faded or removed. Since v2.9 their blood goes through the
+  same system as a kaiju's (by the user's word); with gore off the dead lie
+  clean.
 - Street lamps (spec v2.3 2.3 caps lights at 24 + 2) are outside that
   budget, which is the effects': about 800 a km², static, without shadows,
   one to two reaching any spot, switched off past `QualityPreset.lamp_reach`
@@ -2032,17 +2029,15 @@ water no longer shows its whole bed.
   common screens (`test_perf_governor`). A window of an odd size may still
   show it.
 - "Make all blood dark like the single splats on the glass and make it all drawn
-  in the same artstyle": every splat, streak, pool, run, flying strand and drop
-  is cut from the same seven drawings by PWL (`tools/fetch_blood.py`), as
-  distance fields where it is seen close (`blood.gdshaderinc`), and takes its
-  one dark maroon from `FluidProfile`. The photographed spatter and the bright
+  in the same artstyle": all blood takes its one dark maroon from
+  `FluidProfile` (and, since v2.9, its shapes from `blood_shapes.gdshaderinc`). The photographed spatter and the bright
   red of fresh sprays, sunlit wounds, meat and street blood are gone.
 - "The kaiju actively bursts out blood and that's what lands on the mech": the
   splats on the glass used to appear at random spots, some of them without any
   blood in the air. Now a wound throws gouts (`BloodGouts`: strands flown on the
   CPU in one draw call), a share of them at a mech within 110 m, and each lands
   on the very spot of the pane, plate, wall or street it meets, in the direction
-  it came from (`GlassState.land`). A kaiju's part tears open at each third of
+  it came from (`GlassFilm.land`). A kaiju's part tears open at each third of
   the health it loses (`Monster._erupt`: a fan, chunks and a pumping jet), and
   the finisher's thrust empties the core over the mech.
 - Splats on the glass are as large as they are on the pane in metres, run down
@@ -2162,3 +2157,37 @@ water no longer shows its whole bed.
   the smoke column lights the air now (`Fire`).
 - "Remove the two cockpits where the center is blocked": the split dual-pane
   and the quad pane are gone (v2.1.2).
+
+## Spec v2.9: physical blood (B0-B4)
+
+What the audit (B0) found, and what became of it:
+
+- Blood was 90 drawn sprites: decals on the ground and walls, quads in the air,
+  splats at chosen spots of the glass, distance-field splats on the armour, a
+  sheet of street marks. None of it knew how much blood there was, and each
+  surface had its own look. All of that art is deleted. `test_blood` fails when a
+  shader samples a blood picture again.
+- **A kaiju holds 4 % of its mass in blood, not 1.2 %** (`BloodModel`): at the
+  spec's share a 71 m body ran dry after two wounds.
+- **Crowds bleed too**, by the user's word against the spec ("No I want crowds
+  with the new physical system"), with 0.09 m3 a person: with a real 5 litres
+  nothing would be seen from a cockpit 26 m up. Far from the eye
+  (`StreetRemains.FLIES`) it lies there at once instead of flying. Still no
+  count of the dead anywhere on the HUD.
+- **One field for all surfaces instead of tiers A to C.** Ground, facades and
+  everything else share `BloodField`'s 8 m bricks with five painted faces each,
+  laid over the finished depth buffer. One surface per texel and face: of two
+  floors less than a brick apart the marks land on the nearer one, and the
+  undersides of things stay clean. Mirrors (wet streets) do not show it.
+- **What moves gets marks of its own** (tier D): the mech's plates and the
+  kaiju's body keep `DamageMarks` in their own space, cars and people a share of
+  spatter, all in the same drop shapes.
+- **Glass:** the spec names the washer of v2.5, which never reached us. The
+  wiper key does both: once is a dry stroke, again during the sweep turns the
+  washer on and sweeps once more. Drops that land while 65 % of a pane is
+  covered shrink and run off (`GlassFilm.MOST`). Mud and acid go through the same
+  film. Rain does not dilute it.
+- A mark's time of birth is a half float: after hours of play its age is off by
+  seconds. It only ages the colour.
+- Specs v2.5, v2.6 and v2.7, which v2.8 and v2.9 refer to, were never handed
+  over; what they are said to rule is taken from the two that were.

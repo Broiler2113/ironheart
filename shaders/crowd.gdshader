@@ -7,13 +7,13 @@ render_mode skip_vertex_transform;
 // the cycle (0 walks, 1 runs, 2 is down, 3 stands). The model's UV.y says
 // which part of them it is: skin, shoes, hair, top, trousers.
 #include "res://shaders/ambient_motion.gdshaderinc"
+#include "res://shaders/blood_shapes.gdshaderinc"
 
 uniform sampler2D poses : filter_nearest, repeat_disable;
 uniform sampler2D styles : source_color, filter_nearest;
 uniform float walk_rate = 1.0;
 uniform float run_rate = 1.6;
 uniform float gore = 1.0;  // how bloody the dead may be shown
-uniform sampler2D blood_tex : filter_linear_mipmap, repeat_enable;
 uniform vec3 blood : source_color;
 varying flat float dead;
 varying flat float style;
@@ -47,7 +47,7 @@ void vertex() {
 }
 
 void fragment() {
-	float wet = dead > 0.0 ? dead * smoothstep(0.1, 0.4, texture(blood_tex, body.xz * 0.6 + style * 0.37).a) : 0.0;
+	float wet = dead > 0.0 ? dead * max(blood_spatter(body.xz * 3.0 + style * 37.0, 0.9), blood_spatter(body.xz * 7.0 - style * 23.0, 0.8)) : 0.0;
 	ALBEDO = mix(color, blood, wet);
 	ROUGHNESS = mix(0.9, 0.3, wet);
 }

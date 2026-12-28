@@ -1,24 +1,19 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 
-#include "res://shaders/blood.gdshaderinc"
-
 // Windshield layer (spec 7.2), driven by GlassState through the Cockpit:
-// star cracks, dirt / dust films, splats of blood, acid and mud (sourced
-// shapes drawn out the way they flew, that run down the glass; blood darkens
-// from fresh to dried along its FluidProfile), blood smeared by the wiper (a sourced smear in polar
-// coordinates around its pivot), the wiper blade while it sweeps and a reflection
-// of the interior light. UV (0,0) is the top left as seen from the seat.
+// star cracks, dirt / dust films, what sticks to it (GlassFilm's picture of
+// blood, acid and mud, as thick as it lies: thin it lets red light through,
+// thick none, and each drop is a lens; blood darkens from fresh to dried along
+// its FluidProfile), the wiper blade while it sweeps and a reflection of the
+// interior light. UV (0,0) is the top left as seen from the seat.
 
 uniform vec4 cracks[8];  // uv.x, uv.y, size, seed
 uniform int crack_count = 0;
-uniform float blood = 0.0;
 uniform float dirt = 0.0;
 uniform float dust = 0.0;
-uniform float streaks = 0.0;
 uniform float wet = 0.0;
 uniform float frost = 0.0;
-uniform float residue = 0.35;
 uniform float wipe = -1.0;
 uniform float daylight = 1.0;  // how lit what sticks to the glass is
 uniform vec3 light_color = vec3(0.75, 0.85, 1.0);
@@ -33,19 +28,13 @@ uniform sampler2D frost_tex : hint_default_black, filter_linear_mipmap, repeat_e
 uniform sampler2D rain_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D crack_tex : hint_default_black, filter_linear_mipmap;  // 2x1 atlas
 uniform bool has_glass_maps = false;
-uniform vec4 splats[32];  // uv.x, uv.y, size (m), atlas cell + 16 x (0 blood, 1 acid, 2 mud)
-uniform vec4 splat_way[32];  // the way it flew over the glass (x right, y down), how far that drew it out, its pane
-uniform float splat_age[32];
-uniform int splat_count = 0;
-uniform float wipe_time = 0.9;
-uniform sampler2D smear_tex : hint_default_black, filter_linear_mipmap, repeat_enable;  // the wiper's strokes, the edge at 0.5
+uniform sampler2DArray film : hint_default_black, filter_linear, repeat_disable;  // glass_film.glsl
+uniform float now = 0.0;  // its clock
 uniform vec3 blood_fresh : source_color;
 uniform vec3 blood_venous : source_color;
 uniform vec3 blood_dried : source_color;
 uniform float venous_time = 4.0;
 uniform float dry_time = 60.0;
-const float SPREADS = 0.09;  // s from the hit to the whole splat
-const float RUN_LEN = 1.5;  // a drip gets this many splat sizes long, slower and slower
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -107,6 +96,12 @@ void over(inout vec4 dst, vec3 col, float a) {
 	dst.a = sum;
 }
 
+// How thick it lies there, the trail behind a run thinned out.
+float film_high(vec3 at, float gone) {
+	float x = textureLod(film, at, 0.0).x;
+	return smoothstep(0.35, 1.0, x) * 0.5 + max(x - 1.0, 0.0) * (1.0 - 0.75 * gone);
+}
+
 void vertex() {
 	Z_CLIP_SCALE = in_front;
 }
@@ -118,14 +113,11 @@ void fragment() {
 	vec2 q = vec2((uv.x - 0.5) * aspect, 1.08 - uv.y);
 	float ang = atan(q.y, q.x);
 	float keep = 1.0;
-	float since = 1e6;  // s since the blade passed here: what landed later is still there
 	float blade = 0.0;
 	if (wipe >= 0.0) {
 		float t = wipe < 0.5 ? wipe * 2.0 : 2.0 - wipe * 2.0;
 		float theta = t * 3.14159;
 		keep = wipe < 0.5 ? step(theta, ang) : 0.0;
-		float pass = ang / 6.28318;
-		since = keep > 0.5 ? since : (wipe - (wipe > 1.0 - pass ? 1.0 - pass : pass)) * wipe_time;
 		vec2 dir = vec2(cos(theta), sin(theta));
 		float along = dot(q, dir);
 		blade = (1.0 - smoothstep(0.008, 0.016, abs(q.x * dir.y - q.y * dir.x))) * step(0.1, along) * step(along, 1.7);
@@ -144,40 +136,44 @@ void fragment() {
 		float mud = max(crumbs(p * 38.0, thick * 0.4), crumbs(p * 95.0 + 9.0, thick * 0.7)) * keep;
 		over(c, vec3(0.07, 0.05, 0.03) * (0.5 + noise(p * 60.0)), mud * 0.9);
 	}
-	float resid = streaks + (1.0 - keep) * blood * residue;
-	if (resid > 0.001) {
-		float sm = texture(smear_tex, vec2(length(q) / 1.7, ang / 3.14159)).r;
-		over(c, blood_dried, clamp(resid * 1.5, 0.0, 1.0) * smoothstep(0.42, 0.58, sm) * 0.75);
-	}
 	float gore = 0.0;  // the glass's own marks hardly show on it
-	float px = length(vec2(length(dFdx(p)), length(dFdy(p)))) * 0.7 * tall;  // m a pixel covers
-	for (int i = 0; i < splat_count; i++) {
-		vec4 s = splats[i];
-		vec4 way = splat_way[i];
-		vec2 d = (p - s.xy * vec2(aspect, 1.0)) * tall / s.z;  // in splat sizes, y down
-		if (way.w != pane || splat_age[i] > since || abs(d.x) > 0.8 || d.y < -0.8 || d.y > 1.0 + RUN_LEN) {
-			continue;
-		}
-		float kind = floor(s.w / 16.0);
-		float cell = mod(s.w, 16.0);
-		float age = splat_age[i];
-		float soft = blood_edge(px / s.z);
-		vec2 e = vec2(-way.y * d.x + way.x * d.y, (-way.x * d.x - way.y * d.y) / way.z) / mix(0.45, 1.0, smoothstep(0.0, SPREADS, age));
-		float m = splat_at(cell, e, px / s.z);
-		// Drips from under its heavy end, straight down whatever way it flew.
-		vec2 heart = cell > 3.5 ? -way.xy * 0.22 * way.z : vec2(0.0);
-		for (int k = 0; k < (kind > 1.5 || cell > 11.5 ? 0 : 2); k++) {
-			float hk = hash(s.xy * 9.0 + float(k) * 3.7);
-			float len = RUN_LEN * (1.0 - exp(-max(age - 0.3, 0.0) * (0.25 + 0.5 * kind))) * (0.2 + 0.8 * hash(s.yx * 7.0 + float(k) * 1.3));
-			vec2 r = d - heart - vec2((float(k) - 0.5) * 0.2 + (hk - 0.5) * 0.12, 0.05);
-			m = max(m, drip_at(floor(hk * 3.99), r, len, 0.05 + 0.05 * hk, px / s.z));
-		}
-		vec3 fluid = kind < 0.5 ? blood_at(age) : (kind < 1.5 ? vec3(0.17, 0.2, 0.012) : vec3(0.07, 0.05, 0.03) * (0.5 + noise(p * 60.0)));
-		m = smoothstep(0.5 - soft, 0.5 + soft, m);
-		gore = kind < 0.5 ? max(gore, m) : gore;
-		over(c, fluid, m * (kind < 0.5 ? 0.98 : (kind < 1.5 ? 0.7 : 0.9)));
-	}
 	c.rgb *= daylight;
+	vec3 at = vec3(uv, pane);
+	vec4 f = texture(film, at);
+	if (max(f.x, f.z) > 0.01) {
+		vec2 texel = 1.0 / vec2(textureSize(film, 0).xy);
+		vec4 own = texelFetch(film, ivec3(ivec2(uv / texel), int(pane)), 0);
+		vec2 m = uv * vec2(aspect, 1.0) * tall;  // m
+		float run = step(3.5, own.w);
+		float kind = own.w - 4.0 * run;
+		float age = max(now - own.y, 0.0);
+		// The head of a run is thick; behind it a trail thins out and breaks up.
+		float gone = run * (1.0 - exp(-age * 5.0));
+		float narrow = gone * (0.16 + 0.3 * smoothstep(0.25, 0.85, noise(m * vec2(30.0, 13.0))));
+		vec2 step_by = texel * 1.5;
+		vec2 slope = vec2(film_high(at + vec3(step_by.x, 0.0, 0.0), gone) - film_high(at - vec3(step_by.x, 0.0, 0.0), gone),
+			film_high(at + vec3(0.0, step_by.y, 0.0), gone) - film_high(at - vec3(0.0, step_by.y, 0.0), gone));
+		vec2 rises = vec2(texture(film, at + vec3(texel.x, 0.0, 0.0)).x - texture(film, at - vec3(texel.x, 0.0, 0.0)).x,
+			texture(film, at + vec3(0.0, texel.y, 0.0)).x - texture(film, at - vec3(0.0, texel.y, 0.0)).x) * 0.5;
+		float soft = clamp(length(rises) * length(dFdx(uv / texel)), 0.03, 0.4);  // a pixel's worth
+		float lies = smoothstep(0.5 - soft, 0.5 + soft, f.x - narrow);
+		float dry = clamp((age - venous_time) / dry_time, 0.0, 1.0);
+		float deep = 0.1 + 0.45 * smoothstep(0.5, 0.9, f.x - narrow) + max(f.x - 1.0, 0.0) * mix(1.5, 0.35, max(gone, 1.0 - exp(-age * 0.5)));
+		deep += run * (1.0 - gone) * 1.6 * smoothstep(0.5, 0.95, f.x);  // a run is as thick as it is wide
+		deep = mix(deep, 1.1 + 1.6 * exp(-pow((f.x - 0.75) * 5.0, 2.0)), dry * dry) * lies;  // it dries to a crust, thickest at its rim
+		float smear = f.z * (0.6 + 0.4 * noise(vec2(length(q) * 190.0, ang * 4.0)));
+		vec3 takes = kind < 0.5 ? vec3(2.0, 7.0, 8.0) : (kind < 1.5 ? vec3(1.9, 1.5, 7.0) : vec3(6.0, 6.5, 7.5));  // of each colour, per unit of depth
+		vec3 own_color = kind < 0.5 ? blood_at(age) : (kind < 1.5 ? vec3(0.17, 0.2, 0.012) : vec3(0.07, 0.05, 0.03) * (0.5 + noise(m * 32.0)));
+		vec3 through = exp(-(takes * deep + vec3(1.7, 2.6, 2.8) * smear));
+		vec3 behind = textureLod(screen, SCREEN_UV - slope * 0.045 * (1.0 - dry), 0.0).rgb;
+		float least = min(through.g, min(through.r, through.b));
+		vec3 col = own_color * daylight * (1.0 - through.r) * 0.6 + behind * (through - least);
+		float a = 1.0 - least;
+		// A lens turns the sky over: its lower edge is lit, its upper one dark.
+		col += behind * mix(0.3, 0.07, smoothstep(0.6, 2.5, deep)) * clamp(slope.y, 0.0, 1.0) * lies * (1.0 - dry) * vec3(1.0, 0.16, 0.1);
+		over(c, col / max(a, 0.001), a);
+		gore = lies;
+	}
 	if (wet > 0.001) {
 		// Rain: small beads that flip the view behind them, and a few runs
 		// sliding down.

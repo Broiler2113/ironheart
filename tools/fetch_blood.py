@@ -3,20 +3,12 @@
 
 Downloads the sourced sets into assets/_source/<id>/ (skipped when already
 there) and derives assets/textures/blood/ from them:
-  splats                         all blood is drawn in one hand, PWL's: its
-                                 splats, 4x4, as a distance field (0.5 is the
-                                 edge) for blood.gdshaderinc, flying up
-  splat_NN, streak_NN, run_NN, pool_NN   decals of the same drawings: grey
-                                 shade the BloodProfile colour multiplies,
+  splat_NN, pool_NN              the marks oil and acid leave (PWL's drawings):
+                                 grey shade the FluidProfile colour multiplies,
                                  coverage alpha, and a GL normal map (_n) of
-                                 the liquid's meniscus; a streak flew and a run
-                                 runs along +x
-  p_strands, p_fine (4x4), p_star (2x2)   the same in the air, lit (+ _n)
+                                 the liquid's meniscus
   p_burst, p_drops (4x4), p_mist (4x4), p_splash (3x2 flipbook)   water, oil, acid
-  glass_run, glass_smear         runs and the wiper's smear on the windshield
-  street                         what people killed on the streets leave, a
-                                 texture array in the order of
-                                 StreetRemains.LAYERS
+Blood itself has no drawn art any more (spec v2.9): blood_shapes.gdshaderinc.
 Then upserts the manifest entries and binds the blood effects' content
 slots. Run from the repo root, then tools/gen_credits.py.
 """
@@ -34,13 +26,11 @@ from PIL import Image
 ROOT = os.getcwd()
 SRC = os.path.join(ROOT, "assets", "_source")
 OUT = os.path.join(ROOT, "assets", "textures", "blood")
-MAT = os.path.join(ROOT, "assets", "textures", "materials")
 MANIFEST = os.path.join(ROOT, "assets", "ASSET_MANIFEST.json")
 SLOTS = os.path.join(ROOT, "data", "content_slots.json")
 OGA = "https://opengameart.org/sites/default/files/"
 N = 512
-BLOOD_EFFECTS = ["blood_puff", "blood_spray", "blood_mist", "wound_ooze",
-    "blood_fountain", "oil_spray"]
+EFFECTS = ["oil_spray"]
 
 # id, name, page, author, license, files (url -> local name)
 SOURCES = [
@@ -53,10 +43,8 @@ SOURCES = [
     ("oga_blood_overcrafted", "Bloodsplatter and Bloodsplash Animation",
         "https://opengameart.org/content/bloodsplatter-and-bloodsplash-animation", "overcrafted", "CC0-1.0",
         {OGA + "bloodsplat.zip": "bloodsplat.zip"}),
-    ("ac_leaking001", "Leaking 001 (decal)", "https://ambientcg.com/view?id=Leaking001", "Lennart Demes (ambientCG)",
+    ("ac_leaking001", "Leaking 001 (decal)", "https://ambientcg.com/view?id=Leaking001", "Lennart Demes (ambientCG)",  # for derive_city_kit.py
         "CC0-1.0", {"https://ambientcg.com/get?file=Leaking001_1K-JPG.zip": "Leaking001_1K-JPG_Opacity.jpg"}),
-    ("ac_tiretracks001", "Tire Tracks 001 (decal)", "https://ambientcg.com/view?id=TireTracks001", "Lennart Demes (ambientCG)",
-        "CC0-1.0", {"https://ambientcg.com/get?file=TireTracks001_1K-JPG.zip": "TireTracks001_1K-JPG_Displacement.jpg"}),
     ("oga_smoke_kenney", "Smoke particle assets", "https://opengameart.org/content/smoke-particle-assets", "Kenney",
         "CC0-1.0", {OGA + "smokeParticleAssets.zip#%s" % n: n for n in ["license.txt"] + ["whitePuff%02d.png" % i for i in range(16)]}),
 ]
@@ -124,13 +112,6 @@ def resize(a: np.ndarray, size: tuple) -> np.ndarray:
     """A float map (h, w) resized to size (w, h), bicubic at 16 bits."""
     im = Image.fromarray(np.clip(a * 65535.0, 0, 65535).astype(np.uint16))
     return np.asarray(im.resize(size, Image.BICUBIC)).astype(np.float32) / 65535.0
-
-
-def vignette(shape: tuple, inner: float, outer: float) -> np.ndarray:
-    h, w = shape
-    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
-    r = np.sqrt(((x - w / 2) / (w / 2)) ** 2 + ((y - h / 2) / (h / 2)) ** 2)
-    return 1.0 - smooth(inner, outer, r)
 
 
 def normal_map(h: np.ndarray, strength: float) -> Image.Image:
@@ -311,28 +292,7 @@ def sample(a: np.ndarray, x: np.ndarray, y: np.ndarray) -> np.ndarray:
     return (b[j, i] * (1 - fx) + b[j, i + 1] * fx) * (1 - fy) + (b[j + 1, i] * (1 - fx) + b[j + 1, i + 1] * fx) * fy
 
 
-def field(m: np.ndarray, reach: float) -> np.ndarray:
-    """How far (px) inside a mask each pixel lies, -reach..reach to 0..1 (jump flooding)."""
-    H, W = m.shape
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    dist = []
-    for side in (m >= 0.5, m < 0.5):  # how far to the nearest pixel of it
-        sy, sx = np.where(side, yy, 1e6), np.where(side, xx, 1e6)
-        step = max(H, W) // 2
-        while step:
-            for oy in (-step, 0, step):
-                for ox in (-step, 0, step):
-                    ty, tx = np.roll(sy, (oy, ox), (0, 1)), np.roll(sx, (oy, ox), (0, 1))
-                    near = (ty - yy) ** 2 + (tx - xx) ** 2 < (sy - yy) ** 2 + (sx - xx) ** 2
-                    sy, sx = np.where(near, ty, sy), np.where(near, tx, sx)
-            step //= 2
-        dist.append(np.sqrt((sy - yy) ** 2 + (sx - xx) ** 2))
-    return np.clip(0.5 + (dist[1] - dist[0]) / (2.0 * reach), 0.0, 1.0)
-
-
-# Every blood splat of the game, as parts for Sheets.ink: four that hit straight
-# on, four at a slant, four long ones (also the gouts in the air, whose heavy
-# end is at the bottom). The atlas adds four of single drops.
+# The splats as parts for Sheets.ink: four that hit straight on, four at a slant.
 SPLATS = [
     [(4, 0, 1.0, 0, 0, False)],
     [(6, 0, 1.0, 0, 0, False)],
@@ -342,19 +302,7 @@ SPLATS = [
     [(3, 6, 0.9, 0, -0.02, True), (5, -8, 0.62, 0.04, 0.16, False)],
     [(5, 0, 1.0, 0, 0, False)],
     [(3, 0, 0.7, 0, -0.14, False), (1, 0, 0.95, 0.02, 0.04, False)],
-    [(1, 0, 1.0, 0.0, 0.02, False), (6, 0, 0.36, 0, -0.27, False)],
-    [(2, 0, 1.0, 0.0, 0.02, True), (3, 0, 0.5, 0, -0.24, False)],
-    [(5, 4, 0.95, 0, -0.02, True), (1, -4, 0.9, 0, 0.05, False)],
-    [(1, 5, 0.95, -0.02, 0.03, True), (2, -9, 0.95, 0.04, 0.02, False), (4, 0, 0.42, 0, -0.27, False)],
 ]
-
-
-def splats(sh: Sheets) -> list:
-    rng = np.random.default_rng(5)
-    cells = [sh.ink(p) for p in SPLATS] + [sh.ink(sh.spots(rng, 12, 0.17, 0.05, 0.2)) for _ in range(4)]
-    cells = [resize(field(np.pad(c[10:-10, 10:-10], 10), 32.0), (256, 256))[..., None] for c in cells]
-    Image.fromarray((atlas(cells, (4, 4), (256, 256))[..., 0] * 255 + 0.5).astype(np.uint8), "L").save(os.path.join(OUT, "splats.png"), optimize=True)
-    return ["splats.png"]
 
 
 def strewn(sh: Sheets, rng, main: list, small: int, drops: int, long: float = 1.0) -> np.ndarray:
@@ -381,16 +329,6 @@ def decals(sh: Sheets) -> list:
 
     for k in range(14):
         files += lay("splat_%02d" % k, strewn(sh, rng, scaled(SPLATS[k % 8], 0.62), 3 + k % 4, 14))
-    # Streaks: a splat that slid on along the ground, its long strands ahead.
-    for k in range(7):
-        a = strewn(sh, rng, scaled(SPLATS[4 + k], 0.95, -0.35) + scaled(SPLATS[8 + k % 4], 0.8, 0.25), 2, 12, 2.0)
-        files += lay("streak_%02d" % k, np.rot90(a, -1))
-    # Runs down a wall: PWL's dripping splat, its drips drawn out, under a splat.
-    for k in range(4):
-        a = sh.ink([(7, 0, 0.9, 0, 0, k % 2 == 1)] + scaled(SPLATS[k], 0.55, 0.12))
-        y = np.arange(2 * N, dtype=np.float32) / (2 * N)  # its upper half as it is, the drips over the rest
-        y = np.where(y < 0.3, y * 2.0, 0.6 + (y - 0.3) * 0.4 / 0.7)
-        files += lay("run_%02d" % k, np.rot90(sample(a, *np.broadcast_arrays(np.arange(N, dtype=np.float32)[None, :], y[:, None] * N)), 1))
     # Pools: PWL's round splat, and its other splats fattened (blurred, cut).
     pools = [sh.shape(6, N)] + [smooth(0.42, 0.5, blur(sh.shape(i, N), N * 0.03)) for i in (3, 4, 7)]
     for k, a in enumerate(pools):
@@ -400,22 +338,6 @@ def decals(sh: Sheets) -> list:
 
 def particles(sh: Sheets) -> list:
     files = []
-    # In the air: strands drawn out along the way they fly (their quads are three
-    # times as high as wide), thrown splats and a spray of fine drops.
-    rng = np.random.default_rng(3)
-    long = [SPLATS[k] for k in (6, 7, 8, 9, 10, 11)]
-    long += [[(i, turn, k, x, y, not m) for i, turn, k, x, y, m in p] for p in long[1:]]
-    cells = [sh.ink(p, 384) for p in long]
-    for _ in range(5):  # a strand that has broken into drops
-        y = np.linspace(-0.4, 0.4, 5) + rng.uniform(-0.05, 0.05, 5)
-        cells.append(sh.ink([(-int(rng.integers(1, len(sh.drop) + 1)), 0.0, float(rng.uniform(0.05, 0.2)), float(rng.normal(0, 0.12)), float(v), False) for v in y], 384))
-    cells = [resize(c if k % 2 else c[::-1], (128, 384))[..., None] for k, c in enumerate(cells)]  # every other one heavy end first
-    at = atlas(cells, (4, 4), (128, 384))[..., 0]
-    files += save("p_strands", at, 0.86 + 0.14 * (1.0 - meniscus(at, 2.0)), meniscus(at, 2.0), 30.0)
-    at = atlas([sh.ink(scaled(SPLATS[k], 0.95), 256)[..., None] for k in range(4)], (2, 2), (256, 256))[..., 0]
-    files += save("p_star", at, 0.86 + 0.14 * (1.0 - meniscus(at, 3.0)), meniscus(at, 3.0), 30.0)
-    at = atlas([sh.ink(sh.spots(rng, 70, 0.17, 0.012, 0.06), 256)[..., None] for _ in range(16)], (4, 4), (256, 256))[..., 0]
-    files += save("p_fine", at, np.ones_like(at), meniscus(at, 1.0), 20.0)
     burst = rgba(Image.open(os.path.join(SRC, "oga_blood_tobiasm", "blood_splat.png")))
     lum = burst[..., :3].max(-1)
     files += save("p_burst", burst[..., 3], 0.75 + 0.25 * lum / max(float(lum.max()), 1e-3),
@@ -436,83 +358,6 @@ def particles(sh: Sheets) -> list:
     return files
 
 
-def strokes() -> np.ndarray:
-    """Leaking 001's streaks drawn out along their length and cut clean, like the strokes of a brush."""
-    a = np.asarray(Image.open(os.path.join(SRC, "ac_leaking001", "Leaking001_1K-JPG_Opacity.jpg")).convert("L")).astype(np.float32) / 255
-    a = np.pad(a, ((48, 48), (0, 0)), "edge").cumsum(0)
-    a = blur((a[96:] - a[:-96]) / 96.0, 1.2)
-    return smooth(0.02, 0.05, a - 0.75 * blur(a, 14.0) - 0.05)
-
-
-def glass(sh: Sheets) -> list:
-    # Runs: the loose drips under PWL's dripping splat, each alone with its
-    # round end down, and the wiper's strokes, both as distance fields.
-    drips = sorted((q for q in islands(sh.pwl[7] > 0.1) if np.ptp(q[:, 0]) > 8 and len(q) < 400), key=lambda q: -np.ptp(q[:, 0]))[:4]
-    cells = []
-    for q in drips:
-        lo, hi = q.min(0).astype(int) - 1, q.max(0).astype(int) + 2
-        d = blur(resize(sh.pwl[7][lo[0]:hi[0], lo[1]:hi[1]], (72, 224)), 6.0)
-        cells.append(field(np.pad(smooth(0.4, 0.6, d / d.max()), ((16, 16), (28, 28))), 20.0))
-    wipe = strokes()
-    wipe = np.maximum(wipe, np.roll(wipe[::-1], 400, 1))  # over the whole of its way
-    for name, a in [("glass_run", np.concatenate(cells, 1)), ("glass_smear", field(wipe, 8.0))]:
-        Image.fromarray((a * 255 + 0.5).astype(np.uint8), "L").save(os.path.join(OUT, name + ".png"), optimize=True)
-    return ["glass_run.png", "glass_smear.png"]
-
-
-def street(sh: Sheets) -> list:
-    """Pools, splats, dragged smears, tyre tracks and remains, 512 px each:
-    grey shade and alpha like the decals; only flesh has its own colour."""
-    def read(name: str) -> np.ndarray:
-        return rgba(Image.open(os.path.join(OUT, name + ".png")))
-
-    def grey(alpha: np.ndarray, shade: float = 0.85) -> np.ndarray:
-        return np.concatenate([np.full(alpha.shape + (3,), shade, np.float32), np.clip(alpha, 0, 1)[..., None]], -1)
-
-    layers = [read("pool_%02d" % i) for i in range(4)] + [read("splat_%02d" % i) for i in (0, 5, 7, 2)]
-    # A smear runs down the sheet: strokes round the band the body itself
-    # drew, PWL's long splats one after the other.
-    streaks = strokes()
-    for k, x in enumerate((0, 330, 640)):
-        parts = [(int(i), float(t), 0.62, float(sx), float(sy), bool(k % 2)) for i, t, sx, sy in
-            [(3, 180, 0.0, 0.3), (5, 180, 0.03, 0.12), (1, 180, -0.05, 0.0), (5, 180, 0.02, -0.12), (2, 180, -0.02, -0.26)]]
-        a = np.maximum(sh.ink(parts, N), resize(streaks[:, x:x + 384], (N, N)) * (1.0 - smooth(0.5, 0.75, np.abs(np.linspace(-1, 1, N, dtype=np.float32)))))
-        layers.append(grey(a, 0.85))
-    # Two tyres 1.5 m apart on 2 m of road (it repeats): what the tread's
-    # lugs pressed down, low in Tire Tracks 001's height map.
-    tread = np.asarray(Image.open(os.path.join(SRC, "ac_tiretracks001", "TireTracks001_1K-JPG_Displacement.jpg")).convert("L")).astype(np.float32) / 255
-    one = resize(1.0 - smooth(0.3, 0.55, np.rot90(tread)), (68, N // 2))
-    one = np.concatenate([one, one]) * (1.0 - smooth(0.7, 1.0, np.abs(np.linspace(-1, 1, 68, dtype=np.float32))))
-    a = np.zeros((N, N), np.float32)
-    for x in (N // 8, N * 7 // 8):
-        a[:, x - 34:x + 34] = one
-    layers.append(grey(a, 0.8))
-    # Shreds of flesh in spatter: the flesh set cut by PWL's splat masks.
-    rng = np.random.default_rng(7)
-    alb = rgba(Image.open(os.path.join(MAT, "flesh_hide_albedo.jpg")))[..., :3]
-    cells = []
-    for k in range(16):
-        m = np.rot90(sh.shape((3, 4, 6, 7)[k % 4], 128), k // 4)
-        y, x = rng.integers(0, alb.shape[0] - 128), rng.integers(0, alb.shape[1] - 128)
-        cells.append(np.concatenate([alb[y:y + 128, x:x + 128], smooth(0.5, 0.65, blur(m, 2.0))[..., None]], -1))
-    for i in (2, 6):
-        base = Image.fromarray((read("splat_%02d" % i) * 255).astype(np.uint8), "RGBA")
-        for _ in range(16):
-            c = Image.fromarray((cells[rng.integers(16)] * 255).astype(np.uint8), "RGBA")
-            size = int(rng.uniform(34, 84))
-            c = c.resize((size, int(size * rng.uniform(0.55, 1.0))), Image.LANCZOS).rotate(rng.uniform(0, 360), Image.BICUBIC, expand=True)
-            r, t = 170 * rng.uniform(0, 1) ** 0.7, rng.uniform(0, 2 * np.pi)
-            base.alpha_composite(c, (int(256 + r * np.cos(t) - c.size[0] / 2), int(256 + r * np.sin(t) - c.size[1] / 2)))
-        layers.append(np.asarray(base).astype(np.float32) / 255)
-    sheet = (np.clip(np.concatenate(layers), 0, 1) * 255 + 0.5).astype(np.uint8)
-    path = os.path.join(OUT, "street.png")
-    Image.fromarray(sheet, "RGBA").save(path, optimize=True)
-    if not os.path.exists(path + ".import"):
-        open(path + ".import", "w").write('[remap]\n\nimporter="2d_array_texture"\ntype="CompressedTexture2DArray"\n\n[params]\n\n'
-            "compress/mode=2\ncompress/high_quality=false\nmipmaps/generate=true\nslices/horizontal=1\nslices/vertical=%d\n" % len(layers))
-    return ["street.png"]
-
-
 def main() -> None:
     os.makedirs(OUT, exist_ok=True)
     manifest = json.load(open(MANIFEST, encoding="utf-8"))
@@ -528,38 +373,35 @@ def main() -> None:
             "sha256": sha(paths),
             "local_paths": [os.path.relpath(p, ROOT) for p in paths],
             "modifications": "None (raw source files).",
-            "used_in_slots": ["vfx." + e for e in BLOOD_EFFECTS], "approval": "approved",
+            "used_in_slots": ["vfx." + e for e in EFFECTS], "approval": "approved",
             "provenance": "sourced", "derived_from": [],
         }
     sh = Sheets()
-    files = splats(sh) + decals(sh) + particles(sh) + glass(sh) + street(sh)
+    files = decals(sh) + particles(sh)
     paths = [os.path.join(OUT, f) for f in files]
     entries["blood_set"] = {
-        "id": "blood_set", "name": "Blood decals, particle sprites and windshield blood", "type": "texture",
+        "id": "blood_set", "name": "Oil and acid marks, fluid sprites", "type": "texture",
         "source_name": "OpenGameArt.org", "source_url": "https://opengameart.org/content/blood-splatter",
-        "author": "ExileGL, PWL, TobiasM, overcrafted, Kenney (OpenGameArt.org); Lennart Demes (ambientCG); Rob Tuytel (Poly Haven)",
+        "author": "ExileGL, PWL, TobiasM, overcrafted, Kenney (OpenGameArt.org)",
         "license": "CC-BY-3.0", "license_url": LICENSE_URL["CC-BY-3.0"],
         "date_downloaded": entries.get("blood_set", {}).get("date_downloaded", today),
         "sha256": sha(paths), "local_paths": [os.path.relpath(p, ROOT) for p in sorted(paths)],
-        "modifications": "tools/fetch_blood.py: all blood is PWL's splats, upscaled with clean edges, turned to the way "
-            "they fly, laid over one another and strewn with their own single drops: a distance field atlas (splats, 4x4), decals "
-            "(splats, streaks, runs down walls, pools fattened) and sprites for the air (strands, stars, fine drops), as a grey "
-            "shade with alpha (the BloodProfile colour tints them) and a normal map of the liquid's edge. Water, oil and acid: "
-            "TobiasM's splat (burst), single drops cut from ExileGL's sheet (4x4, long axis along the velocity), Kenney's white "
-            "puffs without their rims (mist, 4x4), overcrafted's splash frames (3x2 flipbook). Windshield: PWL's loose drips (runs) and Leaking 001's streaks cut clean "
-            "(the wiper's smear), distance fields too. Streets: the pools and splats again, smears of PWL's long splats and Leaking "
-            "001's streaks, tyre tracks from Tire Tracks 001's height map, shreds of Leather Red 02 on splats.",
-        "used_in_slots": ["vfx." + e for e in BLOOD_EFFECTS], "approval": "approved", "provenance": "derived",
-        "derived_from": [s[0] for s in SOURCES] + ["ph_leather_red_02"],
+        "modifications": "tools/fetch_blood.py: the marks of oil and acid are PWL's splats, upscaled with clean edges, laid "
+            "over one another and strewn with their own single drops, pools fattened, as a grey shade with alpha (the FluidProfile "
+            "colour tints them) and a normal map of the liquid's edge. Sprites: TobiasM's splat (burst), single drops cut from "
+            "ExileGL's sheet (4x4, long axis along the velocity), Kenney's white puffs without their rims (mist, 4x4), "
+            "overcrafted's splash frames (3x2 flipbook).",
+        "used_in_slots": ["vfx." + e for e in EFFECTS], "approval": "approved", "provenance": "derived",
+        "derived_from": [s[0] for s in SOURCES if s[0].startswith("oga_")],
     }
     manifest["entries"] = list(entries.values())
     json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=2)
     open(MANIFEST, "a").write("\n")
     slots = json.load(open(SLOTS, encoding="utf-8"))
     for s in slots["slots"]:
-        if s["slot_id"] in ["vfx." + e for e in BLOOD_EFFECTS]:
+        if s["slot_id"] in ["vfx." + e for e in EFFECTS]:
             s["status"] = "real"
-            s["path"] = "res://assets/textures/blood/p_%s.png" % ("drops" if s["slot_id"] == "vfx.oil_spray" else "strands")
+            s["path"] = "res://assets/textures/blood/p_drops.png"
             s["manifest_ids"] = ["blood_set"]
     json.dump(slots, open(SLOTS, "w", encoding="utf-8"), indent=2)
     open(SLOTS, "a").write("\n")

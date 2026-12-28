@@ -252,7 +252,11 @@ func test_the_streets_are_drawn() -> void:
 	for h: AmbientLife.Herd in life.herds:
 		assert_eq(h.mm.visible_instance_count, h.count)
 		shown += h.count
-	assert_eq(shown, _living(life.sim, true).size() + _living(life.sim, false).size(), "everybody about is in one of the four herds")
+	var due: Dictionary = {}  # who comes back only a moment from now is not drawn yet
+	for n: Array in life._next:
+		if life._herd[n[0]] == 0:
+			due[n[0]] = true
+	assert_eq(shown + due.size(), _living(life.sim, true).size() + _living(life.sim, false).size(), "everybody about is in one of the four herds")
 	assert_lte(life.herds[0].count, AmbientLife.NEAR_ROOM[0])
 	for k: int in 2:  # the cars: one mesh for all the models
 		var mesh: Mesh = life.herds[k].mm.mesh
