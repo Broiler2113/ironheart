@@ -192,7 +192,7 @@ func blown(b: Building, i: int, vel: Vector3) -> void:
 	var p: Person = _person(b, i, b._outward(i).x)
 	p.harm = 1.0
 	var v: Vector3 = vel.limit_length(16.0) * _rng.randf_range(0.6, 1.1)
-	VfxManager.squirt(to_global(p.at) + Vector3.UP, v * 0.8 + Vector3.UP * 2.0, StreetRemains.HOLDS * 0.3, 2.5, 0.1)
+	VfxManager.squirt(to_global(p.at) + Vector3.UP, v * 0.8 + Vector3.UP * 2.0, StreetRemains.HOLDS * 0.15, 2.5, 0.1)
 	_fall(p, v)
 
 
@@ -358,6 +358,12 @@ func _jump(p: Person) -> void:
 
 
 func _lands(p: Person) -> bool:
+	if typeof(p.on) == TYPE_OBJECT and not is_instance_valid(p.on):  # the roof he was falling to is gone: past it
+		var top: float = p.top
+		p.at = p.lands
+		_fall(p, p.vel + Vector3.DOWN * PULL * (p.until - p.since))
+		p.top = top
+		return true
 	var high: float = p.top - p.lands.y
 	var slide: Vector3 = p.vel * Vector3(1.0, 0.0, 1.0)
 	p.harm += harm(high) * _rng.randf_range(0.75, 1.25)

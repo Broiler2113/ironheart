@@ -120,6 +120,23 @@ func test_people_open_their_windows_and_jump() -> void:
 	assert_eq(b._left.size(), left, "nobody is back home when the map comes back")
 
 
+func test_who_falls_to_a_roof_that_is_gone_falls_on() -> void:
+	await _put_up("residential")
+	var o: Occupants = city.occupants
+	var p: Occupants.Person = o._person(b, 0, 0)
+	p.at = o.to_local(b.global_position + Vector3.UP * (b.height() + 6.0))
+	o._fall(p, Vector3.ZERO)
+	assert_same(p.on, b)
+	var roof: float = p.lands.y
+	b.free()
+	await wait_physics_frames(2)
+	o.clock = p.until + 0.1
+	assert_true(o._lands(p))
+	assert_eq(p.does, Occupants.Does.FALLS)
+	assert_lt(p.lands.y, roof - 10.0, "down to the ground")
+	assert_gt(p.top, roof + 4.0, "and it hurts from where he began")
+
+
 func test_a_blast_kills_who_is_in_the_rooms_it_breaks() -> void:
 	await _put_up("office")
 	_hit(1600.0, 14.0, Vector3(0.0, 14.0, b.footprint_size().y * 0.5))

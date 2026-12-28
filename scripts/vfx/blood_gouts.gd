@@ -160,9 +160,11 @@ static func apart(drag: float, t: float) -> float:
 ## A burst of `volume` m3 out of `from`, whose y axis is the way out:
 ## `prof` says how many parcels, how fast, how wide. `carry`: how fast what it
 ## comes out of moves. `wait`: s until it starts. It goes before what only dribbles.
+## Only a kaiju's is aimed at the pilot's window, a person's falls where it falls.
 func burst(prof: BloodEmissionProfile, from: Transform3D, scale_by: float, volume: float, carry: Vector3, wait: float = 0.0) -> void:
 	var rng: RandomNumberGenerator = RunRng.stream(&"fx")
 	var grown: float = sqrt(scale_by)
+	var aimed: float = prof.aimed if scale_by > 0.2 else 0.0
 	var n: int = maxi(ceili(prof.parcels * clampf(grown, 0.6, 1.6) * VfxManager.governor_particles), 1)
 	var parts := PackedFloat32Array()
 	var sum: float = 0.0
@@ -173,7 +175,7 @@ func burst(prof: BloodEmissionProfile, from: Transform3D, scale_by: float, volum
 	for i: int in n:
 		var out: Vector3 = b * cone(rng, minf(prof.spread * grown, 85.0)) * prof.speed() * grown * rng.randf_range(0.6, 1.05)
 		var at: Vector3 = from.origin + b.x * prof.sheet * grown * (rng.randf() - 0.5)
-		throw(at, out + carry, volume * parts[i] / sum, prof.stray * grown, prof.leave * rng.randf_range(0.6, 1.2), wait + rng.randf() * prof.leave, prof.aimed, false, true)
+		throw(at, out + carry, volume * parts[i] / sum, prof.stray * grown, prof.leave * rng.randf_range(0.6, 1.2), wait + rng.randf() * prof.leave, aimed, false, true)
 
 
 ## A random way within `deg` of straight up, evenly over the cone.
