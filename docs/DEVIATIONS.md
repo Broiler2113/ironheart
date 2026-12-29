@@ -2391,21 +2391,16 @@ from them".
 
 ## The glass, v2.5 (spec received 2026-12-29)
 
-`docs/MECH_KAIJU_SPEC_V2_5_GLASS_VISUALS.md`; the later specs (v2.8, v2.9) and
-the user's own words go before it. The user's answers to four questions:
+`docs/MECH_KAIJU_SPEC_V2_5_GLASS_VISUALS.md`. Its sections 2 (what lies on the
+glass, and its care) and 2.5, 2.6 (the glass's optics) are built. The user then
+stopped it ("skip and don't do the 2.5 spec. Don't delete the glass stuff
+you've done but remove all the holograms/UI changes"): no holograms and no
+layers of them (3), no night or thermal vision (5), no marks for crowds or
+traffic (6), no palette that shifts with the situation (8). Where a later spec
+names any of these, it is left out there too.
 
-- **Colours:** amber in normal play, shifting with the situation (section 8).
-- **Holograms:** all layers are on by default, at the window's edges; its
-  middle stays clear.
-- **Civilians (instead of 6.1 to 6.3's circles and counts):** a holographic
-  area on the ground round every single civilian; areas that touch or cross
-  join into one; whoever is on a floor of a building has theirs on that floor.
-  No head count, of people or of vehicles. All of them, always.
-- **The reel** DhXoWX1zO_m comes after this spec, from the user's recording.
-
-Kept from earlier requests: triangles, not hexagons (3.2's "hex/grid pattern");
-English only; nothing drawn on metal; no casualties shown; the blood on the
-glass stays the simulated film of v2.9.
+Kept from earlier requests: no casualties shown; the blood on the glass stays
+the simulated film of v2.9.
 
 How the state is kept (instead of 2.4's textures per region): each coat is
 three numbers, for the glass no blade reaches, ahead of the blades and behind
@@ -2426,5 +2421,6 @@ second at most.
 
 ## Comms, desk and tally, v2.6 (spec received 2026-12-29)
 
-`docs/MECH_KAIJU_SPEC_V2_6_COMMS_DESK_TALLY.md`, after v2.5 and before the
-last speed pass, at the user's word.
+`docs/MECH_KAIJU_SPEC_V2_6_COMMS_DESK_TALLY.md`, before the last speed pass, at
+the user's word. The adaptive HUD (4) works on the glass HUD as it is: the
+holographic layers D1 to D3 of v2.5 that it names do not exist.
