@@ -26,7 +26,7 @@ func setup(p_def: ApexDef, p_monster: Monster, p_city: City) -> void:
 	Events.phase_changed.connect(_on_phase)
 	Events.fight_started.connect(func() -> void:
 		if def.intro_line != "":
-			Events.comms.emit(def.intro_line, 6.0))
+			Comms.say(&"apex", {"text": def.intro_line}))
 
 
 func _physics_process(delta: float) -> void:
@@ -54,7 +54,7 @@ func _on_phase(_old: int, phase: int) -> void:
 	if i < 0 or i >= def.set_pieces.size() or monster.dead:
 		return
 	if i < def.phase_lines.size():
-		Events.comms.emit(def.phase_lines[i], 6.0)
+		Comms.say(&"apex", {"text": def.phase_lines[i]})
 	run(def.set_pieces[i])
 
 

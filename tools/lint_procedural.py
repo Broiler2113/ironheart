@@ -57,6 +57,7 @@ TECHNICAL = {
     ("scripts/vfx/effect_library.gd", "GradientTexture1D"): (1, "particles' colour over their life (1.2)"),
     ("scripts/vfx/effect_library.gd", "StandardMaterial3D"): (1, "puts sourced sprites on particle billboards"),
     ("scripts/world/ground.gd", "PlaneMesh"): (1, "the land's shape; its surface is the sourced ground arrays"),
+    ("scripts/voice/sam_synth.gd", "AudioStreamWAV"): (1, "SAM speech, spec v2.6's one exception (docs/LICENSE_EXCEPTIONS.md)"),
     **{("data/art/grading/%s.tres" % t, "GradientTexture1D"): (1, RAMP)
        for t in ("dawn", "day", "dusk", "night", "overcast", "storm")},
 }

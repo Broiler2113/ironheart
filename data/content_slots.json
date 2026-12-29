@@ -5164,9 +5164,9 @@
       "manifest_ids": [
         "authored_radio_comms"
       ],
-      "path": "res://assets/audio/voice/radio_static_01.wav",
+      "path": "res://assets/audio/voice/radio_open_01.wav",
       "priority": 2,
-      "slot_id": "sfx.radio_static",
+      "slot_id": "sfx.radio_open",
       "status": "real"
     },
     {
@@ -6753,6 +6753,28 @@
       "path": "res://assets/audio/sfx/mech/defrost_fan.wav",
       "priority": 2,
       "slot_id": "sfx.defrost_fan",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_radio_comms"
+      ],
+      "path": "res://assets/audio/voice/radio_close_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.radio_close",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_radio_comms"
+      ],
+      "path": "res://assets/audio/voice/radio_bed.wav",
+      "priority": 2,
+      "slot_id": "sfx.radio_bed",
       "status": "real"
     }
   ]

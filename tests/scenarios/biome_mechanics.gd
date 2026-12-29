@@ -129,7 +129,7 @@ func _volcanic() -> void:
 	Events.explosion.connect(func(pos: Vector3, _r: float, _dmg: float) -> void: blasts.append(pos))
 	var hurt: float = float(GameState.stats["damage_taken"])
 	await wait(1.5)
-	check(said.any(func(t: String) -> bool: return t.contains("vent")), "volcanic: comms warn of the eruption")
+	check(was_said(&"eruption", said), "volcanic: comms warn of the eruption %s" % [said])
 	check(blasts.is_empty(), "nothing yet")
 	await wait(w.def.eruption_warning + 0.5)
 	check(blasts.any(func(p: Vector3) -> bool: return Vector2(p.x, p.z).distance_to(vent) < 1.0), "the vent erupts")

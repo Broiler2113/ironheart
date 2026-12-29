@@ -61,6 +61,9 @@ var cockpit: Cockpit = null
 var threats: Array = []  ## [world pos, attack id, seconds left]
 var objective: String = ""
 var boot: float = 1.0
+## How much is shown (spec v2.6 4), and whether the pilot asks for all of it.
+var attention := AttentionManager.new()
+var peek: bool = false
 ## Live tracked target slots (pooled, capped at MAX_TRACKED_TARGETS).
 var tracked_targets: Array[Dictionary] = []
 ## Active banners (priority-ordered, capped at MAX_VISIBLE_BANNERS).
@@ -98,7 +101,8 @@ var _mon_prev: Vector3 = Vector3.INF
 var _mon_vel: Vector3 = Vector3.ZERO
 var _blink: float = 0.0
 var _reticle := Rect2()  ## where the reticle was last drawn; tags keep off it
-var _comms: Array = []  ## queue of [text, seconds left]
+var _line: String = ""  ## what the radio says, and for how long it is still shown
+var _line_left: float = 0.0
 var _banner_cooldowns: Dictionary = {}  ## event_id -> seconds left
 var _target_pool: Array[Dictionary] = []
 var _frame_snap: Dictionary = {}  ## target_id -> 0..1 snap-on animation
@@ -140,15 +144,22 @@ func _ready() -> void:
 	Events.enemy_lock_warning.connect(func(active: bool, pos: Vector3) -> void:
 		lock_warning_active = active
 		lock_warning_pos = pos)
+	Events.mech_damaged.connect(func(_c: StringName, amount: float, _t: int, _p: Vector3) -> void: attention.note(&"hurt", amount / attention.config.heavy_damage))
+	Events.weapon_fired.connect(func(_w: StringName) -> void: attention.note(&"shots", 0.25))
+	Events.phase_changed.connect(func(_old: int, _n: int) -> void: attention.note(&"phase"))
+	Events.hazard_triggered.connect(func(_k: StringName, _p: Vector3) -> void: attention.note(&"hazard"))
 	Events.objective_changed.connect(func(text: String) -> void: objective = text)
 	Events.comms.connect(func(text: String, duration: float) -> void:
-		if _comms.size() >= 4:
-			_comms.remove_at(1)
-		_comms.append([text, duration]))
+		_line = text
+		_line_left = duration)
+
+
+func _exit_tree() -> void:
+	Events.intensity_changed.emit(0.0)
 
 
 func comms_text() -> String:
-	return str(_comms[0][0]) if not _comms.is_empty() else ""
+	return _line if _line_left > 0.0 else ""
 
 
 func speed_kmh() -> int:
@@ -257,10 +268,7 @@ func _probed_process(delta: float) -> void:
 		threats[i][2] = float(threats[i][2]) - delta
 		if float(threats[i][2]) <= 0.0:
 			threats.remove_at(i)
-	if not _comms.is_empty():
-		_comms[0][1] = float(_comms[0][1]) - delta
-		if float(_comms[0][1]) <= 0.0:
-			_comms.pop_front()
+	_line_left -= delta
 	if mech and is_instance_valid(mech.target_node):
 		var p: Vector3 = mech.target_node.global_position
 		if _target_prev.is_finite() and delta > 0.0:
@@ -281,6 +289,8 @@ func _probed_process(delta: float) -> void:
 	_refresh_vision_state()
 	if bool(_vision.get("lock_broken", false)) and mech and mech.weapons and mech.weapons.lock:
 		mech.weapons.lock.reset()
+	if mech and is_instance_valid(mech):
+		attention.step(delta, attention.read(mech, self, delta))
 	_gather_tracked_targets(delta)
 	queue_redraw()
 
@@ -368,7 +378,7 @@ func _gather_tracked_targets(delta: float = 0.016) -> void:
 				"is_part": false, "is_weak": false,
 			})
 		# Advanced+ unlocks live monster part frames (head, limbs, tail, plates, weak points).
-		if tier.part_frames and Settings.hud_density >= Settings.HudDensity.FULL_ANALYSIS and mon and mon.body and mon.model:
+		if tier.part_frames and fade_of(&"glass.part_frames") > 0.0 and mon and mon.body and mon.model:
 			for part_id: StringName in mon.body.aim_nodes:
 				if not mon.model.alive(part_id):
 					continue
@@ -608,7 +618,6 @@ func _probed_draw() -> void:
 	if mech == null or not is_instance_valid(mech) or mech.rig == null:
 		return
 	var pri: Color = Settings.hud_colors()["primary"] as Color
-	var density: int = Settings.hud_density
 	var tier: SensorTierDef = sensor_tier_def()
 	var deg: Dictionary = vision_state()
 
@@ -623,31 +632,34 @@ func _probed_draw() -> void:
 		return
 
 	# Ground & world-space vision assist overlays render beneath reticle and banners.
-	if density >= Settings.HudDensity.STANDARD and not bool(deg.get("hide_frames", false)):
-		if tier.danger_zones:
+	var jammed: bool = bool(deg.get("hide_frames", false))
+	if not jammed:
+		if tier.danger_zones and _layer(&"glass.danger_zones"):
 			_draw_danger_zones(pri)
-	if density >= Settings.HudDensity.FULL_ANALYSIS and not bool(deg.get("hide_frames", false)):
-		if tier.structural_analysis:
+		if tier.structural_analysis and _layer(&"glass.structural_analysis"):
 			_draw_structural_analysis(pri)
-		if bool(deg.get("wireframe_active", false)):
+		if bool(deg.get("wireframe_active", false)) and _layer(&"glass.wireframe_vision"):
 			_draw_wireframe_vision(pri)
-		if tier.predicted_path:
+		if tier.predicted_path and _layer(&"glass.predicted_path"):
 			_draw_predicted_path(pri)
-		if tier.projectile_arcs:
+		if tier.projectile_arcs and _layer(&"glass.projectile_arcs"):
 			_draw_projectile_arcs(pri)
+	jammed = jammed and fade_of(&"glass.danger_zones") > 0.0
 
+	_layer(&"glass.reticle")
 	if shield_ripple > 0.01:
 		_draw_shield(pri, shield_ripple)
 	_draw_reticle(pri)
 	var it: MechIntegrity = mech.integrity
 	var menu: bool = not mech.destroyed and (it.menu_open or it.repairing != &"") and not (stun.has_area() and side.intersects(stun))
-	var jammed: bool = density >= Settings.HudDensity.STANDARD and bool(deg.get("hide_frames", false))
-	if density >= Settings.HudDensity.STANDARD:
-		if not (menu and side.intersects(nav)):
+	if not (menu and side.intersects(nav)):
+		if _layer(&"glass.compass"):
 			_draw_compass(pri)
+		if _layer(&"glass.speed"):
 			_draw_speed(pri)
-		if not jammed:
-			_draw_targets(pri, tier, deg)
+	if not bool(deg.get("hide_frames", false)):
+		_draw_targets(pri, tier, deg)
+	_layer(&"glass.reticle")
 	_draw_threats(pri, tier)
 	_draw_objective_markers(pri)
 	_draw_alerts(pri, jammed)
@@ -656,6 +668,19 @@ func _probed_draw() -> void:
 		_draw_repair_menu(pri)
 	if Settings.mirror_subtitles_on_glass:
 		_draw_subtitle_mirror(pri)
+
+
+## How far a widget (HudWidgetRegistry) is faded in, 0..1.
+func fade_of(id: StringName) -> float:
+	return attention.shown(HudWidgetRegistry.widget(id), peek)
+
+
+## What is drawn from here on belongs to this widget; false when it is hidden.
+func _layer(id: StringName) -> bool:
+	HudDraw.fade = fade_of(id)
+	var s: float = 1.0 if Settings.reduced_effects else 0.96 + 0.04 * HudDraw.fade
+	draw_set_transform(dead * (1.0 - s), 0.0, Vector2(s, s))
+	return HudDraw.fade > 0.01
 
 
 func _draw_boot(pri: Color) -> void:
@@ -751,7 +776,7 @@ func _draw_targets(pri: Color, tier: SensorTierDef, deg: Dictionary) -> void:
 	var estimated: bool = bool(deg.get("estimated", false))
 	var jitter: float = float(deg.get("jitter", 0.0))
 	var lock_broken: bool = bool(deg.get("lock_broken", false))
-	var full_mode: bool = Settings.hud_density >= Settings.HudDensity.FULL_ANALYSIS
+	var full_mode: bool = fade_of(&"glass.pattern_readout") > 0.5
 	var mon: Monster = GameState.monster as Monster
 	var telegraph_atk: AttackStats = mon.ai.telegraph_attack() if mon and is_instance_valid(mon) and mon.ai else null
 	var middle: float = (_project(mon.global_position)["uv"] as Vector2).x * size.x if mon and is_instance_valid(mon) else -INF
@@ -774,6 +799,8 @@ func _draw_targets(pri: Color, tier: SensorTierDef, deg: Dictionary) -> void:
 			continue
 		var is_weak: bool = bool(slot["is_weak"])
 		var is_primary: bool = slot["id"] == mech.target_id and mech.target_id != &""
+		if not _layer(&"glass.locked_frame" if is_primary else &"glass.part_frames"):
+			continue
 		var locked: bool = is_primary and lock.is_locked() and not lock_broken
 		var room: float = _room(p, _pane_at(p))
 		if room < 16.0:
@@ -817,6 +844,8 @@ func _draw_targets(pri: Color, tier: SensorTierDef, deg: Dictionary) -> void:
 		var left: bool = p.x < middle - 4.0  # names stand on the outside, off the body
 		_tag(p + Vector2(-half - 6.0 if left else half + 6.0, -0.5 * LINE * float(fs)), lbl, draw_col, fs, locked or is_weak, 1.0 if left else 0.0, plain)
 	# Reticle lead indicator (Basic+).
+	if not _layer(&"glass.locked_frame"):
+		return
 	var t: Node3D = mech.target_node
 	var speed: float = mech.weapons.lead_speed()
 	if t and is_instance_valid(t) and _target_vel.length() > 0.5 and speed > 0.0 and not lock_broken:
@@ -843,7 +872,10 @@ func _draw_body(top: Vector2, feet: Vector2, label: String, info: String, far: S
 		if minf(part.size.x, part.size.y) > 16.0 and part.get_area() > pane.intersection(box).get_area():
 			pane = g
 	if not pane.has_area():
-		_edge_arrow(box.get_center(), far, col)
+		if _layer(&"glass.edge_indicators"):
+			_edge_arrow(box.get_center(), far, col)
+		return
+	if not _layer(&"glass.target_frames"):
 		return
 	var frame: Rect2 = box.grow(maxf(16.0 - box.size.x * 0.5, 0.0) + (1.0 - snap) * box.size.x * 0.22)
 	if weak:
@@ -1448,7 +1480,7 @@ func _draw_subtitle_mirror(pri: Color) -> void:
 	if line == "":
 		return
 	var tab: float = _width(tr("COMMS"), 18, _banner_font) + 16.0
-	var fs: int = _fit(_font, line, 18, foot.size.x - tab - 24.0)
+	var fs: int = _fit(_font, line, roundi(18.0 * Settings.subtitle_scale), foot.size.x - tab - 24.0)
 	var w: float = minf(_width(line, fs) + tab + 24.0, foot.size.x)
 	var box := Rect2(foot.position.x + (foot.size.x - w) * _lean(foot), foot.end.y - 38.0, w, 36.0)
 	_slab(box, pri, 2.0)
@@ -1588,6 +1620,7 @@ func _text(pos: Vector2, s: String, col: Color, fs: int, align: float = 0.0) -> 
 
 ## Every word the HUD writes goes through here; none lands on metal.
 func _put(font: Font, pos: Vector2, s: String, col: Color, fs: int, align: float, halo: bool = true) -> void:
+	col.a *= HudDraw.fade
 	var w: float = font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var at := Vector2(pos.x - w * align, pos.y)
 	if not _shown(Rect2(at.x, at.y - float(fs) * CAP, w, float(fs) * (CAP + 0.05))):

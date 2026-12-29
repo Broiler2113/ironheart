@@ -6,7 +6,7 @@ extends GutTest
 func test_every_tunable_is_documented() -> void:
 	var classes: Array[Script] = [DifficultyPreset, QualityPreset, MechStats, MechComponentStats, WeaponStats,
 		MonsterStats, MonsterPartStats, AttackStats, CityLayout, BuildingArchetype, PropStats, SoundBank,
-		SoundEvent, FlowStats, CommsScript, MechLoadout, AttackRules, WorldLayout, ZoneDef,
+		SoundEvent, FlowStats, AttentionConfig, CommsConfig, CommsEvent, CommsLine, VoiceConfig, VoiceProfile, ReactionProfile, MechLoadout, AttackRules, WorldLayout, ZoneDef,
 		WeatherTable, WeatherDef, SeasonDef, TimeOfDayDef, ItemCatalog, ModuleDef, AffixDef, SetDef, RelicDef,
 		ConsumableDef, EconomyConfig, SupportDef, MonsterGenConfig, BodyPlan, SizeClass, PartVariant, AbilityDef,
 		TraitDef, RunMapConfig, MissionDef, EventDef, EventChoice, BiomeDef, HorizonDef, MetaConfig, MetaUnlock, ApexDef,

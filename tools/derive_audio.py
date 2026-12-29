@@ -190,11 +190,15 @@ SFX = {
         "ui_click": (3, 0.1, [(("click", "ui_click", "ui_click"), (0.0, 0.02, 0.2), 1.0, 1.0)]),
     },
     "voice": {
-        "radio_static": (3, 0.55, [(("squelch", "radio_end", "walkie_end"), 0.0, 1.0, 1.0), ("static", (1.0, 1.6, 2.2), 1.0, 0.25, 0.05)]),
+        "radio_open": (3, 0.55, [(("squelch", "radio_end", "walkie_end"), 0.0, 1.0, 1.0), ("static", (1.0, 1.6, 2.2), 1.0, 0.25, 0.05)]),
+        "radio_close": (3, 0.32, [(("walkie_end", "squelch", "radio_end"), 0.0, 1.25, 1.0)]),
     },
 }
 # Loops, crossfaded end into start: folder -> sound -> (seconds, layers)
 LOOPS = {
+    "voice": {
+        "radio_bed": (5.0, [("static", 1.0, 1.0, 1.0)]),
+    },
     "mech": {
         "servo_whine": (0.9, [("servos", 22.1, 0.95, 1.0), ("servos", 8.45, 0.95, 0.8)]),
         "reactor_hum": (5.0, [("generator", 2.0, 0.5, 1.0, 0.0, "lowpass=f=900"), ("mains_hum", 0.5, 0.8, 0.5)]),

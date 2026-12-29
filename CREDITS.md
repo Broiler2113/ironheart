@@ -5,6 +5,8 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 
 ## Required Attributions (CC-BY, SIL OFL, Permissive)
 
+- **CMU Pronouncing Dictionary** (`data`) — by Carnegie Mellon University. License: [BSD-2-Clause](https://raw.githubusercontent.com/cmusphinx/cmudict/master/LICENSE). Source: [CMUSphinx (github.com/cmusphinx/cmudict)](https://github.com/cmusphinx/cmudict).
+  - Modifications: The words of the radio lines, picked out into data/voice/lexicon.txt by tools/sam_render.gd.
 - **B612** (`font`) — by The B612 Project Authors. License: [OFL-1.1](https://raw.githubusercontent.com/google/fonts/main/ofl/b612/OFL.txt). Source: [Google Fonts (github.com/google/fonts)](https://github.com/google/fonts/tree/main/ofl/b612).
   - Modifications: None; unmodified SIL OFL TTF copied from _source.
 - **B612 Mono** (`font`) — by The B612 Project Authors. License: [OFL-1.1](https://raw.githubusercontent.com/google/fonts/main/ofl/b612mono/OFL.txt). Source: [Google Fonts (github.com/google/fonts)](https://github.com/google/fonts/tree/main/ofl/b612mono).
@@ -328,7 +330,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Wooden Bucket 02** (`model`) — by James Ray Cock. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/wooden_bucket_02).
 - **Wooden Crate 02** (`model`) — by James Ray Cock, Jurita Burger. License: [CC0-1.0](https://polyhaven.com/license). Source: [Poly Haven](https://polyhaven.com/a/wooden_crate_02).
 - **3DEP elevation: Teton Range, Wyoming; Great Smoky Mountains, Tennessee; Monument Valley, Utah and Arizona; Three Sisters volcanoes, Oregon** (`model`) — by U.S. Geological Survey. License: [Public Domain (U.S. Government work)](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits). Source: [USGS 3D Elevation Program (Terrain Tiles on AWS Open Data)](https://registry.opendata.aws/terrain-tiles/).
-- **IRONHEART radio comms (3 files)** (`sfx`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
+- **IRONHEART radio comms (7 files)** (`sfx`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (edit of real recordings)](https://github.com/Broiler2113/ironheart/blob/main/tools/derive_audio.py).
 - **EMP Blast.wav** (`sfx`) — by 2887679652. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/2887679652/sounds/110564/).
 - **MechanicalClamp.wav** (`sfx`) — by Skullsmasha. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/Skullsmasha/sounds/123253/).
 - **wipers.WAV** (`sfx`) — by jjastr1. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/jjastr1/sounds/134964/).
@@ -452,6 +454,7 @@ Do not edit by hand; update the manifest and re-run `python3 tools/gen_credits.p
 - **Bovines - American Bison; Nasal Huffs, Close Perspective** (`sfx`) — by TheKingOfGeeks360. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/TheKingOfGeeks360/sounds/867549/).
 - **Tall dead tree splintering then falling to ground with crashing Impact** (`sfx`) — by ozymandias37. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/ozymandias37/sounds/869103/).
 - **Small Metal Drop on Portable Grill Surface** (`sfx`) — by loganzsound. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [Freesound](https://freesound.org/people/loganzsound/sounds/872962/).
+- **Radio lines spoken by SAM** (`sfx`) — by IRONHEART Project. License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [IRONHEART Project (own synthesizer after Software Automatic Mouth's method)](https://github.com/Broiler2113/ironheart/blob/main/tools/sam_render.gd).
 - **Asphalt Damage Set 002** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). Source: [ambientCG](https://ambientcg.com/view?id=AsphaltDamageSet002).
 - **Facade021B** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://docs.ambientcg.com/license/). Source: [ambientCG](https://ambientcg.com/view?id=Facade021B).
 - **Facade023B** (`texture`) — by Lennart Demes (ambientCG). License: [CC0-1.0](https://docs.ambientcg.com/license/). Source: [ambientCG](https://ambientcg.com/view?id=Facade023B).

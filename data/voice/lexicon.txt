@@ -1,0 +1,1160 @@
+; The words of the radio lines and their sounds, out of the CMU Pronouncing Dictionary
+; (BSD-2-Clause, copyright 1993-2015 Carnegie Mellon University; notice in docs/LICENSE_EXCEPTIONS.md).
+; Written by tools/sam_render.gd.
+a AH0
+about AH0 B AW1 T
+accordingly AH0 K AO1 R D IH0 NG L IY0
+acid AE1 S AH0 D
+acoustic AH0 K UW1 S T IH0 K
+active AE1 K T IH0 V
+actuators AE1 K T Y UW0 EY2 T ER0 Z
+adapting AH0 D AE1 P T IH0 NG
+again AH0 G EH1 N
+ahead AH0 HH EH1 D
+aim EY1 M
+air EH1 R
+airborne EH1 R B AO2 R N
+alert AH0 L ER1 T
+all AO1 L
+almost AO1 L M OW2 S T
+already AO0 L R EH1 D IY0
+am AE1 M
+ambush AE1 M B UH2 SH
+analysis AH0 N AE1 L AH0 S AH0 S
+and AH0 N D
+angry AE1 NG G R IY0
+another AH0 N AH1 DH ER0
+answer AE1 N S ER0
+answering AE1 N S ER0 IH0 NG
+any EH1 N IY0
+apart AH0 P AA1 R T
+apex EY1 P EH2 K S
+approach AH0 P R OW1 CH
+approved AH0 P R UW1 V D
+archive AA1 R K AY2 V
+are AA1 R
+area EH1 R IY0 AH0
+arm AA1 R M
+arm's AA1 R M Z
+armor AA1 R M ER0
+arms AA1 R M Z
+around ER0 AW1 N D
+arrive ER0 AY1 V
+artillery AA0 R T IH1 L ER0 IY0
+as AE1 Z
+ash AE1 SH
+ashen AE1 SH AH0 N
+ask AE1 S K
+asking AE1 S K IH0 NG
+at AE1 T
+attack AH0 T AE1 K
+attention AH0 T EH1 N SH AH0 N
+autumn AO1 T AH0 M
+avalanche AE1 V AH0 L AE2 N CH
+avenue AE1 V AH0 N UW2
+avoid AH0 V OY1 D
+away AH0 W EY1
+b B IY1
+back B AE1 K
+backup B AE1 K AH2 P
+bad B AE1 D
+badly B AE1 D L IY0
+bailed B EY1 L D
+bailing B EY1 L IH0 NG
+balance B AE1 L AH0 N S
+bank B AE1 NG K
+barrage B ER0 AA1 ZH
+batteries B AE1 T ER0 IY0 Z
+battery B AE1 T ER0 IY0
+bay B EY1
+be B IY1
+beacon B IY1 K AH0 N
+beam B IY1 M
+been B IH1 N
+before B IH0 F AO1 R
+behavior B IH0 HH EY1 V Y ER0
+behind B IH0 HH AY1 N D
+being B IY1 IH0 NG
+beside B IH0 S AY1 D
+better B EH1 T ER0
+big B IH1 G
+bite B AY1 T
+black B L AE1 K
+blades B L EY1 D Z
+blast B L AE1 S T
+blasts B L AE1 S T S
+bleeds B L IY1 D Z
+blind B L AY1 N D
+blizzard B L IH1 Z ER0 D
+block B L AA1 K
+blow B L OW1
+board B AO1 R D
+bomb B AA1 M
+boost B UW1 S T
+boot B UW1 T
+both B OW1 TH
+box B AA1 K S
+brace B R EY1 S
+brass B R AE1 S
+breached B R IY1 CH T
+break B R EY1 K
+breaks B R EY1 K S
+breath B R EH1 TH
+breathe B R IY1 DH
+breathes B R IY1 DH Z
+bridge B R IH1 JH
+bright B R AY1 T
+bring B R IH1 NG
+broke B R OW1 K
+broken B R OW1 K AH0 N
+brought B R AO1 T
+budget B AH1 JH IH0 T
+build B IH1 L D
+building B IH1 L D IH0 NG
+buildings B IH1 L D IH0 NG Z
+bullets B UH1 L AH0 T S
+bunker B AH1 NG K ER0
+burial B EH1 R IY0 AH0 L
+burn B ER1 N
+burning B ER1 N IH0 NG
+bursts B ER1 S T S
+bus B AH1 S
+buses B AH1 S IH0 Z
+busy B IH1 Z IY0
+but B AH1 T
+buy B AY1
+by B AY1
+c S IY1
+cabin K AE1 B AH0 N
+call K AO1 L
+calling K AO1 L IH0 NG
+calls K AO1 L Z
+calm K AA1 M
+came K EY1 M
+camp K AE1 M P
+campaign K AE0 M P EY1 N
+can K AE1 N
+cancelled K AE1 N S AH0 L D
+cannot K AE1 N AA0 T
+canopy K AE1 N AH0 P IY0
+capsule K AE1 P S AH0 L
+carpet K AA1 R P AH0 T
+case K EY1 S
+casing K EY1 S IH0 NG
+category K AE1 T AH0 G AO2 R IY0
+cell S EH1 L
+chance CH AE1 N S
+change CH EY1 N JH
+changed CH EY1 N JH D
+changing CH EY1 N JH IH0 NG
+charges CH AA1 R JH AH0 Z
+charging CH AA1 R JH IH0 NG
+chase CH EY1 S
+check CH EH1 K
+checking CH EH1 K IH0 NG
+checkpoint CH EH1 K P OY2 N T
+chest CH EH1 S T
+choice CH OY1 S
+city S IH1 T IY0
+claw K L AO1
+clean K L IY1 N
+clear K L IH1 R
+clearance K L IH1 R AH0 N S
+cleared K L IH1 R D
+clearing K L IH1 R IH0 NG
+clock K L AA1 K
+clog K L AA1 G
+close K L OW1 S
+closed K L OW1 Z D
+closer K L OW1 S ER0
+closing K L OW1 Z IH0 NG
+cloud K L AW1 D
+cockpit K AA1 K P IH2 T
+coffee K AA1 F IY0
+coiled K OY1 L D
+coils K OY1 L Z
+cold K OW1 L D
+collapse K AH0 L AE1 P S
+collapsed K AH0 L AE1 P S T
+collect K AH0 L EH1 K T
+come K AH1 M
+comes K AH1 M Z
+coming K AH1 M IH0 NG
+command K AH0 M AE1 N D
+complete K AH0 M P L IY1 T
+component K AH0 M P OW1 N AH0 N T
+condition K AH0 N D IH1 SH AH0 N
+confirmed K AH0 N F ER1 M D
+connection K AH0 N EH1 K SH AH0 N
+contact K AA1 N T AE2 K T
+contacts K AA1 N T AE2 K T S
+containment K AH0 N T EY1 N M AH0 N T
+control K AH0 N T R OW1 L
+controls K AH0 N T R OW1 L Z
+convoy K AA1 N V OY2
+convoys K AA1 N V OY2 Z
+cooking K UH1 K IH0 NG
+cooling K UW1 L IH0 NG
+copy K AA1 P IY0
+copying K AA1 P IY0 IH0 NG
+core K AO1 R
+corners K AO1 R N ER0 Z
+count K AW1 N T
+counts K AW1 N T S
+couple K AH1 P AH0 L
+cover K AH1 V ER0
+coward's K AW1 ER0 D Z
+cracked K R AE1 K T
+cracking K R AE1 K IH0 NG
+cracks K R AE1 K S
+craft K R AE1 F T
+crane K R EY1 N
+crate K R EY1 T
+created K R IY0 EY1 T AH0 D
+credits K R EH1 D IH0 T S
+crew K R UW1
+crews K R UW1 Z
+crimson K R IH1 M Z AH0 N
+critical K R IH1 T IH0 K AH0 L
+crowds K R AW1 D Z
+crushing K R AH1 SH IH0 NG
+crust K R AH1 S T
+cut K AH1 T
+d D IY1
+dam D AE1 M
+damage D AE1 M AH0 JH
+damaged D AE1 M AH0 JH D
+damn D AE1 M
+danger D EY1 N JH ER0
+dare D EH1 R
+dark D AA1 R K
+dash D AE1 SH
+dawn D AO1 N
+day D EY1
+debris D AH0 B R IY1
+deep D IY1 P
+defrost D IH0 F R AO1 S T
+delivered D IH0 L IH1 V ER0 D
+denied D IH0 N AY1 D
+depleted D IH0 P L IY1 T IH0 D
+desert D EH1 Z ER0 T
+designation D EH2 Z AH0 G N EY1 SH AH0 N
+desk D EH1 S K
+desperate D EH1 S P R IH0 T
+destroyed D IH0 S T R OY1 D
+detected D IH0 T EH1 K T AH0 D
+detonation D EH2 T AH0 N EY1 SH AH0 N
+did D IH1 D
+different D IH1 F ER0 AH0 N T
+digging D IH1 G IH0 NG
+direct D ER0 EH1 K T
+disabled D IH0 S EY1 B AH0 L D
+discharge D IH0 S CH AA1 R JH
+disgrace D IH0 S G R EY1 S
+disks D IH1 S K S
+display D IH0 S P L EY1
+displays D IH0 S P L EY1 Z
+distance D IH1 S T AH0 N S
+district D IH1 S T R IH0 K T
+dive D AY1 V
+do D UW1
+dodge D AA1 JH
+does D AH1 Z
+doing D UW1 IH0 NG
+don't D OW1 N T
+done D AH1 N
+doors D AO1 R Z
+doubled D AH1 B AH0 L D
+down D AW1 N
+downtown D AW1 N T AW1 N
+drag D R AE1 G
+draw D R AO1
+drawing D R AO1 IH0 NG
+drifting D R IH1 F T IH0 NG
+drill D R IH1 L
+drive D R AY1 V
+drone D R OW1 N
+drop D R AA1 P
+dropping D R AA1 P IH0 NG
+dry D R AY1
+dunes D UW1 N Z
+dusk D AH1 S K
+dust D AH1 S T
+e IY1
+east IY1 S T
+easy IY1 Z IY0
+eating IY1 T IH0 NG
+effect IH0 F EH1 K T
+eight EY1 T
+eighteen EY0 T IY1 N
+eighty EY1 T IY0
+either IY1 DH ER0
+ejected IH0 JH EH1 K T IH0 D
+ejecting IH0 JH EH1 K T IH0 NG
+electromagnetic IH2 L EH2 K T R OW0 M AE0 G N EH1 T IH0 K
+eleven IH0 L EH1 V AH0 N
+else EH1 L S
+emergency IH0 M ER1 JH AH0 N S IY0
+empty EH1 M P T IY0
+emptying EH1 M P T IY0 IH0 NG
+end EH1 N D
+enemy EH1 N AH0 M IY0
+energy EH1 N ER0 JH IY0
+engage EH0 N G EY1 JH
+engaged EH0 N G EY1 JH D
+enough IH0 N AH1 F
+enraged EH0 N R EY1 JH D
+entering EH1 N T ER0 IH0 NG
+entry EH1 N T R IY0
+equipment IH0 K W IH1 P M AH0 N T
+eruptions IY2 R AH1 P SH AH0 N Z
+etching EH1 CH IH0 NG
+evacuation IH0 V AE2 K Y AH0 W EY1 SH AH0 N
+evening IY1 V N IH0 NG
+every EH1 V ER0 IY0
+everyone EH1 V R IY0 W AH2 N
+everything EH1 V R IY0 TH IH2 NG
+everywhere EH1 V R IY0 W EH2 R
+exceeded IH0 K S IY1 D AH0 D
+expect IH0 K S P EH1 K T
+expensive IH0 K S P EH1 N S IH0 V
+explosions IH0 K S P L OW1 ZH AH0 N Z
+explosives IH0 K S P L OW1 S IH0 V Z
+exposed IH0 K S P OW1 Z D
+external IH0 K S T ER1 N AH0 L
+extraction EH0 K S T R AE1 K SH AH0 N
+eye AY1
+eyes AY1 Z
+f EH1 F
+face F EY1 S
+failed F EY1 L D
+failing F EY1 L IH0 NG
+failure F EY1 L Y ER0
+falcon F AE1 L K AH0 N
+fall F AO1 L
+falling F AA1 L IH0 NG
+fang F AE1 NG
+far F AA1 R
+fashioned F AE1 SH AH0 N D
+fast F AE1 S T
+faster F AE1 S T ER0
+feed F IY1 D
+feels F IY1 L Z
+feet F IY1 T
+felt F EH1 L T
+fewer F Y UW1 ER0
+field F IY1 L D
+fields F IY1 L D Z
+fifteen F IH0 F T IY1 N
+fifty F IH1 F T IY0
+fight F AY1 T
+fighting F AY1 T IH0 NG
+fights F AY1 T S
+file F AY1 L
+files F AY1 L Z
+find F AY1 N D
+finding F AY1 N D IH0 NG
+fine F AY1 N
+finish F IH1 N IH0 SH
+finished F IH1 N IH0 SH T
+fire F AY1 ER0
+fires F AY1 ER0 Z
+first F ER1 S T
+fists F IH1 S T S
+fitting F IH1 T IH0 NG
+five F AY1 V
+fix F IH1 K S
+flakes F L EY1 K S
+flames F L EY1 M Z
+flank F L AE1 NG K
+flare F L EH1 R
+flesh F L EH1 SH
+flight F L AY1 T
+flinging F L IH1 NG IH0 NG
+flood F L AH1 D
+floods F L AH1 D Z
+floor F L AO1 R
+floors F L AO1 R Z
+fluid F L UW1 AH0 D
+flying F L AY1 IH0 NG
+fog F AA1 G
+follow F AA1 L OW0
+footing F UH1 T IH0 NG
+footsteps F UH1 T S T EH2 P S
+footwork F UH1 T W ER2 K
+for F AO1 R
+forecast F AO1 R K AE2 S T
+forest F AO1 R AH0 S T
+forever F ER0 EH1 V ER0
+forgot F ER0 G AA1 T
+forty F AO1 R T IY0
+forward F AO1 R W ER0 D
+fought F AO1 T
+found F AW1 N D
+foundations F AW0 N D EY1 SH AH0 N Z
+four F AO1 R
+fourteen F AO1 R T IY1 N
+fractured F R AE1 K CH ER0 D
+free F R IY1
+fresh F R EH1 SH
+from F R AH1 M
+front F R AH1 N T
+frost F R AO1 S T
+frozen F R OW1 Z AH0 N
+fuel F Y UW1 AH0 L
+full F UH1 L
+funds F AH1 N D Z
+further F ER1 DH ER0
+g JH IY1
+gap G AE1 P
+gas G AE1 S
+generator JH EH1 N ER0 EY2 T ER0
+get G EH1 T
+getting G EH1 T IH0 NG
+ghost G OW1 S T
+give G IH1 V
+giving G IH1 V IH0 NG
+glass G L AE1 S
+go G OW1
+goes G OW1 Z
+going G OW1 IH0 NG
+gone G AO1 N
+good G UH1 D
+got G AA1 T
+grabs G R AE1 B Z
+granted G R AE1 N T AH0 D
+green G R IY1 N
+grey G R EY1
+grid G R IH1 D
+grip G R IH1 P
+ground G R AW1 N D
+grouping G R UW1 P IH0 NG
+growing G R OW1 IH0 NG
+gun G AH1 N
+guns G AH1 N Z
+h EY1 CH
+had HH AE1 D
+hail HH EY1 L
+half HH AE1 F
+halfway HH AE1 F W EY1
+hammer HH AE1 M ER0
+hands HH AE1 N D Z
+hang HH AE1 NG
+hangar HH AE1 NG ER0
+hard HH AA1 R D
+harder HH AA1 R D ER0
+hardly HH AA1 R D L IY0
+has HH AE1 Z
+have HH AE1 V
+hazard HH AE1 Z ER0 D
+head HH EH1 D
+headlights HH EH1 D L AY2 T S
+heals HH IY1 L Z
+hear HH IY1 R
+heard HH ER1 D
+heart HH AA1 R T
+heat HH IY1 T
+heater HH IY1 T ER0
+heating HH IY1 T IH0 NG
+heavy HH EH1 V IY0
+help HH EH1 L P
+her HH ER1
+here HH IY1 R
+hide HH AY1 D
+hides HH AY1 D Z
+hiding HH AY1 D IH0 NG
+high HH AY1
+hip HH IH1 P
+hips HH IH1 P S
+hit HH IH1 T
+hits HH IH1 T S
+hitting HH IH1 T IH0 NG
+hold HH OW1 L D
+holding HH OW1 L D IH0 NG
+holes HH OW1 L Z
+home HH OW1 M
+hope HH OW1 P
+hoped HH OW1 P T
+horn HH AO1 R N
+hostile HH AA1 S T AH0 L
+hot HH AA1 T
+how HH AW1
+huge HH Y UW1 JH
+hull HH AH1 L
+hundred HH AH1 N D R AH0 D
+hunt HH AH1 N T
+hurry HH ER1 IY0
+hurt HH ER1 T
+hurts HH ER1 T S
+hydraulics HH AY0 D R AO1 L IH0 K S
+i AY1
+ice AY1 S
+icing AY1 S IH0 NG
+if IH1 F
+ignition IH2 G N IH1 SH AH0 N
+imminent IH1 M AH0 N AH0 N T
+impossible IH2 M P AA1 S AH0 B AH0 L
+improved IH2 M P R UW1 V D
+in IH0 N
+inbound IH2 N B AW1 N D
+incoming IH1 N K AH2 M IH0 NG
+inside IH2 N S AY1 D
+installed IH2 N S T AO1 L D
+instruments IH1 N S T R AH0 M AH0 N T S
+insufficient IH2 N S AH0 F IH1 SH AH0 N T
+insurance IH2 N SH UH1 R AH0 N S
+integrity IH2 N T EH1 G R AH0 T IY0
+interest IH1 N T R AH0 S T
+into IH1 N T UW0
+iron AY1 ER0 N
+is IH1 Z
+it IH1 T
+it's IH1 T S
+item AY1 T AH0 M
+its IH1 T S
+j JH EY1
+jackal JH AE1 K AH0 L
+jaw JH AO1
+jets JH EH1 T S
+joint JH OY1 N T
+jump JH AH1 M P
+just JH AH1 S T
+k K EY1
+keep K IY1 P
+keeping K IY1 P IH0 NG
+kick K IH1 K
+kinetic K AH0 N EH1 T IH0 K
+knee N IY1
+knees N IY1 Z
+know N OW1
+l EH1 L
+lag L AE1 G
+lakes L EY1 K S
+lamp L AE1 M P
+lamps L AE1 M P S
+lance L AE1 N S
+landed L AE1 N D AH0 D
+landmark L AE1 N D M AA2 R K
+largest L AA1 R JH AH0 S T
+last L AE1 S T
+lasts L AE1 S T S
+launch L AO1 N CH
+lava L AA1 V AH0
+leaking L IY1 K IH0 NG
+lean L IY1 N
+learning L ER1 N IH0 NG
+leave L IY1 V
+left L EH1 F T
+leg L EH1 G
+legs L EH1 G Z
+length L EH1 NG K TH
+less L EH1 S
+let L EH1 T
+lift L IH1 F T
+lifting L IH1 F T IH0 NG
+light L AY1 T
+lightning L AY1 T N IH0 NG
+lights L AY1 T S
+like L AY1 K
+liked L AY1 K T
+likes L AY1 K S
+limb L IH1 M
+limbs L IH1 M Z
+limit L IH1 M AH0 T
+limited L IH1 M AH0 T AH0 D
+limits L IH1 M AH0 T S
+limping L IH1 M P IH0 NG
+line L AY1 N
+link L IH1 NG K
+list L IH1 S T
+listen L IH1 S AH0 N
+live L AY1 V
+loaded L OW1 D IH0 D
+loading L OW1 D IH0 NG
+lock L AA1 K
+locked L AA1 K T
+locks L AA1 K S
+long L AO1 NG
+look L UH1 K
+looking L UH1 K IH0 NG
+lose L UW1 Z
+losing L UW1 Z IH0 NG
+lost L AO1 S T
+lot L AA1 T
+loud L AW1 D
+loudspeakers L AW1 D S P IY2 K ER0 Z
+low L OW1
+luck L AH1 K
+lucky L AH1 K IY0
+m EH1 M
+machine M AH0 SH IY1 N
+machines M AH0 SH IY1 N Z
+made M EY1 D
+main M EY1 N
+maintenance M EY1 N T AH0 N AH0 N S
+make M EY1 K
+makes M EY1 K S
+manual M AE1 N Y UW0 AH0 L
+map M AE1 P
+mapped M AE1 P T
+marked M AA1 R K T
+marker M AA1 R K ER0
+marks M AA1 R K S
+mary M EH1 R IY0
+mask M AE1 S K
+matters M AE1 T ER0 Z
+may M EY1
+me M IY1
+mean M IY1 N
+mech M EH1 K
+meet M IY1 T
+message M EH1 S AH0 JH
+metal M EH1 T AH0 L
+meteorology M IY2 T IY0 ER0 AA1 L AH0 JH IY0
+meters M IY1 T ER0 Z
+might M AY1 T
+mind M AY1 N D
+minimum M IH1 N AH0 M AH0 M
+minus M AY1 N AH0 S
+minute M IH1 N AH0 T
+minutes M IH1 N AH0 T S
+missile M IH1 S AH0 L
+mission M IH1 SH AH0 N
+mobility M OW0 B IH1 L AH0 T IY0
+module M AA1 JH UW0 L
+monster M AA1 N S T ER0
+more M AO1 R
+morning M AO1 R N IH0 NG
+most M OW1 S T
+motor M OW1 T ER0
+mountain M AW1 N T AH0 N
+mounted M AW1 N T AH0 D
+move M UW1 V
+moves M UW1 V Z
+moving M UW1 V IH0 NG
+much M AH1 CH
+mud M AH1 D
+mug M AH1 G
+my M AY1
+n EH1 N
+napalm N EY1 P AA0 M
+narrow N EH1 R OW0
+near N IH1 R
+nearly N IH1 R L IY0
+neck N EH1 K
+need N IY1 D
+neither N IY1 DH ER0
+new N UW1
+news N UW1 Z
+next N EH1 K S T
+nice N AY1 S
+nicely N AY1 S L IY0
+night N AY1 T
+nine N AY1 N
+nineteen N AY1 N T IY1 N
+ninety N AY1 N T IY0
+no N OW1
+nobody N OW1 B AA2 D IY2
+node N OW1 D
+noise N OY1 Z
+nominal N AA1 M AH0 N AH0 L
+north N AO1 R TH
+not N AA1 T
+nothing N AH1 TH IH0 NG
+notice N OW1 T AH0 S
+now N AW1
+o OW1
+of AH1 V
+off AO1 F
+offline AO1 F L AY2 N
+old OW1 L D
+on AA1 N
+once W AH1 N S
+one W AH1 N
+ones W AH1 N Z
+online AO1 N L AY2 N
+only OW1 N L IY0
+open OW1 P AH0 N
+opened OW1 P AH0 N D
+opening OW1 P AH0 N IH0 NG
+operation AA2 P ER0 EY1 SH AH0 N
+operational AA2 P ER0 EY1 SH AH0 N AH0 L
+optics AA1 P T IH0 K S
+optimal AA1 P T AH0 M AH0 L
+or AO1 R
+order AO1 R D ER0
+orders AO1 R D ER0 Z
+ours AW1 ER0 Z
+out AW1 T
+output AW1 T P UH2 T
+over OW1 V ER0
+overcast OW1 V ER0 K AE2 S T
+overdrive OW1 V ER0 D R AY2 V
+overheat OW1 V ER0 HH IY2 T
+owner OW1 N ER0
+p P IY1
+paint P EY1 N T
+painted P EY1 N T IH0 D
+pane P EY1 N
+panel P AE1 N AH0 L
+panels P AE1 N AH0 L Z
+paper P EY1 P ER0
+paperwork P EY1 P ER0 W ER2 K
+parachute P EH1 R AH0 SH UW2 T
+parcel P AA1 R S AH0 L
+part P AA1 R T
+parts P AA1 R T S
+pass P AE1 S
+passed P AE1 S T
+past P AE1 S T
+patched P AE1 CH T
+pattern P AE1 T ER0 N
+pay P EY1
+payload P EY1 L OW2 D
+people P IY1 P AH0 L
+percent P ER0 S EH1 N T
+perfect P ER0 F EH1 K T
+perimeter P ER0 IH1 M AH0 T ER0
+personnel P ER2 S AH0 N EH1 L
+phoenix F IY1 N IH0 K S
+phone F OW1 N
+pick P IH1 K
+picture P IH1 K CH ER0
+piece P IY1 S
+pieces P IY1 S AH0 Z
+pilot P AY1 L AH0 T
+pin P IH1 N
+pipelines P AY1 P L AY2 N Z
+place P L EY1 S
+plain P L EY1 N
+plan P L AE1 N
+plasma P L AE1 Z M AH0
+plate P L EY1 T
+plates P L EY1 T S
+plating P L EY1 T IH0 NG
+please P L IY1 Z
+point P OY1 N T
+points P OY1 N T S
+position P AH0 Z IH1 SH AH0 N
+power P AW1 ER0
+prayers P R EH1 R Z
+precision P R IY0 S IH1 ZH AH0 N
+predictable P R IH0 D IH1 K T AH0 B AH0 L
+prepare P R IY0 P EH1 R
+prepared P R IY0 P EH1 R D
+press P R EH1 S
+pressing P R EH1 S IH0 NG
+pressure P R EH1 SH ER0
+pretty P R IH1 T IY0
+progress P R AA1 G R EH2 S
+protect P R AH0 T EH1 K T
+protocol P R OW1 T AH0 K AA2 L
+puddles P AH1 D AH0 L Z
+pull P UH1 L
+pulse P AH1 L S
+punch P AH1 N CH
+punching P AH1 N CH IH0 NG
+purchase P ER1 CH AH0 S
+put P UH1 T
+q K Y UW1
+quarter K W AO1 R T ER0
+quartermaster K W AO1 R T ER0 M AE2 S T ER0
+quarters K W AO1 R T ER0 Z
+quick K W IH1 K
+quiet K W AY1 AH0 T
+r AA1 R
+radar R EY1 D AA2 R
+radio R EY1 D IY0 OW2
+raiders R EY1 D ER0 Z
+rain R EY1 N
+rate R EY1 T
+rationed R AE1 SH AH0 N D
+reached R IY1 CH T
+reaches R IY1 CH AH0 Z
+reaching R IY1 CH IH0 NG
+reactor R IY0 AE1 K T ER0
+read R EH1 D
+readings R IY1 D IH0 NG Z
+ready R EH1 D IY0
+reboot R IY0 B UW1 T
+rebuild R IY0 B IH1 L D
+received R AH0 S IY1 V D
+recharging R IY0 CH AA1 R JH IH0 NG
+record R AH0 K AO1 R D
+red R EH1 D
+reduced R AH0 D UW1 S T
+regretted R IH0 G R EH1 T IH0 D
+reloaded R IY2 L OW1 D IH0 D
+remember R IH0 M EH1 M B ER0
+removed R IY0 M UW1 V D
+repair R IH0 P EH1 R
+repairing R IH0 P EH1 R IH0 NG
+repeat R IH0 P IY1 T
+report R IY0 P AO1 R T
+request R IH0 K W EH1 S T
+requisition R EH2 K W AH0 Z IH1 SH AH0 N
+reserve R IH0 Z ER1 V
+resistance R IH0 Z IH1 S T AH0 N S
+respond R IH0 S P AA1 N D
+responding R IH0 S P AA1 N D IH0 NG
+rest R EH1 S T
+restarting R IY0 S T AA1 R T IH0 NG
+restored R IH0 S T AO1 R D
+resumed R IH0 Z UW1 M D
+right R AY1 T
+ring R IH1 NG
+ringing R IH1 NG IH0 NG
+rinse R IH1 N S
+rise R AY1 Z
+rising R AY1 Z IH0 NG
+rival R AY1 V AH0 L
+road R OW1 D
+rocked R AA1 K T
+rolling R OW1 L IH0 NG
+ronin R OW1 N IH0 N
+rooftops R UW1 F T AA2 P S
+room R UW1 M
+rough R AH1 F
+rounds R AW1 N D Z
+rubber R AH1 B ER0
+rubble R AH1 B AH0 L
+run R AH1 N
+running R AH1 N IH0 NG
+s EH1 S
+same S EY1 M
+sand S AE1 N D
+sandstorm S AE1 N D S T AO2 R M
+saved S EY1 V D
+say S EY1
+says S EH1 Z
+scan S K AE1 N
+scope S K OW1 P
+scrap S K R AE1 P
+scrape S K R EY1 P
+scratch S K R AE1 CH
+screen S K R IY1 N
+seal S IY1 L
+searched S ER1 CH T
+second S EH1 K AH0 N D
+secondary S EH1 K AH0 N D EH2 R IY0
+seconds S EH1 K AH0 N D Z
+sector S EH1 K T ER0
+secure S IH0 K Y UH1 R
+see S IY1
+seen S IY1 N
+sees S IY1 Z
+seismic S AY1 Z M IH0 K
+self S EH1 L F
+sensor S EH1 N S ER0
+sensors S EH1 N S ER0 Z
+sent S EH1 N T
+sequence S IY1 K W AH0 N S
+serious S IH1 R IY0 AH0 S
+session S EH1 SH AH0 N
+set S EH1 T
+settle S EH1 T AH0 L
+seven S EH1 V AH0 N
+seventeen S EH1 V AH0 N T IY1 N
+seventy S EH1 V AH0 N T IY0
+severed S EH1 V ER0 D
+shaking SH EY1 K IH0 NG
+sharp SH AA1 R P
+she SH IY1
+sheet SH IY1 T
+shell SH EH1 L
+shells SH EH1 L Z
+shelter SH EH1 L T ER0
+shelters SH EH1 L T ER0 Z
+shield SH IY1 L D
+shift SH IH1 F T
+shock SH AA1 K
+shooting SH UW1 T IH0 NG
+shop SH AA1 P
+short SH AO1 R T
+shortly SH AO1 R T L IY0
+shot SH AA1 T
+should SH UH1 D
+shoulder SH OW1 L D ER0
+shows SH OW1 Z
+shut SH AH1 T
+shutter SH AH1 T ER0
+shutting SH AH1 T IH0 NG
+side S AY1 D
+sight S AY1 T
+signal S IH1 G N AH0 L
+signature S IH1 G N AH0 CH ER0
+silly S IH1 L IY0
+simple S IH1 M P AH0 L
+since S IH1 N S
+sit S IH1 T
+site S AY1 T
+six S IH1 K S
+sixteen S IH0 K S T IY1 N
+sixty S IH1 K S T IY0
+skies S K AY1 Z
+sky S K AY1
+skyline S K AY1 L AY2 N
+sleep S L IY1 P
+sliding S L AY1 D IH0 NG
+slope S L OW1 P
+slopes S L OW1 P S
+slow S L OW1
+slowing S L OW1 IH0 NG
+slows S L OW1 Z
+small S M AO1 L
+smoke S M OW1 K
+snow S N OW1
+snowfall S N OW1 F AA0 L
+so S OW1
+soft S AA1 F T
+solar S OW1 L ER0
+solid S AA1 L AH0 D
+someone S AH1 M W AH2 N
+something S AH1 M TH IH0 NG
+sonic S AA1 N IH0 K
+soon S UW1 N
+sorry S AA1 R IY0
+sound S AW1 N D
+sounded S AW1 N D IH0 D
+soup S UW1 P
+spare S P EH1 R
+sparingly S P EH1 R IH0 NG L IY0
+speaker S P IY1 K ER0
+spectre S P EH1 K T ER0
+speed S P IY1 D
+spike S P AY1 K
+spiking S P AY1 K IH0 NG
+spit S P IH1 T
+spitting S P IH1 T IH0 NG
+split S P L IH1 T
+spot S P AA1 T
+spots S P AA1 T S
+spray S P R EY1
+spreading S P R EH1 D IH0 NG
+spring S P R IH1 NG
+staggering S T AE1 G ER0 IH2 NG
+stand S T AE1 N D
+standing S T AE1 N D IH0 NG
+stare S T EH1 R
+start S T AA1 R T
+started S T AA1 R T IH0 D
+starting S T AA1 R T IH0 NG
+stations S T EY1 SH AH0 N Z
+stay S T EY1
+step S T EH1 P
+steps S T EH1 P S
+still S T IH1 L
+stock S T AA1 K
+stomp S T AA1 M P
+stop S T AA1 P
+stopped S T AA1 P T
+storage S T AO1 R AH0 JH
+storm S T AO1 R M
+storms S T AO1 R M Z
+straight S T R EY1 T
+strange S T R EY1 N JH
+street S T R IY1 T
+streets S T R IY1 T S
+strike S T R AY1 K
+structural S T R AH1 K CH ER0 AH0 L
+structure S T R AH1 K CH ER0
+stuff S T AH1 F
+substation S AH1 B S T EY2 SH AH0 N
+suffer S AH1 F ER0
+suits S UW1 T S
+summer S AH1 M ER0
+supply S AH0 P L AY1
+support S AH0 P AO1 R T
+supposed S AH0 P OW1 Z D
+surface S ER1 F AH0 S
+swamp S W AA1 M P
+swarm S W AO1 R M
+swatted S W AA1 T IH0 D
+sweep S W IY1 P
+swelling S W EH1 L IH0 NG
+switch S W IH1 CH
+synchronization S IH2 NG K R AH0 N AH0 Z EY1 SH AH0 N
+system S IH1 S T AH0 M
+systems S IH1 S T AH0 M Z
+t T IY1
+tail T EY1 L
+take T EY1 K
+taken T EY1 K AH0 N
+talk T AO1 K
+tall T AO1 L
+tank T AE1 NG K
+tape T EY1 P
+target T AA1 R G AH0 T
+targeted T AA1 R G AH0 T IH0 D
+taste T EY1 S T
+team T IY1 M
+tear T EH1 R
+tearing T EH1 R IH0 NG
+telemetry T AH0 L EH1 M AH0 T R IY0
+tell T EH1 L
+temper T EH1 M P ER0
+temperature T EH1 M P R AH0 CH ER0
+temperatures T EH1 M P R AH0 CH ER0 Z
+ten T EH1 N
+terminal T ER1 M AH0 N AH0 L
+test T EH1 S T
+text T EH1 K S T
+than DH AE1 N
+thank TH AE1 NG K
+that DH AE1 T
+that's DH AE1 T S
+the DH AH0
+them DH EH1 M
+then DH EH1 N
+there DH EH1 R
+thermal TH ER1 M AH0 L
+they DH EY1
+thick TH IH1 K
+thing TH IH1 NG
+things TH IH1 NG Z
+thirteen TH ER1 T IY1 N
+thirty TH ER1 D IY2
+this DH IH1 S
+those DH OW1 Z
+thought TH AO1 T
+thousand TH AW1 Z AH0 N D
+threat TH R EH1 T
+three TH R IY1
+throat TH R OW1 T
+through TH R UW1
+thrusters TH R AH1 S T ER0 Z
+thunder TH AH1 N D ER0
+thunderstorm TH AH1 N D ER0 S T AO2 R M
+tickle T IH1 K AH0 L
+tightened T AY1 T AH0 N D
+time T AY1 M
+timing T AY1 M IH0 NG
+tin T IH1 N
+tired T AY1 ER0 D
+tissue T IH1 S Y UW2
+to T UW1
+today T AH0 D EY1
+tomorrow T AH0 M AA1 R OW2
+tonight T AH0 N AY1 T
+too T UW1
+took T UH1 K
+top T AA1 P
+torso T AO1 R S OW2
+tower T AW1 ER0
+towers T AW1 ER0 Z
+track T R AE1 K
+tracking T R AE1 K IH0 NG
+traffic T R AE1 F IH0 K
+transfer T R AE0 N S F ER1
+transferred T R AE0 N S F ER1 D
+transmission T R AE0 N S M IH1 SH AH0 N
+treated T R IY1 T IH0 D
+trees T R IY1 Z
+trust T R AH1 S T
+try T R AY1
+tundra T AH1 N D R AH0
+turn T ER1 N
+turning T ER1 N IH0 NG
+twelve T W EH1 L V
+twenty T W EH1 N T IY0
+twice T W AY1 S
+two T UW1
+tyrant T AY1 R AH0 N T
+u Y UW1
+under AH1 N D ER0
+underground AH1 N D ER0 G R AW2 N D
+underneath AH2 N D ER0 N IY1 TH
+unlocked AH0 N L AA1 K T
+unstable AH0 N S T EY1 B AH0 L
+until AH0 N T IH1 L
+up AH1 P
+updated AH0 P D EY1 T IH0 D
+us AH1 S
+use Y UW1 S
+v V IY1
+valkyrie V AE2 L K IY1 R IY2 AH0
+valley V AE1 L IY0
+vanguard V AE1 N G AA2 R D
+vent V EH1 N T
+vents V EH1 N T S
+very V EH1 R IY0
+viper V AY1 P ER0
+visibility V IH2 Z AH0 B IH1 L IH0 T IY0
+visual V IH1 ZH AH0 W AH0 L
+voice V OY1 S
+volcanic V AA0 L K AE1 N IH0 K
+w D AH1 B AH0 L Y UW0
+wading W EY1 D IH0 NG
+wait W EY1 T
+waiting W EY1 T IH0 NG
+walk W AO1 K
+walking W AO1 K IH0 NG
+wall W AO1 L
+walls W AO1 L Z
+wanders W AA1 N D ER0 Z
+want W AA1 N T
+wanted W AO1 N T IH0 D
+wants W AA1 N T S
+warehouse W EH1 R HH AW2 S
+warm W AO1 R M
+warning W AO1 R N IH0 NG
+was W AA1 Z
+wash W AA1 SH
+washer W AA1 SH ER0
+wasp W AA1 S P
+watch W AA1 CH
+watched W AA1 CH T
+watching W AA1 CH IH0 NG
+water W AO1 T ER0
+wave W EY1 V
+way W EY1
+we W IY1
+we're W IY1 R
+we've W IY1 V
+weak W IY1 K
+weapon W EH1 P AH0 N
+weapons W EH1 P AH0 N Z
+wear W EH1 R
+weather W EH1 DH ER0
+week W IY1 K
+welcome W EH1 L K AH0 M
+welding W EH1 L D IH0 NG
+well W EH1 L
+west W EH1 S T
+wet W EH1 T
+wetlands W EH1 T L AE2 N D Z
+what W AH1 T
+whatever W AH2 T EH1 V ER0
+when W EH1 N
+where W EH1 R
+while W AY1 L
+whole HH OW1 L
+wide W AY1 D
+will W IH1 L
+win W IH1 N
+wind W AY1 N D
+windshield W IH1 N D SH IY2 L D
+wing W IH1 NG
+wings W IH1 NG Z
+winter W IH1 N T ER0
+wiper W AY1 P ER0
+wipers W AY1 P ER0 Z
+with W IH1 DH
+wondered W AH1 N D ER0 D
+work W ER1 K
+worn W AO1 R N
+worry W ER1 IY0
+worse W ER1 S
+would W UH1 D
+wounds W UW1 N D Z
+wrap R AE1 P
+written R IH1 T AH0 N
+wrote R OW1 T
+x EH1 K S
+y W AY1
+yet Y EH1 T
+you Y UW1
+your Y AO1 R
+yours Y UH1 R Z
+z Z IY1
+zero Z IH1 R OW0

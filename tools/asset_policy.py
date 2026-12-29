@@ -12,9 +12,11 @@ sources: [{"source", "query", "found"}]), closest_real, generator (script
 path), seed and gen_approval "human". At most 5% of a category's files and
 2% of all shipping bytes may be generated; none in a forbidden category
 (3.2). What is modelled for the game in Sculta ("modelled", at the user's
-request) is not counted as generated. Compromises (4) are a `compromise` field: text, or {ideal, used, gap,
+request) is not counted as generated, nor are the radio lines spoken by SAM
+(`exception`, docs/LICENSE_EXCEPTIONS.md; --write lists their files). Compromises (4) are a `compromise` field: text, or {ideal, used, gap,
 notes}.
 """
+import hashlib
 import json
 import os
 import sys
@@ -29,6 +31,8 @@ CATEGORY = {"model": "models", "texture": "textures", "hdri": "textures", "vfx":
             "sfx": "audio", "music": "audio", "ui": "ui", "icon": "ui", "font": "ui"}
 CAP_CATEGORY = 0.05
 CAP_BYTES = 0.02
+SAM = "user-mandated SAM"  # spec v2.6 2: the one allowed exception, for the voice lines only
+SAM_DIR = "assets/audio/voice/lines"
 GEN_FIELDS = ("justification", "search_log", "closest_real", "generator", "seed", "gen_approval")
 # 3.2: hero content never generated (slot categories, and audio slots by prefix).
 FORBIDDEN_SLOT_CATS = {"monsters", "cockpits", "mech", "mech_modules", "enemy_mechs", "skies",
@@ -68,7 +72,10 @@ def check(manifest, slots, size=_size):
         files.setdefault(cat, [0, 0])
         files[cat][0] += n
         total_bytes += b
-        if e.get("provenance") == "generated":
+        if e.get("exception"):
+            if e["exception"] != SAM or not e.get("generator") or any(not f.startswith(SAM_DIR) for f in _files(e)):
+                errors.append(f"'{e.get('id')}': only SAM's lines in {SAM_DIR} have an exception")
+        elif e.get("provenance") == "generated":
             files[cat][1] += n
             gen_bytes += b
             missing = [f for f in GEN_FIELDS if not e.get(f)]
@@ -170,6 +177,11 @@ def _selftest():
     assert any("3+ sources" in x for x in errs), errs
     errs, _ = check({"entries": base + [entry("g", "generated", used_in_slots=["m"], **ok_gen)]}, slots, size)
     assert any("forbidden" in x for x in errs), errs
+    sam = dict(exception=SAM, generator="tools/sam_render.gd", local_paths=[SAM_DIR + "/a.ogg"] * 50)
+    errs, st = check({"entries": base + [entry("s", "generated", typ="sfx", **sam)]}, slots, size)
+    assert errs == [] and st["generated_bytes"] == 0.0, errs
+    errs, _ = check({"entries": base + [entry("s", "generated", **dict(sam, local_paths=["assets/audio/music/a.ogg"]))]}, slots, size)
+    assert any("only SAM" in x for x in errs), errs
     ph = {"slots": slots["slots"] + [{"slot_id": "p", "category": "city_props", "status": "placeholder", "manifest_ids": []}]}
     errs, st = check({"entries": base}, ph, size)
     assert any("placeholder" in x for x in errs) and st["placeholders"] == 1, errs
@@ -186,6 +198,13 @@ def main(argv):
         return 0
     manifest = json.load(open(MANIFEST, encoding="utf-8"))
     slots = json.load(open(SLOTS, encoding="utf-8"))
+    if "--write" in argv:
+        sam = next(e for e in manifest["entries"] if e.get("exception") == SAM)
+        lines = os.path.join(ROOT, SAM_DIR)
+        sam["local_paths"] = [SAM_DIR + "/" + f for f in sorted(os.listdir(lines)) if f.endswith(".ogg")] + [SAM_DIR + ".json"]
+        sam["sha256"] = hashlib.sha256(open(lines + ".json", "rb").read()).hexdigest()
+        with open(MANIFEST, "w", encoding="utf-8") as f:
+            f.write(json.dumps(manifest, indent=2) + "\n")
     errors, st = check(manifest, slots)
     docs = {COMPROMISES: compromise_doc(manifest), GENERATED: generated_doc(manifest)}
     if "--write" in argv:

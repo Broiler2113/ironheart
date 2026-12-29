@@ -1,0 +1,676 @@
+[gd_resource type="Resource" script_class="CommsBank" format=3]
+
+[ext_resource type="Script" path="res://scripts/comms/comms_bank.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/comms/comms_event.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/comms/comms_line.gd" id="3"]
+
+[sub_resource type="Resource" id="boot_0"]
+script = ExtResource("3")
+text = "{terminal} ready."
+
+[sub_resource type="Resource" id="boot_1"]
+script = ExtResource("3")
+text = "System ready. Good evening, pilot."
+
+[sub_resource type="Resource" id="boot_2"]
+script = ExtResource("3")
+text = "All disks mounted. Welcome back."
+
+[sub_resource type="Resource" id="boot"]
+script = ExtResource("2")
+id = &"boot"
+tier = 2
+character = &"terminal"
+reaction = &"calm"
+urgency_min = 0.0
+urgency_max = 0.0
+cooldown_group = &"desk"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("boot_0"), SubResource("boot_1"), SubResource("boot_2")])
+
+[sub_resource type="Resource" id="menu_return_0"]
+script = ExtResource("3")
+text = "Session resumed."
+
+[sub_resource type="Resource" id="menu_return_1"]
+script = ExtResource("3")
+text = "Standing by."
+
+[sub_resource type="Resource" id="menu_return_2"]
+script = ExtResource("3")
+text = "Terminal ready."
+
+[sub_resource type="Resource" id="menu_return"]
+script = ExtResource("2")
+id = &"menu_return"
+character = &"terminal"
+reaction = &"calm"
+urgency_min = 0.0
+urgency_max = 0.25
+cooldown_group = &"desk"
+cooldown = 20.0
+lines = Array[ExtResource("3")]([SubResource("menu_return_0"), SubResource("menu_return_1"), SubResource("menu_return_2")])
+
+[sub_resource type="Resource" id="new_run_0"]
+script = ExtResource("3")
+text = "New campaign opened. Good luck, pilot."
+
+[sub_resource type="Resource" id="new_run_1"]
+script = ExtResource("3")
+text = "Campaign file created."
+
+[sub_resource type="Resource" id="new_run_2"]
+script = ExtResource("3")
+text = "New orders received."
+
+[sub_resource type="Resource" id="new_run"]
+script = ExtResource("2")
+id = &"new_run"
+tier = 2
+character = &"terminal"
+reaction = &"info"
+urgency_min = 0.3
+urgency_max = 0.3
+cooldown_group = &"desk"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("new_run_0"), SubResource("new_run_1"), SubResource("new_run_2")])
+
+[sub_resource type="Resource" id="run_saved_0"]
+script = ExtResource("3")
+text = "Run saved."
+
+[sub_resource type="Resource" id="run_saved_1"]
+script = ExtResource("3")
+text = "Campaign saved to tape."
+
+[sub_resource type="Resource" id="run_saved_2"]
+script = ExtResource("3")
+text = "File written."
+
+[sub_resource type="Resource" id="run_saved"]
+script = ExtResource("2")
+id = &"run_saved"
+character = &"terminal"
+reaction = &"calm"
+urgency_min = 0.0
+urgency_max = 0.25
+cooldown_group = &"desk"
+cooldown = 10.0
+lines = Array[ExtResource("3")]([SubResource("run_saved_0"), SubResource("run_saved_1"), SubResource("run_saved_2")])
+
+[sub_resource type="Resource" id="run_loaded_0"]
+script = ExtResource("3")
+text = "Campaign loaded."
+
+[sub_resource type="Resource" id="run_loaded_1"]
+script = ExtResource("3")
+text = "Tape read. Campaign restored."
+
+[sub_resource type="Resource" id="run_loaded_2"]
+script = ExtResource("3")
+text = "Welcome back. Files are where you left them."
+
+[sub_resource type="Resource" id="run_loaded"]
+script = ExtResource("2")
+id = &"run_loaded"
+tier = 2
+character = &"terminal"
+reaction = &"calm"
+urgency_min = 0.0
+urgency_max = 0.0
+cooldown_group = &"desk"
+cooldown = 5.0
+lines = Array[ExtResource("3")]([SubResource("run_loaded_0"), SubResource("run_loaded_1"), SubResource("run_loaded_2")])
+
+[sub_resource type="Resource" id="mission_loaded_0"]
+script = ExtResource("3")
+text = "Mission loaded."
+
+[sub_resource type="Resource" id="mission_loaded_1"]
+script = ExtResource("3")
+text = "Copying map files."
+
+[sub_resource type="Resource" id="mission_loaded_2"]
+script = ExtResource("3")
+text = "Orders confirmed. Transfer to cockpit."
+
+[sub_resource type="Resource" id="mission_loaded"]
+script = ExtResource("2")
+id = &"mission_loaded"
+tier = 2
+character = &"terminal"
+reaction = &"info"
+urgency_min = 0.3
+urgency_max = 0.3
+cooldown_group = &"desk"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("mission_loaded_0"), SubResource("mission_loaded_1"), SubResource("mission_loaded_2")])
+
+[sub_resource type="Resource" id="incoming_0"]
+script = ExtResource("3")
+text = "Incoming transmission."
+
+[sub_resource type="Resource" id="incoming_1"]
+script = ExtResource("3")
+text = "Message waiting."
+
+[sub_resource type="Resource" id="incoming_2"]
+script = ExtResource("3")
+text = "Line two is ringing."
+
+[sub_resource type="Resource" id="incoming"]
+script = ExtResource("2")
+id = &"incoming"
+tier = 2
+character = &"terminal"
+reaction = &"alert"
+urgency_min = 0.4
+urgency_max = 0.4
+cooldown_group = &"desk"
+cooldown = 5.0
+lines = Array[ExtResource("3")]([SubResource("incoming_0"), SubResource("incoming_1"), SubResource("incoming_2")])
+
+[sub_resource type="Resource" id="apex_next_0"]
+script = ExtResource("3")
+text = "Warning. Apex signature at the next node."
+
+[sub_resource type="Resource" id="apex_next_1"]
+script = ExtResource("3")
+text = "Threat board is red. Apex target ahead."
+
+[sub_resource type="Resource" id="apex_next_2"]
+script = ExtResource("3")
+text = "Largest contact on record. Prepare accordingly."
+
+[sub_resource type="Resource" id="apex_next"]
+script = ExtResource("2")
+id = &"apex_next"
+tier = 3
+character = &"terminal"
+reaction = &"alert"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"desk"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("apex_next_0"), SubResource("apex_next_1"), SubResource("apex_next_2")])
+
+[sub_resource type="Resource" id="shop_open_0"]
+script = ExtResource("3")
+text = "Quartermaster online."
+
+[sub_resource type="Resource" id="shop_open_1"]
+script = ExtResource("3")
+text = "Stock list updated."
+
+[sub_resource type="Resource" id="shop_open_2"]
+script = ExtResource("3")
+text = "Requisition desk is open."
+
+[sub_resource type="Resource" id="shop_open"]
+script = ExtResource("2")
+id = &"shop_open"
+character = &"terminal"
+reaction = &"calm"
+urgency_min = 0.0
+urgency_max = 0.25
+cooldown_group = &"desk"
+cooldown = 30.0
+lines = Array[ExtResource("3")]([SubResource("shop_open_0"), SubResource("shop_open_1"), SubResource("shop_open_2")])
+
+[sub_resource type="Resource" id="shop_poor_0"]
+script = ExtResource("3")
+text = "Insufficient funds."
+
+[sub_resource type="Resource" id="shop_poor_1"]
+script = ExtResource("3")
+text = "Request denied. Not enough credits."
+
+[sub_resource type="Resource" id="shop_poor_2"]
+script = ExtResource("3")
+text = "Your budget does not cover that."
+
+[sub_resource type="Resource" id="shop_poor"]
+script = ExtResource("2")
+id = &"shop_poor"
+character = &"terminal"
+reaction = &"deadpan"
+urgency_min = 0.5
+urgency_max = 0.75
+cooldown_group = &"desk"
+cooldown = 6.0
+lines = Array[ExtResource("3")]([SubResource("shop_poor_0"), SubResource("shop_poor_1"), SubResource("shop_poor_2")])
+
+[sub_resource type="Resource" id="shop_bought_0"]
+script = ExtResource("3")
+text = "Requisition approved."
+
+[sub_resource type="Resource" id="shop_bought_1"]
+script = ExtResource("3")
+text = "Item transferred to the hangar."
+
+[sub_resource type="Resource" id="shop_bought_2"]
+script = ExtResource("3")
+text = "Purchase complete."
+
+[sub_resource type="Resource" id="shop_bought"]
+script = ExtResource("2")
+id = &"shop_bought"
+character = &"terminal"
+reaction = &"calm"
+urgency_min = 0.0
+urgency_max = 0.25
+cooldown_group = &"desk"
+cooldown = 6.0
+lines = Array[ExtResource("3")]([SubResource("shop_bought_0"), SubResource("shop_bought_1"), SubResource("shop_bought_2")])
+
+[sub_resource type="Resource" id="shop_reroll_0"]
+script = ExtResource("3")
+text = "New stock on the list."
+
+[sub_resource type="Resource" id="shop_reroll_1"]
+script = ExtResource("3")
+text = "Warehouse searched again."
+
+[sub_resource type="Resource" id="shop_reroll_2"]
+script = ExtResource("3")
+text = "Stock changed."
+
+[sub_resource type="Resource" id="shop_reroll"]
+script = ExtResource("2")
+id = &"shop_reroll"
+character = &"terminal"
+reaction = &"calm"
+urgency_min = 0.0
+urgency_max = 0.25
+cooldown_group = &"desk"
+cooldown = 6.0
+lines = Array[ExtResource("3")]([SubResource("shop_reroll_0"), SubResource("shop_reroll_1"), SubResource("shop_reroll_2")])
+
+[sub_resource type="Resource" id="installed_0"]
+script = ExtResource("3")
+text = "Module installed."
+
+[sub_resource type="Resource" id="installed_1"]
+script = ExtResource("3")
+text = "Fitting confirmed."
+
+[sub_resource type="Resource" id="installed_2"]
+script = ExtResource("3")
+text = "The hangar crew has it."
+
+[sub_resource type="Resource" id="installed"]
+script = ExtResource("2")
+id = &"installed"
+character = &"terminal"
+reaction = &"calm"
+urgency_min = 0.0
+urgency_max = 0.25
+cooldown_group = &"desk"
+cooldown = 6.0
+lines = Array[ExtResource("3")]([SubResource("installed_0"), SubResource("installed_1"), SubResource("installed_2")])
+
+[sub_resource type="Resource" id="repaired_0"]
+script = ExtResource("3")
+text = "Good as new. Almost."
+
+[sub_resource type="Resource" id="repaired_1"]
+script = ExtResource("3")
+text = "Patched up. Do not lean on it."
+
+[sub_resource type="Resource" id="repaired_2"]
+script = ExtResource("3")
+text = "Done. That one fought back."
+
+[sub_resource type="Resource" id="repaired"]
+script = ExtResource("2")
+id = &"repaired"
+character = &"mechanic"
+reaction = &"relief"
+urgency_min = 0.4
+urgency_max = 0.65
+cooldown_group = &"desk"
+cooldown = 8.0
+lines = Array[ExtResource("3")]([SubResource("repaired_0"), SubResource("repaired_1"), SubResource("repaired_2")])
+
+[sub_resource type="Resource" id="unlocked_0"]
+script = ExtResource("3")
+text = "New equipment cleared for use."
+
+[sub_resource type="Resource" id="unlocked_1"]
+script = ExtResource("3")
+text = "Clearance granted."
+
+[sub_resource type="Resource" id="unlocked_2"]
+script = ExtResource("3")
+text = "Archive updated. New entry unlocked."
+
+[sub_resource type="Resource" id="unlocked"]
+script = ExtResource("2")
+id = &"unlocked"
+tier = 2
+character = &"terminal"
+reaction = &"triumph"
+urgency_min = 0.5
+urgency_max = 0.5
+cooldown_group = &"desk"
+cooldown = 5.0
+lines = Array[ExtResource("3")]([SubResource("unlocked_0"), SubResource("unlocked_1"), SubResource("unlocked_2")])
+
+[sub_resource type="Resource" id="quit_0"]
+script = ExtResource("3")
+text = "Shutting down. Good night, pilot."
+
+[sub_resource type="Resource" id="quit_1"]
+script = ExtResource("3")
+text = "Session closed."
+
+[sub_resource type="Resource" id="quit_2"]
+script = ExtResource("3")
+text = "Power off."
+
+[sub_resource type="Resource" id="quit"]
+script = ExtResource("2")
+id = &"quit"
+tier = 3
+character = &"terminal"
+reaction = &"calm"
+urgency_min = 0.0
+urgency_max = 0.0
+cooldown_group = &"desk"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("quit_0"), SubResource("quit_1"), SubResource("quit_2")])
+
+[sub_resource type="Resource" id="debrief_won_0"]
+script = ExtResource("3")
+text = "Good work out there. Report is on your screen."
+
+[sub_resource type="Resource" id="debrief_won_1"]
+script = ExtResource("3")
+text = "Welcome back, Ironheart. Sit down, that was a long one."
+
+[sub_resource type="Resource" id="debrief_won_2"]
+script = ExtResource("3")
+text = "You brought her home. Paperwork is waiting."
+
+[sub_resource type="Resource" id="debrief_won_3"]
+script = ExtResource("3")
+text = "Another one for the board."
+
+[sub_resource type="Resource" id="debrief_won"]
+script = ExtResource("2")
+id = &"debrief_won"
+tier = 2
+character = &"operator"
+reaction = &"relief"
+urgency_min = 0.6
+urgency_max = 0.6
+cooldown_group = &"debrief"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("debrief_won_0"), SubResource("debrief_won_1"), SubResource("debrief_won_2"), SubResource("debrief_won_3")])
+
+[sub_resource type="Resource" id="debrief_damaged_0"]
+script = ExtResource("3")
+text = "What did you do to my machine?"
+
+[sub_resource type="Resource" id="debrief_damaged_1"]
+script = ExtResource("3")
+text = "I count more holes than plates. Give me the night."
+
+[sub_resource type="Resource" id="debrief_damaged_2"]
+script = ExtResource("3")
+text = "She came home in pieces. I have a list, and it is long."
+
+[sub_resource type="Resource" id="debrief_damaged_3"]
+script = ExtResource("3")
+text = "Bring me coffee, and bring me a new arm."
+
+[sub_resource type="Resource" id="debrief_damaged"]
+script = ExtResource("2")
+id = &"debrief_damaged"
+tier = 2
+character = &"mechanic"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.4
+cooldown_group = &"debrief"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("debrief_damaged_0"), SubResource("debrief_damaged_1"), SubResource("debrief_damaged_2"), SubResource("debrief_damaged_3")])
+
+[sub_resource type="Resource" id="debrief_lost_0"]
+script = ExtResource("3")
+text = "We found your beacon. You are home, that is what counts."
+
+[sub_resource type="Resource" id="debrief_lost_1"]
+script = ExtResource("3")
+text = "The machine is gone, pilot. You are not. We start again."
+
+[sub_resource type="Resource" id="debrief_lost_2"]
+script = ExtResource("3")
+text = "Rest. We will build another one."
+
+[sub_resource type="Resource" id="debrief_lost"]
+script = ExtResource("2")
+id = &"debrief_lost"
+tier = 2
+character = &"operator"
+reaction = &"calm"
+urgency_min = 0.3
+urgency_max = 0.3
+cooldown_group = &"debrief"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("debrief_lost_0"), SubResource("debrief_lost_1"), SubResource("debrief_lost_2")])
+
+[sub_resource type="Resource" id="pa_hangar_0"]
+script = ExtResource("3")
+text = "Hangar crew, stand clear of the lift."
+
+[sub_resource type="Resource" id="pa_hangar_1"]
+script = ExtResource("3")
+text = "Welding in bay two. Eyes away, please."
+
+[sub_resource type="Resource" id="pa_hangar_2"]
+script = ExtResource("3")
+text = "Crane moving. Hangar crew, stand clear."
+
+[sub_resource type="Resource" id="pa_hangar_3"]
+script = ExtResource("3")
+text = "Fuel team to bay one."
+
+[sub_resource type="Resource" id="pa_hangar_4"]
+script = ExtResource("3")
+text = "Shift change in ten minutes."
+
+[sub_resource type="Resource" id="pa_hangar_5"]
+script = ExtResource("3")
+text = "All personnel, blast doors closing."
+
+[sub_resource type="Resource" id="pa_hangar_6"]
+script = ExtResource("3")
+text = "Would the owner of the mug on the reactor please collect it."
+
+[sub_resource type="Resource" id="pa_hangar_7"]
+script = ExtResource("3")
+text = "Maintenance to the machine shop."
+
+[sub_resource type="Resource" id="pa_hangar_8"]
+script = ExtResource("3")
+text = "Bay three is closed until further notice."
+
+[sub_resource type="Resource" id="pa_hangar_9"]
+script = ExtResource("3")
+text = "Attention. This is a test of the speaker system. That is all."
+
+[sub_resource type="Resource" id="pa_hangar"]
+script = ExtResource("2")
+id = &"pa_hangar"
+character = &"system"
+reaction = &"calm"
+urgency_min = 0.0
+urgency_max = 0.25
+cooldown_group = &"pa"
+cooldown = 8.0
+lines = Array[ExtResource("3")]([SubResource("pa_hangar_0"), SubResource("pa_hangar_1"), SubResource("pa_hangar_2"), SubResource("pa_hangar_3"), SubResource("pa_hangar_4"), SubResource("pa_hangar_5"), SubResource("pa_hangar_6"), SubResource("pa_hangar_7"), SubResource("pa_hangar_8"), SubResource("pa_hangar_9")])
+
+[sub_resource type="Resource" id="pa_launch_0"]
+script = ExtResource("3")
+text = "Launch alert. Clear the hangar floor."
+
+[sub_resource type="Resource" id="pa_launch_1"]
+script = ExtResource("3")
+text = "Launch in progress. Stand clear of the shutter."
+
+[sub_resource type="Resource" id="pa_launch_2"]
+script = ExtResource("3")
+text = "All hands, launch stations."
+
+[sub_resource type="Resource" id="pa_launch"]
+script = ExtResource("2")
+id = &"pa_launch"
+tier = 3
+character = &"system"
+reaction = &"alert"
+urgency_min = 0.5
+urgency_max = 0.5
+cooldown_group = &"pa"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("pa_launch_0"), SubResource("pa_launch_1"), SubResource("pa_launch_2")])
+
+[sub_resource type="Resource" id="pa_apex_0"]
+script = ExtResource("3")
+text = "Condition red. All crews to stations."
+
+[sub_resource type="Resource" id="pa_apex_1"]
+script = ExtResource("3")
+text = "Apex alert. This is not a drill."
+
+[sub_resource type="Resource" id="pa_apex_2"]
+script = ExtResource("3")
+text = "All leave is cancelled."
+
+[sub_resource type="Resource" id="pa_apex"]
+script = ExtResource("2")
+id = &"pa_apex"
+tier = 3
+character = &"system"
+reaction = &"alert"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"pa"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("pa_apex_0"), SubResource("pa_apex_1"), SubResource("pa_apex_2")])
+
+[sub_resource type="Resource" id="phone_mechanic_0"]
+script = ExtResource("3")
+text = "It is me. I found something in the storage room you might like. Come down when you can."
+
+[sub_resource type="Resource" id="phone_mechanic_1"]
+script = ExtResource("3")
+text = "Listen. The left knee makes that noise again. If it locks, kick it."
+
+[sub_resource type="Resource" id="phone_mechanic_2"]
+script = ExtResource("3")
+text = "I have good news and bad news. The good news is, it still has two legs."
+
+[sub_resource type="Resource" id="phone_mechanic_3"]
+script = ExtResource("3")
+text = "I heard the fight on the radio. Nicely done. Now stop punching buildings."
+
+[sub_resource type="Resource" id="phone_mechanic"]
+script = ExtResource("2")
+id = &"phone_mechanic"
+tier = 2
+character = &"mechanic"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.4
+cooldown_group = &"phone"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("phone_mechanic_0"), SubResource("phone_mechanic_1"), SubResource("phone_mechanic_2"), SubResource("phone_mechanic_3")])
+
+[sub_resource type="Resource" id="phone_operator_0"]
+script = ExtResource("3")
+text = "Before you ask, no, there is no day off this week. The next one is already on the seismic."
+
+[sub_resource type="Resource" id="phone_operator_1"]
+script = ExtResource("3")
+text = "Read the weather sheet before you launch. I mean it this time."
+
+[sub_resource type="Resource" id="phone_operator_2"]
+script = ExtResource("3")
+text = "I put a pin on the map for you. Do not stare at it all night."
+
+[sub_resource type="Resource" id="phone_operator_3"]
+script = ExtResource("3")
+text = "We are getting strange readings from the deep stations. Sleep while you can."
+
+[sub_resource type="Resource" id="phone_operator_4"]
+script = ExtResource("3")
+text = "The brass liked the last report. They want another one. With fewer towers in it."
+
+[sub_resource type="Resource" id="phone_operator"]
+script = ExtResource("2")
+id = &"phone_operator"
+tier = 2
+character = &"operator"
+reaction = &"calm"
+urgency_min = 0.3
+urgency_max = 0.3
+cooldown_group = &"phone"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("phone_operator_0"), SubResource("phone_operator_1"), SubResource("phone_operator_2"), SubResource("phone_operator_3"), SubResource("phone_operator_4")])
+
+[sub_resource type="Resource" id="phone_rival_0"]
+script = ExtResource("3")
+text = "Do not hang up. I wanted to hear your voice before I take your machine apart."
+
+[sub_resource type="Resource" id="phone_rival_1"]
+script = ExtResource("3")
+text = "Ironheart. I am on the same road as you. Look over your shoulder."
+
+[sub_resource type="Resource" id="phone_rival_2"]
+script = ExtResource("3")
+text = "Your line is not secure. Neither is your hangar."
+
+[sub_resource type="Resource" id="phone_rival_3"]
+script = ExtResource("3")
+text = "I watched your last fight. Twice. You drop your left arm when you are tired."
+
+[sub_resource type="Resource" id="phone_rival"]
+script = ExtResource("2")
+id = &"phone_rival"
+tier = 3
+character = &"rival"
+reaction = &"taunt"
+urgency_min = 0.9
+urgency_max = 0.9
+cooldown_group = &"phone"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("phone_rival_0"), SubResource("phone_rival_1"), SubResource("phone_rival_2"), SubResource("phone_rival_3")])
+
+[sub_resource type="Resource" id="phone_evac_0"]
+script = ExtResource("3")
+text = "Evac Control here. The convoy from this morning reached the camp. They wanted you to know."
+
+[sub_resource type="Resource" id="phone_evac_1"]
+script = ExtResource("3")
+text = "We have painted your callsign on one of the buses. I hope that is all right."
+
+[sub_resource type="Resource" id="phone_evac_2"]
+script = ExtResource("3")
+text = "Shelter two says thank you. So do I."
+
+[sub_resource type="Resource" id="phone_evac"]
+script = ExtResource("2")
+id = &"phone_evac"
+tier = 2
+character = &"evac"
+reaction = &"relief"
+urgency_min = 0.4
+urgency_max = 0.4
+cooldown_group = &"phone"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("phone_evac_0"), SubResource("phone_evac_1"), SubResource("phone_evac_2")])
+
+[resource]
+script = ExtResource("1")
+events = Array[ExtResource("2")]([SubResource("boot"), SubResource("menu_return"), SubResource("new_run"), SubResource("run_saved"), SubResource("run_loaded"), SubResource("mission_loaded"), SubResource("incoming"), SubResource("apex_next"), SubResource("shop_open"), SubResource("shop_poor"), SubResource("shop_bought"), SubResource("shop_reroll"), SubResource("installed"), SubResource("repaired"), SubResource("unlocked"), SubResource("quit"), SubResource("debrief_won"), SubResource("debrief_damaged"), SubResource("debrief_lost"), SubResource("pa_hangar"), SubResource("pa_launch"), SubResource("pa_apex"), SubResource("phone_mechanic"), SubResource("phone_operator"), SubResource("phone_rival"), SubResource("phone_evac")])

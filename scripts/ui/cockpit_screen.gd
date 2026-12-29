@@ -29,6 +29,7 @@ const SCREEN_IDS: Array[StringName] = [&"S1", &"S2", &"S3", &"S4", &"S5", &"S6",
 const TITLES: Array[String] = ["S1 SCHEMATIC", "S2 TACTICAL", "S3 ANALYSIS", "S4 SYSTEMS", "S5 COMMS", "S6 SUPPORT", "S7 FEED"]
 const SIZE := Vector2i(320, 200)
 const REFRESH_HZ: float = 15.0
+const BARS: int = 58  ## of the waveform on S5
 const RADAR_RANGE: float = 320.0
 ## S1: where the mech stands (its drawing at one atlas pixel per screen pixel),
 ## the components on it, their gauges beside it, and where a gauge's leader
@@ -90,7 +91,11 @@ var _refresh: float = 0.0
 var _clock: float = 0.0
 var _font: Font = null
 var _rng := RandomNumberGenerator.new()
-var _comms_queue: Array = []  ## [speaker, body, time_left]
+var _speaker: String = ""
+var _line: String = ""  ## what the radio says, and for how long it is still shown
+var _line_left: float = 0.0
+var _wave := PackedFloat32Array()  ## S5: how loud the voice was at the last BARS looks
+var _loud: float = 0.0
 var _objective: String = ""
 var _phase_cutin_left: float = 0.0
 var _phase_cutin_text: String = ""
@@ -113,19 +118,14 @@ func _ready() -> void:
 
 
 func _on_comms(text: String, duration: float) -> void:
-	var speaker: String = "CONTROL"
-	var body: String = text
-	var idx: int = text.find(":")
-	if idx > 0 and idx < 22:
-		speaker = text.substr(0, idx).strip_edges().to_upper()
-		body = text.substr(idx + 1).strip_edges()
-	if _comms_queue.size() >= 4:
-		_comms_queue.remove_at(1)
-	_comms_queue.append([speaker, body, maxf(duration, 1.0), text])
+	var cut: int = text.find(": ")
+	_speaker = text.left(maxi(cut, 0))
+	_line = text.substr(cut + 2) if cut >= 0 else text
+	_line_left = duration
 
 
 func comms_text() -> String:
-	return str(_comms_queue[0][3]) if not _comms_queue.is_empty() else ""
+	return "%s: %s" % [_speaker, _line] if _line_left > 0.0 else ""
 
 
 func objective_text() -> String:
@@ -142,10 +142,8 @@ func _probed_process(delta: float) -> void:
 	_clock += delta
 	_emp_left = maxf(_emp_left - delta, 0.0)
 	_phase_cutin_left = maxf(_phase_cutin_left - delta, 0.0)
-	if not _comms_queue.is_empty():
-		_comms_queue[0][2] = float(_comms_queue[0][2]) - delta
-		if float(_comms_queue[0][2]) <= 0.0:
-			_comms_queue.pop_front()
+	_line_left -= delta
+	_loud = maxf(_loud, Voice.level)
 	_refresh -= delta
 	if mech == null or not is_instance_valid(mech) or _refresh > 0.0:
 		return
@@ -509,12 +507,16 @@ func _weapon(a: ArmWeapon, arm: StringName) -> Dictionary:
 
 
 func _comms() -> Dictionary:
+	_wave.append(minf(_loud * 1.7, 1.0))
+	_loud = 0.0
+	if _wave.size() > BARS:
+		_wave.remove_at(0)
 	var speaker: String = "STANDBY"
 	var body: String = ""
-	var active: bool = not _comms_queue.is_empty()
+	var active: bool = _line_left > 0.0
 	if active:
-		speaker = str(_comms_queue[0][0])
-		body = str(_comms_queue[0][1])
+		speaker = _speaker
+		body = _line
 	var mission_status: String = ""
 	var bonus_line: String = ""
 	var icon: StringName = &""
@@ -536,7 +538,7 @@ func _comms() -> Dictionary:
 		"active": active,
 		"speaker": speaker,
 		"body": body,
-		"full_line": comms_text(),
+		"wave": _wave,
 		"objective": _objective,
 		"mission_status": mission_status,
 		"mission_icon": icon,
@@ -992,11 +994,10 @@ func _draw_comms() -> void:
 	HudDraw.flat(self, box, col, false, 1.5)
 	HudDraw.icon(self, &"speaker" if active else &"speaker_off", Vector2(33, 60), 34.0, col)
 	_text(Vector2(16, 37), tr("SOUND ONLY // ") + tr(str(data["speaker"])), col, 10)
-	for i: int in 58:
-		var x: float = float(i) / 57.0
-		# Syllables (slow) under pitch (fast), fading out at both ends.
-		var amp: float = absf(sin(_clock * 9.0 + x * 7.0) * sin(_clock * 3.1 - x * 4.0)) * (0.5 + 0.5 * absf(sin(float(i) * 12.9898 + floorf(_clock * 15.0)))) if active else 0.03
-		var h: float = 2.0 + 38.0 * amp * sin(PI * clampf(x * 1.1 - 0.05, 0.0, 1.0))
+	var wave: PackedFloat32Array = data["wave"]
+	for i: int in BARS:  # what is really heard, the newest on the right
+		var k: int = i - BARS + wave.size()
+		var h: float = 2.0 + 38.0 * (wave[k] if k >= 0 else 0.0)
 		HudDraw.flat(self, Rect2(58.0 + float(i) * 4.3, 62.0 - h * 0.5, 2.8, h), sec if active else dim)
 	if str(data["body"]) != "":
 		draw_multiline_string(_font, Vector2(10, 102), str(data["body"]), HORIZONTAL_ALIGNMENT_LEFT, 300.0, _fs(12), 3, fg)

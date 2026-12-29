@@ -288,6 +288,9 @@ func _impact(pos: Vector3, radius: float, force: float) -> void:
 		if sim.state(sim.ice[c.x][c.y]) == BiomeSim.Ice.BROKEN:
 			var at: Vector2 = sim.cell_rect(c.x, c.y).get_center()
 			VfxManager.spawn(&"debris_dust", Vector3(at.x, 0.5, at.y), Vector3.UP, 0.6)
+			var m: Node3D = GameState.mech
+			if is_instance_valid(m) and Vector2(m.global_position.x, m.global_position.z).distance_to(at) < 30.0:
+				Comms.say(&"ice")
 	for i: int in sim.trigger(pos, radius, force):
 		_avalanche(i)
 
@@ -297,7 +300,7 @@ func _on_building_damaged(b: Node, _cells: int) -> void:
 		return
 	if 1.0 - float(dam.grid.alive_count) / float(_dam_cells) >= def.dam_breach:
 		sim.breach()
-		Events.comms.emit("The dam is breached. Floodwater is coming down the valley!", 5.0)
+		Comms.say(&"dam_breach")
 		AudioManager.play(&"siren")
 		Events.camera_trauma.emit(0.5, dam.global_position)
 
@@ -316,11 +319,12 @@ func _avalanche(i: int) -> void:
 	VfxManager.spawn(&"dust_cloud", pos, Vector3.UP, 1.5)
 	AudioManager.play_3d(&"building_collapse", pos)
 	Events.camera_trauma.emit(0.35, pos)
+	Comms.say(&"avalanche")
 
 
 func _warn(v: int) -> void:
 	var at: Vector3 = _v3((sim.features["vents"] as Array[Vector2])[v])
-	Events.comms.emit("Seismic spike under a vent. It's going to blow.", 4.0)
+	Comms.say(&"eruption")
 	VfxManager.attach(&"smoke_column", self, at + Vector3.UP * 10.0, Vector3.UP, def.eruption_warning + 4.0)
 	AudioManager.play_3d(&"distant_boom", at)
 

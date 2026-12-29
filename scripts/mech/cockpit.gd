@@ -673,6 +673,7 @@ var hover_schematic_part: StringName = &""
 
 func update_panel(input: MechInput, cam: Camera3D) -> void:
 	panel_active = input.panel
+	glass_hud.peek = input.peek or input.panel
 	hover = null
 	hover_schematic_part = &""
 	if input.panel:
@@ -805,6 +806,7 @@ func _on_glass_impact(uv: Vector2, strength: float) -> void:
 
 func _on_glass_warned(what: StringName) -> void:
 	var w: Array = GLASS_WARNS[what]
+	Comms.say(what)
 	var sub: String = tr(str(w[1]))
 	glass_hud.push_banner(what, tr(str(w[0])), sub % Bindings.key(w[2]) if sub.contains("%s") else sub, 3, 2.6)
 

@@ -1,0 +1,697 @@
+[gd_resource type="Resource" script_class="CommsBank" format=3]
+
+[ext_resource type="Script" path="res://scripts/comms/comms_bank.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/comms/comms_event.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/comms/comms_line.gd" id="3"]
+
+[sub_resource type="Resource" id="overheat_0"]
+script = ExtResource("3")
+text = "Overheat. Emergency shut down."
+short = "Overheat."
+
+[sub_resource type="Resource" id="overheat_1"]
+script = ExtResource("3")
+text = "Core temperature critical. All systems locked."
+short = "Systems locked."
+
+[sub_resource type="Resource" id="overheat_2"]
+script = ExtResource("3")
+text = "Thermal limit exceeded. Shutting down."
+short = "Shutting down."
+
+[sub_resource type="Resource" id="overheat"]
+script = ExtResource("2")
+id = &"overheat"
+tier = 3
+character = &"system"
+reaction = &"critical_fail"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"heat"
+cooldown = 10.0
+lines = Array[ExtResource("3")]([SubResource("overheat_0"), SubResource("overheat_1"), SubResource("overheat_2")])
+
+[sub_resource type="Resource" id="heat_warning_0"]
+script = ExtResource("3")
+text = "Heat rising."
+
+[sub_resource type="Resource" id="heat_warning_1"]
+script = ExtResource("3")
+text = "Warning. Reactor temperature high."
+short = "Heat high."
+
+[sub_resource type="Resource" id="heat_warning_2"]
+script = ExtResource("3")
+text = "Heat at the red line. Vent now."
+short = "Vent now."
+
+[sub_resource type="Resource" id="heat_warning_3"]
+script = ExtResource("3")
+text = "Cooling is falling behind."
+
+[sub_resource type="Resource" id="heat_warning"]
+script = ExtResource("2")
+id = &"heat_warning"
+tier = 2
+character = &"system"
+reaction = &"alert"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"heat"
+cooldown = 45.0
+lines = Array[ExtResource("3")]([SubResource("heat_warning_0"), SubResource("heat_warning_1"), SubResource("heat_warning_2"), SubResource("heat_warning_3")])
+
+[sub_resource type="Resource" id="heat_ok_0"]
+script = ExtResource("3")
+text = "Temperature nominal."
+
+[sub_resource type="Resource" id="heat_ok_1"]
+script = ExtResource("3")
+text = "Reactor back in the green."
+
+[sub_resource type="Resource" id="heat_ok_2"]
+script = ExtResource("3")
+text = "Cooling complete."
+
+[sub_resource type="Resource" id="heat_ok"]
+script = ExtResource("2")
+id = &"heat_ok"
+tier = 0
+character = &"system"
+reaction = &"deadpan"
+urgency_min = 0.6
+urgency_max = 0.85
+cooldown_group = &"heat"
+cooldown = 45.0
+lines = Array[ExtResource("3")]([SubResource("heat_ok_0"), SubResource("heat_ok_1"), SubResource("heat_ok_2")])
+
+[sub_resource type="Resource" id="reactor_warning_0"]
+script = ExtResource("3")
+text = "Reactor containment failing."
+short = "Reactor failing!"
+
+[sub_resource type="Resource" id="reactor_warning_1"]
+script = ExtResource("3")
+text = "Warning. Reactor casing breached."
+short = "Reactor breached!"
+
+[sub_resource type="Resource" id="reactor_warning_2"]
+script = ExtResource("3")
+text = "Containment unstable. Repair at once."
+short = "Containment unstable!"
+
+[sub_resource type="Resource" id="reactor_warning"]
+script = ExtResource("2")
+id = &"reactor_warning"
+tier = 3
+character = &"system"
+reaction = &"panic"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"structure"
+cooldown = 25.0
+lines = Array[ExtResource("3")]([SubResource("reactor_warning_0"), SubResource("reactor_warning_1"), SubResource("reactor_warning_2")])
+
+[sub_resource type="Resource" id="cockpit_warning_0"]
+script = ExtResource("3")
+text = "Cockpit integrity critical."
+short = "Cockpit critical!"
+
+[sub_resource type="Resource" id="cockpit_warning_1"]
+script = ExtResource("3")
+text = "Warning. Cabin armor is gone."
+short = "Cabin armor gone!"
+
+[sub_resource type="Resource" id="cockpit_warning_2"]
+script = ExtResource("3")
+text = "The next hit will come through the glass."
+short = "Protect the cockpit!"
+
+[sub_resource type="Resource" id="cockpit_warning"]
+script = ExtResource("2")
+id = &"cockpit_warning"
+tier = 3
+character = &"system"
+reaction = &"panic"
+urgency_min = 0.9
+urgency_max = 0.9
+cooldown_group = &"structure"
+cooldown = 25.0
+lines = Array[ExtResource("3")]([SubResource("cockpit_warning_0"), SubResource("cockpit_warning_1"), SubResource("cockpit_warning_2")])
+
+[sub_resource type="Resource" id="lost_left_arm_0"]
+script = ExtResource("3")
+text = "Left arm offline."
+
+[sub_resource type="Resource" id="lost_left_arm_1"]
+script = ExtResource("3")
+text = "Left arm is not responding."
+
+[sub_resource type="Resource" id="lost_left_arm_2"]
+script = ExtResource("3")
+text = "Connection to the left arm lost."
+
+[sub_resource type="Resource" id="lost_left_arm"]
+script = ExtResource("2")
+id = &"lost_left_arm"
+tier = 3
+character = &"system"
+reaction = &"alert"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"limb"
+cooldown = 5.0
+lines = Array[ExtResource("3")]([SubResource("lost_left_arm_0"), SubResource("lost_left_arm_1"), SubResource("lost_left_arm_2")])
+
+[sub_resource type="Resource" id="lost_right_arm_0"]
+script = ExtResource("3")
+text = "Right arm offline."
+
+[sub_resource type="Resource" id="lost_right_arm_1"]
+script = ExtResource("3")
+text = "Right arm is not responding."
+
+[sub_resource type="Resource" id="lost_right_arm_2"]
+script = ExtResource("3")
+text = "Connection to the right arm lost."
+
+[sub_resource type="Resource" id="lost_right_arm"]
+script = ExtResource("2")
+id = &"lost_right_arm"
+tier = 3
+character = &"system"
+reaction = &"alert"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"limb"
+cooldown = 5.0
+lines = Array[ExtResource("3")]([SubResource("lost_right_arm_0"), SubResource("lost_right_arm_1"), SubResource("lost_right_arm_2")])
+
+[sub_resource type="Resource" id="lost_legs_0"]
+script = ExtResource("3")
+text = "Leg actuators failed. Speed reduced."
+
+[sub_resource type="Resource" id="lost_legs_1"]
+script = ExtResource("3")
+text = "Legs damaged. You cannot run."
+
+[sub_resource type="Resource" id="lost_legs_2"]
+script = ExtResource("3")
+text = "Hip joint failure. Mobility at minimum."
+
+[sub_resource type="Resource" id="lost_legs"]
+script = ExtResource("2")
+id = &"lost_legs"
+tier = 3
+character = &"system"
+reaction = &"urgent"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"limb"
+cooldown = 5.0
+lines = Array[ExtResource("3")]([SubResource("lost_legs_0"), SubResource("lost_legs_1"), SubResource("lost_legs_2")])
+
+[sub_resource type="Resource" id="lost_sensors_0"]
+script = ExtResource("3")
+text = "Sensors offline. No lock. No radar."
+
+[sub_resource type="Resource" id="lost_sensors_1"]
+script = ExtResource("3")
+text = "Sensor head destroyed. Flying blind."
+
+[sub_resource type="Resource" id="lost_sensors_2"]
+script = ExtResource("3")
+text = "Tracking lost. Aim by eye."
+
+[sub_resource type="Resource" id="lost_sensors"]
+script = ExtResource("2")
+id = &"lost_sensors"
+tier = 3
+character = &"system"
+reaction = &"strain"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"limb"
+cooldown = 5.0
+lines = Array[ExtResource("3")]([SubResource("lost_sensors_0"), SubResource("lost_sensors_1"), SubResource("lost_sensors_2")])
+
+[sub_resource type="Resource" id="lost_torso_0"]
+script = ExtResource("3")
+text = "Your torso is open. The reactor is exposed!"
+
+[sub_resource type="Resource" id="lost_torso_1"]
+script = ExtResource("3")
+text = "They can see right into your chest, Ironheart. Cover it!"
+
+[sub_resource type="Resource" id="lost_torso_2"]
+script = ExtResource("3")
+text = "Torso plating is gone. Do not take another one there!"
+
+[sub_resource type="Resource" id="lost_torso"]
+script = ExtResource("2")
+id = &"lost_torso"
+tier = 3
+character = &"operator"
+reaction = &"urgent"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"limb"
+cooldown = 5.0
+lines = Array[ExtResource("3")]([SubResource("lost_torso_0"), SubResource("lost_torso_1"), SubResource("lost_torso_2")])
+
+[sub_resource type="Resource" id="shield_broken_0"]
+script = ExtResource("3")
+text = "Shield down."
+
+[sub_resource type="Resource" id="shield_broken_1"]
+script = ExtResource("3")
+text = "Shield collapsed. Generator restarting."
+
+[sub_resource type="Resource" id="shield_broken_2"]
+script = ExtResource("3")
+text = "Shield is gone. Find cover."
+
+[sub_resource type="Resource" id="shield_broken"]
+script = ExtResource("2")
+id = &"shield_broken"
+tier = 2
+character = &"system"
+reaction = &"alert"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"shield"
+cooldown = 30.0
+lines = Array[ExtResource("3")]([SubResource("shield_broken_0"), SubResource("shield_broken_1"), SubResource("shield_broken_2")])
+
+[sub_resource type="Resource" id="shield_back_0"]
+script = ExtResource("3")
+text = "Shield restored."
+
+[sub_resource type="Resource" id="shield_back_1"]
+script = ExtResource("3")
+text = "Shield generator back online."
+
+[sub_resource type="Resource" id="shield_back_2"]
+script = ExtResource("3")
+text = "Shield ready."
+
+[sub_resource type="Resource" id="shield_back"]
+script = ExtResource("2")
+id = &"shield_back"
+tier = 0
+character = &"system"
+reaction = &"deadpan"
+urgency_min = 0.6
+urgency_max = 0.85
+cooldown_group = &"shield"
+cooldown = 30.0
+lines = Array[ExtResource("3")]([SubResource("shield_back_0"), SubResource("shield_back_1"), SubResource("shield_back_2")])
+
+[sub_resource type="Resource" id="glass_cracked_0"]
+script = ExtResource("3")
+text = "Windshield cracked."
+
+[sub_resource type="Resource" id="glass_cracked_1"]
+script = ExtResource("3")
+text = "Warning. Glass is fractured."
+
+[sub_resource type="Resource" id="glass_cracked_2"]
+script = ExtResource("3")
+text = "Cracks in the main pane. Avoid direct hits."
+
+[sub_resource type="Resource" id="glass_cracked"]
+script = ExtResource("2")
+id = &"glass_cracked"
+tier = 2
+character = &"system"
+reaction = &"alert"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"glass"
+cooldown = 20.0
+lines = Array[ExtResource("3")]([SubResource("glass_cracked_0"), SubResource("glass_cracked_1"), SubResource("glass_cracked_2")])
+
+[sub_resource type="Resource" id="glass_shattered_0"]
+script = ExtResource("3")
+text = "Windshield lost. Cabin is open."
+
+[sub_resource type="Resource" id="glass_shattered_1"]
+script = ExtResource("3")
+text = "The main pane is gone. Display lost."
+
+[sub_resource type="Resource" id="glass_shattered_2"]
+script = ExtResource("3")
+text = "Glass has failed. Wear your mask."
+
+[sub_resource type="Resource" id="glass_shattered"]
+script = ExtResource("2")
+id = &"glass_shattered"
+tier = 3
+character = &"system"
+reaction = &"critical_fail"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"glass"
+cooldown = 5.0
+lines = Array[ExtResource("3")]([SubResource("glass_shattered_0"), SubResource("glass_shattered_1"), SubResource("glass_shattered_2")])
+
+[sub_resource type="Resource" id="emergency_power_0"]
+script = ExtResource("3")
+text = "Emergency power engaged."
+
+[sub_resource type="Resource" id="emergency_power_1"]
+script = ExtResource("3")
+text = "Main bus down. Running on reserve."
+
+[sub_resource type="Resource" id="emergency_power_2"]
+script = ExtResource("3")
+text = "Reactor output low. Power is rationed."
+
+[sub_resource type="Resource" id="emergency_power"]
+script = ExtResource("2")
+id = &"emergency_power"
+tier = 3
+character = &"system"
+reaction = &"alert"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"power"
+cooldown = 30.0
+lines = Array[ExtResource("3")]([SubResource("emergency_power_0"), SubResource("emergency_power_1"), SubResource("emergency_power_2")])
+
+[sub_resource type="Resource" id="systems_restored_0"]
+script = ExtResource("3")
+text = "Systems restored."
+
+[sub_resource type="Resource" id="systems_restored_1"]
+script = ExtResource("3")
+text = "Back online: {component}."
+
+[sub_resource type="Resource" id="systems_restored_2"]
+script = ExtResource("3")
+text = "Repair finished. Checking {component}. Operational."
+
+[sub_resource type="Resource" id="systems_restored_3"]
+script = ExtResource("3")
+text = "Field repair complete."
+
+[sub_resource type="Resource" id="systems_restored"]
+script = ExtResource("2")
+id = &"systems_restored"
+tier = 2
+character = &"system"
+reaction = &"relief"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"repair"
+cooldown = 20.0
+lines = Array[ExtResource("3")]([SubResource("systems_restored_0"), SubResource("systems_restored_1"), SubResource("systems_restored_2"), SubResource("systems_restored_3")])
+
+[sub_resource type="Resource" id="repair_started_0"]
+script = ExtResource("3")
+text = "Repairing the {component}."
+
+[sub_resource type="Resource" id="repair_started_1"]
+script = ExtResource("3")
+text = "Repair arms on the {component}. Keep still if you can."
+
+[sub_resource type="Resource" id="repair_started_2"]
+script = ExtResource("3")
+text = "Field repair started."
+
+[sub_resource type="Resource" id="repair_started"]
+script = ExtResource("2")
+id = &"repair_started"
+character = &"system"
+reaction = &"deadpan"
+urgency_min = 0.5
+urgency_max = 0.75
+cooldown_group = &"repair"
+cooldown = 30.0
+lines = Array[ExtResource("3")]([SubResource("repair_started_0"), SubResource("repair_started_1"), SubResource("repair_started_2")])
+
+[sub_resource type="Resource" id="boost_empty_0"]
+script = ExtResource("3")
+text = "Boost depleted."
+
+[sub_resource type="Resource" id="boost_empty_1"]
+script = ExtResource("3")
+text = "No dash charges left."
+
+[sub_resource type="Resource" id="boost_empty_2"]
+script = ExtResource("3")
+text = "Thrusters recharging."
+
+[sub_resource type="Resource" id="boost_empty"]
+script = ExtResource("2")
+id = &"boost_empty"
+character = &"system"
+reaction = &"deadpan"
+urgency_min = 0.7
+urgency_max = 0.95
+cooldown_group = &"boost"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("boost_empty_0"), SubResource("boost_empty_1"), SubResource("boost_empty_2")])
+
+[sub_resource type="Resource" id="emp_0"]
+script = ExtResource("3")
+text = "Electromagnetic pulse. Displays down."
+
+[sub_resource type="Resource" id="emp_1"]
+script = ExtResource("3")
+text = "Signal lost. Rebooting displays."
+
+[sub_resource type="Resource" id="emp_2"]
+script = ExtResource("3")
+text = "Pulse detected. Stand by."
+
+[sub_resource type="Resource" id="emp"]
+script = ExtResource("2")
+id = &"emp"
+tier = 3
+character = &"system"
+reaction = &"critical_fail"
+urgency_min = 1.0
+urgency_max = 1.0
+cooldown_group = &"power"
+cooldown = 10.0
+lines = Array[ExtResource("3")]([SubResource("emp_0"), SubResource("emp_1"), SubResource("emp_2")])
+
+[sub_resource type="Resource" id="emp_over_0"]
+script = ExtResource("3")
+text = "Displays restored."
+
+[sub_resource type="Resource" id="emp_over_1"]
+script = ExtResource("3")
+text = "Systems are back."
+
+[sub_resource type="Resource" id="emp_over_2"]
+script = ExtResource("3")
+text = "Reboot complete."
+
+[sub_resource type="Resource" id="emp_over"]
+script = ExtResource("2")
+id = &"emp_over"
+tier = 2
+character = &"system"
+reaction = &"relief"
+urgency_min = 0.5
+urgency_max = 0.5
+cooldown_group = &"power"
+cooldown = 10.0
+lines = Array[ExtResource("3")]([SubResource("emp_over_0"), SubResource("emp_over_1"), SubResource("emp_over_2")])
+
+[sub_resource type="Resource" id="stunned_0"]
+script = ExtResource("3")
+text = "Controls locked."
+
+[sub_resource type="Resource" id="stunned_1"]
+script = ExtResource("3")
+text = "Actuators frozen. Stand by."
+
+[sub_resource type="Resource" id="stunned_2"]
+script = ExtResource("3")
+text = "Motor control lost."
+
+[sub_resource type="Resource" id="stunned"]
+script = ExtResource("2")
+id = &"stunned"
+tier = 3
+character = &"system"
+reaction = &"critical_fail"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"power"
+cooldown = 12.0
+lines = Array[ExtResource("3")]([SubResource("stunned_0"), SubResource("stunned_1"), SubResource("stunned_2")])
+
+[sub_resource type="Resource" id="phoenix_0"]
+script = ExtResource("3")
+text = "Phoenix protocol engaged. Still standing."
+
+[sub_resource type="Resource" id="phoenix_1"]
+script = ExtResource("3")
+text = "Second heart started. Get up."
+
+[sub_resource type="Resource" id="phoenix_2"]
+script = ExtResource("3")
+text = "Backup reactor online. You are still in this."
+
+[sub_resource type="Resource" id="phoenix"]
+script = ExtResource("2")
+id = &"phoenix"
+tier = 3
+character = &"system"
+reaction = &"triumph"
+urgency_min = 0.9
+urgency_max = 0.9
+cooldown_group = &"power"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("phoenix_0"), SubResource("phoenix_1"), SubResource("phoenix_2")])
+
+[sub_resource type="Resource" id="overdrive_0"]
+script = ExtResource("3")
+text = "Overdrive."
+
+[sub_resource type="Resource" id="overdrive_1"]
+script = ExtResource("3")
+text = "Limits removed."
+
+[sub_resource type="Resource" id="overdrive_2"]
+script = ExtResource("3")
+text = "Overdrive engaged. Make it count."
+
+[sub_resource type="Resource" id="overdrive"]
+script = ExtResource("2")
+id = &"overdrive"
+tier = 2
+character = &"system"
+reaction = &"alert"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"power"
+cooldown = 15.0
+lines = Array[ExtResource("3")]([SubResource("overdrive_0"), SubResource("overdrive_1"), SubResource("overdrive_2")])
+
+[sub_resource type="Resource" id="low_sync_0"]
+script = ExtResource("3")
+text = "Synchronization dropping. Breathe."
+
+[sub_resource type="Resource" id="low_sync_1"]
+script = ExtResource("3")
+text = "Link unstable. Controls may lag."
+
+[sub_resource type="Resource" id="low_sync_2"]
+script = ExtResource("3")
+text = "You and the machine are drifting apart."
+
+[sub_resource type="Resource" id="low_sync"]
+script = ExtResource("2")
+id = &"low_sync"
+tier = 2
+character = &"system"
+reaction = &"strain"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"sync"
+cooldown = 40.0
+lines = Array[ExtResource("3")]([SubResource("low_sync_0"), SubResource("low_sync_1"), SubResource("low_sync_2")])
+
+[sub_resource type="Resource" id="high_sync_0"]
+script = ExtResource("3")
+text = "Synchronization optimal."
+
+[sub_resource type="Resource" id="high_sync_1"]
+script = ExtResource("3")
+text = "Link is clean. The machine moves with you."
+
+[sub_resource type="Resource" id="high_sync_2"]
+script = ExtResource("3")
+text = "Full synchronization."
+
+[sub_resource type="Resource" id="high_sync"]
+script = ExtResource("2")
+id = &"high_sync"
+character = &"system"
+reaction = &"relief"
+urgency_min = 0.6
+urgency_max = 0.85
+cooldown_group = &"sync"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("high_sync_0"), SubResource("high_sync_1"), SubResource("high_sync_2")])
+
+[sub_resource type="Resource" id="fists_0"]
+script = ExtResource("3")
+text = "That is one way to do it."
+
+[sub_resource type="Resource" id="fists_1"]
+script = ExtResource("3")
+text = "Good punch."
+
+[sub_resource type="Resource" id="fists_2"]
+script = ExtResource("3")
+text = "Old fashioned. I like it."
+
+[sub_resource type="Resource" id="fists"]
+script = ExtResource("2")
+id = &"fists"
+tier = 0
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.5
+urgency_max = 0.75
+cooldown_group = &"melee"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("fists_0"), SubResource("fists_1"), SubResource("fists_2")])
+
+[sub_resource type="Resource" id="in_fire_0"]
+script = ExtResource("3")
+text = "You are standing in fire."
+
+[sub_resource type="Resource" id="in_fire_1"]
+script = ExtResource("3")
+text = "External fire. Hull is heating up."
+
+[sub_resource type="Resource" id="in_fire_2"]
+script = ExtResource("3")
+text = "Flames around the legs. Move out."
+
+[sub_resource type="Resource" id="in_fire"]
+script = ExtResource("2")
+id = &"in_fire"
+tier = 2
+character = &"system"
+reaction = &"alert"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"heat"
+cooldown = 45.0
+lines = Array[ExtResource("3")]([SubResource("in_fire_0"), SubResource("in_fire_1"), SubResource("in_fire_2")])
+
+[sub_resource type="Resource" id="idle_0"]
+script = ExtResource("3")
+text = "You have stopped, Ironheart. It has not."
+
+[sub_resource type="Resource" id="idle_1"]
+script = ExtResource("3")
+text = "Standing still is a choice. Not a good one."
+
+[sub_resource type="Resource" id="idle_2"]
+script = ExtResource("3")
+text = "Everything all right in there?"
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("2")
+id = &"idle"
+tier = 0
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.65
+cooldown_group = &"idle"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("idle_0"), SubResource("idle_1"), SubResource("idle_2")])
+
+[resource]
+script = ExtResource("1")
+events = Array[ExtResource("2")]([SubResource("overheat"), SubResource("heat_warning"), SubResource("heat_ok"), SubResource("reactor_warning"), SubResource("cockpit_warning"), SubResource("lost_left_arm"), SubResource("lost_right_arm"), SubResource("lost_legs"), SubResource("lost_sensors"), SubResource("lost_torso"), SubResource("shield_broken"), SubResource("shield_back"), SubResource("glass_cracked"), SubResource("glass_shattered"), SubResource("emergency_power"), SubResource("systems_restored"), SubResource("repair_started"), SubResource("boost_empty"), SubResource("emp"), SubResource("emp_over"), SubResource("stunned"), SubResource("phoenix"), SubResource("overdrive"), SubResource("low_sync"), SubResource("high_sync"), SubResource("fists"), SubResource("in_fire"), SubResource("idle")])

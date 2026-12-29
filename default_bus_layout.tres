@@ -32,6 +32,39 @@ sidechain = &"External"
 resource_name = "HardLimiter"
 ceiling_db = -0.5
 
+[sub_resource type="AudioEffectCompressor" id="gives_way_to_voice"]
+resource_name = "GivesWayToVoice"
+threshold = -30.0
+ratio = 2.2
+attack_us = 8000.0
+release_ms = 350.0
+sidechain = &"Voice"
+
+[sub_resource type="AudioEffectCompressor" id="outside_gives_way_to_voice"]
+resource_name = "OutsideGivesWayToVoice"
+threshold = -26.0
+ratio = 1.35
+attack_us = 8000.0
+release_ms = 350.0
+sidechain = &"Voice"
+
+[sub_resource type="AudioEffectHighPassFilter" id="radio_low_cut"]
+resource_name = "RadioLowCut"
+cutoff_hz = 300.0
+db = 1
+
+[sub_resource type="AudioEffectLowPassFilter" id="radio_high_cut"]
+resource_name = "RadioHighCut"
+cutoff_hz = 3400.0
+db = 1
+
+[sub_resource type="AudioEffectDistortion" id="radio_drive"]
+resource_name = "RadioDrive"
+mode = 0
+keep_hf_hz = 16000.0
+drive = 0.12
+post_gain = 0.0
+
 [resource]
 bus/0/effect/0/effect = SubResource("limiter")
 bus/0/effect/0/enabled = true
@@ -43,12 +76,16 @@ bus/1/volume_db = 0.0
 bus/1/send = &"Master"
 bus/1/effect/0/effect = SubResource("music_gives_way")
 bus/1/effect/0/enabled = true
+bus/1/effect/1/effect = SubResource("gives_way_to_voice")
+bus/1/effect/1/enabled = true
 bus/2/name = &"SFX"
 bus/2/solo = false
 bus/2/mute = false
 bus/2/bypass_fx = false
 bus/2/volume_db = 0.0
 bus/2/send = &"Master"
+bus/2/effect/0/effect = SubResource("outside_gives_way_to_voice")
+bus/2/effect/0/enabled = true
 bus/3/name = &"Cockpit"
 bus/3/solo = false
 bus/3/mute = false
@@ -79,3 +116,15 @@ bus/6/mute = false
 bus/6/bypass_fx = false
 bus/6/volume_db = 0.0
 bus/6/send = &"Master"
+bus/7/name = &"Radio"
+bus/7/solo = false
+bus/7/mute = false
+bus/7/bypass_fx = false
+bus/7/volume_db = 0.0
+bus/7/send = &"Voice"
+bus/7/effect/0/effect = SubResource("radio_low_cut")
+bus/7/effect/0/enabled = true
+bus/7/effect/1/effect = SubResource("radio_high_cut")
+bus/7/effect/1/enabled = true
+bus/7/effect/2/effect = SubResource("radio_drive")
+bus/7/effect/2/enabled = true

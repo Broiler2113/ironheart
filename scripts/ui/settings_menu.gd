@@ -12,7 +12,7 @@ const REMAP_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"strafe_left", &"strafe_right", &"fire_left", &"fire_right",
 	&"alt_fire_left", &"alt_fire_right", &"fire_shoulder", &"sprint", &"boost", &"slide", &"shield",
 	&"melee", &"vent", &"overdrive", &"support_1", &"support_2", &"support_3", &"support_4", &"cycle_target",
-	&"panel_mode", &"repair", &"wiper_mode", &"wipe", &"washer", &"defrost", &"free_look", &"preset_weapons", &"preset_shield",
+	&"panel_mode", &"repair", &"wiper_mode", &"wipe", &"washer", &"defrost", &"peek", &"free_look", &"preset_weapons", &"preset_shield",
 	&"preset_mobility", &"preset_balanced", &"pause",
 ]
 
@@ -115,7 +115,11 @@ func _build_rows() -> void:
 	_slider("Concussion audio", 0.0, 1.0, 0.05, Settings.concussion_audio, func(v: float) -> void: Settings.concussion_audio = v)
 	_check("Reduced effects preset", Settings.reduced_effects, func(on: bool) -> void: Settings.reduced_effects = on)
 	_header("DIEGETIC HUD")
-	_option("HUD density", ["Minimal", "Standard", "Full Analysis"], Settings.hud_density, func(i: int) -> void: Settings.hud_density = i)
+	_option("HUD density", ["Minimal", "Standard", "Full Analysis", "Adaptive"], Settings.hud_density, func(i: int) -> void: Settings.hud_density = i)
+	_option("HUD adapts", ["Slowly", "Normal", "Fast"], Settings.hud_adapt_speed, func(i: int) -> void: Settings.hud_adapt_speed = i)
+	for w: HudWidgetDef in HudWidgetRegistry.release_widgets():
+		if w.min_density > 0 and not w.critical:
+			_check("Always show: " + w.display_name, Settings.hud_pins.has(w.id), _pin.bind(w.id))
 	_option("HUD palette", ["Amber Phosphor", "Deuteranopia Safe", "Protanopia Safe", "Tritanopia Safe"], Settings.colorblind_palette,
 		func(i: int) -> void: Settings.colorblind_palette = i)
 	_option("S7 Feed readout", ["Pilot Vitals", "Rear Camera", "Drone Camera"], Settings.s7_feed_mode,
@@ -127,7 +131,10 @@ func _build_rows() -> void:
 	_slider("HUD stabilisation", 0.0, 1.0, 0.05, Settings.hud_stabilisation, func(v: float) -> void: Settings.hud_stabilisation = v)
 	_check("Mirror subtitles on glass", Settings.mirror_subtitles_on_glass, func(on: bool) -> void: Settings.mirror_subtitles_on_glass = on)
 	_check("Reduced HUD flicker/glitch", Settings.reduced_flicker, func(on: bool) -> void: Settings.reduced_flicker = on)
+	_slider("Subtitle size", 0.8, 1.4, 0.05, Settings.subtitle_scale, func(v: float) -> void: Settings.subtitle_scale = v)
 	_header("AUDIO")
+	_check("Radio voices", Settings.comms_voice, func(on: bool) -> void: Settings.comms_voice = on)
+	_option("Radio chatter", ["Low", "Normal", "High"], Settings.chatter, func(i: int) -> void: Settings.chatter = i)
 	for bus: String in Settings.VOLUME_BUSES:
 		_slider(bus + " volume", 0.0, 1.0, 0.05, float(Settings.volumes.get(bus, 1.0)),
 			func(v: float) -> void: Settings.volumes[bus] = v)
@@ -227,3 +234,9 @@ func _slider(label: String, lo: float, hi: float, step: float, value: float, set
 		set_value.call(v)
 		Settings.apply())
 	_row(label, s)
+
+
+func _pin(on: bool, id: StringName) -> void:
+	Settings.hud_pins.erase(id)
+	if on:
+		Settings.hud_pins.append(id)

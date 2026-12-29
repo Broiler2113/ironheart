@@ -14,6 +14,10 @@ const PANEL_MARGIN: float = 22.0
 static var _tex: Dictionary = {}
 
 
+## How far what is drawn now is faded in (HudCanvas._layer).
+static var fade: float = 1.0
+
+
 static func tex(id: StringName) -> Texture2D:
 	if not _tex.has(id):
 		_tex[id] = load(DIR % id) as Texture2D
@@ -23,6 +27,7 @@ static func tex(id: StringName) -> Texture2D:
 ## A glyph centred on `at`, `width` px across (height keeps the aspect),
 ## turned by `angle` radians.
 static func glyph(ci: CanvasItem, id: StringName, at: Vector2, width: float, col: Color, angle: float = 0.0) -> void:
+	col.a *= fade
 	var t: Texture2D = tex(id)
 	var half := Vector2(width, width * float(t.get_height()) / float(t.get_width())) * 0.5
 	if angle == 0.0:
@@ -36,6 +41,7 @@ static func glyph(ci: CanvasItem, id: StringName, at: Vector2, width: float, col
 ## The icon `id` (IconLibrary) centred on `at`, `width` px across; draws
 ## nothing for an id without one.
 static func icon(ci: CanvasItem, id: StringName, at: Vector2, width: float, col: Color) -> void:
+	col.a *= fade
 	var t: Texture2D = IconLibrary.get_icon(id)
 	if t != null:
 		ci.draw_texture_rect(t, Rect2(at - Vector2(width, width) * 0.5, Vector2(width, width)), false, col)
@@ -131,6 +137,7 @@ static func bar(ci: CanvasItem, rect: Rect2, frac: float, col: Color, vertical: 
 ## A pattern (triangles, hatch, static) tiled over `rect` at `tile` px per repeat,
 ## shifted by `offset` px.
 static func pattern(ci: CanvasItem, id: StringName, rect: Rect2, col: Color, tile: float = 64.0, offset: Vector2 = Vector2.ZERO) -> void:
+	col.a *= fade
 	var t: Texture2D = tex(id)
 	var k: float = float(t.get_width()) / tile
 	ci.draw_texture_rect_region(t, rect, Rect2((rect.position + offset) * k, rect.size * k), col)
@@ -144,7 +151,7 @@ static func fill(ci: CanvasItem, id: StringName, pts: PackedVector2Array, col: C
 	var uvs := PackedVector2Array()
 	for p: Vector2 in pts:
 		uvs.append(p / tile)
-	var colors := PackedColorArray([col])
+	var colors := PackedColorArray([Color(col, col.a * fade)])
 	RenderingServer.canvas_item_add_polygon(ci.get_canvas_item(), pts, colors, uvs, tex(id).get_rid())
 
 
@@ -158,7 +165,7 @@ static func _fan(ci: CanvasItem, t: Texture2D, pts: PackedVector2Array, uvs: Pac
 	var tris := PackedInt32Array()
 	for i: int in range(1, pts.size() - 1):
 		tris.append_array([0, i, i + 1])
-	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), tris, pts, PackedColorArray([col]), uvs,
+	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), tris, pts, PackedColorArray([Color(col, col.a * fade)]), uvs,
 		PackedInt32Array(), PackedFloat32Array(), t.get_rid())
 
 
@@ -166,4 +173,4 @@ static func _nine(ci: CanvasItem, t: Texture2D, rect: Rect2, margin: float, col:
 	var m: float = minf(margin, minf(rect.size.x, rect.size.y) * 0.5)
 	RenderingServer.canvas_item_add_nine_patch(ci.get_canvas_item(), rect, Rect2(Vector2.ZERO, t.get_size()),
 		t.get_rid(), Vector2(m, m), Vector2(m, m), RenderingServer.NINE_PATCH_STRETCH,
-		RenderingServer.NINE_PATCH_STRETCH, true, col)
+		RenderingServer.NINE_PATCH_STRETCH, true, Color(col, col.a * fade))

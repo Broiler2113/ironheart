@@ -1066,13 +1066,56 @@ under 120), monster footsteps (gait), glass cracks (strength).
 | intro_cues | Comms key -> second of the intro it plays at |
 | victory_delay, defeat_delay | Seconds of aftermath (time keeps its normal speed) before the end screen |
 
-## Comms — `data/comms/comms_script.tres` (`CommsScript`)
+## Attention — `data/ui/attention.tres` (`AttentionConfig`)
+
+How hectic the fight is (`AttentionManager`) and how much of the glass HUD that leaves.
 
 | Field | Purpose |
 |---|---|
-| lines | Event key -> lines ("SPEAKER: text"), one picked at random: fight_start, phase_2..4, lost_<component>, overheat, emp, part_broken, part_severed, monster_staggered, monster_down, hazard, blackout, collapse, won, lost |
+| weights | What makes it hectic (hurt, telegraph, lock, near, shots, turning, phase, hazard, low_sync, emergency) -> its share; they add up as 1 - (1 - a)(1 - b)... |
+| attack, release | Seconds to follow a rise and a fall |
+| memory | Seconds a hit, a shot, a phase change and a hazard are remembered |
+| heavy_damage, fast_turn | Damage taken, and degrees a second of the aim, that count in full |
+| near | Metres at which an enemy counts in full, and not at all |
+| bands, slack | Density under which only the essentials stay and above which all is shown; how far past the edge it must go to come back |
+| dwell, fade, stagger | Seconds a band lasts before more is shown again, a fade takes, and one layer waits for the other |
+| glass_cost, sight_cost | Density lost behind a covered window and in bad sight |
+| speeds | What the "HUD adapts" setting (slowly, normal, fast) makes of attack and release |
+
+## Comms — `data/comms/comms.tres` (`CommsConfig`), `data/comms/banks/*.tres` (`CommsEvent`, `CommsLine`)
+
+How to write lines: `docs/COMMS_STYLE.md`. After a change run `tools/sam_render.gd`.
+
+| Field | Purpose |
+|---|---|
+| banks | The lines by kind: mission, combat, player, world, support, rival, desk |
+| gaps, patience | Per tier (flavor, tactical, warning, critical): seconds of silence before such a line, and seconds it waits once the radio is free and the gap has passed |
+| cut_in | Cooldown groups whose critical lines cut into any other |
+| recency | Seconds before the same words come again, while there are others |
+| flavor_budget, flavor_after | Idle talk a mission at most, and the seconds of silence that bring it |
+| no_flavor_above, short_above | Intensity (0 to 1) above which nobody chats, and above which short variants are used |
+| chatter_gaps, chatter_budget | What the Radio chatter setting (low, normal, high) makes of the gaps and of the budget |
+| linger, shortest | Seconds a subtitle outlasts the voice, and shows at least |
 | objectives | Objective text per phase |
-| line_time, cooldown | Seconds a line shows; seconds before the same key speaks again |
+| `CommsEvent`: tier, character, reaction | How much it matters, who speaks and how, unless the line says otherwise |
+| urgency_min, urgency_max | 0 to 1: the reaction's strength when all is calm, and at the height of the fight |
+| cooldown_group, cooldown | Events of one group stay silent for `cooldown` seconds after a line |
+| lines | What can be said |
+| `CommsLine`: text, short, phonetic | The words with {facts}, the hectic variant, SAM's sounds where it reads them wrong |
+| conditions, weight, once_per_mission | Facts that must hold, how likely the line is, and whether it comes once a mission |
+
+## Voices — `data/voice/voices.tres` (`VoiceConfig`, `VoiceProfile`, `ReactionProfile`)
+
+SAM's knobs are 1 to 255: speed (72; more is slower), pitch (64; more is deeper), mouth and throat (128).
+
+| Field | Purpose |
+|---|---|
+| voices | Speakers: tag (before the subtitle), knobs, radio (over the radio or from a speaker in the room) |
+| reactions | Moods: knobs added at full urgency, monotone, wobble, tremble, vowels and pauses (length), cut (s off the end), drive, echo, dropouts and crackle (the radio) |
+| urgency_curve | Power from urgency to the share of a reaction |
+| vary | Most that speed and pitch move when a line is said again |
+| patience, cache_mb | Seconds a line may take to be spoken before it stays a subtitle; memory for spoken lines |
+| words | Word -> sounds, where the dictionary has none or the wrong ones |
 
 ## Loadout — `data/mech/loadout_default.tres` (`MechLoadout`)
 

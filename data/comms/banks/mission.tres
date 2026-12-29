@@ -1,0 +1,787 @@
+[gd_resource type="Resource" script_class="CommsBank" format=3]
+
+[ext_resource type="Script" path="res://scripts/comms/comms_bank.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/comms/comms_event.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/comms/comms_line.gd" id="3"]
+
+[sub_resource type="Resource" id="intro_1_0"]
+script = ExtResource("3")
+text = "Ironheart, this is Control. Reactor ignition confirmed, bring her up."
+
+[sub_resource type="Resource" id="intro_1_1"]
+script = ExtResource("3")
+text = "Control to Ironheart. We read you clear. Start her up."
+
+[sub_resource type="Resource" id="intro_1_2"]
+script = ExtResource("3")
+text = "Good to have you back, Ironheart. Ignition when ready."
+
+[sub_resource type="Resource" id="intro_1"]
+script = ExtResource("2")
+id = &"intro_1"
+tier = 2
+character = &"operator"
+reaction = &"calm"
+urgency_min = 0.2
+urgency_max = 0.2
+cooldown_group = &"intro"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("intro_1_0"), SubResource("intro_1_1"), SubResource("intro_1_2")])
+
+[sub_resource type="Resource" id="intro_2_0"]
+script = ExtResource("3")
+text = "Systems check complete. All panels green. Weapons hot."
+
+[sub_resource type="Resource" id="intro_2_1"]
+script = ExtResource("3")
+text = "Self test passed. Hydraulics nominal. Weapons hot."
+
+[sub_resource type="Resource" id="intro_2_2"]
+script = ExtResource("3")
+text = "Boot sequence finished. All limbs answer."
+
+[sub_resource type="Resource" id="intro_2"]
+script = ExtResource("2")
+id = &"intro_2"
+tier = 2
+character = &"system"
+reaction = &"calm"
+urgency_min = 0.2
+urgency_max = 0.2
+cooldown_group = &"intro"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("intro_2_0"), SubResource("intro_2_1"), SubResource("intro_2_2")])
+
+[sub_resource type="Resource" id="intro_3_0"]
+script = ExtResource("3")
+text = "Seismic contact, north end of the avenue. It is coming your way."
+
+[sub_resource type="Resource" id="intro_3_1"]
+script = ExtResource("3")
+text = "We have footfalls to the north. Big ones."
+
+[sub_resource type="Resource" id="intro_3_2"]
+script = ExtResource("3")
+text = "Contact on seismic. Straight up the avenue."
+
+[sub_resource type="Resource" id="intro_3"]
+script = ExtResource("2")
+id = &"intro_3"
+tier = 2
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.4
+cooldown_group = &"intro"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("intro_3_0"), SubResource("intro_3_1"), SubResource("intro_3_2")])
+
+[sub_resource type="Resource" id="intro_4_0"]
+script = ExtResource("3")
+text = "Shelters are open. Traffic is still moving out of the district."
+
+[sub_resource type="Resource" id="intro_4_1"]
+script = ExtResource("3")
+text = "Evac Control here. The streets are not clear yet. Mind your feet."
+
+[sub_resource type="Resource" id="intro_4_2"]
+script = ExtResource("3")
+text = "All stations, the district is under evacuation order."
+
+[sub_resource type="Resource" id="intro_4"]
+script = ExtResource("2")
+id = &"intro_4"
+tier = 2
+character = &"evac"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.4
+cooldown_group = &"intro"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("intro_4_0"), SubResource("intro_4_1"), SubResource("intro_4_2")])
+
+[sub_resource type="Resource" id="intro_5_0"]
+script = ExtResource("3")
+text = "Visual on target. That is the big one."
+
+[sub_resource type="Resource" id="intro_5_1"]
+script = ExtResource("3")
+text = "There it is. Eyes front, Ironheart."
+
+[sub_resource type="Resource" id="intro_5_2"]
+script = ExtResource("3")
+text = "You should see it now. Take a breath, then take the shot."
+
+[sub_resource type="Resource" id="intro_5"]
+script = ExtResource("2")
+id = &"intro_5"
+tier = 2
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.5
+urgency_max = 0.5
+cooldown_group = &"intro"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("intro_5_0"), SubResource("intro_5_1"), SubResource("intro_5_2")])
+
+[sub_resource type="Resource" id="forecast_0"]
+script = ExtResource("3")
+text = "Weather for this operation: {forecast}."
+
+[sub_resource type="Resource" id="forecast_1"]
+script = ExtResource("3")
+text = "Forecast says {forecast}. Plan for it."
+
+[sub_resource type="Resource" id="forecast_2"]
+script = ExtResource("3")
+text = "Meteorology calls it {forecast} over the target area."
+
+[sub_resource type="Resource" id="forecast"]
+script = ExtResource("2")
+id = &"forecast"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.3
+urgency_max = 0.55
+cooldown_group = &"weather"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("forecast_0"), SubResource("forecast_1"), SubResource("forecast_2")])
+
+[sub_resource type="Resource" id="mission_start_0"]
+script = ExtResource("3")
+text = "Ironheart, target is in the district. You are cleared to engage."
+
+[sub_resource type="Resource" id="mission_start_1"]
+script = ExtResource("3")
+text = "Contact is {monster}. Weapons free, Ironheart."
+
+[sub_resource type="Resource" id="mission_start_2"]
+script = ExtResource("3")
+text = "Designation {monster}. Bring it down."
+short = "Bring it down."
+
+[sub_resource type="Resource" id="mission_start_3"]
+script = ExtResource("3")
+text = "This is a hunt, plain and simple. Find {monster} and stop it."
+conditions = Dictionary[StringName, String]({
+&"mission": "hunt"
+})
+
+[sub_resource type="Resource" id="mission_start_4"]
+script = ExtResource("3")
+text = "Hold it away from the site. That is all that matters today."
+conditions = Dictionary[StringName, String]({
+&"mission": "defend"
+})
+
+[sub_resource type="Resource" id="mission_start_5"]
+script = ExtResource("3")
+text = "Keep {monster} out of the marked ring. The site has to stand."
+conditions = Dictionary[StringName, String]({
+&"mission": "defend"
+})
+
+[sub_resource type="Resource" id="mission_start_6"]
+script = ExtResource("3")
+text = "The convoys need time. Buy it for them."
+character = &"evac"
+conditions = Dictionary[StringName, String]({
+&"mission": "evacuation"
+})
+
+[sub_resource type="Resource" id="mission_start_7"]
+script = ExtResource("3")
+text = "Buses are loading. Keep that thing off the road."
+character = &"evac"
+conditions = Dictionary[StringName, String]({
+&"mission": "evacuation"
+})
+
+[sub_resource type="Resource" id="mission_start_8"]
+script = ExtResource("3")
+text = "It is walking to the landmark. Do not let it arrive."
+conditions = Dictionary[StringName, String]({
+&"mission": "intercept"
+})
+
+[sub_resource type="Resource" id="mission_start_9"]
+script = ExtResource("3")
+text = "Cut {monster} off before it reaches the landmark."
+conditions = Dictionary[StringName, String]({
+&"mission": "intercept"
+})
+
+[sub_resource type="Resource" id="mission_start_10"]
+script = ExtResource("3")
+text = "You only have to last until extraction. Stay on your feet."
+conditions = Dictionary[StringName, String]({
+&"mission": "survive"
+})
+
+[sub_resource type="Resource" id="mission_start_11"]
+script = ExtResource("3")
+text = "Extraction is on the clock. Stay in one piece until then."
+conditions = Dictionary[StringName, String]({
+&"mission": "survive"
+})
+
+[sub_resource type="Resource" id="mission_start_12"]
+script = ExtResource("3")
+text = "One hostile mech, one of you. Settle it."
+conditions = Dictionary[StringName, String]({
+&"mission": "duel"
+})
+
+[sub_resource type="Resource" id="mission_start_13"]
+script = ExtResource("3")
+text = "Hostile machines in the sector. Take them apart."
+conditions = Dictionary[StringName, String]({
+&"mission": "skirmish"
+})
+
+[sub_resource type="Resource" id="mission_start_14"]
+script = ExtResource("3")
+text = "Raiders are moving on the site. Meet them in the open."
+conditions = Dictionary[StringName, String]({
+&"mission": "raid_defence"
+})
+
+[sub_resource type="Resource" id="mission_start"]
+script = ExtResource("2")
+id = &"mission_start"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.5
+urgency_max = 0.75
+cooldown_group = &"mission"
+cooldown = 30.0
+lines = Array[ExtResource("3")]([SubResource("mission_start_0"), SubResource("mission_start_1"), SubResource("mission_start_2"), SubResource("mission_start_3"), SubResource("mission_start_4"), SubResource("mission_start_5"), SubResource("mission_start_6"), SubResource("mission_start_7"), SubResource("mission_start_8"), SubResource("mission_start_9"), SubResource("mission_start_10"), SubResource("mission_start_11"), SubResource("mission_start_12"), SubResource("mission_start_13"), SubResource("mission_start_14")])
+
+[sub_resource type="Resource" id="biome_0"]
+script = ExtResource("3")
+text = "City fight. Use the towers, they are cover until they are not."
+conditions = Dictionary[StringName, String]({
+&"biome": "city"
+})
+
+[sub_resource type="Resource" id="biome_1"]
+script = ExtResource("3")
+text = "Downtown, Ironheart. Tall buildings, narrow streets."
+conditions = Dictionary[StringName, String]({
+&"biome": "city"
+})
+
+[sub_resource type="Resource" id="biome_2"]
+script = ExtResource("3")
+text = "Desert sector. Sand slows everything, and the storms come fast."
+conditions = Dictionary[StringName, String]({
+&"biome": "desert"
+})
+
+[sub_resource type="Resource" id="biome_3"]
+script = ExtResource("3")
+text = "Open dunes out there. Not much cover, Ironheart."
+conditions = Dictionary[StringName, String]({
+&"biome": "desert"
+})
+
+[sub_resource type="Resource" id="biome_4"]
+script = ExtResource("3")
+text = "Forest district. Those trees will burn if it breathes fire."
+conditions = Dictionary[StringName, String]({
+&"biome": "forest"
+})
+
+[sub_resource type="Resource" id="biome_5"]
+script = ExtResource("3")
+text = "Heavy canopy. Watch your lock, it can hide in there."
+conditions = Dictionary[StringName, String]({
+&"biome": "forest"
+})
+
+[sub_resource type="Resource" id="biome_6"]
+script = ExtResource("3")
+text = "Mountain pass. Big blasts can bring the slopes down."
+conditions = Dictionary[StringName, String]({
+&"biome": "mountains"
+})
+
+[sub_resource type="Resource" id="biome_7"]
+script = ExtResource("3")
+text = "High ground everywhere. Use it, and watch for rockslides."
+conditions = Dictionary[StringName, String]({
+&"biome": "mountains"
+})
+
+[sub_resource type="Resource" id="biome_8"]
+script = ExtResource("3")
+text = "Swamp sector. The mud will drag at your legs."
+conditions = Dictionary[StringName, String]({
+&"biome": "swamp"
+})
+
+[sub_resource type="Resource" id="biome_9"]
+script = ExtResource("3")
+text = "Wetlands. Gas pipelines run through it, mind your fire."
+conditions = Dictionary[StringName, String]({
+&"biome": "swamp"
+})
+
+[sub_resource type="Resource" id="biome_10"]
+script = ExtResource("3")
+text = "Tundra. The lakes are frozen, but not thick. Do not stand on them long."
+conditions = Dictionary[StringName, String]({
+&"biome": "tundra"
+})
+
+[sub_resource type="Resource" id="biome_11"]
+script = ExtResource("3")
+text = "Cold front over the sector. Your heat bleeds off faster here."
+conditions = Dictionary[StringName, String]({
+&"biome": "tundra"
+})
+
+[sub_resource type="Resource" id="biome_12"]
+script = ExtResource("3")
+text = "Volcanic sector. Vents are active, expect eruptions."
+conditions = Dictionary[StringName, String]({
+&"biome": "volcanic"
+})
+
+[sub_resource type="Resource" id="biome_13"]
+script = ExtResource("3")
+text = "Lava fields. Keep your feet off the bright stuff."
+conditions = Dictionary[StringName, String]({
+&"biome": "volcanic"
+})
+
+[sub_resource type="Resource" id="biome_14"]
+script = ExtResource("3")
+text = "The dam is behind you. If it breaks, the valley floods."
+conditions = Dictionary[StringName, String]({
+&"biome": "dam"
+})
+
+[sub_resource type="Resource" id="biome_15"]
+script = ExtResource("3")
+text = "Hold it away from the dam, Ironheart. That wall goes, everything goes."
+conditions = Dictionary[StringName, String]({
+&"biome": "dam"
+})
+
+[sub_resource type="Resource" id="biome"]
+script = ExtResource("2")
+id = &"biome"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.3
+urgency_max = 0.55
+cooldown_group = &"weather"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("biome_0"), SubResource("biome_1"), SubResource("biome_2"), SubResource("biome_3"), SubResource("biome_4"), SubResource("biome_5"), SubResource("biome_6"), SubResource("biome_7"), SubResource("biome_8"), SubResource("biome_9"), SubResource("biome_10"), SubResource("biome_11"), SubResource("biome_12"), SubResource("biome_13"), SubResource("biome_14"), SubResource("biome_15")])
+
+[sub_resource type="Resource" id="evac_25_0"]
+script = ExtResource("3")
+text = "First buses are through the checkpoint. A quarter of the convoy is out."
+
+[sub_resource type="Resource" id="evac_25_1"]
+script = ExtResource("3")
+text = "Twenty five percent of the convoy is clear."
+
+[sub_resource type="Resource" id="evac_25_2"]
+script = ExtResource("3")
+text = "Evacuation at one quarter. Keep it away from the road."
+
+[sub_resource type="Resource" id="evac_25"]
+script = ExtResource("2")
+id = &"evac_25"
+tier = 2
+character = &"evac"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.4
+cooldown_group = &"evac"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("evac_25_0"), SubResource("evac_25_1"), SubResource("evac_25_2")])
+
+[sub_resource type="Resource" id="evac_50_0"]
+script = ExtResource("3")
+text = "Evacuation at fifty percent. Halfway there."
+
+[sub_resource type="Resource" id="evac_50_1"]
+script = ExtResource("3")
+text = "Half the convoy is out. We need the same again."
+
+[sub_resource type="Resource" id="evac_50_2"]
+script = ExtResource("3")
+text = "Halfway. The road is holding."
+
+[sub_resource type="Resource" id="evac_50"]
+script = ExtResource("2")
+id = &"evac_50"
+tier = 2
+character = &"evac"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.4
+cooldown_group = &"evac"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("evac_50_0"), SubResource("evac_50_1"), SubResource("evac_50_2")])
+
+[sub_resource type="Resource" id="evac_75_0"]
+script = ExtResource("3")
+text = "Evacuation at seventy five percent. Nearly there."
+
+[sub_resource type="Resource" id="evac_75_1"]
+script = ExtResource("3")
+text = "Three quarters clear. Last buses are loading."
+
+[sub_resource type="Resource" id="evac_75_2"]
+script = ExtResource("3")
+text = "Only the tail of the convoy left. Hold on."
+
+[sub_resource type="Resource" id="evac_75"]
+script = ExtResource("2")
+id = &"evac_75"
+tier = 2
+character = &"evac"
+reaction = &"info"
+urgency_min = 0.5
+urgency_max = 0.5
+cooldown_group = &"evac"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("evac_75_0"), SubResource("evac_75_1"), SubResource("evac_75_2")])
+
+[sub_resource type="Resource" id="evac_done_0"]
+script = ExtResource("3")
+text = "The last bus has left the shelter. Evacuation complete."
+
+[sub_resource type="Resource" id="evac_done_1"]
+script = ExtResource("3")
+text = "That is everyone out, Ironheart. Thank you."
+
+[sub_resource type="Resource" id="evac_done_2"]
+script = ExtResource("3")
+text = "Road is empty. All convoys are clear."
+
+[sub_resource type="Resource" id="evac_done"]
+script = ExtResource("2")
+id = &"evac_done"
+tier = 2
+character = &"evac"
+reaction = &"relief"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"evac"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("evac_done_0"), SubResource("evac_done_1"), SubResource("evac_done_2")])
+
+[sub_resource type="Resource" id="evac_stalled_0"]
+script = ExtResource("3")
+text = "The convoy has stopped! Draw that thing off the road!"
+short = "Convoy stopped! Draw it off!"
+
+[sub_resource type="Resource" id="evac_stalled_1"]
+script = ExtResource("3")
+text = "We cannot move with it standing there!"
+short = "We cannot move!"
+
+[sub_resource type="Resource" id="evac_stalled_2"]
+script = ExtResource("3")
+text = "Buses are holding. Get it away from us, Ironheart!"
+short = "Get it away from us!"
+
+[sub_resource type="Resource" id="evac_stalled"]
+script = ExtResource("2")
+id = &"evac_stalled"
+tier = 3
+character = &"evac"
+reaction = &"urgent"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"evac"
+cooldown = 20.0
+lines = Array[ExtResource("3")]([SubResource("evac_stalled_0"), SubResource("evac_stalled_1"), SubResource("evac_stalled_2")])
+
+[sub_resource type="Resource" id="evac_moving_0"]
+script = ExtResource("3")
+text = "Convoy is rolling again. Good work."
+
+[sub_resource type="Resource" id="evac_moving_1"]
+script = ExtResource("3")
+text = "Road is open. We are moving."
+
+[sub_resource type="Resource" id="evac_moving_2"]
+script = ExtResource("3")
+text = "Buses are under way again."
+
+[sub_resource type="Resource" id="evac_moving"]
+script = ExtResource("2")
+id = &"evac_moving"
+character = &"evac"
+reaction = &"relief"
+urgency_min = 0.5
+urgency_max = 0.75
+cooldown_group = &"evac"
+cooldown = 20.0
+lines = Array[ExtResource("3")]([SubResource("evac_moving_0"), SubResource("evac_moving_1"), SubResource("evac_moving_2")])
+
+[sub_resource type="Resource" id="site_attack_0"]
+script = ExtResource("3")
+text = "The site is under attack! Pull it off there!"
+short = "Site under attack!"
+
+[sub_resource type="Resource" id="site_attack_1"]
+script = ExtResource("3")
+text = "It is on the site, Ironheart! Get its attention!"
+short = "It is on the site!"
+
+[sub_resource type="Resource" id="site_attack_2"]
+script = ExtResource("3")
+text = "They are hitting the perimeter. Move!"
+short = "Perimeter hit. Move!"
+
+[sub_resource type="Resource" id="site_attack"]
+script = ExtResource("2")
+id = &"site_attack"
+tier = 3
+character = &"operator"
+reaction = &"urgent"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"site"
+cooldown = 25.0
+lines = Array[ExtResource("3")]([SubResource("site_attack_0"), SubResource("site_attack_1"), SubResource("site_attack_2")])
+
+[sub_resource type="Resource" id="site_half_0"]
+script = ExtResource("3")
+text = "The site has taken heavy structural damage. It will not take much more."
+
+[sub_resource type="Resource" id="site_half_1"]
+script = ExtResource("3")
+text = "Half the site is rubble. Keep them away from the rest."
+
+[sub_resource type="Resource" id="site_half_2"]
+script = ExtResource("3")
+text = "Walls are coming down over there. Hurry, Ironheart."
+
+[sub_resource type="Resource" id="site_half"]
+script = ExtResource("2")
+id = &"site_half"
+tier = 2
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"site"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("site_half_0"), SubResource("site_half_1"), SubResource("site_half_2")])
+
+[sub_resource type="Resource" id="intercept_far_0"]
+script = ExtResource("3")
+text = "Target is {distance} meters from the landmark."
+
+[sub_resource type="Resource" id="intercept_far_1"]
+script = ExtResource("3")
+text = "{distance} meters to the landmark, and it is not slowing down."
+
+[sub_resource type="Resource" id="intercept_far_2"]
+script = ExtResource("3")
+text = "Still {distance} meters out. Cut it off."
+
+[sub_resource type="Resource" id="intercept_far"]
+script = ExtResource("2")
+id = &"intercept_far"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.65
+cooldown_group = &"site"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("intercept_far_0"), SubResource("intercept_far_1"), SubResource("intercept_far_2")])
+
+[sub_resource type="Resource" id="intercept_near_0"]
+script = ExtResource("3")
+text = "{distance} meters! Stop it now!"
+short = "Stop it now!"
+
+[sub_resource type="Resource" id="intercept_near_1"]
+script = ExtResource("3")
+text = "It is almost at the landmark, Ironheart! {distance} meters!"
+short = "{distance} meters!"
+
+[sub_resource type="Resource" id="intercept_near_2"]
+script = ExtResource("3")
+text = "Last chance. {distance} meters to the landmark."
+short = "{distance} meters!"
+
+[sub_resource type="Resource" id="intercept_near"]
+script = ExtResource("2")
+id = &"intercept_near"
+tier = 3
+character = &"operator"
+reaction = &"urgent"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"site"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("intercept_near_0"), SubResource("intercept_near_1"), SubResource("intercept_near_2")])
+
+[sub_resource type="Resource" id="timer_60_0"]
+script = ExtResource("3")
+text = "Extraction in sixty seconds."
+
+[sub_resource type="Resource" id="timer_60_1"]
+script = ExtResource("3")
+text = "One minute to extraction."
+
+[sub_resource type="Resource" id="timer_60_2"]
+script = ExtResource("3")
+text = "Sixty seconds. Extraction craft on approach."
+
+[sub_resource type="Resource" id="timer_60"]
+script = ExtResource("2")
+id = &"timer_60"
+tier = 2
+character = &"system"
+reaction = &"countdown"
+urgency_min = 1.0
+urgency_max = 1.0
+cooldown_group = &"timer"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("timer_60_0"), SubResource("timer_60_1"), SubResource("timer_60_2")])
+
+[sub_resource type="Resource" id="timer_30_0"]
+script = ExtResource("3")
+text = "Extraction in thirty seconds."
+
+[sub_resource type="Resource" id="timer_30_1"]
+script = ExtResource("3")
+text = "Thirty seconds to extraction."
+
+[sub_resource type="Resource" id="timer_30_2"]
+script = ExtResource("3")
+text = "Thirty seconds. Hold position."
+
+[sub_resource type="Resource" id="timer_30"]
+script = ExtResource("2")
+id = &"timer_30"
+tier = 2
+character = &"system"
+reaction = &"countdown"
+urgency_min = 1.0
+urgency_max = 1.0
+cooldown_group = &"timer"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("timer_30_0"), SubResource("timer_30_1"), SubResource("timer_30_2")])
+
+[sub_resource type="Resource" id="timer_10_0"]
+script = ExtResource("3")
+text = "Ten seconds."
+
+[sub_resource type="Resource" id="timer_10_1"]
+script = ExtResource("3")
+text = "Extraction in ten."
+
+[sub_resource type="Resource" id="timer_10_2"]
+script = ExtResource("3")
+text = "Ten seconds. Brace."
+
+[sub_resource type="Resource" id="timer_10"]
+script = ExtResource("2")
+id = &"timer_10"
+tier = 3
+character = &"system"
+reaction = &"countdown"
+urgency_min = 1.0
+urgency_max = 1.0
+cooldown_group = &"timer"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("timer_10_0"), SubResource("timer_10_1"), SubResource("timer_10_2")])
+
+[sub_resource type="Resource" id="ambush_0"]
+script = ExtResource("3")
+text = "New contacts! Hostile mechs entering the sector!"
+short = "Hostile mechs, incoming!"
+
+[sub_resource type="Resource" id="ambush_1"]
+script = ExtResource("3")
+text = "Ambush lance on your flank, Ironheart!"
+short = "Ambush! On your flank!"
+
+[sub_resource type="Resource" id="ambush_2"]
+script = ExtResource("3")
+text = "More machines on the scope, and they are not ours."
+short = "Hostile machines!"
+
+[sub_resource type="Resource" id="ambush"]
+script = ExtResource("2")
+id = &"ambush"
+tier = 3
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"squad"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("ambush_0"), SubResource("ambush_1"), SubResource("ambush_2")])
+
+[sub_resource type="Resource" id="won_0"]
+script = ExtResource("3")
+text = "Target is down. Good work, Ironheart."
+
+[sub_resource type="Resource" id="won_1"]
+script = ExtResource("3")
+text = "That is it. It is over. Bring her home."
+
+[sub_resource type="Resource" id="won_2"]
+script = ExtResource("3")
+text = "{monster} is down. I repeat, {monster} is down."
+
+[sub_resource type="Resource" id="won_3"]
+script = ExtResource("3")
+text = "Clean finish. The whole room is on its feet here."
+
+[sub_resource type="Resource" id="won_4"]
+script = ExtResource("3")
+text = "Field is yours, Ironheart. Mission complete."
+
+[sub_resource type="Resource" id="won"]
+script = ExtResource("2")
+id = &"won"
+tier = 3
+character = &"operator"
+reaction = &"triumph"
+urgency_min = 0.9
+urgency_max = 0.9
+cooldown_group = &"end"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("won_0"), SubResource("won_1"), SubResource("won_2"), SubResource("won_3"), SubResource("won_4")])
+
+[sub_resource type="Resource" id="lost_0"]
+script = ExtResource("3")
+text = "Ironheart, respond! Ironheart!"
+
+[sub_resource type="Resource" id="lost_1"]
+script = ExtResource("3")
+text = "We have lost your signal. Ironheart, come in!"
+
+[sub_resource type="Resource" id="lost_2"]
+script = ExtResource("3")
+text = "No telemetry. Someone get me a picture!"
+
+[sub_resource type="Resource" id="lost"]
+script = ExtResource("2")
+id = &"lost"
+tier = 3
+character = &"operator"
+reaction = &"critical_fail"
+urgency_min = 0.9
+urgency_max = 0.9
+cooldown_group = &"end"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("lost_0"), SubResource("lost_1"), SubResource("lost_2")])
+
+[resource]
+script = ExtResource("1")
+events = Array[ExtResource("2")]([SubResource("intro_1"), SubResource("intro_2"), SubResource("intro_3"), SubResource("intro_4"), SubResource("intro_5"), SubResource("forecast"), SubResource("mission_start"), SubResource("biome"), SubResource("evac_25"), SubResource("evac_50"), SubResource("evac_75"), SubResource("evac_done"), SubResource("evac_stalled"), SubResource("evac_moving"), SubResource("site_attack"), SubResource("site_half"), SubResource("intercept_far"), SubResource("intercept_near"), SubResource("timer_60"), SubResource("timer_30"), SubResource("timer_10"), SubResource("ambush"), SubResource("won"), SubResource("lost")])

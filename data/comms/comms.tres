@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CommsConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/comms/comms_config.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/comms/comms_bank.gd" id="2"]
+[ext_resource type="Resource" path="res://data/comms/banks/mission.tres" id="b_mission"]
+[ext_resource type="Resource" path="res://data/comms/banks/combat.tres" id="b_combat"]
+[ext_resource type="Resource" path="res://data/comms/banks/player.tres" id="b_player"]
+[ext_resource type="Resource" path="res://data/comms/banks/world.tres" id="b_world"]
+[ext_resource type="Resource" path="res://data/comms/banks/support.tres" id="b_support"]
+[ext_resource type="Resource" path="res://data/comms/banks/rival.tres" id="b_rival"]
+[ext_resource type="Resource" path="res://data/comms/banks/desk.tres" id="b_desk"]
+
+[resource]
+script = ExtResource("1")
+banks = Array[ExtResource("2")]([ExtResource("b_mission"), ExtResource("b_combat"), ExtResource("b_player"), ExtResource("b_world"), ExtResource("b_support"), ExtResource("b_rival"), ExtResource("b_desk")])
+gaps = PackedFloat32Array(10, 4, 1, 0)
+patience = PackedFloat32Array(0, 1.5, 4, 8)
+cut_in = Array[StringName]([&"dodge", &"quake", &"flood"])
+recency = 300.0
+flavor_budget = 12
+flavor_after = 16.0
+no_flavor_above = 0.6
+short_above = 0.7
+chatter_gaps = Vector3(2, 1, 0.5)
+chatter_budget = Vector3(0.35, 1, 2.5)
+linger = 0.7
+shortest = 1.8
+objectives = PackedStringArray("Engage the kaiju. Break its armor and limbs.", "Survive the rampage. Use the city: drop buildings, hit the gas station.", "Sever its limbs and keep it off balance.", "Core exposed: put it down and finish it with the pile bunker.")

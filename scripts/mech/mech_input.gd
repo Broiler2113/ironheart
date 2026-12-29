@@ -48,6 +48,7 @@ var mark: Vector3 = Vector3.INF  ## tactical table: support map mark this frame
 ## Panel mode (held): the hand cursor moves (viewport pixels) instead of
 ## the aim, and a click works the control under it.
 var panel: bool = false
+var peek: bool = false  ## held: everything on the glass, however hectic it is
 var cursor_delta: Vector2 = Vector2.ZERO
 var panel_click: bool = false
 

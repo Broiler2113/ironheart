@@ -808,8 +808,19 @@ script, scene and resource so they all get parsed.
   (`CockpitScreen` in SubViewports; each gathers `data` from the live game
   and draws only that, so tests read what is on screen) and the windshield
   (`GlassState` holds cracks, films and the wiper, its `film` what sticks to
-  the glass; the `cockpit_glass` shader draws both). Lighting follows `MechIntegrity.alert()`. Comms lines come from
-  `Comms` + `data/comms/comms_script.tres` through `Events.comms`.
+  the glass; the `cockpit_glass` shader draws both). Lighting follows `MechIntegrity.alert()`. 
+- Radio (spec v2.6): `Comms.say(&"event", facts)` (autoload, called like
+  `AudioManager.play`) picks a line from `data/comms/banks/*.tres` and decides
+  who may speak; it also watches the fight itself (`_watch`). `Voice` (autoload)
+  speaks it with `SamSynth` on a worker, or plays the take that
+  `tools/sam_render.gd` wrote; `Events.comms` carries the subtitle. A new or
+  changed line: `docs/COMMS_STYLE.md`, then the tool, `--import`,
+  `tools/asset_policy.py --write`. `test_comms` fails on an event nobody says.
+- Adaptive glass HUD (v2.6 U2): `HudCanvas.attention` (`AttentionManager`,
+  tuned in `data/ui/attention.tres`) turns the fight's load into a density;
+  draw a widget through `HudCanvas._layer(id)` so it fades with its layer, and
+  mark it `critical` in `HudWidgetRegistry` if it must always show. Peek (J),
+  `Settings.hud_pins` and the fixed densities override it.
 - Performance: a model's pieces are merged by `MeshUtil.from_scene`.
   Everything a fight can put into the world for the first time (effects, broken
   pieces, wrecks, stains) is shown once behind the `LoadingScreen`

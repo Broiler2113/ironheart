@@ -1,0 +1,4262 @@
+{
+  "acid_0.ogg": {
+    "key": 415251120,
+    "knobs": [
+      77,
+      67,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.19,
+    "sounds": "AE1 S AH0 D / IH1 N K AH2 M IH0 NG / ! P R AH0 T EH1 K T / DH AH0 / G L AE1 S / .",
+    "synth": 1,
+    "text": "Acid incoming! Protect the glass.",
+    "voice": "operator"
+  },
+  "acid_1.ogg": {
+    "key": 1098149741,
+    "knobs": [
+      77,
+      67,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 2.44,
+    "sounds": "IH0 T / IH0 Z / S P IH1 T IH0 NG / . S AY1 D / S T EH1 P / !",
+    "synth": 1,
+    "text": "It is spitting. Side step!",
+    "voice": "operator"
+  },
+  "acid_2.ogg": {
+    "key": 1979892558,
+    "knobs": [
+      77,
+      67,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 2.59,
+    "sounds": "AE1 S AH0 D / ! K IY1 P / Y AO0 R / SH IY1 L D / AH1 P / !",
+    "synth": 1,
+    "text": "Acid! Keep your shield up!",
+    "voice": "operator"
+  },
+  "ambush_0.ogg": {
+    "key": 3040118100,
+    "knobs": [
+      79,
+      68,
+      124,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 4.24,
+    "sounds": "N UW1 / K AA1 N T AE2 K T S / ! HH AA1 S T AH0 L / M EH1 K S / EH1 N T ER0 IH0 NG / DH AH0 / S EH1 K T ER0 / !",
+    "synth": 1,
+    "text": "New contacts! Hostile mechs entering the sector!",
+    "voice": "operator"
+  },
+  "ambush_1.ogg": {
+    "key": 435665349,
+    "knobs": [
+      79,
+      68,
+      124,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.64,
+    "sounds": "AE1 M B UH2 SH / L AE1 N S / AA0 N / Y AO0 R / F L AE1 NG K / , AY1 ER0 N / HH AA2 R T / !",
+    "synth": 1,
+    "text": "Ambush lance on your flank, Ironheart!",
+    "voice": "operator"
+  },
+  "ambush_2.ogg": {
+    "key": 3790329072,
+    "knobs": [
+      79,
+      68,
+      124,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.99,
+    "sounds": "M AO1 R / M AH0 SH IY1 N Z / AA0 N / DH AH0 / S K OW1 P / , AH0 N D / DH EY1 / AA0 R / N AA1 T / AW1 ER0 Z / .",
+    "synth": 1,
+    "text": "More machines on the scope, and they are not ours.",
+    "voice": "operator"
+  },
+  "apex_next_0.ogg": {
+    "key": 310192898,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 4.82,
+    "sounds": "W AO1 R N IH0 NG / . EY1 P EH2 K S / S IH1 G N AH0 CH ER0 / AE0 T / DH AH0 / N EH1 K S T / N OW1 D / .",
+    "synth": 1,
+    "text": "Warning. Apex signature at the next node.",
+    "voice": "terminal"
+  },
+  "apex_next_1.ogg": {
+    "key": 2486103045,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 4.64,
+    "sounds": "TH R EH1 T / B AO1 R D / IH0 Z / R EH1 D / . EY1 P EH2 K S / T AA1 R G AH0 T / AH0 HH EH1 D / .",
+    "synth": 1,
+    "text": "Threat board is red. Apex target ahead.",
+    "voice": "terminal"
+  },
+  "apex_next_2.ogg": {
+    "key": 3825597217,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 5.9,
+    "sounds": "L AA1 R JH AH0 S T / K AA1 N T AE2 K T / AA0 N / R AH0 K AO1 R D / . P R IY0 P EH1 R / AH0 K AO1 R D IH0 NG L IY0 / .",
+    "synth": 1,
+    "text": "Largest contact on record. Prepare accordingly.",
+    "voice": "terminal"
+  },
+  "avalanche_0.ogg": {
+    "key": 2785529565,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 4.43,
+    "sounds": "S L OW1 P / IH0 Z / K AH1 M IH0 NG / D AW1 N / ! G EH1 T / AO1 F / DH AH0 / M AW1 N T AH0 N / S AY1 D / !",
+    "synth": 1,
+    "text": "Slope is coming down! Get off the mountain side!",
+    "voice": "operator"
+  },
+  "avalanche_1.ogg": {
+    "key": 1245630423,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 3.01,
+    "sounds": "AE1 V AH0 L AE2 N CH / ! M UW1 V / , AY1 ER0 N / HH AA2 R T / !",
+    "synth": 1,
+    "text": "Avalanche! Move, Ironheart!",
+    "voice": "operator"
+  },
+  "avalanche_2.ogg": {
+    "key": 1452936133,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 2.2,
+    "sounds": "DH AH0 / HH OW1 L / F EY1 S / IH0 Z / S L AY1 D IH0 NG / !",
+    "synth": 1,
+    "text": "The whole face is sliding!",
+    "voice": "operator"
+  },
+  "beam_0.ogg": {
+    "key": 2619083166,
+    "knobs": [
+      92,
+      75,
+      117,
+      139
+    ],
+    "reaction": "panic",
+    "seconds": 4.31,
+    "sounds": "EH1 N ER0 JH IY0 / S P AY1 K / IH0 N / DH AH0 / TH R OW1 T / ! G EH1 T / B IH0 HH AY1 N D / S AH1 M TH IH0 NG / !",
+    "synth": 1,
+    "text": "Energy spike in the throat! Get behind something!",
+    "voice": "operator"
+  },
+  "beam_1.ogg": {
+    "key": 788168665,
+    "knobs": [
+      92,
+      75,
+      117,
+      139
+    ],
+    "reaction": "panic",
+    "seconds": 3.39,
+    "sounds": "IH0 T / IH0 Z / CH AA1 R JH IH0 NG / DH AH0 / B IY1 M / ! T EY1 K / K AH1 V ER0 / !",
+    "synth": 1,
+    "text": "It is charging the beam! Take cover!",
+    "voice": "operator"
+  },
+  "beam_2.ogg": {
+    "key": 53210030,
+    "knobs": [
+      92,
+      75,
+      117,
+      139
+    ],
+    "reaction": "panic",
+    "seconds": 4.05,
+    "sounds": "G EH1 T / AW1 T / AH0 V / DH AH0 / L AY1 N / ! IH0 T / IH0 Z / G OW1 IH0 NG / T UW0 / F AY1 ER0 / !",
+    "synth": 1,
+    "text": "Get out of the line! It is going to fire!",
+    "voice": "operator"
+  },
+  "boot_1.ogg": {
+    "key": 2571052329,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "calm",
+    "seconds": 3.93,
+    "sounds": "S IH1 S T AH0 M / R EH1 D IY0 / . G UH1 D / IY1 V N IH0 NG / , P AY1 L AH0 T / .",
+    "synth": 1,
+    "text": "System ready. Good evening, pilot.",
+    "voice": "terminal"
+  },
+  "boot_2.ogg": {
+    "key": 2010544337,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "calm",
+    "seconds": 3.64,
+    "sounds": "AO1 L / D IH1 S K S / M AW1 N T AH0 D / . W EH1 L K AH0 M / B AE1 K / .",
+    "synth": 1,
+    "text": "All disks mounted. Welcome back.",
+    "voice": "terminal"
+  },
+  "breath_0.ogg": {
+    "key": 3247156421,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 1.75,
+    "sounds": "F AY1 ER0 / ! SH IY1 L D / AH1 P / !",
+    "synth": 1,
+    "text": "Fire! Shield up!",
+    "voice": "operator"
+  },
+  "breath_1.ogg": {
+    "key": 3899810349,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 2.72,
+    "sounds": "IH0 T / IH0 Z / D R AO1 IH0 NG / B R EH1 TH / . G EH1 T / K L IH1 R / !",
+    "synth": 1,
+    "text": "It is drawing breath. Get clear!",
+    "voice": "operator"
+  },
+  "breath_2.ogg": {
+    "key": 2719572049,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 2.84,
+    "sounds": "HH IY1 T / IH0 N / IH0 T S / TH R OW1 T / . IH0 K S P EH1 K T / F L EY1 M Z / .",
+    "synth": 1,
+    "text": "Heat in its throat. Expect flames.",
+    "voice": "operator"
+  },
+  "charge_0.ogg": {
+    "key": 1175904557,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 3.14,
+    "sounds": "IH0 T / IH0 Z / CH AA1 R JH IH0 NG / ! G EH1 T / AW1 T / AH0 V / IH0 T S / W EY1 / !",
+    "synth": 1,
+    "text": "It is charging! Get out of its way!",
+    "voice": "operator"
+  },
+  "charge_1.ogg": {
+    "key": 1292183409,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 2.49,
+    "sounds": "HH IY1 R / IH0 T / K AH1 M Z / ! S AY1 D / S T EH1 P / !",
+    "synth": 1,
+    "text": "Here it comes! Side step!",
+    "voice": "operator"
+  },
+  "charge_2.ogg": {
+    "key": 2014116111,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 2.97,
+    "sounds": "M UW1 V / , AY1 ER0 N / HH AA2 R T / , IH0 T / IH0 Z / R AH1 N IH0 NG / !",
+    "synth": 1,
+    "text": "Move, Ironheart, it is running!",
+    "voice": "operator"
+  },
+  "cockpit_warning_0.ogg": {
+    "key": 3334263518,
+    "knobs": [
+      116,
+      92,
+      137,
+      163
+    ],
+    "reaction": "panic",
+    "seconds": 3.36,
+    "sounds": "K AA1 K P IH2 T / IH2 N T EH1 G R AH0 T IY0 / K R IH1 T IH0 K AH0 L / .",
+    "synth": 1,
+    "text": "Cockpit integrity critical.",
+    "voice": "system"
+  },
+  "cockpit_warning_1.ogg": {
+    "key": 2086367086,
+    "knobs": [
+      116,
+      92,
+      137,
+      163
+    ],
+    "reaction": "panic",
+    "seconds": 3.95,
+    "sounds": "W AO1 R N IH0 NG / . K AE1 B AH0 N / AA1 R M ER0 / IH0 Z / G AO1 N / .",
+    "synth": 1,
+    "text": "Warning. Cabin armor is gone.",
+    "voice": "system"
+  },
+  "cockpit_warning_2.ogg": {
+    "key": 2009582739,
+    "knobs": [
+      116,
+      92,
+      137,
+      163
+    ],
+    "reaction": "panic",
+    "seconds": 3.84,
+    "sounds": "DH AH0 / N EH1 K S T / HH IH1 T / W IH0 L / K AH1 M / TH R UW1 / DH AH0 / G L AE1 S / .",
+    "synth": 1,
+    "text": "The next hit will come through the glass.",
+    "voice": "system"
+  },
+  "core_exposed_0.ogg": {
+    "key": 3160211664,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 4.09,
+    "sounds": "DH AH0 / K AO1 R / IH0 Z / IH0 K S P OW1 Z D / ! B R IH1 NG / IH0 T / D AW1 N / AH0 N D / F IH1 N IH0 SH / IH0 T / !",
+    "synth": 1,
+    "text": "The core is exposed! Bring it down and finish it!",
+    "voice": "operator"
+  },
+  "core_exposed_1.ogg": {
+    "key": 3552793040,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 4.06,
+    "sounds": "AY0 / K AE0 N / S IY1 / DH AH0 / K AO1 R / ! EH1 V R IY0 TH IH2 NG / Y UW0 / HH AE0 V / , N AW1 / !",
+    "synth": 1,
+    "text": "I can see the core! Everything you have, now!",
+    "voice": "operator"
+  },
+  "core_exposed_2.ogg": {
+    "key": 870289341,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 4.13,
+    "sounds": "CH EH1 S T / IH0 Z / OW1 P AH0 N / , AY1 ER0 N / HH AA2 R T / . EY1 M / F AO0 R / DH AH0 / L AY1 T / .",
+    "synth": 1,
+    "text": "Chest is open, Ironheart. Aim for the light.",
+    "voice": "operator"
+  },
+  "dam_breach_0.ogg": {
+    "key": 1852028983,
+    "knobs": [
+      96,
+      78,
+      115,
+      141
+    ],
+    "reaction": "panic",
+    "seconds": 5.11,
+    "sounds": "DH AH0 / D AE1 M / IH0 Z / B R IY1 CH T / ! F L AH1 D / W AO1 T ER0 / IH0 Z / K AH1 M IH0 NG / D AW1 N / DH AH0 / V AE1 L IY0 / !",
+    "synth": 1,
+    "text": "The dam is breached! Flood water is coming down the valley!",
+    "voice": "operator"
+  },
+  "dam_breach_1.ogg": {
+    "key": 1569081923,
+    "knobs": [
+      96,
+      78,
+      115,
+      141
+    ],
+    "reaction": "panic",
+    "seconds": 4.8,
+    "sounds": "DH AH0 / D AE1 M / IH0 Z / G AO1 N / ! G EH1 T / T UW0 / HH AY1 / G R AW1 N D / , AY1 ER0 N / HH AA2 R T / !",
+    "synth": 1,
+    "text": "The dam is gone! Get to high ground, Ironheart!",
+    "voice": "operator"
+  },
+  "danger_close_0.ogg": {
+    "key": 2085092850,
+    "knobs": [
+      95,
+      73,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 3.79,
+    "sounds": "D EY1 N JH ER0 / K L OW1 S / ! K IY1 P / Y AO0 R / HH EH1 D / D AW1 N / !",
+    "synth": 1,
+    "text": "Danger close! Keep your head down!",
+    "voice": "ally"
+  },
+  "danger_close_1.ogg": {
+    "key": 1612493688,
+    "knobs": [
+      95,
+      73,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 4.69,
+    "sounds": "Y UW0 / AA0 R / T UW1 / N IH1 R / DH AH0 / M AA1 R K ER0 / , AY1 ER0 N / HH AA2 R T / ! M UW1 V / !",
+    "synth": 1,
+    "text": "You are too near the marker, Ironheart! Move!",
+    "voice": "ally"
+  },
+  "danger_close_2.ogg": {
+    "key": 2358868527,
+    "knobs": [
+      95,
+      73,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 3.18,
+    "sounds": "R AW1 N D Z / AW1 T / , AH0 N D / Y UW0 / AA0 R / IH0 N / DH AH0 / R IH1 NG / !",
+    "synth": 1,
+    "text": "Rounds out, and you are in the ring!",
+    "voice": "ally"
+  },
+  "debrief_damaged_0.ogg": {
+    "key": 950700467,
+    "knobs": [
+      83,
+      72,
+      110,
+      105
+    ],
+    "reaction": "info",
+    "seconds": 2.8,
+    "sounds": "W AH1 T / D IH1 D / Y UW0 / D UW1 / T UW0 / M AY0 / M AH0 SH IY1 N / ?",
+    "synth": 1,
+    "text": "What did you do to my machine?",
+    "voice": "mechanic"
+  },
+  "debrief_damaged_1.ogg": {
+    "key": 2537126454,
+    "knobs": [
+      83,
+      72,
+      110,
+      105
+    ],
+    "reaction": "info",
+    "seconds": 4.46,
+    "sounds": "AY0 / K AW1 N T / M AO1 R / HH OW1 L Z / DH AE1 N / P L EY1 T S / . G IH1 V / M IY1 / DH AH0 / N AY1 T / .",
+    "synth": 1,
+    "text": "I count more holes than plates. Give me the night.",
+    "voice": "mechanic"
+  },
+  "debrief_damaged_2.ogg": {
+    "key": 1585725480,
+    "knobs": [
+      83,
+      72,
+      110,
+      105
+    ],
+    "reaction": "info",
+    "seconds": 5.17,
+    "sounds": "SH IY1 / K EY1 M / HH OW1 M / IH0 N / P IY1 S AH0 Z / . AY0 / HH AE0 V / AH0 / L IH1 S T / , AH0 N D / IH0 T / IH0 Z / L AO1 NG / .",
+    "synth": 1,
+    "text": "She came home in pieces. I have a list, and it is long.",
+    "voice": "mechanic"
+  },
+  "debrief_damaged_3.ogg": {
+    "key": 1034831773,
+    "knobs": [
+      83,
+      72,
+      110,
+      105
+    ],
+    "reaction": "info",
+    "seconds": 3.44,
+    "sounds": "B R IH1 NG / M IY1 / K AA1 F IY0 / , AH0 N D / B R IH1 NG / M IY1 / AH0 / N UW1 / AA1 R M / .",
+    "synth": 1,
+    "text": "Bring me coffee, and bring me a new arm.",
+    "voice": "mechanic"
+  },
+  "debrief_lost_0.ogg": {
+    "key": 1350762778,
+    "knobs": [
+      72,
+      64,
+      128,
+      128
+    ],
+    "reaction": "calm",
+    "seconds": 4.5,
+    "sounds": "W IY0 / F AW1 N D / Y AO0 R / B IY1 K AH0 N / . Y UW0 / AA0 R / HH OW1 M / , DH AE0 T / IH0 Z / W AH1 T / K AW1 N T S / .",
+    "synth": 1,
+    "text": "We found your beacon. You are home, that is what counts.",
+    "voice": "operator"
+  },
+  "debrief_lost_1.ogg": {
+    "key": 1417682782,
+    "knobs": [
+      72,
+      64,
+      128,
+      128
+    ],
+    "reaction": "calm",
+    "seconds": 4.87,
+    "sounds": "DH AH0 / M AH0 SH IY1 N / IH0 Z / G AO1 N / , P AY1 L AH0 T / . Y UW0 / AA0 R / N AA1 T / . W IY0 / S T AA1 R T / AH0 G EH1 N / .",
+    "synth": 1,
+    "text": "The machine is gone, pilot. You are not. We start again.",
+    "voice": "operator"
+  },
+  "debrief_lost_2.ogg": {
+    "key": 3757210232,
+    "knobs": [
+      72,
+      64,
+      128,
+      128
+    ],
+    "reaction": "calm",
+    "seconds": 2.5,
+    "sounds": "R EH1 S T / . W IY0 / W IH0 L / B IH1 L D / AH0 N AH1 DH ER0 / W AH1 N / .",
+    "synth": 1,
+    "text": "Rest. We will build another one.",
+    "voice": "operator"
+  },
+  "debrief_won_0.ogg": {
+    "key": 2037117962,
+    "knobs": [
+      69,
+      66,
+      132,
+      128
+    ],
+    "reaction": "relief",
+    "seconds": 3.54,
+    "sounds": "G UH1 D / W ER1 K / AW1 T / DH EH1 R / . R IY0 P AO1 R T / IH0 Z / AA0 N / Y AO0 R / S K R IY1 N / .",
+    "synth": 1,
+    "text": "Good work out there. Report is on your screen.",
+    "voice": "operator"
+  },
+  "debrief_won_1.ogg": {
+    "key": 3963384280,
+    "knobs": [
+      69,
+      66,
+      132,
+      128
+    ],
+    "reaction": "relief",
+    "seconds": 4.63,
+    "sounds": "W EH1 L K AH0 M / B AE1 K / , AY1 ER0 N / HH AA2 R T / . S IH1 T / D AW1 N / , DH AE0 T / W AA0 Z / AH0 / L AO1 NG / W AH1 N / .",
+    "synth": 1,
+    "text": "Welcome back, Ironheart. Sit down, that was a long one.",
+    "voice": "operator"
+  },
+  "debrief_won_2.ogg": {
+    "key": 3825761282,
+    "knobs": [
+      69,
+      66,
+      132,
+      128
+    ],
+    "reaction": "relief",
+    "seconds": 3.24,
+    "sounds": "Y UW0 / B R AO1 T / HH ER1 / HH OW1 M / . P EY1 P ER0 W ER2 K / IH0 Z / W EY1 T IH0 NG / .",
+    "synth": 1,
+    "text": "You brought her home. Paperwork is waiting.",
+    "voice": "operator"
+  },
+  "debrief_won_3.ogg": {
+    "key": 1779908867,
+    "knobs": [
+      69,
+      66,
+      132,
+      128
+    ],
+    "reaction": "relief",
+    "seconds": 1.91,
+    "sounds": "AH0 N AH1 DH ER0 / W AH1 N / F AO0 R / DH AH0 / B AO1 R D / .",
+    "synth": 1,
+    "text": "Another one for the board.",
+    "voice": "operator"
+  },
+  "emergency_power_0.ogg": {
+    "key": 3892430672,
+    "knobs": [
+      99,
+      82,
+      146,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 2.82,
+    "sounds": "IH0 M ER1 JH AH0 N S IY0 / P AW1 ER0 / EH0 N G EY1 JH D / .",
+    "synth": 1,
+    "text": "Emergency power engaged.",
+    "voice": "system"
+  },
+  "emergency_power_1.ogg": {
+    "key": 2691590732,
+    "knobs": [
+      99,
+      82,
+      146,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 4.03,
+    "sounds": "M EY1 N / B AH1 S / D AW1 N / . R AH1 N IH0 NG / AA0 N / R IH0 Z ER1 V / .",
+    "synth": 1,
+    "text": "Main bus down. Running on reserve.",
+    "voice": "system"
+  },
+  "emergency_power_2.ogg": {
+    "key": 3588233320,
+    "knobs": [
+      99,
+      82,
+      146,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 4.63,
+    "sounds": "R IY0 AE1 K T ER0 / AW1 T P UH2 T / L OW1 / . P AW1 ER0 / IH0 Z / R AE1 SH AH0 N D / .",
+    "synth": 1,
+    "text": "Reactor output low. Power is rationed.",
+    "voice": "system"
+  },
+  "emp_0.ogg": {
+    "key": 119445770,
+    "knobs": [
+      84,
+      68,
+      160,
+      175
+    ],
+    "reaction": "critical_fail",
+    "seconds": 3.88,
+    "sounds": "IH2 L EH2 K T R OW0 M AE0 G N EH1 T IH0 K / P AH1 L S / . D IH0 S P L EY1 Z / D AW1 N / .",
+    "synth": 1,
+    "text": "Electromagnetic pulse. Displays down.",
+    "voice": "system"
+  },
+  "emp_1.ogg": {
+    "key": 1998929374,
+    "knobs": [
+      84,
+      68,
+      160,
+      175
+    ],
+    "reaction": "critical_fail",
+    "seconds": 3.33,
+    "sounds": "S IH1 G N AH0 L / L AO1 S T / . R IY0 B UW1 T IH0 NG / D IH0 S P L EY1 Z / .",
+    "synth": 1,
+    "text": "Signal lost. Rebooting displays.",
+    "voice": "system"
+  },
+  "emp_2.ogg": {
+    "key": 824819581,
+    "knobs": [
+      84,
+      68,
+      160,
+      175
+    ],
+    "reaction": "critical_fail",
+    "seconds": 2.96,
+    "sounds": "P AH1 L S / D IH0 T EH1 K T AH0 D / . S T AE1 N D / B AY0 / .",
+    "synth": 1,
+    "text": "Pulse detected. Stand by.",
+    "voice": "system"
+  },
+  "emp_over_0.ogg": {
+    "key": 1192751417,
+    "knobs": [
+      90,
+      79,
+      153,
+      150
+    ],
+    "reaction": "relief",
+    "seconds": 2.0,
+    "sounds": "D IH0 S P L EY1 Z / R IH0 S T AO1 R D / .",
+    "synth": 1,
+    "text": "Displays restored.",
+    "voice": "system"
+  },
+  "emp_over_1.ogg": {
+    "key": 26076727,
+    "knobs": [
+      90,
+      79,
+      153,
+      150
+    ],
+    "reaction": "relief",
+    "seconds": 1.86,
+    "sounds": "S IH1 S T AH0 M Z / AA0 R / B AE1 K / .",
+    "synth": 1,
+    "text": "Systems are back.",
+    "voice": "system"
+  },
+  "emp_over_2.ogg": {
+    "key": 1472608931,
+    "knobs": [
+      90,
+      79,
+      153,
+      150
+    ],
+    "reaction": "relief",
+    "seconds": 1.84,
+    "sounds": "R IY0 B UW1 T / K AH0 M P L IY1 T / .",
+    "synth": 1,
+    "text": "Reboot complete.",
+    "voice": "system"
+  },
+  "enraged_0.ogg": {
+    "key": 1335755115,
+    "knobs": [
+      78,
+      68,
+      125,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.26,
+    "sounds": "IH0 T S / HH AA1 R T / R EY1 T / JH AH1 S T / D AH1 B AH0 L D / . L UH1 K / AW1 T / .",
+    "synth": 1,
+    "text": "Its heart rate just doubled. Look out.",
+    "voice": "operator"
+  },
+  "enraged_1.ogg": {
+    "key": 4007307139,
+    "knobs": [
+      78,
+      68,
+      125,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 2.12,
+    "sounds": "IH0 T / IH0 Z / L UW1 Z IH0 NG / IH0 T S / T EH1 M P ER0 / .",
+    "synth": 1,
+    "text": "It is losing its temper.",
+    "voice": "operator"
+  },
+  "enraged_2.ogg": {
+    "key": 3246864005,
+    "knobs": [
+      78,
+      68,
+      125,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.06,
+    "sounds": "S AH1 M TH IH0 NG / S EH1 T / IH0 T / AO1 F / . G IH1 V / IH0 T / R UW1 M / .",
+    "synth": 1,
+    "text": "Something set it off. Give it room.",
+    "voice": "operator"
+  },
+  "eruption_0.ogg": {
+    "key": 160507033,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 4.21,
+    "sounds": "S AY1 Z M IH0 K / S P AY1 K / AH1 N D ER0 / AH0 / V EH1 N T / . IH0 T / IH0 Z / G OW1 IH0 NG / T UW0 / B L OW1 / .",
+    "synth": 1,
+    "text": "Seismic spike under a vent. It is going to blow.",
+    "voice": "operator"
+  },
+  "eruption_1.ogg": {
+    "key": 3399653262,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 4.44,
+    "sounds": "P R EH1 SH ER0 / R AY1 Z IH0 NG / AH1 N D ER0 / DH AH0 / K R AH1 S T / . G EH1 T / K L IH1 R / AH0 V / DH AH0 / V EH1 N T S / !",
+    "synth": 1,
+    "text": "Pressure rising under the crust. Get clear of the vents!",
+    "voice": "operator"
+  },
+  "eruption_2.ogg": {
+    "key": 3555457632,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 2.9,
+    "sounds": "G R AW1 N D / IH0 Z / S W EH1 L IH0 NG / N IH1 R / Y UW0 / . M UW1 V / !",
+    "synth": 1,
+    "text": "Ground is swelling near you. Move!",
+    "voice": "operator"
+  },
+  "evac_25_0.ogg": {
+    "key": 815702372,
+    "knobs": [
+      73,
+      72,
+      110,
+      135
+    ],
+    "reaction": "info",
+    "seconds": 5.24,
+    "sounds": "F ER1 S T / B AH1 S IH0 Z / AA0 R / TH R UW1 / DH AH0 / CH EH1 K P OY2 N T / . AH0 / K W AO1 R T ER0 / AH0 V / DH AH0 / K AA1 N V OY2 / IH0 Z / AW1 T / .",
+    "synth": 1,
+    "text": "First buses are through the checkpoint. A quarter of the convoy is out.",
+    "voice": "evac"
+  },
+  "evac_25_1.ogg": {
+    "key": 2498615575,
+    "knobs": [
+      73,
+      72,
+      110,
+      135
+    ],
+    "reaction": "info",
+    "seconds": 3.49,
+    "sounds": "T W EH1 N T IY0 / F AY1 V / P ER0 S EH1 N T / AH0 V / DH AH0 / K AA1 N V OY2 / IH0 Z / K L IH1 R / .",
+    "synth": 1,
+    "text": "Twenty five percent of the convoy is clear.",
+    "voice": "evac"
+  },
+  "evac_25_2.ogg": {
+    "key": 3215355152,
+    "knobs": [
+      73,
+      72,
+      110,
+      135
+    ],
+    "reaction": "info",
+    "seconds": 4.54,
+    "sounds": "IH0 V AE2 K Y AH0 W EY1 SH AH0 N / AE0 T / W AH1 N / K W AO1 R T ER0 / . K IY1 P / IH0 T / AH0 W EY1 / F R AH0 M / DH AH0 / R OW1 D / .",
+    "synth": 1,
+    "text": "Evacuation at one quarter. Keep it away from the road.",
+    "voice": "evac"
+  },
+  "evac_50_0.ogg": {
+    "key": 2026221863,
+    "knobs": [
+      73,
+      72,
+      110,
+      135
+    ],
+    "reaction": "info",
+    "seconds": 3.91,
+    "sounds": "IH0 V AE2 K Y AH0 W EY1 SH AH0 N / AE0 T / F IH1 F T IY0 / P ER0 S EH1 N T / . HH AE1 F W EY1 / DH EH1 R / .",
+    "synth": 1,
+    "text": "Evacuation at fifty percent. Halfway there.",
+    "voice": "evac"
+  },
+  "evac_50_1.ogg": {
+    "key": 2105787049,
+    "knobs": [
+      73,
+      72,
+      110,
+      135
+    ],
+    "reaction": "info",
+    "seconds": 3.78,
+    "sounds": "HH AE1 F / DH AH0 / K AA1 N V OY2 / IH0 Z / AW1 T / . W IY0 / N IY1 D / DH AH0 / S EY1 M / AH0 G EH1 N / .",
+    "synth": 1,
+    "text": "Half the convoy is out. We need the same again.",
+    "voice": "evac"
+  },
+  "evac_50_2.ogg": {
+    "key": 2803566304,
+    "knobs": [
+      73,
+      72,
+      110,
+      135
+    ],
+    "reaction": "info",
+    "seconds": 2.53,
+    "sounds": "HH AE1 F W EY1 / . DH AH0 / R OW1 D / IH0 Z / HH OW1 L D IH0 NG / .",
+    "synth": 1,
+    "text": "Halfway. The road is holding.",
+    "voice": "evac"
+  },
+  "evac_75_0.ogg": {
+    "key": 2736066936,
+    "knobs": [
+      73,
+      72,
+      110,
+      135
+    ],
+    "reaction": "info",
+    "seconds": 4.29,
+    "sounds": "IH0 V AE2 K Y AH0 W EY1 SH AH0 N / AE0 T / S EH1 V AH0 N T IY0 / F AY1 V / P ER0 S EH1 N T / . N IH1 R L IY0 / DH EH1 R / .",
+    "synth": 1,
+    "text": "Evacuation at seventy five percent. Nearly there.",
+    "voice": "evac"
+  },
+  "evac_75_1.ogg": {
+    "key": 2321787091,
+    "knobs": [
+      73,
+      72,
+      110,
+      135
+    ],
+    "reaction": "info",
+    "seconds": 3.74,
+    "sounds": "TH R IY1 / K W AO1 R T ER0 Z / K L IH1 R / . L AE1 S T / B AH1 S IH0 Z / AA0 R / L OW1 D IH0 NG / .",
+    "synth": 1,
+    "text": "Three quarters clear. Last buses are loading.",
+    "voice": "evac"
+  },
+  "evac_75_2.ogg": {
+    "key": 2768921460,
+    "knobs": [
+      73,
+      72,
+      110,
+      135
+    ],
+    "reaction": "info",
+    "seconds": 3.6,
+    "sounds": "OW1 N L IY0 / DH AH0 / T EY1 L / AH0 V / DH AH0 / K AA1 N V OY2 / L EH1 F T / . HH OW1 L D / AA0 N / .",
+    "synth": 1,
+    "text": "Only the tail of the convoy left. Hold on.",
+    "voice": "evac"
+  },
+  "evac_done_0.ogg": {
+    "key": 2515883337,
+    "knobs": [
+      68,
+      74,
+      115,
+      135
+    ],
+    "reaction": "relief",
+    "seconds": 4.25,
+    "sounds": "DH AH0 / L AE1 S T / B AH1 S / HH AE0 Z / L EH1 F T / DH AH0 / SH EH1 L T ER0 / . IH0 V AE2 K Y AH0 W EY1 SH AH0 N / K AH0 M P L IY1 T / .",
+    "synth": 1,
+    "text": "The last bus has left the shelter. Evacuation complete.",
+    "voice": "evac"
+  },
+  "evac_done_1.ogg": {
+    "key": 890020063,
+    "knobs": [
+      68,
+      74,
+      115,
+      135
+    ],
+    "reaction": "relief",
+    "seconds": 3.49,
+    "sounds": "DH AE0 T / IH0 Z / EH1 V R IY0 W AH2 N / AW1 T / , AY1 ER0 N / HH AA2 R T / . TH AE1 NG K / Y UW0 / .",
+    "synth": 1,
+    "text": "That is everyone out, Ironheart. Thank you.",
+    "voice": "evac"
+  },
+  "evac_done_2.ogg": {
+    "key": 2069354054,
+    "knobs": [
+      68,
+      74,
+      115,
+      135
+    ],
+    "reaction": "relief",
+    "seconds": 3.21,
+    "sounds": "R OW1 D / IH0 Z / EH1 M P T IY0 / . AO1 L / K AA1 N V OY2 Z / AA0 R / K L IH1 R / .",
+    "synth": 1,
+    "text": "Road is empty. All convoys are clear.",
+    "voice": "evac"
+  },
+  "evac_stalled_0.ogg": {
+    "key": 2376242000,
+    "knobs": [
+      85,
+      79,
+      103,
+      142
+    ],
+    "reaction": "urgent",
+    "seconds": 4.51,
+    "sounds": "DH AH0 / K AA1 N V OY2 / HH AE0 Z / S T AA1 P T / ! D R AO1 / DH AE0 T / TH IH1 NG / AO1 F / DH AH0 / R OW1 D / !",
+    "synth": 1,
+    "text": "The convoy has stopped! Draw that thing off the road!",
+    "voice": "evac"
+  },
+  "evac_stalled_1.ogg": {
+    "key": 1822190743,
+    "knobs": [
+      85,
+      79,
+      103,
+      142
+    ],
+    "reaction": "urgent",
+    "seconds": 3.15,
+    "sounds": "W IY0 / K AE1 N AA0 T / M UW1 V / W IH0 DH / IH0 T / S T AE1 N D IH0 NG / DH EH1 R / !",
+    "synth": 1,
+    "text": "We cannot move with it standing there!",
+    "voice": "evac"
+  },
+  "evac_stalled_2.ogg": {
+    "key": 1636901961,
+    "knobs": [
+      85,
+      79,
+      103,
+      142
+    ],
+    "reaction": "urgent",
+    "seconds": 4.71,
+    "sounds": "B AH1 S IH0 Z / AA0 R / HH OW1 L D IH0 NG / . G EH1 T / IH0 T / AH0 W EY1 / F R AH0 M / AH0 S / , AY1 ER0 N / HH AA2 R T / !",
+    "synth": 1,
+    "text": "Buses are holding. Get it away from us, Ironheart!",
+    "voice": "evac"
+  },
+  "finisher_0.ogg": {
+    "key": 3061316287,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 2.9,
+    "sounds": "B AH1 NG K ER0 / IH0 Z / AA0 N / DH AH0 / K AO1 R / ! F AY1 ER0 / !",
+    "synth": 1,
+    "text": "Bunker is on the core! Fire!",
+    "voice": "operator"
+  },
+  "finisher_1.ogg": {
+    "key": 738215428,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 2.45,
+    "sounds": "Y UW0 / AA0 R / IH0 N / ! D R AY1 V / IH0 T / HH OW1 M / !",
+    "synth": 1,
+    "text": "You are in! Drive it home!",
+    "voice": "operator"
+  },
+  "finisher_2.ogg": {
+    "key": 539170353,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 3.77,
+    "sounds": "K AA1 N T AE2 K T / W IH0 DH / DH AH0 / K AO1 R / . F AY1 ER0 / DH AH0 / B AH1 NG K ER0 / !",
+    "synth": 1,
+    "text": "Contact with the core. Fire the bunker!",
+    "voice": "operator"
+  },
+  "glass_cracked_0.ogg": {
+    "key": 512267495,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 1.88,
+    "sounds": "W IH1 N D SH IY2 L D / K R AE1 K T / .",
+    "synth": 1,
+    "text": "Windshield cracked.",
+    "voice": "system"
+  },
+  "glass_cracked_1.ogg": {
+    "key": 1568030409,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.5,
+    "sounds": "W AO1 R N IH0 NG / . G L AE1 S / IH0 Z / F R AE1 K CH ER0 D / .",
+    "synth": 1,
+    "text": "Warning. Glass is fractured.",
+    "voice": "system"
+  },
+  "glass_cracked_2.ogg": {
+    "key": 3756594625,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 4.64,
+    "sounds": "K R AE1 K S / IH0 N / DH AH0 / M EY1 N / P EY1 N / . AH0 V OY1 D / D ER0 EH1 K T / HH IH1 T S / .",
+    "synth": 1,
+    "text": "Cracks in the main pane. Avoid direct hits.",
+    "voice": "system"
+  },
+  "glass_shattered_0.ogg": {
+    "key": 1737497311,
+    "knobs": [
+      87,
+      72,
+      156,
+      165
+    ],
+    "reaction": "critical_fail",
+    "seconds": 3.5,
+    "sounds": "W IH1 N D SH IY2 L D / L AO1 S T / . K AE1 B AH0 N / IH0 Z / OW1 P AH0 N / .",
+    "synth": 1,
+    "text": "Windshield lost. Cabin is open.",
+    "voice": "system"
+  },
+  "glass_shattered_1.ogg": {
+    "key": 1208991416,
+    "knobs": [
+      87,
+      72,
+      156,
+      165
+    ],
+    "reaction": "critical_fail",
+    "seconds": 3.72,
+    "sounds": "DH AH0 / M EY1 N / P EY1 N / IH0 Z / G AO1 N / . D IH0 S P L EY1 / L AO1 S T / .",
+    "synth": 1,
+    "text": "The main pane is gone. Display lost.",
+    "voice": "system"
+  },
+  "glass_shattered_2.ogg": {
+    "key": 1678996165,
+    "knobs": [
+      87,
+      72,
+      156,
+      165
+    ],
+    "reaction": "critical_fail",
+    "seconds": 3.55,
+    "sounds": "G L AE1 S / HH AE0 Z / F EY1 L D / . W EH1 R / Y AO0 R / M AE1 S K / .",
+    "synth": 1,
+    "text": "Glass has failed. Wear your mask.",
+    "voice": "system"
+  },
+  "grab_0.ogg": {
+    "key": 1516718833,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 1.96,
+    "sounds": "IH0 T / IH0 Z / R IY1 CH IH0 NG / F AO0 R / Y UW0 / !",
+    "synth": 1,
+    "text": "It is reaching for you!",
+    "voice": "operator"
+  },
+  "grab_1.ogg": {
+    "key": 2013062958,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 2.19,
+    "sounds": "D UW1 / N AA1 T / L EH1 T / IH0 T / HH OW1 L D / Y UW0 / !",
+    "synth": 1,
+    "text": "Do not let it hold you!",
+    "voice": "operator"
+  },
+  "grab_2.ogg": {
+    "key": 3582165400,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 1.94,
+    "sounds": "HH AE1 N D Z / ! B AE1 K / AO1 F / !",
+    "synth": 1,
+    "text": "Hands! Back off!",
+    "voice": "operator"
+  },
+  "heat_warning_0.ogg": {
+    "key": 1718758713,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 1.63,
+    "sounds": "HH IY1 T / R AY1 Z IH0 NG / .",
+    "synth": 1,
+    "text": "Heat rising.",
+    "voice": "system"
+  },
+  "heat_warning_1.ogg": {
+    "key": 1590152698,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.94,
+    "sounds": "W AO1 R N IH0 NG / . R IY0 AE1 K T ER0 / T EH1 M P R AH0 CH ER0 / HH AY1 / .",
+    "synth": 1,
+    "text": "Warning. Reactor temperature high.",
+    "voice": "system"
+  },
+  "heat_warning_2.ogg": {
+    "key": 3819844702,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.56,
+    "sounds": "HH IY1 T / AE0 T / DH AH0 / R EH1 D / L AY1 N / . V EH1 N T / N AW1 / .",
+    "synth": 1,
+    "text": "Heat at the red line. Vent now.",
+    "voice": "system"
+  },
+  "heat_warning_3.ogg": {
+    "key": 1544632518,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.03,
+    "sounds": "K UW1 L IH0 NG / IH0 Z / F AA1 L IH0 NG / B IH0 HH AY1 N D / .",
+    "synth": 1,
+    "text": "Cooling is falling behind.",
+    "voice": "system"
+  },
+  "hostile_down_0.ogg": {
+    "key": 3734295394,
+    "knobs": [
+      70,
+      68,
+      134,
+      126
+    ],
+    "reaction": "triumph",
+    "seconds": 1.89,
+    "sounds": "HH AA1 S T AH0 L / M AH0 SH IY1 N / IH0 Z / D AW1 N / .",
+    "synth": 1,
+    "text": "Hostile machine is down.",
+    "voice": "operator"
+  },
+  "hostile_down_2.ogg": {
+    "key": 197796337,
+    "knobs": [
+      70,
+      68,
+      134,
+      126
+    ],
+    "reaction": "triumph",
+    "seconds": 2.44,
+    "sounds": "S K R AE1 CH / W AH1 N / M EH1 K / . G UH1 D / SH UW1 T IH0 NG / .",
+    "synth": 1,
+    "text": "Scratch one mech. Good shooting.",
+    "voice": "operator"
+  },
+  "hostile_down_3.ogg": {
+    "key": 2969922824,
+    "knobs": [
+      70,
+      68,
+      134,
+      126
+    ],
+    "reaction": "triumph",
+    "seconds": 2.83,
+    "sounds": "DH AE0 T / W AH1 N / IH0 Z / S K R AE1 P / . CH EH1 K / Y AO0 R / S IH1 K S / .",
+    "synth": 1,
+    "text": "That one is scrap. Check your six.",
+    "voice": "operator"
+  },
+  "hostile_ejected_0.ogg": {
+    "key": 363183840,
+    "knobs": [
+      73,
+      64,
+      128,
+      128
+    ],
+    "reaction": "info",
+    "seconds": 4.0,
+    "sounds": "HH AA1 S T AH0 L / P AY1 L AH0 T / HH AE0 Z / IH0 JH EH1 K T IH0 D / . DH AH0 / M AH0 SH IY1 N / IH0 Z / Y UH1 R Z / .",
+    "synth": 1,
+    "text": "Hostile pilot has ejected. The machine is yours.",
+    "voice": "operator"
+  },
+  "hostile_ejected_1.ogg": {
+    "key": 3611663090,
+    "knobs": [
+      73,
+      64,
+      128,
+      128
+    ],
+    "reaction": "info",
+    "seconds": 4.2,
+    "sounds": "P AY1 L AH0 T / IH0 Z / AW1 T / . L IY1 V / DH AH0 / K AE1 P S AH0 L / , T EY1 K / DH AH0 / P AA1 R T S / .",
+    "synth": 1,
+    "text": "Pilot is out. Leave the capsule, take the parts.",
+    "voice": "operator"
+  },
+  "hostile_ejected_2.ogg": {
+    "key": 507828752,
+    "knobs": [
+      73,
+      64,
+      128,
+      128
+    ],
+    "reaction": "info",
+    "seconds": 3.29,
+    "sounds": "DH EY1 / B EY1 L D / . DH AE0 T / M AH0 SH IY1 N / IH0 Z / AW1 T / AH0 V / DH AH0 / F AY1 T / .",
+    "synth": 1,
+    "text": "They bailed. That machine is out of the fight.",
+    "voice": "operator"
+  },
+  "hostile_support_0.ogg": {
+    "key": 863705573,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 3.7,
+    "sounds": "DH EY1 / AA0 R / K AO1 L IH0 NG / IH0 N / AH0 / S T R AY1 K / AA0 N / Y UW0 / ! M UW1 V / !",
+    "synth": 1,
+    "text": "They are calling in a strike on you! Move!",
+    "voice": "operator"
+  },
+  "hostile_support_1.ogg": {
+    "key": 4128409862,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 4.46,
+    "sounds": "S M OW1 K / AA0 N / Y AO0 R / P AH0 Z IH1 SH AH0 N / . DH AE0 T / IH0 Z / AH0 / T AA1 R G AH0 T / M AA1 R K ER0 / !",
+    "synth": 1,
+    "text": "Smoke on your position. That is a target marker!",
+    "voice": "operator"
+  },
+  "hostile_support_2.ogg": {
+    "key": 1457426818,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 3.24,
+    "sounds": "HH AA1 S T AH0 L / AA0 R T IH1 L ER0 IY0 / . G EH1 T / AW1 T / AH0 V / DH EH1 R / !",
+    "synth": 1,
+    "text": "Hostile artillery. Get out of there!",
+    "voice": "operator"
+  },
+  "ice_0.ogg": {
+    "key": 1345898604,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 2.81,
+    "sounds": "AY1 S / IH0 Z / K R AE1 K IH0 NG / AH1 N D ER0 / Y UW0 / .",
+    "synth": 1,
+    "text": "Ice is cracking under you.",
+    "voice": "system"
+  },
+  "ice_1.ogg": {
+    "key": 1198189796,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.82,
+    "sounds": "W AO1 R N IH0 NG / . S ER1 F AH0 S / W IH0 L / N AA1 T / HH OW1 L D / .",
+    "synth": 1,
+    "text": "Warning. Surface will not hold.",
+    "voice": "system"
+  },
+  "ice_2.ogg": {
+    "key": 3944252361,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 4.3,
+    "sounds": "AY1 S / F EY1 L Y ER0 / . M UW1 V / T UW0 / S AA1 L AH0 D / G R AW1 N D / .",
+    "synth": 1,
+    "text": "Ice failure. Move to solid ground.",
+    "voice": "system"
+  },
+  "in_fire_0.ogg": {
+    "key": 1752262811,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 2.74,
+    "sounds": "Y UW0 / AA0 R / S T AE1 N D IH0 NG / IH0 N / F AY1 ER0 / .",
+    "synth": 1,
+    "text": "You are standing in fire.",
+    "voice": "system"
+  },
+  "in_fire_1.ogg": {
+    "key": 3571028287,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.82,
+    "sounds": "IH0 K S T ER1 N AH0 L / F AY1 ER0 / . HH AH1 L / IH0 Z / HH IY1 T IH0 NG / AH1 P / .",
+    "synth": 1,
+    "text": "External fire. Hull is heating up.",
+    "voice": "system"
+  },
+  "in_fire_2.ogg": {
+    "key": 867836287,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.63,
+    "sounds": "F L EY1 M Z / ER0 AW1 N D / DH AH0 / L EH1 G Z / . M UW1 V / AW1 T / .",
+    "synth": 1,
+    "text": "Flames around the legs. Move out.",
+    "voice": "system"
+  },
+  "incoming_0.ogg": {
+    "key": 1675524673,
+    "knobs": [
+      95,
+      80,
+      149,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 2.36,
+    "sounds": "IH1 N K AH2 M IH0 NG / T R AE0 N S M IH1 SH AH0 N / .",
+    "synth": 1,
+    "text": "Incoming transmission.",
+    "voice": "terminal"
+  },
+  "incoming_1.ogg": {
+    "key": 272207316,
+    "knobs": [
+      95,
+      80,
+      149,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 1.72,
+    "sounds": "M EH1 S AH0 JH / W EY1 T IH0 NG / .",
+    "synth": 1,
+    "text": "Message waiting.",
+    "voice": "terminal"
+  },
+  "incoming_2.ogg": {
+    "key": 793924179,
+    "knobs": [
+      95,
+      80,
+      149,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 2.26,
+    "sounds": "L AY1 N / T UW1 / IH0 Z / R IH1 NG IH0 NG / .",
+    "synth": 1,
+    "text": "Line two is ringing.",
+    "voice": "terminal"
+  },
+  "intro_1_0.ogg": {
+    "key": 4050343349,
+    "knobs": [
+      72,
+      64,
+      128,
+      128
+    ],
+    "reaction": "calm",
+    "seconds": 5.56,
+    "sounds": "AY1 ER0 N / HH AA2 R T / , DH IH0 S / IH0 Z / K AH0 N T R OW1 L / . R IY0 AE1 K T ER0 / IH2 G N IH1 SH AH0 N / K AH0 N F ER1 M D / , B R IH1 NG / HH ER1 / AH1 P / .",
+    "synth": 1,
+    "text": "Ironheart, this is Control. Reactor ignition confirmed, bring her up.",
+    "voice": "operator"
+  },
+  "intro_1_1.ogg": {
+    "key": 1312484498,
+    "knobs": [
+      72,
+      64,
+      128,
+      128
+    ],
+    "reaction": "calm",
+    "seconds": 4.82,
+    "sounds": "K AH0 N T R OW1 L / T UW0 / AY1 ER0 N / HH AA2 R T / . W IY0 / R EH1 D / Y UW0 / K L IH1 R / . S T AA1 R T / HH ER1 / AH1 P / .",
+    "synth": 1,
+    "text": "Control to Ironheart. We read you clear. Start her up.",
+    "voice": "operator"
+  },
+  "intro_1_2.ogg": {
+    "key": 3527975427,
+    "knobs": [
+      72,
+      64,
+      128,
+      128
+    ],
+    "reaction": "calm",
+    "seconds": 4.41,
+    "sounds": "G UH1 D / T UW0 / HH AE0 V / Y UW0 / B AE1 K / , AY1 ER0 N / HH AA2 R T / . IH2 G N IH1 SH AH0 N / W EH1 N / R EH1 D IY0 / .",
+    "synth": 1,
+    "text": "Good to have you back, Ironheart. Ignition when ready.",
+    "voice": "operator"
+  },
+  "intro_2_0.ogg": {
+    "key": 2258136605,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "calm",
+    "seconds": 5.85,
+    "sounds": "S IH1 S T AH0 M Z / CH EH1 K / K AH0 M P L IY1 T / . AO1 L / P AE1 N AH0 L Z / G R IY1 N / . W EH1 P AH0 N Z / HH AA1 T / .",
+    "synth": 1,
+    "text": "Systems check complete. All panels green. Weapons hot.",
+    "voice": "system"
+  },
+  "intro_2_1.ogg": {
+    "key": 308733640,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "calm",
+    "seconds": 5.91,
+    "sounds": "S EH1 L F / T EH1 S T / P AE1 S T / . HH AY0 D R AO1 L IH0 K S / N AA1 M AH0 N AH0 L / . W EH1 P AH0 N Z / HH AA1 T / .",
+    "synth": 1,
+    "text": "Self test passed. Hydraulics nominal. Weapons hot.",
+    "voice": "system"
+  },
+  "intro_2_2.ogg": {
+    "key": 1105128106,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "calm",
+    "seconds": 3.97,
+    "sounds": "B UW1 T / S IY1 K W AH0 N S / F IH1 N IH0 SH T / . AO1 L / L IH1 M Z / AE1 N S ER0 / .",
+    "synth": 1,
+    "text": "Boot sequence finished. All limbs answer.",
+    "voice": "system"
+  },
+  "intro_3_0.ogg": {
+    "key": 3221352765,
+    "knobs": [
+      73,
+      64,
+      128,
+      128
+    ],
+    "reaction": "info",
+    "seconds": 5.21,
+    "sounds": "S AY1 Z M IH0 K / K AA1 N T AE2 K T / , N AO1 R TH / EH1 N D / AH0 V / DH AH0 / AE1 V AH0 N UW2 / . IH0 T / IH0 Z / K AH1 M IH0 NG / Y AO0 R / W EY1 / .",
+    "synth": 1,
+    "text": "Seismic contact, north end of the avenue. It is coming your way.",
+    "voice": "operator"
+  },
+  "intro_3_1.ogg": {
+    "key": 3357415397,
+    "knobs": [
+      73,
+      64,
+      128,
+      128
+    ],
+    "reaction": "info",
+    "seconds": 3.38,
+    "sounds": "W IY0 / HH AE0 V / F UH1 T F AO2 L Z / T UW0 / DH AH0 / N AO1 R TH / . B IH1 G / W AH1 N Z / .",
+    "synth": 1,
+    "text": "We have footfalls to the north. Big ones.",
+    "voice": "operator"
+  },
+  "intro_3_2.ogg": {
+    "key": 1685110145,
+    "knobs": [
+      73,
+      64,
+      128,
+      128
+    ],
+    "reaction": "info",
+    "seconds": 3.64,
+    "sounds": "K AA1 N T AE2 K T / AA0 N / S AY1 Z M IH0 K / . S T R EY1 T / AH1 P / DH AH0 / AE1 V AH0 N UW2 / .",
+    "synth": 1,
+    "text": "Contact on seismic. Straight up the avenue.",
+    "voice": "operator"
+  },
+  "intro_4_0.ogg": {
+    "key": 3226189259,
+    "knobs": [
+      73,
+      72,
+      110,
+      135
+    ],
+    "reaction": "info",
+    "seconds": 4.85,
+    "sounds": "SH EH1 L T ER0 Z / AA0 R / OW1 P AH0 N / . T R AE1 F IH0 K / IH0 Z / S T IH1 L / M UW1 V IH0 NG / AW1 T / AH0 V / DH AH0 / D IH1 S T R IH0 K T / .",
+    "synth": 1,
+    "text": "Shelters are open. Traffic is still moving out of the district.",
+    "voice": "evac"
+  },
+  "intro_4_1.ogg": {
+    "key": 3258176285,
+    "knobs": [
+      73,
+      72,
+      110,
+      135
+    ],
+    "reaction": "info",
+    "seconds": 5.38,
+    "sounds": "IY1 V AE2 K / K AH0 N T R OW1 L / HH IY1 R / . DH AH0 / S T R IY1 T S / AA0 R / N AA1 T / K L IH1 R / Y EH1 T / . M AY1 N D / Y AO0 R / F IY1 T / .",
+    "synth": 1,
+    "text": "Evac Control here. The streets are not clear yet. Mind your feet.",
+    "voice": "evac"
+  },
+  "intro_4_2.ogg": {
+    "key": 1124247303,
+    "knobs": [
+      73,
+      72,
+      110,
+      135
+    ],
+    "reaction": "info",
+    "seconds": 4.1,
+    "sounds": "AO1 L / S T EY1 SH AH0 N Z / , DH AH0 / D IH1 S T R IH0 K T / IH0 Z / AH1 N D ER0 / IH0 V AE2 K Y AH0 W EY1 SH AH0 N / AO1 R D ER0 / .",
+    "synth": 1,
+    "text": "All stations, the district is under evacuation order.",
+    "voice": "evac"
+  },
+  "intro_5_0.ogg": {
+    "key": 4250853232,
+    "knobs": [
+      76,
+      66,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.42,
+    "sounds": "V IH1 ZH AH0 W AH0 L / AA0 N / T AA1 R G AH0 T / . DH AE0 T / IH0 Z / DH AH0 / B IH1 G / W AH1 N / .",
+    "synth": 1,
+    "text": "Visual on target. That is the big one.",
+    "voice": "operator"
+  },
+  "intro_5_1.ogg": {
+    "key": 3672174742,
+    "knobs": [
+      76,
+      66,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.17,
+    "sounds": "DH EH1 R / IH0 T / IH0 Z / . AY1 Z / F R AH1 N T / , AY1 ER0 N / HH AA2 R T / .",
+    "synth": 1,
+    "text": "There it is. Eyes front, Ironheart.",
+    "voice": "operator"
+  },
+  "intro_5_2.ogg": {
+    "key": 550222582,
+    "knobs": [
+      76,
+      66,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 4.36,
+    "sounds": "Y UW0 / SH UH1 D / S IY1 / IH0 T / N AW1 / . T EY1 K / AH0 / B R EH1 TH / , DH EH1 N / T EY1 K / DH AH0 / SH AA1 T / .",
+    "synth": 1,
+    "text": "You should see it now. Take a breath, then take the shot.",
+    "voice": "operator"
+  },
+  "lock_0.ogg": {
+    "key": 2217233969,
+    "knobs": [
+      99,
+      82,
+      146,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 1.58,
+    "sounds": "EH1 N AH0 M IY0 / L AA1 K / .",
+    "synth": 1,
+    "text": "Enemy lock.",
+    "voice": "system"
+  },
+  "lock_1.ogg": {
+    "key": 1149669400,
+    "knobs": [
+      99,
+      82,
+      146,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.92,
+    "sounds": "W AO1 R N IH0 NG / . Y UW0 / AA0 R / B IY1 IH0 NG / T AA1 R G AH0 T IH0 D / .",
+    "synth": 1,
+    "text": "Warning. You are being targeted.",
+    "voice": "system"
+  },
+  "lock_2.ogg": {
+    "key": 1630397289,
+    "knobs": [
+      99,
+      82,
+      146,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 4.8,
+    "sounds": "M IH1 S AH0 L / L AA1 K / D IH0 T EH1 K T AH0 D / . B R EY1 K / L AY1 N / AH0 V / S AY1 T / .",
+    "synth": 1,
+    "text": "Missile lock detected. Break line of sight.",
+    "voice": "system"
+  },
+  "lost_0.ogg": {
+    "key": 3403504592,
+    "knobs": [
+      65,
+      55,
+      137,
+      149
+    ],
+    "reaction": "critical_fail",
+    "seconds": 2.87,
+    "sounds": "AY1 ER0 N / HH AA2 R T / , R IH0 S P AA1 N D / ! AY1 ER0 N / HH AA2 R T / !",
+    "synth": 1,
+    "text": "Ironheart, respond! Ironheart!",
+    "voice": "operator"
+  },
+  "lost_1.ogg": {
+    "key": 3899497960,
+    "knobs": [
+      65,
+      55,
+      137,
+      149
+    ],
+    "reaction": "critical_fail",
+    "seconds": 3.59,
+    "sounds": "W IY0 / HH AE0 V / L AO1 S T / Y AO0 R / S IH1 G N AH0 L / . AY1 ER0 N / HH AA2 R T / , K AH1 M / IH0 N / !",
+    "synth": 1,
+    "text": "We have lost your signal. Ironheart, come in!",
+    "voice": "operator"
+  },
+  "lost_2.ogg": {
+    "key": 1433009289,
+    "knobs": [
+      65,
+      55,
+      137,
+      149
+    ],
+    "reaction": "critical_fail",
+    "seconds": 3.02,
+    "sounds": "N OW1 / T AH0 L EH1 M AH0 T R IY0 / . S AH1 M W AH2 N / G EH1 T / M IY1 / AH0 / P IH1 K CH ER0 / !",
+    "synth": 1,
+    "text": "No telemetry. Someone get me a picture!",
+    "voice": "operator"
+  },
+  "lost_left_arm_0.ogg": {
+    "key": 3022477315,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 2.15,
+    "sounds": "L EH1 F T / AA1 R M / AO1 F L AY2 N / .",
+    "synth": 1,
+    "text": "Left arm offline.",
+    "voice": "system"
+  },
+  "lost_left_arm_1.ogg": {
+    "key": 2785185592,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.06,
+    "sounds": "L EH1 F T / AA1 R M / IH0 Z / N AA1 T / R IH0 S P AA1 N D IH0 NG / .",
+    "synth": 1,
+    "text": "Left arm is not responding.",
+    "voice": "system"
+  },
+  "lost_left_arm_2.ogg": {
+    "key": 3672356051,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.42,
+    "sounds": "K AH0 N EH1 K SH AH0 N / T UW0 / DH AH0 / L EH1 F T / AA1 R M / L AO1 S T / .",
+    "synth": 1,
+    "text": "Connection to the left arm lost.",
+    "voice": "system"
+  },
+  "lost_legs_0.ogg": {
+    "key": 1231893563,
+    "knobs": [
+      105,
+      85,
+      143,
+      157
+    ],
+    "reaction": "urgent",
+    "seconds": 4.34,
+    "sounds": "L EH1 G / AE1 K T Y UW0 EY2 T ER0 Z / F EY1 L D / . S P IY1 D / R AH0 D UW1 S T / .",
+    "synth": 1,
+    "text": "Leg actuators failed. Speed reduced.",
+    "voice": "system"
+  },
+  "lost_legs_1.ogg": {
+    "key": 2939793572,
+    "knobs": [
+      105,
+      85,
+      143,
+      157
+    ],
+    "reaction": "urgent",
+    "seconds": 3.7,
+    "sounds": "L EH1 G Z / D AE1 M AH0 JH D / . Y UW0 / K AE1 N AA0 T / R AH1 N / .",
+    "synth": 1,
+    "text": "Legs damaged. You cannot run.",
+    "voice": "system"
+  },
+  "lost_legs_2.ogg": {
+    "key": 2283879135,
+    "knobs": [
+      105,
+      85,
+      143,
+      157
+    ],
+    "reaction": "urgent",
+    "seconds": 4.53,
+    "sounds": "HH IH1 P / JH OY1 N T / F EY1 L Y ER0 / . M OW0 B IH1 L AH0 T IY0 / AE0 T / M IH1 N AH0 M AH0 M / .",
+    "synth": 1,
+    "text": "Hip joint failure. Mobility at minimum.",
+    "voice": "system"
+  },
+  "lost_right_arm_0.ogg": {
+    "key": 165016214,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 2.19,
+    "sounds": "R AY1 T / AA1 R M / AO1 F L AY2 N / .",
+    "synth": 1,
+    "text": "Right arm offline.",
+    "voice": "system"
+  },
+  "lost_right_arm_1.ogg": {
+    "key": 4048780978,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.1,
+    "sounds": "R AY1 T / AA1 R M / IH0 Z / N AA1 T / R IH0 S P AA1 N D IH0 NG / .",
+    "synth": 1,
+    "text": "Right arm is not responding.",
+    "voice": "system"
+  },
+  "lost_right_arm_2.ogg": {
+    "key": 2001628807,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.46,
+    "sounds": "K AH0 N EH1 K SH AH0 N / T UW0 / DH AH0 / R AY1 T / AA1 R M / L AO1 S T / .",
+    "synth": 1,
+    "text": "Connection to the right arm lost.",
+    "voice": "system"
+  },
+  "lost_sensors_0.ogg": {
+    "key": 1418032063,
+    "knobs": [
+      96,
+      81,
+      146,
+      157
+    ],
+    "reaction": "strain",
+    "seconds": 4.97,
+    "sounds": "S EH1 N S ER0 Z / AO1 F L AY2 N / . N OW1 / L AA1 K / . N OW1 / R EY1 D AA2 R / .",
+    "synth": 1,
+    "text": "Sensors offline. No lock. No radar.",
+    "voice": "system"
+  },
+  "lost_sensors_1.ogg": {
+    "key": 2554959479,
+    "knobs": [
+      96,
+      81,
+      146,
+      157
+    ],
+    "reaction": "strain",
+    "seconds": 4.24,
+    "sounds": "S EH1 N S ER0 / HH EH1 D / D IH0 S T R OY1 D / . F L AY1 IH0 NG / B L AY1 N D / .",
+    "synth": 1,
+    "text": "Sensor head destroyed. Flying blind.",
+    "voice": "system"
+  },
+  "lost_sensors_2.ogg": {
+    "key": 2208634257,
+    "knobs": [
+      96,
+      81,
+      146,
+      157
+    ],
+    "reaction": "strain",
+    "seconds": 3.37,
+    "sounds": "T R AE1 K IH0 NG / L AO1 S T / . EY1 M / B AY0 / AY1 / .",
+    "synth": 1,
+    "text": "Tracking lost. Aim by eye.",
+    "voice": "system"
+  },
+  "lost_torso_0.ogg": {
+    "key": 3045323546,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 4.23,
+    "sounds": "Y AO0 R / T AO1 R S OW2 / IH0 Z / OW1 P AH0 N / . DH AH0 / R IY0 AE1 K T ER0 / IH0 Z / IH0 K S P OW1 Z D / !",
+    "synth": 1,
+    "text": "Your torso is open. The reactor is exposed!",
+    "voice": "operator"
+  },
+  "lost_torso_1.ogg": {
+    "key": 2937807706,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 5.19,
+    "sounds": "DH EY1 / K AE0 N / S IY1 / R AY1 T / IH1 N T UW0 / Y AO0 R / CH EH1 S T / , AY1 ER0 N / HH AA2 R T / . K AH1 V ER0 / IH0 T / !",
+    "synth": 1,
+    "text": "They can see right into your chest, Ironheart. Cover it!",
+    "voice": "operator"
+  },
+  "lost_torso_2.ogg": {
+    "key": 2813049255,
+    "knobs": [
+      85,
+      71,
+      121,
+      135
+    ],
+    "reaction": "urgent",
+    "seconds": 4.89,
+    "sounds": "T AO1 R S OW2 / P L EY1 T IH0 NG / IH0 Z / G AO1 N / . D UW1 / N AA1 T / T EY1 K / AH0 N AH1 DH ER0 / W AH1 N / DH EH1 R / !",
+    "synth": 1,
+    "text": "Torso plating is gone. Do not take another one there!",
+    "voice": "operator"
+  },
+  "low_sync_0.ogg": {
+    "key": 190282617,
+    "knobs": [
+      96,
+      81,
+      146,
+      157
+    ],
+    "reaction": "strain",
+    "seconds": 3.63,
+    "sounds": "S IH2 NG K R AH0 N AH0 Z EY1 SH AH0 N / D R AA1 P IH0 NG / . B R IY1 DH / .",
+    "synth": 1,
+    "text": "Synchronization dropping. Breathe.",
+    "voice": "system"
+  },
+  "low_sync_1.ogg": {
+    "key": 715753944,
+    "knobs": [
+      96,
+      81,
+      146,
+      157
+    ],
+    "reaction": "strain",
+    "seconds": 4.02,
+    "sounds": "L IH1 NG K / AH0 N S T EY1 B AH0 L / . K AH0 N T R OW1 L Z / M EY1 / L AE1 G / .",
+    "synth": 1,
+    "text": "Link unstable. Controls may lag.",
+    "voice": "system"
+  },
+  "low_sync_2.ogg": {
+    "key": 1989210100,
+    "knobs": [
+      96,
+      81,
+      146,
+      157
+    ],
+    "reaction": "strain",
+    "seconds": 3.61,
+    "sounds": "Y UW0 / AH0 N D / DH AH0 / M AH0 SH IY1 N / AA0 R / D R IH1 F T IH0 NG / AH0 P AA1 R T / .",
+    "synth": 1,
+    "text": "You and the machine are drifting apart.",
+    "voice": "system"
+  },
+  "mission_loaded_0.ogg": {
+    "key": 4256836256,
+    "knobs": [
+      93,
+      78,
+      150,
+      150
+    ],
+    "reaction": "info",
+    "seconds": 1.65,
+    "sounds": "M IH1 SH AH0 N / L OW1 D IH0 D / .",
+    "synth": 1,
+    "text": "Mission loaded.",
+    "voice": "terminal"
+  },
+  "mission_loaded_1.ogg": {
+    "key": 229877188,
+    "knobs": [
+      93,
+      78,
+      150,
+      150
+    ],
+    "reaction": "info",
+    "seconds": 2.38,
+    "sounds": "K AA1 P IY0 IH0 NG / M AE1 P / F AY1 L Z / .",
+    "synth": 1,
+    "text": "Copying map files.",
+    "voice": "terminal"
+  },
+  "mission_loaded_2.ogg": {
+    "key": 590287613,
+    "knobs": [
+      93,
+      78,
+      150,
+      150
+    ],
+    "reaction": "info",
+    "seconds": 4.51,
+    "sounds": "AO1 R D ER0 Z / K AH0 N F ER1 M D / . T R AE0 N S F ER1 / T UW0 / K AA1 K P IH2 T / .",
+    "synth": 1,
+    "text": "Orders confirmed. Transfer to cockpit.",
+    "voice": "terminal"
+  },
+  "monster_down_0.ogg": {
+    "key": 4284968559,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 2.89,
+    "sounds": "IH0 T / IH0 Z / D AW1 N / ! HH IH1 T / IH0 T / W IH0 DH / EH1 V R IY0 TH IH2 NG / !",
+    "synth": 1,
+    "text": "It is down! Hit it with everything!",
+    "voice": "operator"
+  },
+  "monster_down_1.ogg": {
+    "key": 2561716069,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 3.42,
+    "sounds": "IH0 T / IH0 Z / AA0 N / DH AH0 / G R AW1 N D / . N AW1 / IH0 Z / Y AO0 R / CH AE1 N S / !",
+    "synth": 1,
+    "text": "It is on the ground. Now is your chance!",
+    "voice": "operator"
+  },
+  "monster_down_2.ogg": {
+    "key": 1065785861,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 2.79,
+    "sounds": "D AW1 N / ! G OW1 / F AO0 R / DH AH0 / W IY1 K / S P AA1 T S / !",
+    "synth": 1,
+    "text": "Down! Go for the weak spots!",
+    "voice": "operator"
+  },
+  "monster_down_3.ogg": {
+    "key": 1814405691,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 3.79,
+    "sounds": "AA0 N / IH0 T S / B AE1 K / . K L OW1 S / IH0 N / AH0 N D / Y UW1 S / Y AO0 R / F IH1 S T S / .",
+    "synth": 1,
+    "text": "On its back. Close in and use your fists.",
+    "voice": "operator"
+  },
+  "new_run_0.ogg": {
+    "key": 3334685732,
+    "knobs": [
+      93,
+      78,
+      150,
+      150
+    ],
+    "reaction": "info",
+    "seconds": 4.52,
+    "sounds": "N UW1 / K AE0 M P EY1 N / OW1 P AH0 N D / . G UH1 D / L AH1 K / , P AY1 L AH0 T / .",
+    "synth": 1,
+    "text": "New campaign opened. Good luck, pilot.",
+    "voice": "terminal"
+  },
+  "new_run_1.ogg": {
+    "key": 196397267,
+    "knobs": [
+      93,
+      78,
+      150,
+      150
+    ],
+    "reaction": "info",
+    "seconds": 2.67,
+    "sounds": "K AE0 M P EY1 N / F AY1 L / K R IY0 EY1 T AH0 D / .",
+    "synth": 1,
+    "text": "Campaign file created.",
+    "voice": "terminal"
+  },
+  "new_run_2.ogg": {
+    "key": 2147023368,
+    "knobs": [
+      93,
+      78,
+      150,
+      150
+    ],
+    "reaction": "info",
+    "seconds": 2.14,
+    "sounds": "N UW1 / AO1 R D ER0 Z / R AH0 S IY1 V D / .",
+    "synth": 1,
+    "text": "New orders received.",
+    "voice": "terminal"
+  },
+  "overdrive_0.ogg": {
+    "key": 1996899831,
+    "knobs": [
+      99,
+      82,
+      146,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 1.5,
+    "sounds": "OW1 V ER0 D R AY2 V / .",
+    "synth": 1,
+    "text": "Overdrive.",
+    "voice": "system"
+  },
+  "overdrive_1.ogg": {
+    "key": 130079718,
+    "knobs": [
+      99,
+      82,
+      146,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 1.93,
+    "sounds": "L IH1 M AH0 T S / R IY0 M UW1 V D / .",
+    "synth": 1,
+    "text": "Limits removed.",
+    "voice": "system"
+  },
+  "overdrive_2.ogg": {
+    "key": 2941732762,
+    "knobs": [
+      99,
+      82,
+      146,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 4.07,
+    "sounds": "OW1 V ER0 D R AY2 V / EH0 N G EY1 JH D / . M EY1 K / IH0 T / K AW1 N T / .",
+    "synth": 1,
+    "text": "Overdrive engaged. Make it count.",
+    "voice": "system"
+  },
+  "overheat_0.ogg": {
+    "key": 160124613,
+    "knobs": [
+      86,
+      71,
+      157,
+      168
+    ],
+    "reaction": "critical_fail",
+    "seconds": 3.18,
+    "sounds": "OW1 V ER0 HH IY2 T / . IH0 M ER1 JH AH0 N S IY0 / SH AH1 T / D AW1 N / .",
+    "synth": 1,
+    "text": "Overheat. Emergency shut down.",
+    "voice": "system"
+  },
+  "overheat_1.ogg": {
+    "key": 3991079877,
+    "knobs": [
+      86,
+      71,
+      157,
+      168
+    ],
+    "reaction": "critical_fail",
+    "seconds": 4.44,
+    "sounds": "K AO1 R / T EH1 M P R AH0 CH ER0 / K R IH1 T IH0 K AH0 L / . AO1 L / S IH1 S T AH0 M Z / L AA1 K T / .",
+    "synth": 1,
+    "text": "Core temperature critical. All systems locked.",
+    "voice": "system"
+  },
+  "overheat_2.ogg": {
+    "key": 852373071,
+    "knobs": [
+      86,
+      71,
+      157,
+      168
+    ],
+    "reaction": "critical_fail",
+    "seconds": 3.49,
+    "sounds": "TH ER1 M AH0 L / L IH1 M AH0 T / IH0 K S IY1 D AH0 D / . SH AH1 T IH0 NG / D AW1 N / .",
+    "synth": 1,
+    "text": "Thermal limit exceeded. Shutting down.",
+    "voice": "system"
+  },
+  "pa_apex_0.ogg": {
+    "key": 833958189,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 4.48,
+    "sounds": "K AH0 N D IH1 SH AH0 N / R EH1 D / . AO1 L / K R UW1 Z / T UW0 / S T EY1 SH AH0 N Z / .",
+    "synth": 1,
+    "text": "Condition red. All crews to stations.",
+    "voice": "system"
+  },
+  "pa_apex_1.ogg": {
+    "key": 712581836,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.8,
+    "sounds": "EY1 P EH2 K S / AH0 L ER1 T / . DH IH0 S / IH0 Z / N AA1 T / AH0 / D R IH1 L / .",
+    "synth": 1,
+    "text": "Apex alert. This is not a drill.",
+    "voice": "system"
+  },
+  "pa_apex_2.ogg": {
+    "key": 4185275285,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 2.37,
+    "sounds": "AO1 L / L IY1 V / IH0 Z / K AE1 N S AH0 L D / .",
+    "synth": 1,
+    "text": "All leave is cancelled.",
+    "voice": "system"
+  },
+  "pa_launch_0.ogg": {
+    "key": 1995447049,
+    "knobs": [
+      96,
+      80,
+      148,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.91,
+    "sounds": "L AO1 N CH / AH0 L ER1 T / . K L IH1 R / DH AH0 / HH AE1 NG ER0 / F L AO1 R / .",
+    "synth": 1,
+    "text": "Launch alert. Clear the hangar floor.",
+    "voice": "system"
+  },
+  "pa_launch_1.ogg": {
+    "key": 721103209,
+    "knobs": [
+      96,
+      80,
+      148,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 4.6,
+    "sounds": "L AO1 N CH / IH0 N / P R AA1 G R EH2 S / . S T AE1 N D / K L IH1 R / AH0 V / DH AH0 / SH AH1 T ER0 / .",
+    "synth": 1,
+    "text": "Launch in progress. Stand clear of the shutter.",
+    "voice": "system"
+  },
+  "pa_launch_2.ogg": {
+    "key": 3747497205,
+    "knobs": [
+      96,
+      80,
+      148,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.08,
+    "sounds": "AO1 L / HH AE1 N D Z / , L AO1 N CH / S T EY1 SH AH0 N Z / .",
+    "synth": 1,
+    "text": "All hands, launch stations.",
+    "voice": "system"
+  },
+  "part_severed_0.ogg": {
+    "key": 7807576,
+    "knobs": [
+      69,
+      70,
+      137,
+      124
+    ],
+    "reaction": "triumph",
+    "seconds": 1.82,
+    "sounds": "Y UW0 / T UH1 K / AH0 / P IY1 S / AO1 F / IH0 T / !",
+    "synth": 1,
+    "text": "You took a piece off it!",
+    "voice": "operator"
+  },
+  "part_severed_1.ogg": {
+    "key": 225792719,
+    "knobs": [
+      69,
+      70,
+      137,
+      124
+    ],
+    "reaction": "triumph",
+    "seconds": 2.62,
+    "sounds": "L IH1 M / S EH1 V ER0 D / ! IH0 T / IH0 Z / S L OW1 IH0 NG / D AW1 N / .",
+    "synth": 1,
+    "text": "Limb severed! It is slowing down.",
+    "voice": "operator"
+  },
+  "part_severed_2.ogg": {
+    "key": 2513299734,
+    "knobs": [
+      69,
+      70,
+      137,
+      124
+    ],
+    "reaction": "triumph",
+    "seconds": 3.36,
+    "sounds": "K L IY1 N / K AH1 T / ! DH AE0 T / IH0 Z / N AA1 T / G R OW1 IH0 NG / B AE1 K / T AH0 D EY1 / .",
+    "synth": 1,
+    "text": "Clean cut! That is not growing back today.",
+    "voice": "operator"
+  },
+  "part_severed_5.ogg": {
+    "key": 2687484612,
+    "knobs": [
+      69,
+      70,
+      137,
+      124
+    ],
+    "reaction": "triumph",
+    "seconds": 3.75,
+    "sounds": "IH0 T / L EH1 F T / S AH1 M TH IH0 NG / B IH0 HH AY1 N D / . P R EH1 S / IH0 T / , AY1 ER0 N / HH AA2 R T / .",
+    "synth": 1,
+    "text": "It left something behind. Press it, Ironheart.",
+    "voice": "operator"
+  },
+  "phase_2_0.ogg": {
+    "key": 725906338,
+    "knobs": [
+      78,
+      68,
+      125,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 5.91,
+    "sounds": "IH0 T / IH0 Z / EH0 N R EY1 JH D / . IH0 T / W IH0 L / S P IH1 T / AE1 S AH0 D / N AW1 / , AH0 N D / IH0 T / CH AA1 R JH AH0 Z / . K IY1 P / M UW1 V IH0 NG / .",
+    "synth": 1,
+    "text": "It is enraged. It will spit acid now, and it charges. Keep moving.",
+    "voice": "operator"
+  },
+  "phase_2_1.ogg": {
+    "key": 77332940,
+    "knobs": [
+      78,
+      68,
+      125,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 5.29,
+    "sounds": "Y UW0 / M EY1 D / IH0 T / AE1 NG G R IY0 / . IH0 K S P EH1 K T / AE1 S AH0 D / , AH0 N D / IH0 K S P EH1 K T / IH0 T / T UW0 / R AH1 N / AE0 T / Y UW0 / .",
+    "synth": 1,
+    "text": "You made it angry. Expect acid, and expect it to run at you.",
+    "voice": "operator"
+  },
+  "phase_2_2.ogg": {
+    "key": 828588286,
+    "knobs": [
+      78,
+      68,
+      125,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.3,
+    "sounds": "B IH0 HH EY1 V Y ER0 / CH EY1 N JH / . IH0 T / IH0 Z / G EH1 T IH0 NG / F AE1 S T ER0 / .",
+    "synth": 1,
+    "text": "Behavior change. It is getting faster.",
+    "voice": "operator"
+  },
+  "phase_3_0.ogg": {
+    "key": 2190189839,
+    "knobs": [
+      79,
+      68,
+      124,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.42,
+    "sounds": "IH0 T / IH0 Z / D EH1 S P R IH0 T / N AW1 / . W AA1 CH / F AO0 R / G R AE1 B Z / .",
+    "synth": 1,
+    "text": "It is desperate now. Watch for grabs.",
+    "voice": "operator"
+  },
+  "phase_3_1.ogg": {
+    "key": 3259098316,
+    "knobs": [
+      79,
+      68,
+      124,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 4.59,
+    "sounds": "IH0 T / W AA1 N T S / T UW0 / G EH1 T / IH0 T S / HH AE1 N D Z / AA0 N / Y UW0 / . K IY1 P / Y AO0 R / D IH1 S T AH0 N S / .",
+    "synth": 1,
+    "text": "It wants to get its hands on you. Keep your distance.",
+    "voice": "operator"
+  },
+  "phase_3_2.ogg": {
+    "key": 1576768771,
+    "knobs": [
+      79,
+      68,
+      124,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 4.85,
+    "sounds": "N UW1 / P AE1 T ER0 N / . IH0 T / IH0 Z / K L OW1 Z IH0 NG / IH0 N / , D UW1 / N AA1 T / L EH1 T / IH0 T / HH OW1 L D / Y UW0 / .",
+    "synth": 1,
+    "text": "New pattern. It is closing in, do not let it hold you.",
+    "voice": "operator"
+  },
+  "phase_4_0.ogg": {
+    "key": 3084041668,
+    "knobs": [
+      87,
+      73,
+      119,
+      137
+    ],
+    "reaction": "urgent",
+    "seconds": 5.32,
+    "sounds": "DH AH0 / K AO1 R / IH0 Z / IH0 K S P OW1 Z D / ! B R IH1 NG / IH0 T / D AW1 N / AH0 N D / F IH1 N IH0 SH / IH0 T / W IH0 DH / DH AH0 / B AH1 NG K ER0 / !",
+    "synth": 1,
+    "text": "The core is exposed! Bring it down and finish it with the bunker!",
+    "voice": "operator"
+  },
+  "phase_4_1.ogg": {
+    "key": 1466403999,
+    "knobs": [
+      87,
+      73,
+      119,
+      137
+    ],
+    "reaction": "urgent",
+    "seconds": 6.1,
+    "sounds": "IH0 T S / CH EH1 S T / IH0 Z / W AY1 D / OW1 P AH0 N / . DH IH0 S / IH0 Z / DH AH0 / EH1 N D / AH0 V / IH0 T / , AY1 ER0 N / HH AA2 R T / . F IH1 N IH0 SH / IH0 T / !",
+    "synth": 1,
+    "text": "Its chest is wide open. This is the end of it, Ironheart. Finish it!",
+    "voice": "operator"
+  },
+  "phase_4_2.ogg": {
+    "key": 2332916456,
+    "knobs": [
+      87,
+      73,
+      119,
+      137
+    ],
+    "reaction": "urgent",
+    "seconds": 3.64,
+    "sounds": "K AO1 R / IH0 Z / B ER1 N IH0 NG / ! P UH1 T / DH AH0 / B AH1 NG K ER0 / TH R UW1 / IH0 T / !",
+    "synth": 1,
+    "text": "Core is burning! Put the bunker through it!",
+    "voice": "operator"
+  },
+  "phoenix_0.ogg": {
+    "key": 3110192429,
+    "knobs": [
+      89,
+      85,
+      160,
+      146
+    ],
+    "reaction": "triumph",
+    "seconds": 4.31,
+    "sounds": "F IY1 N IH0 K S / P R OW1 T AH0 K AA2 L / EH0 N G EY1 JH D / . S T IH1 L / S T AE1 N D IH0 NG / .",
+    "synth": 1,
+    "text": "Phoenix protocol engaged. Still standing.",
+    "voice": "system"
+  },
+  "phoenix_1.ogg": {
+    "key": 765891594,
+    "knobs": [
+      89,
+      85,
+      160,
+      146
+    ],
+    "reaction": "triumph",
+    "seconds": 3.41,
+    "sounds": "S EH1 K AH0 N D / HH AA1 R T / S T AA1 R T IH0 D / . G EH1 T / AH1 P / .",
+    "synth": 1,
+    "text": "Second heart started. Get up.",
+    "voice": "system"
+  },
+  "phoenix_2.ogg": {
+    "key": 1904861995,
+    "knobs": [
+      89,
+      85,
+      160,
+      146
+    ],
+    "reaction": "triumph",
+    "seconds": 4.54,
+    "sounds": "B AE1 K AH2 P / R IY0 AE1 K T ER0 / AO1 N L AY2 N / . Y UW0 / AA0 R / S T IH1 L / IH0 N / DH IH0 S / .",
+    "synth": 1,
+    "text": "Backup reactor online. You are still in this.",
+    "voice": "system"
+  },
+  "phone_evac_0.ogg": {
+    "key": 3242216883,
+    "knobs": [
+      70,
+      73,
+      112,
+      135
+    ],
+    "reaction": "relief",
+    "seconds": 6.67,
+    "sounds": "IY1 V AE2 K / K AH0 N T R OW1 L / HH IY1 R / . DH AH0 / K AA1 N V OY2 / F R AH0 M / DH IH0 S / M AO1 R N IH0 NG / R IY1 CH T / DH AH0 / K AE1 M P / . DH EY1 / W AO1 N T IH0 D / Y UW0 / T UW0 / N OW1 / .",
+    "synth": 1,
+    "text": "Evac Control here. The convoy from this morning reached the camp. They wanted you to know.",
+    "voice": "evac"
+  },
+  "phone_evac_1.ogg": {
+    "key": 1104684151,
+    "knobs": [
+      70,
+      73,
+      112,
+      135
+    ],
+    "reaction": "relief",
+    "seconds": 5.73,
+    "sounds": "W IY0 / HH AE0 V / P EY1 N T IH0 D / Y AO0 R / K AO1 L S AY2 N / AA0 N / W AH1 N / AH0 V / DH AH0 / B AH1 S IH0 Z / . AY0 / HH OW1 P / DH AE0 T / IH0 Z / AO1 L / R AY1 T / .",
+    "synth": 1,
+    "text": "We have painted your callsign on one of the buses. I hope that is all right.",
+    "voice": "evac"
+  },
+  "phone_evac_2.ogg": {
+    "key": 2791485754,
+    "knobs": [
+      70,
+      73,
+      112,
+      135
+    ],
+    "reaction": "relief",
+    "seconds": 3.17,
+    "sounds": "SH EH1 L T ER0 / T UW1 / S EH1 Z / TH AE1 NG K / Y UW0 / . S OW1 / D UW1 / AY0 / .",
+    "synth": 1,
+    "text": "Shelter two says thank you. So do I.",
+    "voice": "evac"
+  },
+  "phone_mechanic_0.ogg": {
+    "key": 4200452553,
+    "knobs": [
+      83,
+      72,
+      110,
+      105
+    ],
+    "reaction": "info",
+    "seconds": 7.56,
+    "sounds": "IH0 T / IH0 Z / M IY1 / . AY0 / F AW1 N D / S AH1 M TH IH0 NG / IH0 N / DH AH0 / S T AO1 R AH0 JH / R UW1 M / Y UW0 / M AY1 T / L AY1 K / . K AH1 M / D AW1 N / W EH1 N / Y UW0 / K AE0 N / .",
+    "synth": 1,
+    "text": "It is me. I found something in the storage room you might like. Come down when you can.",
+    "voice": "mechanic"
+  },
+  "phone_mechanic_1.ogg": {
+    "key": 78663309,
+    "knobs": [
+      83,
+      72,
+      110,
+      105
+    ],
+    "reaction": "info",
+    "seconds": 5.86,
+    "sounds": "L IH1 S AH0 N / . DH AH0 / L EH1 F T / N IY1 / M EY1 K S / DH AE0 T / N OY1 Z / AH0 G EH1 N / . IH0 F / IH0 T / L AA1 K S / , K IH1 K / IH0 T / .",
+    "synth": 1,
+    "text": "Listen. The left knee makes that noise again. If it locks, kick it.",
+    "voice": "mechanic"
+  },
+  "phone_mechanic_2.ogg": {
+    "key": 3316931775,
+    "knobs": [
+      83,
+      72,
+      110,
+      105
+    ],
+    "reaction": "info",
+    "seconds": 6.37,
+    "sounds": "AY0 / HH AE0 V / G UH1 D / N UW1 Z / AH0 N D / B AE1 D / N UW1 Z / . DH AH0 / G UH1 D / N UW1 Z / IH0 Z / , IH0 T / S T IH1 L / HH AE0 Z / T UW1 / L EH1 G Z / .",
+    "synth": 1,
+    "text": "I have good news and bad news. The good news is, it still has two legs.",
+    "voice": "mechanic"
+  },
+  "phone_mechanic_3.ogg": {
+    "key": 2876444155,
+    "knobs": [
+      83,
+      72,
+      110,
+      105
+    ],
+    "reaction": "info",
+    "seconds": 6.45,
+    "sounds": "AY0 / HH ER1 D / DH AH0 / F AY1 T / AA0 N / DH AH0 / R EY1 D IY0 OW2 / . N AY1 S L IY0 / D AH1 N / . N AW1 / S T AA1 P / P AH1 N CH IH0 NG / B IH1 L D IH0 NG Z / .",
+    "synth": 1,
+    "text": "I heard the fight on the radio. Nicely done. Now stop punching buildings.",
+    "voice": "mechanic"
+  },
+  "phone_operator_0.ogg": {
+    "key": 370806791,
+    "knobs": [
+      72,
+      64,
+      128,
+      128
+    ],
+    "reaction": "calm",
+    "seconds": 6.78,
+    "sounds": "B IH0 F AO1 R / Y UW0 / AE1 S K / , N OW1 / , DH EH1 R / IH0 Z / N OW1 / D EY1 / AO1 F / DH IH0 S / W IY1 K / . DH AH0 / N EH1 K S T / W AH1 N / IH0 Z / AO0 L R EH1 D IY0 / AA0 N / DH AH0 / S AY1 Z M IH0 K / .",
+    "synth": 1,
+    "text": "Before you ask, no, there is no day off this week. The next one is already on the seismic.",
+    "voice": "operator"
+  },
+  "phone_operator_1.ogg": {
+    "key": 1709467188,
+    "knobs": [
+      72,
+      64,
+      128,
+      128
+    ],
+    "reaction": "calm",
+    "seconds": 4.5,
+    "sounds": "R EH1 D / DH AH0 / W EH1 DH ER0 / SH IY1 T / B IH0 F AO1 R / Y UW0 / L AO1 N CH / . AY0 / M IY1 N / IH0 T / DH IH0 S / T AY1 M / .",
+    "synth": 1,
+    "text": "Read the weather sheet before you launch. I mean it this time.",
+    "voice": "operator"
+  },
+  "phone_operator_2.ogg": {
+    "key": 953640869,
+    "knobs": [
+      72,
+      64,
+      128,
+      128
+    ],
+    "reaction": "calm",
+    "seconds": 4.96,
+    "sounds": "AY0 / P UH1 T / AH0 / P IH1 N / AA0 N / DH AH0 / M AE1 P / F AO0 R / Y UW0 / . D UW1 / N AA1 T / S T EH1 R / AE0 T / IH0 T / AO1 L / N AY1 T / .",
+    "synth": 1,
+    "text": "I put a pin on the map for you. Do not stare at it all night.",
+    "voice": "operator"
+  },
+  "phone_operator_3.ogg": {
+    "key": 809570943,
+    "knobs": [
+      72,
+      64,
+      128,
+      128
+    ],
+    "reaction": "calm",
+    "seconds": 5.12,
+    "sounds": "W IY0 / AA0 R / G EH1 T IH0 NG / S T R EY1 N JH / R IY1 D IH0 NG Z / F R AH0 M / DH AH0 / D IY1 P / S T EY1 SH AH0 N Z / . S L IY1 P / W AY1 L / Y UW0 / K AE0 N / .",
+    "synth": 1,
+    "text": "We are getting strange readings from the deep stations. Sleep while you can.",
+    "voice": "operator"
+  },
+  "phone_operator_4.ogg": {
+    "key": 1979980448,
+    "knobs": [
+      72,
+      64,
+      128,
+      128
+    ],
+    "reaction": "calm",
+    "seconds": 6.12,
+    "sounds": "DH AH0 / B R AE1 S / L AY1 K T / DH AH0 / L AE1 S T / R IY0 P AO1 R T / . DH EY1 / W AA1 N T / AH0 N AH1 DH ER0 / W AH1 N / . W IH0 DH / F Y UW1 ER0 / T AW1 ER0 Z / IH0 N / IH0 T / .",
+    "synth": 1,
+    "text": "The brass liked the last report. They want another one. With fewer towers in it.",
+    "voice": "operator"
+  },
+  "phone_rival_0.ogg": {
+    "key": 583367430,
+    "knobs": [
+      97,
+      77,
+      136,
+      163
+    ],
+    "reaction": "taunt",
+    "seconds": 10.05,
+    "sounds": "D UW1 / N AA1 T / HH AE1 NG / AH1 P / . AY0 / W AO1 N T IH0 D / T UW0 / HH IY1 R / Y AO0 R / V OY1 S / B IH0 F AO1 R / AY0 / T EY1 K / Y AO0 R / M AH0 SH IY1 N / AH0 P AA1 R T / .",
+    "synth": 1,
+    "text": "Do not hang up. I wanted to hear your voice before I take your machine apart.",
+    "voice": "rival"
+  },
+  "phone_rival_1.ogg": {
+    "key": 2078643353,
+    "knobs": [
+      97,
+      77,
+      136,
+      163
+    ],
+    "reaction": "taunt",
+    "seconds": 8.53,
+    "sounds": "AY1 ER0 N / HH AA2 R T / . AY0 / AE1 M / AA0 N / DH AH0 / S EY1 M / R OW1 D / AE0 Z / Y UW0 / . L UH1 K / OW1 V ER0 / Y AO0 R / SH OW1 L D ER0 / .",
+    "synth": 1,
+    "text": "Ironheart. I am on the same road as you. Look over your shoulder.",
+    "voice": "rival"
+  },
+  "phone_rival_2.ogg": {
+    "key": 1738261268,
+    "knobs": [
+      97,
+      77,
+      136,
+      163
+    ],
+    "reaction": "taunt",
+    "seconds": 5.96,
+    "sounds": "Y AO0 R / L AY1 N / IH0 Z / N AA1 T / S IH0 K Y UH1 R / . N IY1 DH ER0 / IH0 Z / Y AO0 R / HH AE1 NG ER0 / .",
+    "synth": 1,
+    "text": "Your line is not secure. Neither is your hangar.",
+    "voice": "rival"
+  },
+  "phone_rival_3.ogg": {
+    "key": 792420321,
+    "knobs": [
+      97,
+      77,
+      136,
+      163
+    ],
+    "reaction": "taunt",
+    "seconds": 9.73,
+    "sounds": "AY0 / W AA1 CH T / Y AO0 R / L AE1 S T / F AY1 T / . T W AY1 S / . Y UW0 / D R AA1 P / Y AO0 R / L EH1 F T / AA1 R M / W EH1 N / Y UW0 / AA0 R / T AY1 ER0 D / .",
+    "synth": 1,
+    "text": "I watched your last fight. Twice. You drop your left arm when you are tired.",
+    "voice": "rival"
+  },
+  "quit_0.ogg": {
+    "key": 127540719,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "calm",
+    "seconds": 3.85,
+    "sounds": "SH AH1 T IH0 NG / D AW1 N / . G UH1 D / N AY1 T / , P AY1 L AH0 T / .",
+    "synth": 1,
+    "text": "Shutting down. Good night, pilot.",
+    "voice": "terminal"
+  },
+  "quit_1.ogg": {
+    "key": 1996422397,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "calm",
+    "seconds": 1.77,
+    "sounds": "S EH1 SH AH0 N / K L OW1 Z D / .",
+    "synth": 1,
+    "text": "Session closed.",
+    "voice": "terminal"
+  },
+  "quit_2.ogg": {
+    "key": 310946584,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "calm",
+    "seconds": 1.52,
+    "sounds": "P AW1 ER0 / AO1 F / .",
+    "synth": 1,
+    "text": "Power off.",
+    "voice": "terminal"
+  },
+  "reactor_warning_0.ogg": {
+    "key": 1155853417,
+    "knobs": [
+      112,
+      89,
+      139,
+      161
+    ],
+    "reaction": "panic",
+    "seconds": 3.29,
+    "sounds": "R IY0 AE1 K T ER0 / K AH0 N T EY1 N M AH0 N T / F EY1 L IH0 NG / .",
+    "synth": 1,
+    "text": "Reactor containment failing.",
+    "voice": "system"
+  },
+  "reactor_warning_1.ogg": {
+    "key": 1717739236,
+    "knobs": [
+      112,
+      89,
+      139,
+      161
+    ],
+    "reaction": "panic",
+    "seconds": 3.98,
+    "sounds": "W AO1 R N IH0 NG / . R IY0 AE1 K T ER0 / K EY1 S IH0 NG / B R IY1 CH T / .",
+    "synth": 1,
+    "text": "Warning. Reactor casing breached.",
+    "voice": "system"
+  },
+  "reactor_warning_2.ogg": {
+    "key": 553806586,
+    "knobs": [
+      112,
+      89,
+      139,
+      161
+    ],
+    "reaction": "panic",
+    "seconds": 4.53,
+    "sounds": "K AH0 N T EY1 N M AH0 N T / AH0 N S T EY1 B AH0 L / . R IH0 P EH1 R / AE0 T / W AH1 N S / .",
+    "synth": 1,
+    "text": "Containment unstable. Repair at once.",
+    "voice": "system"
+  },
+  "regenerating_0.ogg": {
+    "key": 2960047995,
+    "knobs": [
+      77,
+      67,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 4.06,
+    "sounds": "IH0 T / IH0 Z / K L OW1 Z IH0 NG / IH0 T S / W UW1 N D Z / . D UW1 / N AA1 T / G IH1 V / IH0 T / T AY1 M / .",
+    "synth": 1,
+    "text": "It is closing its wounds. Do not give it time.",
+    "voice": "operator"
+  },
+  "regenerating_1.ogg": {
+    "key": 4069561874,
+    "knobs": [
+      77,
+      67,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.73,
+    "sounds": "T IH1 S Y UW2 / IH0 Z / G R OW1 IH0 NG / B AE1 K / . K IY1 P / AH1 P / DH AH0 / P R EH1 SH ER0 / .",
+    "synth": 1,
+    "text": "Tissue is growing back. Keep up the pressure.",
+    "voice": "operator"
+  },
+  "regenerating_2.ogg": {
+    "key": 743681220,
+    "knobs": [
+      77,
+      67,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.47,
+    "sounds": "IH0 T / HH IY1 L Z / W EH1 N / Y UW0 / W EY1 T / . S OW1 / D UW1 / N AA1 T / W EY1 T / .",
+    "synth": 1,
+    "text": "It heals when you wait. So do not wait.",
+    "voice": "operator"
+  },
+  "rival_appears_0.ogg": {
+    "key": 789760612,
+    "knobs": [
+      97,
+      77,
+      136,
+      163
+    ],
+    "reaction": "taunt",
+    "seconds": 6.15,
+    "sounds": "AY1 ER0 N / HH AA2 R T / . AY0 / HH AE0 V / B IH1 N / L UH1 K IH0 NG / F AO1 R W ER0 D / T UW0 / DH IH0 S / .",
+    "synth": 1,
+    "text": "Ironheart. I have been looking forward to this.",
+    "voice": "rival"
+  },
+  "rival_appears_1.ogg": {
+    "key": 2280507656,
+    "knobs": [
+      97,
+      77,
+      136,
+      163
+    ],
+    "reaction": "taunt",
+    "seconds": 6.54,
+    "sounds": "S OW1 / Y UW0 / AA0 R / DH AH0 / W AH1 N / DH EY1 / T AO1 K / AH0 B AW1 T / . HH AW1 / S M AO1 L / Y UW0 / L UH1 K / .",
+    "synth": 1,
+    "text": "So you are the one they talk about. How small you look.",
+    "voice": "rival"
+  },
+  "rival_appears_3.ogg": {
+    "key": 1571203291,
+    "knobs": [
+      97,
+      77,
+      136,
+      163
+    ],
+    "reaction": "taunt",
+    "seconds": 6.42,
+    "sounds": "K AH0 M AE1 N D / S EH1 N T / M IY1 / AH0 / F AY1 L / AA0 N / Y UW0 / . IH0 T / W AA0 Z / AH0 / SH AO1 R T / R EH1 D / .",
+    "synth": 1,
+    "text": "Command sent me a file on you. It was a short read.",
+    "voice": "rival"
+  },
+  "rival_appears_4.ogg": {
+    "key": 781483091,
+    "knobs": [
+      97,
+      77,
+      136,
+      163
+    ],
+    "reaction": "taunt",
+    "seconds": 6.52,
+    "sounds": "Y UW0 / AH0 G EH1 N / . AY0 / HH AE1 D / HH OW1 P T / Y UW0 / W UH1 D / B IY0 / F AE1 S T ER0 / DH IH0 S / T AY1 M / .",
+    "synth": 1,
+    "text": "You again. I had hoped you would be faster this time.",
+    "voice": "rival"
+  },
+  "rival_appears_5.ogg": {
+    "key": 3444259234,
+    "knobs": [
+      97,
+      77,
+      136,
+      163
+    ],
+    "reaction": "taunt",
+    "seconds": 6.23,
+    "sounds": "AY0 / L EH1 T / Y UW0 / W AO1 K / AH0 W EY1 / W AH1 N S / . AY0 / HH AE0 V / R IH0 G R EH1 T IH0 D / IH0 T / S IH1 N S / .",
+    "synth": 1,
+    "text": "I let you walk away once. I have regretted it since.",
+    "voice": "rival"
+  },
+  "rival_appears_6.ogg": {
+    "key": 3047757780,
+    "knobs": [
+      97,
+      77,
+      136,
+      163
+    ],
+    "reaction": "taunt",
+    "seconds": 7.63,
+    "sounds": "Y UW0 / R IH0 M EH1 M B ER0 / M IY1 / , AY1 ER0 N / HH AA2 R T / . M AY0 / M AH0 SH IY1 N / S T IH1 L / HH AE0 Z / Y AO0 R / M AA1 R K S / .",
+    "synth": 1,
+    "text": "You remember me, Ironheart. My machine still has your marks.",
+    "voice": "rival"
+  },
+  "rival_defeated_0.ogg": {
+    "key": 3649417636,
+    "knobs": [
+      92,
+      72,
+      142,
+      175
+    ],
+    "reaction": "critical_fail",
+    "seconds": 3.09,
+    "sounds": "IH2 M P AA1 S AH0 B AH0 L / . N AA1 T / T UW0 / Y UW0 / .",
+    "synth": 1,
+    "text": "Impossible. Not to you.",
+    "voice": "rival"
+  },
+  "rival_defeated_1.ogg": {
+    "key": 2154471676,
+    "knobs": [
+      92,
+      72,
+      142,
+      175
+    ],
+    "reaction": "critical_fail",
+    "seconds": 4.62,
+    "sounds": "M AY0 / M AH0 SH IY1 N / . W AH1 T / HH AE0 V / Y UW0 / D AH1 N / T UW0 / M AY0 / M AH0 SH IY1 N / ?",
+    "synth": 1,
+    "text": "My machine. What have you done to my machine?",
+    "voice": "rival"
+  },
+  "rival_defeated_2.ogg": {
+    "key": 3573535153,
+    "knobs": [
+      92,
+      72,
+      142,
+      175
+    ],
+    "reaction": "critical_fail",
+    "seconds": 3.78,
+    "sounds": "W EH1 L / F AO1 T / . D AE1 M / Y UW0 / . W EH1 L / F AO1 T / .",
+    "synth": 1,
+    "text": "Well fought. Damn you. Well fought.",
+    "voice": "rival"
+  },
+  "rival_gone_2.ogg": {
+    "key": 2788935061,
+    "knobs": [
+      69,
+      66,
+      132,
+      128
+    ],
+    "reaction": "relief",
+    "seconds": 4.57,
+    "sounds": "DH AH0 / R AY1 V AH0 L / M AH0 SH IY1 N / IH0 Z / D AW1 N / . N OW1 B AA2 D IY2 / HH IY1 R / TH AO1 T / W IY0 / W UH1 D / S IY1 / DH AE0 T / .",
+    "synth": 1,
+    "text": "The rival machine is down. Nobody here thought we would see that.",
+    "voice": "operator"
+  },
+  "rival_retreats_0.ogg": {
+    "key": 885024348,
+    "knobs": [
+      98,
+      79,
+      134,
+      157
+    ],
+    "reaction": "taunt",
+    "seconds": 6.35,
+    "sounds": "AH0 N AH1 DH ER0 / T AY1 M / , AY1 ER0 N / HH AA2 R T / . AY0 / W IH0 L / B IY0 / B EH1 T ER0 / P R IY0 P EH1 R D / .",
+    "synth": 1,
+    "text": "Another time, Ironheart. I will be better prepared.",
+    "voice": "rival"
+  },
+  "rival_retreats_1.ogg": {
+    "key": 2519818923,
+    "knobs": [
+      98,
+      79,
+      134,
+      157
+    ],
+    "reaction": "taunt",
+    "seconds": 4.7,
+    "sounds": "IH0 N AH1 F / . AY0 / HH AE0 V / S IY1 N / W AH1 T / AY0 / K EY1 M / F AO0 R / .",
+    "synth": 1,
+    "text": "Enough. I have seen what I came for.",
+    "voice": "rival"
+  },
+  "rival_retreats_2.ogg": {
+    "key": 1194596995,
+    "knobs": [
+      98,
+      79,
+      134,
+      157
+    ],
+    "reaction": "taunt",
+    "seconds": 3.95,
+    "sounds": "DH IH0 S / IH0 Z / N AA1 T / OW1 V ER0 / . S L IY1 P / B AE1 D L IY0 / .",
+    "synth": 1,
+    "text": "This is not over. Sleep badly.",
+    "voice": "rival"
+  },
+  "run_loaded_0.ogg": {
+    "key": 728432031,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "calm",
+    "seconds": 1.97,
+    "sounds": "K AE0 M P EY1 N / L OW1 D IH0 D / .",
+    "synth": 1,
+    "text": "Campaign loaded.",
+    "voice": "terminal"
+  },
+  "run_loaded_1.ogg": {
+    "key": 2119467929,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "calm",
+    "seconds": 3.52,
+    "sounds": "T EY1 P / R EH1 D / . K AE0 M P EY1 N / R IH0 S T AO1 R D / .",
+    "synth": 1,
+    "text": "Tape read. Campaign restored.",
+    "voice": "terminal"
+  },
+  "run_loaded_2.ogg": {
+    "key": 1485530496,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "calm",
+    "seconds": 4.29,
+    "sounds": "W EH1 L K AH0 M / B AE1 K / . F AY1 L Z / AA0 R / W EH1 R / Y UW0 / L EH1 F T / DH EH1 M / .",
+    "synth": 1,
+    "text": "Welcome back. Files are where you left them.",
+    "voice": "terminal"
+  },
+  "shield_broken_0.ogg": {
+    "key": 3556069110,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 1.49,
+    "sounds": "SH IY1 L D / D AW1 N / .",
+    "synth": 1,
+    "text": "Shield down.",
+    "voice": "system"
+  },
+  "shield_broken_1.ogg": {
+    "key": 3420102263,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 4.39,
+    "sounds": "SH IY1 L D / K AH0 L AE1 P S T / . JH EH1 N ER0 EY2 T ER0 / R IY0 S T AA1 R T IH0 NG / .",
+    "synth": 1,
+    "text": "Shield collapsed. Generator restarting.",
+    "voice": "system"
+  },
+  "shield_broken_2.ogg": {
+    "key": 1987923168,
+    "knobs": [
+      98,
+      82,
+      147,
+      150
+    ],
+    "reaction": "alert",
+    "seconds": 3.38,
+    "sounds": "SH IY1 L D / IH0 Z / G AO1 N / . F AY1 N D / K AH1 V ER0 / .",
+    "synth": 1,
+    "text": "Shield is gone. Find cover.",
+    "voice": "system"
+  },
+  "site_attack_0.ogg": {
+    "key": 1485904748,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 3.63,
+    "sounds": "DH AH0 / S AY1 T / IH0 Z / AH1 N D ER0 / AH0 T AE1 K / ! P UH1 L / IH0 T / AO1 F / DH EH1 R / !",
+    "synth": 1,
+    "text": "The site is under attack! Pull it off there!",
+    "voice": "operator"
+  },
+  "site_attack_1.ogg": {
+    "key": 412164665,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 4.26,
+    "sounds": "IH0 T / IH0 Z / AA0 N / DH AH0 / S AY1 T / , AY1 ER0 N / HH AA2 R T / ! G EH1 T / IH0 T S / AH0 T EH1 N SH AH0 N / !",
+    "synth": 1,
+    "text": "It is on the site, Ironheart! Get its attention!",
+    "voice": "operator"
+  },
+  "site_attack_2.ogg": {
+    "key": 339206214,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 2.89,
+    "sounds": "DH EY1 / AA0 R / HH IH1 T IH0 NG / DH AH0 / P ER0 IH1 M AH0 T ER0 / . M UW1 V / !",
+    "synth": 1,
+    "text": "They are hitting the perimeter. Move!",
+    "voice": "operator"
+  },
+  "site_half_0.ogg": {
+    "key": 1664968236,
+    "knobs": [
+      78,
+      68,
+      125,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 6.0,
+    "sounds": "DH AH0 / S AY1 T / HH AE0 Z / T EY1 K AH0 N / HH EH1 V IY0 / S T R AH1 K CH ER0 AH0 L / D AE1 M AH0 JH / . IH0 T / W IH0 L / N AA1 T / T EY1 K / M AH1 CH / M AO1 R / .",
+    "synth": 1,
+    "text": "The site has taken heavy structural damage. It will not take much more.",
+    "voice": "operator"
+  },
+  "site_half_1.ogg": {
+    "key": 2273341914,
+    "knobs": [
+      78,
+      68,
+      125,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 4.28,
+    "sounds": "HH AE1 F / DH AH0 / S AY1 T / IH0 Z / R AH1 B AH0 L / . K IY1 P / DH EH1 M / AH0 W EY1 / F R AH0 M / DH AH0 / R EH1 S T / .",
+    "synth": 1,
+    "text": "Half the site is rubble. Keep them away from the rest.",
+    "voice": "operator"
+  },
+  "site_half_2.ogg": {
+    "key": 1651986451,
+    "knobs": [
+      78,
+      68,
+      125,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 4.57,
+    "sounds": "W AO1 L Z / AA0 R / K AH1 M IH0 NG / D AW1 N / OW1 V ER0 / DH EH1 R / . HH ER1 IY0 / , AY1 ER0 N / HH AA2 R T / .",
+    "synth": 1,
+    "text": "Walls are coming down over there. Hurry, Ironheart.",
+    "voice": "operator"
+  },
+  "stomp_0.ogg": {
+    "key": 1761730508,
+    "knobs": [
+      77,
+      67,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 2.48,
+    "sounds": "IH0 T / IH0 Z / L IH1 F T IH0 NG / AH0 / L EH1 G / . JH AH1 M P / !",
+    "synth": 1,
+    "text": "It is lifting a leg. Jump!",
+    "voice": "operator"
+  },
+  "stomp_1.ogg": {
+    "key": 2291572449,
+    "knobs": [
+      77,
+      67,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.36,
+    "sounds": "SH AA1 K / W EY1 V / K AH1 M IH0 NG / . G EH1 T / AO1 F / DH AH0 / G R AW1 N D / !",
+    "synth": 1,
+    "text": "Shock wave coming. Get off the ground!",
+    "voice": "operator"
+  },
+  "stomp_2.ogg": {
+    "key": 3979594061,
+    "knobs": [
+      77,
+      67,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 2.38,
+    "sounds": "S T AA1 M P / ! Y UW1 S / Y AO0 R / JH EH1 T S / !",
+    "synth": 1,
+    "text": "Stomp! Use your jets!",
+    "voice": "operator"
+  },
+  "stunned_0.ogg": {
+    "key": 1000934284,
+    "knobs": [
+      87,
+      72,
+      156,
+      165
+    ],
+    "reaction": "critical_fail",
+    "seconds": 1.76,
+    "sounds": "K AH0 N T R OW1 L Z / L AA1 K T / .",
+    "synth": 1,
+    "text": "Controls locked.",
+    "voice": "system"
+  },
+  "stunned_1.ogg": {
+    "key": 740791156,
+    "knobs": [
+      87,
+      72,
+      156,
+      165
+    ],
+    "reaction": "critical_fail",
+    "seconds": 3.36,
+    "sounds": "AE1 K T Y UW0 EY2 T ER0 Z / F R OW1 Z AH0 N / . S T AE1 N D / B AY0 / .",
+    "synth": 1,
+    "text": "Actuators frozen. Stand by.",
+    "voice": "system"
+  },
+  "stunned_2.ogg": {
+    "key": 1324131591,
+    "knobs": [
+      87,
+      72,
+      156,
+      165
+    ],
+    "reaction": "critical_fail",
+    "seconds": 2.25,
+    "sounds": "M OW1 T ER0 / K AH0 N T R OW1 L / L AO1 S T / .",
+    "synth": 1,
+    "text": "Motor control lost.",
+    "voice": "system"
+  },
+  "supply_drop_0.ogg": {
+    "key": 2541855079,
+    "knobs": [
+      83,
+      72,
+      110,
+      105
+    ],
+    "reaction": "info",
+    "seconds": 5.25,
+    "sounds": "K R EY1 T / IH0 Z / AA0 N / DH AH0 / G R AW1 N D / . F R EH1 SH / W AA1 SH ER0 / F L UW1 AH0 D / AH0 N D / S P EH1 R / P AA1 R T S / .",
+    "synth": 1,
+    "text": "Crate is on the ground. Fresh washer fluid and spare parts.",
+    "voice": "mechanic"
+  },
+  "supply_drop_1.ogg": {
+    "key": 1539958329,
+    "knobs": [
+      83,
+      72,
+      110,
+      105
+    ],
+    "reaction": "info",
+    "seconds": 3.91,
+    "sounds": "S AH0 P L AY1 / D R AA1 P / HH AE0 Z / L AE1 N D AH0 D / . G OW1 / AH0 N D / G EH1 T / IH0 T / .",
+    "synth": 1,
+    "text": "Supply drop has landed. Go and get it.",
+    "voice": "mechanic"
+  },
+  "supply_drop_2.ogg": {
+    "key": 1116608421,
+    "knobs": [
+      83,
+      72,
+      110,
+      105
+    ],
+    "reaction": "info",
+    "seconds": 4.06,
+    "sounds": "Y AO0 R / P AA1 R S AH0 L / IH0 Z / D AW1 N / . M AY1 N D / DH AH0 / P EH1 R AH0 SH UW2 T / .",
+    "synth": 1,
+    "text": "Your parcel is down. Mind the parachute.",
+    "voice": "mechanic"
+  },
+  "support_lost_1.ogg": {
+    "key": 1006142927,
+    "knobs": [
+      75,
+      57,
+      137,
+      149
+    ],
+    "reaction": "critical_fail",
+    "seconds": 2.61,
+    "sounds": "AY0 / AE1 M / L UW1 Z IH0 NG / HH ER1 / ! IH0 JH EH1 K T IH0 NG / !",
+    "synth": 1,
+    "text": "I am losing her! Ejecting!",
+    "voice": "ally"
+  },
+  "support_lost_4.ogg": {
+    "key": 3013385628,
+    "knobs": [
+      75,
+      57,
+      137,
+      149
+    ],
+    "reaction": "critical_fail",
+    "seconds": 2.74,
+    "sounds": "IH0 T / T UH1 K / M AY0 / D R OW1 N / R AY1 T / AW1 T / AH0 V / DH AH0 / EH1 R / !",
+    "synth": 1,
+    "text": "It took my drone right out of the air!",
+    "voice": "ally"
+  },
+  "support_lost_5.ogg": {
+    "key": 2765726968,
+    "knobs": [
+      75,
+      57,
+      137,
+      149
+    ],
+    "reaction": "critical_fail",
+    "seconds": 3.95,
+    "sounds": "N OW1 / P IH1 K CH ER0 / F R AH0 M / DH AH0 / D R OW1 N / . S AA1 R IY0 / , AY1 ER0 N / HH AA2 R T / .",
+    "synth": 1,
+    "text": "No picture from the drone. Sorry, Ironheart.",
+    "voice": "ally"
+  },
+  "systems_restored_0.ogg": {
+    "key": 1621348196,
+    "knobs": [
+      88,
+      80,
+      155,
+      150
+    ],
+    "reaction": "relief",
+    "seconds": 1.85,
+    "sounds": "S IH1 S T AH0 M Z / R IH0 S T AO1 R D / .",
+    "synth": 1,
+    "text": "Systems restored.",
+    "voice": "system"
+  },
+  "systems_restored_3.ogg": {
+    "key": 2586347691,
+    "knobs": [
+      88,
+      80,
+      155,
+      150
+    ],
+    "reaction": "relief",
+    "seconds": 2.23,
+    "sounds": "F IY1 L D / R IH0 P EH1 R / K AH0 M P L IY1 T / .",
+    "synth": 1,
+    "text": "Field repair complete.",
+    "voice": "system"
+  },
+  "tail_0.ogg": {
+    "key": 572230058,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 1.35,
+    "sounds": "W AA1 CH / DH AH0 / T EY1 L / !",
+    "synth": 1,
+    "text": "Watch the tail!",
+    "voice": "operator"
+  },
+  "tail_1.ogg": {
+    "key": 196479944,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 2.19,
+    "sounds": "T EY1 L / S W IY1 P / ! G EH1 T / B AE1 K / !",
+    "synth": 1,
+    "text": "Tail sweep! Get back!",
+    "voice": "operator"
+  },
+  "tail_2.ogg": {
+    "key": 3011669501,
+    "knobs": [
+      83,
+      70,
+      122,
+      134
+    ],
+    "reaction": "urgent",
+    "seconds": 2.7,
+    "sounds": "IH0 T / IH0 Z / T ER1 N IH0 NG / . M AY1 N D / DH AH0 / T EY1 L / !",
+    "synth": 1,
+    "text": "It is turning. Mind the tail!",
+    "voice": "operator"
+  },
+  "timer_10_0.ogg": {
+    "key": 4282196708,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "countdown",
+    "seconds": 1.65,
+    "sounds": "T EH1 N / S EH1 K AH0 N D Z / .",
+    "synth": 1,
+    "text": "Ten seconds.",
+    "voice": "system"
+  },
+  "timer_10_1.ogg": {
+    "key": 774498548,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "countdown",
+    "seconds": 2.08,
+    "sounds": "EH0 K S T R AE1 K SH AH0 N / IH0 N / T EH1 N / .",
+    "synth": 1,
+    "text": "Extraction in ten.",
+    "voice": "system"
+  },
+  "timer_10_2.ogg": {
+    "key": 1850882474,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "countdown",
+    "seconds": 2.63,
+    "sounds": "T EH1 N / S EH1 K AH0 N D Z / . B R EY1 S / .",
+    "synth": 1,
+    "text": "Ten seconds. Brace.",
+    "voice": "system"
+  },
+  "timer_30_0.ogg": {
+    "key": 2800104665,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "countdown",
+    "seconds": 2.92,
+    "sounds": "EH0 K S T R AE1 K SH AH0 N / IH0 N / TH ER1 D IY2 / S EH1 K AH0 N D Z / .",
+    "synth": 1,
+    "text": "Extraction in thirty seconds.",
+    "voice": "system"
+  },
+  "timer_30_1.ogg": {
+    "key": 627947624,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "countdown",
+    "seconds": 3.07,
+    "sounds": "TH ER1 D IY2 / S EH1 K AH0 N D Z / T UW0 / EH0 K S T R AE1 K SH AH0 N / .",
+    "synth": 1,
+    "text": "Thirty seconds to extraction.",
+    "voice": "system"
+  },
+  "timer_30_2.ogg": {
+    "key": 1146803541,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "countdown",
+    "seconds": 3.53,
+    "sounds": "TH ER1 D IY2 / S EH1 K AH0 N D Z / . HH OW1 L D / P AH0 Z IH1 SH AH0 N / .",
+    "synth": 1,
+    "text": "Thirty seconds. Hold position.",
+    "voice": "system"
+  },
+  "timer_60_0.ogg": {
+    "key": 4094815097,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "countdown",
+    "seconds": 3.02,
+    "sounds": "EH0 K S T R AE1 K SH AH0 N / IH0 N / S IH1 K S T IY0 / S EH1 K AH0 N D Z / .",
+    "synth": 1,
+    "text": "Extraction in sixty seconds.",
+    "voice": "system"
+  },
+  "timer_60_1.ogg": {
+    "key": 2702070642,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "countdown",
+    "seconds": 2.64,
+    "sounds": "W AH1 N / M IH1 N AH0 T / T UW0 / EH0 K S T R AE1 K SH AH0 N / .",
+    "synth": 1,
+    "text": "One minute to extraction.",
+    "voice": "system"
+  },
+  "timer_60_2.ogg": {
+    "key": 2469581684,
+    "knobs": [
+      92,
+      78,
+      150,
+      150
+    ],
+    "reaction": "countdown",
+    "seconds": 4.85,
+    "sounds": "S IH1 K S T IY0 / S EH1 K AH0 N D Z / . EH0 K S T R AE1 K SH AH0 N / K R AE1 F T / AA0 N / AH0 P R OW1 CH / .",
+    "synth": 1,
+    "text": "Sixty seconds. Extraction craft on approach.",
+    "voice": "system"
+  },
+  "took_off_0.ogg": {
+    "key": 2815568249,
+    "knobs": [
+      77,
+      67,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 2.2,
+    "sounds": "IH0 T / T UH1 K / AO1 F / ! L UH1 K / AH1 P / .",
+    "synth": 1,
+    "text": "It took off! Look up.",
+    "voice": "operator"
+  },
+  "took_off_1.ogg": {
+    "key": 1644386160,
+    "knobs": [
+      77,
+      67,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 1.8,
+    "sounds": "T AA1 R G AH0 T / IH0 Z / EH1 R B AO2 R N / .",
+    "synth": 1,
+    "text": "Target is airborne.",
+    "voice": "operator"
+  },
+  "took_off_2.ogg": {
+    "key": 420963230,
+    "knobs": [
+      77,
+      67,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.05,
+    "sounds": "IH0 T / IH0 Z / IH0 N / DH AH0 / EH1 R / . W AA1 CH / F AO0 R / DH AH0 / D AY1 V / .",
+    "synth": 1,
+    "text": "It is in the air. Watch for the dive.",
+    "voice": "operator"
+  },
+  "unlocked_0.ogg": {
+    "key": 1044928310,
+    "knobs": [
+      91,
+      81,
+      154,
+      148
+    ],
+    "reaction": "triumph",
+    "seconds": 2.92,
+    "sounds": "N UW1 / IH0 K W IH1 P M AH0 N T / K L IH1 R D / F AO0 R / Y UW1 S / .",
+    "synth": 1,
+    "text": "New equipment cleared for use.",
+    "voice": "terminal"
+  },
+  "unlocked_1.ogg": {
+    "key": 2605057419,
+    "knobs": [
+      91,
+      81,
+      154,
+      148
+    ],
+    "reaction": "triumph",
+    "seconds": 1.9,
+    "sounds": "K L IH1 R AH0 N S / G R AE1 N T AH0 D / .",
+    "synth": 1,
+    "text": "Clearance granted.",
+    "voice": "terminal"
+  },
+  "unlocked_2.ogg": {
+    "key": 1581501030,
+    "knobs": [
+      91,
+      81,
+      154,
+      148
+    ],
+    "reaction": "triumph",
+    "seconds": 3.84,
+    "sounds": "AA1 R K AY2 V / AH0 P D EY1 T IH0 D / . N UW1 / EH1 N T R IY0 / AH0 N L AA1 K T / .",
+    "synth": 1,
+    "text": "Archive updated. New entry unlocked.",
+    "voice": "terminal"
+  },
+  "weather_ash_0.ogg": {
+    "key": 4242217502,
+    "knobs": [
+      75,
+      66,
+      127,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.62,
+    "sounds": "AE1 SH / F AO1 L / IH1 N K AH2 M IH0 NG / . Y AO0 R / V EH1 N T S / W IH0 L / K L AA1 G / .",
+    "synth": 1,
+    "text": "Ash fall incoming. Your vents will clog.",
+    "voice": "operator"
+  },
+  "weather_ash_1.ogg": {
+    "key": 4246889758,
+    "knobs": [
+      75,
+      66,
+      127,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 4.12,
+    "sounds": "DH AH0 / S K AY1 / IH0 Z / K AH1 M IH0 NG / D AW1 N / G R EY1 / . K IY1 P / DH AH0 / W AY1 P ER0 Z / R EH1 D IY0 / .",
+    "synth": 1,
+    "text": "The sky is coming down grey. Keep the wipers ready.",
+    "voice": "operator"
+  },
+  "weather_ash_2.ogg": {
+    "key": 3569459037,
+    "knobs": [
+      75,
+      66,
+      127,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 4.14,
+    "sounds": "AE1 SH / K L AW1 D / OW1 V ER0 / DH AH0 / S EH1 K T ER0 / . K UW1 L IH0 NG / W IH0 L / G EH1 T / W ER1 S / .",
+    "synth": 1,
+    "text": "Ash cloud over the sector. Cooling will get worse.",
+    "voice": "operator"
+  },
+  "weather_blizzard_0.ogg": {
+    "key": 1730859960,
+    "knobs": [
+      75,
+      66,
+      127,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 4.62,
+    "sounds": "B L IH1 Z ER0 D / F R AH1 N T / K L OW1 Z IH0 NG / IH0 N / . V IH2 Z AH0 B IH1 L IH0 T IY0 / W IH0 L / D R AA1 P / T UW0 / N AH1 TH IH0 NG / .",
+    "synth": 1,
+    "text": "Blizzard front closing in. Visibility will drop to nothing.",
+    "voice": "operator"
+  },
+  "weather_blizzard_1.ogg": {
+    "key": 3934195693,
+    "knobs": [
+      75,
+      66,
+      127,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 4.47,
+    "sounds": "S N OW1 / AH0 N D / W AY1 N D / , AH0 N D / AH0 / L AA1 T / AH0 V / B OW1 TH / . T R AH1 S T / Y AO0 R / R EY1 D AA2 R / .",
+    "synth": 1,
+    "text": "Snow and wind, and a lot of both. Trust your radar.",
+    "voice": "operator"
+  },
+  "weather_blizzard_2.ogg": {
+    "key": 2316734679,
+    "knobs": [
+      75,
+      66,
+      127,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.72,
+    "sounds": "HH EH1 V IY0 / B L IH1 Z ER0 D / IH0 N / AH0 / M IH1 N AH0 T / . T ER1 N / Y AO0 R / HH IY1 T IH0 NG / AA0 N / .",
+    "synth": 1,
+    "text": "Heavy blizzard in a minute. Turn your heating on.",
+    "voice": "operator"
+  },
+  "weather_sandstorm_0.ogg": {
+    "key": 1324861918,
+    "knobs": [
+      76,
+      66,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 4.15,
+    "sounds": "S AE1 N D S T AO2 R M / IH2 N B AW1 N D / . S EH1 N S ER0 Z / W IH0 L / B IY0 / HH AE1 F / B L AY1 N D / .",
+    "synth": 1,
+    "text": "Sandstorm inbound. Sensors will be half blind.",
+    "voice": "operator"
+  },
+  "weather_sandstorm_1.ogg": {
+    "key": 3209255267,
+    "knobs": [
+      76,
+      66,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.49,
+    "sounds": "W AO1 L / AH0 V / S AE1 N D / T UW0 / DH AH0 / W EH1 S T / . B R EY1 S / F AO0 R / IH0 T / .",
+    "synth": 1,
+    "text": "Wall of sand to the west. Brace for it.",
+    "voice": "operator"
+  },
+  "weather_sandstorm_2.ogg": {
+    "key": 3962388982,
+    "knobs": [
+      76,
+      66,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 4.09,
+    "sounds": "S AE1 N D / IH0 N / DH AH0 / EH1 R / SH AO1 R T L IY0 / . IH0 T / W IH0 L / S K R AE1 CH / Y AO0 R / G L AE1 S / .",
+    "synth": 1,
+    "text": "Sand in the air shortly. It will scratch your glass.",
+    "voice": "operator"
+  },
+  "weather_storm_0.ogg": {
+    "key": 2598315462,
+    "knobs": [
+      76,
+      66,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 5.33,
+    "sounds": "S T AO1 R M / S EH1 L / IH2 N B AW1 N D / . IH0 K S P EH1 K T / L AY1 T N IH0 NG / AA0 N / DH AH0 / HH AY1 / G R AW1 N D / , AH0 N D / AA0 N / Y UW0 / .",
+    "synth": 1,
+    "text": "Storm cell inbound. Expect lightning on the high ground, and on you.",
+    "voice": "operator"
+  },
+  "weather_storm_1.ogg": {
+    "key": 439030285,
+    "knobs": [
+      76,
+      66,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 3.99,
+    "sounds": "TH AH1 N D ER0 S T AO2 R M / K L OW1 Z IH0 NG / IH0 N / . S T EY1 / AO1 F / DH AH0 / R UW1 F T AA2 P S / .",
+    "synth": 1,
+    "text": "Thunderstorm closing in. Stay off the rooftops.",
+    "voice": "operator"
+  },
+  "weather_storm_2.ogg": {
+    "key": 3847536669,
+    "knobs": [
+      76,
+      66,
+      126,
+      128
+    ],
+    "reaction": "alert",
+    "seconds": 4.43,
+    "sounds": "HH EH1 V IY0 / W EH1 DH ER0 / . L AY1 T N IH0 NG / L AY1 K S / T AO1 L / TH IH1 NG Z / , AY1 ER0 N / HH AA2 R T / .",
+    "synth": 1,
+    "text": "Heavy weather. Lightning likes tall things, Ironheart.",
+    "voice": "operator"
+  },
+  "won_0.ogg": {
+    "key": 2973804396,
+    "knobs": [
+      69,
+      71,
+      138,
+      124
+    ],
+    "reaction": "triumph",
+    "seconds": 3.38,
+    "sounds": "T AA1 R G AH0 T / IH0 Z / D AW1 N / . G UH1 D / W ER1 K / , AY1 ER0 N / HH AA2 R T / .",
+    "synth": 1,
+    "text": "Target is down. Good work, Ironheart.",
+    "voice": "operator"
+  },
+  "won_1.ogg": {
+    "key": 15555744,
+    "knobs": [
+      69,
+      71,
+      138,
+      124
+    ],
+    "reaction": "triumph",
+    "seconds": 3.17,
+    "sounds": "DH AE0 T / IH0 Z / IH0 T / . IH0 T / IH0 Z / OW1 V ER0 / . B R IH1 NG / HH ER1 / HH OW1 M / .",
+    "synth": 1,
+    "text": "That is it. It is over. Bring her home.",
+    "voice": "operator"
+  },
+  "won_3.ogg": {
+    "key": 2336110303,
+    "knobs": [
+      69,
+      71,
+      138,
+      124
+    ],
+    "reaction": "triumph",
+    "seconds": 3.46,
+    "sounds": "K L IY1 N / F IH1 N IH0 SH / . DH AH0 / HH OW1 L / R UW1 M / IH0 Z / AA0 N / IH0 T S / F IY1 T / HH IY1 R / .",
+    "synth": 1,
+    "text": "Clean finish. The whole room is on its feet here.",
+    "voice": "operator"
+  },
+  "won_4.ogg": {
+    "key": 3162053778,
+    "knobs": [
+      69,
+      71,
+      138,
+      124
+    ],
+    "reaction": "triumph",
+    "seconds": 3.49,
+    "sounds": "F IY1 L D / IH0 Z / Y UH1 R Z / , AY1 ER0 N / HH AA2 R T / . M IH1 SH AH0 N / K AH0 M P L IY1 T / .",
+    "synth": 1,
+    "text": "Field is yours, Ironheart. Mission complete.",
+    "voice": "operator"
+  }
+}

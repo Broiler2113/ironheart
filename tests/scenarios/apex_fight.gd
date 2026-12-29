@@ -41,5 +41,5 @@ func run() -> void:
 	check(phases == [2, 3, 4], "phases 2, 3 and 4 came in order")
 	check(director.fired == def.set_pieces, "a set piece at each phase change (%s)" % [director.fired])
 	for line: String in def.phase_lines:
-		check(said.has(line), "Control calls it: %s" % line)
+		check(said.any(func(x: String) -> bool: return x.ends_with(line)), "Control calls it: %s" % line)
 	check(GameState.flow == GameState.Flow.WON, "the bot kills the apex (%s)" % clock)

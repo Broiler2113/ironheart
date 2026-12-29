@@ -2,6 +2,17 @@
   "schema_version": 1,
   "attributed": [
     {
+      "id": "cmudict",
+      "name": "CMU Pronouncing Dictionary",
+      "type": "data",
+      "author": "Carnegie Mellon University",
+      "license": "BSD-2-Clause",
+      "license_url": "https://raw.githubusercontent.com/cmusphinx/cmudict/master/LICENSE",
+      "source_name": "CMUSphinx (github.com/cmusphinx/cmudict)",
+      "source_url": "https://github.com/cmusphinx/cmudict",
+      "approval": "approved"
+    },
+    {
       "id": "font_b612",
       "name": "B612",
       "type": "font",
@@ -2161,7 +2172,7 @@
     },
     {
       "id": "authored_radio_comms",
-      "name": "IRONHEART radio comms (3 files)",
+      "name": "IRONHEART radio comms (7 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC0-1.0",
@@ -3521,6 +3532,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/loganzsound/sounds/872962/",
+      "approval": "approved"
+    },
+    {
+      "id": "sam_voice_lines",
+      "name": "Radio lines spoken by SAM",
+      "type": "sfx",
+      "author": "IRONHEART Project",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "IRONHEART Project (own synthesizer after Software Automatic Mouth's method)",
+      "source_url": "https://github.com/Broiler2113/ironheart/blob/main/tools/sam_render.gd",
       "approval": "approved"
     },
     {

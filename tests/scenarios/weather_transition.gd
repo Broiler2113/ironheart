@@ -20,10 +20,10 @@ func run() -> void:
 	Events.lightning_strike.connect(func(_p: Vector3) -> void: _strikes += 1)
 	var view: WeatherView = arena.weather
 	var env: Environment = arena.env_nodes["environment"] as Environment
-	await wait(8.0)
-	check(_lines.size() > 0 and _lines[-1].contains("Storm"), "storm warned over comms: %s" % [_lines])
+	await wait(12.0)  # after the opening line and the tactical gap
+	check(was_said(&"weather_storm", _lines), "storm warned over comms: %s" % [_lines])
 	check(WeatherManager.weather == &"clear" and WeatherManager.rain == 0.0, "still clear before the change")
-	await wait(37.0)
+	await wait(33.0)
 	check(WeatherManager.blend > 0.0 and WeatherManager.blend < 1.0, "blending at 45 s (%.2f)" % WeatherManager.blend)
 	await wait(12.0)
 	check(WeatherManager.weather == &"storm", "storm at 57 s")
@@ -37,7 +37,7 @@ func run() -> void:
 
 	WeatherManager.set_plan(&"storm", &"autumn", &"night", &"fog", 5.0)
 	await wait(28.0)
-	check(_lines[-1].contains("Fog"), "fog warned")
+	check(was_said(&"weather_fog", _lines), "fog warned")
 	check(WeatherManager.weather == &"fog", "fog after the second change")
 	check(env.fog_enabled and env.fog_density >= 0.01, "thick fog on every tier (%.4f)" % env.fog_density)
 	check(view._particle_kind == &"", "no particles in fog")

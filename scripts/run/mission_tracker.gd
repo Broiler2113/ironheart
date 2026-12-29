@@ -101,7 +101,7 @@ func trigger_ambush() -> Array[Mech]:
 	var specs: Array[Dictionary] = SquadBuilder.plan_mission(n_seed, reg, MissionDef.Kind.SKIRMISH, null, false, true)
 	var center := Vector3(70.0, 0.0, -40.0)  # the plaza's edge
 	var spawned: Array[Mech] = SquadBuilder.spawn_squad(_arena, specs, center, RunState.depth, _arena.mech, null)
-	Events.comms.emit("CONTROL: WARNING — Hostile mech ambush lance entering the sector!", 4.0)
+	Comms.say(&"ambush")
 	Events.condition_event.emit(&"AMBUSH_INBOUND", "HOSTILE LANCE")
 	return spawned
 

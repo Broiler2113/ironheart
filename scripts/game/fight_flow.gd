@@ -99,7 +99,7 @@ func _probed_process(delta: float) -> void:
 		intro_time += delta
 		for key: StringName in _cues.keys():
 			if intro_time >= float(_cues[key]):
-				arena.hud.comms.say(key)
+				Comms.say(key)
 				_cues.erase(key)
 		arena.hud.set_boot(intro_time / stats.boot_time)
 		if intro_time >= stats.intro_time:

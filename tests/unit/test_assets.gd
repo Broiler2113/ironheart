@@ -713,11 +713,11 @@ func test_a10_music_ambience_and_comms() -> void:
 		assert_true(AudioManager.stream(id) is AudioStreamRandomizer, "%s has multi-variant pool" % id)
 
 	# Retro VHF radio comms blips: 3 PCM WAV variants, no TTS.
-	var radio: AudioStream = AudioManager.stream(&"radio_static")
-	assert_true(radio is AudioStreamRandomizer, "radio_static uses multi-variant randomizer")
-	assert_gte((radio as AudioStreamRandomizer).streams_count, 3, "radio_static has >= 3 variants")
+	var radio: AudioStream = AudioManager.stream(&"radio_open")
+	assert_true(radio is AudioStreamRandomizer, "radio_open uses multi-variant randomizer")
+	assert_gte((radio as AudioStreamRandomizer).streams_count, 3, "radio_open has >= 3 variants")
 	for i: int in (radio as AudioStreamRandomizer).streams_count:
-		_assert_wav_quality((radio as AudioStreamRandomizer).get_stream(i), "radio_static_%d" % i)
+		_assert_wav_quality((radio as AudioStreamRandomizer).get_stream(i), "radio_open_%d" % i)
 
 
 func test_a11_grading_luts_and_quality_mipmap_tiers() -> void:

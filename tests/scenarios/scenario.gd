@@ -51,6 +51,12 @@ func run() -> void:
 	await get_tree().physics_frame
 
 
+## Whether one of the lines of this radio event is among `heard` (texts of Events.comms).
+func was_said(event: StringName, heard: Array[String]) -> bool:
+	return Comms._events[event].lines.any(func(l: CommsLine) -> bool:
+		return heard.any(func(t: String) -> bool: return t.ends_with(l.text) or l.short != "" and t.ends_with(l.short)))
+
+
 func check(ok: bool, what: String) -> void:
 	print(("PASS  " if ok else "FAIL  ") + what)
 	if not ok:

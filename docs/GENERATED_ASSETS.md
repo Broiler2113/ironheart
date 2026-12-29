@@ -7,4 +7,4 @@ approval, within 5% of its category; R2 to R9 replace them.
 
 | Manifest id | Type | Files | Generator | Release fields |
 |---|---|---|---|---|
-| (none) | | | | |
+| sam_voice_lines | sfx | 285 | tools/sam_render.gd | missing justification, search_log, closest_real, seed, gen_approval |

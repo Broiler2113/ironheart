@@ -11,7 +11,7 @@ const PAD_ONLY: Array[String] = ["aim_left", "aim_right", "aim_up", "aim_down"]
 ## On the pad these are chords or tap/hold splits handled by PlayerInput.
 const KBM_ONLY: Array[String] = [
 	"shield", "vent", "preset_weapons", "preset_shield", "preset_mobility", "preset_balanced",
-	"support_4", "cycle_target", "cycle_target_prev", "repair", "wipe", "wiper_mode", "washer", "defrost", "debug_cycle_left", "debug_cycle_right", "debug_overlay",
+	"support_4", "cycle_target", "cycle_target_prev", "repair", "wipe", "wiper_mode", "washer", "defrost", "peek", "debug_cycle_left", "debug_cycle_right", "debug_overlay",
 	"debug_teleport", "debug_heal", "debug_kill_part",
 	"debug_next_phase", "debug_debris_storm", "debug_god_mode", "debug_pause", "debug_step",
 ]

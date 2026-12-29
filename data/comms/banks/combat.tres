@@ -1,0 +1,835 @@
+[gd_resource type="Resource" script_class="CommsBank" format=3]
+
+[ext_resource type="Script" path="res://scripts/comms/comms_bank.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/comms/comms_event.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/comms/comms_line.gd" id="3"]
+
+[sub_resource type="Resource" id="part_severed_0"]
+script = ExtResource("3")
+text = "You took a piece off it!"
+
+[sub_resource type="Resource" id="part_severed_1"]
+script = ExtResource("3")
+text = "Limb severed! It is slowing down."
+
+[sub_resource type="Resource" id="part_severed_2"]
+script = ExtResource("3")
+text = "Clean cut! That is not growing back today."
+
+[sub_resource type="Resource" id="part_severed_3"]
+script = ExtResource("3")
+text = "There goes the {part}!"
+short = "{part} is off!"
+
+[sub_resource type="Resource" id="part_severed_4"]
+script = ExtResource("3")
+text = "The {part} is on the ground. Keep going."
+
+[sub_resource type="Resource" id="part_severed_5"]
+script = ExtResource("3")
+text = "It left something behind. Press it, Ironheart."
+
+[sub_resource type="Resource" id="part_severed"]
+script = ExtResource("2")
+id = &"part_severed"
+tier = 2
+character = &"operator"
+reaction = &"triumph"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"hit"
+cooldown = 8.0
+lines = Array[ExtResource("3")]([SubResource("part_severed_0"), SubResource("part_severed_1"), SubResource("part_severed_2"), SubResource("part_severed_3"), SubResource("part_severed_4"), SubResource("part_severed_5")])
+
+[sub_resource type="Resource" id="armor_breach_0"]
+script = ExtResource("3")
+text = "Something broke. Good hit."
+
+[sub_resource type="Resource" id="armor_breach_1"]
+script = ExtResource("3")
+text = "Armor is cracking on the {part}."
+short = "Armor cracked."
+
+[sub_resource type="Resource" id="armor_breach_2"]
+script = ExtResource("3")
+text = "Armor breached. Put the next one in the same place."
+
+[sub_resource type="Resource" id="armor_breach_3"]
+script = ExtResource("3")
+text = "You opened up the {part}."
+
+[sub_resource type="Resource" id="armor_breach_4"]
+script = ExtResource("3")
+text = "That plate is split. Hit it again."
+
+[sub_resource type="Resource" id="armor_breach_5"]
+script = ExtResource("3")
+text = "I see flesh under there. Good shooting."
+
+[sub_resource type="Resource" id="armor_breach"]
+script = ExtResource("2")
+id = &"armor_breach"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.6
+urgency_max = 0.85
+cooldown_group = &"hit"
+cooldown = 40.0
+lines = Array[ExtResource("3")]([SubResource("armor_breach_0"), SubResource("armor_breach_1"), SubResource("armor_breach_2"), SubResource("armor_breach_3"), SubResource("armor_breach_4"), SubResource("armor_breach_5")])
+
+[sub_resource type="Resource" id="plate_lost_0"]
+script = ExtResource("3")
+text = "Plate is off. Soft tissue underneath."
+
+[sub_resource type="Resource" id="plate_lost_1"]
+script = ExtResource("3")
+text = "It just lost a plate."
+
+[sub_resource type="Resource" id="plate_lost_2"]
+script = ExtResource("3")
+text = "Armor plate down. Aim for the gap."
+
+[sub_resource type="Resource" id="plate_lost_3"]
+script = ExtResource("3")
+text = "That shell is coming apart."
+
+[sub_resource type="Resource" id="plate_lost"]
+script = ExtResource("2")
+id = &"plate_lost"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.5
+urgency_max = 0.75
+cooldown_group = &"hit"
+cooldown = 40.0
+lines = Array[ExtResource("3")]([SubResource("plate_lost_0"), SubResource("plate_lost_1"), SubResource("plate_lost_2"), SubResource("plate_lost_3")])
+
+[sub_resource type="Resource" id="leg_disabled_0"]
+script = ExtResource("3")
+text = "Its leg is gone out from under it. It cannot chase you now."
+
+[sub_resource type="Resource" id="leg_disabled_1"]
+script = ExtResource("3")
+text = "Leg disabled. Get behind it."
+
+[sub_resource type="Resource" id="leg_disabled_2"]
+script = ExtResource("3")
+text = "It is limping. Use that."
+
+[sub_resource type="Resource" id="leg_disabled"]
+script = ExtResource("2")
+id = &"leg_disabled"
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.6
+urgency_max = 0.85
+cooldown_group = &"hit"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("leg_disabled_0"), SubResource("leg_disabled_1"), SubResource("leg_disabled_2")])
+
+[sub_resource type="Resource" id="core_exposed_0"]
+script = ExtResource("3")
+text = "The core is exposed! Bring it down and finish it!"
+short = "Core exposed!"
+
+[sub_resource type="Resource" id="core_exposed_1"]
+script = ExtResource("3")
+text = "I can see the core! Everything you have, now!"
+short = "Core is open!"
+
+[sub_resource type="Resource" id="core_exposed_2"]
+script = ExtResource("3")
+text = "Chest is open, Ironheart. Aim for the light."
+short = "Aim for the light!"
+
+[sub_resource type="Resource" id="core_exposed"]
+script = ExtResource("2")
+id = &"core_exposed"
+tier = 3
+character = &"operator"
+reaction = &"urgent"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"core"
+cooldown = 25.0
+lines = Array[ExtResource("3")]([SubResource("core_exposed_0"), SubResource("core_exposed_1"), SubResource("core_exposed_2")])
+
+[sub_resource type="Resource" id="staggered_0"]
+script = ExtResource("3")
+text = "It is staggering!"
+
+[sub_resource type="Resource" id="staggered_1"]
+script = ExtResource("3")
+text = "You rocked it. Keep pressing."
+
+[sub_resource type="Resource" id="staggered_2"]
+script = ExtResource("3")
+text = "It lost its footing. Do not let up."
+
+[sub_resource type="Resource" id="staggered_3"]
+script = ExtResource("3")
+text = "Off balance! Hit it again!"
+
+[sub_resource type="Resource" id="staggered"]
+script = ExtResource("2")
+id = &"staggered"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.7
+urgency_max = 0.95
+cooldown_group = &"down"
+cooldown = 40.0
+lines = Array[ExtResource("3")]([SubResource("staggered_0"), SubResource("staggered_1"), SubResource("staggered_2"), SubResource("staggered_3")])
+
+[sub_resource type="Resource" id="monster_down_0"]
+script = ExtResource("3")
+text = "It is down! Hit it with everything!"
+short = "It is down!"
+
+[sub_resource type="Resource" id="monster_down_1"]
+script = ExtResource("3")
+text = "It is on the ground. Now is your chance!"
+short = "Now, Ironheart!"
+
+[sub_resource type="Resource" id="monster_down_2"]
+script = ExtResource("3")
+text = "Down! Go for the weak spots!"
+short = "Go! Go!"
+
+[sub_resource type="Resource" id="monster_down_3"]
+script = ExtResource("3")
+text = "On its back. Close in and use your fists."
+
+[sub_resource type="Resource" id="monster_down"]
+script = ExtResource("2")
+id = &"monster_down"
+tier = 2
+character = &"operator"
+reaction = &"urgent"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"down"
+cooldown = 45.0
+lines = Array[ExtResource("3")]([SubResource("monster_down_0"), SubResource("monster_down_1"), SubResource("monster_down_2"), SubResource("monster_down_3")])
+
+[sub_resource type="Resource" id="phase_2_0"]
+script = ExtResource("3")
+text = "It is enraged. It will spit acid now, and it charges. Keep moving."
+
+[sub_resource type="Resource" id="phase_2_1"]
+script = ExtResource("3")
+text = "You made it angry. Expect acid, and expect it to run at you."
+
+[sub_resource type="Resource" id="phase_2_2"]
+script = ExtResource("3")
+text = "Behavior change. It is getting faster."
+
+[sub_resource type="Resource" id="phase_2"]
+script = ExtResource("2")
+id = &"phase_2"
+tier = 3
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"phase"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("phase_2_0"), SubResource("phase_2_1"), SubResource("phase_2_2")])
+
+[sub_resource type="Resource" id="phase_3_0"]
+script = ExtResource("3")
+text = "It is desperate now. Watch for grabs."
+
+[sub_resource type="Resource" id="phase_3_1"]
+script = ExtResource("3")
+text = "It wants to get its hands on you. Keep your distance."
+
+[sub_resource type="Resource" id="phase_3_2"]
+script = ExtResource("3")
+text = "New pattern. It is closing in, do not let it hold you."
+
+[sub_resource type="Resource" id="phase_3"]
+script = ExtResource("2")
+id = &"phase_3"
+tier = 3
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"phase"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("phase_3_0"), SubResource("phase_3_1"), SubResource("phase_3_2")])
+
+[sub_resource type="Resource" id="phase_4_0"]
+script = ExtResource("3")
+text = "The core is exposed! Bring it down and finish it with the bunker!"
+
+[sub_resource type="Resource" id="phase_4_1"]
+script = ExtResource("3")
+text = "Its chest is wide open. This is the end of it, Ironheart. Finish it!"
+
+[sub_resource type="Resource" id="phase_4_2"]
+script = ExtResource("3")
+text = "Core is burning! Put the bunker through it!"
+
+[sub_resource type="Resource" id="phase_4"]
+script = ExtResource("2")
+id = &"phase_4"
+tier = 3
+character = &"operator"
+reaction = &"urgent"
+urgency_min = 0.9
+urgency_max = 0.9
+cooldown_group = &"phase"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("phase_4_0"), SubResource("phase_4_1"), SubResource("phase_4_2")])
+
+[sub_resource type="Resource" id="apex_0"]
+script = ExtResource("3")
+text = "{text}"
+
+[sub_resource type="Resource" id="apex"]
+script = ExtResource("2")
+id = &"apex"
+tier = 3
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"phase"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("apex_0")])
+
+[sub_resource type="Resource" id="enraged_0"]
+script = ExtResource("3")
+text = "Its heart rate just doubled. Look out."
+
+[sub_resource type="Resource" id="enraged_1"]
+script = ExtResource("3")
+text = "It is losing its temper."
+
+[sub_resource type="Resource" id="enraged_2"]
+script = ExtResource("3")
+text = "Something set it off. Give it room."
+
+[sub_resource type="Resource" id="enraged"]
+script = ExtResource("2")
+id = &"enraged"
+tier = 2
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"phase"
+cooldown = 25.0
+lines = Array[ExtResource("3")]([SubResource("enraged_0"), SubResource("enraged_1"), SubResource("enraged_2")])
+
+[sub_resource type="Resource" id="regenerating_0"]
+script = ExtResource("3")
+text = "It is closing its wounds. Do not give it time."
+
+[sub_resource type="Resource" id="regenerating_1"]
+script = ExtResource("3")
+text = "Tissue is growing back. Keep up the pressure."
+
+[sub_resource type="Resource" id="regenerating_2"]
+script = ExtResource("3")
+text = "It heals when you wait. So do not wait."
+
+[sub_resource type="Resource" id="regenerating"]
+script = ExtResource("2")
+id = &"regenerating"
+tier = 2
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.6
+urgency_max = 0.6
+cooldown_group = &"phase"
+cooldown = 25.0
+lines = Array[ExtResource("3")]([SubResource("regenerating_0"), SubResource("regenerating_1"), SubResource("regenerating_2")])
+
+[sub_resource type="Resource" id="adapting_0"]
+script = ExtResource("3")
+text = "Its hide is changing. It is learning to take {category}."
+short = "It is adapting to {category}."
+
+[sub_resource type="Resource" id="adapting_1"]
+script = ExtResource("3")
+text = "It hardly feels {category} any more. Try something else."
+
+[sub_resource type="Resource" id="adapting_2"]
+script = ExtResource("3")
+text = "It has seen enough of {category}. Switch weapons."
+
+[sub_resource type="Resource" id="adapting_3"]
+script = ExtResource("3")
+text = "Resistance to {category} is rising. Change your approach."
+
+[sub_resource type="Resource" id="adapting"]
+script = ExtResource("2")
+id = &"adapting"
+tier = 2
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.5
+urgency_max = 0.5
+cooldown_group = &"adapt"
+cooldown = 40.0
+lines = Array[ExtResource("3")]([SubResource("adapting_0"), SubResource("adapting_1"), SubResource("adapting_2"), SubResource("adapting_3")])
+
+[sub_resource type="Resource" id="perfect_block_0"]
+script = ExtResource("3")
+text = "Nice block."
+
+[sub_resource type="Resource" id="perfect_block_1"]
+script = ExtResource("3")
+text = "Perfect timing on that shield."
+
+[sub_resource type="Resource" id="perfect_block_2"]
+script = ExtResource("3")
+text = "You read that one well."
+
+[sub_resource type="Resource" id="perfect_block"]
+script = ExtResource("2")
+id = &"perfect_block"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.6
+urgency_max = 0.85
+cooldown_group = &"skill"
+cooldown = 20.0
+lines = Array[ExtResource("3")]([SubResource("perfect_block_0"), SubResource("perfect_block_1"), SubResource("perfect_block_2")])
+
+[sub_resource type="Resource" id="perfect_dodge_0"]
+script = ExtResource("3")
+text = "Clean dodge!"
+
+[sub_resource type="Resource" id="perfect_dodge_1"]
+script = ExtResource("3")
+text = "It hit nothing but air."
+
+[sub_resource type="Resource" id="perfect_dodge_2"]
+script = ExtResource("3")
+text = "Good footwork, Ironheart."
+
+[sub_resource type="Resource" id="perfect_dodge"]
+script = ExtResource("2")
+id = &"perfect_dodge"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.6
+urgency_max = 0.85
+cooldown_group = &"skill"
+cooldown = 20.0
+lines = Array[ExtResource("3")]([SubResource("perfect_dodge_0"), SubResource("perfect_dodge_1"), SubResource("perfect_dodge_2")])
+
+[sub_resource type="Resource" id="weak_streak_0"]
+script = ExtResource("3")
+text = "You are finding the soft spots. Stay on them."
+
+[sub_resource type="Resource" id="weak_streak_1"]
+script = ExtResource("3")
+text = "Good grouping. It feels every one of those."
+
+[sub_resource type="Resource" id="weak_streak_2"]
+script = ExtResource("3")
+text = "That is where it hurts. Again!"
+
+[sub_resource type="Resource" id="weak_streak"]
+script = ExtResource("2")
+id = &"weak_streak"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.6
+urgency_max = 0.85
+cooldown_group = &"skill"
+cooldown = 30.0
+lines = Array[ExtResource("3")]([SubResource("weak_streak_0"), SubResource("weak_streak_1"), SubResource("weak_streak_2")])
+
+[sub_resource type="Resource" id="grapple_0"]
+script = ExtResource("3")
+text = "You have a grip on it. Pull!"
+
+[sub_resource type="Resource" id="grapple_1"]
+script = ExtResource("3")
+text = "Good hold! Tear it off!"
+
+[sub_resource type="Resource" id="grapple_2"]
+script = ExtResource("3")
+text = "Hands on! Do not let go!"
+
+[sub_resource type="Resource" id="grapple"]
+script = ExtResource("2")
+id = &"grapple"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.7
+urgency_max = 0.95
+cooldown_group = &"melee"
+cooldown = 75.0
+lines = Array[ExtResource("3")]([SubResource("grapple_0"), SubResource("grapple_1"), SubResource("grapple_2")])
+
+[sub_resource type="Resource" id="finisher_0"]
+script = ExtResource("3")
+text = "Bunker is on the core! Fire!"
+
+[sub_resource type="Resource" id="finisher_1"]
+script = ExtResource("3")
+text = "You are in! Drive it home!"
+
+[sub_resource type="Resource" id="finisher_2"]
+script = ExtResource("3")
+text = "Contact with the core. Fire the bunker!"
+
+[sub_resource type="Resource" id="finisher"]
+script = ExtResource("2")
+id = &"finisher"
+tier = 3
+character = &"operator"
+reaction = &"urgent"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"melee"
+cooldown = 10.0
+lines = Array[ExtResource("3")]([SubResource("finisher_0"), SubResource("finisher_1"), SubResource("finisher_2")])
+
+[sub_resource type="Resource" id="charge_0"]
+script = ExtResource("3")
+text = "It is charging! Get out of its way!"
+short = "Charging! Move!"
+
+[sub_resource type="Resource" id="charge_1"]
+script = ExtResource("3")
+text = "Here it comes! Side step!"
+short = "Here it comes!"
+
+[sub_resource type="Resource" id="charge_2"]
+script = ExtResource("3")
+text = "Move, Ironheart, it is running!"
+short = "Move!"
+
+[sub_resource type="Resource" id="charge"]
+script = ExtResource("2")
+id = &"charge"
+tier = 3
+character = &"operator"
+reaction = &"urgent"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"dodge"
+cooldown = 20.0
+lines = Array[ExtResource("3")]([SubResource("charge_0"), SubResource("charge_1"), SubResource("charge_2")])
+
+[sub_resource type="Resource" id="tail_0"]
+script = ExtResource("3")
+text = "Watch the tail!"
+
+[sub_resource type="Resource" id="tail_1"]
+script = ExtResource("3")
+text = "Tail sweep! Get back!"
+
+[sub_resource type="Resource" id="tail_2"]
+script = ExtResource("3")
+text = "It is turning. Mind the tail!"
+
+[sub_resource type="Resource" id="tail"]
+script = ExtResource("2")
+id = &"tail"
+tier = 2
+character = &"operator"
+reaction = &"urgent"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"dodge"
+cooldown = 25.0
+lines = Array[ExtResource("3")]([SubResource("tail_0"), SubResource("tail_1"), SubResource("tail_2")])
+
+[sub_resource type="Resource" id="beam_0"]
+script = ExtResource("3")
+text = "Energy spike in the throat! Get behind something!"
+short = "Beam! Take cover!"
+
+[sub_resource type="Resource" id="beam_1"]
+script = ExtResource("3")
+text = "It is charging the beam! Take cover!"
+short = "Beam! Cover!"
+
+[sub_resource type="Resource" id="beam_2"]
+script = ExtResource("3")
+text = "Get out of the line! It is going to fire!"
+short = "Out of the line!"
+
+[sub_resource type="Resource" id="beam"]
+script = ExtResource("2")
+id = &"beam"
+tier = 3
+character = &"operator"
+reaction = &"panic"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"dodge"
+cooldown = 15.0
+lines = Array[ExtResource("3")]([SubResource("beam_0"), SubResource("beam_1"), SubResource("beam_2")])
+
+[sub_resource type="Resource" id="breath_0"]
+script = ExtResource("3")
+text = "Fire! Shield up!"
+
+[sub_resource type="Resource" id="breath_1"]
+script = ExtResource("3")
+text = "It is drawing breath. Get clear!"
+
+[sub_resource type="Resource" id="breath_2"]
+script = ExtResource("3")
+text = "Heat in its throat. Expect flames."
+
+[sub_resource type="Resource" id="breath"]
+script = ExtResource("2")
+id = &"breath"
+tier = 2
+character = &"operator"
+reaction = &"urgent"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"dodge"
+cooldown = 20.0
+lines = Array[ExtResource("3")]([SubResource("breath_0"), SubResource("breath_1"), SubResource("breath_2")])
+
+[sub_resource type="Resource" id="grab_0"]
+script = ExtResource("3")
+text = "It is reaching for you!"
+
+[sub_resource type="Resource" id="grab_1"]
+script = ExtResource("3")
+text = "Do not let it hold you!"
+
+[sub_resource type="Resource" id="grab_2"]
+script = ExtResource("3")
+text = "Hands! Back off!"
+
+[sub_resource type="Resource" id="grab"]
+script = ExtResource("2")
+id = &"grab"
+tier = 3
+character = &"operator"
+reaction = &"urgent"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"dodge"
+cooldown = 12.0
+lines = Array[ExtResource("3")]([SubResource("grab_0"), SubResource("grab_1"), SubResource("grab_2")])
+
+[sub_resource type="Resource" id="acid_0"]
+script = ExtResource("3")
+text = "Acid incoming! Protect the glass."
+
+[sub_resource type="Resource" id="acid_1"]
+script = ExtResource("3")
+text = "It is spitting. Side step!"
+
+[sub_resource type="Resource" id="acid_2"]
+script = ExtResource("3")
+text = "Acid! Keep your shield up!"
+
+[sub_resource type="Resource" id="acid"]
+script = ExtResource("2")
+id = &"acid"
+tier = 2
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.6
+urgency_max = 0.6
+cooldown_group = &"dodge"
+cooldown = 25.0
+lines = Array[ExtResource("3")]([SubResource("acid_0"), SubResource("acid_1"), SubResource("acid_2")])
+
+[sub_resource type="Resource" id="stomp_0"]
+script = ExtResource("3")
+text = "It is lifting a leg. Jump!"
+
+[sub_resource type="Resource" id="stomp_1"]
+script = ExtResource("3")
+text = "Shock wave coming. Get off the ground!"
+
+[sub_resource type="Resource" id="stomp_2"]
+script = ExtResource("3")
+text = "Stomp! Use your jets!"
+
+[sub_resource type="Resource" id="stomp"]
+script = ExtResource("2")
+id = &"stomp"
+tier = 2
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.6
+urgency_max = 0.6
+cooldown_group = &"dodge"
+cooldown = 30.0
+lines = Array[ExtResource("3")]([SubResource("stomp_0"), SubResource("stomp_1"), SubResource("stomp_2")])
+
+[sub_resource type="Resource" id="roar_0"]
+script = ExtResource("3")
+text = "Acoustic overpressure imminent."
+
+[sub_resource type="Resource" id="roar_1"]
+script = ExtResource("3")
+text = "Sonic attack. Brace."
+
+[sub_resource type="Resource" id="roar_2"]
+script = ExtResource("3")
+text = "Sound pressure rising. Hold on."
+
+[sub_resource type="Resource" id="roar"]
+script = ExtResource("2")
+id = &"roar"
+character = &"system"
+reaction = &"alert"
+urgency_min = 0.6
+urgency_max = 0.85
+cooldown_group = &"dodge"
+cooldown = 45.0
+lines = Array[ExtResource("3")]([SubResource("roar_0"), SubResource("roar_1"), SubResource("roar_2")])
+
+[sub_resource type="Resource" id="took_off_0"]
+script = ExtResource("3")
+text = "It took off! Look up."
+
+[sub_resource type="Resource" id="took_off_1"]
+script = ExtResource("3")
+text = "Target is airborne."
+
+[sub_resource type="Resource" id="took_off_2"]
+script = ExtResource("3")
+text = "It is in the air. Watch for the dive."
+
+[sub_resource type="Resource" id="took_off"]
+script = ExtResource("2")
+id = &"took_off"
+tier = 2
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.6
+urgency_max = 0.6
+cooldown_group = &"air"
+cooldown = 25.0
+lines = Array[ExtResource("3")]([SubResource("took_off_0"), SubResource("took_off_1"), SubResource("took_off_2")])
+
+[sub_resource type="Resource" id="landed_0"]
+script = ExtResource("3")
+text = "It is back on the ground. Get in close."
+
+[sub_resource type="Resource" id="landed_1"]
+script = ExtResource("3")
+text = "Target has landed. Now, Ironheart."
+
+[sub_resource type="Resource" id="landed_2"]
+script = ExtResource("3")
+text = "It has to rest its wings. Take the shot."
+
+[sub_resource type="Resource" id="landed"]
+script = ExtResource("2")
+id = &"landed"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.5
+urgency_max = 0.75
+cooldown_group = &"air"
+cooldown = 25.0
+lines = Array[ExtResource("3")]([SubResource("landed_0"), SubResource("landed_1"), SubResource("landed_2")])
+
+[sub_resource type="Resource" id="contact_lost_0"]
+script = ExtResource("3")
+text = "Contact lost. Find it again."
+
+[sub_resource type="Resource" id="contact_lost_1"]
+script = ExtResource("3")
+text = "It broke line of sight. Listen for the steps."
+
+[sub_resource type="Resource" id="contact_lost_2"]
+script = ExtResource("3")
+text = "I have nothing on the scope. Watch the rooftops."
+
+[sub_resource type="Resource" id="contact_lost"]
+script = ExtResource("2")
+id = &"contact_lost"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.65
+cooldown_group = &"find"
+cooldown = 40.0
+lines = Array[ExtResource("3")]([SubResource("contact_lost_0"), SubResource("contact_lost_1"), SubResource("contact_lost_2")])
+
+[sub_resource type="Resource" id="contact_back_0"]
+script = ExtResource("3")
+text = "There it is. {distance} meters."
+
+[sub_resource type="Resource" id="contact_back_1"]
+script = ExtResource("3")
+text = "Contact again, {distance} meters out."
+
+[sub_resource type="Resource" id="contact_back_2"]
+script = ExtResource("3")
+text = "Back on the scope. {distance} meters."
+
+[sub_resource type="Resource" id="contact_back"]
+script = ExtResource("2")
+id = &"contact_back"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.5
+urgency_max = 0.75
+cooldown_group = &"find"
+cooldown = 40.0
+lines = Array[ExtResource("3")]([SubResource("contact_back_0"), SubResource("contact_back_1"), SubResource("contact_back_2")])
+
+[sub_resource type="Resource" id="too_close_0"]
+script = ExtResource("3")
+text = "You are right on top of it. Use your fists or give it room."
+
+[sub_resource type="Resource" id="too_close_1"]
+script = ExtResource("3")
+text = "Very close, Ironheart. Your heavy guns want distance."
+
+[sub_resource type="Resource" id="too_close_2"]
+script = ExtResource("3")
+text = "Arm's length. Good place for a punch."
+
+[sub_resource type="Resource" id="too_close"]
+script = ExtResource("2")
+id = &"too_close"
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.6
+urgency_max = 0.85
+cooldown_group = &"find"
+cooldown = 30.0
+lines = Array[ExtResource("3")]([SubResource("too_close_0"), SubResource("too_close_1"), SubResource("too_close_2")])
+
+[sub_resource type="Resource" id="too_far_0"]
+script = ExtResource("3")
+text = "You are far out. Close the distance before it wanders off."
+
+[sub_resource type="Resource" id="too_far_1"]
+script = ExtResource("3")
+text = "{distance} meters. Most of your guns fall short from there."
+
+[sub_resource type="Resource" id="too_far_2"]
+script = ExtResource("3")
+text = "Get closer, Ironheart. It is losing interest in you."
+
+[sub_resource type="Resource" id="too_far"]
+script = ExtResource("2")
+id = &"too_far"
+tier = 0
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.3
+urgency_max = 0.55
+cooldown_group = &"find"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("too_far_0"), SubResource("too_far_1"), SubResource("too_far_2")])
+
+[resource]
+script = ExtResource("1")
+events = Array[ExtResource("2")]([SubResource("part_severed"), SubResource("armor_breach"), SubResource("plate_lost"), SubResource("leg_disabled"), SubResource("core_exposed"), SubResource("staggered"), SubResource("monster_down"), SubResource("phase_2"), SubResource("phase_3"), SubResource("phase_4"), SubResource("apex"), SubResource("enraged"), SubResource("regenerating"), SubResource("adapting"), SubResource("perfect_block"), SubResource("perfect_dodge"), SubResource("weak_streak"), SubResource("grapple"), SubResource("finisher"), SubResource("charge"), SubResource("tail"), SubResource("beam"), SubResource("breath"), SubResource("grab"), SubResource("acid"), SubResource("stomp"), SubResource("roar"), SubResource("took_off"), SubResource("landed"), SubResource("contact_lost"), SubResource("contact_back"), SubResource("too_close"), SubResource("too_far")])

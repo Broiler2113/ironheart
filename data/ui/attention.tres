@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttentionConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/attention_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+weights = Dictionary[StringName, float]({
+&"hurt": 0.75,
+&"telegraph": 0.6,
+&"lock": 0.45,
+&"near": 0.35,
+&"shots": 0.35,
+&"turning": 0.2,
+&"phase": 0.7,
+&"hazard": 0.35,
+&"low_sync": 0.15,
+&"emergency": 0.25
+})
+attack = 0.25
+release = 1.6
+memory = 2.0
+heavy_damage = 250.0
+fast_turn = 90.0
+near = Vector2(35, 220)
+bands = Vector2(0.25, 0.6)
+slack = 0.08
+dwell = 2.0
+fade = 0.45
+stagger = 0.15
+glass_cost = 0.25
+sight_cost = 0.1
+speeds = Vector3(1.6, 1, 0.6)

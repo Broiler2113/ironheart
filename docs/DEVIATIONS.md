@@ -789,8 +789,7 @@ Each entry: what the spec asked for, what was built instead, and why.
   music ships as three 16.0 s (120 BPM, 8-bar D-minor) seamless OGG Vorbis stems
   (`ambient`, `percussion`, `full`) plus four outcome/phase stingers mastered to
   -18.0 LUFS, weather/world ambience to -24.0 LUFS, and retro VHF squelch + pitched
-  telemetry blips (`radio_static_01..03.wav`, -3.0 dBFS, zero TTS), while keeping the
-  `vo_<key>_<index>` hook open for future recorded voice acting.
+  telemetry blips (now `radio_open_01..03.wav`). Voices came with v2.6: SAM's.
 - **A11.1 Runtime mipmap/LOD tiers and `Building.prewarm()`.** Texture quality tiers
   downsize texture mips on Low/Medium via `Viewport.texture_mipmap_bias` (1.0 / 0.5 /
   0.0 / -0.25) alongside `Viewport.mesh_lod_threshold` (3.5 / 2.0 / 1.0 / 0.75).
@@ -2424,3 +2423,22 @@ second at most.
 `docs/MECH_KAIJU_SPEC_V2_6_COMMS_DESK_TALLY.md`, before the last speed pass, at
 the user's word. The adaptive HUD (4) works on the glass HUD as it is: the
 holographic layers D1 to D3 of v2.5 that it names do not exist.
+
+- **2 (SAM):** the synthesizer is written from scratch after the published
+  method, no SAM code was read or ported (`docs/LICENSE_EXCEPTIONS.md`).
+- **2.4, 2.5 (joined segments, disk cache):** a sentence with a number or a name
+  in it is not glued together from recorded pieces: its *sounds* are joined and
+  the whole is spoken in one breath, which takes a worker 2 to 5 ms a second of
+  speech. So there is nothing worth keeping on disk either; spoken lines stay in
+  a memory cache. Rendered beforehand are the lines that may not come late
+  (tier warning and critical, nothing to fill in).
+- **3.1 (bus):** the radio's filter is a bus of its own ("Radio", into "Voice");
+  the music ducks under "Voice" by a sidechain.
+- **4.4 (H):** the peek key is J, because H has been the field repair since v2.1;
+  on the pad, holding the panel mode shows everything (there is no radial menu).
+- **4.3 (dwell):** the 2 s hold for a band before *more* is shown; less is shown at
+  once, or a blow in the first moment of a band would leave the glass full.
+- **4.2 (extra modes):** no night or thermal vision to take into account (v2.5
+  ended with the glass).
+- **4.1 (fade_group):** left out; the three layers, by each widget's
+  `min_density`, are the groups that fade together.

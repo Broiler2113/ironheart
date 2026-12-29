@@ -429,7 +429,9 @@ func set_music(phase: int) -> void:
 func music_target() -> Vector3:
 	if music_phase < 0 or bank.music_levels.is_empty():
 		return Vector3.ZERO
-	return bank.music_levels[mini(music_phase, bank.music_levels.size() - 1)]
+	var last: int = bank.music_levels.size() - 1
+	# A hectic moment sounds like the next phase (spec v2.6 4.5).
+	return bank.music_levels[mini(music_phase, last)].lerp(bank.music_levels[mini(music_phase + 1, last)], Comms.intensity if music_phase > 0 else 0.0)
 
 
 func music_levels() -> Vector3:
@@ -540,7 +542,6 @@ func _connect_events() -> void:
 	Events.fight_started.connect(func() -> void: set_music(GameState.phase); set_ambience(true); play(&"stinger_start"))
 	Events.fight_won.connect(func() -> void: set_music(-1); play(&"stinger_victory"))
 	Events.fight_lost.connect(func(_r: StringName) -> void: set_music(-1); play(&"mech_destroyed"); play(&"stinger_defeat"))
-	Events.comms.connect(func(_t: String, _d: float) -> void: play(&"radio_static"))
 	Events.building_damaged.connect(_on_building_damaged)
 	Events.power_failure.connect(func(p: Vector3, _r: float) -> void: play_3d(&"power_down", p))
 

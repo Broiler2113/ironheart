@@ -1,0 +1,157 @@
+[gd_resource type="Resource" script_class="VoiceConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/voice/voice_config.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/voice/voice_profile.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/voice/reaction_profile.gd" id="3"]
+
+[sub_resource type="Resource" id="v_operator"]
+script = ExtResource("2")
+id = &"operator"
+tag = "CONTROL"
+knobs = Vector4i(72, 64, 128, 128)
+
+[sub_resource type="Resource" id="v_system"]
+script = ExtResource("2")
+id = &"system"
+tag = "SYSTEM"
+knobs = Vector4i(92, 78, 150, 150)
+radio = false
+
+[sub_resource type="Resource" id="v_mechanic"]
+script = ExtResource("2")
+id = &"mechanic"
+tag = "MECHANIC"
+knobs = Vector4i(82, 72, 110, 105)
+
+[sub_resource type="Resource" id="v_evac"]
+script = ExtResource("2")
+id = &"evac"
+tag = "EVAC CONTROL"
+knobs = Vector4i(72, 72, 110, 135)
+
+[sub_resource type="Resource" id="v_rival"]
+script = ExtResource("2")
+id = &"rival"
+tag = ""
+knobs = Vector4i(100, 82, 132, 150)
+
+[sub_resource type="Resource" id="v_ally"]
+script = ExtResource("2")
+id = &"ally"
+tag = ""
+knobs = Vector4i(82, 66, 128, 128)
+
+[sub_resource type="Resource" id="v_terminal"]
+script = ExtResource("2")
+id = &"terminal"
+tag = "TERMINAL"
+knobs = Vector4i(92, 78, 150, 150)
+radio = false
+
+[sub_resource type="Resource" id="r_calm"]
+script = ExtResource("3")
+id = &"calm"
+knobs = Vector4i(0, 0, 0, 0)
+
+[sub_resource type="Resource" id="r_info"]
+script = ExtResource("3")
+id = &"info"
+knobs = Vector4i(4, 0, 0, 0)
+
+[sub_resource type="Resource" id="r_alert"]
+script = ExtResource("3")
+id = &"alert"
+knobs = Vector4i(10, 6, -5, 0)
+crackle = 0.35
+
+[sub_resource type="Resource" id="r_urgent"]
+script = ExtResource("3")
+id = &"urgent"
+knobs = Vector4i(18, 10, -10, 10)
+crackle = 0.5
+pauses = 0.6
+
+[sub_resource type="Resource" id="r_panic"]
+script = ExtResource("3")
+id = &"panic"
+knobs = Vector4i(28, 16, -15, 15)
+crackle = 0.7
+pauses = 0.4
+dropouts = 0.08
+cut = 0.05
+tremble = 0.25
+
+[sub_resource type="Resource" id="r_critical_fail"]
+script = ExtResource("3")
+id = &"critical_fail"
+knobs = Vector4i(-8, -10, 10, 25)
+crackle = 1.0
+wobble = 1.0
+dropouts = 0.18
+cut = 0.12
+
+[sub_resource type="Resource" id="r_relief"]
+script = ExtResource("3")
+id = &"relief"
+knobs = Vector4i(-6, 4, 8, 0)
+
+[sub_resource type="Resource" id="r_triumph"]
+script = ExtResource("3")
+id = &"triumph"
+knobs = Vector4i(-4, 8, 12, -5)
+echo = 0.35
+
+[sub_resource type="Resource" id="r_taunt"]
+script = ExtResource("3")
+id = &"taunt"
+knobs = Vector4i(-4, -6, 5, 15)
+vowels = 1.35
+drive = 0.35
+
+[sub_resource type="Resource" id="r_countdown"]
+script = ExtResource("3")
+id = &"countdown"
+knobs = Vector4i(0, 0, 0, 0)
+monotone = true
+
+[sub_resource type="Resource" id="r_deadpan"]
+script = ExtResource("3")
+id = &"deadpan"
+knobs = Vector4i(-4, -4, 0, -5)
+monotone = true
+
+[sub_resource type="Resource" id="r_strain"]
+script = ExtResource("3")
+id = &"strain"
+knobs = Vector4i(6, 4, -5, 10)
+tremble = 1.0
+dropouts = 0.12
+crackle = 0.5
+
+[resource]
+script = ExtResource("1")
+voices = Array[ExtResource("2")]([SubResource("v_operator"), SubResource("v_system"), SubResource("v_mechanic"), SubResource("v_evac"), SubResource("v_rival"), SubResource("v_ally"), SubResource("v_terminal")])
+reactions = Array[ExtResource("3")]([SubResource("r_calm"), SubResource("r_info"), SubResource("r_alert"), SubResource("r_urgent"), SubResource("r_panic"), SubResource("r_critical_fail"), SubResource("r_relief"), SubResource("r_triumph"), SubResource("r_taunt"), SubResource("r_countdown"), SubResource("r_deadpan"), SubResource("r_strain")])
+urgency_curve = 1.5
+vary = Vector2i(3, 2)
+patience = 0.4
+cache_mb = 64.0
+words = Dictionary[String, String]({
+"ironheart": "AY1 ER0 N / HH AA2 R T",
+"kaiju": "K AY1 JH UW0",
+"gravemaw": "G R EY1 V / M AO2",
+"skarn": "S K AA1 R N",
+"vorgath": "V AO1 R G AE0 TH",
+"korvan": "K AO1 R V AH0 N",
+"mechcom": "M EH1 K K AA2 M",
+"mech": "M EH1 K",
+"emp": "IY1 EH1 M P IY1",
+"mechs": "M EH1 K S",
+"evac": "IY1 V AE2 K",
+"footfalls": "F UH1 T F AO2 L Z",
+"rockslides": "R AA1 K S L AY2 D Z",
+"overpressure": "OW2 V ER0 P R EH1 SH ER0",
+"rebooting": "R IY0 B UW1 T IH0 NG",
+"callsign": "K AO1 L S AY2 N",
+"spectre": "S P EH1 K T ER0"
+})

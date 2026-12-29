@@ -20,8 +20,8 @@ class _CaptureSub extends ImpactSubscriber:
 
 func test_default_hud_density_and_accessibility_presets() -> void:
 	var fresh_settings: Node = (Settings.get_script() as GDScript).new() as Node
-	assert_eq(int(fresh_settings.get(&"hud_density")), Settings.HudDensity.FULL_ANALYSIS,
-		"default HUD density is Full Analysis (spec v2.1 section 8)")
+	assert_eq(int(fresh_settings.get(&"hud_density")), Settings.HudDensity.ADAPTIVE,
+		"the HUD adapts by default (spec v2.6 4.1)")
 	fresh_settings.free()
 
 	assert_lte(ImpactDirector.config.max_flashes_per_sec, 3,

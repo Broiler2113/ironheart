@@ -12,6 +12,8 @@ var mech_damage: Dictionary = {}  ## attack in progress -> damage taken
 
 
 func run() -> void:
+	if OS.has_environment("BOT_TRACE"):
+		Events.comms.connect(func(text: String, sec: float) -> void: print("  say t=%.1f (%.1f s, %.2f) %s" % [GameState.fight_time, sec, Comms.intensity, text]))
 	timeout_sec = 1500.0
 	seed(20261213)
 	arena.monster.ai.brain.rng.seed = 7

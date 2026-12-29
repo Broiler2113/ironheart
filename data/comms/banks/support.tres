@@ -1,0 +1,376 @@
+[gd_resource type="Resource" script_class="CommsBank" format=3]
+
+[ext_resource type="Script" path="res://scripts/comms/comms_bank.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/comms/comms_event.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/comms/comms_line.gd" id="3"]
+
+[sub_resource type="Resource" id="support_called_0"]
+script = ExtResource("3")
+text = "Copy. {support}, inbound."
+
+[sub_resource type="Resource" id="support_called_1"]
+script = ExtResource("3")
+text = "Request received. {support} is on the way."
+
+[sub_resource type="Resource" id="support_called_2"]
+script = ExtResource("3")
+text = "Fire mission confirmed. Stand by for {support}."
+
+[sub_resource type="Resource" id="support_called_3"]
+script = ExtResource("3")
+text = "{support}, approved. Two minutes of paper work, ten seconds of flight."
+
+[sub_resource type="Resource" id="support_called"]
+script = ExtResource("2")
+id = &"support_called"
+tier = 2
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.4
+cooldown_group = &"call"
+cooldown = 4.0
+lines = Array[ExtResource("3")]([SubResource("support_called_0"), SubResource("support_called_1"), SubResource("support_called_2"), SubResource("support_called_3")])
+
+[sub_resource type="Resource" id="support_inbound_0"]
+script = ExtResource("3")
+text = "{callsign} here. I have your marker."
+
+[sub_resource type="Resource" id="support_inbound_1"]
+script = ExtResource("3")
+text = "This is {callsign}. Starting now."
+
+[sub_resource type="Resource" id="support_inbound_2"]
+script = ExtResource("3")
+text = "{callsign}, on approach. Keep it busy for me."
+
+[sub_resource type="Resource" id="support_inbound_3"]
+script = ExtResource("3")
+text = "Ironheart, {callsign}. Point me at the big one."
+
+[sub_resource type="Resource" id="support_inbound"]
+script = ExtResource("2")
+id = &"support_inbound"
+tier = 2
+character = &"ally"
+reaction = &"info"
+urgency_min = 0.5
+urgency_max = 0.5
+cooldown_group = &"flight"
+cooldown = 6.0
+lines = Array[ExtResource("3")]([SubResource("support_inbound_0"), SubResource("support_inbound_1"), SubResource("support_inbound_2"), SubResource("support_inbound_3")])
+
+[sub_resource type="Resource" id="danger_close_0"]
+script = ExtResource("3")
+text = "Danger close! Keep your head down!"
+short = "Danger close!"
+
+[sub_resource type="Resource" id="danger_close_1"]
+script = ExtResource("3")
+text = "You are too near the marker, Ironheart! Move!"
+short = "Move off the marker!"
+
+[sub_resource type="Resource" id="danger_close_2"]
+script = ExtResource("3")
+text = "Rounds out, and you are in the ring!"
+short = "You are in the ring!"
+
+[sub_resource type="Resource" id="danger_close"]
+script = ExtResource("2")
+id = &"danger_close"
+tier = 3
+character = &"ally"
+reaction = &"urgent"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"flight"
+cooldown = 8.0
+lines = Array[ExtResource("3")]([SubResource("danger_close_0"), SubResource("danger_close_1"), SubResource("danger_close_2")])
+
+[sub_resource type="Resource" id="support_hit_0"]
+script = ExtResource("3")
+text = "Good effect on target!"
+
+[sub_resource type="Resource" id="support_hit_1"]
+script = ExtResource("3")
+text = "Direct hit. {callsign}, out."
+
+[sub_resource type="Resource" id="support_hit_2"]
+script = ExtResource("3")
+text = "That got its attention."
+
+[sub_resource type="Resource" id="support_hit_3"]
+script = ExtResource("3")
+text = "Payload delivered."
+
+[sub_resource type="Resource" id="support_hit"]
+script = ExtResource("2")
+id = &"support_hit"
+character = &"ally"
+reaction = &"triumph"
+urgency_min = 0.7
+urgency_max = 0.95
+cooldown_group = &"flight"
+cooldown = 8.0
+lines = Array[ExtResource("3")]([SubResource("support_hit_0"), SubResource("support_hit_1"), SubResource("support_hit_2"), SubResource("support_hit_3")])
+
+[sub_resource type="Resource" id="support_lost_0"]
+script = ExtResource("3")
+text = "{callsign} is hit! Punching out!"
+conditions = Dictionary[StringName, String]({
+&"carrier": "aircraft"
+})
+
+[sub_resource type="Resource" id="support_lost_1"]
+script = ExtResource("3")
+text = "I am losing her! Ejecting!"
+conditions = Dictionary[StringName, String]({
+&"carrier": "aircraft"
+})
+
+[sub_resource type="Resource" id="support_lost_2"]
+script = ExtResource("3")
+text = "It swatted me! {callsign}, bailing out!"
+conditions = Dictionary[StringName, String]({
+&"carrier": "aircraft"
+})
+
+[sub_resource type="Resource" id="support_lost_3"]
+script = ExtResource("3")
+text = "Feed is gone. {callsign} is down."
+conditions = Dictionary[StringName, String]({
+&"carrier": "drone"
+})
+
+[sub_resource type="Resource" id="support_lost_4"]
+script = ExtResource("3")
+text = "It took my drone right out of the air!"
+conditions = Dictionary[StringName, String]({
+&"carrier": "drone"
+})
+
+[sub_resource type="Resource" id="support_lost_5"]
+script = ExtResource("3")
+text = "No picture from the drone. Sorry, Ironheart."
+conditions = Dictionary[StringName, String]({
+&"carrier": "drone"
+})
+
+[sub_resource type="Resource" id="support_lost"]
+script = ExtResource("2")
+id = &"support_lost"
+tier = 2
+character = &"ally"
+reaction = &"critical_fail"
+urgency_min = 0.9
+urgency_max = 0.9
+cooldown_group = &"flight"
+cooldown = 8.0
+lines = Array[ExtResource("3")]([SubResource("support_lost_0"), SubResource("support_lost_1"), SubResource("support_lost_2"), SubResource("support_lost_3"), SubResource("support_lost_4"), SubResource("support_lost_5")])
+
+[sub_resource type="Resource" id="supply_drop_0"]
+script = ExtResource("3")
+text = "Crate is on the ground. Fresh washer fluid and spare parts."
+
+[sub_resource type="Resource" id="supply_drop_1"]
+script = ExtResource("3")
+text = "Supply drop has landed. Go and get it."
+
+[sub_resource type="Resource" id="supply_drop_2"]
+script = ExtResource("3")
+text = "Your parcel is down. Mind the parachute."
+
+[sub_resource type="Resource" id="supply_drop"]
+script = ExtResource("2")
+id = &"supply_drop"
+tier = 2
+character = &"mechanic"
+reaction = &"info"
+urgency_min = 0.5
+urgency_max = 0.5
+cooldown_group = &"flight"
+cooldown = 10.0
+lines = Array[ExtResource("3")]([SubResource("supply_drop_0"), SubResource("supply_drop_1"), SubResource("supply_drop_2")])
+
+[sub_resource type="Resource" id="support_ready_0"]
+script = ExtResource("3")
+text = "Support is ready again, if you want it."
+
+[sub_resource type="Resource" id="support_ready_1"]
+script = ExtResource("3")
+text = "Batteries reloaded. Just call."
+
+[sub_resource type="Resource" id="support_ready_2"]
+script = ExtResource("3")
+text = "The air wing is asking if you forgot about them."
+
+[sub_resource type="Resource" id="support_ready"]
+script = ExtResource("2")
+id = &"support_ready"
+tier = 0
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.2
+urgency_max = 0.45
+cooldown_group = &"call"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("support_ready_0"), SubResource("support_ready_1"), SubResource("support_ready_2")])
+
+[sub_resource type="Resource" id="squad_0"]
+script = ExtResource("3")
+text = "{count} hostile mechs in the sector. Pick your fights."
+
+[sub_resource type="Resource" id="squad_1"]
+script = ExtResource("3")
+text = "I count {count} machines. They will try to get around you."
+
+[sub_resource type="Resource" id="squad_2"]
+script = ExtResource("3")
+text = "Enemy lance ahead. {count} contacts."
+short = "{count} contacts!"
+
+[sub_resource type="Resource" id="squad"]
+script = ExtResource("2")
+id = &"squad"
+tier = 3
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.6
+urgency_max = 0.6
+cooldown_group = &"squad"
+cooldown = 20.0
+lines = Array[ExtResource("3")]([SubResource("squad_0"), SubResource("squad_1"), SubResource("squad_2")])
+
+[sub_resource type="Resource" id="lock_0"]
+script = ExtResource("3")
+text = "Enemy lock."
+
+[sub_resource type="Resource" id="lock_1"]
+script = ExtResource("3")
+text = "Warning. You are being targeted."
+
+[sub_resource type="Resource" id="lock_2"]
+script = ExtResource("3")
+text = "Missile lock detected. Break line of sight."
+short = "Missile lock."
+
+[sub_resource type="Resource" id="lock"]
+script = ExtResource("2")
+id = &"lock"
+tier = 3
+character = &"system"
+reaction = &"alert"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"lock"
+cooldown = 12.0
+lines = Array[ExtResource("3")]([SubResource("lock_0"), SubResource("lock_1"), SubResource("lock_2")])
+
+[sub_resource type="Resource" id="hostile_support_0"]
+script = ExtResource("3")
+text = "They are calling in a strike on you! Move!"
+short = "Strike incoming!"
+
+[sub_resource type="Resource" id="hostile_support_1"]
+script = ExtResource("3")
+text = "Smoke on your position. That is a target marker!"
+short = "Get off the smoke!"
+
+[sub_resource type="Resource" id="hostile_support_2"]
+script = ExtResource("3")
+text = "Hostile artillery. Get out of there!"
+short = "Artillery!"
+
+[sub_resource type="Resource" id="hostile_support"]
+script = ExtResource("2")
+id = &"hostile_support"
+tier = 3
+character = &"operator"
+reaction = &"urgent"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"lock"
+cooldown = 15.0
+lines = Array[ExtResource("3")]([SubResource("hostile_support_0"), SubResource("hostile_support_1"), SubResource("hostile_support_2")])
+
+[sub_resource type="Resource" id="hostile_hit_0"]
+script = ExtResource("3")
+text = "Its arm is off. One gun less."
+
+[sub_resource type="Resource" id="hostile_hit_1"]
+script = ExtResource("3")
+text = "That machine is limping."
+
+[sub_resource type="Resource" id="hostile_hit_2"]
+script = ExtResource("3")
+text = "You opened its armor. Keep on it."
+
+[sub_resource type="Resource" id="hostile_hit"]
+script = ExtResource("2")
+id = &"hostile_hit"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.5
+urgency_max = 0.75
+cooldown_group = &"hostile"
+cooldown = 15.0
+lines = Array[ExtResource("3")]([SubResource("hostile_hit_0"), SubResource("hostile_hit_1"), SubResource("hostile_hit_2")])
+
+[sub_resource type="Resource" id="hostile_down_0"]
+script = ExtResource("3")
+text = "Hostile machine is down."
+
+[sub_resource type="Resource" id="hostile_down_1"]
+script = ExtResource("3")
+text = "One less. {count} to go."
+conditions = Dictionary[StringName, String]({
+&"more": "1"
+})
+
+[sub_resource type="Resource" id="hostile_down_2"]
+script = ExtResource("3")
+text = "Scratch one mech. Good shooting."
+
+[sub_resource type="Resource" id="hostile_down_3"]
+script = ExtResource("3")
+text = "That one is scrap. Check your six."
+
+[sub_resource type="Resource" id="hostile_down"]
+script = ExtResource("2")
+id = &"hostile_down"
+tier = 2
+character = &"operator"
+reaction = &"triumph"
+urgency_min = 0.6
+urgency_max = 0.6
+cooldown_group = &"hostile"
+cooldown = 5.0
+lines = Array[ExtResource("3")]([SubResource("hostile_down_0"), SubResource("hostile_down_1"), SubResource("hostile_down_2"), SubResource("hostile_down_3")])
+
+[sub_resource type="Resource" id="hostile_ejected_0"]
+script = ExtResource("3")
+text = "Hostile pilot has ejected. The machine is yours."
+
+[sub_resource type="Resource" id="hostile_ejected_1"]
+script = ExtResource("3")
+text = "Pilot is out. Leave the capsule, take the parts."
+
+[sub_resource type="Resource" id="hostile_ejected_2"]
+script = ExtResource("3")
+text = "They bailed. That machine is out of the fight."
+
+[sub_resource type="Resource" id="hostile_ejected"]
+script = ExtResource("2")
+id = &"hostile_ejected"
+tier = 2
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.5
+urgency_max = 0.5
+cooldown_group = &"hostile"
+cooldown = 5.0
+lines = Array[ExtResource("3")]([SubResource("hostile_ejected_0"), SubResource("hostile_ejected_1"), SubResource("hostile_ejected_2")])
+
+[resource]
+script = ExtResource("1")
+events = Array[ExtResource("2")]([SubResource("support_called"), SubResource("support_inbound"), SubResource("danger_close"), SubResource("support_hit"), SubResource("support_lost"), SubResource("supply_drop"), SubResource("support_ready"), SubResource("squad"), SubResource("lock"), SubResource("hostile_support"), SubResource("hostile_hit"), SubResource("hostile_down"), SubResource("hostile_ejected")])

@@ -1,0 +1,859 @@
+[gd_resource type="Resource" script_class="CommsBank" format=3]
+
+[ext_resource type="Script" path="res://scripts/comms/comms_bank.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/comms/comms_event.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/comms/comms_line.gd" id="3"]
+
+[sub_resource type="Resource" id="weather_blizzard_0"]
+script = ExtResource("3")
+text = "Blizzard front closing in. Visibility will drop to nothing."
+
+[sub_resource type="Resource" id="weather_blizzard_1"]
+script = ExtResource("3")
+text = "Snow and wind, and a lot of both. Trust your radar."
+
+[sub_resource type="Resource" id="weather_blizzard_2"]
+script = ExtResource("3")
+text = "Heavy blizzard in a minute. Turn your heating on."
+
+[sub_resource type="Resource" id="weather_blizzard"]
+script = ExtResource("2")
+id = &"weather_blizzard"
+tier = 2
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.4
+urgency_max = 0.4
+cooldown_group = &"weather"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("weather_blizzard_0"), SubResource("weather_blizzard_1"), SubResource("weather_blizzard_2")])
+
+[sub_resource type="Resource" id="weather_clear_0"]
+script = ExtResource("3")
+text = "Weather is clearing up over the district."
+
+[sub_resource type="Resource" id="weather_clear_1"]
+script = ExtResource("3")
+text = "Skies are opening. You will see it coming now."
+
+[sub_resource type="Resource" id="weather_clear_2"]
+script = ExtResource("3")
+text = "Good news from the weather desk. It is clearing."
+
+[sub_resource type="Resource" id="weather_clear"]
+script = ExtResource("2")
+id = &"weather_clear"
+character = &"operator"
+reaction = &"relief"
+urgency_min = 0.4
+urgency_max = 0.65
+cooldown_group = &"weather"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("weather_clear_0"), SubResource("weather_clear_1"), SubResource("weather_clear_2")])
+
+[sub_resource type="Resource" id="weather_fog_0"]
+script = ExtResource("3")
+text = "Fog bank rolling in. Sensors will lose it past a couple of hundred meters."
+
+[sub_resource type="Resource" id="weather_fog_1"]
+script = ExtResource("3")
+text = "Fog is coming down. Keep it close, or lose it."
+
+[sub_resource type="Resource" id="weather_fog_2"]
+script = ExtResource("3")
+text = "You will be fighting in soup shortly."
+
+[sub_resource type="Resource" id="weather_fog"]
+script = ExtResource("2")
+id = &"weather_fog"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.65
+cooldown_group = &"weather"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("weather_fog_0"), SubResource("weather_fog_1"), SubResource("weather_fog_2")])
+
+[sub_resource type="Resource" id="weather_heat_wave_0"]
+script = ExtResource("3")
+text = "Temperatures are spiking. Watch your heat, Ironheart."
+
+[sub_resource type="Resource" id="weather_heat_wave_1"]
+script = ExtResource("3")
+text = "Heat wave over the sector. Your cooling will suffer."
+
+[sub_resource type="Resource" id="weather_heat_wave_2"]
+script = ExtResource("3")
+text = "It is going to get hot. Fire in short bursts."
+
+[sub_resource type="Resource" id="weather_heat_wave"]
+script = ExtResource("2")
+id = &"weather_heat_wave"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.65
+cooldown_group = &"weather"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("weather_heat_wave_0"), SubResource("weather_heat_wave_1"), SubResource("weather_heat_wave_2")])
+
+[sub_resource type="Resource" id="weather_overcast_0"]
+script = ExtResource("3")
+text = "Cloud cover moving over the district."
+
+[sub_resource type="Resource" id="weather_overcast_1"]
+script = ExtResource("3")
+text = "Sky is closing up. Nothing serious yet."
+
+[sub_resource type="Resource" id="weather_overcast_2"]
+script = ExtResource("3")
+text = "Grey skies from here on."
+
+[sub_resource type="Resource" id="weather_overcast"]
+script = ExtResource("2")
+id = &"weather_overcast"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.3
+urgency_max = 0.55
+cooldown_group = &"weather"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("weather_overcast_0"), SubResource("weather_overcast_1"), SubResource("weather_overcast_2")])
+
+[sub_resource type="Resource" id="weather_rain_0"]
+script = ExtResource("3")
+text = "Rain incoming. Shock rounds will bite harder, fires will not."
+
+[sub_resource type="Resource" id="weather_rain_1"]
+script = ExtResource("3")
+text = "Rain in a minute. Wipers, Ironheart."
+
+[sub_resource type="Resource" id="weather_rain_2"]
+script = ExtResource("3")
+text = "Wet streets ahead. Good for shock weapons."
+
+[sub_resource type="Resource" id="weather_rain"]
+script = ExtResource("2")
+id = &"weather_rain"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.65
+cooldown_group = &"weather"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("weather_rain_0"), SubResource("weather_rain_1"), SubResource("weather_rain_2")])
+
+[sub_resource type="Resource" id="weather_snow_0"]
+script = ExtResource("3")
+text = "Snow is coming. Watch your footing."
+
+[sub_resource type="Resource" id="weather_snow_1"]
+script = ExtResource("3")
+text = "Snowfall over the district soon."
+
+[sub_resource type="Resource" id="weather_snow_2"]
+script = ExtResource("3")
+text = "First flakes on the way. Mind the glass."
+
+[sub_resource type="Resource" id="weather_snow"]
+script = ExtResource("2")
+id = &"weather_snow"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.3
+urgency_max = 0.55
+cooldown_group = &"weather"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("weather_snow_0"), SubResource("weather_snow_1"), SubResource("weather_snow_2")])
+
+[sub_resource type="Resource" id="weather_storm_0"]
+script = ExtResource("3")
+text = "Storm cell inbound. Expect lightning on the high ground, and on you."
+
+[sub_resource type="Resource" id="weather_storm_1"]
+script = ExtResource("3")
+text = "Thunderstorm closing in. Stay off the rooftops."
+
+[sub_resource type="Resource" id="weather_storm_2"]
+script = ExtResource("3")
+text = "Heavy weather. Lightning likes tall things, Ironheart."
+
+[sub_resource type="Resource" id="weather_storm"]
+script = ExtResource("2")
+id = &"weather_storm"
+tier = 2
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.5
+urgency_max = 0.5
+cooldown_group = &"weather"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("weather_storm_0"), SubResource("weather_storm_1"), SubResource("weather_storm_2")])
+
+[sub_resource type="Resource" id="weather_ash_0"]
+script = ExtResource("3")
+text = "Ash fall incoming. Your vents will clog."
+
+[sub_resource type="Resource" id="weather_ash_1"]
+script = ExtResource("3")
+text = "The sky is coming down grey. Keep the wipers ready."
+
+[sub_resource type="Resource" id="weather_ash_2"]
+script = ExtResource("3")
+text = "Ash cloud over the sector. Cooling will get worse."
+
+[sub_resource type="Resource" id="weather_ash"]
+script = ExtResource("2")
+id = &"weather_ash"
+tier = 2
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.4
+urgency_max = 0.4
+cooldown_group = &"weather"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("weather_ash_0"), SubResource("weather_ash_1"), SubResource("weather_ash_2")])
+
+[sub_resource type="Resource" id="weather_sandstorm_0"]
+script = ExtResource("3")
+text = "Sandstorm inbound. Sensors will be half blind."
+
+[sub_resource type="Resource" id="weather_sandstorm_1"]
+script = ExtResource("3")
+text = "Wall of sand to the west. Brace for it."
+
+[sub_resource type="Resource" id="weather_sandstorm_2"]
+script = ExtResource("3")
+text = "Sand in the air shortly. It will scratch your glass."
+
+[sub_resource type="Resource" id="weather_sandstorm"]
+script = ExtResource("2")
+id = &"weather_sandstorm"
+tier = 2
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.5
+urgency_max = 0.5
+cooldown_group = &"weather"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("weather_sandstorm_0"), SubResource("weather_sandstorm_1"), SubResource("weather_sandstorm_2")])
+
+[sub_resource type="Resource" id="lightning_0"]
+script = ExtResource("3")
+text = "Lightning, close by!"
+short = "Lightning!"
+
+[sub_resource type="Resource" id="lightning_1"]
+script = ExtResource("3")
+text = "That one was near you, Ironheart."
+
+[sub_resource type="Resource" id="lightning_2"]
+script = ExtResource("3")
+text = "Strike on the grid. Keep low."
+
+[sub_resource type="Resource" id="lightning"]
+script = ExtResource("2")
+id = &"lightning"
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.6
+urgency_max = 0.85
+cooldown_group = &"strike"
+cooldown = 45.0
+lines = Array[ExtResource("3")]([SubResource("lightning_0"), SubResource("lightning_1"), SubResource("lightning_2")])
+
+[sub_resource type="Resource" id="collapse_0"]
+script = ExtResource("3")
+text = "Structure coming down. Watch your head."
+short = "Watch your head!"
+conditions = Dictionary[StringName, String]({
+&"near": "1"
+})
+
+[sub_resource type="Resource" id="collapse_1"]
+script = ExtResource("3")
+text = "Building collapse in your area."
+short = "Building collapse!"
+
+[sub_resource type="Resource" id="collapse_2"]
+script = ExtResource("3")
+text = "That tower is going!"
+short = "Tower going!"
+
+[sub_resource type="Resource" id="collapse_3"]
+script = ExtResource("3")
+text = "There goes the block. Mind the dust."
+
+[sub_resource type="Resource" id="collapse_4"]
+script = ExtResource("3")
+text = "High rise failing, right beside you."
+short = "High rise failing!"
+conditions = Dictionary[StringName, String]({
+&"near": "1"
+})
+
+[sub_resource type="Resource" id="collapse"]
+script = ExtResource("2")
+id = &"collapse"
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.6
+urgency_max = 0.85
+cooldown_group = &"collapse"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("collapse_0"), SubResource("collapse_1"), SubResource("collapse_2"), SubResource("collapse_3"), SubResource("collapse_4")])
+
+[sub_resource type="Resource" id="dust_0"]
+script = ExtResource("3")
+text = "Visibility reduced by dust."
+
+[sub_resource type="Resource" id="dust_1"]
+script = ExtResource("3")
+text = "Airborne debris. Optics limited."
+
+[sub_resource type="Resource" id="dust_2"]
+script = ExtResource("3")
+text = "Dust cloud. Switch to instruments."
+
+[sub_resource type="Resource" id="dust"]
+script = ExtResource("2")
+id = &"dust"
+tier = 0
+character = &"system"
+reaction = &"deadpan"
+urgency_min = 0.5
+urgency_max = 0.75
+cooldown_group = &"collapse"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("dust_0"), SubResource("dust_1"), SubResource("dust_2")])
+
+[sub_resource type="Resource" id="hazard_0"]
+script = ExtResource("3")
+text = "Secondary explosions! Keep it near the fuel."
+
+[sub_resource type="Resource" id="hazard_1"]
+script = ExtResource("3")
+text = "Good. It felt that."
+
+[sub_resource type="Resource" id="hazard_2"]
+script = ExtResource("3")
+text = "Hazard detonation. Check your distance."
+
+[sub_resource type="Resource" id="hazard_3"]
+script = ExtResource("3")
+text = "That tank did half the work for you."
+
+[sub_resource type="Resource" id="hazard"]
+script = ExtResource("2")
+id = &"hazard"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.6
+urgency_max = 0.85
+cooldown_group = &"hazard"
+cooldown = 45.0
+lines = Array[ExtResource("3")]([SubResource("hazard_0"), SubResource("hazard_1"), SubResource("hazard_2"), SubResource("hazard_3")])
+
+[sub_resource type="Resource" id="fires_0"]
+script = ExtResource("3")
+text = "Fires are spreading through the district."
+
+[sub_resource type="Resource" id="fires_1"]
+script = ExtResource("3")
+text = "Half the block is burning. Watch your heat."
+
+[sub_resource type="Resource" id="fires_2"]
+script = ExtResource("3")
+text = "The fire is moving with the wind. So should you."
+
+[sub_resource type="Resource" id="fires"]
+script = ExtResource("2")
+id = &"fires"
+character = &"operator"
+reaction = &"alert"
+urgency_min = 0.4
+urgency_max = 0.65
+cooldown_group = &"fire"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("fires_0"), SubResource("fires_1"), SubResource("fires_2")])
+
+[sub_resource type="Resource" id="blackout_0"]
+script = ExtResource("3")
+text = "Substation is gone. The district is dark."
+
+[sub_resource type="Resource" id="blackout_1"]
+script = ExtResource("3")
+text = "Grid failure in your sector. Use your headlights."
+
+[sub_resource type="Resource" id="blackout_2"]
+script = ExtResource("3")
+text = "Power is out in the whole block."
+
+[sub_resource type="Resource" id="blackout"]
+script = ExtResource("2")
+id = &"blackout"
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.65
+cooldown_group = &"grid"
+cooldown = 45.0
+lines = Array[ExtResource("3")]([SubResource("blackout_0"), SubResource("blackout_1"), SubResource("blackout_2")])
+
+[sub_resource type="Resource" id="dam_breach_0"]
+script = ExtResource("3")
+text = "The dam is breached! Flood water is coming down the valley!"
+short = "The dam is breached!"
+
+[sub_resource type="Resource" id="dam_breach_1"]
+script = ExtResource("3")
+text = "The dam is gone! Get to high ground, Ironheart!"
+short = "The dam is gone!"
+
+[sub_resource type="Resource" id="dam_breach"]
+script = ExtResource("2")
+id = &"dam_breach"
+tier = 3
+character = &"operator"
+reaction = &"panic"
+urgency_min = 0.9
+urgency_max = 0.9
+cooldown_group = &"flood"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("dam_breach_0"), SubResource("dam_breach_1")])
+
+[sub_resource type="Resource" id="eruption_0"]
+script = ExtResource("3")
+text = "Seismic spike under a vent. It is going to blow."
+short = "Vent is going to blow!"
+
+[sub_resource type="Resource" id="eruption_1"]
+script = ExtResource("3")
+text = "Pressure rising under the crust. Get clear of the vents!"
+short = "Clear the vents!"
+
+[sub_resource type="Resource" id="eruption_2"]
+script = ExtResource("3")
+text = "Ground is swelling near you. Move!"
+short = "Ground is swelling!"
+
+[sub_resource type="Resource" id="eruption"]
+script = ExtResource("2")
+id = &"eruption"
+tier = 3
+character = &"operator"
+reaction = &"urgent"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"quake"
+cooldown = 15.0
+lines = Array[ExtResource("3")]([SubResource("eruption_0"), SubResource("eruption_1"), SubResource("eruption_2")])
+
+[sub_resource type="Resource" id="avalanche_0"]
+script = ExtResource("3")
+text = "Slope is coming down! Get off the mountain side!"
+short = "Avalanche!"
+
+[sub_resource type="Resource" id="avalanche_1"]
+script = ExtResource("3")
+text = "Avalanche! Move, Ironheart!"
+
+[sub_resource type="Resource" id="avalanche_2"]
+script = ExtResource("3")
+text = "The whole face is sliding!"
+
+[sub_resource type="Resource" id="avalanche"]
+script = ExtResource("2")
+id = &"avalanche"
+tier = 3
+character = &"operator"
+reaction = &"urgent"
+urgency_min = 0.8
+urgency_max = 0.8
+cooldown_group = &"quake"
+cooldown = 20.0
+lines = Array[ExtResource("3")]([SubResource("avalanche_0"), SubResource("avalanche_1"), SubResource("avalanche_2")])
+
+[sub_resource type="Resource" id="ice_0"]
+script = ExtResource("3")
+text = "Ice is cracking under you."
+
+[sub_resource type="Resource" id="ice_1"]
+script = ExtResource("3")
+text = "Warning. Surface will not hold."
+
+[sub_resource type="Resource" id="ice_2"]
+script = ExtResource("3")
+text = "Ice failure. Move to solid ground."
+
+[sub_resource type="Resource" id="ice"]
+script = ExtResource("2")
+id = &"ice"
+tier = 2
+character = &"system"
+reaction = &"alert"
+urgency_min = 0.7
+urgency_max = 0.7
+cooldown_group = &"quake"
+cooldown = 20.0
+lines = Array[ExtResource("3")]([SubResource("ice_0"), SubResource("ice_1"), SubResource("ice_2")])
+
+[sub_resource type="Resource" id="water_0"]
+script = ExtResource("3")
+text = "Water at the hips. Speed reduced."
+
+[sub_resource type="Resource" id="water_1"]
+script = ExtResource("3")
+text = "Wading. Cooling improved."
+
+[sub_resource type="Resource" id="water_2"]
+script = ExtResource("3")
+text = "You are in deep water."
+
+[sub_resource type="Resource" id="water"]
+script = ExtResource("2")
+id = &"water"
+tier = 0
+character = &"system"
+reaction = &"deadpan"
+urgency_min = 0.5
+urgency_max = 0.75
+cooldown_group = &"quake"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("water_0"), SubResource("water_1"), SubResource("water_2")])
+
+[sub_resource type="Resource" id="convoy_near_0"]
+script = ExtResource("3")
+text = "There is still traffic on the avenue. Please mind your step."
+
+[sub_resource type="Resource" id="convoy_near_1"]
+script = ExtResource("3")
+text = "Evac Control. Shelter two is open, people are moving underground."
+
+[sub_resource type="Resource" id="convoy_near_2"]
+script = ExtResource("3")
+text = "We have crowds on the west side. Take the fight east if you can."
+
+[sub_resource type="Resource" id="convoy_near_3"]
+script = ExtResource("3")
+text = "Loudspeakers are on. The streets are emptying."
+
+[sub_resource type="Resource" id="convoy_near_4"]
+script = ExtResource("3")
+text = "We are keeping the bridge open as long as we can."
+
+[sub_resource type="Resource" id="convoy_near"]
+script = ExtResource("2")
+id = &"convoy_near"
+tier = 0
+character = &"evac"
+reaction = &"info"
+urgency_min = 0.3
+urgency_max = 0.55
+cooldown_group = &"street"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("convoy_near_0"), SubResource("convoy_near_1"), SubResource("convoy_near_2"), SubResource("convoy_near_3"), SubResource("convoy_near_4")])
+
+[sub_resource type="Resource" id="frost_0"]
+script = ExtResource("3")
+text = "Frost on the glass. Use the heater."
+
+[sub_resource type="Resource" id="frost_1"]
+script = ExtResource("3")
+text = "You are icing up. Defrost is on the left panel."
+
+[sub_resource type="Resource" id="frost_2"]
+script = ExtResource("3")
+text = "That is ice on your windshield. Heat it, do not scrape it."
+
+[sub_resource type="Resource" id="frost"]
+script = ExtResource("2")
+id = &"frost"
+character = &"mechanic"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.65
+cooldown_group = &"care"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("frost_0"), SubResource("frost_1"), SubResource("frost_2")])
+
+[sub_resource type="Resource" id="washer_empty_0"]
+script = ExtResource("3")
+text = "Washer tank is empty. You will have to live with it."
+
+[sub_resource type="Resource" id="washer_empty_1"]
+script = ExtResource("3")
+text = "No more washer fluid. A supply drop would fix that."
+
+[sub_resource type="Resource" id="washer_empty_2"]
+script = ExtResource("3")
+text = "Tank is dry. Leave the wipers off, or they will scratch."
+
+[sub_resource type="Resource" id="washer_empty"]
+script = ExtResource("2")
+id = &"washer_empty"
+character = &"mechanic"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.65
+cooldown_group = &"care"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("washer_empty_0"), SubResource("washer_empty_1"), SubResource("washer_empty_2")])
+
+[sub_resource type="Resource" id="acid_etching_0"]
+script = ExtResource("3")
+text = "Acid is eating the glass. Wash it off, quick."
+
+[sub_resource type="Resource" id="acid_etching_1"]
+script = ExtResource("3")
+text = "That stuff is etching your windshield. Rinse it!"
+
+[sub_resource type="Resource" id="acid_etching_2"]
+script = ExtResource("3")
+text = "Acid on the pane. Spray it now or see it forever."
+
+[sub_resource type="Resource" id="acid_etching"]
+script = ExtResource("2")
+id = &"acid_etching"
+character = &"mechanic"
+reaction = &"alert"
+urgency_min = 0.5
+urgency_max = 0.75
+cooldown_group = &"care"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("acid_etching_0"), SubResource("acid_etching_1"), SubResource("acid_etching_2")])
+
+[sub_resource type="Resource" id="wiper_worn_0"]
+script = ExtResource("3")
+text = "Your blades are worn. I will change them tonight."
+
+[sub_resource type="Resource" id="wiper_worn_1"]
+script = ExtResource("3")
+text = "Those wipers are finished. Go easy on them."
+
+[sub_resource type="Resource" id="wiper_worn_2"]
+script = ExtResource("3")
+text = "Rubber is gone on the wipers. It will scratch."
+
+[sub_resource type="Resource" id="wiper_worn"]
+script = ExtResource("2")
+id = &"wiper_worn"
+character = &"mechanic"
+reaction = &"info"
+urgency_min = 0.3
+urgency_max = 0.55
+cooldown_group = &"care"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("wiper_worn_0"), SubResource("wiper_worn_1"), SubResource("wiper_worn_2")])
+
+[sub_resource type="Resource" id="wiper_broken_0"]
+script = ExtResource("3")
+text = "Wiper arm is broken. Use the heater and the washer."
+
+[sub_resource type="Resource" id="wiper_broken_1"]
+script = ExtResource("3")
+text = "You lost a wiper. Bring me back the rest, will you."
+
+[sub_resource type="Resource" id="wiper_broken_2"]
+script = ExtResource("3")
+text = "Wiper is off. Do not ask me how."
+
+[sub_resource type="Resource" id="wiper_broken"]
+script = ExtResource("2")
+id = &"wiper_broken"
+character = &"mechanic"
+reaction = &"alert"
+urgency_min = 0.4
+urgency_max = 0.65
+cooldown_group = &"care"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("wiper_broken_0"), SubResource("wiper_broken_1"), SubResource("wiper_broken_2")])
+
+[sub_resource type="Resource" id="glass_blind_0"]
+script = ExtResource("3")
+text = "You cannot see a thing like that. Wipers, pilot."
+
+[sub_resource type="Resource" id="glass_blind_1"]
+script = ExtResource("3")
+text = "Clean your glass before you walk into something."
+
+[sub_resource type="Resource" id="glass_blind_2"]
+script = ExtResource("3")
+text = "That windshield is a disgrace. Wash it."
+
+[sub_resource type="Resource" id="glass_blind"]
+script = ExtResource("2")
+id = &"glass_blind"
+character = &"mechanic"
+reaction = &"info"
+urgency_min = 0.5
+urgency_max = 0.75
+cooldown_group = &"care"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("glass_blind_0"), SubResource("glass_blind_1"), SubResource("glass_blind_2")])
+
+[sub_resource type="Resource" id="glass_clear_0"]
+script = ExtResource("3")
+text = "There you go. Clear as day."
+
+[sub_resource type="Resource" id="glass_clear_1"]
+script = ExtResource("3")
+text = "That is better. I can see your face again."
+
+[sub_resource type="Resource" id="glass_clear_2"]
+script = ExtResource("3")
+text = "Good. Keep it like that."
+
+[sub_resource type="Resource" id="glass_clear"]
+script = ExtResource("2")
+id = &"glass_clear"
+tier = 0
+character = &"mechanic"
+reaction = &"relief"
+urgency_min = 0.4
+urgency_max = 0.65
+cooldown_group = &"care"
+cooldown = 60.0
+lines = Array[ExtResource("3")]([SubResource("glass_clear_0"), SubResource("glass_clear_1"), SubResource("glass_clear_2")])
+
+[sub_resource type="Resource" id="mech_flavor_0"]
+script = ExtResource("3")
+text = "Easy on the knees. I only have one spare set."
+
+[sub_resource type="Resource" id="mech_flavor_1"]
+script = ExtResource("3")
+text = "Whatever that noise was, it was not in the manual."
+
+[sub_resource type="Resource" id="mech_flavor_2"]
+script = ExtResource("3")
+text = "I tightened that shoulder this morning. Do not make me look silly."
+
+[sub_resource type="Resource" id="mech_flavor_3"]
+script = ExtResource("3")
+text = "If a red lamp comes on, it is supposed to."
+
+[sub_resource type="Resource" id="mech_flavor_4"]
+script = ExtResource("3")
+text = "You are running rough on the left side. Nothing to worry about. Yet."
+
+[sub_resource type="Resource" id="mech_flavor_5"]
+script = ExtResource("3")
+text = "I put a new seal on the hydraulics. Try to keep it inside."
+
+[sub_resource type="Resource" id="mech_flavor"]
+script = ExtResource("2")
+id = &"mech_flavor"
+tier = 0
+character = &"mechanic"
+reaction = &"info"
+urgency_min = 0.3
+urgency_max = 0.55
+cooldown_group = &"care"
+cooldown = 90.0
+lines = Array[ExtResource("3")]([SubResource("mech_flavor_0"), SubResource("mech_flavor_1"), SubResource("mech_flavor_2"), SubResource("mech_flavor_3"), SubResource("mech_flavor_4"), SubResource("mech_flavor_5")])
+
+[sub_resource type="Resource" id="quiet_0"]
+script = ExtResource("3")
+text = "Take the quiet while it lasts."
+
+[sub_resource type="Resource" id="quiet_1"]
+script = ExtResource("3")
+text = "You are doing fine, Ironheart."
+
+[sub_resource type="Resource" id="quiet_2"]
+script = ExtResource("3")
+text = "Coffee is cold here. In case you wondered."
+
+[sub_resource type="Resource" id="quiet_3"]
+script = ExtResource("3")
+text = "Half of command is watching your feed. No pressure."
+
+[sub_resource type="Resource" id="quiet_4"]
+script = ExtResource("3")
+text = "Seismic is calm. I do not trust it."
+
+[sub_resource type="Resource" id="quiet_5"]
+script = ExtResource("3")
+text = "Check your corners. It is too quiet."
+
+[sub_resource type="Resource" id="quiet"]
+script = ExtResource("2")
+id = &"quiet"
+tier = 0
+character = &"operator"
+reaction = &"calm"
+urgency_min = 0.2
+urgency_max = 0.45
+cooldown_group = &"idle"
+cooldown = 90.0
+lines = Array[ExtResource("3")]([SubResource("quiet_0"), SubResource("quiet_1"), SubResource("quiet_2"), SubResource("quiet_3"), SubResource("quiet_4"), SubResource("quiet_5")])
+
+[sub_resource type="Resource" id="night_0"]
+script = ExtResource("3")
+text = "Dark out there. Follow the street lamps."
+conditions = Dictionary[StringName, String]({
+&"time": "night"
+})
+
+[sub_resource type="Resource" id="night_1"]
+script = ExtResource("3")
+text = "Use your headlights sparingly. It sees them too."
+conditions = Dictionary[StringName, String]({
+&"time": "night"
+})
+
+[sub_resource type="Resource" id="night_2"]
+script = ExtResource("3")
+text = "Night shift again, you and me."
+conditions = Dictionary[StringName, String]({
+&"time": "night"
+})
+
+[sub_resource type="Resource" id="night"]
+script = ExtResource("2")
+id = &"night"
+tier = 0
+character = &"operator"
+reaction = &"calm"
+urgency_min = 0.2
+urgency_max = 0.45
+cooldown_group = &"idle"
+cooldown = 120.0
+lines = Array[ExtResource("3")]([SubResource("night_0"), SubResource("night_1"), SubResource("night_2")])
+
+[sub_resource type="Resource" id="storm_flavor_0"]
+script = ExtResource("3")
+text = "Rain hides its steps. Watch the puddles."
+conditions = Dictionary[StringName, String]({
+&"weather": "storm,rain"
+})
+
+[sub_resource type="Resource" id="storm_flavor_1"]
+script = ExtResource("3")
+text = "Thunder, or footsteps. Hard to tell tonight."
+conditions = Dictionary[StringName, String]({
+&"weather": "storm,rain"
+})
+
+[sub_resource type="Resource" id="storm_flavor_2"]
+script = ExtResource("3")
+text = "Wet and loud out there. Stay sharp."
+conditions = Dictionary[StringName, String]({
+&"weather": "storm,rain"
+})
+
+[sub_resource type="Resource" id="storm_flavor"]
+script = ExtResource("2")
+id = &"storm_flavor"
+tier = 0
+character = &"operator"
+reaction = &"calm"
+urgency_min = 0.2
+urgency_max = 0.45
+cooldown_group = &"idle"
+cooldown = 120.0
+lines = Array[ExtResource("3")]([SubResource("storm_flavor_0"), SubResource("storm_flavor_1"), SubResource("storm_flavor_2")])
+
+[resource]
+script = ExtResource("1")
+events = Array[ExtResource("2")]([SubResource("weather_blizzard"), SubResource("weather_clear"), SubResource("weather_fog"), SubResource("weather_heat_wave"), SubResource("weather_overcast"), SubResource("weather_rain"), SubResource("weather_snow"), SubResource("weather_storm"), SubResource("weather_ash"), SubResource("weather_sandstorm"), SubResource("lightning"), SubResource("collapse"), SubResource("dust"), SubResource("hazard"), SubResource("fires"), SubResource("blackout"), SubResource("dam_breach"), SubResource("eruption"), SubResource("avalanche"), SubResource("ice"), SubResource("water"), SubResource("convoy_near"), SubResource("frost"), SubResource("washer_empty"), SubResource("acid_etching"), SubResource("wiper_worn"), SubResource("wiper_broken"), SubResource("glass_blind"), SubResource("glass_clear"), SubResource("mech_flavor"), SubResource("quiet"), SubResource("night"), SubResource("storm_flavor")])

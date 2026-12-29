@@ -724,6 +724,10 @@ func _update_systems(delta: float) -> void:
 		if scan.update(delta, scan_id, on_target, tier, disrupted):
 			if cockpit and cockpit.glass_hud:
 				cockpit.glass_hud.push_banner(&"scan_done", tr("ANALYSIS COMPLETE"), tr("S3 UPDATED"), 4, 2.2)
+			Comms.say(&"scan_done")
+			var weak: PackedStringArray = (GameState.monster as Monster).stats.weak_points if GameState.monster is Monster else PackedStringArray()
+			if not weak.is_empty():
+				Comms.say(&"weakness", {"part": (GameState.monster as Monster).stats.part_name(StringName(weak[0])).to_lower()})
 
 
 ## No firing while disabled, venting, repairing or destroyed.
@@ -940,6 +944,8 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 	if boost.is_invulnerable():
 		boost.consume_invulnerability()
 		sync.on_perfect_dodge()
+		if not is_enemy:
+			Comms.say(&"perfect_dodge")
 		return DamageInfo.Hit.NONE
 	if is_enemy and controller and controller.has_method(&"notify_incoming_threat"):
 		controller.call(&"notify_incoming_threat")
@@ -992,6 +998,10 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 			_record_disarm(comp, amount, hp_before)
 	else:
 		Events.mech_damaged.emit(comp, amount, info.type, info.position)
+		if src is Fire:
+			Comms.say(&"in_fire")
+		elif src and src.get_meta(&"is_rival", false):
+			Comms.say(&"rival_hits")
 		var hit_profile: StringName = &"player_hit_light"
 		if amount >= 350.0:
 			hit_profile = &"player_hit_massive"
@@ -1199,7 +1209,7 @@ func _check_integrity() -> void:
 		integrity.revive(PHOENIX_SHARE)
 		VfxManager.spawn(&"electric_arcs", aim_origin(), Vector3.UP, 3.0)
 		if not is_enemy:
-			Events.comms.emit("IRONHEART: Phoenix Protocol engaged. Still standing.", 3.0)
+			Comms.say(&"phoenix")
 		reason = &""
 	if reason != &"" and not destroyed:
 		_die(reason)
@@ -1218,7 +1228,6 @@ func eject() -> void:
 	var at: Vector3 = aim_origin() + Vector3.UP * 4.0
 	VfxManager.spawn(&"launch_blast", at, Vector3.UP, 2.2)
 	VfxManager.attach(&"smoke_column", body.upper_pivot, Vector3.ZERO, Vector3.UP, 30.0)
-	Events.comms.emit("CONTROL: Hostile pilot %s ejected! Mech neutralized." % (callsign if callsign != "" else "UNIT"), 2.5)
 	Events.enemy_mech_defeated.emit(self, true)
 
 

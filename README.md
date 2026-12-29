@@ -5,7 +5,7 @@ cockpit, against kaiju of 30 to 90 m and other mechs, in cities and wilds that
 the fight tears apart.
 
 Built with **Godot 4.8** (`godot --version` → `4.8.stable.official.6b1d9928d`),
-GDScript only, no external runtime dependencies. Version 0.11.0. All 564
+GDScript only, no external runtime dependencies. Version 0.11.0. All 566
 content slots hold real assets (scans, sculpts, photographs, film footage and
 recordings under CC0, CC-BY and OFL, or cut from those, and a few models of our
 own made in Sculta), listed in
@@ -48,7 +48,8 @@ The same `-- --start` and `-- --quality=` arguments work on an exported build.
 | Fine power adjustment | Ctrl + 1/2/3 | n/a |
 | Cycle target part | Tab, mouse wheel | Tap right stick click |
 | Repair (press to open diegetic selector; `1`–`7`, Tab/wheel, Up/Down, or click a part on S1 SCHEMATIC in panel mode to choose; press again/Enter to confirm, Esc to cancel) | H | n/a yet |
-| Windshield wipers | B | n/a |
+| Windshield wipers: dial Off / Intermittent / Normal / Fast; one sweep; washer spray; glass heating | N; Shift + N; B; M | n/a |
+| Show everything on the glass while held (the glass otherwise shows less when the fight gets hectic) | J | Hold Back |
 | Panel mode: hand cursor on the console's buttons, switches and vent lever (each also has its hotkey above; Settings has "Hotkeys only") | Hold Ctrl, click LMB | Hold Back, A |
 | Skip intro | Enter | A |
 | Pause | Esc | Start |
@@ -289,13 +290,16 @@ debris, sirens, wind) is muffled by the cockpit and comes through clearer as
 the windshield cracks or the cockpit takes damage. Rain drums on the hull and
 thunder rolls in storms. A dark drone plays before the fight, drums join it as
 the monster wakes and a driving piece takes over for the last phases, with
-stingers for the start, each phase change, the win and the loss. Comms lines
-open with radio squelch; nobody speaks.
+stingers for the start, each phase change, the win and the loss.
+
+The radio speaks: a small synthesizer in the manner of the 1982 home computer
+voices says every line, each character with its own settings and every mood with
+its own bend (`docs/COMMS_STYLE.md`, `docs/LICENSE_EXCEPTIONS.md`). Who may
+speak when is decided by how much it matters; subtitles always show, voices and
+the amount of chatter are settings.
 
 Every sound is a named event in `data/audio/sound_bank.tres` with its `stream`
 or `variants`.
-Recorded comms lines can be dropped into events named `vo_<key>_<index>` (the
-line's key in the comms script and its position in that key's list).
 
 ## Mech damage
 

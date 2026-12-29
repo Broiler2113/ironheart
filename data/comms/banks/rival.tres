@@ -1,0 +1,377 @@
+[gd_resource type="Resource" script_class="CommsBank" format=3]
+
+[ext_resource type="Script" path="res://scripts/comms/comms_bank.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/comms/comms_event.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/comms/comms_line.gd" id="3"]
+
+[sub_resource type="Resource" id="rival_appears_0"]
+script = ExtResource("3")
+text = "Ironheart. I have been looking forward to this."
+
+[sub_resource type="Resource" id="rival_appears_1"]
+script = ExtResource("3")
+text = "So you are the one they talk about. How small you look."
+
+[sub_resource type="Resource" id="rival_appears_2"]
+script = ExtResource("3")
+text = "{callsign} to the tin can. Say your prayers."
+
+[sub_resource type="Resource" id="rival_appears_3"]
+script = ExtResource("3")
+text = "Command sent me a file on you. It was a short read."
+
+[sub_resource type="Resource" id="rival_appears_4"]
+script = ExtResource("3")
+text = "You again. I had hoped you would be faster this time."
+conditions = Dictionary[StringName, String]({
+&"met": "1"
+})
+
+[sub_resource type="Resource" id="rival_appears_5"]
+script = ExtResource("3")
+text = "I let you walk away once. I have regretted it since."
+conditions = Dictionary[StringName, String]({
+&"met": "1"
+})
+
+[sub_resource type="Resource" id="rival_appears_6"]
+script = ExtResource("3")
+text = "You remember me, Ironheart. My machine still has your marks."
+conditions = Dictionary[StringName, String]({
+&"met": "1"
+})
+
+[sub_resource type="Resource" id="rival_appears"]
+script = ExtResource("2")
+id = &"rival_appears"
+tier = 3
+character = &"rival"
+reaction = &"taunt"
+urgency_min = 0.9
+urgency_max = 0.9
+cooldown_group = &"rival"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("rival_appears_0"), SubResource("rival_appears_1"), SubResource("rival_appears_2"), SubResource("rival_appears_3"), SubResource("rival_appears_4"), SubResource("rival_appears_5"), SubResource("rival_appears_6")])
+
+[sub_resource type="Resource" id="rival_taunt_0"]
+script = ExtResource("3")
+text = "Is that all you brought?"
+
+[sub_resource type="Resource" id="rival_taunt_1"]
+script = ExtResource("3")
+text = "Your hands are shaking. I can see it in your aim."
+
+[sub_resource type="Resource" id="rival_taunt_2"]
+script = ExtResource("3")
+text = "Your control room can hear this, right? Good."
+
+[sub_resource type="Resource" id="rival_taunt_3"]
+script = ExtResource("3")
+text = "Come closer. I dare you."
+
+[sub_resource type="Resource" id="rival_taunt_4"]
+script = ExtResource("3")
+text = "I know how you move, pilot."
+
+[sub_resource type="Resource" id="rival_taunt_5"]
+script = ExtResource("3")
+text = "You fight like the manual. I wrote the manual."
+
+[sub_resource type="Resource" id="rival_taunt_6"]
+script = ExtResource("3")
+text = "More bullets? You are predictable, Ironheart."
+conditions = Dictionary[StringName, String]({
+&"cat": "kinetic"
+})
+
+[sub_resource type="Resource" id="rival_taunt_7"]
+script = ExtResource("3")
+text = "Explosives again. No taste at all."
+conditions = Dictionary[StringName, String]({
+&"cat": "explosive"
+})
+
+[sub_resource type="Resource" id="rival_taunt_8"]
+script = ExtResource("3")
+text = "You like fire. I had my armor treated for that."
+conditions = Dictionary[StringName, String]({
+&"cat": "fire"
+})
+
+[sub_resource type="Resource" id="rival_taunt_9"]
+script = ExtResource("3")
+text = "Plasma. Pretty lights. They do nothing for me."
+conditions = Dictionary[StringName, String]({
+&"cat": "plasma"
+})
+
+[sub_resource type="Resource" id="rival_taunt_10"]
+script = ExtResource("3")
+text = "Acid is a coward's weapon."
+conditions = Dictionary[StringName, String]({
+&"cat": "acid"
+})
+
+[sub_resource type="Resource" id="rival_taunt_11"]
+script = ExtResource("3")
+text = "Shock rounds tickle, you know."
+conditions = Dictionary[StringName, String]({
+&"cat": "shock"
+})
+
+[sub_resource type="Resource" id="rival_taunt_12"]
+script = ExtResource("3")
+text = "Nice weather for a burial of scrap metal."
+conditions = Dictionary[StringName, String]({
+&"weather": "rain,storm"
+})
+
+[sub_resource type="Resource" id="rival_taunt_13"]
+script = ExtResource("3")
+text = "Snow suits you. Cold, slow, easy to track."
+conditions = Dictionary[StringName, String]({
+&"weather": "snow,blizzard"
+})
+
+[sub_resource type="Resource" id="rival_taunt_14"]
+script = ExtResource("3")
+text = "Hiding in the fog will not help you."
+conditions = Dictionary[StringName, String]({
+&"weather": "fog"
+})
+
+[sub_resource type="Resource" id="rival_taunt"]
+script = ExtResource("2")
+id = &"rival_taunt"
+character = &"rival"
+reaction = &"taunt"
+urgency_min = 0.8
+urgency_max = 1
+cooldown_group = &"rival"
+cooldown = 18.0
+lines = Array[ExtResource("3")]([SubResource("rival_taunt_0"), SubResource("rival_taunt_1"), SubResource("rival_taunt_2"), SubResource("rival_taunt_3"), SubResource("rival_taunt_4"), SubResource("rival_taunt_5"), SubResource("rival_taunt_6"), SubResource("rival_taunt_7"), SubResource("rival_taunt_8"), SubResource("rival_taunt_9"), SubResource("rival_taunt_10"), SubResource("rival_taunt_11"), SubResource("rival_taunt_12"), SubResource("rival_taunt_13"), SubResource("rival_taunt_14")])
+
+[sub_resource type="Resource" id="rival_hits_0"]
+script = ExtResource("3")
+text = "That one was free."
+
+[sub_resource type="Resource" id="rival_hits_1"]
+script = ExtResource("3")
+text = "Did that hurt? It sounded expensive."
+
+[sub_resource type="Resource" id="rival_hits_2"]
+script = ExtResource("3")
+text = "Stay down."
+
+[sub_resource type="Resource" id="rival_hits_3"]
+script = ExtResource("3")
+text = "You are leaking, Ironheart."
+
+[sub_resource type="Resource" id="rival_hits"]
+script = ExtResource("2")
+id = &"rival_hits"
+character = &"rival"
+reaction = &"taunt"
+urgency_min = 0.7
+urgency_max = 0.95
+cooldown_group = &"rival"
+cooldown = 20.0
+lines = Array[ExtResource("3")]([SubResource("rival_hits_0"), SubResource("rival_hits_1"), SubResource("rival_hits_2"), SubResource("rival_hits_3")])
+
+[sub_resource type="Resource" id="rival_hurt_0"]
+script = ExtResource("3")
+text = "Lucky shot."
+
+[sub_resource type="Resource" id="rival_hurt_1"]
+script = ExtResource("3")
+text = "You will pay for that paint."
+
+[sub_resource type="Resource" id="rival_hurt_2"]
+script = ExtResource("3")
+text = "My arm! You will answer for that!"
+
+[sub_resource type="Resource" id="rival_hurt_3"]
+script = ExtResource("3")
+text = "Not bad. Not good either."
+
+[sub_resource type="Resource" id="rival_hurt"]
+script = ExtResource("2")
+id = &"rival_hurt"
+character = &"rival"
+reaction = &"strain"
+urgency_min = 0.7
+urgency_max = 0.95
+cooldown_group = &"rival"
+cooldown = 20.0
+lines = Array[ExtResource("3")]([SubResource("rival_hurt_0"), SubResource("rival_hurt_1"), SubResource("rival_hurt_2"), SubResource("rival_hurt_3")])
+
+[sub_resource type="Resource" id="rival_retreats_0"]
+script = ExtResource("3")
+text = "Another time, Ironheart. I will be better prepared."
+
+[sub_resource type="Resource" id="rival_retreats_1"]
+script = ExtResource("3")
+text = "Enough. I have seen what I came for."
+
+[sub_resource type="Resource" id="rival_retreats_2"]
+script = ExtResource("3")
+text = "This is not over. Sleep badly."
+
+[sub_resource type="Resource" id="rival_retreats"]
+script = ExtResource("2")
+id = &"rival_retreats"
+tier = 3
+character = &"rival"
+reaction = &"taunt"
+urgency_min = 0.6
+urgency_max = 0.6
+cooldown_group = &"rival"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("rival_retreats_0"), SubResource("rival_retreats_1"), SubResource("rival_retreats_2")])
+
+[sub_resource type="Resource" id="rival_defeated_0"]
+script = ExtResource("3")
+text = "Impossible. Not to you."
+
+[sub_resource type="Resource" id="rival_defeated_1"]
+script = ExtResource("3")
+text = "My machine. What have you done to my machine?"
+
+[sub_resource type="Resource" id="rival_defeated_2"]
+script = ExtResource("3")
+text = "Well fought. Damn you. Well fought."
+
+[sub_resource type="Resource" id="rival_defeated"]
+script = ExtResource("2")
+id = &"rival_defeated"
+tier = 3
+character = &"rival"
+reaction = &"critical_fail"
+urgency_min = 1.0
+urgency_max = 1.0
+cooldown_group = &"rival"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("rival_defeated_0"), SubResource("rival_defeated_1"), SubResource("rival_defeated_2")])
+
+[sub_resource type="Resource" id="rival_gone_0"]
+script = ExtResource("3")
+text = "{callsign} is finished. I will sleep better tonight."
+
+[sub_resource type="Resource" id="rival_gone_1"]
+script = ExtResource("3")
+text = "That was {callsign}. And that is that."
+
+[sub_resource type="Resource" id="rival_gone_2"]
+script = ExtResource("3")
+text = "The rival machine is down. Nobody here thought we would see that."
+
+[sub_resource type="Resource" id="rival_gone"]
+script = ExtResource("2")
+id = &"rival_gone"
+tier = 2
+character = &"operator"
+reaction = &"relief"
+urgency_min = 0.6
+urgency_max = 0.6
+cooldown_group = &"rival_end"
+cooldown = 0.0
+lines = Array[ExtResource("3")]([SubResource("rival_gone_0"), SubResource("rival_gone_1"), SubResource("rival_gone_2")])
+
+[sub_resource type="Resource" id="scan_done_0"]
+script = ExtResource("3")
+text = "Scan complete."
+
+[sub_resource type="Resource" id="scan_done_1"]
+script = ExtResource("3")
+text = "Structure mapped."
+
+[sub_resource type="Resource" id="scan_done_2"]
+script = ExtResource("3")
+text = "Analysis finished. Weak points marked."
+
+[sub_resource type="Resource" id="scan_done"]
+script = ExtResource("2")
+id = &"scan_done"
+character = &"system"
+reaction = &"deadpan"
+urgency_min = 0.5
+urgency_max = 0.75
+cooldown_group = &"scan"
+cooldown = 15.0
+lines = Array[ExtResource("3")]([SubResource("scan_done_0"), SubResource("scan_done_1"), SubResource("scan_done_2")])
+
+[sub_resource type="Resource" id="weakness_0"]
+script = ExtResource("3")
+text = "Scan shows soft tissue at the {part}. Aim there."
+
+[sub_resource type="Resource" id="weakness_1"]
+script = ExtResource("3")
+text = "The {part} is its weak spot."
+
+[sub_resource type="Resource" id="weakness_2"]
+script = ExtResource("3")
+text = "Look at the {part}. That is where I would hit it."
+
+[sub_resource type="Resource" id="weakness"]
+script = ExtResource("2")
+id = &"weakness"
+tier = 2
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.5
+urgency_max = 0.5
+cooldown_group = &"scan"
+cooldown = 25.0
+lines = Array[ExtResource("3")]([SubResource("weakness_0"), SubResource("weakness_1"), SubResource("weakness_2")])
+
+[sub_resource type="Resource" id="long_fight_0"]
+script = ExtResource("3")
+text = "You have been at it for a while. Watch your heat, watch your footing."
+
+[sub_resource type="Resource" id="long_fight_1"]
+script = ExtResource("3")
+text = "Long fight. It is getting tired too."
+
+[sub_resource type="Resource" id="long_fight_2"]
+script = ExtResource("3")
+text = "Still with me, Ironheart?"
+
+[sub_resource type="Resource" id="long_fight"]
+script = ExtResource("2")
+id = &"long_fight"
+tier = 0
+character = &"operator"
+reaction = &"info"
+urgency_min = 0.4
+urgency_max = 0.65
+cooldown_group = &"idle"
+cooldown = 120.0
+lines = Array[ExtResource("3")]([SubResource("long_fight_0"), SubResource("long_fight_1"), SubResource("long_fight_2")])
+
+[sub_resource type="Resource" id="wrecked_city_0"]
+script = ExtResource("3")
+text = "The insurance people have stopped answering the phone."
+
+[sub_resource type="Resource" id="wrecked_city_1"]
+script = ExtResource("3")
+text = "That skyline is going to look different tomorrow."
+
+[sub_resource type="Resource" id="wrecked_city_2"]
+script = ExtResource("3")
+text = "We can rebuild the street. Win first."
+
+[sub_resource type="Resource" id="wrecked_city"]
+script = ExtResource("2")
+id = &"wrecked_city"
+tier = 0
+character = &"operator"
+reaction = &"calm"
+urgency_min = 0.3
+urgency_max = 0.55
+cooldown_group = &"street"
+cooldown = 120.0
+lines = Array[ExtResource("3")]([SubResource("wrecked_city_0"), SubResource("wrecked_city_1"), SubResource("wrecked_city_2")])
+
+[resource]
+script = ExtResource("1")
+events = Array[ExtResource("2")]([SubResource("rival_appears"), SubResource("rival_taunt"), SubResource("rival_hits"), SubResource("rival_hurt"), SubResource("rival_retreats"), SubResource("rival_defeated"), SubResource("rival_gone"), SubResource("scan_done"), SubResource("weakness"), SubResource("long_fight"), SubResource("wrecked_city")])

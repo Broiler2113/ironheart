@@ -3,7 +3,7 @@ extends Node
 ## Diegetic mission HUD coordinator (spec v2.1 0, 1.1–1.3).
 ## The flat screen-space HUD overlay has been REMOVED: Hud is a plain Node (not
 ## a CanvasLayer) that binds Cockpit's GlassHudViewport + 7 physical console
-## screens S1..S7, Comms, and camera PostFx. Sensor degradation, EMP blackout
+## screens S1..S7, and camera PostFx. Sensor degradation, EMP blackout
 ## and power dimming are pushed directly onto Cockpit's glass HUD shader.
 
 var mech: Mech = null
@@ -12,7 +12,6 @@ var canvas: HudCanvas = null
 var degradation: float = 0.0
 var emp: float = 0.0
 var post_fx: PostFx = null
-var comms: Comms = null
 
 var _emp_left: float = 0.0
 
@@ -21,9 +20,6 @@ func setup(m: Mech) -> void:
 	mech = m
 	if mech and mech.cockpit:
 		canvas = mech.cockpit.glass_hud
-	comms = Comms.new()
-	comms.name = "Comms"
-	add_child(comms)
 	post_fx = PostFx.new()
 	post_fx.name = "PostFx"
 	add_child(post_fx)

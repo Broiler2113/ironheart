@@ -21,7 +21,7 @@ func run() -> void:
 	check(not (hud_node is CanvasLayer), "no flat CanvasLayer HUD overlay in missions")
 	check(cp.screens.size() == 7, "seven required cockpit screens S1..S7 (%d)" % cp.screens.size())
 	check(canvas.objective != "", "the objective is shown (%s)" % canvas.objective)
-	check(canvas.comms_text().begins_with("CONTROL"), "fight start comms (%s)" % canvas.comms_text())
+	check(canvas.comms_text().contains(": "), "fight start comms (%s)" % canvas.comms_text())
 
 	var s1: CockpitScreen = cp.screen_by_id(&"S1")
 	check(is_equal_approx(float(s1.data["parts"][&"legs"]), 1.0), "S1 schematic: legs intact")
@@ -151,7 +151,26 @@ func run() -> void:
 	while canvas.comms_text() != "TEST: line" and t < 20.0:
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
-	check(canvas.comms_text() == "TEST: line", "comms lines queue up and show in turn (after %.1f s)" % t)
+	check(canvas.comms_text() == "TEST: line", "a comms line shows (after %.1f s)" % t)
+	# Adaptive density (spec v2.6 4.6): nothing near, then a spike, then calm.
+	arena.monster.ai.frozen = true
+	arena.monster.global_position = mech.global_position + Vector3(600.0, 0.0, 0.0)
+	canvas.threats.clear()
+	await wait(6.0)
+	check(canvas.fade_of(&"glass.part_frames") == 1.0, "calm: everything on the glass (density %.2f)" % canvas.attention.density)
+	for i: int in 3:
+		Events.mech_damaged.emit(&"torso", 200.0, DamageInfo.Type.KINETIC, mech.global_position)
+	Events.monster_telegraph.emit(&"claw_swipe", mech.global_position)
+	await wait(1.5)
+	check(canvas.fade_of(&"glass.compass") == 0.0 and canvas.fade_of(&"glass.reticle") == 1.0, "a blow leaves the essentials within 1.5 s (density %.2f)" % canvas.attention.density)
+	check(Comms.intensity > 0.5, "the radio hears how hectic it is (%.2f)" % Comms.intensity)
+	pilot.target.peek = true
+	await wait(0.1)
+	check(canvas.fade_of(&"glass.compass") == 1.0, "a peek shows all of it")
+	pilot.target.peek = false
+	canvas.threats.clear()
+	await wait(6.0)
+	check(canvas.fade_of(&"glass.part_frames") == 1.0, "and calm brings it back within 6 s (density %.2f)" % canvas.attention.density)
 
 	_hp(&"sensors", 0.1)
 	await wait(0.1)

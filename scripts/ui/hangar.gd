@@ -322,7 +322,7 @@ func _build_loadout() -> void:
 	hud_label.text = "HUD Density"
 	hud_row.add_child(hud_label)
 	_hud_density = OptionButton.new()
-	for d_name: String in ["Minimal", "Standard", "Full Analysis"]:
+	for d_name: String in ["Minimal", "Standard", "Full Analysis", "Adaptive"]:
 		_hud_density.add_item(d_name)
 	_hud_density.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hud_density.item_selected.connect(func(i: int) -> void:
@@ -452,7 +452,7 @@ func open() -> void:
 	visible = true
 	_retire.text = "Retire run"
 	_ammo.select(RunState.loadout.ammo)
-	_hud_density.select(clampi(Settings.hud_density, 0, 2))
+	_hud_density.select(clampi(Settings.hud_density, 0, 3))
 	_s7_feed.select(clampi(Settings.s7_feed_mode, 0, 2))
 	_tabs.current_tab = 0
 	_refresh()

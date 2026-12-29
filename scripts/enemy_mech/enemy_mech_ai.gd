@@ -434,7 +434,7 @@ func _trigger_telegraphed_support(opp: Node3D) -> void:
 	support_used = true
 	var tgt: Vector3 = opp.global_position
 	Events.monster_telegraph.emit(&"enemy_barrage", tgt)
-	Events.comms.emit("WARNING: Hostile lance calling tactical smoke / strike!", 2.5)
+	Comms.say(&"hostile_support")
 	if opp == GameState.mech:
 		var pm: Mech = opp as Mech
 		if pm and pm.cockpit and pm.cockpit.glass_hud:

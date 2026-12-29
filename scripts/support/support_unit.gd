@@ -22,6 +22,7 @@ const SPIN: Dictionary = {"Rotor": Vector3(0.0, 40.0, 0.0), "TailRotor": Vector3
 const CHAR := Color(0.2, 0.18, 0.17)  ## a wreck's soot
 
 var def: SupportDef = null
+var _spoke: bool = false
 var target: Vector3 = Vector3.ZERO
 var mech: Mech = null
 var t: float = 0.0
@@ -85,12 +86,24 @@ func _probed_physics_process(delta: float) -> void:
 	_intercept()
 	if lost:
 		return
+	if not _spoke and t > def.call_delay * 0.4:
+		_spoke = true
+		_say(&"danger_close" if def.danger_close and target.distance_to(mech.global_position) < def.radius + def.spread else &"support_inbound")
 	var n: int = maxi(def.count, 1)
 	while pulses_done < n and t >= pulse_time(pulses_done):
 		_pulse(pulses_done)
 		pulses_done += 1
+		var mon := GameState.monster as Monster
+		if pulses_done == n and def.effect == SupportDef.Effect.SUPPLY:
+			_say(&"supply_drop")
+		elif pulses_done == n and def.damage > 0.0 and mon and not mon.dead and mon.global_position.distance_to(target) < def.radius + def.spread:
+			_say(&"support_hit")
 	if t >= end_time():
 		queue_free()
+
+
+func _say(id: StringName) -> void:
+	Comms.say(id, {"callsign": Comms.CALLSIGNS[def.carrier], "carrier": String(SupportDef.Carrier.keys()[def.carrier]).to_lower()})
 
 
 ## Seconds the payload is spread over.
@@ -208,6 +221,7 @@ func _intercept() -> void:
 			VfxManager.spawn(&"explosion", global_position, Vector3.UP, 1.2)
 			AudioManager.play_3d(&"explosion", global_position)
 			Events.support_intercepted.emit(def.id)
+			_say(&"support_lost")
 			_wreck()
 			queue_free()
 		return

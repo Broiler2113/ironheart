@@ -168,6 +168,7 @@ func poll(delta: float) -> void:
 	c.wipe_pressed = Input.is_action_just_pressed(&"wipe")
 	c.wiper_mode_pressed = Input.is_action_just_pressed(&"wiper_mode") and not c.wipe_pressed  # Shift+N is an N too
 	c.washer_pressed = Input.is_action_just_pressed(&"washer")
+	c.peek = Input.is_action_pressed(&"peek")
 	c.defrost_pressed = Input.is_action_just_pressed(&"defrost")
 	if panel and Settings.using_pad:
 		for i: int in PAD_GLASS_ACTIONS.size():

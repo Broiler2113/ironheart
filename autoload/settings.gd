@@ -6,8 +6,9 @@ signal changed
 
 enum Quality { LOW, MEDIUM, HIGH, ULTRA }
 enum Gore { OFF, REDUCED, FULL }
-enum HudDensity { MINIMAL, STANDARD, FULL_ANALYSIS }
+enum HudDensity { MINIMAL, STANDARD, FULL_ANALYSIS, ADAPTIVE }
 enum ColorblindPalette { DEFAULT, DEUTERANOPIA, PROTANOPIA, TRITANOPIA }
+enum Chatter { LOW, NORMAL, HIGH }
 enum S7FeedMode { VITALS, REAR_CAM, DRONE_CAM }
 
 const PATH: String = "user://settings.cfg"
@@ -55,13 +56,22 @@ var haptics: float = 1.0
 var concussion_audio: float = 1.0
 var reduced_effects: bool = false
 ## Spec v2.1 1.9: diegetic HUD density (default Full Analysis) and readability.
-var hud_density: int = HudDensity.FULL_ANALYSIS
+var hud_density: int = HudDensity.ADAPTIVE
+## Adaptive density (spec v2.6 4): how fast it follows the fight (0 slow, 1 normal,
+## 2 fast), and the widgets (HudWidgetDef ids) that stay whatever happens.
+var hud_adapt_speed: int = 1
+var hud_pins: Array[StringName] = []
 var hud_brightness: float = 1.0
 var hud_scale: float = 1.0
 var hud_contrast: float = 1.0
 var hud_outline: float = 1.0
 var colorblind_palette: int = ColorblindPalette.DEFAULT
 var mirror_subtitles_on_glass: bool = false
+## The radio (spec v2.6 3.5): voices (off: subtitles only), how much is said
+## beyond what matters, and the size of the subtitles.
+var comms_voice: bool = true
+var chatter: int = Chatter.NORMAL
+var subtitle_scale: float = 1.0
 var hud_stabilisation: float = 0.25
 var reduced_flicker: bool = false
 var s7_feed_mode: int = S7FeedMode.VITALS
@@ -162,7 +172,9 @@ func save_settings() -> void:
 	cfg.set_value("accessibility", "haptics", haptics)
 	cfg.set_value("accessibility", "concussion_audio", concussion_audio)
 	cfg.set_value("accessibility", "reduced_effects", reduced_effects)
-	cfg.set_value("hud", "density", hud_density)
+	cfg.set_value("hud", "density_mode", hud_density)
+	cfg.set_value("hud", "adapt_speed", hud_adapt_speed)
+	cfg.set_value("hud", "pins", hud_pins)
 	cfg.set_value("hud", "brightness", hud_brightness)
 	cfg.set_value("hud", "scale", hud_scale)
 	cfg.set_value("hud", "contrast", hud_contrast)
@@ -173,6 +185,9 @@ func save_settings() -> void:
 	cfg.set_value("hud", "reduced_flicker", reduced_flicker)
 	cfg.set_value("hud", "s7_feed_mode", s7_feed_mode)
 	cfg.set_value("audio", "volumes", volumes)
+	cfg.set_value("audio", "comms_voice", comms_voice)
+	cfg.set_value("audio", "chatter", chatter)
+	cfg.set_value("hud", "subtitle_scale", subtitle_scale)
 	cfg.set_value("input", "overrides", input_overrides)
 	cfg.save(PATH)
 
@@ -208,7 +223,9 @@ func load_settings() -> void:
 	haptics = float(cfg.get_value("accessibility", "haptics", haptics))
 	concussion_audio = float(cfg.get_value("accessibility", "concussion_audio", concussion_audio))
 	reduced_effects = bool(cfg.get_value("accessibility", "reduced_effects", reduced_effects))
-	hud_density = int(cfg.get_value("hud", "density", hud_density))
+	hud_density = clampi(int(cfg.get_value("hud", "density_mode", hud_density)), 0, 3)  # "density" is from before the adaptive one
+	hud_adapt_speed = clampi(int(cfg.get_value("hud", "adapt_speed", hud_adapt_speed)), 0, 2)
+	hud_pins.assign(cfg.get_value("hud", "pins", hud_pins) as Array)
 	hud_brightness = float(cfg.get_value("hud", "brightness", hud_brightness))
 	hud_scale = float(cfg.get_value("hud", "scale", hud_scale))
 	hud_contrast = float(cfg.get_value("hud", "contrast", hud_contrast))
@@ -218,6 +235,9 @@ func load_settings() -> void:
 	hud_stabilisation = float(cfg.get_value("hud", "stabilisation", hud_stabilisation))
 	reduced_flicker = bool(cfg.get_value("hud", "reduced_flicker", reduced_flicker))
 	s7_feed_mode = int(cfg.get_value("hud", "s7_feed_mode", s7_feed_mode))
+	comms_voice = bool(cfg.get_value("audio", "comms_voice", comms_voice))
+	chatter = clampi(int(cfg.get_value("audio", "chatter", chatter)), 0, 2)
+	subtitle_scale = float(cfg.get_value("hud", "subtitle_scale", subtitle_scale))
 	var vols: Variant = cfg.get_value("audio", "volumes", volumes)
 	if vols is Dictionary:
 		volumes.merge(vols as Dictionary, true)

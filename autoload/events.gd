@@ -13,6 +13,8 @@ signal impact_triggered(event: RefCounted)
 signal shockwave_pulse(world_pos: Vector3, radius: float, energy: float, speed: float, aftershocks: int)
 
 # --- mech ---
+## How hectic the fight is, 0..1 (AttentionManager; the radio and the music listen).
+signal intensity_changed(value: float)
 signal mech_damaged(component: StringName, amount: float, damage_type: int, world_pos: Vector3)
 signal mech_component_destroyed(component: StringName)
 signal mech_repair_started(component: StringName)

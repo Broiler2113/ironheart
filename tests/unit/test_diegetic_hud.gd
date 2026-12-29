@@ -145,7 +145,7 @@ func test_the_glass_is_one_amber_and_all_english() -> void:
 
 func test_objectives_fit_the_comms_screen() -> void:
 	var font: Font = IconLibrary.hud_font("ui.font.hud_mono")
-	for s: String in (load("res://data/comms/comms_script.tres") as CommsScript).objectives:
+	for s: String in (load(CommsConfig.PATH) as CommsConfig).objectives:
 		assert_lt(font.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, 252.0, 10).y, font.get_height(10) * 2.5, "two lines: " + s)
 
 
@@ -216,6 +216,7 @@ func test_the_window_never_whitens_more_than_three_times_a_second() -> void:
 	cam.make_current()
 	var fx := PostFx.new()
 	add_child_autofree(fx)
+	fx.setup(null)
 	var flashes: int = 0
 	for i: int in 60:
 		var was: float = fx.white
