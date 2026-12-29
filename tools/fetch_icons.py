@@ -101,6 +101,16 @@ ICON_SOURCES = {
     "camera": "delapouite/cctv-camera",
     "skull": "lorc/skull-crossed-bones",
     "warning": "lorc/hazard-sign",
+    # The windshield: its care, what lies on it, how it is looked through.
+    "wiper": "delapouite/window",
+    "washer": "lorc/droplets",
+    "defrost": "lorc/heat-haze",
+    "frost": "lorc/snowflake-2",
+    "grime": "lorc/dust-cloud",
+    "etch": "lorc/acid-blob",
+    "crack": "lorc/cracked-glass",
+    "night": "delapouite/night-vision",
+    "thermal": "delapouite/thermometer-hot",
 }
 AUTHORS = {"lorc": "Lorc", "delapouite": "Delapouite", "skoll": "Skoll", "sbed": "Sbed",
            "quoting": "Quoting", "darkzaitzev": "DarkZaitzev"}

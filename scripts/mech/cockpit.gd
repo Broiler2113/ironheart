@@ -53,7 +53,9 @@ const PANEL: Array = [
 	[&"preset_mobility", "MOB", PanelControl.Kind.BUTTON, Color(0.3, 1.0, 0.5)],
 	[&"preset_balanced", "BAL", PanelControl.Kind.BUTTON, Color(0.9, 0.9, 0.9)],
 	[&"repair", "REPAIR", PanelControl.Kind.BUTTON, Color(1.0, 0.8, 0.2)],
-	[&"wipe", "WIPERS", PanelControl.Kind.SWITCH, Color(0.6, 0.8, 1.0)],
+	[&"wiper_mode", "WIPERS", PanelControl.Kind.DIAL, Color(0.6, 0.8, 1.0)],
+	[&"washer", "WASHER", PanelControl.Kind.BUTTON, Color(0.6, 0.8, 1.0)],
+	[&"defrost", "DEFROST", PanelControl.Kind.DIAL, Color(1.0, 0.6, 0.3)],
 	[&"vent", "VENT", PanelControl.Kind.LEVER, Color(0.3, 0.8, 1.0)],
 	[&"overdrive", "OVERDRIVE", PanelControl.Kind.SWITCH, Color(1.0, 0.2, 0.1)],
 	[&"support_1", "SUP 1", PanelControl.Kind.SWITCH, Color(1.0, 0.55, 0.1)],
@@ -62,6 +64,7 @@ const PANEL: Array = [
 	[&"support_4", "SUP 4", PanelControl.Kind.SWITCH, Color(1.0, 0.55, 0.1)],
 ]
 const PICK_RADIUS: float = 0.06
+const PANEL_WIDE: float = 0.19  ## m a control takes at its full size
 ## The cabin's share of the depth range, counted from the eye (Z_CLIP_SCALE):
 ## all of it is drawn in front of whatever is 6 cm from the eye or farther.
 const IN_FRONT: float = 0.1
@@ -72,6 +75,16 @@ const HANGERS: Dictionary = {
 	&"dome": [[Vector3(1.4, 1.33, -1.6), 0.1, "cockpit.part.hanger_mask", 0.5], [Vector3(-1.4, 1.33, -1.6), 0.15, "cockpit.part.hanger_cable", 0.3]],
 }
 const HANGER_CLEAR: float = 0.1  ## m its end keeps from the glass
+const WIPER_OUT: float = 0.006  ## m the wiper blades lie before the glass
+## Rain runs down the glass at this speed (m/s); so much airflow holds it, and more tears it off.
+const RAIN_RUNS: float = 0.32
+const RAIN_HELD: float = 32.0
+## The glass care's warnings: GlassState.warned -> the banner and what to do.
+const GLASS_WARNS: Dictionary[StringName, Array] = {
+	&"frost": ["FROST BUILDUP", "DEFROST [%s]", &"defrost"], &"washer_empty": ["WASHER EMPTY", "WIPERS ONLY [%s]", &"wiper_mode"],
+	&"acid_etching": ["ACID ETCHING", "WASH THE GLASS [%s]", &"washer"], &"wiper_worn": ["WIPER WORN", "REPAIR BAY", &""],
+	&"wiper_broken": ["WIPER BROKEN", "REPAIR BAY", &""],
+}
 
 var mech: Mech = null
 var def: CockpitDef = null
@@ -110,7 +123,12 @@ var cursor := Vector2(0.5, 0.75)
 var hover: PanelControl = null
 
 var _glass_mat: ShaderMaterial = null
+var _wipers: Array[Node3D] = []
+var _slid: float = 0.0
+var _runs: float = 0.0
+var _rinse: float = 0.0
 var _cracks_hash: int = 0
+var _sprays: int = 0  ## the washer's, at the last look
 var _lamps: Array[BaseMaterial3D] = []
 var _hangers: Array[Node3D] = []
 var _hang_reach: Array[float] = []  ## m from the hook to the end of what hangs on it
@@ -259,6 +277,7 @@ func build(p_def: CockpitDef = null) -> void:
 		console_top.add_child(c)
 		c.build(PANEL[i][0] as StringName, PANEL[i][1] as String, int(PANEL[i][2]), PANEL[i][3] as Color)
 		c.position = Vector3((float(i) - float(PANEL.size() - 1) * 0.5) * p_space, 0.06, 0.18)
+		c.scale = Vector3.ONE * minf(p_space / PANEL_WIDE, 1.0)
 		controls.append(c)
 
 	# Indoors: neither sun nor sky lights the cabin or shines in its metal, and
@@ -281,7 +300,8 @@ func build(p_def: CockpitDef = null) -> void:
 
 	if not _signals_connected:
 		_signals_connected = true
-		Events.glass_impact.connect(glass_state.impact)
+		Events.glass_impact.connect(_on_glass_impact)
+		glass_state.warned.connect(_on_glass_warned)
 		Events.glass_splatter.connect(_splatter)
 		Settings.changed.connect(_on_settings_changed)
 		Events.explosion.connect(_on_explosion)
@@ -319,6 +339,7 @@ func _clear_interior() -> void:
 	controls.clear()
 	_lamps.clear()
 	_hangers.clear()
+	_wipers.clear()
 	_hang_reach.clear()
 	_swing.clear()
 	_swing_vel.clear()
@@ -394,12 +415,9 @@ func _build_glass_regions_from_def() -> void:
 		_glass_mat.set_shader_parameter(StringName("blood_" + k), blood.get(k))
 	_glass_mat.set_shader_parameter(&"venous_time", blood.venous_time)
 	_glass_mat.set_shader_parameter(&"dry_time", blood.dry_time)
-	if ResourceLoader.exists("res://assets/textures/vfx/glass_scratches.png"):
-		_glass_mat.set_shader_parameter(&"scratch_tex", load("res://assets/textures/vfx/glass_scratches.png"))
-		_glass_mat.set_shader_parameter(&"frost_tex", load("res://assets/textures/vfx/glass_frost_mask.png"))
-		_glass_mat.set_shader_parameter(&"rain_normal_tex", load("res://assets/textures/vfx/glass_rain_normal.png"))
-		_glass_mat.set_shader_parameter(&"crack_tex", load("res://assets/textures/vfx/glass_cracks.png"))
-		_glass_mat.set_shader_parameter(&"has_glass_maps", true)
+	for map: String in ["frost", "drops", "grime", "wear", "cracks"]:
+		_glass_mat.set_shader_parameter(StringName(map + "_tex"), load("res://assets/textures/vfx/glass_%s.png" % map))
+	_glass_mat.set_shader_parameter(&"drops_when", load("res://assets/textures/vfx/glass_drops.png"))
 
 	if def and not def.glass_panes.is_empty():
 		for pane: Dictionary in def.glass_panes:
@@ -424,7 +442,9 @@ func _build_glass_regions_from_def() -> void:
 		glass = glass_regions[0].glass_mesh
 		var sizes: Array[Vector2] = []
 		sizes.assign(glass_regions.map(func(r: GlassRegion) -> Vector2: return r.size))
-		glass_state.film.use(sizes, true)
+		var arms: Array[int] = []
+		arms.assign(glass_regions.map(_arms))
+		glass_state.film.use(sizes, true, arms)
 		_glass_mat.set_shader_parameter(&"film", glass_state.film.shown)
 
 
@@ -467,11 +487,27 @@ func _attach_glass_region(region: GlassRegion) -> void:
 	g_mesh.set_instance_shader_parameter(&"aspect", region.size.x / region.size.y)
 	g_mesh.set_instance_shader_parameter(&"tall", region.size.y)
 	g_mesh.set_instance_shader_parameter(&"pane", float(glass_regions.size()))
+	g_mesh.set_instance_shader_parameter(&"arms", float(_arms(region)))
 	g_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(g_mesh)
+	for i: int in 2:  # its wipers, before the glass; the blades reach to GlassFilm's arc
+		if _arms(region) >> i & 1 == 0:
+			continue
+		var pane := GlassFilm.Pane.new(region.size, _arms(region))
+		var side: float = 1.0 if i == 1 else -1.0
+		var axle := MeshUtil.pivot("Wiper%d" % _wipers.size(), g_mesh, Vector3(side * (region.size.x * 0.5 - pane.side() * region.size.y), -0.58 * region.size.y, -WIPER_OUT))
+		var arm: Node3D = ContentRegistry.instantiate_piece("cockpit.part.wiper")
+		arm.set_meta(&"turn", Vector3(side, pane.most(), pane.reach() * region.size.y))
+		axle.add_child(arm)
+		_wipers.append(arm)
 	region.glass_mesh = g_mesh
 	region.glass_mat = _glass_mat
 	glass_regions.append(region)
+
+
+## The windows have a wiper at each corner, a side pane the one next to the windows.
+func _arms(r: GlassRegion) -> int:
+	return GlassFilm.Arms.BOTH if absf(r.local_center.x) < 0.5 else (GlassFilm.Arms.RIGHT if r.local_center.x < 0.0 else GlassFilm.Arms.LEFT)
 
 
 func _add_angled_screen(kind: int, pos: Vector3, sz: Vector2) -> void:
@@ -710,10 +746,65 @@ func break_random() -> void:
 		ok[_rng.randi() % ok.size()].break_off()
 
 
-func wipe() -> void:
-	var smears: bool = glass_state.blood > 0.04
-	if glass_state.start_wipe():
-		AudioManager.play(&"wiper_wet" if smears else &"wiper")
+## The glass care's controls (spec v2.5 2.3).
+func mind_glass(input: MechInput) -> void:
+	var g := glass_state
+	if input.wipe_pressed:
+		g.start_wipe()
+	if input.wiper_mode_pressed:
+		g.turn_dial((g.dial + 1) % GlassState.Dial.size())
+		AudioManager.play(&"dial_click")
+	if input.defrost_pressed:
+		g.turn_heating((g.heating + 1) % GlassState.Heating.size())
+		AudioManager.play(&"dial_click")
+	if input.washer_pressed:
+		g.spray()
+
+
+## Every sweep is heard, wet or dry; so are the washer, the heating and the ice it cracks.
+func _hear_wipers(was: float, delta: float) -> void:
+	AudioManager.loop(&"defrost_fan", 0.5 * float(glass_state.heating), 0.85 + 0.15 * float(glass_state.heating))
+	if glass_state.sprays < _sprays:
+		AudioManager.play(&"washer_spray")
+	_sprays = glass_state.sprays
+	if glass_state.heating and glass_state.frost > 0.08 and _rng.randf() < delta * 1.5:
+		AudioManager.play(&"ice_crack")
+	if glass_state.wipe >= 0.0 and (was < 0.0 or glass_state.wipe < was):
+		var wet: float = maxf(glass_state.wet, glass_state.blood * 8.0)
+		AudioManager.play(&"wiper_wet" if wet > 0.3 or glass_state.washer else (&"wiper" if wet > 0.05 else &"wiper_dry"))
+
+
+## A hit cracks the glass where it was seen from the seat (`uv` of the screen).
+func _on_glass_impact(uv: Vector2, strength: float) -> void:
+	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	var best: int = 0
+	var at: Vector2 = uv
+	var off: float = INF
+	if cam:
+		var px: Vector2 = uv * get_viewport().get_visible_rect().size
+		var from: Vector3 = to_local(cam.project_ray_origin(px))
+		var ray: Vector3 = global_basis.inverse() * cam.project_ray_normal(px)
+		for k: int in glass_regions.size():
+			var r: GlassRegion = glass_regions[k]
+			var hit: Variant = Plane(r.local_basis.z, r.local_center).intersects_ray(from, ray)
+			if hit == null:
+				continue
+			var p: Vector3 = ((hit as Vector3) - r.local_center) * r.local_basis
+			var there := Vector2(p.x / r.size.x + 0.5, 0.5 - p.y / r.size.y)
+			var d: float = there.distance_to(there.clamp(Vector2.ZERO, Vector2.ONE))
+			if d < off:
+				off = d
+				best = k
+				at = there.clamp(Vector2.ONE * 0.03, Vector2.ONE * 0.97)
+	glass_state.impact(at, strength, best)
+	if at.y > 0.8 and strength > 0.4:
+		glass_state.strike_wiper(strength * 0.3)
+
+
+func _on_glass_warned(what: StringName) -> void:
+	var w: Array = GLASS_WARNS[what]
+	var sub: String = tr(str(w[1]))
+	glass_hud.push_banner(what, tr(str(w[0])), sub % Bindings.key(w[2]) if sub.contains("%s") else sub, 3, 2.6)
 
 
 func _exit_tree() -> void:
@@ -734,7 +825,13 @@ func _probed_process(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"pilot_at", Vector4(eye.x, eye.y, eye.z, 1.0))  # MasterOrganic: stays out
 	RenderingServer.global_shader_parameter_set(&"pilot_ahead", -global_basis.z)
 	_blow_on_glass()
+	var was: float = glass_state.wipe
+	glass_state.auto = 1.0 if mech.stats.auto_clear > 0.0 else (2.5 if Settings.glass_assist else 0.0)
 	glass_state.tick(delta)
+	for c: PanelControl in controls:
+		if c.kind == PanelControl.Kind.DIAL:
+			c.point(glass_state.dial if c.action == &"wiper_mode" else glass_state.heating)
+	_hear_wipers(was, delta)
 	_hear_glass(delta)
 	hud_glitch_pulse = move_toward(hud_glitch_pulse, 0.0, delta * 3.5)
 	screen_jitter = move_toward(screen_jitter, 0.0, delta * 5.0)
@@ -764,12 +861,31 @@ func _probed_process(delta: float) -> void:
 			packed.resize(GlassState.MAX_CRACKS)
 			_glass_mat.set_shader_parameter(&"cracks", packed)
 			_glass_mat.set_shader_parameter(&"crack_count", g.cracks.size())
+		if not g.etches.is_empty():
+			var eaten: Array[Vector4] = g.etches.duplicate()
+			eaten.resize(GlassState.MAX_ETCHES)
+			_glass_mat.set_shader_parameter(&"etches", eaten)
+		_glass_mat.set_shader_parameter(&"etch_count", g.etches.size())
 		_glass_mat.set_shader_parameter(&"now", g.film.time)
-		_glass_mat.set_shader_parameter(&"dirt", g.dirt)
-		_glass_mat.set_shader_parameter(&"dust", g.dust)
-		_glass_mat.set_shader_parameter(&"wet", g.wet)
+		_glass_mat.set_shader_parameter(&"coats", g.coats)
 		_glass_mat.set_shader_parameter(&"frost", g.frost)
-		_glass_mat.set_shader_parameter(&"wipe", g.wipe)
+		_glass_mat.set_shader_parameter(&"fog", g.fog)
+		_glass_mat.set_shader_parameter(&"scratched", g.scratches)
+		_glass_mat.set_shader_parameter(&"density", g.density())
+		var round_by: float = GlassState.blade(g.wipe) if g.wipe >= 0.0 else -1.0
+		_glass_mat.set_shader_parameter(&"stroke", round_by)
+		for arm: Node3D in _wipers:
+			var turn: Vector3 = arm.get_meta(&"turn")
+			var a: float = maxf(round_by, 0.0) * turn.y
+			arm.basis = Basis(Vector3.BACK, PI - a if turn.x > 0.0 else a).scaled_local(Vector3(turn.z, 1.0, 1.0))
+		_glass_mat.set_shader_parameter(&"homeward", float(g.wipe >= 0.5))
+		_rinse = move_toward(_rinse, float(g.washer), delta * 2.5)
+		_glass_mat.set_shader_parameter(&"rinse", _rinse)
+		var falls: float = 1.0 - mech.get_real_velocity().length() / RAIN_HELD
+		_slid += delta * RAIN_RUNS * maxf(falls, 0.0)
+		_runs = move_toward(_runs, smoothstep(-0.4, 0.3, falls), delta * 2.0)
+		_glass_mat.set_shader_parameter(&"slid", _slid)
+		_glass_mat.set_shader_parameter(&"runs", _runs)
 		_glass_mat.set_shader_parameter(&"light_color", interior_light.light_color)
 		_glass_mat.set_shader_parameter(&"light_energy", interior_light.light_energy * 0.2)
 
@@ -956,6 +1072,7 @@ func _on_explosion(pos: Vector3, radius: float, _damage: float) -> void:
 	var d: float = pos.distance_to(global_position)
 	if d < radius + 30.0:
 		glass_state.splatter(&"dirt", clampf((radius + 30.0 - d) / 60.0, 0.05, 0.4))
+		glass_state.splatter(&"soot", clampf((radius + 12.0 - d) / 90.0, 0.0, 0.2))
 		_kick(Vector2(_rng.randf_range(-2.0, 2.0), _rng.randf_range(-2.0, 2.0)))
 
 

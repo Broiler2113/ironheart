@@ -473,6 +473,8 @@ rework, P5 Q1-Q4, P6 S3-S8, P7 real assets, P8 S9 / Q7 / R10.
   windshield maps, decals, detail normals; manifest `vfx_texture_set`);
   `EffectLibrary.FLIPBOOKS` (sparks, arcs, shards, chips: kind -> texture,
   grid, plays over life or one random frame per particle); the glass shader stamps `glass_cracks.png`;
+  the windshield (v2.5): `GlassState` (coats at three places each: off, ahead of, behind the blades), `data/mech/glass/*.tres`,
+  maps by `tools/derive_glass.py`, arms `shaders/wiper.gdshaderinc` = `GlassFilm.Pane.round_at`, controls `Cockpit.mind_glass`;
   an effect that goes off dozens of times in a step is one emitter (a spec's `shared`: window glass);
   capture token "cracks" (arena).
 - P7c R7 city kit: `tools/fetch_city.py` then `tools/derive_city_kit.py`

@@ -466,6 +466,10 @@ func _systems() -> Dictionary:
 		"overdrive": od_text,
 		"overdrive_gauge": mech.overdrive.gauge() if mech.overdrive else 0.0,
 		"boost_max": mech.boost.max_charges,
+		"washer": float(mech.cockpit.glass_state.sprays) / GlassState.TANK if mech.cockpit else 1.0,
+		"wiper": int(mech.cockpit.glass_state.dial) if mech.cockpit else 0,
+		"wiper_broken": mech.cockpit != null and mech.cockpit.glass_state.broken(),
+		"defrost": int(mech.cockpit.glass_state.heating) if mech.cockpit else 0,
 		"sync": mech.get(&"sync_ratio") if mech.get(&"sync_ratio") != null else 80.0,
 		"weight": mech.stats.loadout_weight,
 		"capacity": mech.stats.weight_capacity,
@@ -941,18 +945,23 @@ func _draw_systems() -> void:
 	if od != "":
 		_text(Vector2(244, 152), od, warn, 9, 48.0)
 
-	# Dash charges, sync, the frame's load and the reactor's.
+	# Dash charges, sync, the frame's load and the reactor's; the windshield's
+	# washer tank, and what its wiper and its heating are set to.
 	_gauge_row(Vector2(17, 171), &"boost", float(data["boost"]), maxi(int(data["boost_max"]), 1), sec)
-	_gauge_row(Vector2(17, 188), &"sync", float(data["sync"]) / 100.0, 20, sec)
+	_gauge_row(Vector2(17, 188), &"sync", float(data["sync"]) / 100.0, 14, sec)
 	var weight: float = float(data["weight"]) / maxf(float(data["capacity"]), 1.0)
-	_gauge_row(Vector2(177, 171), &"weight", weight, 20, crit if weight > 1.0 else fg)
+	_gauge_row(Vector2(121, 171), &"weight", weight, 14, crit if weight > 1.0 else fg)
 	var load_f: float = float(data["draw"]) / maxf(float(data["output"]), 1.0)
-	_gauge_row(Vector2(177, 188), &"reactor", load_f, 20, crit if load_f > 1.0 else fg)
+	_gauge_row(Vector2(121, 188), &"reactor", load_f, 14, crit if load_f > 1.0 else fg)
+	var tank: float = float(data["washer"])
+	_gauge_row(Vector2(225, 171), &"washer", tank, 10, friendly if tank > 0.2 else crit)
+	_gauge_row(Vector2(225, 188), &"wiper", float(data["wiper"]) / 3.0, 3, crit if bool(data["wiper_broken"]) else sec, 28.0)
+	_gauge_row(Vector2(276, 188), &"defrost", float(data["defrost"]) / 2.0, 2, warn, 20.0)
 
 
-func _gauge_row(at: Vector2, id: StringName, f: float, n: int, col: Color) -> void:
+func _gauge_row(at: Vector2, id: StringName, f: float, n: int, col: Color, wide: float = 78.0) -> void:
 	HudDraw.icon(self, id, at, 14.0, col)
-	_cells(Rect2(at.x + 12.0, at.y - 3.5, 120, 7), f, n, col)
+	_cells(Rect2(at.x + 12.0, at.y - 3.5, wide, 7), f, n, col)
 
 
 ## An arm weapon: its drawing (the pilot's left one points left), its cells and state.

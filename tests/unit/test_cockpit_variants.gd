@@ -235,7 +235,8 @@ func test_glass_hud_keeps_to_the_glass_in_every_cockpit() -> void:
 		cp.build(d)
 		var solid: Array = []  # [TriangleMesh, cockpit-to-mesh transform]
 		for mi: MeshInstance3D in cp.find_children("*", "MeshInstance3D", true, false):
-			var swings: bool = String(cp.get_path_to(mi)).contains("Hanger")
+			var where: String = cp.get_path_to(mi)
+			var swings: bool = where.contains("Hanger") or where.contains("Wiper")
 			if not String(mi.name).contains("Glass") and not swings and mi.mesh != null:
 				solid.append([mi.mesh.generate_triangle_mesh(), mi.global_transform.affine_inverse() * cp.global_transform])
 		for r: GlassRegion in cp.glass_regions:

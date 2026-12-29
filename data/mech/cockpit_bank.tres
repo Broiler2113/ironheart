@@ -92,7 +92,7 @@ screen_layout = {
 }
 panel_origin = Vector3(0, -0.55, -1.6)
 panel_rot_deg = Vector3(28, 0, 0)
-panel_spacing = 0.2
+panel_spacing = 0.16
 light_positions = Array[Vector3]([Vector3(0, 1.5, 0.2), Vector3(0, 0.8, -1.6)])
 cosmetic_style = &"canopy_aero"
 reference_area = 6.5
@@ -170,7 +170,7 @@ screen_layout = {
 }
 panel_origin = Vector3(0, -0.55, -1.6)
 panel_rot_deg = Vector3(28, 0, 0)
-panel_spacing = 0.2
+panel_spacing = 0.16
 light_positions = Array[Vector3]([Vector3(0, 1.5, 0.2), Vector3(0, 0.8, -1.6)])
 cosmetic_style = &"visor_tac"
 reference_area = 6.5
@@ -274,7 +274,7 @@ screen_layout = {
 }
 panel_origin = Vector3(0, -0.55, -1.6)
 panel_rot_deg = Vector3(28, 0, 0)
-panel_spacing = 0.2
+panel_spacing = 0.16
 light_positions = Array[Vector3]([Vector3(0, 1.5, 0.2), Vector3(0, 0.8, -1.6)])
 cosmetic_style = &"dome_recon"
 reference_area = 6.5
@@ -352,7 +352,7 @@ screen_layout = {
 }
 panel_origin = Vector3(0, -0.55, -1.6)
 panel_rot_deg = Vector3(28, 0, 0)
-panel_spacing = 0.2
+panel_spacing = 0.16
 light_positions = Array[Vector3]([Vector3(0, 1.5, 0.2), Vector3(0, 0.8, -1.6)])
 cosmetic_style = &"bunker_armor"
 reference_area = 6.5

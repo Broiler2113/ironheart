@@ -13,7 +13,8 @@ Light_Interior, Light_ImpactFlash). The shared parts Cockpit and
 PanelControl place are roots too: bezel (a screen frame for 0.54 x 0.34 m),
 lamp (lens material M_Light), hanger_mask, hanger_cable (origin at the hook),
 control_base (indicator material MI_Decal_Red, origin at its foot), button,
-switch, guard (origin at the foot) and lever (origin on its axle). Children
+switch, guard, dial, dialplate (origin at the foot), lever and wiper (origin
+on its axle, 1 m along +X, its rubber's edge at z 0). Children
 are named <root>__<name> (ContentRegistry.instantiate_piece drops the
 prefix). Coordinates in comments and arguments are Godot's.
 """
@@ -80,7 +81,7 @@ def bake(o, m=Matrix.Identity(4)):
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import greebles  # noqa: E402  its models go into the emptied file
 
-FITTING = {n: bpy.data.materials.new("fitting_" + n) for n in ("dark", "hull", "pipe")}  # painted further down
+FITTING = {n: bpy.data.materials.new("fitting_" + n) for n in ("dark", "hull", "pipe", "mark")}  # painted further down
 S = {}  # source key -> mesh object (hidden; never exported)
 
 
@@ -542,7 +543,7 @@ for name, img in orms.items():  # paint, not polished metal: rough, rougher stil
     a[..., 2] *= 0.35
     store(img, a)
 
-for paint, (level, rough) in {"dark": (0.012, 0.75), "hull": (0.05, 0.6), "pipe": (0.03, 0.6)}.items():
+for paint, (level, rough) in {"dark": (0.012, 0.75), "hull": (0.05, 0.6), "pipe": (0.03, 0.6), "mark": (0.7, 0.8)}.items():
     m = FITTING[paint]
     m.use_nodes = True
     skin = bpy.data.images.new("fitting_" + paint, grime.shape[1], grime.shape[0])
@@ -597,6 +598,10 @@ part("guard", [put("retro_multimeter/retro_multimeter_handle_LOD0", (0.16, None,
 lever = put("drill_press_01/drill_press_01_handle", (None, 0.3, 0.3), (0, 0, 0), stretch=False)
 hub = sum((v.co for v in lever.data.vertices), Vector()) / len(lever.data.vertices)
 part("lever", [lever], origin=hub)
+for name in ("dial", "dialplate", "wiper"):  # tools/cockpit/glass_care.sculta: the axes stay
+    piece = greebles.stick(name, Vector(), Vector((0, 0, 1)), Vector((0, 1, 0)), 1.0, FITTING, 0.3)
+    piece.name = "piece"  # the root takes the name
+    part(name, [piece])
 
 for o in list(bpy.data.objects):
     if o.hide_get() or o.hide_render:

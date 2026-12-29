@@ -271,6 +271,7 @@ func _pulse(k: int) -> void:
 		SupportDef.Effect.SUPPLY:
 			mech.weapons.ammo = float(mech.weapons.missiles.ammo_max)
 			mech.heat.heat = 0.0
+			mech.cockpit.glass_state.sprays = GlassState.TANK
 			mech.integrity.charges += roundi(def.amount)
 			AudioManager.play(&"repair_done")
 

@@ -45,7 +45,8 @@ PARTS = {"cockpit.part.dressing": "cockpit_dressing", "cockpit.part.bezel": "bez
     "cockpit.part.hanger_mask": "hanger_mask",
     "cockpit.part.hanger_cable": "hanger_cable", "cockpit.part.control_base": "control_base",
     "cockpit.part.button": "button", "cockpit.part.switch": "switch", "cockpit.part.guard": "guard",
-    "cockpit.part.lever": "lever"}
+    "cockpit.part.lever": "lever", "cockpit.part.dial": "dial", "cockpit.part.dial_plate": "dialplate",
+    "cockpit.part.wiper": "wiper"}
 
 
 def megakit(local: str) -> None:

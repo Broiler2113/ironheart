@@ -1,5 +1,6 @@
 """Sets the small working parts of tools/mech/greebles.sculta (vents, cables,
-hoses, bolts, pipes, junction boxes) on models in Blender. Lengths in m."""
+hoses, bolts, pipes, junction boxes) and tools/cockpit/glass_care.sculta (wiper,
+dial) on models in Blender. Lengths in m."""
 import math
 import os
 
@@ -12,9 +13,10 @@ import sculta
 
 SPAN = 4.0  # m one texture covers on them
 PIECES = {}  # piece -> {paint: mesh}
-for part, mesh in sculta.parts(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mech", "greebles.sculta")).items():
-    piece, paint = part.split(".")[0].split("__")
-    PIECES.setdefault(piece, {})[paint] = mesh
+for model in (("mech", "greebles.sculta"), ("cockpit", "glass_care.sculta")):
+    for part, mesh in sculta.parts(os.path.join(os.path.dirname(os.path.abspath(__file__)), *model)).items():
+        piece, paint = part.split(".")[0].split("__")
+        PIECES.setdefault(piece, {})[paint] = mesh
 SIZE = {k: [max(abs(v.co[i]) for m in p.values() for v in m.vertices) for i in (0, 1)] for k, p in PIECES.items()}
 
 

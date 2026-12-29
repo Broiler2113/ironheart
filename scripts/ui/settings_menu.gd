@@ -12,7 +12,7 @@ const REMAP_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"strafe_left", &"strafe_right", &"fire_left", &"fire_right",
 	&"alt_fire_left", &"alt_fire_right", &"fire_shoulder", &"sprint", &"boost", &"slide", &"shield",
 	&"melee", &"vent", &"overdrive", &"support_1", &"support_2", &"support_3", &"support_4", &"cycle_target",
-	&"panel_mode", &"repair", &"wipe", &"free_look", &"preset_weapons", &"preset_shield",
+	&"panel_mode", &"repair", &"wiper_mode", &"wipe", &"washer", &"defrost", &"free_look", &"preset_weapons", &"preset_shield",
 	&"preset_mobility", &"preset_balanced", &"pause",
 ]
 
@@ -106,6 +106,7 @@ func _build_rows() -> void:
 	_option("Aim assist (gamepad)", ["Off", "Low", "Medium", "High"], Settings.aim_assist_pad, func(i: int) -> void: Settings.aim_assist_pad = i)
 	_check("Invert Y", Settings.invert_y, func(on: bool) -> void: Settings.invert_y = on)
 	_check("Hotkeys only (no panel mode)", Settings.hotkeys_only, func(on: bool) -> void: Settings.hotkeys_only = on)
+	_check("Assisted glass care", Settings.glass_assist, func(on: bool) -> void: Settings.glass_assist = on)
 	_slider("Head bob", 0.0, 1.0, 0.05, Settings.head_bob, func(v: float) -> void: Settings.head_bob = v)
 	_slider("Camera shake", 0.0, 1.0, 0.05, Settings.camera_shake, func(v: float) -> void: Settings.camera_shake = v)
 	_slider("Flash intensity", 0.0, 1.0, 0.05, Settings.flash_intensity, func(v: float) -> void: Settings.flash_intensity = v)

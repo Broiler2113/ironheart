@@ -39,7 +39,10 @@ var repair_cycle: int = 0  ## +1 / -1 arrow-key selection step while repair menu
 var repair_confirm: bool = false  ## Enter key confirm while repair menu is open
 var repair_cancel: bool = false  ## cancel repair menu this frame
 var schematic_part: StringName = &""  ## component clicked directly on S1 SCHEMATIC in panel mode
-var wipe_pressed: bool = false
+var wipe_pressed: bool = false  ## one sweep of the wipers
+var wiper_mode_pressed: bool = false  ## their dial one click on
+var washer_pressed: bool = false
+var defrost_pressed: bool = false  ## the glass heating's dial one click on
 var support_pressed: int = -1  ## deck slot called this frame or -1
 var mark: Vector3 = Vector3.INF  ## tactical table: support map mark this frame
 ## Panel mode (held): the hand cursor moves (viewport pixels) instead of
@@ -69,6 +72,9 @@ func clear_impulses() -> void:
 	repair_cancel = false
 	schematic_part = &""
 	wipe_pressed = false
+	wiper_mode_pressed = false
+	washer_pressed = false
+	defrost_pressed = false
 	support_pressed = -1
 	mark = Vector3.INF
 	cursor_delta = Vector2.ZERO
@@ -104,6 +110,12 @@ func press(action: StringName) -> bool:
 			repair_pressed = true
 		&"wipe":
 			wipe_pressed = true
+		&"wiper_mode":
+			wiper_mode_pressed = true
+		&"washer":
+			washer_pressed = true
+		&"defrost":
+			defrost_pressed = true
 		&"vent":
 			vent = true
 		&"support_1", &"support_2", &"support_3", &"support_4":

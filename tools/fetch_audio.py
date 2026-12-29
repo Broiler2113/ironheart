@@ -63,7 +63,8 @@ SOUNDS = {
     # cockpit
     "buzzer": 832414, "alarm_siren": 420661, "bad_beep": 216090,
     "bleep": 429677, "lock_on": 189327, "powerup": 132560,
-    "ui_done": 277031, "wipers": 134964, "crack_crunch": 422623,
+    "ui_done": 277031, "wipers": 134964, "wipers_dry": 637171, "washer": 50905, "heater_fan": 174842, "ice_crackle": 554597, "dial": 626659,
+    "crack_crunch": 422623,
     "ice_break": 329744, "wet_splat": 446115, "splatter": 204027, "click": 213148,
     "ui_click": 536108,
     # impacts and effects

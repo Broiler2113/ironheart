@@ -38,6 +38,8 @@ var using_pad: bool = false
 var invert_y: bool = false
 ## Spec v2 7.3: no panel mode; every panel action through its hotkey.
 var hotkeys_only: bool = false
+## The wipers, washer and heating mind themselves, slower than a pilot would.
+var glass_assist: bool = false
 ## Horizontal field of view (degrees) on a 16:9 screen; wider screens see
 ## more at the sides (see vertical_fov).
 var fov: float = 100.0
@@ -152,6 +154,7 @@ func save_settings() -> void:
 	cfg.set_value("controls", "aim_assist_pad", aim_assist_pad)
 	cfg.set_value("controls", "invert_y", invert_y)
 	cfg.set_value("controls", "hotkeys_only", hotkeys_only)
+	cfg.set_value("controls", "glass_assist", glass_assist)
 	cfg.set_value("accessibility", "head_bob", head_bob)
 	cfg.set_value("accessibility", "camera_shake", camera_shake)
 	cfg.set_value("accessibility", "flash_intensity", flash_intensity)
@@ -197,6 +200,7 @@ func load_settings() -> void:
 	aim_assist_pad = clampi(int(cfg.get_value("controls", "aim_assist_pad", aim_assist_pad)), 0, 3)
 	invert_y = bool(cfg.get_value("controls", "invert_y", invert_y))
 	hotkeys_only = bool(cfg.get_value("controls", "hotkeys_only", hotkeys_only))
+	glass_assist = bool(cfg.get_value("controls", "glass_assist", glass_assist))
 	head_bob = float(cfg.get_value("accessibility", "head_bob", head_bob))
 	camera_shake = float(cfg.get_value("accessibility", "camera_shake", camera_shake))
 	flash_intensity = float(cfg.get_value("accessibility", "flash_intensity", flash_intensity))

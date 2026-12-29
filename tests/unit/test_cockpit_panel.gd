@@ -19,7 +19,7 @@ func after_each() -> void:
 
 
 func _snap(c: MechInput) -> Array:
-	return [c.overdrive_pressed, c.repair_pressed, c.wipe_pressed, c.vent, c.preset_pressed, c.support_pressed]
+	return [c.overdrive_pressed, c.repair_pressed, c.wiper_mode_pressed, c.washer_pressed, c.defrost_pressed, c.vent, c.preset_pressed, c.support_pressed]
 
 
 func _player() -> PlayerInput:
@@ -80,7 +80,7 @@ func test_broken_control_leaves_the_hotkey() -> void:
 	var c: PanelControl = cockpit.controls[0]
 	c.break_off()
 	assert_eq(_click(c), _snap(MechInput.new()), "a broken control does nothing")
-	assert_eq((await _hotkey(c.action))[4], 0, "its hotkey still picks the preset")
+	assert_eq((await _hotkey(c.action))[6], 0, "its hotkey still picks the preset")
 
 
 func test_panel_mode_moves_the_hand_not_the_guns() -> void:

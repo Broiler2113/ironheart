@@ -2406,3 +2406,16 @@ the user's own words go before it. The user's answers to four questions:
 Kept from earlier requests: triangles, not hexagons (3.2's "hex/grid pattern");
 English only; nothing drawn on metal; no casualties shown; the blood on the
 glass stays the simulated film of v2.9.
+
+How the state is kept (instead of 2.4's textures per region): each coat is
+three numbers, for the glass no blade reaches, ahead of the blades and behind
+them; the shader works out from the arms' geometry (`shaders/wiper.gdshaderinc`,
+mirrored in `GlassFilm.Pane.round_at`) which one holds where, and the patterns
+come from maps made of photographs. Exact at the blade's edge, no memory, and
+`GlassState.amount` is the same sum on the CPU. Only fluids that splash
+(blood, acid, mud, oil) have a simulated map.
+
+## Comms, desk and tally, v2.6 (spec received 2026-12-29)
+
+`docs/MECH_KAIJU_SPEC_V2_6_COMMS_DESK_TALLY.md`, after v2.5 and before the
+last speed pass, at the user's word.

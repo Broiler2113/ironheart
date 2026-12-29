@@ -148,6 +148,8 @@ func _ready() -> void:
 		Events.fight_won.connect(func() -> void:
 			if RunState.active:
 				RunState.mech = integrity.to_dict()
+				if cockpit:
+					RunState.mech["glass"] = cockpit.glass_state.to_dict()
 				RunState.mech.erase("charges"))  # charges come anew each mission
 	grapple = MechGrapple.new(stats)
 	torso.configure(stats)
@@ -221,6 +223,8 @@ func _ready() -> void:
 		var cid: StringName = RunState.cockpit_id if RunState.active else CockpitBank.DEFAULT_ID
 		var cdef: CockpitDef = CockpitBank.get_bank().get_def(cid) if CockpitBank.get_bank() else null
 		cockpit.build(cdef)
+		if RunState.active:
+			cockpit.glass_state.from_dict(RunState.mech.get("glass", {}))
 		rig = CameraRig.new()
 		rig.name = "Head"
 		cockpit.add_child(rig)
@@ -274,8 +278,8 @@ func _probed_physics_process(delta: float) -> void:
 	elif cockpit and rig:
 		cockpit.update_panel(input, rig.camera)
 		rig.panel_on = input.panel
-	if input.wipe_pressed and not destroyed and cockpit:
-		cockpit.wipe()
+	if not destroyed and cockpit:
+		cockpit.mind_glass(input)
 	if input.mark.is_finite() and support:
 		support.mark = input.mark
 	if input.support_pressed >= 0 and not destroyed and GameState.in_fight() and support:
@@ -682,6 +686,9 @@ func _update_systems(delta: float) -> void:
 			AudioManager.play(&"meltdown")
 	power.pool_mult = integrity.power_pool_mult()
 	power.update(delta)
+	if cockpit:
+		power.drain = cockpit.glass_state.draw()
+		heat.add(GlassState.WARMS[cockpit.glass_state.heating] * delta)
 	heat.dissipation_mult = (1.0 if is_enemy else GameState.difficulty.heat_dissipation_mult) * integrity.heat_dissipation_mult() * overdrive.dissipation_mult() \
 		* WeatherManager.heat_dissipation_mult()
 	venting = input.vent and not heat.is_overheated()
@@ -971,6 +978,8 @@ func take_hit(info: DamageInfo, collider: Object) -> int:
 		var k: float = clampf(raw / stats.oil_spray_damage, 1.0, 3.0)
 		VfxManager.spawn(&"oil_spray", info.position, -info.direction if info.direction != Vector3.ZERO else Vector3.UP, k)
 		VfxManager.oil_splat(info.position, 3.0 * k)
+		if cockpit and comp != &"legs":
+			Events.glass_splatter.emit(&"oil", 0.12 * k)
 	if is_enemy:
 		if info.source == GameState.mech and RunState.active:
 			RunState.record_player_damage(info.type, amount)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://brapxt40ju4ty"
-path="res://.godot/imported/glass_rain_normal.png-44cf5d0a6abd79f5dca60b571678f6b4.ctex"
+uid="uid://ewkv0v33nhck"
+path="res://.godot/imported/defrost.svg-ca7f76da3a84029e2fa9ce917316d3eb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/vfx/glass_rain_normal.png"
-dest_files=["res://.godot/imported/glass_rain_normal.png-44cf5d0a6abd79f5dca60b571678f6b4.ctex"]
+source_file="res://assets/ui/icons/defrost.svg"
+dest_files=["res://.godot/imported/defrost.svg-ca7f76da3a84029e2fa9ce917316d3eb.ctex"]
 
 [params]
 
@@ -41,3 +41,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

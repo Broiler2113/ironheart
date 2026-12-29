@@ -2265,6 +2265,18 @@
       ],
       "path": "res://assets/models/mech/mech_kit.glb",
       "priority": 3,
+      "slot_id": "module.auto_clear.mesh",
+      "status": "real",
+      "node": "mod_utility_pod"
+    },
+    {
+      "category": "mech_modules",
+      "fallback_path": "res://data/items/item_catalog.tres",
+      "manifest_ids": [
+        "mech_kit"
+      ],
+      "path": "res://assets/models/mech/mech_kit.glb",
+      "priority": 3,
       "slot_id": "module.repair_kit.mesh",
       "status": "real",
       "node": "mod_utility_pod"
@@ -6562,6 +6574,42 @@
       "status": "real"
     },
     {
+      "slot_id": "cockpit.part.wiper",
+      "category": "cockpits",
+      "priority": 1,
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "node": "wiper",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "manifest_ids": [
+        "cockpit_kit"
+      ],
+      "status": "real"
+    },
+    {
+      "slot_id": "cockpit.part.dial_plate",
+      "category": "cockpits",
+      "priority": 1,
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "node": "dialplate",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "manifest_ids": [
+        "cockpit_kit"
+      ],
+      "status": "real"
+    },
+    {
+      "slot_id": "cockpit.part.dial",
+      "category": "cockpits",
+      "priority": 1,
+      "path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "node": "dial",
+      "fallback_path": "res://assets/models/cockpit/cockpit_kit.glb",
+      "manifest_ids": [
+        "cockpit_kit"
+      ],
+      "status": "real"
+    },
+    {
       "slot_id": "cockpit.part.switch",
       "category": "cockpits",
       "priority": 1,
@@ -6650,6 +6698,61 @@
       "path": "res://assets/models/mech/jet.glb",
       "priority": 4,
       "slot_id": "vfx.plasma_jet",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_cockpit"
+      ],
+      "path": "res://assets/audio/sfx/cockpit/wiper_dry_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.wiper_dry",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_cockpit"
+      ],
+      "path": "res://assets/audio/sfx/cockpit/washer_spray_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.washer_spray",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_cockpit"
+      ],
+      "path": "res://assets/audio/sfx/cockpit/ice_crack_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.ice_crack",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_cockpit"
+      ],
+      "path": "res://assets/audio/sfx/cockpit/dial_click_01.wav",
+      "priority": 2,
+      "slot_id": "sfx.dial_click",
+      "status": "real"
+    },
+    {
+      "category": "audio",
+      "fallback_path": "res://data/audio/sound_bank.tres",
+      "manifest_ids": [
+        "authored_sfx_mech"
+      ],
+      "path": "res://assets/audio/sfx/mech/defrost_fan.wav",
+      "priority": 2,
+      "slot_id": "sfx.defrost_fan",
       "status": "real"
     }
   ]

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GlassConditionDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/glass_condition_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"soot"
+hides = 0.65
+dry_takes = 0.35
+washed_takes = 0.88
+pushed = 0.02
+smears = 0.6
+scratches = 0.0
+gathers = 0.0
+fades = 0.0
+melts = 0.0

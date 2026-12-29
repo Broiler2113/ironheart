@@ -6,12 +6,15 @@ extends Node3D
 ## on until it is pulled back. A hit on the cockpit can break it: then it
 ## only sparks, and the hotkey still works.
 
-enum Kind { BUTTON, SWITCH, LEVER }
+enum Kind { BUTTON, SWITCH, LEVER, DIAL }
 
 const MOVE_TIME: float = 0.12
 ## Where the moving part sits on the base, and the lever's axle.
 const PART_Y: float = 0.03
 const LEVER_Y: float = 0.16
+## A dial's first setting points left of ahead, each click turns it on by so much.
+const DIAL_FROM: float = 0.9
+const DIAL_CLICK: float = -0.6
 
 var action: StringName = &""
 var title: String = ""
@@ -27,7 +30,7 @@ var _label: Label3D = null
 
 ## Built from the cockpit kit's parts: a base whose inset lights in `color`,
 ## a dial for a button, a morse key under a guard bail for a switch, a feed
-## handle for a lever.
+## handle for a lever; a DIAL is a knob that points at its setting (`point`).
 func build(p_action: StringName, p_title: String, p_kind: int, color: Color) -> void:
 	action = p_action
 	title = p_title
@@ -46,6 +49,12 @@ func build(p_action: StringName, p_title: String, p_kind: int, color: Color) -> 
 			add_child(guard)
 			_part.add_child(ContentRegistry.instantiate_piece("cockpit.part.switch"))
 			_part.rotation.x = 0.5
+		Kind.DIAL:
+			var plate: Node3D = ContentRegistry.instantiate_piece("cockpit.part.dial_plate")
+			plate.position.y = PART_Y
+			add_child(plate)
+			_part.add_child(ContentRegistry.instantiate_piece("cockpit.part.dial"))
+			_part.rotation.y = DIAL_FROM
 		Kind.LEVER:
 			_part.position.y = LEVER_Y
 			_part.add_child(ContentRegistry.instantiate_piece("cockpit.part.lever"))
@@ -65,6 +74,8 @@ func activate() -> bool:
 	if broken:
 		VfxManager.spawn(&"cockpit_sparks", global_position, Vector3.UP, 1.0, (GameState.mech as Mech).velocity if GameState.mech else Vector3.ZERO)
 		return false
+	if kind == Kind.DIAL:  # the cockpit turns those and hears them, by hand or by key
+		return true
 	AudioManager.play(&"ui_click")
 	var tw: Tween = create_tween()
 	match kind:
@@ -78,6 +89,12 @@ func activate() -> bool:
 			on = not on
 			tw.tween_property(_part, ^"rotation:x", -0.6 if on else 0.6, MOVE_TIME)
 	return true
+
+
+## The knob turns to setting `i`.
+func point(i: int) -> void:
+	if not broken:
+		_part.rotation.y = lerpf(_part.rotation.y, DIAL_FROM + DIAL_CLICK * i, 0.3)
 
 
 ## A hit breaks it: bent, dark, a lever drops its latch.

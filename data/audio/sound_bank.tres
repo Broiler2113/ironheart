@@ -427,6 +427,23 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/scream_04.wav" id="v_scream_04"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/scream_05.wav" id="v_scream_05"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/destruction/scream_06.wav" id="v_scream_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/wiper_dry_01.wav" id="v_wiper_dry_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/wiper_dry_02.wav" id="v_wiper_dry_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/wiper_dry_03.wav" id="v_wiper_dry_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/washer_spray_01.wav" id="v_washer_spray_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/washer_spray_02.wav" id="v_washer_spray_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/washer_spray_03.wav" id="v_washer_spray_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/ice_crack_01.wav" id="v_ice_crack_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/ice_crack_02.wav" id="v_ice_crack_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/ice_crack_03.wav" id="v_ice_crack_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/ice_crack_04.wav" id="v_ice_crack_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/ice_crack_05.wav" id="v_ice_crack_05"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/ice_crack_06.wav" id="v_ice_crack_06"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/dial_click_01.wav" id="v_dial_click_01"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/dial_click_02.wav" id="v_dial_click_02"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/dial_click_03.wav" id="v_dial_click_03"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cockpit/dial_click_04.wav" id="v_dial_click_04"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/mech/defrost_fan.wav" id="v_defrost_fan"]
 
 [sub_resource type="Resource" id="monster_adapt"]
 script = ExtResource("2")
@@ -2090,9 +2107,58 @@ size_pitch = 0.3
 min_size = 0.0
 unit_size = 6.0
 
+[sub_resource type="Resource" id="wiper_dry"]
+script = ExtResource("2")
+id = &"wiper_dry"
+stream = ExtResource("v_wiper_dry_01")
+variants = Array[AudioStream]([ExtResource("v_wiper_dry_01"), ExtResource("v_wiper_dry_02"), ExtResource("v_wiper_dry_03")])
+bus = &"Cockpit"
+volume_db = -15.0
+pitch_jitter = 0.05
+volume_jitter = 1.5
+
+[sub_resource type="Resource" id="washer_spray"]
+script = ExtResource("2")
+id = &"washer_spray"
+stream = ExtResource("v_washer_spray_01")
+variants = Array[AudioStream]([ExtResource("v_washer_spray_01"), ExtResource("v_washer_spray_02"), ExtResource("v_washer_spray_03")])
+bus = &"Cockpit"
+volume_db = -14.0
+pitch_jitter = 0.05
+volume_jitter = 1.5
+
+[sub_resource type="Resource" id="ice_crack"]
+script = ExtResource("2")
+id = &"ice_crack"
+stream = ExtResource("v_ice_crack_01")
+variants = Array[AudioStream]([ExtResource("v_ice_crack_01"), ExtResource("v_ice_crack_02"), ExtResource("v_ice_crack_03"), ExtResource("v_ice_crack_04"), ExtResource("v_ice_crack_05"), ExtResource("v_ice_crack_06")])
+bus = &"Cockpit"
+volume_db = -13.0
+pitch_jitter = 0.05
+volume_jitter = 1.5
+min_interval = 0.35
+
+[sub_resource type="Resource" id="dial_click"]
+script = ExtResource("2")
+id = &"dial_click"
+stream = ExtResource("v_dial_click_01")
+variants = Array[AudioStream]([ExtResource("v_dial_click_01"), ExtResource("v_dial_click_02"), ExtResource("v_dial_click_03"), ExtResource("v_dial_click_04")])
+bus = &"Cockpit"
+volume_db = -12.0
+pitch_jitter = 0.05
+volume_jitter = 1.5
+
+[sub_resource type="Resource" id="defrost_fan"]
+script = ExtResource("2")
+id = &"defrost_fan"
+stream = ExtResource("v_defrost_fan")
+bus = &"Cockpit"
+volume_db = -26.0
+loop = true
+
 [resource]
 script = ExtResource("1")
-events = Array[ExtResource("2")]([SubResource("steel_land"), SubResource("steel_fall"), SubResource("brick_fall"), SubResource("brick_break"), SubResource("wood_fall"), SubResource("wood_break"), SubResource("flesh_slap"), SubResource("hull_splat"), SubResource("glass_drip"), SubResource("glass_grit"), SubResource("glass_patter"), SubResource("monster_adapt"), SubResource("weapon_burst_rifle"), SubResource("weapon_marksman"), SubResource("weapon_autocannon"), SubResource("weapon_shotgun"), SubResource("overdrive"), SubResource("meltdown"), SubResource("mech_footstep"), SubResource("servo_whine"), SubResource("reactor_hum"), SubResource("rotary_spin"), SubResource("rotary_fire"), SubResource("plasma_whine"), SubResource("weapon_plasma"), SubResource("weapon_missile"), SubResource("weapon_melee"), SubResource("weapon_punch"), SubResource("boost"), SubResource("jets_roar"), SubResource("speed_wind"), SubResource("mech_slide"), SubResource("air_slam"), SubResource("vent_hiss"), SubResource("overheat"), SubResource("alarm_heat"), SubResource("alarm_critical"), SubResource("alarm_damage"), SubResource("alarm_proximity"), SubResource("lock_tone"), SubResource("lock_solid"), SubResource("hit_armor"), SubResource("hit_flesh"), SubResource("hit_weak"), SubResource("hit_building"), SubResource("mech_hit"), SubResource("acid_sizzle"), SubResource("shock_zap"), SubResource("component_destroyed"), SubResource("shield_block"), SubResource("shield_perfect"), SubResource("shield_break"), SubResource("repair_start"), SubResource("repair_done"), SubResource("emp_hit"), SubResource("glass_crack"), SubResource("glass_splat"), SubResource("wiper"), SubResource("mech_destroyed"), SubResource("monster_footstep"), SubResource("monster_roar"), SubResource("monster_growl"), SubResource("monster_pain"), SubResource("monster_sever"), SubResource("wound_burst"), SubResource("monster_death"), SubResource("monster_landed"), SubResource("acid_gurgle"), SubResource("charge_snort"), SubResource("claw_windup"), SubResource("beam_charge"), SubResource("grab_windup"), SubResource("roar_inhale"), SubResource("stomp_windup"), SubResource("tail_windup"), SubResource("thrash_snarl"), SubResource("rage_howl"), SubResource("acid_spit"), SubResource("charge"), SubResource("claw_swipe"), SubResource("core_beam"), SubResource("grab"), SubResource("roar"), SubResource("stomp"), SubResource("tail_sweep"), SubResource("thrash"), SubResource("wounded_rage"), SubResource("breath_inhale"), SubResource("aura_hum"), SubResource("fire_breath"), SubResource("shock_aura"), SubResource("building_collapse"), SubResource("building_crack"), SubResource("debris_whistle"), SubResource("debris_impact"), SubResource("debris_small"), SubResource("water_splash"), SubResource("water_hit"), SubResource("hazard_explosion"), SubResource("explosion"), SubResource("power_down"), SubResource("siren"), SubResource("distant_boom"), SubResource("wind_loop"), SubResource("rain_hull"), SubResource("thunder"), SubResource("radio_static"), SubResource("music_ambient"), SubResource("music_percussion"), SubResource("music_full"), SubResource("stinger_start"), SubResource("stinger_phase"), SubResource("stinger_victory"), SubResource("stinger_defeat"), SubResource("grapple_strain"), SubResource("grapple_rip"), SubResource("finisher_charge"), SubResource("finisher_thrust"), SubResource("boot_up"), SubResource("ui_click"), SubResource("weapon_repeater"), SubResource("weapon_longbow"), SubResource("weapon_scattergun"), SubResource("weapon_caustic_rifle"), SubResource("weapon_heavy_autocannon"), SubResource("weapon_ion_lance"), SubResource("concussion_ring"), SubResource("impact_rumble"), SubResource("building_groan"), SubResource("glass_burst"), SubResource("debris_ping"), SubResource("car_crash"), SubResource("car_horn"), SubResource("body_hit"), SubResource("scream"), SubResource("crowd_panic"), SubResource("weapon_siege_cannon"), SubResource("weapon_grenade_launcher"), SubResource("weapon_napalm_lobber"), SubResource("weapon_gauss"), SubResource("weapon_rail_driver"), SubResource("weapon_hand_cannon"), SubResource("weapon_equalizer"), SubResource("weapon_thunder_cannon"), SubResource("weapon_flamethrower"), SubResource("weapon_chain_flamer"), SubResource("weapon_acid_sprayer"), SubResource("blood_splash"), SubResource("blood_step"), SubResource("hide_tear"), SubResource("flesh_land"), SubResource("wiper_wet")])
+events = Array[ExtResource("2")]([SubResource("defrost_fan"), SubResource("dial_click"), SubResource("ice_crack"), SubResource("washer_spray"), SubResource("wiper_dry"), SubResource("steel_land"), SubResource("steel_fall"), SubResource("brick_fall"), SubResource("brick_break"), SubResource("wood_fall"), SubResource("wood_break"), SubResource("flesh_slap"), SubResource("hull_splat"), SubResource("glass_drip"), SubResource("glass_grit"), SubResource("glass_patter"), SubResource("monster_adapt"), SubResource("weapon_burst_rifle"), SubResource("weapon_marksman"), SubResource("weapon_autocannon"), SubResource("weapon_shotgun"), SubResource("overdrive"), SubResource("meltdown"), SubResource("mech_footstep"), SubResource("servo_whine"), SubResource("reactor_hum"), SubResource("rotary_spin"), SubResource("rotary_fire"), SubResource("plasma_whine"), SubResource("weapon_plasma"), SubResource("weapon_missile"), SubResource("weapon_melee"), SubResource("weapon_punch"), SubResource("boost"), SubResource("jets_roar"), SubResource("speed_wind"), SubResource("mech_slide"), SubResource("air_slam"), SubResource("vent_hiss"), SubResource("overheat"), SubResource("alarm_heat"), SubResource("alarm_critical"), SubResource("alarm_damage"), SubResource("alarm_proximity"), SubResource("lock_tone"), SubResource("lock_solid"), SubResource("hit_armor"), SubResource("hit_flesh"), SubResource("hit_weak"), SubResource("hit_building"), SubResource("mech_hit"), SubResource("acid_sizzle"), SubResource("shock_zap"), SubResource("component_destroyed"), SubResource("shield_block"), SubResource("shield_perfect"), SubResource("shield_break"), SubResource("repair_start"), SubResource("repair_done"), SubResource("emp_hit"), SubResource("glass_crack"), SubResource("glass_splat"), SubResource("wiper"), SubResource("mech_destroyed"), SubResource("monster_footstep"), SubResource("monster_roar"), SubResource("monster_growl"), SubResource("monster_pain"), SubResource("monster_sever"), SubResource("wound_burst"), SubResource("monster_death"), SubResource("monster_landed"), SubResource("acid_gurgle"), SubResource("charge_snort"), SubResource("claw_windup"), SubResource("beam_charge"), SubResource("grab_windup"), SubResource("roar_inhale"), SubResource("stomp_windup"), SubResource("tail_windup"), SubResource("thrash_snarl"), SubResource("rage_howl"), SubResource("acid_spit"), SubResource("charge"), SubResource("claw_swipe"), SubResource("core_beam"), SubResource("grab"), SubResource("roar"), SubResource("stomp"), SubResource("tail_sweep"), SubResource("thrash"), SubResource("wounded_rage"), SubResource("breath_inhale"), SubResource("aura_hum"), SubResource("fire_breath"), SubResource("shock_aura"), SubResource("building_collapse"), SubResource("building_crack"), SubResource("debris_whistle"), SubResource("debris_impact"), SubResource("debris_small"), SubResource("water_splash"), SubResource("water_hit"), SubResource("hazard_explosion"), SubResource("explosion"), SubResource("power_down"), SubResource("siren"), SubResource("distant_boom"), SubResource("wind_loop"), SubResource("rain_hull"), SubResource("thunder"), SubResource("radio_static"), SubResource("music_ambient"), SubResource("music_percussion"), SubResource("music_full"), SubResource("stinger_start"), SubResource("stinger_phase"), SubResource("stinger_victory"), SubResource("stinger_defeat"), SubResource("grapple_strain"), SubResource("grapple_rip"), SubResource("finisher_charge"), SubResource("finisher_thrust"), SubResource("boot_up"), SubResource("ui_click"), SubResource("weapon_repeater"), SubResource("weapon_longbow"), SubResource("weapon_scattergun"), SubResource("weapon_caustic_rifle"), SubResource("weapon_heavy_autocannon"), SubResource("weapon_ion_lance"), SubResource("concussion_ring"), SubResource("impact_rumble"), SubResource("building_groan"), SubResource("glass_burst"), SubResource("debris_ping"), SubResource("car_crash"), SubResource("car_horn"), SubResource("body_hit"), SubResource("scream"), SubResource("crowd_panic"), SubResource("weapon_siege_cannon"), SubResource("weapon_grenade_launcher"), SubResource("weapon_napalm_lobber"), SubResource("weapon_gauss"), SubResource("weapon_rail_driver"), SubResource("weapon_hand_cannon"), SubResource("weapon_equalizer"), SubResource("weapon_thunder_cannon"), SubResource("weapon_flamethrower"), SubResource("weapon_chain_flamer"), SubResource("weapon_acid_sprayer"), SubResource("blood_splash"), SubResource("blood_step"), SubResource("hide_tear"), SubResource("flesh_land"), SubResource("wiper_wet")])
 muffled_cutoff_hz = 4000.0
 open_cutoff_hz = 20000.0
 proximity_alarm_range = 90.0

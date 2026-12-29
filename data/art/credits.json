@@ -377,7 +377,7 @@
     },
     {
       "id": "authored_sfx_cockpit",
-      "name": "IRONHEART sfx cockpit (55 files)",
+      "name": "IRONHEART sfx cockpit (71 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC-BY-4.0",
@@ -410,7 +410,7 @@
     },
     {
       "id": "authored_sfx_mech",
-      "name": "IRONHEART sfx mech (21 files)",
+      "name": "IRONHEART sfx mech (22 files)",
       "type": "sfx",
       "author": "IRONHEART Project",
       "license": "CC-BY-4.0",
@@ -571,6 +571,17 @@
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/qubodup/sounds/172776/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_174842",
+      "name": "MITSUBISHI IMIEV electric car HEATER int.wav",
+      "type": "sfx",
+      "author": "jakobthiesen",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/jakobthiesen/sounds/174842/",
       "approval": "approved"
     },
     {
@@ -1323,7 +1334,7 @@
     },
     {
       "id": "game_icons_cc_by",
-      "name": "Game-Icons.net icons (69 SVGs)",
+      "name": "Game-Icons.net icons (78 SVGs)",
       "type": "ui",
       "author": "DarkZaitzev, Delapouite, Lorc, Quoting, Sbed, Skoll (via Game-Icons.net)",
       "license": "CC-BY-3.0",
@@ -3007,6 +3018,17 @@
       "approval": "approved"
     },
     {
+      "id": "fs_50905",
+      "name": "car windshield wipers spray water squeaky.wav",
+      "type": "sfx",
+      "author": "RutgerMuller",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/RutgerMuller/sounds/50905/",
+      "approval": "approved"
+    },
+    {
       "id": "fs_524205",
       "name": "Radio Sign Off / Squelch",
       "type": "sfx",
@@ -3048,6 +3070,17 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/hetanoyokozuki/sounds/541812/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_554597",
+      "name": "snow_ice_crackle_gore_break_bone",
+      "type": "sfx",
+      "author": "EricsSoundschmiede",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/EricsSoundschmiede/sounds/554597/",
       "approval": "approved"
     },
     {
@@ -3180,6 +3213,28 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "Freesound",
       "source_url": "https://freesound.org/people/BrickDeveloper171/sounds/610361/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_626659",
+      "name": "Rotary Dial Switch (Clicks).wav",
+      "type": "sfx",
+      "author": "Epease123",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/Epease123/sounds/626659/",
+      "approval": "approved"
+    },
+    {
+      "id": "fs_637171",
+      "name": "auto int wipers until dry raw squeak windshield end.flac",
+      "type": "sfx",
+      "author": "kyles",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "Freesound",
+      "source_url": "https://freesound.org/people/kyles/sounds/637171/",
       "approval": "approved"
     },
     {
@@ -3634,6 +3689,61 @@
       "approval": "approved"
     },
     {
+      "id": "ac_scratches003",
+      "name": "Scratches 003",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Scratches003",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_scratches004",
+      "name": "Scratches 004",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Scratches004",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_scratches005",
+      "name": "Scratches 005",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Scratches005",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_smear007",
+      "name": "Smear 007",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=Smear007",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_surfaceimperfections001",
+      "name": "Surface Imperfections 001",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=SurfaceImperfections001",
+      "approval": "approved"
+    },
+    {
       "id": "ac_surfaceimperfections003",
       "name": "Surface Imperfections 003",
       "type": "texture",
@@ -3645,14 +3755,69 @@
       "approval": "approved"
     },
     {
-      "id": "ac_surfaceimperfections013",
-      "name": "Surface Imperfections 013",
+      "id": "ac_surfaceimperfections009",
+      "name": "Surface Imperfections 009",
       "type": "texture",
       "author": "Lennart Demes (ambientCG)",
       "license": "CC0-1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "source_name": "ambientCG",
-      "source_url": "https://ambientcg.com/view?id=SurfaceImperfections013",
+      "source_url": "https://ambientcg.com/view?id=SurfaceImperfections009",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_surfaceimperfections011",
+      "name": "Surface Imperfections 011",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=SurfaceImperfections011",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_surfaceimperfections014",
+      "name": "Surface Imperfections 014",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=SurfaceImperfections014",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_surfaceimperfections015",
+      "name": "Surface Imperfections 015",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=SurfaceImperfections015",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_surfaceimperfections017",
+      "name": "Surface Imperfections 017",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=SurfaceImperfections017",
+      "approval": "approved"
+    },
+    {
+      "id": "ac_surfaceimperfections019",
+      "name": "Surface Imperfections 019",
+      "type": "texture",
+      "author": "Lennart Demes (ambientCG)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "ambientCG",
+      "source_url": "https://ambientcg.com/view?id=SurfaceImperfections019",
       "approval": "approved"
     },
     {

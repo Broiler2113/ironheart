@@ -805,7 +805,8 @@ stream (same seed, same plan); the weather may change part-way through.
 | rain, storm | Rain on the hull and thunder (audio, 0..1) | 0 – 1 |
 | lightning_interval | Mean seconds between strikes (0 none) | 5 – 30 |
 | particles, particle_amount | Effect falling around the mech (`rain`, `snow`, `sand`, `ash`) and its share | 0 – 1 |
-| glass_wet, glass_frost, glass_dust | Water and frost on the windshield (levels 0..1), sand or ash scouring it (per s) | 0 – 1, 0 – 1, 0 – 0.03 |
+| glass_wet, glass_frost, glass_fog | Water, frost and breath on the windshield (levels 0..1; what the heating holds off comes less far) | 0 – 1 |
+| glass_dust, glass_snow | Sand or ash, snow settling on it (share per s; the wipers push it off, the washer cleans it) | 0 – 0.03 |
 
 `SeasonDef`:
 
@@ -1296,6 +1297,28 @@ incendiary makes them fire damage at `INCENDIARY_DAMAGE`.
 | priority | Higher priority sorts ahead in the 2-banner visible queue | 1 – 10 |
 | cooldown | Anti-spam cooldown before the same event may re-trigger (s) | 0.5 – 10.0 |
 | duration | Banner display duration (s) | 1.0 – 5.0 |
+
+## The windshield (`data/mech/glass/*.tres`, `GlassConditionDef`, `GlassState`)
+
+What lies on the glass is counted at three places each: where no blade goes,
+ahead of the blades and behind them. One file per condition.
+
+| GlassConditionDef field | Purpose | Safe range |
+|---|---|---|
+| id | water, snow, dust, dirt, soot, smear, frost or fog | – |
+| hides | Share of the view a full coat hides (all together at most `GlassState.MOST_HIDDEN`, .65) | 0 – 0.9 |
+| dry_takes, washed_takes | Share one sweep takes off, dry and with the washer | 0 – 1 |
+| pushed | Share of that left lying where the blades turn round | 0 – 0.2 |
+| smears | Share a dry blade spreads into a film (SMEAR) | 0 – 0.7 |
+| scratches | Scratches a dry sweep over a full coat leaves for good | 0 – 0.1 |
+| gathers, fades, melts | Share per second it comes, goes by itself, and goes under the heating | 0 – 0.3 |
+
+`GlassState` constants: `TANK` sprays of washer fluid, `WIPE_TIME` a sweep,
+`REST` the pause per setting of the dial, `DRAW` and `WARMS` what the heating
+costs the reactor and adds in heat, `ETCH_AFTER` seconds until acid eats in,
+`WORN` wiper health below which the blades leave streaks. `MechStats.auto_clear`
+(1 with the Auto-Clear System) runs all of it; `Settings.glass_assist` does so
+more slowly.
 
 ## Cockpit Variants (`data/mech/cockpit_bank.tres`)
 

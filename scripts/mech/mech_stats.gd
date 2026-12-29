@@ -270,6 +270,8 @@ extends Resource
 @export var extra_repair_charges: float
 ## Fatal hits survived per mission (Phoenix Protocol).
 @export var phoenix: float
+## Auto-Clear System: the glass care runs itself (0 or 1).
+@export var auto_clear: float
 ## Share of fire damage ignored.
 @export var fire_resist: float
 ## Thermal vision (1): sees and locks through smoke, fog and night.

@@ -17,6 +17,8 @@ const TAP_TIME: float = 0.2
 const PRESET_ACTIONS: Array[StringName] = [&"preset_weapons", &"preset_shield", &"preset_mobility", &"preset_balanced"]
 ## The D-pad actions that pick presets while LB is held, in preset order.
 const PAD_PRESET_ACTIONS: Array[StringName] = [&"overdrive", &"support_2", &"support_3", &"support_1"]
+## The D-pad in the same order (up, right, down, left) while the pad's panel button is held.
+const PAD_GLASS_ACTIONS: Array[StringName] = [&"wiper_mode", &"washer", &"defrost", &"wipe"]
 
 var target: MechInput = null
 var stats: MechStats = null
@@ -164,8 +166,16 @@ func poll(delta: float) -> void:
 	c.vent = Input.is_action_pressed(&"vent") or pad_vent
 	c.repair_pressed = Input.is_action_just_pressed(&"repair")
 	c.wipe_pressed = Input.is_action_just_pressed(&"wipe")
+	c.wiper_mode_pressed = Input.is_action_just_pressed(&"wiper_mode") and not c.wipe_pressed  # Shift+N is an N too
+	c.washer_pressed = Input.is_action_just_pressed(&"washer")
+	c.defrost_pressed = Input.is_action_just_pressed(&"defrost")
+	if panel and Settings.using_pad:
+		for i: int in PAD_GLASS_ACTIONS.size():
+			if Input.is_action_just_pressed(PAD_PRESET_ACTIONS[i]):
+				c.overdrive_pressed = false
+				c.press(PAD_GLASS_ACTIONS[i])
 	for i: int in 4:
-		if Input.is_action_just_pressed(StringName("support_%d" % (i + 1))) and not _lb:
+		if Input.is_action_just_pressed(StringName("support_%d" % (i + 1))) and not _lb and not (panel and Settings.using_pad):
 			c.support_pressed = i
 	for i: int in PRESET_ACTIONS.size():
 		if Input.is_action_just_pressed(PRESET_ACTIONS[i]):

@@ -35,7 +35,7 @@ func _base(p_id: StringName, p_name: String, desc: String, tier: int, price: int
 	d.eye_position = EYE
 	d.panel_origin = Vector3(0.0, -0.55, -1.6)
 	d.panel_rot_deg = Vector3(28.0, 0.0, 0.0)
-	d.panel_spacing = 0.20
+	d.panel_spacing = 0.16
 	d.light_positions = [Vector3(0.0, 1.5, 0.2), Vector3(0.0, 0.8, -1.6)]
 	d.cosmetic_style = style
 	d.reference_area = REF_AREA

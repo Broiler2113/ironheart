@@ -648,6 +648,24 @@ rarity_max = 3
 set_id = &"pyro"
 shop_weight = 1.0
 
+[sub_resource type="Resource" id="m_auto_clear"]
+script = ExtResource("mod")
+id = &"auto_clear"
+display_name = "Auto-Clear System"
+description = "Minds the wipers, washer and glass heating for you."
+slot = 6
+two_handed = false
+weight = 2.0
+power_draw = 0.0
+heat_cost = 0.0
+tags = Array[StringName]([&"support"])
+stat_add = Dictionary[StringName, float]({&"auto_clear": 1.0})
+stat_mult = Dictionary[StringName, float]({})
+rarity_min = 0
+rarity_max = 3
+set_id = &""
+shop_weight = 1.0
+
 [sub_resource type="Resource" id="m_repair_kit"]
 script = ExtResource("mod")
 id = &"repair_kit"
@@ -1446,7 +1464,7 @@ amount = 250.0
 script = ExtResource("sup")
 id = &"supply_drop"
 display_name = "Supply Drop"
-description = "Missiles refilled, heat dumped and one more repair charge. Once per mission."
+description = "Missiles and washer fluid refilled, heat dumped and one more repair charge. Once per mission."
 rarity = 1
 price = 350.0
 effect = 8
@@ -2834,7 +2852,7 @@ stat_add = Dictionary[StringName, float]({&"repair_regen": 3.0})
 
 [resource]
 script = ExtResource("cat")
-modules = Array[ExtResource("mod")]([SubResource("m_rotary"), SubResource("m_plasma"), SubResource("m_burst_rifle"), SubResource("m_marksman"), SubResource("m_autocannon"), SubResource("m_shotgun"), SubResource("m_minigun"), SubResource("m_gauss"), SubResource("m_hand_cannon"), SubResource("m_grenade_launcher"), SubResource("m_flamethrower"), SubResource("m_acid_sprayer"), SubResource("m_siege_cannon"), SubResource("m_missiles"), SubResource("m_swarm_rack"), SubResource("m_cluster_rack"), SubResource("m_tesla_coil"), SubResource("m_jump_pack"), SubResource("m_afterburner"), SubResource("m_heat_sink_fins"), SubResource("m_nanite_cloud"), SubResource("m_sprinter_legs"), SubResource("m_tracked_legs"), SubResource("m_seismic_stompers"), SubResource("m_overclocked_reactor"), SubResource("m_battery_core"), SubResource("m_ablative_plating"), SubResource("m_thermal_vision"), SubResource("m_long_range_radar"), SubResource("m_weak_point_scanner"), SubResource("m_overdrive_switch"), SubResource("m_phoenix_protocol"), SubResource("m_extinguisher"), SubResource("m_repair_kit"), SubResource("m_coolant_reservoir"), SubResource("m_glass_cannon"), SubResource("m_equalizer"), SubResource("m_perpetual_motion"), SubResource("m_last_stand"), SubResource("m_siege_legs"), SubResource("m_colossus_heart"), SubResource("m_repeater"), SubResource("m_longbow"), SubResource("m_scattergun"), SubResource("m_thunder_cannon"), SubResource("m_napalm_lobber"), SubResource("m_caustic_rifle"), SubResource("m_heavy_autocannon"), SubResource("m_chain_flamer"), SubResource("m_rail_driver"), SubResource("m_ion_lance"), SubResource("m_heavy_missiles"), SubResource("m_micro_swarm"), SubResource("m_mortar_rack"), SubResource("m_targeting_computer"), SubResource("m_storm_visor"), SubResource("m_armored_cockpit"), SubResource("m_command_uplink"), SubResource("m_fusion_core"), SubResource("m_capacitor_bank"), SubResource("m_reactive_armor"), SubResource("m_cryo_core"), SubResource("m_hardened_frame"), SubResource("m_cargo_frame"), SubResource("m_booster_array"), SubResource("m_heavy_jets"), SubResource("m_radiator_wings"), SubResource("m_repair_drone_bay"), SubResource("m_shield_projector"), SubResource("m_arc_projector"), SubResource("m_skirmisher_legs"), SubResource("m_strider_legs"), SubResource("m_hover_legs"), SubResource("m_anvil_feet"), SubResource("m_ammo_feeder"), SubResource("m_heat_exchanger"), SubResource("m_auxiliary_reactor"), SubResource("m_lightning_coupler"), SubResource("m_igniter"), SubResource("m_emergency_plating"), SubResource("m_storm_heart"), SubResource("m_inferno_engine"), SubResource("m_skyfall_jets"), SubResource("m_oracle_eye")])
+modules = Array[ExtResource("mod")]([SubResource("m_rotary"), SubResource("m_plasma"), SubResource("m_burst_rifle"), SubResource("m_marksman"), SubResource("m_autocannon"), SubResource("m_shotgun"), SubResource("m_minigun"), SubResource("m_gauss"), SubResource("m_hand_cannon"), SubResource("m_grenade_launcher"), SubResource("m_flamethrower"), SubResource("m_acid_sprayer"), SubResource("m_siege_cannon"), SubResource("m_missiles"), SubResource("m_swarm_rack"), SubResource("m_cluster_rack"), SubResource("m_tesla_coil"), SubResource("m_jump_pack"), SubResource("m_afterburner"), SubResource("m_heat_sink_fins"), SubResource("m_nanite_cloud"), SubResource("m_sprinter_legs"), SubResource("m_tracked_legs"), SubResource("m_seismic_stompers"), SubResource("m_overclocked_reactor"), SubResource("m_battery_core"), SubResource("m_ablative_plating"), SubResource("m_thermal_vision"), SubResource("m_long_range_radar"), SubResource("m_weak_point_scanner"), SubResource("m_overdrive_switch"), SubResource("m_phoenix_protocol"), SubResource("m_extinguisher"), SubResource("m_auto_clear"), SubResource("m_repair_kit"), SubResource("m_coolant_reservoir"), SubResource("m_glass_cannon"), SubResource("m_equalizer"), SubResource("m_perpetual_motion"), SubResource("m_last_stand"), SubResource("m_siege_legs"), SubResource("m_colossus_heart"), SubResource("m_repeater"), SubResource("m_longbow"), SubResource("m_scattergun"), SubResource("m_thunder_cannon"), SubResource("m_napalm_lobber"), SubResource("m_caustic_rifle"), SubResource("m_heavy_autocannon"), SubResource("m_chain_flamer"), SubResource("m_rail_driver"), SubResource("m_ion_lance"), SubResource("m_heavy_missiles"), SubResource("m_micro_swarm"), SubResource("m_mortar_rack"), SubResource("m_targeting_computer"), SubResource("m_storm_visor"), SubResource("m_armored_cockpit"), SubResource("m_command_uplink"), SubResource("m_fusion_core"), SubResource("m_capacitor_bank"), SubResource("m_reactive_armor"), SubResource("m_cryo_core"), SubResource("m_hardened_frame"), SubResource("m_cargo_frame"), SubResource("m_booster_array"), SubResource("m_heavy_jets"), SubResource("m_radiator_wings"), SubResource("m_repair_drone_bay"), SubResource("m_shield_projector"), SubResource("m_arc_projector"), SubResource("m_skirmisher_legs"), SubResource("m_strider_legs"), SubResource("m_hover_legs"), SubResource("m_anvil_feet"), SubResource("m_ammo_feeder"), SubResource("m_heat_exchanger"), SubResource("m_auxiliary_reactor"), SubResource("m_lightning_coupler"), SubResource("m_igniter"), SubResource("m_emergency_plating"), SubResource("m_storm_heart"), SubResource("m_inferno_engine"), SubResource("m_skyfall_jets"), SubResource("m_oracle_eye")])
 affixes = Array[ExtResource("aff")]([SubResource("a_incendiary"), SubResource("a_corrosive"), SubResource("a_shocking"), SubResource("a_explosive"), SubResource("a_armor_piercing"), SubResource("a_lightweight"), SubResource("a_reinforced"), SubResource("a_gyro"), SubResource("a_overclocked"), SubResource("a_efficient"), SubResource("a_long_range"), SubResource("a_rapid_reload"), SubResource("a_unstable"), SubResource("a_overheating"), SubResource("a_dead_weight"), SubResource("a_heavy_caliber"), SubResource("a_light_caliber"), SubResource("a_high_velocity"), SubResource("a_stabilized"), SubResource("a_wide_blast"), SubResource("a_cooled"), SubResource("a_insulated"), SubResource("a_swift"), SubResource("a_powered"), SubResource("a_keen"), SubResource("a_volatile"), SubResource("a_sluggish"), SubResource("a_power_hungry")])
 sets = Array[ExtResource("set")]([SubResource("s_pyro"), SubResource("s_siege"), SubResource("s_stormcaller"), SubResource("s_vanguard"), SubResource("s_bulwark")])
 relics = Array[ExtResource("rel")]([SubResource("r_haggler"), SubResource("r_cheap_reroll"), SubResource("r_lucky_charm"), SubResource("r_second_wind"), SubResource("r_extra_repair"), SubResource("r_overcharger"), SubResource("r_lightning_rod"), SubResource("r_pyromaniac"), SubResource("r_deep_pockets"), SubResource("r_scrap_collector"), SubResource("r_extra_support_slot"), SubResource("r_tinkerer"), SubResource("r_salvage_rights"), SubResource("r_loan_shark"), SubResource("r_four_leaf"), SubResource("r_field_surgeon"), SubResource("r_bulk_buyer"), SubResource("r_reactor_tuning"), SubResource("r_heavy_frame"), SubResource("r_hardened_canopy"), SubResource("r_sprint_tuning"), SubResource("r_dash_spring"), SubResource("r_coolant_loop"), SubResource("r_long_eyes"), SubResource("r_hunters_mark"), SubResource("r_demolisher"), SubResource("r_shield_tuning"), SubResource("r_thick_skin"), SubResource("r_jet_fuel"), SubResource("r_missile_feed"), SubResource("r_nanite_vial"), SubResource("r_adrenaline"), SubResource("r_rainmaker")])

@@ -1,0 +1,18 @@
+# The glass care's own parts (tools/derive_cockpit_kit.py puts them into the
+# cockpit kit), m, a part's name: which one, then its paint.
+#   npx -y sculta-3d@0.5.1 eval --scene --no-strict --out x.glb --render x.png --view quad tools/cockpit/glass_care.sculta
+# dial: a pointer knob on z = 0, it points along +Y; dialplate: the scale it
+# turns on, a tick at each of four settings. wiper: an arm 1 m long along +X
+# from its axle, its rubber's edge on y = 0, all else behind that (+Y).
+def slab(sx, sy, sz, w) = box(sx, sy, sz) | bevel("all", w)
+def nut(r, h) = cyl(r, h, segs=6)
+
+dial__hull = union([extrude2d([(-0.013, -0.036), (0.013, -0.036), (0.017, -0.02), (0.015, 0.012), (0.004, 0.047), (-0.004, 0.047), (-0.015, 0.012), (-0.017, -0.02)], 0.006, 0.036), cyl(0.028, 0.02, segs=24) | move(0, 0, 0.012)])
+dial__dark = union([cyl(0.0025, 0.012, segs=6) | move(0.0295*cos(i*20), 0.0295*sin(i*20), 0.012) for i in range(18)] + [cyl(0.034, 0.005, segs=24) | move(0, 0, 0.0035)])
+dial__mark = union([box(0.004, 0.044, 0.002) | move(0, 0.02, 0.0365)])
+
+dialplate__dark = cyl(0.058, 0.004, segs=32) | move(0, 0, 0.001)
+dialplate__mark = union([box(0.004, 0.011, 0.002) | move(0, 0.05, 0.0035) | rot(0, 0, a) for a in [51.6, 17.2, -17.2, -51.6]])
+
+wiper__dark = union([slab(0.86, 0.02, 0.012, 0.003) | move(0.57, 0.012, 0), box(0.86, 0.012, 0.004) | move(0.57, 0.004, 0)])
+wiper__pipe = union([extrude2d([(0, -0.02), (0.1, -0.017), (0.58, -0.009), (0.58, 0.009), (0.1, 0.017), (0, 0.02)], 0.05, 0.06, plane="xz") | move(0, 0, 0)] + [cyl(0.034, 0.07, segs=20) | rot(90, 0, 0) | move(0, 0.045, 0), nut(0.02, 0.02) | rot(90, 0, 0) | move(0, 0.088, 0)] + [slab(0.4, 0.012, 0.016, 0.003) | move(0.57, 0.04, 0), slab(0.018, 0.04, 0.022, 0.003) | move(0.57, 0.045, 0)] + [slab(0.2, 0.008, 0.013, 0.002) | move(x, 0.028, 0) for x in [0.37, 0.77]] + [slab(0.014, 0.018, 0.017, 0.002) | move(x, 0.032, 0) for x in [0.37, 0.77]] + [slab(0.01, 0.022, 0.017, 0.002) | move(x, 0.019, 0) for x in [0.275, 0.465, 0.675, 0.865]])

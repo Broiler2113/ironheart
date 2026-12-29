@@ -108,7 +108,7 @@ func test_city_lights_die_as_the_fight_goes_on() -> void:
 
 func test_glass_films() -> void:
 	var g := GlassState.new()
-	for i: int in 120:
+	for i: int in 500:
 		g.weather(1.0 / 20.0, 0.8, 0.5, 0.01)
 	assert_almost_eq(g.wet, 0.8, 0.01, "rain wets the glass")
 	assert_gt(g.frost, 0.2, "frost creeps in slowly")
@@ -117,8 +117,8 @@ func test_glass_films() -> void:
 	for i: int in 60:
 		g.tick(1.0 / 30.0)
 	assert_eq(g.wet, 0.0, "the wiper clears water")
-	assert_eq(g.dust, 0.0)
-	assert_gt(g.frost, 0.2, "but not frost")
+	assert_gt(g.dust, 0.0, "a dry one smears the dust")
+	assert_gt(g.frost, 0.2, "and leaves the frost")
 
 
 func test_capture_setup_pins_the_plan() -> void:

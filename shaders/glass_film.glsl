@@ -4,9 +4,10 @@
 // and the wiper's strokes, painted into one layer a pane. A texel holds how
 // much lies there (0 to 1 its edge, which cockpit_glass cuts at a half, above
 // that how thick), when it came, how much the wiper smeared over it, and what
-// it is (0 blood, 1 acid, 2 mud; + 4 for what a run left, which thins out).
+// it is (0 blood, 1 acid, 2 mud, 3 oil; + 4 for what a run left, which thins out).
 
 #include "blood_shapes.gdshaderinc"
+#include "wiper.gdshaderinc"
 
 layout(local_size_x = 8, local_size_y = 8) in;
 
@@ -23,12 +24,11 @@ layout(std430, set = 0, binding = 2) restrict readonly buffer Stamps {
 };
 layout(push_constant, std430) uniform Job {
 	ivec4 place;  // the tile's first texel, the layer, how many stamps
-	ivec4 what;  // the first of them; 1: the blade passes instead
+	ivec4 what;  // the first of them; 1: the blades pass instead; which arms the pane has
 	vec4 texel;  // m; now; 1: with the washer on
-	vec4 blade;  // from this angle to that; the pane's width over its height, its height (m)
+	vec4 blade;  // from so far round to so far (wiper_polar); the pane's width over its height, its height (m)
 } job;
 
-const float PIVOT = 1.08;
 const vec2 DRIES = vec2(18.0, 40.0);  // s after which the dry blade no longer gets it off: GlassFilm.DRIES
 
 float ripple(float x, uint seed) {
@@ -38,33 +38,26 @@ float ripple(float x, uint seed) {
 	return mix(blood_rand(seed, uint(int(i))), blood_rand(seed, uint(int(i) + 1)), f);
 }
 
-// Straight through the blade's way: at radius r (pane heights), angle a.
-vec2 at_blade(float r, float a) {
-	return vec2(cos(a) * r / job.blade.z + 0.5, PIVOT - sin(a) * r);
-}
-
-void wipe(ivec2 at, ivec2 size) {
-	vec2 uv = (vec2(at) + 0.5) / vec2(size);
-	vec2 q = vec2((uv.x - 0.5) * job.blade.z, PIVOT - uv.y);
-	float a = atan(q.y, q.x);
-	float r = length(q);
+vec4 wipe(vec4 v, vec2 uv, float arms, int arm) {
+	float aspect = job.blade.z;
+	vec2 q = wiper_polar(uv, aspect, arms, arm);
+	float a = q.x;
+	float r = q.y;
 	float from = job.blade.x;
 	float to = job.blade.y;
-	if (a < min(from, to) || a > max(from, to) || r > max(1.7, length(vec2(job.blade.z * 0.5, PIVOT))) || r < 0.1) {
-		return;
+	if (a < min(from, to) || a > max(from, to) || r > wiper_reach(aspect, arms) || r < 0.1) {
+		return v;
 	}
-	ivec3 here = ivec3(at, job.place.z);
-	vec4 v = imageLoad(film, here);
 	float now = job.texel.z;
 	float layer = float(job.place.z);
 	// What it has pushed together on its way here, and what it still carried.
 	float picked = 0.0;
 	for (int i = 0; i < 8; i++) {
-		vec4 w = textureLod(was, vec3(at_blade(r, mix(from, a, (float(i) + 0.5) / 8.0)), layer), 0.0);
+		vec4 w = textureLod(was, vec3(wiper_at(vec2(mix(from, a, (float(i) + 0.5) / 8.0), r), aspect, arms, arm), layer), 0.0);
 		picked += smoothstep(0.4, 0.6, w.x) * (1.0 - smoothstep(DRIES.x, DRIES.y, now - w.y)) + w.z * 0.3;
 	}
-	float turned = abs(a - from);
-	float carried = textureLod(was, vec3(at_blade(r, from - sign(to - from) * 0.02), layer), 0.0).z;
+	float turned = abs(a - from) * wiper_most(aspect, arms);
+	float carried = textureLod(was, vec3(wiper_at(vec2(from - sign(to - from) * 0.01, r), aspect, arms, arm), layer), 0.0).z;
 	carried = clamp(carried * exp(-turned * 1.1) + picked / 8.0 * turned * 3.0, 0.0, 1.0);
 	// The rubber is nicked: here it wipes clean, there it lets a hair through.
 	float m = r * job.blade.w;
@@ -79,13 +72,23 @@ void wipe(ivec2 at, ivec2 size) {
 		v.y = now;
 	}
 	v.z = job.texel.w > 0.5 ? 0.0 : min(carried * (0.25 + 0.75 * ripple(a * 5.0 + ripple(m * 6.0, 23u) * 4.0, 29u)) + 0.02 * hair, 0.24 + 0.6 * hair);  // much of it at once is only spread out: the next stroke gets that
-	imageStore(film, here, v);
+	return v;
 }
 
 void main() {
 	ivec2 at = job.place.xy + ivec2(gl_GlobalInvocationID.xy);
 	if (job.what.y == 1) {
-		wipe(at, imageSize(film).xy);
+		vec2 uv = (vec2(at) + 0.5) / vec2(imageSize(film).xy);
+		vec4 v = imageLoad(film, ivec3(at, job.place.z));
+		vec4 w = v;
+		for (int i = 0; i < 2; i++) {
+			if (wiper_has(float(job.what.z), i)) {
+				w = wipe(w, uv, float(job.what.z), i);
+			}
+		}
+		if (w != v) {
+			imageStore(film, ivec3(at, job.place.z), w);
+		}
 		return;
 	}
 	ivec3 here = ivec3(at, job.place.z);

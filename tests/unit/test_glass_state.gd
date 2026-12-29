@@ -1,5 +1,5 @@
 extends GutTest
-## Windshield layer state: cracks, films and the wiper.
+## What lies on the windshield and what gets it off (spec v2.5 2).
 
 
 func test_impacts_add_cracks_and_grow_nearby_ones() -> void:
@@ -52,17 +52,17 @@ func test_the_wiper_takes_what_is_fresh_and_the_washer_the_rest() -> void:
 	for i: int in 8:
 		_drop(g, Vector2(0.6 + 0.5 * i, 1.0), 0.006)
 	g.splatter(&"acid", 0.5)
-	g.splatter(&"dirt", 0.3)
-	g.splatter(&"dust", 0.5)
 	_run(g, 0.5)
 	assert_gt(g.acid, 0.0)
 	assert_gt(g.blood, 0.0)
 	assert_true(g.start_wipe())
-	_run(g, GlassState.WIPE_TIME * 0.5)
-	assert_false(g.is_clean(), "still sweeping")
-	_run(g, GlassState.WIPE_TIME * 0.6)
-	assert_true(g.is_clean(), "all of it was fresh")
+	assert_false(g.start_wipe(), "one sweep at a time")
+	_run(g, GlassState.WIPE_TIME * 0.3)
+	assert_gt(g.film.covered() + g.film.covered(-1, GlassFilm.Fluid.ACID), 0.0, "still sweeping")
+	_run(g, GlassState.WIPE_TIME * 0.8)
 	assert_eq(g.wipe, -1.0)
+	assert_almost_eq(g.film.covered(0) + g.film.covered(0, GlassFilm.Fluid.ACID), 0.0, 0.02, "all of it was fresh")
+	g.wash()
 	_drop(g, Vector2(1.0, 1.0), 0.02)
 	var lay: float = g.film.covered()
 	_run(g, GlassFilm.DRIES.y + 1.0)
@@ -70,12 +70,116 @@ func test_the_wiper_takes_what_is_fresh_and_the_washer_the_rest() -> void:
 	assert_true(g.start_wipe())
 	_run(g, GlassState.WIPE_TIME * 1.1)
 	assert_gt(g.film.covered(), lay * 0.9, "the dry blade does not get dried blood off")
-	assert_true(g.start_wipe())
-	assert_true(g.start_wipe(), "pressed again it washes")
-	assert_false(g.start_wipe(), "once")
-	_run(g, GlassState.WIPE_TIME * 2.2)
+	assert_true(g.spray())
+	assert_false(g.spray(), "one at a time")
+	_run(g, GlassState.WIPE_TIME * 3.0)
 	assert_eq(g.wipe, -1.0)
+	assert_eq(g.sprays, GlassState.TANK - 1)
 	assert_almost_eq(g.film.covered(), 0.0, 0.0001, "nothing is left after that")
+
+
+## What each condition does under each control (spec v2.5 2.2).
+func test_every_condition_has_its_own_cure() -> void:
+	for id: StringName in GlassState.COATS:
+		if id == &"smear" or id == &"water":
+			continue
+		var dry := GlassState.new()
+		var wet := GlassState.new()
+		for g: GlassState in [dry, wet]:
+			g.add(GlassState.COATS.find(id) as GlassState.Coat, 0.8)
+		dry.start_wipe()
+		wet.spray()
+		_run(dry, GlassState.WIPE_TIME * 1.1)
+		_run(wet, GlassState.WIPE_TIME * 2.2)
+		var at: int = GlassState.COATS.find(id)
+		assert_lt(dry.coats[at].y, 0.8, "a dry blade takes some %s" % id)
+		assert_lte(wet.coats[at].y, dry.coats[at].y, "the washer more of the %s" % id)
+		assert_lt(wet.coats[at].y, 0.12)
+		assert_gte(dry.coats[at].x, 0.8, "and none of it from where no blade goes")
+		if id != &"snow":
+			assert_gt(dry.coats[GlassState.Coat.SMEAR].y, wet.coats[GlassState.Coat.SMEAR].y, "dry it smears the %s" % id)
+	var iced := GlassState.new()
+	iced.frost = 0.6
+	iced.fog = 0.5
+	iced.spray()
+	_run(iced, GlassState.WIPE_TIME * 2.2)
+	assert_eq(iced.frost, 0.6, "no blade gets frost off")
+	iced.turn_heating(GlassState.Heating.HIGH)
+	for i: int in 240:
+		iced.weather(1.0 / 30.0, 0.0, 0.9, 0.0, 0.0, 0.4)
+	assert_almost_eq(iced.frost, 0.0, 0.01, "the heating does, against a blizzard")
+	assert_almost_eq(iced.fog, 0.0, 0.01, "and dries the breath")
+
+
+func test_grit_scratches_and_wears_the_wipers() -> void:
+	var g := GlassState.new()
+	watch_signals(g)
+	for i: int in 40:
+		g.add(GlassState.Coat.DUST, 1.0)
+		g.start_wipe()
+		_run(g, GlassState.WIPE_TIME * 1.1)
+	assert_gt(g.scratches, 0.1)
+	assert_lt(g.rubber, 1.0)
+	var clean := GlassState.new()
+	for i: int in 10:
+		clean.add(GlassState.Coat.DUST, 1.0)
+		clean.spray()
+		_run(clean, GlassState.WIPE_TIME * 2.2)
+	assert_eq(clean.scratches, 0.0, "the washer does it safely")
+	g.strike_wiper(1.0)
+	assert_signal_emitted_with_parameters(g, "warned", [&"wiper_broken"])
+	assert_false(g.start_wipe(), "a broken arm hangs")
+
+
+func test_acid_left_alone_etches_for_good_and_the_repair_bay_mends_it() -> void:
+	var g := GlassState.new()
+	watch_signals(g)
+	_drop(g, Vector2(1.7, 1.0), 0.05)
+	for c: int in g.film.panes[0].cover.size():
+		g.film.panes[0].lay(c, g.film.panes[0].cover[c], GlassFilm.Fluid.ACID)
+	_run(g, GlassState.ETCH_AFTER + 30.0)
+	assert_signal_emitted_with_parameters(g, "warned", [&"acid_etching"])
+	assert_gt(g.etches.size(), 0)
+	g.impact(Vector2(0.2, 0.2), 0.7)
+	g.scratches = 0.4
+	var next := GlassState.new()
+	next.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())) as Dictionary)
+	assert_eq(next.etches.size(), g.etches.size(), "it goes on to the next mission")
+	assert_eq(next.cracks.size(), 1)
+	assert_almost_eq(next.scratches, 0.4, 0.001)
+	assert_true(next.is_clean(), "the dirt does not")
+	assert_gt(GlassState.wear(next.to_dict()), 0.1)
+	next.mend()
+	assert_eq(GlassState.wear(next.to_dict()), 0.0)
+
+
+func test_something_is_always_left_to_see_through() -> void:
+	var g := GlassState.new()
+	for i: int in GlassState.COATS.size():
+		g.add(i as GlassState.Coat, 1.0)
+	g.frost = 1.0
+	g.fog = 1.0
+	for i: int in 60:
+		g.splatter(&"blood", 1.0)
+		g.tick(1.0 / 30.0)
+	assert_lte(g.hidden(), GlassState.MOST_HIDDEN + 0.12)
+	assert_lt(g.density(), 1.0, "the coats are drawn thinner")
+	assert_eq(GlassState.new().density(), 1.0)
+
+
+func test_the_dial_and_the_assistant_run_the_wipers() -> void:
+	var g := GlassState.new()
+	g.turn_dial(GlassState.Dial.HIGH)
+	_run(g, 0.2)
+	assert_gte(g.wipe, 0.0, "the dial sets them off")
+	var helped := GlassState.new()
+	helped.auto = 1.0
+	helped.add(GlassState.Coat.DUST, 0.8)
+	helped.frost = 0.5
+	_run(helped, 6.0)
+	assert_lt(helped.dust, 0.2, "the assistant washes")
+	assert_eq(helped.heating, GlassState.Heating.HIGH)
+	assert_lt(helped.sprays, GlassState.TANK)
 
 
 func test_drops_join_and_run_down() -> void:
@@ -119,17 +223,21 @@ func test_a_storm_leaves_something_to_see_through() -> void:
 	assert_lte(g.film.running(), GlassFilm.BEADS)
 
 
+## The arms lie along the lower edge, swing up to their own sides and back.
 func test_a_wipe_leaves_what_lands_behind_the_blade() -> void:
 	var g := GlassState.new()
-	_drop(g, Vector2(4.3, 1.0), 0.01)
-	g.start_wipe()  # it starts on the right and comes back there last
+	var film: GlassFilm.Pane = g.film.panes[0]
+	var low := Vector2(film.size.x * 0.42, film.size.y * 0.93)
+	var high := Vector2(film.size.x * 0.12, film.size.y * 0.35)
+	assert_lt(film.round_at(low / film.size, 0).x, film.round_at(high / film.size, 0).x)
+	g.start_wipe()
 	_run(g, GlassState.WIPE_TIME * 0.75)
-	_drop(g, Vector2(0.5, 1.0), 0.01)
+	_drop(g, high, 0.01)
+	_drop(g, low, 0.01)
 	_run(g, GlassState.WIPE_TIME * 0.4)
 	assert_eq(g.wipe, -1.0)
-	var film: GlassFilm.Pane = g.film.panes[0]
-	assert_gt(film.cover[film.cell(Vector2(0.5, 1.0))], 0.0, "the blade had passed the left side when it landed")
-	assert_eq(film.cover[film.cell(Vector2(4.3, 1.0))], 0.0)
+	assert_gt(film.cover[film.cell(high)], 0.0, "the blade had come back past it when it landed")
+	assert_eq(film.cover[film.cell(low)], 0.0)
 
 
 func test_gore_off_washes_the_glass() -> void:

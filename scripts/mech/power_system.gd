@@ -17,6 +17,7 @@ var target: Vector3 = Vector3.ONE / 3.0
 var preset: int = Preset.BALANCED
 var pool_mult: float = 1.0
 var supply: float = 1.0
+var drain: float = 0.0  ## the share the cabin takes (the glass heating)
 var transition_time: float = 0.6
 var fine_step: float = 0.1
 var presets: Array[Vector3] = []
@@ -69,7 +70,7 @@ func transitioning() -> bool:
 
 
 func mult(system: int) -> float:
-	return (0.5 + 0.5 * allocation[system] * pool_mult / BALANCED_SHARE) * supply
+	return (0.5 + 0.5 * allocation[system] * pool_mult / BALANCED_SHARE) * supply * (1.0 - drain)
 
 
 func _start(t: Vector3) -> void:

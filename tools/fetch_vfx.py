@@ -9,7 +9,7 @@ there) and derives from them:
   assets/textures/vfx/fb_*.png        white particle atlases, fb_soft (the soft dot)
                                       (EffectLibrary.FLIPBOOKS has their grids)
   shockwave_distort_normal
-  glass_cracks (2x1 atlas), glass_scratches, glass_frost_mask, glass_rain_normal
+  glass_cracks (2x1 atlas); glass_{frost,drops,grime,wear} (tools/derive_glass.py)
   assets/textures/decals/decal_{scorch,bullet_hole,acid_burn,crater,crack}.png
   assets/textures/materials/detail_{concrete,metal}_normal, glass_grime_{normal,orm}
 Then swaps the generated manifest entries for the sources and the derived
@@ -19,12 +19,14 @@ tools/gen_credits.py and tools/asset_policy.py --write.
 import datetime
 import json
 import os
+import re
 
 import numpy as np
 from PIL import Image
 
-from fetch_blood import (LICENSE_URL, MANIFEST, OGA, ROOT, SLOTS, SRC, Sheets, atlas, blur, fetch, meniscus,
-    normal_map, resize, rgba, sha, smooth, vignette)
+import derive_glass
+from fetch_blood import (LICENSE_URL, MANIFEST, OGA, ROOT, SLOTS, SRC, Sheets, atlas, blur, fetch,
+    resize, rgba, sha, smooth)
 
 VFX = os.path.join(ROOT, "assets", "textures", "vfx")
 DEC = os.path.join(ROOT, "assets", "textures", "decals")
@@ -52,8 +54,6 @@ SOURCES = [
     ("oga_broken_glass", "Broken glass: batch of 7 seamless textures with normal maps",
         "https://opengameart.org/content/broken-glass-batch-of-7-seamless-textures-with-normalmaps", "Keith333",
         "CC-BY-3.0", {OGA + n: n for n in ("RadialCracks_S.jpg", "RadialCracksB_S.jpg")}),
-    ("ac_surfaceimperfections013", "Surface Imperfections 013", "https://ambientcg.com/view?id=SurfaceImperfections013",
-        "Lennart Demes (ambientCG)", "CC0-1.0", ac("SurfaceImperfections013", ["Opacity"])),
     ("ac_surfaceimperfections003", "Surface Imperfections 003", "https://ambientcg.com/view?id=SurfaceImperfections003",
         "Lennart Demes (ambientCG)", "CC0-1.0", ac("SurfaceImperfections003", ["Opacity", "NormalGL"])),
     ("ac_ice002", "Ice 002", "https://ambientcg.com/view?id=Ice002", "Lennart Demes (ambientCG)", "CC0-1.0",
@@ -63,7 +63,8 @@ SOURCES = [
     ("ph_burned_ground_01", "Burned Ground 01", "https://polyhaven.com/a/burned_ground_01", "Rob Tuytel (Poly Haven)",
         "CC0-1.0", {"https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/burned_ground_01/burned_ground_01_diff_1k.jpg":
             "burned_ground_01_diff_1k.jpg"}),
-]
+] + [("ac_" + n.lower(), re.sub("([a-z])([A-Z0-9])", r"\1 \2", n), "https://ambientcg.com/view?id=" + n, "Lennart Demes (ambientCG)",
+    "CC0-1.0", ac(n, ["Opacity"])) for n in derive_glass.PHOTOS]
 # Generated entries this replaces, and what their slots name instead.
 REPLACES = {"authored_vfx_flipbooks": "vfx_texture_set", "authored_decal_library": "vfx_texture_set",
     "authored_windshield_maps": "vfx_texture_set", "authored_detail_and_glass": "vfx_texture_set",
@@ -72,7 +73,8 @@ GONE = ["vfx/fb_muzzle_flash.png", "vfx/fb_smoke.png", "vfx/fb_explosion.png", "
     "vfx/shockwave_ring.png", "vfx/fb_acid_splash.png", "vfx/fb_dust_cloud.png", "vfx/glass_crack_mask.png", "vfx/glass_splatter_mask.png",
     "decals/decal_hazard_stripe.png", "decals/decal_stencil_01.png", "decals/decal_rust_patch.png",
     "decals/decal_road_markings.png", "materials/trim_industrial_albedo.png", "materials/trim_industrial_normal.png",
-    "materials/trim_industrial_orm.png"]
+    "materials/trim_industrial_orm.png",
+    "vfx/glass_scratches.png", "vfx/glass_frost_mask.png", "vfx/glass_rain_normal.png"]
 CELL = 128
 
 
@@ -192,32 +194,15 @@ def crack_cell(path: str, size: int) -> np.ndarray:
     cy, cx = divmod(int(np.argmax(d)), w)
     half = min(cy, cx, h - cy, w - cx, min(h, w) // 2)
     crop = lines[cy - half:cy + half, cx - half:cx + half]
-    return resize(crop, (size, size)) * vignette((size, size), 0.7, 1.0)
+    y, x = np.mgrid[-1:1:size * 1j, -1:1:size * 1j]
+    return resize(crop, (size, size)) * (1.0 - smooth(0.7, 1.0, np.hypot(x, y)))
 
 
 def glass(sh: Sheets) -> list:
     out = []
     cells = [crack_cell(src("oga_broken_glass", n), 1024)[..., None] for n in ("RadialCracksB_S.jpg", "RadialCracks_S.jpg")]
     out.append(save(os.path.join(VFX, "glass_cracks.png"), atlas(cells, (2, 1), (1024, 1024)), "L"))
-    sc = rgba(Image.open(src("ac_surfaceimperfections013", "SurfaceImperfections013_1K-JPG_Opacity.jpg")))[..., 0]
-    out.append(save(os.path.join(VFX, "glass_scratches.png"), resize(sc, (512, 512)), "L"))
-    # Frost: the crystal edges of ambientCG's ice (seamless), feathered.
-    ice = rgba(Image.open(src("ac_ice002", "Ice002_1K-JPG_Color.jpg")))[..., :3].mean(-1)
-    edges = smooth(0.0, 0.12, np.abs(ice - blur(ice, 4.0)))
-    out.append(save(os.path.join(VFX, "glass_frost_mask.png"), resize(np.maximum(edges, ice * 0.35), (512, 512)), "L"))
-    # Rain: the blood sheet's single drops (sourced shapes) laid on a 512
-    # tile that wraps, as a meniscus height map.
-    drops = sh.drops(24, 40)
-    rng = np.random.default_rng(7)
-    h = np.zeros((512, 512), np.float32)
-    for _ in range(140):
-        d = drops[int(rng.integers(len(drops)))][..., 1]
-        s = int(rng.integers(10, 40))
-        d = resize(d, (s, s))
-        y, x = int(rng.integers(512)), int(rng.integers(512))
-        ys, xs = (np.arange(s) + y) % 512, (np.arange(s) + x) % 512
-        h[np.ix_(ys, xs)] = np.maximum(h[np.ix_(ys, xs)], d)
-    out.append(save(os.path.join(VFX, "glass_rain_normal.png"), np.asarray(normal_map(meniscus(h, 1.5), 40.0)) / 255.0, "RGB"))
+    out += derive_glass.maps(sh)
     # Grime on glass: ambientCG smudges (roughness) and their normal.
     sm = rgba(Image.open(src("ac_surfaceimperfections003", "SurfaceImperfections003_1K-JPG_Opacity.jpg")))[..., 0]
     sm = resize(sm, (512, 512))
@@ -308,15 +293,16 @@ def main() -> None:
             "photographs turned into data (the smoke's shade, the heat from the fire's colour, coverage), their empty margins cut; "
             "Kenney particle pack trace (sparks), spark (arcs) and dirt (chips) "
             "sprites one per particle, its circle 05 the soft dot; the heat haze's distortion from ambientCG Ice 002's "
-            "normal; glass cracks as the high-passed crack lines of Keith333's photos, scratches and smudges from "
-            "ambientCG Surface Imperfections 013 / 003, frost from Ice 002's crystal edges, rain from the blood "
-            "sheet's drops laid on a wrapping tile; decals from Kenney's scorches over Poly Haven Burned Ground 01, "
+            "normal; glass cracks as the high-passed crack lines of Keith333's photos, smudges from "
+            "ambientCG Surface Imperfections 003; tools/derive_glass.py: frost ferns grown from Poly Haven Fern 02's fronds, "
+            "rain from the blood sheet's drops laid on a wrapping tile, haze, specks, wiper strokes, scratches and etching "
+            "from ambientCG's Surface Imperfections, Smear and Scratches photographs; decals from Kenney's scorches over Poly Haven Burned Ground 01, "
             "a PWL splat over Green Metal Rust recoloured (acid), an ambientCG Asphalt Damage Set 002 pothole (crater) and Keith333's radial "
             "cracks (ground crack); detail normals from "
             "Poly Haven Hangar Concrete Floor and Green Metal Rust.",
         "used_in_slots": used, "approval": "approved", "provenance": "derived",
         "derived_from": [s[0] for s in SOURCES] + ["oga_blood_pwl", "oga_blood_exilegl", "ph_hangar_concrete_floor",
-            "ph_green_metal_rust"],
+            "ph_green_metal_rust", "ph_fern_02"],
     }
     for old in REPLACES:
         entries.pop(old, None)

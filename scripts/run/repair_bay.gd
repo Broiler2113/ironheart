@@ -8,20 +8,25 @@ extends RefCounted
 ## (modules change max HP).
 
 const STRUCTURE: StringName = &"structure"
+const GLASS: StringName = &"glass"  ## cracks, etching, scratches and the wipers (GlassState.to_dict)
+const GLASS_HP: float = 300.0  ## what all of that is worth
 
 
-## The repairable parts: every component, then the structure.
+## The repairable parts: every component, then the structure and the windshield.
 static func parts(stats: MechStats) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for c: MechComponentStats in stats.components:
 		out.append(c.id)
 	out.append(STRUCTURE)
+	out.append(GLASS)
 	return out
 
 
 static func max_hp(stats: MechStats, part: StringName) -> float:
 	if part == STRUCTURE:
 		return stats.structure_max
+	if part == GLASS:
+		return GLASS_HP
 	for c: MechComponentStats in stats.components:
 		if c.id == part:
 			return c.max_hp
@@ -31,6 +36,8 @@ static func max_hp(stats: MechStats, part: StringName) -> float:
 static func hp(stats: MechStats, mech: Dictionary, part: StringName) -> float:
 	if part == STRUCTURE:
 		return minf(float(mech.get("structure", stats.structure_max)), stats.structure_max)
+	if part == GLASS:
+		return GLASS_HP * (1.0 - GlassState.wear(mech.get("glass", {})))
 	var d: Dictionary = mech.get("hp", {})
 	var k: Variant = _key(d, part)
 	return minf(float(d[k]), max_hp(stats, part)) if d.has(k) else max_hp(stats, part)
@@ -59,6 +66,9 @@ static func repair(stats: MechStats, mech: Dictionary, part: StringName) -> void
 		return
 	if part == STRUCTURE:
 		mech["structure"] = stats.structure_max
+		return
+	if part == GLASS:
+		mech.erase("glass")
 		return
 	for field: String in ["hp", "armor", "marks"]:
 		if not mech.has(field):

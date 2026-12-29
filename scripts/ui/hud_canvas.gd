@@ -1105,6 +1105,19 @@ func _draw_speed(pri: Color) -> void:
 	_put(_banner_font, Vector2(cx + 28.0, y + 15.6), tr("KM/H"), pri, 15, 0.0)
 	if mode != "":
 		_block(Vector2(cx + 76.0, y), tr(mode), pri, 15)
+	if mech.cockpit:  # what is wrong with the glass, solid once it is bad
+		var x: float = cx - 118.0
+		var ills: Dictionary[StringName, float] = mech.cockpit.glass_state.ills()
+		for id: StringName in ills:
+			if ills[id] < 0.25:
+				continue
+			var r := Rect2(x - 11.0, y, 22.0, 15.0 * LINE)
+			if ills[id] > 0.6:
+				HudDraw.flat(self, r, pri)
+			else:
+				_slab(r, pri, 2.0)
+			HudDraw.icon(self, id, r.get_center(), 18.0, INK if ills[id] > 0.6 else pri)
+			x -= 28.0
 
 
 func _draw_threats(pri: Color, tier: SensorTierDef = null) -> void:

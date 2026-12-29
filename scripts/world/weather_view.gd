@@ -67,7 +67,8 @@ func _probed_physics_process(delta: float) -> void:
 		_lightning(delta)
 	if mech and mech.cockpit:
 		mech.cockpit.glass_state.weather(delta, WeatherManager.value(&"glass_wet"), WeatherManager.value(&"glass_frost"),
-			WeatherManager.value(&"glass_dust"))
+			WeatherManager.value(&"glass_dust"), WeatherManager.value(&"glass_snow"), WeatherManager.value(&"glass_fog"),
+			mech.get_real_velocity().length())
 
 
 func _process(delta: float) -> void:

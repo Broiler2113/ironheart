@@ -1,6 +1,6 @@
 class_name GlassFilm
 extends RefCounted
-## What sticks to the windows (spec v2.9 5): blood, acid and mud, as drops that
+## What sticks to the windows (spec v2.9 5): blood, acid, mud and oil, as drops that
 ## hit the glass where they cross it. A drop flattens; what the glass cannot
 ## hold gathers into beads, which run the way gravity and the airflow push
 ## them, take in the drops they meet, leave a trail and stop once too small.
@@ -9,7 +9,8 @@ extends RefCounted
 ## m; shaders/glass_film.glsl paints the picture, a layer a pane, from the same
 ## drops, runs and strokes. All in metres from a pane's top left, y down.
 
-enum Fluid { BLOOD, ACID, MUD }
+enum Fluid { BLOOD, ACID, MUD, OIL }
+enum Arms { LEFT = 1, RIGHT = 2, BOTH = 3 }  ## the wipers a pane has (shaders/wiper.gdshaderinc)
 enum Stamp { DROP, RUN }
 
 const SIZE := Vector2i(1024, 640)  ## texels a pane
@@ -38,13 +39,15 @@ class Pane:
 	var cover := PackedFloat32Array()  ## share of the cell it covers
 	var born := PackedFloat32Array()
 	var fluid := PackedByteArray()
-	var under := PackedFloat32Array([0.0, 0.0, 0.0])  ## cells covered by each fluid
-	var angle := PackedFloat32Array()  ## at which the blade is over it, or -1
+	var under := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])  ## cells covered by each fluid
+	var arms: int
+	var turns: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array()]  ## how far round each arm is over a cell, or -1
 	var push := Vector2(0.0, 1.0)  ## what runs is pushed so hard (g)
 	var wind := Vector3.ZERO  ## m/s, z straight on
 
-	func _init(p_size: Vector2) -> void:
+	func _init(p_size: Vector2, p_arms: int) -> void:
 		size = p_size
+		arms = p_arms
 		nx = maxi(ceili(size.x / CELL), 1)
 		ny = maxi(ceili(size.y / CELL), 1)
 		held.resize(nx * ny)
@@ -53,7 +56,28 @@ class Pane:
 		fluid.resize(nx * ny)
 		for y: int in ny:
 			for x: int in nx:
-				angle.append(atan2(1.08 - (y + 0.5) / ny, ((x + 0.5) / nx - 0.5) * size.x / size.y))
+				for i: int in 2:
+					var q: Vector2 = round_at(Vector2((x + 0.5) / nx, (y + 0.5) / ny), i)
+					turns[i].append(q.x if q.x <= 1.0 and q.y <= reach() else -1.0)
+
+	## Where arm `i` stands beside the pane, how long it is and how far it turns (wiper.gdshaderinc).
+	func side() -> float:
+		return size.x / size.y * (0.12 if arms == Arms.BOTH else 0.06)
+
+	func reach() -> float:
+		return Vector2(size.x / size.y * (0.5 if arms == Arms.BOTH else 1.0) - side(), 1.02).length()
+
+	func most() -> float:
+		return acos(-side() / reach())
+
+	## Of a place on the pane: how far round arm `i` it is (0 to 1), and how far out (pane heights).
+	func round_at(uv: Vector2, i: int) -> Vector2:
+		var q := Vector2((1.0 - uv.x if i == 1 else uv.x) * size.x / size.y - side(), 1.08 - uv.y)
+		return Vector2(q.angle() / most() if arms >> i & 1 else 2.0, q.length())
+
+	## Whether a blade on its way from `a` to `b` comes over cell `c`.
+	func under_blade(c: int, a: float, b: float) -> bool:
+		return (turns[0][c] >= minf(a, b) and turns[0][c] <= maxf(a, b)) or (turns[1][c] >= minf(a, b) and turns[1][c] <= maxf(a, b))
 
 	func lay(c: int, much: float, what: int) -> void:
 		under[fluid[c]] -= cover[c]
@@ -66,7 +90,7 @@ class Pane:
 		return cover[c] > 0.6 or not full()
 
 	func full() -> bool:
-		return under[0] + under[1] + under[2] > MOST * cover.size()
+		return under[0] + under[1] + under[2] + under[3] > MOST * cover.size()
 
 	func cell(at: Vector2) -> int:
 		if at.x < 0.0 or at.y < 0.0 or at.x >= size.x or at.y >= size.y:
@@ -89,7 +113,7 @@ var flows: bool = true  ## Gore Reduced: it stays where it lands
 var jolt: float = 0.0  ## 0..1: jets shake the runs from side to side
 ## For the ear, until the Cockpit has played it: how hard drops of each fluid came down (m2 x (m/s)2),
 ## and how much ran off the lower edge (m3).
-var struck := PackedFloat32Array([0.0, 0.0, 0.0])
+var struck := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 var dripped: float = 0.0
 var _beads: Array[Bead] = []
 var _due: Array[PackedFloat32Array] = []  ## drops on their way: when, pane, at, way, drawn, radius, fierce, own, fluid
@@ -108,16 +132,17 @@ func _init(p_seed: int = 1) -> void:
 	_rng.seed = p_seed
 
 
-## `drawn`: with a picture (`shown`), not only the numbers.
-func use(sizes: Array[Vector2], drawn: bool) -> void:
+## `drawn`: with a picture (`shown`), not only the numbers. `arms`: each pane's
+## wipers; a window's two where it does not say.
+func use(sizes: Array[Vector2], drawn: bool, arms: Array[int] = []) -> void:
 	_forget()
 	panes.clear()
 	_beads.clear()
 	_due.clear()
 	_stamps.clear()
 	_strokes.clear()
-	for s: Vector2 in sizes:
-		panes.append(Pane.new(s))
+	for i: int in sizes.size():
+		panes.append(Pane.new(sizes[i], arms[i] if i < arms.size() else int(Arms.BOTH)))
 	_rd = RenderingServer.get_rendering_device() if drawn else null
 	if _rd:
 		shown = Texture2DArrayRD.new()
@@ -282,12 +307,14 @@ static func _noise(own: int, x: float) -> float:
 
 # --- the wiper ------------------------------------------------------------------------
 
-## The blade goes over every pane from one angle to another.
+## The blades go over every pane from so far round to so far (0 at rest, 1 upright).
 func sweep(from: float, to: float, washer: bool) -> void:
 	_strokes.append(PackedFloat32Array([from, to, 1.0 if washer else 0.0]))
 	for pane: Pane in panes:
-		for c: int in pane.angle.size():
-			if pane.angle[c] < minf(from, to) or pane.angle[c] > maxf(from, to):
+		if pane.under[0] + pane.under[1] + pane.under[2] + pane.under[3] <= 0.0:
+			continue
+		for c: int in pane.cover.size():
+			if pane.cover[c] <= 0.0 or not pane.under_blade(c, from, to):
 				continue
 			var stays: float = 0.0 if washer else smoothstep(DRIES.x, DRIES.y, time - pane.born[c])
 			pane.held[c] *= stays
@@ -295,14 +322,22 @@ func sweep(from: float, to: float, washer: bool) -> void:
 	for i: int in range(_beads.size() - 1, -1, -1):
 		var pane: Pane = panes[_beads[i].pane]
 		var c: int = pane.cell(_beads[i].at)
-		if c < 0 or (pane.angle[c] >= minf(from, to) and pane.angle[c] <= maxf(from, to)):
+		if c < 0 or pane.under_blade(c, from, to):
 			_beads.remove_at(i)
 
 
-## All of it off, and what is just about to land too.
+## All of it off, out of the blades' reach too, and what is just about to land.
 func clear() -> void:
 	_due.clear()
-	sweep(0.0, PI, true)
+	_beads.clear()
+	_stamps.clear()
+	_strokes.clear()
+	for pane: Pane in panes:
+		pane.held.fill(0.0)
+		pane.cover.fill(0.0)
+		pane.under.fill(0.0)
+	if _rd:
+		RenderingServer.call_on_render_thread(_blank.bind(maxi(panes.size(), 2)))
 
 
 ## How much of pane `k` it covers (0 to 1); of all of them with -1.
@@ -375,7 +410,7 @@ func _paint() -> void:
 
 func _job(k: int, place: Vector2i, count: int, first: int, stroke: PackedFloat32Array) -> PackedByteArray:
 	var size: Vector2 = panes[k].size
-	var push: PackedByteArray = PackedInt32Array([place.x, place.y, k, count, first, 0 if stroke.is_empty() else 1, 0, 0]).to_byte_array()
+	var push: PackedByteArray = PackedInt32Array([place.x, place.y, k, count, first, 0 if stroke.is_empty() else 1, panes[k].arms, 0]).to_byte_array()
 	push.append_array(PackedFloat32Array([size.x / SIZE.x, size.y / SIZE.y, time, 0.0 if stroke.is_empty() else stroke[2],
 		0.0 if stroke.is_empty() else stroke[0], 0.0 if stroke.is_empty() else stroke[1], size.x / size.y, size.y]).to_byte_array())
 	return push
@@ -413,6 +448,11 @@ func _make(layers: int) -> void:
 		uniforms.append(u)
 	_set = _rd.uniform_set_create(uniforms, shader, 0)
 	shown.texture_rd_rid = film
+
+
+func _blank(layers: int) -> void:
+	if _set.is_valid():
+		_rd.texture_clear(_rids[0], Color(0.0, 0.0, 0.0, 0.0), 0, 1, 0, layers)
 
 
 func _go(jobs: Array[PackedByteArray], data: PackedByteArray, sweeps: Array[PackedByteArray], layers: int) -> void:

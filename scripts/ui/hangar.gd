@@ -23,7 +23,7 @@ const SLOT_NAMES: Dictionary[StringName, String] = {&"head": "Head", &"torso": "
 	&"legs": "Legs", &"utility": "Utility"}
 const CLASS_NAMES: PackedStringArray = ["Light", "Medium", "Heavy"]
 const PART_NAMES: Dictionary[StringName, String] = {&"cockpit": "Cockpit", &"sensors": "Sensors", &"torso": "Torso",
-	&"reactor": "Reactor", &"left_arm": "Left arm", &"right_arm": "Right arm", &"legs": "Legs", &"structure": "Structure"}
+	&"reactor": "Reactor", &"left_arm": "Left arm", &"right_arm": "Right arm", &"legs": "Legs", &"structure": "Structure", &"glass": "Windshield"}
 const WARN: String = "#ff6040"
 
 var slot: StringName = &"right_arm"

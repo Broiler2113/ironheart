@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GlassConditionDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/mech/glass_condition_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dust"
+hides = 0.55
+dry_takes = 0.55
+washed_takes = 1.0
+pushed = 0.03
+smears = 0.5
+scratches = 0.05
+gathers = 0.0
+fades = 0.0
+melts = 0.0

@@ -43,7 +43,10 @@ const DEFAULTS: Dictionary = {
 	"cycle_target_prev": ["mouse:4"],
 	"panel_mode": ["key:Ctrl", "joy:4"],
 	"repair": ["key:H"],
-	"wipe": ["key:B"],
+	"wiper_mode": ["key:N"],
+	"wipe": ["key:Shift+N"],
+	"washer": ["key:B"],
+	"defrost": ["key:M"],
 	"pause": ["key:Escape", "joy:6"],
 	"skip_intro": ["key:Enter", "joy:0"],
 	"debug_cycle_left": ["key:F1"],
@@ -83,7 +86,9 @@ static func make_event(spec: String) -> InputEvent:
 	match p[0]:
 		"key":
 			var k := InputEventKey.new()
-			k.physical_keycode = OS.find_keycode_from_string(p[1])
+			var code: int = OS.find_keycode_from_string(p[1])
+			k.physical_keycode = (code & KEY_CODE_MASK) as Key
+			k.shift_pressed = code & KEY_MASK_SHIFT != 0
 			return k
 		"mouse":
 			var m := InputEventMouseButton.new()

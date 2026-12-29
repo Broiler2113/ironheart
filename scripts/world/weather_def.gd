@@ -38,7 +38,10 @@ extends Resource
 @export var particles: StringName
 @export var particle_amount: float
 ## Windshield films the weather drives: water and frost levels (0..1) and
-## sand or ash scouring the glass (dust per second).
+## sand or ash scouring the glass (dust per second); snow that settles on it
+## (per second) and the breath that fogs its inside (0..1).
 @export var glass_wet: float
 @export var glass_frost: float
 @export var glass_dust: float
+@export var glass_snow: float
+@export var glass_fog: float

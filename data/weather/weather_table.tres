@@ -29,6 +29,8 @@ particle_amount = 0.0
 glass_wet = 0.0
 glass_frost = 0.0
 glass_dust = 0.0
+glass_snow = 0.0
+glass_fog = 0.0
 
 [sub_resource type="Resource" id="w_overcast"]
 script = ExtResource("2")
@@ -54,6 +56,8 @@ particle_amount = 0.0
 glass_wet = 0.0
 glass_frost = 0.0
 glass_dust = 0.0
+glass_snow = 0.0
+glass_fog = 0.0
 
 [sub_resource type="Resource" id="w_rain"]
 script = ExtResource("2")
@@ -79,6 +83,8 @@ particle_amount = 0.7
 glass_wet = 0.8
 glass_frost = 0.0
 glass_dust = 0.0
+glass_snow = 0.0
+glass_fog = 0.12
 
 [sub_resource type="Resource" id="w_storm"]
 script = ExtResource("2")
@@ -104,6 +110,8 @@ particle_amount = 1.0
 glass_wet = 1.0
 glass_frost = 0.0
 glass_dust = 0.0
+glass_snow = 0.0
+glass_fog = 0.18
 
 [sub_resource type="Resource" id="w_fog"]
 script = ExtResource("2")
@@ -129,6 +137,8 @@ particle_amount = 0.0
 glass_wet = 0.15
 glass_frost = 0.0
 glass_dust = 0.0
+glass_snow = 0.0
+glass_fog = 0.4
 
 [sub_resource type="Resource" id="w_snow"]
 script = ExtResource("2")
@@ -154,6 +164,8 @@ particle_amount = 0.6
 glass_wet = 0.0
 glass_frost = 0.35
 glass_dust = 0.0
+glass_snow = 0.008
+glass_fog = 0.1
 
 [sub_resource type="Resource" id="w_blizzard"]
 script = ExtResource("2")
@@ -179,6 +191,8 @@ particle_amount = 1.0
 glass_wet = 0.0
 glass_frost = 0.7
 glass_dust = 0.0
+glass_snow = 0.02
+glass_fog = 0.2
 
 [sub_resource type="Resource" id="w_sandstorm"]
 script = ExtResource("2")
@@ -204,6 +218,8 @@ particle_amount = 1.0
 glass_wet = 0.0
 glass_frost = 0.0
 glass_dust = 0.02
+glass_snow = 0.0
+glass_fog = 0.0
 
 [sub_resource type="Resource" id="w_ash"]
 script = ExtResource("2")
@@ -229,6 +245,8 @@ particle_amount = 1.0
 glass_wet = 0.0
 glass_frost = 0.0
 glass_dust = 0.008
+glass_snow = 0.0
+glass_fog = 0.0
 
 [sub_resource type="Resource" id="w_heat_wave"]
 script = ExtResource("2")
@@ -254,6 +272,8 @@ particle_amount = 0.0
 glass_wet = 0.0
 glass_frost = 0.0
 glass_dust = 0.0
+glass_snow = 0.0
+glass_fog = 0.0
 
 [sub_resource type="Resource" id="s_spring"]
 script = ExtResource("3")
