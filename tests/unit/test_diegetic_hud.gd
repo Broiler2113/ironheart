@@ -221,7 +221,7 @@ func test_the_window_never_whitens_more_than_three_times_a_second() -> void:
 		var was: float = fx.white
 		fx._on_explosion(Vector3(0.0, 0.0, -8.0), 9.0, 100.0)
 		flashes += int(fx.white > was)
-		fx._tick_glass(1.0 / 30.0)
+		fx._probed_process(1.0 / 30.0)
 	assert_between(flashes, 1, 6, "in two seconds")
 	Settings.flash_intensity = 0.0
 	fx.white = 0.0
