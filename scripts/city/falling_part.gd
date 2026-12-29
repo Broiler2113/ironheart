@@ -38,6 +38,7 @@ var building: Building = null
 var bands: Array[Band] = []  ## lowest first
 var others: Array[Building] = []  ## others it can fall on
 var _into: Array[Transform3D] = []  ## from this one's space into theirs: they stand still
+var _boxes: Array[AABB] = []  ## and what they fill there
 var middle: Vector3 = Vector3.ZERO  ## its own, in the building
 var waiting: int = 0  ## bands still to be taken from the building
 var delay: float = 0.0  ## s until it lets go
@@ -333,14 +334,12 @@ func _short_of(p: Vector3, v: Vector3) -> Vector3:
 	var flat := Vector3(v.x, 0.0, v.z) * (v.y + sqrt(v.y * v.y + 2.0 * Wreckage.PULL * maxf(p.y, 0.0))) / Wreckage.PULL
 	flat *= 1.61  # the quickest of its fragments, and how far they slide (wreck.gdshaderinc)
 	var part: float = 1.0
-	for b: Building in others:
-		if not is_instance_valid(b) or b.grid.alive_count == 0:
-			continue
-		var half: Vector2 = b.footprint_size() * 0.5 + Vector2.ONE * 3.0
-		var box := AABB(Vector3(-half.x, -1000.0, -half.y), Vector3(half.x * 2.0, 1000.0 * 2.0, half.y * 2.0))
-		var from: Vector3 = b.to_local(building.to_global(p))
-		var hit: Variant = null if box.has_point(from) else box.intersects_segment(from, b.to_local(building.to_global(p + flat)))
-		if hit != null:
+	var room := Vector3(3.0, 1000.0, 3.0)
+	for k: int in others.size():
+		var box := AABB(_boxes[k].position - room, _boxes[k].size + room * 2.0)
+		var from: Vector3 = _into[k] * p
+		var hit: Variant = null if box.has_point(from) else box.intersects_segment(from, _into[k] * (p + flat))
+		if hit != null and is_instance_valid(others[k]) and others[k].grid.alive_count > 0:
 			part = minf(part, from.distance_to(hit as Vector3) / maxf(flat.length(), 0.01))
 	return Vector3(v.x * part, v.y, v.z * part)
 
@@ -379,13 +378,14 @@ func touch(p: Vector3, r: float) -> int:
 	if not reaches(p, r):
 		return n
 	r += vel.length() * 0.02 + spin * _long * 0.02
+	var mine: Vector3 = transform.affine_inverse() * p
 	for band: Band in bands:
 		if band.left == 0:
 			continue
-		var xf: Transform3D = transform * band.node.transform
-		var q: Vector3 = xf.affine_inverse() * p
+		var q: Vector3 = band.node.transform.affine_inverse() * mine
 		if not band.box.grow(r).has_point(q):
 			continue
+		var xf: Transform3D = transform * band.node.transform
 		for k: int in band.at.size():
 			if not band.held[k].is_empty() and ((q - band.at[k]).abs() - building.grid.cell * 0.5).max(Vector3.ZERO).length_squared() < r * r:
 				n += _shatter(band, k, xf)
@@ -404,6 +404,8 @@ func _look_round() -> void:
 		if b != building and is_instance_valid(b) and b.global_position.distance_to(building.global_position) < far + b.footprint_size().length() * 0.5:
 			others.append(b)
 			_into.append(b.global_transform.affine_inverse() * building.global_transform)
+			var foot := Vector3(b.footprint_size().x, 0.0, b.footprint_size().y)
+			_boxes.append(AABB(foot * -0.5, foot + Vector3.UP * b.height()))
 
 
 ## Those of them a band is at: [building, from this one's space into its].
@@ -413,12 +415,13 @@ func _beside(band: Band, xf: Transform3D) -> Array[Array]:
 	var cell: Vector3 = building.grid.cell * 0.5
 	var mine := AABB(band.box.position - cell, band.box.size + cell * 2.0)
 	for k: int in others.size():
+		var at: AABB = (_into[k] * xf) * mine
+		var d: float = (at.position - _boxes[k].end).max(_boxes[k].position - at.end).max(Vector3.ZERO).length()
+		if d >= band.slack:
+			continue
 		var b: Building = others[k] if is_instance_valid(others[k]) else null
 		if b == null or b.grid.alive_count == 0:
 			continue
-		var at: AABB = (_into[k] * xf) * mine
-		var foot: Vector2 = b.footprint_size() * 0.5
-		var d: float = (at.position - Vector3(foot.x, b.height(), foot.y)).max(Vector3(-foot.x, 0.0, -foot.y) - at.end).max(Vector3.ZERO).length()
 		if d <= 0.0:
 			out.append([b, _into[k]])
 		band.slack = minf(band.slack, maxf(d, 0.7))
@@ -455,6 +458,7 @@ func _split() -> void:
 	upper._columns()
 	upper.others = others
 	upper._into = _into
+	upper._boxes = _boxes
 	building.add_child(upper)
 	building.falling.append(upper)
 	var mine: Array[Band] = bands.slice(0, cut)

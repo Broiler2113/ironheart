@@ -2388,3 +2388,21 @@ from them".
   lands and stays, and the stump pumps blood for four heartbeats. Three in ten of
   those at a blast's edge live on without an arm or a leg, drag themselves on and
   bleed to death. Gore Off shows everybody whole.
+
+## The glass, v2.5 (spec received 2026-12-29)
+
+`docs/MECH_KAIJU_SPEC_V2_5_GLASS_VISUALS.md`; the later specs (v2.8, v2.9) and
+the user's own words go before it. The user's answers to four questions:
+
+- **Colours:** amber in normal play, shifting with the situation (section 8).
+- **Holograms:** all layers are on by default, at the window's edges; its
+  middle stays clear.
+- **Civilians (instead of 6.1 to 6.3's circles and counts):** a holographic
+  area on the ground round every single civilian; areas that touch or cross
+  join into one; whoever is on a floor of a building has theirs on that floor.
+  No head count, of people or of vehicles. All of them, always.
+- **The reel** DhXoWX1zO_m comes after this spec, from the user's recording.
+
+Kept from earlier requests: triangles, not hexagons (3.2's "hex/grid pattern");
+English only; nothing drawn on metal; no casualties shown; the blood on the
+glass stays the simulated film of v2.9.
