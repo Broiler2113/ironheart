@@ -8,10 +8,9 @@ extends Node
 ## SIDE x SIDE, and <id>.json (metres per pixel, named points).
 
 const SIDE: int = 1152
+## The kaiju first: one built after the mech never gets done.
 ## Drawing -> [subject, camera yaw (0 = from the front, 90 = from its left), pitch down].
 const SHOTS: Dictionary[String, Array] = {
-	"mech": ["mech", 0.0, 0.0],
-	"mech_top": ["mech", 180.0, 90.0],
 	"kaiju_biped": ["biped", 62.0, 6.0],
 	"kaiju_quadruped": ["quadruped", 62.0, 10.0],
 	"kaiju_serpentine": ["serpentine", 62.0, 14.0],
@@ -20,6 +19,8 @@ const SHOTS: Dictionary[String, Array] = {
 	"kaiju_quadruped_top": ["quadruped", 180.0, 90.0],
 	"kaiju_serpentine_top": ["serpentine", 180.0, 90.0],
 	"kaiju_flyer_top": ["flyer", 180.0, 90.0],
+	"mech": ["mech", 0.0, 0.0],
+	"mech_top": ["mech", 180.0, 90.0],
 }
 ## Mech model pieces -> the damage component they stand for (index in MECH_PARTS).
 const MECH_PARTS: Array[StringName] = [&"torso", &"cockpit", &"sensors", &"reactor", &"left_arm", &"right_arm", &"legs"]
