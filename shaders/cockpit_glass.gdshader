@@ -24,6 +24,12 @@ uniform float scratched = 0.0;
 uniform float density = 1.0;  // GlassState.density
 uniform float stroke = -1.0;  // how far round the blades are, below 0 at rest
 uniform float homeward = 0.0;  // 1 on the way back
+uniform vec4 web = vec4(0.0);  // the last blow's stress: uv.x, uv.y, size, the pane
+uniform float web_left = 0.0;
+uniform float refraction = 1.0;  // the governor's: how finely drops and cracks bend the view
+uniform float wear = 1.0;  // and how many layers of drops and frost there are
+uniform float dim = 0.0;  // the polarised glass darkens against the glare
+uniform float white = 0.0;  // a blast right beside it
 uniform float rinse = 0.0;  // the washer's water still runs
 uniform float slid = 0.0;  // m the rain has run down
 uniform float runs = 1.0;  // and how much of it runs: the air holds it up at speed
@@ -73,19 +79,22 @@ float noise(vec2 p) {
 
 // A crack: one of two photographed impacts (Keith333's broken glass, crack
 // lines cut by tools/fetch_vfx.py), turned and sized by its seed.
-float crack(vec2 uv, vec4 c) {
+vec3 crack(vec2 uv, vec4 c, float soft) {  // its line, and which way the glass beside it leans
 	if (floor(c.w) != pane) {
-		return 0.0;
+		return vec3(0.0);
 	}
 	vec2 d = (uv - c.xy) * vec2(aspect, 1.0);
 	float len = 0.12 + 0.5 * c.z;
 	if (length(d) > len) {
-		return 0.0;
+		return vec3(0.0);
 	}
 	float a = c.w * 6.28318;
 	vec2 q = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * d / len;
 	vec2 t = (q * 0.5 + 0.5) * vec2(0.5, 1.0) + vec2(step(0.5, fract(c.w * 7.0)) * 0.5, 0.0);
-	return texture(cracks_tex, t).r;
+	vec2 e = vec2(0.006, 0.0);
+	vec2 lean = vec2(textureLod(cracks_tex, t + e.xy, 2.5 + soft).r - textureLod(cracks_tex, t - e.xy, 2.5 + soft).r,
+		textureLod(cracks_tex, t + e.yx * 2.0, 2.5 + soft).r - textureLod(cracks_tex, t - e.yx * 2.0, 2.5 + soft).r);
+	return vec3(soft > 0.0 ? textureLod(cracks_tex, t, soft).r : texture(cracks_tex, t).r, lean);
 }
 
 vec3 blood_at(float age) {
@@ -123,7 +132,7 @@ vec2 ferns(float along, float far, float reach) {
 	}
 	far = max(abs(far), 0.005);  // the picture wraps
 	vec3 f = texture(frost_tex, vec2(along * 0.5, far)).rgb;
-	vec3 e = texture(frost_tex, vec2(along * 1.13 + 0.4, min(far * 2.1, 0.99))).rgb;  // small ones between them
+	vec3 e = wear < 0.4 ? vec3(1.0, 0.0, 0.0) : texture(frost_tex, vec2(along * 1.13 + 0.4, min(far * 2.1, 0.99))).rgb;  // small ones between them
 	float x = max(smoothstep(0.0, 0.04, reach - f.r) * f.g, smoothstep(0.0, 0.04, reach * 1.3 - e.r) * e.g * 0.8);
 	return vec2(x, smoothstep(0.0, 0.3, reach * 0.9 - far + (f.b - 0.5) * 0.25));
 }
@@ -282,14 +291,14 @@ void fragment() {
 		// Every drop is a lens: it shows the world upside down, dark at its rim,
 		// and catches the sky on its shoulder.
 		vec3 d = rain_drops(m * 1.15, wet, 0.0);
-		vec3 e = rain_drops(m.yx * 0.71 + 0.31, wet * 0.8, 0.5).yxz;
+		vec3 e = wear < 0.7 ? vec3(0.0) : rain_drops(m.yx * 0.71 + 0.31, wet * 0.8, 0.5).yxz;
 		vec3 r = rain_runs(m, smoothstep(0.35, 1.0, wet) * 0.8 * runs);
 		d = r.z > 0.05 ? r : (e.z > d.z ? e : d);
 		float sheet = rinse * (0.5 + 0.5 * grime.r);
 		vec2 lean = d.xy + sheet * (vec2(grime.a, fine.a) - vec2(0.3)) * 0.5;
 		float a = max(smoothstep(0.12, 0.45, d.z), sheet * 0.55);
 		if (a > 0.004) {
-			vec3 seen = textureLod(screen, SCREEN_UV + lean * vec2(0.05, -0.05) * vec2(VIEWPORT_SIZE.y / VIEWPORT_SIZE.x, 1.0), 0.0).rgb;
+			vec3 seen = refraction < 0.6 ? beyond : textureLod(screen, SCREEN_UV + lean * vec2(0.05, -0.05) * vec2(VIEWPORT_SIZE.y / VIEWPORT_SIZE.x, 1.0), 0.0).rgb;
 			float steep = length(d.xy);
 			seen *= 1.06 - 0.62 * smoothstep(0.55, 1.0, steep) * smoothstep(-0.2, 0.6, d.y + 0.3);
 			seen += light_color * daylight * 0.3 * smoothstep(0.7, 1.0, dot(d.xy, vec2(-0.42, 0.9)));
@@ -312,11 +321,25 @@ void fragment() {
 			over(c, vec3(0.62, 0.64, 0.5) * daylight, eaten * 0.62);
 		}
 	}
-	float k = 0.0;
+	vec3 k = vec3(0.0);
 	for (int i = 0; i < crack_count; i++) {
-		k = max(k, crack(uv, cracks[i]));
+		vec3 one = crack(uv, cracks[i], 0.0);
+		k = vec3(max(k.x, one.x), k.yz + one.yz);
 	}
-	over(c, vec3(0.9, 0.95, 1.0) * daylight, k * 0.75);
+	float bent = length(k.yz);
+	if (bent > 0.01) {  // the splinters lean: each shows the world a little beside where it is, its colours apart
+		vec2 off = k.yz * vec2(0.05, 0.08);
+		vec3 seen = textureLod(screen, SCREEN_UV + off, 0.0).rgb;
+		if (refraction > 0.3) {
+			seen = vec3(textureLod(screen, SCREEN_UV + off * 1.35, 0.0).r, seen.g, textureLod(screen, SCREEN_UV + off * 0.65, 0.0).b);
+		}
+		over(c, seen * 0.96, smoothstep(0.01, 0.08, bent) * 0.85);
+	}
+	over(c, vec3(0.9, 0.95, 1.0) * daylight, k.x * 0.75);
+	if (web_left > 0.0) {  // the glass whitens under a blow, before it has settled into a crack or none
+		vec3 w = crack(uv, vec4(web.xyz * vec3(1.0, 1.0, 1.4) + vec3(0.0, 0.0, 0.25), web.w + 0.35), 3.0);
+		over(c, vec3(0.85, 0.92, 1.0) * daylight * 1.2, smoothstep(0.02, 0.4, w.x) * web_left * web_left * 0.7);
+	}
 	if (fog > 0.002) {  // breath on the inside: a blurred, milky view, thickest low and at the frame
 		float mist = smoothstep(1.0 - fog, 1.7 - fog, 0.25 + 0.4 * edge + 0.3 * uv.y + 0.35 * textureLod(grime_tex, m * 0.31, 4.0).r);
 		vec3 milk = mix(textureLod(screen, SCREEN_UV, 5.0).rgb, day, 0.45) * 1.15 + light_color * light_energy * 0.02;
@@ -326,6 +349,8 @@ void fragment() {
 	float refl = exp(-dot((uv - vec2(0.5, 0.1)) * vec2(aspect * 0.6, 2.4), (uv - vec2(0.5, 0.1)) * vec2(aspect * 0.6, 2.4))) * light_energy * 0.16 * (1.0 - 0.7 * gore);
 	c.rgb += light_color * refl;
 	c.a = max(c.a, refl);
+	over(c, vec3(0.0, 0.002, 0.004), dim);
+	over(c, vec3(5.0, 4.7, 4.2), white);
 	ALBEDO = c.rgb;
 	ALPHA = c.a;
 }

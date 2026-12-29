@@ -23,5 +23,7 @@ enum Tier { BASIC = 0, ADVANCED = 1, ELITE = 2 }
 @export var structural_analysis: bool = false
 @export var wireframe_vision: bool = false
 @export var multi_priority: bool = false
+## How far its polarised glass darkens in a flash (0..1).
+@export var dimming: float = 0.0
 ## Resistance (0..1) against ECM jamming and smoke degradation.
 @export var ecm_resistance: float = 0.0

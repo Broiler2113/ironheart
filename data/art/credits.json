@@ -3887,6 +3887,17 @@
       "approval": "approved"
     },
     {
+      "id": "oga_lens_flares",
+      "name": "Lens-Flares and Particles",
+      "type": "texture",
+      "author": "hc (hackcraft.de)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/lens-flares-and-particles",
+      "approval": "approved"
+    },
+    {
       "id": "oga_lightning",
       "name": "Lightning animation",
       "type": "texture",

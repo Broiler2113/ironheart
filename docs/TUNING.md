@@ -1378,6 +1378,7 @@ more slowly.
 | structural_analysis | Enables Elite building integrity overlay and collapse warnings | `false` / `true` |
 | wireframe_vision | Enables Elite wireframe enemy silhouette through smoke/fog/rubble | `false` / `true` |
 | multi_priority | Enables Elite multi-target priority (`P1`..`P3`) tagging | `false` / `true` |
+| dimming | How far the polarised glass darkens in a flash or against the sun (off during EMP) | 0.0 – 0.7 |
 | ecm_resistance | Fractional reduction applied to incoming ECM jamming strength | 0.0 – 0.75 |
 
 ## Gameplay Hooks (`data/mech/sync_config.tres`)
@@ -1537,8 +1538,9 @@ hand on real hardware).
 Spec v2.3 2.4. `PerfGovernor` measures each frame (the slower of CPU and
 GPU) against `Settings.target_fps` (30, 45 or 60; the governor is a setting,
 on by default, off in headless runs) and steps its knobs in this order when
-it is over, and back up in reverse when it has room: render scale, particle
-spawns, effect LOD, shadow distance, the mirror, ambient life. Each
+it is over, and back up in reverse when it has room: how the glass bends
+light, its glare, render scale, running blood, particle spawns, effect LOD,
+shadow distance, the mirror, ambient life, what lies on the glass. Each
 knob runs from the tier's value (render scale: `QualityPreset.render_scale`
 is the ceiling) to its floor in `steps` steps. It changes nothing persistent
 and no gameplay. `tests/unit/test_perf_governor.gd` holds the order and the
@@ -1552,6 +1554,8 @@ hysteresis.
 | degrade_hold, restore_hold | Seconds over (under) before one step down (up); restore is slower on purpose | 0.3 – 1, 2 – 8 |
 | cooldown | Seconds after any step before the next | 0.5 – 2 |
 | steps | Steps from a knob's tier value to its floor | 3 – 6 |
+| order | The knobs (`PerfGovernor.Knob`), the first to go first (spec v2.5 9.2) | each once |
+| refraction_min, glare_min, wear_min | Floors of the glass: fineness of its lenses, streaks and glare, layers of drops and frost | 0 – 0.5 |
 | render_scale_min | Render scale floor (spec: 0.6) | 0.5 – 0.7 |
 | blood_flow_min | Share of the rivulets of blood followed, and how often (`BloodFlow.detail`); blood that is not followed lies still, none is lost | 0.2 – 0.6 |
 | particles_min | Particle spawn multiplier floor (spec: 0.4) | 0.3 – 0.6 |

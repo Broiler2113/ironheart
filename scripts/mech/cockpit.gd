@@ -68,6 +68,8 @@ const PANEL_WIDE: float = 0.19  ## m a control takes at its full size
 ## The cabin's share of the depth range, counted from the eye (Z_CLIP_SCALE):
 ## all of it is drawn in front of whatever is 6 cm from the eye or farther.
 const IN_FRONT: float = 0.1
+static var refraction: float = 1.0  ## PerfGovernor: how finely drops and cracks bend the view
+static var wear: float = 1.0  ## PerfGovernor: how many layers of drops and frost there are
 ## What dangles in the cabin, by cockpit (&"" the common spots): its hook under the ceiling or a frame,
 ## the cord's length (m), the piece on it and how far that reaches down (m).
 const HANGERS: Dictionary = {
@@ -872,6 +874,10 @@ func _probed_process(delta: float) -> void:
 		_glass_mat.set_shader_parameter(&"fog", g.fog)
 		_glass_mat.set_shader_parameter(&"scratched", g.scratches)
 		_glass_mat.set_shader_parameter(&"density", g.density())
+		_glass_mat.set_shader_parameter(&"web", g.web)
+		_glass_mat.set_shader_parameter(&"web_left", g.web_left)
+		_glass_mat.set_shader_parameter(&"refraction", refraction)
+		_glass_mat.set_shader_parameter(&"wear", wear)
 		var round_by: float = GlassState.blade(g.wipe) if g.wipe >= 0.0 else -1.0
 		_glass_mat.set_shader_parameter(&"stroke", round_by)
 		for arm: Node3D in _wipers:
@@ -917,6 +923,28 @@ func _update_light(delta: float) -> void:
 		_:
 			interior_light.light_color = LIGHT_NORMAL
 			interior_light.light_energy = LAMP_ENERGY
+
+
+## The glass dims against glare, or whitens right beside a blast (PostFx).
+func shade(dim: float, white: float) -> void:
+	_glass_mat.set_shader_parameter(&"dim", dim)
+	_glass_mat.set_shader_parameter(&"white", white)
+
+
+## How far down the glass HUD's canvas (its heights) the console's screens
+## begin as the eye sees them: the glass mirrors them about there.
+func sill() -> float:
+	var s3: MeshInstance3D = screen_quad_map[&"S3"]
+	var top: Vector3 = to_local(s3.to_global(Vector3(0.0, (s3.mesh as QuadMesh).size.y * 0.5, 0.0))) - eye_position
+	return hud_px(Vector2(0.0, top.y / -top.z)).y / glass_hud.size.y
+
+
+## Where the sun stands and how bright: x..z from the seat, w 0 when hidden.
+func sun_seen() -> Vector4:
+	if not is_instance_valid(_sun):
+		return Vector4.ZERO
+	var way: Vector3 = _sun.global_basis.z
+	return Vector4(way.x, way.y, way.z, clampf(_sun.light_energy, 0.0, 1.5) * sun_open)
 
 
 ## The sun falls through the window unless something stands in its way: one ray
@@ -1006,6 +1034,9 @@ func apply_cockpit_impact(flash_color: Color, flash_energy: float, flash_duratio
 		var rng: RandomNumberGenerator = RunRng.stream(&"fx")
 		_kick(Vector2(rng.randf_range(-1.0, 1.0) * rattle + 0.5 * rattle, side_x * rattle + rng.randf_range(-0.6, 0.6) * rattle))
 		screen_jitter = maxf(screen_jitter, clampf(rattle * 0.25, 0.0, 1.0))
+	if rattle > 0.55:  # what has settled up there comes down
+		VfxManager.spawn(&"cabin_dust", to_global(Vector3(RunRng.stream(&"fx").randf_range(-1.1, 1.1), 1.35, -1.5)), Vector3.DOWN,
+			clampf(rattle, 0.6, 1.4), mech.velocity if mech else Vector3.ZERO)
 	if hud_glitch > 0.01:
 		hud_glitch_pulse = maxf(hud_glitch_pulse, clampf(hud_glitch, 0.0, 1.0))
 	if sparks > 0 and is_inside_tree():

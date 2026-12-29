@@ -1,8 +1,8 @@
 class_name PerfGovernor
 extends RefCounted
-## Spec v2.3 2.4: keeps the frame on target by stepping, in this order,
-## render scale, how closely running blood is followed, particle spawns, effect LOD, shadow distance, the mirror's
-## size and ambient life down, and back up in reverse. A smoothed frame time,
+## Spec v2.3 2.4: keeps the frame on target by stepping its knobs down in the
+## order its config names (v2.5 9.2: first how the glass bends light and glares,
+## then the world, last what lies on the glass), and back up in reverse. A smoothed frame time,
 ## a dead band (under_ratio to over_ratio), hold times and a cooldown keep it
 ## from oscillating. Visual knobs only: it never touches persistent objects or
 ## gameplay. Settings.governor turns it on, Settings.target_fps sets the
@@ -10,16 +10,17 @@ extends RefCounted
 ## and the sky is white for a frame (its size in project.godot is one that no
 ## render scale step changes; test_perf_governor).
 
-enum Knob { RENDER_SCALE, BLOOD_FLOW, PARTICLES, EFFECT_LOD, SHADOWS, MIRROR, AMBIENT }
+enum Knob { RENDER_SCALE, BLOOD_FLOW, PARTICLES, EFFECT_LOD, SHADOWS, MIRROR, AMBIENT, REFRACTION, GLARE, WEAR }
 
 const PATH: String = "res://data/perf/governor.tres"
 
 var config: GovernorConfig = null
-var level := PackedInt32Array([0, 0, 0, 0, 0, 0, 0])  ## per Knob: 0 = the tier's value, steps = the floor
+var level := PackedInt32Array()  ## per Knob: 0 = the tier's value, steps = the floor
 var avg_ms: float = 0.0
 
 var _hi := PackedFloat32Array()
 var _lo := PackedFloat32Array()
+var _order := PackedInt32Array()  ## Knobs, the first to go first
 var _over: float = 0.0
 var _under: float = 0.0
 var _cool: float = 0.0
@@ -27,15 +28,18 @@ var _cool: float = 0.0
 
 func _init(p_config: GovernorConfig = null, tier: QualityPreset = null) -> void:
 	config = p_config if p_config else load(PATH) as GovernorConfig
+	level.resize(Knob.size())
+	for k: String in config.order:
+		_order.append(Knob[k] as int)
 	set_tier(tier if tier else Settings.quality_preset())
 
 
 ## Knob ranges for `tier`, every knob back at the tier's value.
 func set_tier(tier: QualityPreset) -> void:
 	_hi = PackedFloat32Array([tier.render_scale, 1.0, 1.0, 1.0, 1.0,
-		1.0 if tier.mirror > 0.0 else 0.0, 1.0])
+		1.0 if tier.mirror > 0.0 else 0.0, 1.0, 1.0, 1.0, 1.0])
 	_lo = PackedFloat32Array([config.render_scale_min, config.blood_flow_min, config.particles_min, config.effect_lod_min,
-		config.shadow_min, config.mirror_min, config.ambient_min])
+		config.shadow_min, config.mirror_min, config.ambient_min, config.refraction_min, config.glare_min, config.wear_min])
 	level.fill(0)
 	avg_ms = 0.0
 	_over = 0.0
@@ -63,14 +67,14 @@ func step(frame_ms: float, dt: float, target_ms: float) -> bool:
 	if _cool > 0.0:
 		return false
 	if _over >= config.degrade_hold:
-		for k: int in Knob.size():
+		for k: int in _order:
 			if level[k] < config.steps and _hi[k] > _lo[k]:
 				level[k] += 1
 				return _moved()
 	elif _under >= config.restore_hold:
-		for k: int in range(Knob.size() - 1, -1, -1):
-			if level[k] > 0:
-				level[k] -= 1
+		for i: int in range(_order.size() - 1, -1, -1):
+			if level[_order[i]] > 0:
+				level[_order[i]] -= 1
 				return _moved()
 	return false
 
@@ -103,6 +107,9 @@ func apply(viewport: Viewport, env_nodes: Dictionary, tier: QualityPreset) -> vo
 	VfxManager.governor_particles = value(Knob.PARTICLES)
 	VfxManager.effect_lod = value(Knob.EFFECT_LOD)
 	MirrorView.share = value(Knob.MIRROR)
+	Cockpit.refraction = value(Knob.REFRACTION)
+	Cockpit.wear = value(Knob.WEAR)
+	PostFx.glare = value(Knob.GLARE)
 	var sun: DirectionalLight3D = env_nodes.get("sun") as DirectionalLight3D
 	if sun:
 		sun.directional_shadow_max_distance = tier.shadow_distance * value(Knob.SHADOWS)

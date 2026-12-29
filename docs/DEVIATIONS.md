@@ -2415,6 +2415,15 @@ come from maps made of photographs. Exact at the blade's edge, no memory, and
 `GlassState.amount` is the same sum on the CPU. Only fluids that splash
 (blood, acid, mud, oil) have a simulated map.
 
+Optics (2.5, 2.6) sit in two places. What a drop or a splinter bends is drawn
+in the glass shader, which only sees solid things; what must also bend and light
+up fire and smoke (heat shimmer, shock rings, tremble, fringes along the frame,
+streaks, the sun's and the blasts' glare, lit grime, the console mirrored in the
+glass) works on the finished picture in `post_fx.gdshader`. The glass governor
+(9.2) is not a second one: `PerfGovernor` got its knobs and an order in
+`data/perf/governor.tres`, so there is one hysteresis. White-outs: three a
+second at most.
+
 ## Comms, desk and tally, v2.6 (spec received 2026-12-29)
 
 `docs/MECH_KAIJU_SPEC_V2_6_COMMS_DESK_TALLY.md`, after v2.5 and before the

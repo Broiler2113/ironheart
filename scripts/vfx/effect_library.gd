@@ -30,7 +30,7 @@ const GIBS: Array[StringName] = [&"gore_chunks", &"bone_shards"]
 ## EffectBudget categories (spec v2.3 7.2); unlisted ones are dust.
 const CATEGORY: Dictionary = {
 	&"muzzle_flash": &"fire", &"muzzle_blast": &"fire", &"plasma_flash": &"fire", &"launch_blast": &"smoke", &"sparks": &"sparks", &"pale_sparks": &"sparks", &"shield_hit": &"sparks",
-	&"electric_arcs": &"sparks", &"cockpit_sparks": &"sparks", &"spark_fountain": &"sparks", &"oil_spray": &"sparks", &"car_crash": &"sparks",
+	&"electric_arcs": &"sparks", &"cockpit_sparks": &"sparks", &"cabin_dust": &"smoke", &"spark_fountain": &"sparks", &"oil_spray": &"sparks", &"car_crash": &"sparks",
 	&"gore_chunks": &"blood", &"bone_shards": &"blood", &"acid_splash": &"blood", &"acid_boil": &"blood",
 	&"explosion": &"fire", &"explosion_large": &"fire", &"plasma_burst": &"fire", &"flame_burst": &"fire", &"flame_spit": &"fire", &"flame_jet": &"fire", &"flame_roll": &"fire", &"fire_breath": &"fire", &"fire": &"fire",
 	&"dust_column": &"smoke", &"smoke_column": &"smoke", &"smoke_screen": &"smoke", &"fire_tongues": &"fire", &"fire_embers": &"sparks", &"steam": &"smoke", &"acid_fumes": &"smoke", &"coolant_spray": &"smoke",
@@ -222,6 +222,9 @@ const SPECS: Dictionary = {
 	&"cockpit_sparks": {"pool": 6, "layers": [
 		{"amount": 16, "life": 0.5, "vel": [1.5, 4.0], "spread": 60.0, "gravity": 6.0, "scale": [0.015, 0.035], "curve": "shrink", "colors": [Color(1.0, 0.85, 0.5), Color(1.0, 0.4, 0.1, 0.0)], "blend": "add", "energy": 4.0, "streak": true, "fb": &"sparks", "cabin": true}],
 		"light": {"color": Color(1.0, 0.7, 0.3), "energy": 1.5, "range": 2.5, "time": 0.12}},
+	&"cabin_dust": {"pool": 4, "layers": [
+		{"amount": 5, "life": 2.6, "vel": [0.1, 0.5], "spread": 40.0, "drag": 0.4, "gravity": 0.25, "scale": [0.25, 0.5], "curve": "swell", "puff": &"wisp", "colors": [Color(0.3, 0.27, 0.23, 0.0), Color(0.3, 0.27, 0.23, 0.34), Color(0.28, 0.25, 0.22, 0.14), Color(0.28, 0.25, 0.22, 0.0)], "box": Vector3(0.5, 0.03, 0.15), "cabin": true},
+		{"amount": 26, "life": 1.3, "vel": [0.1, 0.7], "spread": 30.0, "gravity": 4.0, "scale": [0.006, 0.016], "curve": "none", "colors": [Color(0.34, 0.31, 0.27), Color(0.22, 0.2, 0.18)], "blend": "mix", "fb": &"chips", "box": Vector3(0.6, 0.02, 0.15), "cabin": true}]},
 	&"debris_dust": {"pool": 16, "layers": [
 		{"amount": 10, "life": 3.6, "vel": [3.0, 14.0], "spread": 90.0, "drag": 0.14, "rise": 0.4, "scale": [6.5, 13.0], "curve": "swell", "puff": &"billow", "from": 0.4, "colors": [Color(0.52, 0.48, 0.43, 0.0), Color(0.52, 0.48, 0.43, 0.7), Color(0.5, 0.47, 0.43, 0.32), Color(0.5, 0.47, 0.43, 0.0)], "sphere": 5.0, "soft": 3.0}]},
 	&"water_splash": {"pool": 16, "layers": [

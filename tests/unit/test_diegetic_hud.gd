@@ -206,3 +206,26 @@ func test_slivers_draw_without_an_error() -> void:
 	add_child_autofree(ci)
 	await wait_process_frames(2)
 	assert_engine_error_count(0)
+
+
+## Photosensitivity: however many blasts go off beside the window, it whitens at
+## most three times a second, and not at all with flashes turned off.
+func test_the_window_never_whitens_more_than_three_times_a_second() -> void:
+	var cam := Camera3D.new()
+	add_child_autofree(cam)
+	cam.make_current()
+	var fx := PostFx.new()
+	add_child_autofree(fx)
+	var flashes: int = 0
+	for i: int in 60:
+		var was: float = fx.white
+		fx._on_explosion(Vector3(0.0, 0.0, -8.0), 9.0, 100.0)
+		flashes += int(fx.white > was)
+		fx._tick_glass(1.0 / 30.0)
+	assert_between(flashes, 1, 6, "in two seconds")
+	Settings.flash_intensity = 0.0
+	fx.white = 0.0
+	fx._flash_rest = 0.0
+	fx._on_explosion(Vector3(0.0, 0.0, -8.0), 9.0, 100.0)
+	assert_eq(fx.white, 0.0)
+	Settings.flash_intensity = 1.0

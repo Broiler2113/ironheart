@@ -27,6 +27,7 @@ const RINSE: int = 2  ## sweeps the washer sprays for
 ## The heating: its share of the reactor's power and the heat it adds (a second).
 const DRAW: Array[float] = [0.0, 0.05, 0.12]
 const WARMS: Array[float] = [0.0, 0.8, 2.0]
+const WEB: float = 0.9  ## s a blow stays white in the glass
 const MOST_HIDDEN: float = 0.65  ## of the view, by all that is no crack (spec max_world_obscuration)
 const ETCH_AFTER: float = 6.0  ## s acid may lie there
 const ETCH_GROWS: float = 0.09  ## a second
@@ -41,6 +42,8 @@ const STICKS: Dictionary[StringName, GlassFilm.Fluid] = {&"blood": GlassFilm.Flu
 
 static var _defs: Dictionary[StringName, GlassConditionDef] = {}
 
+var web := Vector4.ZERO  ## the last hit's stress in the glass: uv.x, uv.y, size, pane
+var web_left: float = 0.0  ## 1..0, and gone
 var cracks: Array[Vector4] = []  ## uv.x, uv.y, size 0..1, the pane + a seed 0..1
 var etches: Array[Vector4] = []  ## the same
 var scratches: float = 0.0
@@ -92,6 +95,8 @@ func _init(p_seed: int = 1) -> void:
 ## A hit on the cockpit or a damaged torso. Near an existing crack (or with
 ## no room left, on the smallest one) the crack grows instead.
 func impact(uv: Vector2, strength: float, pane: int = 0) -> void:
+	web = Vector4(uv.x, uv.y, clampf(strength, 0.1, 1.0), pane)
+	web_left = 1.0
 	_mark(cracks, MAX_CRACKS, uv, strength, pane)
 
 
@@ -291,6 +296,7 @@ func _stroke() -> void:
 
 
 func tick(delta: float) -> void:
+	web_left = maxf(web_left - delta / WEB, 0.0)
 	_hands -= delta
 	if auto > 0.0 and _hands <= 0.0:
 		_mind(delta)

@@ -54,6 +54,8 @@ SOURCES = [
     ("oga_broken_glass", "Broken glass: batch of 7 seamless textures with normal maps",
         "https://opengameart.org/content/broken-glass-batch-of-7-seamless-textures-with-normalmaps", "Keith333",
         "CC-BY-3.0", {OGA + n: n for n in ("RadialCracks_S.jpg", "RadialCracksB_S.jpg")}),
+    ("oga_lens_flares", "Lens-Flares and Particles", "https://opengameart.org/content/lens-flares-and-particles", "hc (hackcraft.de)",
+        "CC0-1.0", {OGA + "flare_20120324.zip#" + n: n for n in ("aura.png", "corona.png", "iris.png", "LICENSE", "x0.png")}),
     ("ac_surfaceimperfections003", "Surface Imperfections 003", "https://ambientcg.com/view?id=SurfaceImperfections003",
         "Lennart Demes (ambientCG)", "CC0-1.0", ac("SurfaceImperfections003", ["Opacity", "NormalGL"])),
     ("ac_ice002", "Ice 002", "https://ambientcg.com/view?id=Ice002", "Lennart Demes (ambientCG)", "CC0-1.0",
@@ -203,6 +205,10 @@ def glass(sh: Sheets) -> list:
     cells = [crack_cell(src("oga_broken_glass", n), 1024)[..., None] for n in ("RadialCracksB_S.jpg", "RadialCracks_S.jpg")]
     out.append(save(os.path.join(VFX, "glass_cracks.png"), atlas(cells, (2, 1), (1024, 1024)), "L"))
     out += derive_glass.maps(sh)
+    # Glare: hc's star over their corona (R), a lens's ghost (G) and the halo dust on it makes (B).
+    lit = [resize(rgba(Image.open(src("oga_lens_flares", n + ".png")).convert("LA" if n == "iris" else "L"))[..., 3 if n == "iris" else 0], (256, 256))
+        for n in ("x0", "corona", "iris", "aura")]
+    out.append(save(os.path.join(VFX, "glass_glare.png"), np.stack([np.maximum(lit[0], lit[1]), lit[2] * 0.8, lit[3]], -1), "RGB"))
     # Grime on glass: ambientCG smudges (roughness) and their normal.
     sm = rgba(Image.open(src("ac_surfaceimperfections003", "SurfaceImperfections003_1K-JPG_Opacity.jpg")))[..., 0]
     sm = resize(sm, (512, 512))
@@ -294,7 +300,7 @@ def main() -> None:
             "Kenney particle pack trace (sparks), spark (arcs) and dirt (chips) "
             "sprites one per particle, its circle 05 the soft dot; the heat haze's distortion from ambientCG Ice 002's "
             "normal; glass cracks as the high-passed crack lines of Keith333's photos, smudges from "
-            "ambientCG Surface Imperfections 003; tools/derive_glass.py: frost ferns grown from Poly Haven Fern 02's fronds, "
+            "ambientCG Surface Imperfections 003; glare from hc's lens flares; tools/derive_glass.py: frost ferns grown from Poly Haven Fern 02's fronds, "
             "rain from the blood sheet's drops laid on a wrapping tile, haze, specks, wiper strokes, scratches and etching "
             "from ambientCG's Surface Imperfections, Smear and Scratches photographs; decals from Kenney's scorches over Poly Haven Burned Ground 01, "
             "a PWL splat over Green Metal Rust recoloured (acid), an ambientCG Asphalt Damage Set 002 pothole (crater) and Keith333's radial "

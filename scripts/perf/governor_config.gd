@@ -11,6 +11,9 @@ extends Resource
 @export var cooldown: float = 0.0  ## s after any step
 @export var steps: int = 0  ## steps from a knob's best value to its worst
 
+@export_group("Order")
+@export var order := PackedStringArray()  ## of PerfGovernor.Knob, the first to go first (spec v2.5 9.2)
+
 @export_group("Knob floors")
 @export var render_scale_min: float = 0.0
 @export var blood_flow_min: float = 0.0  ## rivulets followed, and how often (BloodFlow.detail)
@@ -19,3 +22,6 @@ extends Resource
 @export var shadow_min: float = 0.0  ## share of the tier's shadow distance
 @export var mirror_min: float = 0.0  ## share of the tier's mirror resolution (MirrorView)
 @export var ambient_min: float = 0.0  ## ambient life density (birds, traffic; S6)
+@export var refraction_min: float = 0.0  ## how finely drops and cracks on the glass bend the view (Cockpit.refraction)
+@export var glare_min: float = 0.0  ## streaks and glare in the glass (PostFx.glare)
+@export var wear_min: float = 0.0  ## layers of drops and frost on the glass (Cockpit.wear)

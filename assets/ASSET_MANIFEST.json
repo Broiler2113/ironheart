@@ -3179,7 +3179,7 @@
       "license": "CC-BY-3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "date_downloaded": "2026-12-22",
-      "sha256": "ed4b5d1b7a20e9191a962cabb0f89d83d77806d236cc98852f7c0a92307207ab",
+      "sha256": "236fc3dc5e7f421f9a3b31a02af9c7e6604a5c65f4572ffce0e08ac37a70d324",
       "local_paths": [
         "assets/textures/decals/decal_acid_burn.png",
         "assets/textures/decals/decal_bullet_hole.png",
@@ -3204,11 +3204,12 @@
         "assets/textures/vfx/glass_cracks.png",
         "assets/textures/vfx/glass_drops.png",
         "assets/textures/vfx/glass_frost.png",
+        "assets/textures/vfx/glass_glare.png",
         "assets/textures/vfx/glass_grime.png",
         "assets/textures/vfx/glass_wear.png",
         "assets/textures/vfx/shockwave_distort_normal.png"
       ],
-      "modifications": "tools/fetch_vfx.py: Unity Labs' simulated explosions, fire balls, flame and smoke and Keith333's flame photographs turned into data (the smoke's shade, the heat from the fire's colour, coverage), their empty margins cut; Kenney particle pack trace (sparks), spark (arcs) and dirt (chips) sprites one per particle, its circle 05 the soft dot; the heat haze's distortion from ambientCG Ice 002's normal; glass cracks as the high-passed crack lines of Keith333's photos, smudges from ambientCG Surface Imperfections 003; tools/derive_glass.py: frost ferns grown from Poly Haven Fern 02's fronds, rain from the blood sheet's drops laid on a wrapping tile, haze, specks, wiper strokes, scratches and etching from ambientCG's Surface Imperfections, Smear and Scratches photographs; decals from Kenney's scorches over Poly Haven Burned Ground 01, a PWL splat over Green Metal Rust recoloured (acid), an ambientCG Asphalt Damage Set 002 pothole (crater) and Keith333's radial cracks (ground crack); detail normals from Poly Haven Hangar Concrete Floor and Green Metal Rust.",
+      "modifications": "tools/fetch_vfx.py: Unity Labs' simulated explosions, fire balls, flame and smoke and Keith333's flame photographs turned into data (the smoke's shade, the heat from the fire's colour, coverage), their empty margins cut; Kenney particle pack trace (sparks), spark (arcs) and dirt (chips) sprites one per particle, its circle 05 the soft dot; the heat haze's distortion from ambientCG Ice 002's normal; glass cracks as the high-passed crack lines of Keith333's photos, smudges from ambientCG Surface Imperfections 003; glare from hc's lens flares; tools/derive_glass.py: frost ferns grown from Poly Haven Fern 02's fronds, rain from the blood sheet's drops laid on a wrapping tile, haze, specks, wiper strokes, scratches and etching from ambientCG's Surface Imperfections, Smear and Scratches photographs; decals from Kenney's scorches over Poly Haven Burned Ground 01, a PWL splat over Green Metal Rust recoloured (acid), an ambientCG Asphalt Damage Set 002 pothole (crater) and Keith333's radial cracks (ground crack); detail normals from Poly Haven Hangar Concrete Floor and Green Metal Rust.",
       "used_in_slots": [],
       "approval": "approved",
       "provenance": "derived",
@@ -3217,6 +3218,7 @@
         "unity_vfx_flipbooks",
         "oga_flame_photos",
         "oga_broken_glass",
+        "oga_lens_flares",
         "ac_surfaceimperfections003",
         "ac_ice002",
         "ac_asphaltdamageset002",
@@ -10529,6 +10531,30 @@
       "provenance": "sourced",
       "derived_from": [],
       "sha256": "7e9fc541e4ac1d517ad4479c934e58a7d7075d9f126ea56573141fb335e43481"
+    },
+    {
+      "id": "oga_lens_flares",
+      "name": "Lens-Flares and Particles",
+      "type": "texture",
+      "source_name": "OpenGameArt.org",
+      "source_url": "https://opengameart.org/content/lens-flares-and-particles",
+      "author": "hc (hackcraft.de)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date_downloaded": "2026-12-29",
+      "sha256": "2a13c120e7438f45cc0dadc48bf5147b5d9d435dce09e840033cf91fc4cd01c0",
+      "local_paths": [
+        "assets/_source/oga_lens_flares/aura.png",
+        "assets/_source/oga_lens_flares/corona.png",
+        "assets/_source/oga_lens_flares/iris.png",
+        "assets/_source/oga_lens_flares/LICENSE",
+        "assets/_source/oga_lens_flares/x0.png"
+      ],
+      "modifications": "None (raw source files).",
+      "used_in_slots": [],
+      "approval": "approved",
+      "provenance": "sourced",
+      "derived_from": []
     }
   ]
 }

@@ -1,6 +1,6 @@
 extends GutTest
-## Spec v2.3 2.4: the performance governor steps render scale first, then
-## running blood, particles, effect LOD, shadows, the mirror, ambient life; restores in reverse; ignores frames inside its dead band and short spikes; and
+## Spec v2.3 2.4: the performance governor steps the glass's optics first, then
+## render scale, running blood, particles, effect LOD, shadows, the mirror, ambient life, what lies on the glass; restores in reverse; ignores frames inside its dead band and short spikes; and
 ## settles without oscillating on a load that reacts to it. Also
 ## WorkScheduler's per-frame budgets (2.6 rule 3).
 
@@ -22,18 +22,19 @@ func _run(g: PerfGovernor, frame_ms: float, seconds: float) -> int:
 	return moves
 
 
-func test_slow_frames_step_render_scale_first_then_the_rest_in_order() -> void:
+func test_slow_frames_step_the_knobs_in_order() -> void:
 	var g := PerfGovernor.new(null, _medium)
 	assert_almost_eq(g.value(PerfGovernor.Knob.RENDER_SCALE), 0.75, 0.001, "starts at the tier's render scale")
 	var order: Array[int] = []
-	for i: int in int(120.0 / DT):
+	for i: int in int(200.0 / DT):
 		var before: PackedInt32Array = g.level.duplicate()
 		if g.step(TARGET * 1.5, DT, TARGET):
 			for k: int in PerfGovernor.Knob.size():
 				if g.level[k] != before[k] and (order.is_empty() or order[-1] != k):
 					order.append(k)
-	assert_eq(order, [PerfGovernor.Knob.RENDER_SCALE, PerfGovernor.Knob.BLOOD_FLOW, PerfGovernor.Knob.PARTICLES, PerfGovernor.Knob.EFFECT_LOD,
-		PerfGovernor.Knob.SHADOWS, PerfGovernor.Knob.MIRROR, PerfGovernor.Knob.AMBIENT] as Array[int])
+	assert_eq(order, [PerfGovernor.Knob.REFRACTION, PerfGovernor.Knob.GLARE, PerfGovernor.Knob.RENDER_SCALE, PerfGovernor.Knob.BLOOD_FLOW, PerfGovernor.Knob.PARTICLES, PerfGovernor.Knob.EFFECT_LOD,
+		PerfGovernor.Knob.SHADOWS, PerfGovernor.Knob.MIRROR, PerfGovernor.Knob.AMBIENT, PerfGovernor.Knob.WEAR] as Array[int])
+	assert_eq(g.config.order.size(), PerfGovernor.Knob.size(), "every knob has its turn")
 	assert_almost_eq(g.value(PerfGovernor.Knob.RENDER_SCALE), 0.6, 0.001, "render scale floor")
 	assert_almost_eq(g.value(PerfGovernor.Knob.PARTICLES), 0.4, 0.001, "particle floor")
 	assert_almost_eq(g.value(PerfGovernor.Knob.SHADOWS), 0.5, 0.001)
@@ -42,14 +43,14 @@ func test_slow_frames_step_render_scale_first_then_the_rest_in_order() -> void:
 
 func test_a_tier_without_an_effect_has_no_knob_for_it() -> void:
 	var g := PerfGovernor.new(null, load("res://data/settings/quality_low.tres") as QualityPreset)
-	_run(g, TARGET * 2.0, 120.0)
+	_run(g, TARGET * 2.0, 200.0)
 	assert_eq(g.level[PerfGovernor.Knob.MIRROR], 0, "Low has no mirror to lower")
 	assert_gt(g.level[PerfGovernor.Knob.AMBIENT], 0)
 
 
 func test_fast_frames_restore_in_reverse_order() -> void:
 	var g := PerfGovernor.new(null, _medium)
-	g.level = PackedInt32Array([4, 4, 4, 0, 0, 0, 1])
+	g.level = PackedInt32Array([4, 4, 4, 0, 0, 0, 1, 4, 4, 0])
 	var first: int = -1
 	for i: int in int(30.0 / DT):
 		var before: PackedInt32Array = g.level.duplicate()
@@ -59,7 +60,7 @@ func test_fast_frames_restore_in_reverse_order() -> void:
 					first = k
 	assert_eq(first, PerfGovernor.Knob.AMBIENT, "the last knob lowered comes back first")
 	_run(g, TARGET * 0.5, 120.0)
-	assert_eq(g.level, PackedInt32Array([0, 0, 0, 0, 0, 0, 0]), "everything back to the tier")
+	assert_eq(Array(g.level).max(), 0, "everything back to the tier")
 	assert_almost_eq(g.value(PerfGovernor.Knob.RENDER_SCALE), 0.75, 0.001, "never above the tier's render scale")
 
 
@@ -106,10 +107,10 @@ func test_settles_without_oscillating_on_a_reacting_load() -> void:
 func test_switching_tier_resets_the_knobs() -> void:
 	var g := PerfGovernor.new(null, _medium)
 	_run(g, TARGET * 2.0, 10.0)
-	assert_gt(g.level[0], 0)
+	assert_gt(Array(g.level).max(), 0)
 	var high: QualityPreset = load("res://data/settings/quality_high.tres") as QualityPreset
 	g.set_tier(high)
-	assert_eq(g.level, PackedInt32Array([0, 0, 0, 0, 0, 0, 0]))
+	assert_eq(Array(g.level).max(), 0)
 	assert_almost_eq(g.value(PerfGovernor.Knob.RENDER_SCALE), 1.0, 0.001)
 
 
